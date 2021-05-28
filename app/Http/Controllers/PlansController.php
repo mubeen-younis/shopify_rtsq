@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\CustomClasses\CurlRequest;
+use App\CustomClasses\ShopifyFunctions;
+use App\Models\Billing;
+use App\Models\Plan;
+use App\Models\Store;
+use Illuminate\Http\Request;
+
+class PlansController extends Controller
+{
+
+    public $curlRequest;
+    public $shopifyFuncs;
+
+    /**
+     * PlansController constructor.
+     */
+    public function __construct()
+    {
+        $this->curlRequest = new CurlRequest();
+        $this->shopifyFuncs = new ShopifyFunctions();
+    }
+
+    /**
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getPlans()
+    {
+        return response()->json(Plan::where('status', 1)->get());
+    }
+
+    /**
+     * @param Request $request
+     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     */
+    public function chargePlan(Request $request)
+    {
+        $planId = $request->plan_id;
+        $shop = $request->shop;
+        if (blank($planId) || blank($shop)) {
+            return responseContent(['error' => true, 'message' => 'No Charge Id or Shop']);
+        }
+        $planDetails = Plan::where('id', $planId)->first();
+        if (blank($planId)) {
+            return responseContent(['error' => true, 'message' => 'No Plan Found']);
+        }
+        $request = $this->shopifyFuncs->recurringChargeDetails($planDetails, $shop);
+        $shopifyResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
+            $request['request'], $request['headers'], $request['method'], false);
+        $decodedResp = jsonDecode($shopifyResp['response'], true);
+        if (isset($decodedResp['recurring_application_charge']['id'])) {
+            $billingId = $this->addOrUpdateBilling($decodedResp['recurring_application_charge'], $shop, $planId);
+            return responseContent(['error' => false, 'message' => '',
+                'confirmation_url' => $decodedResp['recurring_application_charge']['confirmation_url']]);
+        } else {
+            return responseContent(['error' => true, 'message' => 'Something went wrong on creating a charge']);
+
+        }
+
+    }
+
+    /**
+     * @param Request $request
+     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     */
+    public function updateBillingStatus(Request $request)
+    {
+        $chargeId = $request->charge_id;
+        $shop = $request->shop;
+        $level = $request->level;
+        if (blank($chargeId) || blank($shop) || blank($level)) {
+            return responseContent(['error' => true, 'message' => 'No Charge Id ,Shop or Level']);
+        }
+        $planId = Plan::getPlanIdFromLevel($level);
+        if (blank($planId)) {
+            return responseContent(['error' => true, 'message' => 'No Plan Found']);
+        }
+        $request = $this->shopifyFuncs->chargeStatusDetails($chargeId, $shop);
+        $shopifyResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
+            $request['request'], $request['headers'], $request['method'], false);
+        $decodedResp = jsonDecode($shopifyResp['response'], true);
+        if (isset($decodedResp['recurring_application_charge']['id'])) {
+            $billingId = $this->addOrUpdateBilling($decodedResp['recurring_application_charge'], $shop, $planId);
+            return responseContent(['error' => false, 'message' => 'Billing Successfully Updated']);
+        } else {
+            return responseContent(['error' => true, 'message' => 'Something went wrong on updating charge details']);
+        }
+
+    }
+
+    /**
+     * @param $details
+     * @param $shop
+     * @param $planId
+     * @return id
+     */
+    public function addOrUpdateBilling($details, $shop, $planId)
+    {
+        $storeId = Store::getStoreIdFromShop($shop);
+        return Billing::addorUpdateBilling($details, $storeId, $planId);
+    }
+}
