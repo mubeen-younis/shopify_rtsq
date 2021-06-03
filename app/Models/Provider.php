@@ -1,0 +1,20 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Provider extends Model
+{
+    use HasFactory;
+
+    public static function getActiveProviders()
+    {
+        return self::leftJoin('provider_components', 'providers.id', 'provider_components.provider_id')
+            ->select('providers.*', 'slug')
+            ->where('status', 1)->orderBy('sort', 'ASC')->get();
+    }
+
+
+}

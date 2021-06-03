@@ -6,6 +6,7 @@ namespace App\CustomClasses;
 
 use App\Models\Configuration;
 use App\Models\Store;
+use Illuminate\Support\Facades\URL;
 
 class ShopifyFunctions
 {
@@ -17,7 +18,7 @@ class ShopifyFunctions
      */
     public function __construct()
     {
-        $this->apiVersion = '2021-04';
+        $this->apiVersion = '/admin/api/2021-04';
         $this->protocol = 'https://';
     }
 
@@ -28,7 +29,7 @@ class ShopifyFunctions
      */
     public function recurringChargeDetails($planDetails, $shop)
     {
-        $endPoint = 'https://' . $shop . '/admin/api/' . $this->apiVersion . '/recurring_application_charges.json';
+        $endPoint = 'https://' . $shop . $this->apiVersion . '/recurring_application_charges.json';
         $requestParams['recurring_application_charge'] = [
             'name' => $planDetails->name,
             'price' => $planDetails->price,
@@ -51,9 +52,30 @@ class ShopifyFunctions
      */
     public function chargeStatusDetails($chargeId, $shop)
     {
-        $endPoint = 'https://' . $shop . '/admin/api/' . $this->apiVersion . '/recurring_application_charges/' . $chargeId . '.json';
+        $endPoint = 'https://' . $shop . $this->apiVersion . '/recurring_application_charges/' . $chargeId . '.json';
         return $this->getRequestArray($endPoint, [], 'GET', $shop);
 
+    }
+
+    public function getWebhookDetails($topic, $shop, $hookAction)
+    {//createOrdersWebhook('orders/create', $appId);
+        $endPoint = 'https://' . $shop . $this->apiVersion . '/webhooks.json';
+        $hookUrl = URL::to('/');//$this->postData['url'];
+        dd(2, $hookUrl, $endPoint);
+        $hookAction = 'update_shipping_details'; //$this->postData['hook_action'];
+//            $topic = 'orders/create';
+        if ($topic != '') {
+            $topicParam = '&topic_slug=' . str_replace('/', '_', $topic);
+            $webhook_array['webhook'] = array(
+                "topic" => $topic,
+                "address" => $hookUrl . "/" . $hookAction . "?shop=" . $shop . $topicParam,
+                "format" => "json",
+            );
+            $createWebhook = $this->createWebhook($webhook_array);
+        } else {
+            $createWebhook = 'topic missing';
+        }
+        return $createWebhook;
     }
 
 

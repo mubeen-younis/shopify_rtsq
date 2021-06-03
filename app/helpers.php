@@ -39,3 +39,44 @@ if (!function_exists('jsonEncode')) {
     }
 }
 
+if (!function_exists('removeKeyValues')) {
+    function removeKeyValues($toRemoveKeys, $fromArray)
+    {
+        foreach ($toRemoveKeys as $keys) {
+            unset($fromArray[$keys]);
+        }
+        return $fromArray;
+    }
+}
+
+if (!function_exists('removeCommonKeys')) {
+    function removeCommonKeys()
+    {
+        return ['provider_id', 'testType', 'store_id', 'store_url', 'installed_provider_id', 'providerRoute'];
+    }
+}
+
+if (!function_exists('arrayOfResponse')) {
+    function arrayOfResponse($error, $message, $data = array())
+    {
+        return ['error' => $error, 'message' => $message, 'data' => $data];
+    }
+}
+// TODO: Will get From DB
+if (!function_exists('WsEndpoint')) {
+    function WsEndpoint()
+    {
+        return "https://eniture-dev3.com/ws/index.php";
+    }
+}
+if (!function_exists('orderWebhookTopics')) {
+    function orderWebhookTopics()
+    {
+        return ['orders/create', 'orders/updated', 'orders/delete'];
+    }
+}
+
+
+
+
+

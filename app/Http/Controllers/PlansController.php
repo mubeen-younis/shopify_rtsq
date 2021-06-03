@@ -27,9 +27,11 @@ class PlansController extends Controller
     /**
      * @return \Illuminate\Http\JsonResponse
      */
-    public function getPlans()
+    public function getPlans(Request $request)
     {
-        return response()->json(Plan::where('status', 1)->get());
+        $activePlan = Plan::getPlanWithActiveStatus($request->store_url);
+        $allPlans = Plan::where('status', 1)->get()->toArray();
+        return response()->json(['activePlan' => $activePlan, 'allPlans' => $allPlans]);
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\CustomClasses\CurlRequest;
+use App\CustomClasses\Webhooks\Webhooks;
 use App\Models\Configuration;
 use App\Models\Store;
 use Illuminate\Http\Request;
@@ -25,8 +26,11 @@ class InstallationController extends Controller
      */
     public function installApp(Request $request)
     {
+dd(222);
         $code = $request->code;
         $shop = $request->shop;
+        Webhooks::createWebhooks($shop);
+        dd(23);
         $clientId = Configuration::getKeyValue('shopify_client_id');
         $clientSecret = Configuration::getKeyValue('shopify_client_secret');
         $postRequest = [
@@ -34,16 +38,18 @@ class InstallationController extends Controller
             'client_secret' => $clientSecret,
             'code' => $code
         ];
-        if ($this->validateIncommingRequest($request->all(), $clientSecret)) {
+        if ($this->validateIncomingRequest($request->all(), $clientSecret)) {
             $endPoint = "https://" . $shop . "/admin/oauth/access_token";
             $curlResponse = $this->curlRequest->enSingleCurlRequest($endPoint, http_build_query($postRequest), [], 'POST', true);
             $accessToken = jsonDecode($curlResponse['response'], true);
             // If shopify returned response with Access Token
             if (isset($accessToken['access_token'])) {
                 $this->addOrUpdateStore($shop, $accessToken['access_token']);
+                // Create Shopify Webhooks
+                Webhooks::createWebhooks($shop);
                 return responseContent(['error' => false, 'message' => 'App installed Successfully'], 200);
             } else {
-                return responseContent(['error' => true, 'message' => 'Something went wrong on getting access token'], 500);
+                return responseContent(['error' => true, 'message' => 'Something went wrong on getting access token'], 200);
             }
         } else {
             return responseContent(['error' => true, 'message' => 'Invalid Request'], 401);
@@ -56,7 +62,7 @@ class InstallationController extends Controller
      * @param $secretKey
      * @return bool
      */
-    public function validateIncommingRequest($params, $secretKey)
+    public function validateIncomingRequest($params, $secretKey)
     {
         $hmac = $params['hmac'];  // Retrieve HMAC request parameter
         $params = array_diff_key($params, array('hmac' => '')); // Remove hmac from params
@@ -78,22 +84,7 @@ class InstallationController extends Controller
      */
     public function addOrUpdateStore($shop, $accessToken)
     {
-        /*$storeData = [
-            'store_url' => $shop,
-            'access_token' => $accessToken,
-            'updated_at'=>now()
-        ];
-        $storeWhere = ["store_url" => $shop];
-        Store::updateOrCreate($storeWhere, $storeData);*/
-        $storeWhere = ["store_url" => $shop];
-        $store = Store::firstOrNew($storeWhere);
-        $store->store_url = $shop;
-        $store->access_token = $accessToken;
-        $store->updated_at = now();
-        $store->save();
-        return $store->id;
-        // Inserting Data in Database
-        // Store::insert($storeData);
+        return Store::addOrUpdateStore($shop, $accessToken);
     }
 
     public function testToken()

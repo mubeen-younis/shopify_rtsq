@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class InstalledProviders extends Model
+{
+    use HasFactory;
+
+    protected $table = 'installed_providers';
+
+    protected $fillable = ['status', 'connection_settings'];
+
+    public static function getStoreInstalledProviders($shop)
+    {
+        return self::join('providers', 'providers.id', 'installed_providers.provider_id')
+            ->leftjoin('provider_components', 'providers.id', 'provider_components.provider_id')
+            ->join('stores', 'stores.id', 'installed_providers.store_id')
+            ->select('providers.*', 'installed_providers.id as installed_provider_id', 'installed_providers.nickname', 'provider_components.slug')
+            ->where('stores.store_url', $shop)
+            ->get();
+    }
+
+    public static function getStoreInstalledProvider($installedId)
+    {
+        return self::join('providers', 'providers.id', 'installed_providers.provider_id')
+            ->leftjoin('provider_components', 'providers.id', 'provider_components.provider_id')
+            ->join('stores', 'stores.id', 'installed_providers.store_id')
+            ->select('providers.*', 'installed_providers.id as installed_provider_id', 'installed_providers.nickname', 'provider_components.slug')
+            ->where('installed_providers.id', $installedId)
+            ->first();
+    }
+
+    public static function getProviderConnSettings($id)
+    {
+        $settings = self::find($id);
+        return jsonDecode(optional($settings)->connection_settings);
+    }
+
+    public static function updateInstalledProviderStatus($id, $status)
+    {
+        self::where('id', $id)->update(['status' => $status]);
+        return responseContent(['error' => false, 'message' => 'Status Updated']);
+
+    }
+
+    public static function addOrUpdateProviderAndConSett($request, $connectionSettings)
+    {
+        try {
+            if (isset($request['installed_provider_id'])) {
+                $InsProvider = self::where('id', $request['installed_provider_id'])->first();
+                if (blank($InsProvider)) {
+                    return responseContent(['error' => true, 'message' => 'Provider Not Found']);
+                }
+                $message = 'Updated Successfully';
+                $save = 0;
+            } else {
+                $InsProvider = new InstalledProviders();
+                $InsProvider->status = 1;
+                $message = 'Added Successfully';
+                $save = 1;
+            }
+            $InsProvider->store_id = $request['store_id'];
+            $InsProvider->provider_id = $request['provider_id'];
+            $InsProvider->nickname = $request['nickname'];
+            $InsProvider->connection_settings = jsonEncode($connectionSettings);
+            $InsProvider->save();
+            $data = self::getStoreInstalledProvider($InsProvider->id);
+            return responseContent(arrayOfResponse(false, $message, ['installed_provider' => $data, 'save' => $save]));
+        } catch (\Exception $exception) {
+            return responseContent(['error' => true, 'message' => 'Something went wrong']);
+        }
+
+    }
+}
