@@ -8,6 +8,7 @@ use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
 use App\Models\Configuration;
 use App\Models\Store;
+use App\Models\StoreWebhooks;
 
 class Webhooks
 {
@@ -16,6 +17,9 @@ class Webhooks
     protected $ordersWebHookRoute;
     protected $draftOrdersWebHookRoute;
     protected $checkoutsWebHookRoute;
+    protected $ordersWebHookTopics;
+    protected $draftOrdersWebHookTopics;
+    protected $checkoutsWebHookTopics;
     protected $webHookRequests;
     protected $shop;
 
@@ -23,40 +27,68 @@ class Webhooks
     {
         $this->shopifyFuncs = new ShopifyFunctions();
         $this->curlRequest = new CurlRequest();
+        // WebHook Routes
         $this->ordersWebHookRoute = '/webhooks/orders';
         $this->draftOrdersWebHookRoute = '/webhooks/draft_orders';
         $this->checkoutsWebHookRoute = '/webhooks/checkouts';
+        $this->appUninstallWebHookRoute = '/webhooks/app/uninstall';
+        /////////////
+        // WebHook Topics
+        $this->ordersWebHookTopics = ['orders/create', 'orders/updated', 'orders/delete'];
+        $this->draftOrdersWebHookTopics = ['draft_orders/create', 'draft_orders/update', 'draft_orders/delete'];
+        $this->checkoutsWebHookTopics = ['checkouts/create', 'checkouts/update', 'checkouts/delete'];
+        $this->appUninstallWebhookTopic = 'app/uninstalled';
+        ////
         $this->webHookRequests = [];
     }
 
-    public static function createWebhooks($shop)
+    /**
+     * @param $shop
+     */
+    public static function webhooks($shop)
     {
-        (new self())->createAllWebhooks($shop);
+        (new self())->createWebhooks($shop);
     }
 
-    public function createAllWebhooks($shop)
+    /**
+     * @param $shop
+     */
+    public function createWebhooks($shop)
     {
-        dd(1);
         $this->shop = $shop;
         $this->orderWebhooks();
+        $this->draftOrderWebhooks();
+        $this->checkoutWebhooks();
+        $this->appUninstallWebhook();
+        $response = $this->curlRequest->enMultiCurl($this->webHookRequests, 'POST');
+        StoreWebhooks::saveWebHooksResponse(Store::getStoreIdFromShop($shop), $response);
     }
 
     public function orderWebhooks()
     {
-        $orderWebhooks = orderWebhookTopics();
-        foreach ($orderWebhooks as $topic) {
+        foreach ($this->ordersWebHookTopics as $topic) {
             $this->webHookRequests[$topic] = $this->shopifyFuncs->getWebhookDetails($topic, $this->shop, $this->ordersWebHookRoute);
         }
     }
 
     public function draftOrderWebhooks()
     {
-
+        foreach ($this->draftOrdersWebHookTopics as $topic) {
+            $this->webHookRequests[$topic] = $this->shopifyFuncs->getWebhookDetails($topic, $this->shop, $this->draftOrdersWebHookRoute);
+        }
     }
 
     public function checkoutWebhooks()
     {
+        foreach ($this->checkoutsWebHookTopics as $topic) {
+            $this->webHookRequests[$topic] = $this->shopifyFuncs->getWebhookDetails($topic, $this->shop, $this->checkoutsWebHookRoute);
+        }
+    }
 
+    public function appUninstallWebhook()
+    {
+        $this->webHookRequests[$this->appUninstallWebhookTopic] = $this->shopifyFuncs->getWebhookDetails($this->appUninstallWebhookTopic,
+            $this->shop, $this->appUninstallWebHookRoute);
     }
 
 }

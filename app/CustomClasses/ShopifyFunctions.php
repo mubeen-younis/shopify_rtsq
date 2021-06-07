@@ -12,6 +12,7 @@ class ShopifyFunctions
 {
     public $apiVersion;
     public $protocol;
+    protected $appUrl;
 
     /**
      * ShopifyFunctions constructor.
@@ -20,6 +21,7 @@ class ShopifyFunctions
     {
         $this->apiVersion = '/admin/api/2021-04';
         $this->protocol = 'https://';
+        $this->appUrl = URL::to('/api');
     }
 
     /**
@@ -38,11 +40,6 @@ class ShopifyFunctions
             'test' => true
         ];
         return $this->getRequestArray($endPoint, jsonEncode($requestParams), 'POST', $shop);
-        /*    return ['endpoint' => $endPoint,
-                'request' => jsonEncode($requestParams),
-                'method' => 'POST',
-                'headers' => $this->getHeaders($this->getAccessToken($shop))
-            ];*/
     }
 
     /**
@@ -60,22 +57,16 @@ class ShopifyFunctions
     public function getWebhookDetails($topic, $shop, $hookAction)
     {//createOrdersWebhook('orders/create', $appId);
         $endPoint = 'https://' . $shop . $this->apiVersion . '/webhooks.json';
-        $hookUrl = URL::to('/');//$this->postData['url'];
-        dd(2, $hookUrl, $endPoint);
-        $hookAction = 'update_shipping_details'; //$this->postData['hook_action'];
+        $topicParam = '&webhook_topic=' . str_replace('/', '_', $topic);
+        $hookUrl = $this->appUrl . $hookAction . "?shop=" . $shop . $topicParam;
 //            $topic = 'orders/create';
-        if ($topic != '') {
-            $topicParam = '&topic_slug=' . str_replace('/', '_', $topic);
-            $webhook_array['webhook'] = array(
-                "topic" => $topic,
-                "address" => $hookUrl . "/" . $hookAction . "?shop=" . $shop . $topicParam,
-                "format" => "json",
-            );
-            $createWebhook = $this->createWebhook($webhook_array);
-        } else {
-            $createWebhook = 'topic missing';
-        }
-        return $createWebhook;
+        $requestParams['webhook'] = [
+            "topic" => $topic,
+            "address" => $hookUrl,
+            "format" => "json",
+        ];
+
+        return $this->getRequestArray($endPoint, jsonEncode($requestParams), 'POST', $shop);
     }
 
 

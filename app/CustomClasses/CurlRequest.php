@@ -63,7 +63,7 @@ class CurlRequest
      * @param null $desc
      * @return array
      */
-    public function enMultiCurl($requestArr, $method, $desc = null)
+    public function enMultiCurl($requestArr, $method)
     {
         $reCallSmc3Request = false;
         $chs = [];
@@ -78,7 +78,7 @@ class CurlRequest
         foreach ($requestArr as $key => $request) {
 
             $requestData = $request['request'];
-            $header = $request['header'];
+            $header = $request['headers'];
             $hittingUrl = $request['endpoint'];
             // dd($requestData, $header, $hittingUrl);
             // init individual curl handle
@@ -86,8 +86,10 @@ class CurlRequest
             // set url
             curl_setopt($chs[$key], CURLOPT_URL, $hittingUrl);
             // check for post data and handle if present
-            curl_setopt($chs[$key], CURLOPT_POST, 1);
-            curl_setopt($chs[$key], CURLOPT_POSTFIELDS, $requestData);
+            if ($method == "POST") {
+                curl_setopt($chs[$key], CURLOPT_POST, 1);
+                curl_setopt($chs[$key], CURLOPT_POSTFIELDS, $requestData);
+            }
             curl_setopt($chs[$key], CURLOPT_RETURNTRANSFER, 1);
             curl_setopt($chs[$key], CURLOPT_SSL_VERIFYPEER, false);
             curl_setopt($chs[$key], CURLOPT_SSL_VERIFYHOST, 0);
@@ -106,8 +108,6 @@ class CurlRequest
 
         // cycle through requests
         foreach ($chs as $key => $ch) {
-            $smc3Key = explode('-', $key);
-
             $response = curl_multi_getcontent($ch);
 
             $info = curl_getinfo($ch);

@@ -57,24 +57,31 @@ if (!function_exists('removeCommonKeys')) {
 }
 
 if (!function_exists('arrayOfResponse')) {
-    function arrayOfResponse($error, $message, $data = array())
+    function arrayOfResponse($error, $message, $data = [], $errors = [])
     {
-        return ['error' => $error, 'message' => $message, 'data' => $data];
+        $resp = [];
+        $resp['error'] = $error;
+        $resp['message'] = $message;
+        if (!blank($data)) {
+            $resp['data'] = $data;
+        }
+        if (!blank($errors)) {
+            $resp['errors'] = $errors;
+        }
+        return $resp;
     }
 }
 // TODO: Will get From DB
 if (!function_exists('WsEndpoint')) {
     function WsEndpoint()
     {
+        // $url=Configuration::getKeyValue('ws_endpoint');
         return "https://eniture-dev3.com/ws/index.php";
     }
 }
-if (!function_exists('orderWebhookTopics')) {
-    function orderWebhookTopics()
-    {
-        return ['orders/create', 'orders/updated', 'orders/delete'];
-    }
-}
+
+
+
 
 
 

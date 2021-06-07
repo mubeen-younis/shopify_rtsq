@@ -4,11 +4,13 @@
 namespace App\CustomClasses\Fedex;
 
 
+use App\CustomClasses\CarrierProviders;
 use App\Models\InstalledProviders;
 use App\Models\Store;
 
-class Fedex
+class Fedex extends CarrierProviders
 {
+
     /**
      * @param $request
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
@@ -23,11 +25,11 @@ class Fedex
         $connectionSettings = removeKeyValues($toRemoveKeys, (array)$request);
         return InstalledProviders::addOrUpdateProviderAndConSett($request, $connectionSettings);
     }
-
-    public static function saveQuoteSettings($params)
-    {
-        dd(25);
-    }
+// You Can Override if you want to do customization in quote settings
+    /*  public static function saveQuoteSettings($params)
+      {
+          dd(29);
+      }*/
 
 
 }

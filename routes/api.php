@@ -3,7 +3,9 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\InstallationController;
+use App\Http\Controllers\LocationsController;
 use App\Http\Middleware\EnsureTokenIsValid;
+use App\Http\Middleware\EnsureWebhookIsValid;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,7 +23,17 @@ use App\Http\Middleware\EnsureTokenIsValid;
 });*/
 // Route for installing app
 Route::post('/install_app', [InstallationController::class, 'installApp']);
+Route::post('/install_app_from_shopify', [InstallationController::class, 'installAppFromShopify']);
 Route::post('/update_billing_status', [\App\Http\Controllers\PlansController::class, 'updateBillingStatus']);
+
+// WebHOOKS
+Route::middleware([EnsureWebhookIsValid::class])->group(function () {
+    Route::any('/webhooks/orders', [\App\Http\Controllers\WebhookController::class, 'ordersWebhook']);
+    Route::any('/webhooks/draft_orders', [\App\Http\Controllers\WebhookController::class, 'draftOrdersWebhook']);
+    Route::any('/webhooks/checkouts', [\App\Http\Controllers\WebhookController::class, 'checkoutsWebhook']);
+    Route::any('/webhooks/app/uninstall', [\App\Http\Controllers\WebhookController::class, 'uninstallAppWebhook']);
+});
+
 
 // Middleware for verifying signed signature in jwt
 Route::middleware([EnsureTokenIsValid::class])->group(function () {
@@ -42,6 +54,17 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
 
         // Will save , update quote settings of all carriers
         Route::post('/save_quote_sett/{provider}', [\App\Http\Controllers\SettingsController::class, 'saveQuoteSettings']);
+
+        /////// LOCATIONS
+        Route::post('/save_location', [LocationsController::class, 'store']);
+        Route::get('/get_warehouses', [LocationsController::class, 'warehouses']);
+        Route::get('/get_dropships', [LocationsController::class, 'dropships']);
+        Route::get('/get_location', [LocationsController::class, 'getSingleLocation']);
+        Route::get('/get_locations', [LocationsController::class, 'getLocations']);
+        Route::post('/delete_location', [LocationsController::class, 'deleteLocation']);
+        Route::get('/get_loc_from_zip/{zip_code}', [LocationsController::class, 'getLocationFromZip']);
+
+        ///
     });
 });
 
