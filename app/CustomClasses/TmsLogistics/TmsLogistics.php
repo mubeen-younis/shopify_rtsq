@@ -3,6 +3,7 @@
 
 namespace App\CustomClasses\TmsLogistics;
 
+use App\Constants\Constants;
 use App\CustomClasses\CarrierProviders;
 use App\Models\InstalledProviders;
 
@@ -10,7 +11,7 @@ class TmsLogistics extends CarrierProviders
 {
     public static function saveConnectionSettings($request)
     {
-        if (isset($request['testType']) && $request['testType'] == 1) {
+        if (isset($request['testType']) && $request['testType'] == Constants::TEST_TYPE) {
             return TmsLogTestConnection::testConnection($request);
         }
         // Removing Extra data from request

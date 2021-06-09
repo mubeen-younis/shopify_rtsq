@@ -10,15 +10,36 @@ class QuoteSettings extends Model
     use HasFactory;
 
     protected $table = 'quote_settings';
+    protected $fillable = ['installed_provider_id'];
 
-    public static function addOrUpdateQuoteSettings($insProvId, $quoteSettings)
+    /**
+     * @param $insProvId
+     * @param $quoteSett
+     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     */
+    public static function addOrUpdateQuoteSettings(int $insProvId, array $quoteSett)
     {
         $storeWhere = ['installed_provider_id' => $insProvId];
         $quoteSettings = self::firstOrNew($storeWhere);
         $quoteSettings->installed_provider_id = $insProvId;
-        $quoteSettings->webhooks = jsonEncode($quoteSettings);
+        $quoteSettings->settings = jsonEncode($quoteSett);
         $quoteSettings->updated_at = now();
         $quoteSettings->save();
-        return $quoteSettings->id;
+        return responseContent(arrayOfResponse(false, 'Quote settings saved successfully'));
+
+    }
+
+    /**
+     * @param $insProvId
+     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     */
+    public static function getQuoteSettings(int $insProvId)
+    {
+        $quoteSettings = self::where('id', $insProvId)->first();
+        if (!blank($quoteSettings)) {
+            return responseContent(arrayOfResponse(false, '', ['quote_settings' => jsonDecode($quoteSettings->settings)]));
+        }
+        return responseContent(arrayOfResponse(false, 'Quote Settings Not Found'));
+
     }
 }

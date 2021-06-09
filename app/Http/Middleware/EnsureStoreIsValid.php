@@ -23,16 +23,10 @@ class EnsureStoreIsValid
                 $request['store_id'] = $storeId;
                 return $next($request);
             } else {
-                return response()->json(['error' => true,
-                    'data' => [],
-                    'message' => 'Store NOt Found'
-                ], 401);
+                return responseContent(arrayOfResponse(true, 'Store Not Found'), 401);
             }
         } else {
-            return response()->json(['error' => true,
-                'data' => [],
-                'message' => 'Please Make Sure there is store url in request'
-            ], 401);
+            return responseContent(arrayOfResponse(true, 'Please Make Sure there is store url in request'), 401);
         }
     }
 }

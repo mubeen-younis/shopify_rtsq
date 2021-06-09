@@ -62,9 +62,9 @@ if (!function_exists('arrayOfResponse')) {
         $resp = [];
         $resp['error'] = $error;
         $resp['message'] = $message;
-        if (!blank($data)) {
-            $resp['data'] = $data;
-        }
+        // if (!blank($data)) {
+        $resp['data'] = $data;
+        // }
         if (!blank($errors)) {
             $resp['errors'] = $errors;
         }

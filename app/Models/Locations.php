@@ -27,4 +27,13 @@ class Locations extends Model
         }
         return responseContent(arrayOfResponse(false, '', ['locations' => $locations]));
     }
+
+    public static function locations($warehouseWhere)
+    {
+        $locations = Locations::where($warehouseWhere)->get();
+        if (!blank($locations)) {
+            return $locations;
+        }
+        return [];
+    }
 }

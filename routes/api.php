@@ -54,6 +54,7 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
 
         // Will save , update quote settings of all carriers
         Route::post('/save_quote_sett/{provider}', [\App\Http\Controllers\SettingsController::class, 'saveQuoteSettings']);
+        Route::get('/get_quote_sett/{provider}', [\App\Http\Controllers\SettingsController::class, 'getQuoteSettings']);
 
         /////// LOCATIONS
         Route::post('/save_location', [LocationsController::class, 'store']);
@@ -62,7 +63,7 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         Route::get('/get_location', [LocationsController::class, 'getSingleLocation']);
         Route::get('/get_locations', [LocationsController::class, 'getLocations']);
         Route::post('/delete_location', [LocationsController::class, 'deleteLocation']);
-        Route::get('/get_loc_from_zip/{zip_code}', [LocationsController::class, 'getLocationFromZip']);
+        Route::get('/get_loc_from_zip', [LocationsController::class, 'getLocationFromZip']);
 
         ///
     });

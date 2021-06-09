@@ -36,6 +36,16 @@ class SettingsController extends Controller
         }
     }
 
+    public function getQuoteSettings(Request $request, $provider)
+    {
+        $providerClass = $this->getProviderClass($provider);
+        if (class_exists($providerClass)) {
+            return $providerClass::getQuoteSettings($request->all());
+        } else {
+            return responseContent(['error' => true, 'message' => 'Class Not Found']);
+        }
+    }
+
     /**
      * @param $provider
      * @return string

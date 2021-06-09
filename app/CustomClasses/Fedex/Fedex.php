@@ -4,6 +4,7 @@
 namespace App\CustomClasses\Fedex;
 
 
+use App\Constants\Constants;
 use App\CustomClasses\CarrierProviders;
 use App\Models\InstalledProviders;
 use App\Models\Store;
@@ -17,7 +18,7 @@ class Fedex extends CarrierProviders
      */
     public static function saveConnectionSettings($request)
     {
-        if (isset($request['testType']) && $request['testType'] == 1) {
+        if (isset($request['testType']) && $request['testType'] == Constants::TEST_TYPE) {
             return FedexTestConnection::testConnection($request);
         }
         // Removing Extra data from request

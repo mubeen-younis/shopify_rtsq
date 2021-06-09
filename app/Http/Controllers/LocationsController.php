@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Constants\Constants;
 use App\CustomClasses\CurlRequest;
 use App\Models\Configuration;
 use App\Models\Locations;
@@ -15,7 +16,6 @@ class LocationsController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public $googleURL = 'https://eniture.com/ws/addon/google-location.php';
     public $curlRequest;
 
     public function __construct()
@@ -23,9 +23,18 @@ class LocationsController extends Controller
         $this->curlRequest = new CurlRequest();
     }
 
+    public function getLocations(Request $request)
+    {
+        $storeId = $request->store_id;
+        $warehouses = Locations::locations(['type' => Constants::WAREHOUSE, 'store_id' => $storeId]);
+        $dropships = Locations::locations(['type' => Constants::DROPSHIP, 'store_id' => $storeId]);
+        return responseContent(arrayOfResponse(false, '', ['warehouses' => $warehouses,
+            'dropships' => $dropships]));
+    }
+
     public function warehouses()
     {
-        $warehouses = Locations::where('type', '=', '1')->get();
+        $warehouses = Locations::where('type', '=', Constants::WAREHOUSE)->get();
         if (!blank($warehouses)) {
             return responseContent(arrayOfResponse(false, '', ['warehouses' => $warehouses]));
         }
@@ -34,7 +43,7 @@ class LocationsController extends Controller
 
     public function dropships()
     {
-        $dropships = Locations::where('type', '=', '2')->get();
+        $dropships = Locations::where('type', '=', Constants::DROPSHIP)->get();
         if (!blank($dropships)) {
             return responseContent(arrayOfResponse(false, '', ['dropships' => $dropships]));
         }
@@ -63,9 +72,9 @@ class LocationsController extends Controller
             return responseContent(arrayOfResponse(true, 'Validation Errors', [], $validator->errors()->all()));
         }
 
-        if (isset($request->location_type) && $request->location_type == 1) {
+        if (isset($request->location_type) && $request->location_type == Constants::WAREHOUSE) {
             $resp = $this->saveWarehouseAddress($request);
-        } elseif (isset($request->location_type) && $request->location_type == 2) {
+        } elseif (isset($request->location_type) && $request->location_type == Constants::DROPSHIP) {
             $resp = $this->saveDropshipAddress($request);
         } else {
             return responseContent(arrayOfResponse(true, 'Request Not Properly Formatted', []));
@@ -85,7 +94,7 @@ class LocationsController extends Controller
 
         if (!empty($request->location_id)) {
             $method = "Updated";
-            $location = Locations::where('id', $request->location_id)->where('type', 1)->first();
+            $location = Locations::where('id', $request->location_id)->where('type', Constants::WAREHOUSE)->first();
 
             if ($location === null) {
                 return arrayOfResponse(true, 'Incorrect Location Id');
@@ -94,14 +103,14 @@ class LocationsController extends Controller
             // Checking if zipcode matches with current location saved record
             // its important when updating to know whether a zip exists on any other record or not
             if ($location->zip_code != $request->zip_code) {
-                if (Locations::where('zip_code', $request->zip_code)->where('type', 1)->exists()) {
+                if (Locations::where('zip_code', $request->zip_code)->where('type', Constants::WAREHOUSE)->exists()) {
                     return arrayOfResponse(true, 'Warehouse address with this zipcode already exists');
                 }
             }
         } else {
             $location = new Locations();
 
-            if (Locations::where('zip_code', $request->zip_code)->where('type', 1)->exists()) {
+            if (Locations::where('zip_code', $request->zip_code)->where('type', Constants::WAREHOUSE)->exists()) {
                 return arrayOfResponse(true, 'Warehouse already exists');
             }
         }
@@ -119,21 +128,21 @@ class LocationsController extends Controller
         $callBy = "Dropship";
         if (!empty($request->location_id)) {
             $method = "Updated";
-            $location = Locations::where('id', $request->location_id)->where('type', 2)->first();
+            $location = Locations::where('id', $request->location_id)->where('type', Constants::DROPSHIP)->first();
             if ($location === null) {
                 return arrayOfResponse(true, 'Incorrect Location Id');
             }
             // Checking if zipcode matches with current location saved record
             // its important when updating to know whether a zip exists on any other record or not
             if ($location->zip_code != $request->zip_code) {
-                if (Locations::where('zip_code', $request->zip_code)->where('type', 2)->exists()) {
+                if (Locations::where('zip_code', $request->zip_code)->where('type', Constants::DROPSHIP)->exists()) {
                     return arrayOfResponse(true, 'Dropship address with this zipcode already exists');
 
                 }
             }
         } else {
             $location = new Locations();
-            if (Locations::where('zip_code', $request->zip_code)->where('type', 2)->exists()) {
+            if (Locations::where('zip_code', $request->zip_code)->where('type', Constants::DROPSHIP)->exists()) {
                 return arrayOfResponse(true, 'Dropship already exists');
             }
         }
@@ -172,19 +181,19 @@ class LocationsController extends Controller
                 'ld_enable_supress' => $request->ld_enable_supress ?? '',
                 'instore_pickup_data' => [
                     'miles' => $request->instore_miles ?? '',
-                    'postalCodes' => (!empty($request->instore_zipcodes)) ? implode(',', $request->instore_zipcodes) : '',
+                    'postalCodes' => !empty($request->instore_zipcodes) ? implode(',', $request->instore_zipcodes) : '',
                     'checkout_description' => $request->instock_description ?? '',
                 ],
                 'local_delivery_data' => [
                     'miles' => $request->ld_miles ?? '',
-                    'postalCodes' => (!empty($request->ld_zipcodes)) ? implode(',', $request->ld_zipcodes) : '',
+                    'postalCodes' => !empty($request->ld_zipcodes) ? implode(',', $request->ld_zipcodes) : '',
                     'local_delivery_fee' => $request->ld_fee ?? '',
                     'checkout_description' => $request->ld_description ?? '',
                 ],
             ];
             $location->additionals = jsonEncode($additionals);
             $location->save();
-            return arrayOfResponse(false, 'Successfully ' . $method . ' ' . $callBy . ' Address');
+            return arrayOfResponse(false, 'Successfully ' . $method . ' ' . $callBy . ' Address', ['location_id' => $location->id]);
         } catch (\Exception $exception) {
             return arrayOfResponse(true, $exception->getMessage());
         }
@@ -201,15 +210,6 @@ class LocationsController extends Controller
         return Locations::getLocationById($request->location_id);
     }
 
-    /**
-     * @param Request $request
-     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
-     */
-    public function getLocations(Request $request)
-    {
-        return Locations::getLocations($request->store_id);
-
-    }
 
     /**
      * @param Request $request
@@ -234,10 +234,11 @@ class LocationsController extends Controller
      */
     public function getLocationFromZip(Request $request)
     {
-        if (empty($request->zip_code)) {
+        $zipCode = $request->zip_code;
+        if (empty($zipCode)) {
             return responseContent(arrayOfResponse(true, 'No valid zip Code provided'));
         }
-        $zipCode = $request->zip_code;
+
         // TODO: Will Get Configuration Key From DB
         // $apiKey=Configuration::getKeyValue('google_api_key');
         $apiKey = 'AIzaSyADPlm4GliK0B0HpHn6kKLJ2XAH7b3hd2w';
