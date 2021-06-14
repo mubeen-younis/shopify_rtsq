@@ -20,4 +20,11 @@ class TmsLogistics extends CarrierProviders
         return InstalledProviders::addOrUpdateProviderAndConSett($request, $connectionSettings);
     }
 
+    public static function getProviderQuoteRequest($provSett, $objectData)
+    {
+        $abc[90]='kdkd';
+        return 1;
+        return TmsLogisticsCompileQuotes::getQuotesRequest();
+    }
+
 }

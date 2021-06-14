@@ -17,15 +17,21 @@ class QuoteSettings extends Model
      * @param $quoteSett
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      */
-    public static function addOrUpdateQuoteSettings(int $insProvId, array $quoteSett)
+    public static function addOrUpdateQuoteSettings($insProvId, $quoteSett)
     {
-        $storeWhere = ['installed_provider_id' => $insProvId];
-        $quoteSettings = self::firstOrNew($storeWhere);
-        $quoteSettings->installed_provider_id = $insProvId;
-        $quoteSettings->settings = jsonEncode($quoteSett);
-        $quoteSettings->updated_at = now();
-        $quoteSettings->save();
-        return responseContent(arrayOfResponse(false, 'Quote settings saved successfully'));
+        //$quoteSett = ["abc"];
+        try {
+            $storeWhere = ['installed_provider_id' => $insProvId];
+            $quoteSettings = self::firstOrNew($storeWhere);
+            $quoteSettings->installed_provider_id = $insProvId;
+            $quoteSettings->settings = !empty($quoteSett) ? jsonEncode($quoteSett) : json_encode([]);
+            $quoteSettings->updated_at = now();
+            $quoteSettings->save();
+            return responseContent(arrayOfResponse(false, 'Quote settings saved successfully'));
+        } catch (\Exception $exception) {
+            return responseContent(arrayOfResponse(true, $exception->getMessage()));
+
+        }
 
     }
 
@@ -35,11 +41,11 @@ class QuoteSettings extends Model
      */
     public static function getQuoteSettings(int $insProvId)
     {
-        $quoteSettings = self::where('id', $insProvId)->first();
+        $quoteSettings = self::where('installed_provider_id', $insProvId)->first();
         if (!blank($quoteSettings)) {
             return responseContent(arrayOfResponse(false, '', ['quote_settings' => jsonDecode($quoteSettings->settings)]));
         }
-        return responseContent(arrayOfResponse(false, 'Quote Settings Not Found'));
+        return responseContent(arrayOfResponse(true, 'Quote Settings Not Found'));
 
     }
 }

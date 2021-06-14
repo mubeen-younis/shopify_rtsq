@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\CustomClasses\CurlRequest;
+use App\CustomClasses\Webhooks\CarrierService;
 use App\CustomClasses\Webhooks\Webhooks;
 use App\Models\Configuration;
 use App\Models\Store;
@@ -27,8 +28,10 @@ class InstallationController extends Controller
      */
     public function installApp(Request $request)
     {
+
         $code = $request->code;
         $shop = $request->shop;
+        // CarrierService::registerCarrierService($shop);
         $clientId = Configuration::getKeyValue('shopify_client_id');
         $clientSecret = Configuration::getKeyValue('shopify_client_secret');
         $postRequest = [
@@ -46,6 +49,8 @@ class InstallationController extends Controller
                 $this->addOrUpdateStore($shop, $accessToken['access_token']);
                 // Create Shopify Webhooks
                 Webhooks::webhooks($shop);
+                // Registering Service For Rates
+                CarrierService::registerCarrierService($shop);
                 return responseContent(['error' => false, 'message' => 'App installed Successfully'], 200);
             } else {
                 return responseContent(['error' => true, 'message' => 'Something went wrong on getting access token'], 200);
@@ -69,7 +74,10 @@ class InstallationController extends Controller
                 Log::info('Store does not exist in DB');
                 return (arrayOfResponse(true, 'Shop does not exist', []));
             }
-        }
+        }/*else{
+            return (arrayOfResponse(true, 'Not validated shopify request', []));
+
+        }*/
 
     }
 

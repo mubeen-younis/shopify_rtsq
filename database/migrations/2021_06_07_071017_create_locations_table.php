@@ -16,15 +16,16 @@ class CreateLocationsTable extends Migration
         Schema::create('locations', function (Blueprint $table) {
             $table->increments('id');
             $table->string('nickname', 100)->nullable();
-            $table->unsignedBigInteger('store_id');
-            $table->foreign('store_id')
-                ->references('id')->on('stores');
+            $table->integer('store_id')->unsigned();
+            $table->foreign('store_id')->references('id')->on('stores');
             $table->tinyInteger('type');
             $table->string('city', 50);
             $table->string('state', 50);
             $table->string('zip_code', 50);
             $table->string('country', 20);
-            $table->json('additionals');
+            $table->string('address', 100)->nullable();
+            $table->string('apartment', 100)->nullable();
+            $table->json('additionals')->nullable();
             $table->timestamps();
         });
     }

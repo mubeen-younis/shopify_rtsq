@@ -8,6 +8,7 @@ use App\Constants\Constants;
 use App\CustomClasses\CarrierProviders;
 use App\Models\InstalledProviders;
 use App\Models\Store;
+use Illuminate\Support\Facades\URL;
 
 class Fedex extends CarrierProviders
 {
@@ -16,6 +17,8 @@ class Fedex extends CarrierProviders
      * @param $request
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      */
+    public static $provRequestArray;
+
     public static function saveConnectionSettings($request)
     {
         if (isset($request['testType']) && $request['testType'] == Constants::TEST_TYPE) {
@@ -31,6 +34,16 @@ class Fedex extends CarrierProviders
       {
           dd(29);
       }*/
+
+    public static function getProviderQuoteRequest($provSett, $objectData)
+    {
+        return FedexCompileQuotes::getQuotesRequest($provSett, $objectData);
+    }
+
+    public static function getProviderRatesResponse($response, $providerId, $objectData)
+    {
+        dd(26, $response, $providerId);
+    }
 
 
 }

@@ -22,9 +22,12 @@ use App\Http\Middleware\EnsureWebhookIsValid;
     return $request->user();
 });*/
 // Route for installing app
+
 Route::post('/install_app', [InstallationController::class, 'installApp']);
 Route::post('/install_app_from_shopify', [InstallationController::class, 'installAppFromShopify']);
 Route::post('/update_billing_status', [\App\Http\Controllers\PlansController::class, 'updateBillingStatus']);
+
+Route::post('/get_quote', [\App\Http\Controllers\QuoteController::class, 'getQuote']);
 
 // WebHOOKS
 Route::middleware([EnsureWebhookIsValid::class])->group(function () {
@@ -60,14 +63,18 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         Route::post('/save_location', [LocationsController::class, 'store']);
         Route::get('/get_warehouses', [LocationsController::class, 'warehouses']);
         Route::get('/get_dropships', [LocationsController::class, 'dropships']);
-        Route::get('/get_location', [LocationsController::class, 'getSingleLocation']);
+        Route::get('/get_location', [LocationsController::class, 'getLocation']);
         Route::get('/get_locations', [LocationsController::class, 'getLocations']);
         Route::post('/delete_location', [LocationsController::class, 'deleteLocation']);
         Route::get('/get_loc_from_zip', [LocationsController::class, 'getLocationFromZip']);
+        //Route::get('/testjob', [LocationsController::class, 'testJob']);
+
 
         ///
     });
 });
+Route::get('/testjob', [LocationsController::class, 'testJob']);
+Route::post('/test_hit', [LocationsController::class, 'testHit']);
 
 
 

@@ -90,5 +90,6 @@ class Webhooks
         $this->webHookRequests[$this->appUninstallWebhookTopic] = $this->shopifyFuncs->getWebhookDetails($this->appUninstallWebhookTopic,
             $this->shop, $this->appUninstallWebHookRoute);
     }
+    
 
 }

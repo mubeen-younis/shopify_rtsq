@@ -24,4 +24,14 @@ class CdnLogistics extends CarrierProviders
         return InstalledProviders::addOrUpdateProviderAndConSett($request, $connectionSettings);
     }
 
+    public static function getProviderQuoteRequest($provSett, $objectData)
+    {
+        return CdnLogisticsCompileQuotes::getQuotesRequest($provSett, $objectData);
+    }
+
+    public static function getProviderRatesResponse($response, $providerId, $objectData)
+    {
+        dd(26, $response, $providerId);
+    }
+
 }

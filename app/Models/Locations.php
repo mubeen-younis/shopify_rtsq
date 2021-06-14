@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Constants\Constants;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -31,6 +32,19 @@ class Locations extends Model
     public static function locations($warehouseWhere)
     {
         $locations = Locations::where($warehouseWhere)->get();
+        if (!blank($locations)) {
+            return $locations;
+        }
+        return [];
+    }
+
+    public static function getWarehouse($warehouseId = null)
+    {
+        if ($warehouseId === null) {
+            $locations = Locations::where('type', Constants::WAREHOUSE)->first();
+        } else {
+            $locations = Locations::where('id', $warehouseId)->first();
+        }
         if (!blank($locations)) {
             return $locations;
         }

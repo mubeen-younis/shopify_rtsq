@@ -65,7 +65,6 @@ class CurlRequest
      */
     public function enMultiCurl($requestArr, $method)
     {
-        $reCallSmc3Request = false;
         $chs = [];
         // create array for responses
         $responses = [];
@@ -156,9 +155,6 @@ class CurlRequest
         }
 
         curl_close($soap_do);
-        if ($desc != null) {
-            ActivityLog::activity($desc, json_encode($request), json_encode($result));
-        }
         $this->curlResponse['status'] = true;
         $this->curlResponse['response'] = $result;
         $this->curlResponse['headers'] = $headers;

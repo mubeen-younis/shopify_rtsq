@@ -4,6 +4,7 @@
 namespace App\CustomClasses;
 
 
+use App\Constants\Constants;
 use App\Models\Configuration;
 use App\Models\Store;
 use Illuminate\Support\Facades\URL;
@@ -66,6 +67,17 @@ class ShopifyFunctions
             "format" => "json",
         ];
 
+        return $this->getRequestArray($endPoint, jsonEncode($requestParams), 'POST', $shop);
+    }
+
+    public function registerCarrierServiceDetails($shop)
+    {
+        $endPoint = 'https://' . $shop . $this->apiVersion . '/carrier_services.json';
+        $requestParams['carrier_service'] = [
+            'name' => Constants::APP_NAME,
+            'callback_url' => $this->protocol . Configuration::getKeyValue('carrier_service_url') . '?shop=' . $shop,
+            'service_discovery' => true
+        ];
         return $this->getRequestArray($endPoint, jsonEncode($requestParams), 'POST', $shop);
     }
 

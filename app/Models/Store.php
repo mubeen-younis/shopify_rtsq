@@ -21,9 +21,15 @@ class Store extends Model
 
     public static function getStoreIdFromShop($shop)
     {
+
         $store = self::where('store_url', $shop)
             ->select('id')->first();
         return optional($store)->id;
+    }
+
+    public function testFunc()
+    {
+        dd(4, $this->shop);
     }
 
     public static function addOrUpdateStore($shop, $accessToken)

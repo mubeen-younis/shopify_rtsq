@@ -33,7 +33,7 @@ if (!function_exists('jsonEncode')) {
     function jsonEncode($json)
     {
         if (blank($json)) {
-            return [];
+            return json_encode([]);
         }
         return json_encode($json);
     }
@@ -71,12 +71,22 @@ if (!function_exists('arrayOfResponse')) {
         return $resp;
     }
 }
+
 // TODO: Will get From DB
 if (!function_exists('WsEndpoint')) {
     function WsEndpoint()
     {
         // $url=Configuration::getKeyValue('ws_endpoint');
         return "https://eniture-dev3.com/ws/index.php";
+    }
+}
+
+if (!function_exists('getObjectData')) {
+    function getObjectData($object, $toRemoveKeysFromObject)
+    {
+        $data = get_object_vars($object);
+        $filteredData = removeKeyValues($toRemoveKeysFromObject, $data);
+        return $filteredData;
     }
 }
 

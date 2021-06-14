@@ -4,9 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Constants\Constants;
 use App\CustomClasses\CurlRequest;
+use App\Jobs\TestJob;
 use App\Models\Configuration;
 use App\Models\Locations;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
 class LocationsController extends Controller
@@ -174,25 +177,33 @@ class LocationsController extends Controller
             $location->city = $request->city;
             $location->state = $request->state;
             $location->country = $request->country;
-            //$location->additionals = json_encode($request->all());
-            $additionals = [
-                'instore_pickup' => $request->enable_instore ?? '',
-                'local_delivery' => $request->enable_ld ?? '',
-                'ld_enable_supress' => $request->ld_enable_supress ?? '',
-                'instore_pickup_data' => [
-                    'miles' => $request->instore_miles ?? '',
-                    'postalCodes' => !empty($request->instore_zipcodes) ? implode(',', $request->instore_zipcodes) : '',
-                    'checkout_description' => $request->instock_description ?? '',
-                ],
-                'local_delivery_data' => [
-                    'miles' => $request->ld_miles ?? '',
-                    'postalCodes' => !empty($request->ld_zipcodes) ? implode(',', $request->ld_zipcodes) : '',
-                    'local_delivery_fee' => $request->ld_fee ?? '',
-                    'checkout_description' => $request->ld_description ?? '',
-                ],
-            ];
+
+            $location->address = $request->address;
+            $location->apartment = $request->apartment;
+            // Removing extra data from request
+            $additionals = $request->except(['location_id', 'zip_code', 'city', 'state',
+                'country', 'address', 'apartment', 'store_id', 'store_url', 'location_type']);
             $location->additionals = jsonEncode($additionals);
-            $location->save();
+            $additionals =
+                /*         $additionals = [
+                             'instore_pickup' => $request->enable_instore ?? '',
+                             'local_delivery' => $request->enable_ld ?? '',
+                             'ld_enable_supress' => $request->ld_enable_supress ?? '',
+                             'instore_pickup_data' => [
+                                 'miles' => $request->instore_miles ?? '',
+                                 'postalCodes' => !empty($request->instore_zipcodes) ? implode(',', $request->instore_zipcodes) : '',
+                                 'checkout_description' => $request->instock_description ?? '',
+                             ],
+                             'local_delivery_data' => [
+                                 'miles' => $request->ld_miles ?? '',
+                                 'postalCodes' => !empty($request->ld_zipcodes) ? implode(',', $request->ld_zipcodes) : '',
+                                 'local_delivery_fee' => $request->ld_fee ?? '',
+                                 'checkout_description' => $request->ld_description ?? '',
+                             ],
+                         ];*/
+
+
+                $location->save();
             return arrayOfResponse(false, 'Successfully ' . $method . ' ' . $callBy . ' Address', ['location_id' => $location->id]);
         } catch (\Exception $exception) {
             return arrayOfResponse(true, $exception->getMessage());
@@ -218,7 +229,7 @@ class LocationsController extends Controller
     public function deleteLocation(Request $request)
     {
         if (empty($request->location_id)) {
-            return responseContent(arrayOfResponse(true, 'No Location Id'));
+            return responseContent(arrayOfResponse(true, 'No location Id'));
         }
         if (Locations::where('id', $request->location_id)->exists()) {
             Locations::where('id', $request->location_id)->delete();
@@ -290,5 +301,18 @@ class LocationsController extends Controller
         }
     }
 
+    public function testJob()
+    {
+        // TODO: Need to have SUpervisor Installed on server to execute queues , if we dispatch without afterresponse
+        // TestJob::dispatch();
+        //TestJob::dispatchAfterResponse();
+        dispatch(new TestJob())->afterResponse();
+        Log::info('Dispatch executed');
+        echo 23;
+    }
 
+    public function testHit()
+    {
+        return response()->json(['jfjjff']);
+    }
 }

@@ -28,7 +28,7 @@ class SettingsController extends Controller
      */
     public function saveQuoteSettings(Request $request, $provider)
     {
-        $providerClass = $this->getProviderClass($provider);
+        $providerClass = self::getProviderClass($provider);
         if (class_exists($providerClass)) {
             return $providerClass::saveQuoteSettings($request->all());
         } else {
@@ -38,7 +38,7 @@ class SettingsController extends Controller
 
     public function getQuoteSettings(Request $request, $provider)
     {
-        $providerClass = $this->getProviderClass($provider);
+        $providerClass = self::getProviderClass($provider);
         if (class_exists($providerClass)) {
             return $providerClass::getQuoteSettings($request->all());
         } else {
@@ -50,7 +50,7 @@ class SettingsController extends Controller
      * @param $provider
      * @return string
      */
-    public function getProviderClass($provider)
+    public static function getProviderClass($provider)
     {
         // Calling Provider CLass to save,update, or test connection settings
         return 'App\\CustomClasses\\' . $provider . '\\' . $provider;
