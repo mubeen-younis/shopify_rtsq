@@ -31,7 +31,7 @@ class CdnLogistics extends CarrierProviders
 
     public static function getProviderRatesResponse($response, $providerId, $objectData)
     {
-        dd(26, $response, $providerId);
+        return CdnLogisticsCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
 }

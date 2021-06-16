@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class LocationsController extends Controller
 {
@@ -97,7 +98,7 @@ class LocationsController extends Controller
 
         if (!empty($request->location_id)) {
             $method = "Updated";
-            $location = Locations::where('id', $request->location_id)->where('type', Constants::WAREHOUSE)->first();
+            $location = Locations::where('uuid', $request->location_id)->where('type', Constants::WAREHOUSE)->first();
 
             if ($location === null) {
                 return arrayOfResponse(true, 'Incorrect Location Id');
@@ -131,7 +132,7 @@ class LocationsController extends Controller
         $callBy = "Dropship";
         if (!empty($request->location_id)) {
             $method = "Updated";
-            $location = Locations::where('id', $request->location_id)->where('type', Constants::DROPSHIP)->first();
+            $location = Locations::where('uuid', $request->location_id)->where('type', Constants::DROPSHIP)->first();
             if ($location === null) {
                 return arrayOfResponse(true, 'Incorrect Location Id');
             }
@@ -167,10 +168,13 @@ class LocationsController extends Controller
             $nickname = $request->nickname;
         }
         try {
-            if (Locations::where('id', $request->id)->exists()) {
-                $location = Locations::where('id', $request->id)->first();
-            }
+            /*  if (Locations::where('id', $request->id)->exists()) {
+                  $location = Locations::where('id', $request->id)->first();
+              }*/
             $location->nickname = $nickname;
+            if (!$location->exists) {
+                $location->uuid = Str::orderedUuid()->toString();
+            }
             $location->store_id = $request->store_id;
             $location->type = $request->location_type;
             $location->zip_code = $request->zip_code;
@@ -204,7 +208,7 @@ class LocationsController extends Controller
 
 
                 $location->save();
-            return arrayOfResponse(false, 'Successfully ' . $method . ' ' . $callBy . ' Address', ['location_id' => $location->id]);
+            return arrayOfResponse(false, 'Successfully ' . $method . ' ' . $callBy . ' Address', ['location_id' => $location->uuid]);
         } catch (\Exception $exception) {
             return arrayOfResponse(true, $exception->getMessage());
         }
@@ -231,8 +235,8 @@ class LocationsController extends Controller
         if (empty($request->location_id)) {
             return responseContent(arrayOfResponse(true, 'No location Id'));
         }
-        if (Locations::where('id', $request->location_id)->exists()) {
-            Locations::where('id', $request->location_id)->delete();
+        if (Locations::where('uuid', $request->location_id)->exists()) {
+            Locations::where('uuid', $request->location_id)->delete();
             return responseContent(arrayOfResponse(false, 'Location deleted successfully'));
         } else {
             return responseContent(arrayOfResponse(true, 'No location exists against this Id'));

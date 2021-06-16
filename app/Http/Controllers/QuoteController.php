@@ -58,6 +58,7 @@ class QuoteController extends Controller
         // Getting Installed Providers and there Quote Settings and Connection Settings
         $this->installedProviders = optional(InstalledProviders::getStoreInstalledProvidersById($this->shopId))->toArray();
         Log::info('Installed Providers Quote Settings and Connection Settings', $this->installedProviders);
+
         // If No Provider Found
         if (blank($this->installedProviders)) {
             Log::info('No installed Providers Found');
@@ -92,7 +93,6 @@ class QuoteController extends Controller
             //Fedex-2[32555]
             $this->quotesRequest[$providerName . '-' . $installedProvId] = $providerClass::getProviderQuoteRequest($provider, getObjectData($this, [])
             );
-
         }
 
     }
@@ -101,11 +101,11 @@ class QuoteController extends Controller
     public function getQuotesFromWs()
     {
         $this->quotesResponse = CarrierProviders::getQuotesFromWs($this->quotesRequest);
-        dd(33,$this->quotesResponse);
     }
 
     public function getFinalRatesResponse()
     {
+        $ratesResponse = [];
         foreach ($this->quotesResponse as $providerWithId => $response) {
             $providerWithId = explode('-', $providerWithId);
             // $providerWithId[0]= Provider Name
@@ -117,10 +117,11 @@ class QuoteController extends Controller
                 Log::info('Class Not Found Providers Response ' . $providerClass);
                 continue;
             }
-            $this->finalRatesResponse['rates'] = array_merge($this->finalRatesResponse, $providerClass::getProviderRatesResponse($response, $providerId, getObjectData($this, [])
+            $ratesResponse = array_merge($ratesResponse, $providerClass::getProviderRatesResponse($response, $providerId, getObjectData($this, [])
             ));
 
         }
+        $this->finalRatesResponse['rates'] = $ratesResponse;
     }
 
     public function testRatesResponse()

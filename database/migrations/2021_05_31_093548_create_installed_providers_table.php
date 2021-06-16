@@ -16,6 +16,7 @@ class CreateInstalledProvidersTable extends Migration
         Schema::create('installed_providers', function (Blueprint $table) {
             $table->engine = 'InnoDB';
             $table->increments('id');
+            $table->uuid('uuid');
             $table->integer('provider_id')->unsigned();
             $table->foreign('provider_id')->references('id')->on('providers');
             $table->integer('store_id')->unsigned();

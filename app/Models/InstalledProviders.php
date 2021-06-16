@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class InstalledProviders extends Model
 {
@@ -18,7 +19,10 @@ class InstalledProviders extends Model
         return self::join('providers', 'providers.id', 'installed_providers.provider_id')
             ->leftjoin('provider_components', 'providers.id', 'provider_components.provider_id')
             ->join('stores', 'stores.id', 'installed_providers.store_id')
-            ->select('providers.*', 'installed_providers.id as installed_provider_id', 'installed_providers.nickname', 'provider_components.slug')
+            ->leftjoin('quote_settings', 'quote_settings.installed_provider_id', 'installed_providers.id')
+            ->select('providers.*', 'installed_providers.id as installed_provider_id', 'installed_providers.status as status'
+                , 'installed_providers.uuid as uuid', 'installed_providers.nickname', 'provider_components.slug'
+                , 'quote_settings.uuid as q_uuid')
             ->where('stores.store_url', $shop)
             ->get();
     }
@@ -28,20 +32,20 @@ class InstalledProviders extends Model
         return self::join('providers', 'providers.id', 'installed_providers.provider_id')
             ->leftjoin('provider_components', 'providers.id', 'provider_components.provider_id')
             ->join('stores', 'stores.id', 'installed_providers.store_id')
-            ->select('providers.*', 'installed_providers.id as installed_provider_id', 'installed_providers.nickname', 'provider_components.slug')
+            ->select('providers.*', 'installed_providers.id as installed_provider_id', 'installed_providers.uuid as uuid', 'installed_providers.nickname', 'provider_components.slug')
             ->where('installed_providers.id', $installedId)
             ->first();
     }
 
     public static function getProviderConnSettings($id)
     {
-        $settings = self::find($id);
+        $settings = self::where('uuid', $id)->first();
         return jsonDecode(optional($settings)->connection_settings);
     }
 
     public static function updateInstalledProviderStatus($id, $status)
     {
-        self::where('id', $id)->update(['status' => $status]);
+        self::where('uuid', $id)->update(['status' => $status]);
         return responseContent(['error' => false, 'message' => 'Status Updated']);
 
     }
@@ -63,7 +67,7 @@ class InstalledProviders extends Model
     {
         try {
             if (isset($request['installed_provider_id'])) {
-                $InsProvider = self::where('id', $request['installed_provider_id'])->first();
+                $InsProvider = self::where('uuid', $request['installed_provider_id'])->first();
                 if (blank($InsProvider)) {
                     return responseContent(['error' => true, 'message' => 'Provider Not Found']);
                 }
@@ -72,6 +76,7 @@ class InstalledProviders extends Model
             } else {
                 $InsProvider = new InstalledProviders();
                 $InsProvider->status = 1;
+                $InsProvider->uuid = Str::orderedUuid()->toString();
                 $message = 'Added Successfully';
                 $save = 1;
             }

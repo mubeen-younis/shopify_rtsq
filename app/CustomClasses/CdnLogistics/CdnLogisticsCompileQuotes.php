@@ -21,8 +21,9 @@ class CdnLogisticsCompileQuotes
         self::$destination = $objectData['destination'];
         $originWithItems = $objectData['originWithItems'] ?? [];
         self::$provRequestArray = [];
-        foreach ($originWithItems as $locZip => $items) {
-            self::$provRequestArray[$locZip] = self::getRequest($settings, $locZip, $items);
+        foreach ($originWithItems as $locId => $items) {
+
+            self::$provRequestArray[$locId] = self::getRequest($settings, $locId, $items);
             //self::$provRequestArray[$locZip] = parent::getRequestArray($endPoint, ['ss'], []);
         }
         return self::$provRequestArray;
@@ -30,7 +31,7 @@ class CdnLogisticsCompileQuotes
     }
 
 
-    public static function getRequest($settings, $locZip, $items)
+    public static function getRequest($settings, $locId, $items)
     {
         $endPoint = self::$protocol . Endpoints::getCdnLogEndpoint();
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
@@ -56,13 +57,14 @@ class CdnLogisticsCompileQuotes
             'receiverCountryCode' => self::$destination['country'] ?? '',
             'Accessorial' =>
                 array(
-                    'RESDEL' => 'RESIDENTIAL DELIVERY',
-                    'LIFT' => 'Lift Gate Service',
+                      'RESDEL' => 'RESIDENTIAL DELIVERY',
+                    // 'LIFT' => 'Lift Gate Service',
                 ),
             'commdityDetails' => self::getCommodityDetails($items),
             'unique_key' => md5(time()),
             'serverName' => self::$shop,
         );
+        // dd($data);
         return CarrierProviders::getRequestArray($endPoint, $data, []);
 
     }
@@ -74,14 +76,14 @@ class CdnLogisticsCompileQuotes
         $lineItems = [];
         $wsItemInfo = [];
         foreach ($items as $key => $item) {
-            $lineItems[$key]['lineItemPiece'] = $item['quantity'] ?? '';
-            $lineItems[$key]['lineItemDescription'] = $item['name'] ?? '';
-            $lineItems[$key]['lineItemClass'] = $item['product_freight_class'] ?? '';
-            $lineItems[$key]['lineItemWeight'] = $item['product_weight'] ?? '';
+            $lineItems[$key]['lineItemQuantity'] = $item['quantity'] ?? '1';
+            $lineItems[$key]['lineItemDescription'] = $item['name'] ?? 'test';
+            $lineItems[$key]['lineItemClass'] = $item['product_freight_class'] ?? '100';
+            $lineItems[$key]['lineItemWeight'] = $item['product_weight'] ?? '80';
             $lineItems[$key]['lineItemWidth'] = $item['product_width'] ?? '';
             $lineItems[$key]['lineItemHeight'] = $item['product_height'] ?? '';
             $lineItems[$key]['lineItemLength'] = $item['product_length'] ?? '';
-            $lineItems[$key]['lineItemNMFC'] = $item['nmfc'] ?? '';
+            $lineItems[$key]['lineItemNMFC'] = $item['nmfc'] ?? '1234';
             $lineItems[$key]['handlingUnitLengthCode'] = 'IN';
         }
         $wsItemInfo['handlingUnitDetails'] = $lineItems;

@@ -42,6 +42,7 @@ class CarrierProviders
      */
     public static function getQuotesFromWs($provRequestArray)
     {
+
         $curlResp = self::providersCurl($provRequestArray);
         $groupedResp = self::groupResponseByProvider($curlResp);
         return $groupedResp;

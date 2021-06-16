@@ -23,11 +23,17 @@ use App\Http\Middleware\EnsureWebhookIsValid;
 });*/
 // Route for installing app
 
+
 Route::post('/install_app', [InstallationController::class, 'installApp']);
 Route::post('/install_app_from_shopify', [InstallationController::class, 'installAppFromShopify']);
 Route::post('/update_billing_status', [\App\Http\Controllers\PlansController::class, 'updateBillingStatus']);
 
 Route::post('/get_quote', [\App\Http\Controllers\QuoteController::class, 'getQuote']);
+
+Route::middleware([\App\Http\Middleware\EnsureStoreIsValid::class])->group(function () {
+    Route::get('/get_product_settings', [\App\Http\Controllers\ProductSettingsController::class, 'getProductSettings']);
+    Route::post('/save_product_settings', [\App\Http\Controllers\ProductSettingsController::class, 'saveProductSettings']);
+});
 
 // WebHOOKS
 Route::middleware([EnsureWebhookIsValid::class])->group(function () {
@@ -68,6 +74,9 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         Route::post('/delete_location', [LocationsController::class, 'deleteLocation']);
         Route::get('/get_loc_from_zip', [LocationsController::class, 'getLocationFromZip']);
         //Route::get('/testjob', [LocationsController::class, 'testJob']);
+
+
+        // LOcations
 
 
         ///

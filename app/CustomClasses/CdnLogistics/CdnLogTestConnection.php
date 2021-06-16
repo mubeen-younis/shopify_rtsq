@@ -26,7 +26,7 @@ class CdnLogTestConnection
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
         $providerResp = jsonDecode($providerResp['response'], true);
-        if ((isset($providerResp['error']) && $providerResp['error'] == 1) || blank($providerResp)) {
+        if ((isset($providerResp['error']) && $providerResp['error'] == 1)) {
             $message = /*$providerResp['error_desc'][0] ??*/
                 "Not Valid Credentials";
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));

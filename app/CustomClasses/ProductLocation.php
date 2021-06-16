@@ -19,12 +19,12 @@ class ProductLocation
             if (blank($product) || blank($productSettings)) {
                 continue;
             }
-            if ($productSettings['dropship_enable'] == true) {
-                $groupedItems['d' . $productSettings['dropship_enable']] = $item;
+            if ($productSettings['dropship_enabled'] == true) {
+                $groupedItems['d' . $productSettings['dropship_location']] = $item;
             } else {
                 $groupedItems[323] = $item;
             }
-            dd($item, $productSettings);
         }
+        return $groupedItems;
     }
 }

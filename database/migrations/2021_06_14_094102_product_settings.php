@@ -15,7 +15,7 @@ class ProductSettings extends Migration
     {
         Schema::create('product_settings', function (Blueprint $table) {
             $table->increments('id');
-            $table->string('name', 100);
+            $table->string('name', 100)->nullable();
             $table->bigInteger('variant_id')->nullable();
             $table->bigInteger('source_product_id')->nullable();
             $table->string('image_src', 300)->nullable();

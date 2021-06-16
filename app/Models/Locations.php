@@ -12,7 +12,7 @@ class Locations extends Model
 
     public static function getLocationById($id)
     {
-        $location = self::where('id', $id)->first();
+        $location = self::where('uuid', $id)->first();
         if ($location !== null) {
             return responseContent(arrayOfResponse(false, '', ['location' => $location]));
         }
@@ -45,6 +45,17 @@ class Locations extends Model
         } else {
             $locations = Locations::where('id', $warehouseId)->first();
         }
+        if (!blank($locations)) {
+            return $locations;
+        }
+        return [];
+    }
+
+    public static function getStoreDropships($storeId)
+    {
+        $locations = Locations::where('type', Constants::DROPSHIP)
+            ->where('store_id', $storeId)
+            ->get();
         if (!blank($locations)) {
             return $locations;
         }

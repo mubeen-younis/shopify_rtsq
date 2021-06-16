@@ -17,8 +17,9 @@ class EnsureStoreIsValid
      */
     public function handle(Request $request, Closure $next)
     {
-        if (!empty($request->store_url)) {
-            $storeId = Store::getStoreIdFromShop($request->store_url);
+        if (!empty($request->store_url) || !empty($request->shop)) {
+            $storeUrl = !empty($request->store_url) ? $request->store_url : (!empty($request->shop) ? $request->shop : '');
+            $storeId = Store::getStoreIdFromShop($storeUrl);
             if (!blank($storeId)) {
                 $request['store_id'] = $storeId;
                 return $next($request);

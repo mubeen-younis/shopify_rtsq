@@ -81,6 +81,13 @@ class ShopifyFunctions
         return $this->getRequestArray($endPoint, jsonEncode($requestParams), 'POST', $shop);
     }
 
+    public function getProductDetails($shop, $productId)
+    {
+        $endPoint = 'https://' . $shop . $this->apiVersion . '/products/' . $productId . '.json';
+        return $this->getRequestArray($endPoint, [], 'GET', $shop);
+    }
+
+
 
     /**
      * @param $shop
