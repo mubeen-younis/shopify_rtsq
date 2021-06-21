@@ -90,6 +90,28 @@ if (!function_exists('getObjectData')) {
     }
 }
 
+if (!function_exists('getUnqServiceCode')) {
+    function getUnqServiceCode($provider, $code, $serviceCount)
+    {
+        $sCode = substr($code, 0, 5);
+        return $provider . '_' . $sCode . '_' . $serviceCount;
+    }
+}
+
+if (!function_exists('shopifyServicesArray')) {
+    function shopifyServicesArray($label, $servicePrice, $currency, $description)
+    {
+        return [
+            'service_name' => $label,
+            'service_code' => \Illuminate\Support\Str::orderedUuid()->toString(),
+            'total_price' => number_format($servicePrice, 2),
+            'currency' => $currency,
+            'description' => $description
+        ];
+    }
+}
+
+
 
 
 

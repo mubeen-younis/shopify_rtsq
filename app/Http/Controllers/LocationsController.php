@@ -222,7 +222,7 @@ class LocationsController extends Controller
      */
     public function getLocation(Request $request)
     {
-        return Locations::getLocationById($request->location_id);
+        return Locations::getLocationByUuId($request->location_id);
     }
 
 

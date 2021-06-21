@@ -7,24 +7,29 @@ namespace App\CustomClasses\CdnLogistics;
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 
-class CdnLogisticsCompileQuotes
+/**
+ * @author Saif  <saif@eniture-dev.com>
+ */
+
+class CdnLogisticsCompileQuotes extends CdnLogistics
 {
     protected static $shop;
     protected static $destination;
     protected static $provRequestArray;
     protected static $protocol = "https://";
+    protected static $isLiftgateEnabled = false;
+    protected static $isResidential = false;
 
     public static function getQuotesRequest($settings, $objectData)
     {
         //extract($objectData);
         self::$shop = $objectData['shop'];
         self::$destination = $objectData['destination'];
+        self::$isResidential = $objectData['isDestResidential'];
         $originWithItems = $objectData['originWithItems'] ?? [];
         self::$provRequestArray = [];
         foreach ($originWithItems as $locId => $items) {
-
             self::$provRequestArray[$locId] = self::getRequest($settings, $locId, $items);
-            //self::$provRequestArray[$locZip] = parent::getRequestArray($endPoint, ['ss'], []);
         }
         return self::$provRequestArray;
 
@@ -33,8 +38,14 @@ class CdnLogisticsCompileQuotes
 
     public static function getRequest($settings, $locId, $items)
     {
+        $itemsArr = $items['items'] ?? '';
+        $locationInfo = $items['location_info'] ?? '';
         $endPoint = self::$protocol . Endpoints::getCdnLogEndpoint();
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
+        $quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
+        // dd(22, $quoteSettings);
+        self::$isLiftgateEnabled = !empty($quoteSettings) &&
+        ($quoteSettings['always_quote_lift_gate_delivery'] || $quoteSettings['offer_lift_gate_delivery']) ? true : false;
         $data = array(
             'requestKey' => md5(time()),
             'carrierName' => 'cdnLogistics',
@@ -47,26 +58,37 @@ class CdnLogisticsCompileQuotes
             'userName' => $connectionSettings['username'] ?? '',
             'password' => $connectionSettings['password'] ?? '',
             'proNumber' => $connectionSettings['account_number'] ?? '',
-            'senderCity' => 'Gardena',
-            'senderState' => 'CA',
-            'senderZip' => '90249',
-            'senderCountryCode' => 'US',
+            /*  'senderCity' => 'Gardena',
+              'senderState' => 'CA',
+              'senderZip' => '90249',
+              'senderCountryCode' => 'US',*/
+            'senderCity' => $locationInfo['city'] ?? '',
+            'senderState' => $locationInfo['state'] ?? '',
+            'senderZip' => $locationInfo['zip_code'] ?? '',
+            'senderCountryCode' => $locationInfo['country'] ?? '',
             'receiverCity' => self::$destination['city'] ?? '',
             'receiverState' => self::$destination['province'] ?? '',
             'receiverZip' => self::$destination['postal_code'] ?? '',
             'receiverCountryCode' => self::$destination['country'] ?? '',
-            'Accessorial' =>
-                array(
-                      'RESDEL' => 'RESIDENTIAL DELIVERY',
-                    // 'LIFT' => 'Lift Gate Service',
-                ),
-            'commdityDetails' => self::getCommodityDetails($items),
+            'Accessorial' => self::getAccessorialArray(),
+            'commdityDetails' => self::getCommodityDetails($itemsArr),
             'unique_key' => md5(time()),
             'serverName' => self::$shop,
         );
-        // dd($data);
         return CarrierProviders::getRequestArray($endPoint, $data, []);
 
+    }
+
+    public static function getAccessorialArray()
+    {
+        $accsArr = [];
+        if (self::$isLiftgateEnabled) {
+            $accsArr['LIFT'] = 'Lift Gate Service';
+        }
+        if (self::$isResidential) {
+            $accsArr['RESDEL'] = 'RESIDENTIAL DELIVERY';
+        }
+        return $accsArr;
     }
 
     public static function getCommodityDetails($itemss)

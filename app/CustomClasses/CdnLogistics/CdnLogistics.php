@@ -7,6 +7,10 @@ use App\Constants\Constants;
 use App\CustomClasses\CarrierProviders;
 use App\Models\InstalledProviders;
 
+/**
+ * @author Saif  <saif@eniture-dev.com>
+ */
+
 class CdnLogistics extends CarrierProviders
 {
     /**

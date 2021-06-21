@@ -76,8 +76,10 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         //Route::get('/testjob', [LocationsController::class, 'testJob']);
 
 
-        // LOcations
+        // Residential Settings
 
+        Route::post('/save_res_settings', [\App\Http\Controllers\ResidentialSettingsController::class, 'saveSettings']);
+        Route::get('/get_res_settings', [\App\Http\Controllers\ResidentialSettingsController::class, 'getSettings']);
 
         ///
     });

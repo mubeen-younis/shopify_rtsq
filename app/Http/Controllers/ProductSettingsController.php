@@ -13,6 +13,8 @@ class ProductSettingsController extends Controller
 {
     public static $variantsInfo = [];
 
+    public static $productTitle = '';
+
     public function getProductSettings(Request $request)
     {
         $shop = $request->shop;
@@ -54,6 +56,7 @@ class ProductSettingsController extends Controller
         if (isset($shopifyResponse['errors'])) {
             return arrayOfResponse(true, 'Product Not Found');
         }
+        self::$productTitle = $shopifyResponse['product']['title'];
         return $shopifyResponse['product']['variants'];
 
     }
@@ -62,7 +65,8 @@ class ProductSettingsController extends Controller
     {
         foreach ($productVariants as $variant) {
             $variantId = $variant['id'];
-            $variantInfo = ['variant_title' => $variant['title'] ?? '',
+            $variantInfo = ['variant_title' => $variant['title'] == "Default Title" && count($productVariants) == 1 ? self::$productTitle :
+                $variant['title'],
                 'variant_price' => $variant['price'] ?? '',
                 'variant_sku' => $variant['sku'] ?? '',
                 'variant_image' => $variant['image_id'] ?? '',

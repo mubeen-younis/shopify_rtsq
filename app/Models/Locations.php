@@ -10,9 +10,18 @@ class Locations extends Model
 {
     use HasFactory;
 
-    public static function getLocationById($id)
+    public static function getLocationByUuId($id)
     {
         $location = self::where('uuid', $id)->first();
+        if ($location !== null) {
+            return responseContent(arrayOfResponse(false, '', ['location' => $location]));
+        }
+        return responseContent(arrayOfResponse(true, 'No Location Found'));
+    }
+
+    public static function getLocationById($id)
+    {
+        $location = self::where('id', $id)->first();
         if ($location !== null) {
             return responseContent(arrayOfResponse(false, '', ['location' => $location]));
         }
@@ -61,4 +70,18 @@ class Locations extends Model
         }
         return [];
     }
+    public static function getDropship($dropshipId = null)
+    {
+        if ($dropshipId === null) {
+            $locations = Locations::where('type', Constants::DROPSHIP)->first();
+        } else {
+                $locations = Locations::where('id', $dropshipId)->first();
+            }
+        if (!blank($locations)) {
+                return $locations;
+        }
+        return [];
+    }
+
+
 }

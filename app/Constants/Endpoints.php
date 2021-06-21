@@ -15,4 +15,10 @@ class Endpoints
     {
         return Configuration::getKeyValue('cdn_ws_endpoint');
     }
+
+    public static function smartyEndpoint()
+    {
+        //return Configuration::getKeyValue('smarty_endpoint');
+        return 'https://api.smartystreets.com/street-address';
+    }
 }

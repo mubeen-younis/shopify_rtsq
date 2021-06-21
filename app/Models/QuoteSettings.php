@@ -21,6 +21,7 @@ class QuoteSettings extends Model
     public static function addOrUpdateQuoteSettings($insProvId, $quoteSett)
     {
         //$quoteSett = ["abc"];
+        $insProvId = InstalledProviders::getInsprovIdByUuId($insProvId);
         try {
             $storeWhere = ['installed_provider_id' => $insProvId];
             $quoteSettings = self::firstOrNew($storeWhere);
@@ -45,12 +46,18 @@ class QuoteSettings extends Model
      */
     public static function getQuoteSettings($insProvId)
     {
-        $quoteSettings = self::join('installed_providers','installed_providers.id','quote_settings.installed_provider_id')
-        ->where('installed_providers.uuid', $insProvId)->first();
+        $quoteSettings = self::join('installed_providers', 'installed_providers.id', 'quote_settings.installed_provider_id')
+            ->where('installed_providers.uuid', $insProvId)->first();
         if (!blank($quoteSettings)) {
             return responseContent(arrayOfResponse(false, '', ['quote_settings' => jsonDecode($quoteSettings->settings)]));
         }
         return responseContent(arrayOfResponse(true, 'Quote Settings Not Found'));
+
+    }
+
+    public static function getQuoteSettingsByInsId($insProvId)
+    {
+        return $quoteSettings = self::where('installed_provider_id', $insProvId)->first();
 
     }
 }

@@ -92,4 +92,11 @@ class InstalledProviders extends Model
         }
 
     }
+
+    public static function getInsprovIdByUuId($uuId)
+    {
+        $insProv = self::where('uuid', $uuId)->first();
+        return $insProv->id;
+
+    }
 }

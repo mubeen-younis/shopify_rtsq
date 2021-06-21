@@ -13,11 +13,16 @@ use Illuminate\Support\Facades\URL;
 class Fedex extends CarrierProviders
 {
 
+    public function __construct()
+    {
+        parent::__construct();
+
+    }
+
     /**
      * @param $request
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      */
-    public static $provRequestArray;
 
     public static function saveConnectionSettings($request)
     {

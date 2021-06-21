@@ -3,19 +3,25 @@
 namespace App\Http\Controllers;
 
 use App\CustomClasses\CarrierProviders;
-use App\CustomClasses\ProductLocation;
+use App\CustomClasses\LocationGroups\ProductLocation;
 use App\Models\InstalledProviders;
+use App\Models\ResidentialSettings;
 use App\Models\Store;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
+/**
+ * @author Saif  <saif@eniture-dev.com>
+ */
 class QuoteController extends Controller
 {
     public $shop;
     public $shopId;
     public $items = [];
+    public $currency = 'USD';
 
     public $destination = [];
+    public $isHazShipment = false;
     public $originWithItems = [];
     public $installedAddons = [];
     public $requestPayload;
@@ -25,14 +31,24 @@ class QuoteController extends Controller
     public $quotesResponse = [];
     public $finalRatesResponse = [];
 
+    public $isDestResidential = false;
+    public $residentialSettings = [];
 
+    public $isInstoreEnabled = false;
+    public $isLocDelEnabled = false;
+    public $inStoreRates = [];
+    public $locDelRates = [];
+    public $suppressRates = false;
+
+    /**
+     * @param Request $request
+     * @return array|\Illuminate\Http\JsonResponse
+     */
     public function getQuote(Request $request)
     {
         Log::info('Quote Request Payload' . jsonEncode($request->all()));
         $this->requestPayload = $request->all();
         $this->shop = $this->requestPayload['shop'];
-
-        Log::info('Shop ' . $this->shop);
         $this->shopId = Store::getStoreIdFromShop($this->shop);
         // If No Store Found
         if (blank($this->shopId)) {
@@ -41,32 +57,41 @@ class QuoteController extends Controller
         }
         // Getting Destination from payload
         $this->destination = $this->requestPayload['rate']['destination'] ?? [];
-        Log::info('Destination ' . jsonEncode($this->destination));
-
         $this->items = $this->requestPayload['rate']['items'] ?? [];
-        Log::info('Destination ' . jsonEncode($this->items));
-
-
-        // TODO: Will be dynamic when we add addons
-        $this->installedAddons = [];
-        Log::info('Installed Addons ' . jsonEncode($this->installedAddons));
-
-        // TODO: Will be dynamic when product settings done
-        $this->originWithItems = ProductLocation::groupProductsLocation(getObjectData($this, []));
-        Log::info('Origin With Items ' . jsonEncode($this->originWithItems));
 
         // Getting Installed Providers and there Quote Settings and Connection Settings
         $this->installedProviders = optional(InstalledProviders::getStoreInstalledProvidersById($this->shopId))->toArray();
-        Log::info('Installed Providers Quote Settings and Connection Settings', $this->installedProviders);
-
         // If No Provider Found
         if (blank($this->installedProviders)) {
             Log::info('No installed Providers Found');
             return [];
         }
-        // Making all installed carriers request array
-        $this->makeProvidersRequest();
-        // Passing final request array and getting quotes from Web Services
+
+        // TODO: Will be dynamic when we add addons
+        $this->installedAddons = [];
+
+        // Setting address residential flafg and residential settings
+        $this->setAddressResidentialSettingsAndResFlag();
+
+        // Setting Location Groups and Hazardous shipment
+        $this->setItemsLocationGroupsAndHazFlag();
+
+        if (blank($this->originWithItems)) {
+            Log::info('Empty origin and items array');
+            return [];
+        }
+
+        // Setting Instore And Local Delivery Details
+        $this->setInstoreAndLocDelDet();
+
+        if ($this->suppressRates) {
+            Log::info('Suppressed Rates');
+            return $this->suppressedRates();
+        }
+
+        // Setting all carriers request for Ws
+        $this->setProvidersRequest();
+        // Getting All Carrieir Request Response From WS
         $this->getQuotesFromWs();
         // Applying Quote Settings and getting responses
         $this->getFinalRatesResponse();
@@ -75,7 +100,90 @@ class QuoteController extends Controller
         return response()->json($this->finalRatesResponse);
     }
 
-    public function makeProvidersRequest()
+
+    /**
+     * Will Set Location Groups and Hazmat Detail
+     */
+
+    public function setItemsLocationGroupsAndHazFlag()
+    {
+        $locationGroupsAndHaz = ProductLocation::groupProductsLocation(getObjectData($this, []));
+        $this->isHazShipment = $locationGroupsAndHaz['is_hazardous'];
+        unset($locationGroupsAndHaz['is_hazardous']);
+        $this->originWithItems = $locationGroupsAndHaz;
+    }
+
+    public function setInstoreAndLocDelDet()
+    {
+        if (!empty($this->originWithItems) && count($this->originWithItems) == 1) {
+            $originWithItems = array_values($this->originWithItems);
+            // TODO : Will Be Set
+            $wareHouseDistanceInMiles = $originWithItems[0]['location_info']['miles'] ?? '';
+            $locationInfo = $originWithItems[0]['location_info']['additionals'] ?? [];
+            if (empty($locationInfo)) {
+                return false;
+            }
+            $locationInfo = jsonDecode($locationInfo, true);
+            $this->suppressRates = $locationInfo['suppress_rates'] ?? false;
+
+            if (isset($locationInfo['instore_pickup']) && $locationInfo['instore_pickup']) {
+                $this->setInStoreData($locationInfo, $wareHouseDistanceInMiles);
+            }
+
+            if (isset($locationInfo['local_delivery']) && $locationInfo['local_delivery']) {
+                $this->setLocDelData($locationInfo, $wareHouseDistanceInMiles);
+            }
+
+        }
+    }
+
+    public function setInStoreData($locationInfo, $wareHouseDistanceInMiles)
+    {
+        $inStorePostalCodes = $locationInfo['instore_pickup_data']['postalCodes'] ?? [];
+        if (!empty($inStorePostalCodes)) {
+            $inStorePostalCodesArr = explode(',', $inStorePostalCodes);
+            if (in_array($this->destination['postal_code'], $inStorePostalCodesArr)) {
+                $this->isInstoreEnabled = true;
+            }
+        }
+        $inStoreMiles = $locationInfo['instore_pickup_data']['miles'] ?? '';
+        if ((!empty($inStoreMiles) && !empty($wareHouseDistanceInMiles)) &&
+            ($wareHouseDistanceInMiles <= $inStoreMiles)
+        ) {
+            $this->isInstoreEnabled = true;
+        }
+        if ($this->isInstoreEnabled) {
+            $checkoutDesc = $locationInfo['instore_pickup_data']['checkout_description'] ?? 'In Store Pickup';
+            $this->inStoreRates[] = shopifyServicesArray('In Store Pickup', 0, $this->currency, $checkoutDesc);
+        }
+    }
+
+    public function setLocDelData($locationInfo, $wareHouseDistanceInMiles)
+    {
+        $locDelPostalCodes = $locationInfo['local_delivery_data']['postalCodes'] ?? [];
+        if (!empty($locDelPostalCodes)) {
+            $locDelPostalCodesArr = explode(',', $locDelPostalCodes);
+            if (in_array($this->destination['postal_code'], $locDelPostalCodesArr)) {
+                $this->isLocDelEnabled = true;
+            }
+        }
+        $locDelMiles = $locationInfo['local_delivery_data']['miles'] ?? '';
+        if ((!empty($locDelMiles) && !empty($wareHouseDistanceInMiles)) &&
+            ($wareHouseDistanceInMiles <= $locDelMiles)
+        ) {
+            $this->isLocDelEnabled = true;
+        }
+        if ($this->isLocDelEnabled) {
+            $checkoutDesc = $locationInfo['local_delivery_data']['checkout_description'] ?? 'Local Delivery';
+            $locDelFee = $locationInfo['local_delivery_data']['local_delivery_fee'] ?? 0;
+            $this->locDelRates[] = shopifyServicesArray('Local Delivery', $locDelFee, $this->currency, $checkoutDesc);
+        }
+    }
+
+    /**
+     * Will Set All Providers Request For Ws to get Quotes
+     */
+    public function setProvidersRequest()
     {
         foreach ($this->installedProviders as $provider) {
             $providerName = $provider['route'];
@@ -85,8 +193,6 @@ class QuoteController extends Controller
                 Log::info('Class Not Found Providers Request' . $providerClass);
                 continue;
             }
-            // fedex priority
-            // fedex priority
             //Fedex-1[32550]
             //Fedex-1[32555]
             //Fedex-2[32550]
@@ -97,12 +203,17 @@ class QuoteController extends Controller
 
     }
 
-
+    /**
+     * Will Send All Providers Request To Ws and will set quotes response
+     */
     public function getQuotesFromWs()
     {
         $this->quotesResponse = CarrierProviders::getQuotesFromWs($this->quotesRequest);
     }
 
+    /**
+     * Will Send responses of respective providers to there classes and will get compiled rates responses
+     */
     public function getFinalRatesResponse()
     {
         $ratesResponse = [];
@@ -121,8 +232,31 @@ class QuoteController extends Controller
             ));
 
         }
-        $this->finalRatesResponse['rates'] = $ratesResponse;
+        $this->finalRatesResponse['rates'] = array_merge($this->locDelRates, $this->inStoreRates, $ratesResponse);
     }
+
+    /**
+     * Will Get Residential Settings against store and set residential flag from smarty
+     */
+    public function setAddressResidentialSettingsAndResFlag()
+    {
+        $this->isDestResidential = false;
+        $residentialSettings = ResidentialSettings::getSettings($this->shopId);
+        if (blank($residentialSettings)) {
+            return false;
+        }
+        // Setting Residential Settings
+        $this->residentialSettings = jsonDecode($residentialSettings['settings'], true);
+        // Setting Residential Flag
+        $this->isDestResidential = ResidentialSettings::autoDetectResidential($this->residentialSettings, $this->destination, $this->shop);
+    }
+
+    public function suppressedRates()
+    {
+        $rates = array_merge($this->inStoreRates, $this->locDelRates);
+        return response()->json(['rates' => $rates]);
+    }
+
 
     public function testRatesResponse()
     {
