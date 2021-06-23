@@ -7,7 +7,6 @@ namespace App\CustomClasses\LocationGroups;
 use App\Constants\Constant;
 use App\Models\Locations;
 use App\Models\ProductSettings;
-use App\CustomClasses\LocationGroups\GetDistance;
 
 
 class ProductLocation
