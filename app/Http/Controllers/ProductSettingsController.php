@@ -28,6 +28,7 @@ class ProductSettingsController extends Controller
         $dropshipLocations = Locations::getStoreDropships($storeId);
         return responseContent(arrayOfResponse(false, '', ['variants' => self::$variantsInfo,
             'product_id' => $productId,
+            'title' => self::$productTitle,
             'dropships' => $dropshipLocations]));
 
 
@@ -65,7 +66,7 @@ class ProductSettingsController extends Controller
     {
         foreach ($productVariants as $variant) {
             $variantId = $variant['id'];
-            $variantInfo = ['variant_title' => $variant['title'] == "Default Title" && count($productVariants) == 1 ? self::$productTitle :
+            $variantInfo = ['variant_title' => $variant['title'] == "Default Title" && count($productVariants) == 1 ? '' :
                 $variant['title'],
                 'variant_price' => $variant['price'] ?? '',
                 'variant_sku' => $variant['sku'] ?? '',

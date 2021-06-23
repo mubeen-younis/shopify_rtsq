@@ -4,7 +4,7 @@
 namespace App\CustomClasses\LocationGroups;
 
 
-use App\Constants\Constants;
+use App\Constants\Constant;
 use App\Models\Locations;
 use App\Models\ProductSettings;
 use App\CustomClasses\LocationGroups\GetDistance;
@@ -21,7 +21,9 @@ class ProductLocation
         $shopId = $objectData['shopId'];
         $items = $objectData['items'];
         $destination = (object)$objectData['destination'];
+
         $dropShipLocationIds = [];
+        $dropShipLocations = [];
 
         foreach ($items as $item) {
             $product = optional(ProductSettings::getProductVariant($item['product_id'], $item['variant_id']))->toArray();
@@ -44,18 +46,25 @@ class ProductLocation
              */
 
             if ($productSettings['dropship_enabled'] == true) {
-                if (!in_array((int)data_get($productSettings, 'dropship_location', 0), $dropShipLocationIds)) {
-                    $dropshipLocation = optional(Locations::getDropship($productSettings['dropship_location']))->toArray();
-                    $dropShipLocationIds[] = $productSettings['dropship_location'];
+                $dropShipLocationId = (int)data_get($productSettings, 'dropship_location', false);
+                if (!$dropShipLocationId) {
+                    continue;
                 }
-                $groupedItems['d' . $productSettings['dropship_location']]['items'][] = $item;
-                $groupedItems['d' . $productSettings['dropship_location']]['location_info'] = $dropshipLocation;
+                if (!in_array($dropShipLocationId, $dropShipLocationIds)) {
+                    $dropShipLocation = optional(Locations::getDropship($dropShipLocationId))->toArray();
+                    $dropShip = (new self)->getLocationDistance($dropShipLocation, $destination);
+                    $dropShipLocationIds[] = $dropShipLocationId;
+                    $dropShipLocations[$dropShipLocationId] = $dropShip;
+                }
+                $groupedItems['d' . $dropShipLocationId]['items'][] = $item;
+                $groupedItems['d' . $dropShipLocationId]['location_info'] = $dropShipLocations[$dropShipLocationId];
             } else {
                 /*
                  * We will choose one location if there are multiple warehouses added. And to choose from multiple warehouses
                  * what we are doing is one by one for each warehouse we will get the distance between origin and the
                  * destination and the warehouse with the nearest warehouse will then be choosen as the origin for it.
                  */
+
                 $nearestAddr = (isset($nearestAddr) && !empty($nearestAddr)) ? $nearestAddr : (new self)->findNearest($destination, $shopId);
                 $groupedItems['w' . $nearestAddr['id']]['items'][] = $item;
                 $groupedItems['w' . $nearestAddr['id']]['location_info'] = $nearestAddr;
@@ -63,6 +72,11 @@ class ProductLocation
         }
 
         $groupedItems['is_hazardous'] = self::$isHazardous;
+        if (isset($_GET['show_error'])) {
+            echo '<pre>';
+            echo '<============== Location Groups: =====================>';
+            dump($groupedItems);
+        }
         return $groupedItems;
     }
 
@@ -76,17 +90,29 @@ class ProductLocation
         return number_format((float)$item['quantity'] * $item['weight'], 2);
     }
 
+    public function getLocationDistance($location, $destination)
+    {
+        $distance = GetDistance::findDistance([[
+            'city' => $location['city'] ?? '',
+            'state' => $location['state'] ?? '',
+            'zip' => $location['zip_code'] ?? '',
+            'country' => $location['country'] ?? ''
+        ]], $destination);
+
+        $location['miles'] = !empty($distance[0]['distance_mi']) ? preg_replace("/[^0-9]/", "", $distance[0]['distance_mi']) : '';
+        $location['metres'] = !empty($distance[0]['distance_m']) ? preg_replace("/[^0-9]/", "", $distance[0]['distance_m']) : '';
+
+
+        return $location;
+    }
+
     public function findNearest($destination, $shopId)
     {
 
-        $warehouses = Locations::locations(['type' => Constants::WAREHOUSE, 'store_id' => $shopId]);
-        // if there is more than 1 warehouse then we will create combinations and send request to google api
+        $warehouses = Locations::locations(['type' => Constant::WAREHOUSE, 'store_id' => $shopId]);
 
         if (count($warehouses) > 0) {
-            if (count($warehouses) == 1) {
-                $warehouse = $warehouses->toArray();
-                return $warehouse[0];
-            }
+
             $origins = [];
 
             foreach ($warehouses as $value) { // start loop for fetching multiple warehouses
@@ -106,9 +132,11 @@ class ProductLocation
 
             $distances = GetDistance::findDistance($origins, $destination);
             $distances = collect($distances);
+
             $minDistanceOrigin = $distances->where('distance_m', $distances->min('distance_m'))->first();
             $nearestWarehouse = $warehouses->where('zip_code', $minDistanceOrigin['origin_zip'])->first();
-
+            $nearestWarehouse->miles = !empty($minDistanceOrigin['distance_mi']) ? preg_replace("/[^0-9]/", "", $minDistanceOrigin['distance_mi']) : '';
+            $nearestWarehouse->metres = !empty($minDistanceOrigin['distance_m']) ? preg_replace("/[^0-9]/", "", $minDistanceOrigin['distance_m']) : '';
             return $nearestWarehouse->toArray();
         } else {
             return arrayOfResponse(true, 'No Warehouse Found');

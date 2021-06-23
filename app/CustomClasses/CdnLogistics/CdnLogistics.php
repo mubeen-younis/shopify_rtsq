@@ -3,7 +3,7 @@
 
 namespace App\CustomClasses\CdnLogistics;
 
-use App\Constants\Constants;
+use App\Constants\Constant;
 use App\CustomClasses\CarrierProviders;
 use App\Models\InstalledProviders;
 
@@ -19,7 +19,7 @@ class CdnLogistics extends CarrierProviders
      */
     public static function saveConnectionSettings($request)
     {
-        if (isset($request['testType']) && $request['testType'] == Constants::TEST_TYPE) {
+        if (isset($request['testType']) && $request['testType'] == Constant::TEST_TYPE) {
             return CdnLogTestConnection::testConnection($request);
         }
         // Removing Extra data from request

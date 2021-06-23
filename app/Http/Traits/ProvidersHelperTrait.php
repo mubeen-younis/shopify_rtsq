@@ -2,6 +2,8 @@
 
 namespace App\Http\Traits;
 
+use App\Models\Locations;
+
 /**
  * @author Saif  <saif@eniture-dev.com>
  */
@@ -47,11 +49,65 @@ trait ProvidersHelperTrait
         return str_replace($search, $replace, $priceStr, $count);
     }
 
+    public static function addProviderIndexInServices($providerId, $rates)
+    {
+        foreach ($rates as $key => $rate) {
+            $rates[$key]['provider_id'] = $providerId;
+        }
+        return $rates;
+    }
+
     public static function getRequestArray($endpoint, $request, $headers)
     {
         return ['endpoint' => $endpoint,
             'request' => http_build_query($request), 'headers' => $headers];
     }
+
+    public static function getOriginFromLocId($locId)
+    {
+        $locId = preg_replace("/[^0-9]/", "", $locId);
+        $locationDet = Locations::where('id', $locId)->first();
+        return ['city' => $locationDet->city,
+            'state' => $locationDet->state,
+            'postal_code' => $locationDet->zip_code,
+            'country' => $locationDet->country];
+    }
+
+    public static function getOriginAndItemsFromLocId($locId, $originWithItems)
+    {
+        $items = $originWithItems[$locId]['items'];
+        $origin = $originWithItems[$locId]['location_info'];
+        $origin = collect($origin)->only(['city', 'state', 'zip_code', 'country'])->toArray();
+        return ['origin' => $origin, 'items' => $items,];
+    }
+
+    public static function removeUnwantedIndexFromRates($ratesResponse)
+    {
+        $filteredRates = [];
+        foreach ($ratesResponse as $rates) {
+            $filteredRates[] = collect($rates)->only(['service_name', 'service_code', 'total_price', 'currency', 'description'])->toArray();
+        }
+        return $filteredRates;
+
+    }
+
+    public static function testRatesResponse()
+    {
+        $fedex1[0]['service_name'] = 'Fedex_p';
+        $fedex1[0]['service_code'] = 'ON';
+        $fedex1[0]['total_price'] = 900;
+        $fedex1[0]['description'] = 'Test abc';
+        $fedex1[0]['currency'] = 'USD';
+        $fedex2[1]['service_name'] = 'Fedex_p2';
+        $fedex2[1]['service_code'] = 'ON';
+        $fedex2[1]['total_price'] = 780;
+        $fedex2[1]['description'] = 'Test abc';
+        $fedex2[1]['currency'] = 'USD';
+        $cc['rates'] = array_merge($fedex1, $fedex2);
+        return response()->json($cc);
+    }
+
+
 
     public static function providersCurl($provRequestArray)
     {

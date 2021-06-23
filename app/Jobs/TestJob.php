@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\Constants\Constants;
+use App\Constants\Constant;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -20,7 +20,7 @@ class TestJob implements ShouldQueue
      *
      * @return void
      */
-    public $timeout = Constants::JOB_TIMEOUT;
+    public $timeout = Constant::JOB_TIMEOUT;
 
     public function __construct()
     {

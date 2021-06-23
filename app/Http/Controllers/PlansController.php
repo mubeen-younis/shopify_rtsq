@@ -54,9 +54,10 @@ class PlansController extends Controller
             $request['request'], $request['headers'], $request['method'], false);
         $decodedResp = jsonDecode($shopifyResp['response'], true);
         if (isset($decodedResp['recurring_application_charge']['id'])) {
-            // TODO: We dont have to update real table of billing at that moment, WIll update when shopify returns charge ID
-            $billingId = $this->addOrUpdateBilling($decodedResp['recurring_application_charge'], $shop, $planId);
-            //
+            $storeId = Store::getStoreIdFromShop($shop);
+            if (!Billing::checkIfActivePlanExist($storeId)) {
+                $billingId = $this->addOrUpdateBilling($decodedResp['recurring_application_charge'], $storeId, $planId);
+            }
             return responseContent(['error' => false, 'message' => '',
                 'confirmation_url' => $decodedResp['recurring_application_charge']['confirmation_url']]);
         } else {
@@ -87,7 +88,8 @@ class PlansController extends Controller
             $request['request'], $request['headers'], $request['method'], false);
         $decodedResp = jsonDecode($shopifyResp['response'], true);
         if (isset($decodedResp['recurring_application_charge']['id'])) {
-            $billingId = $this->addOrUpdateBilling($decodedResp['recurring_application_charge'], $shop, $planId);
+            $storeId = Store::getStoreIdFromShop($shop);
+            $billingId = $this->addOrUpdateBilling($decodedResp['recurring_application_charge'], $storeId, $planId);
             return responseContent(['error' => false, 'message' => 'Billing Successfully Updated']);
         } else {
             return responseContent(['error' => true, 'message' => 'Something went wrong on updating charge details']);
@@ -101,9 +103,8 @@ class PlansController extends Controller
      * @param $planId
      * @return id
      */
-    public function addOrUpdateBilling($details, $shop, $planId)
+    public function addOrUpdateBilling($details, $storeId, $planId)
     {
-        $storeId = Store::getStoreIdFromShop($shop);
         return Billing::addorUpdateBilling($details, $storeId, $planId);
     }
 }

@@ -77,19 +77,19 @@ class Webhooks
             $this->webHookRequests[$topic] = $this->shopifyFuncs->getWebhookDetails($topic, $this->shop, $this->draftOrdersWebHookRoute);
         }
     }
-
+/*
     public function checkoutWebhooks()
     {
         foreach ($this->checkoutsWebHookTopics as $topic) {
             $this->webHookRequests[$topic] = $this->shopifyFuncs->getWebhookDetails($topic, $this->shop, $this->checkoutsWebHookRoute);
         }
-    }
+    }*/
 
     public function appUninstallWebhook()
     {
         $this->webHookRequests[$this->appUninstallWebhookTopic] = $this->shopifyFuncs->getWebhookDetails($this->appUninstallWebhookTopic,
             $this->shop, $this->appUninstallWebHookRoute);
     }
-    
+
 
 }

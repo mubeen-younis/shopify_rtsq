@@ -36,7 +36,13 @@ class Billing extends Model
             return $billing->id;
         } catch (\Exception $e) {
 
-           //
+            //
         }
     }
+
+    public static function checkIfActivePlanExist($storeId)
+    {
+        return self::where(['store_id' => $storeId, 'status' => 'active'])->exists();
+    }
+
 }

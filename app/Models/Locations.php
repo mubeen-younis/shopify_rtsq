@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Constants\Constants;
+use App\Constants\Constant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -50,7 +50,7 @@ class Locations extends Model
     public static function getWarehouse($warehouseId = null)
     {
         if ($warehouseId === null) {
-            $locations = Locations::where('type', Constants::WAREHOUSE)->first();
+            $locations = Locations::where('type', Constant::WAREHOUSE)->first();
         } else {
             $locations = Locations::where('id', $warehouseId)->first();
         }
@@ -62,7 +62,7 @@ class Locations extends Model
 
     public static function getStoreDropships($storeId)
     {
-        $locations = Locations::where('type', Constants::DROPSHIP)
+        $locations = Locations::where('type', Constant::DROPSHIP)
             ->where('store_id', $storeId)
             ->get();
         if (!blank($locations)) {
@@ -73,7 +73,7 @@ class Locations extends Model
     public static function getDropship($dropshipId = null)
     {
         if ($dropshipId === null) {
-            $locations = Locations::where('type', Constants::DROPSHIP)->first();
+            $locations = Locations::where('type', Constant::DROPSHIP)->first();
         } else {
                 $locations = Locations::where('id', $dropshipId)->first();
             }

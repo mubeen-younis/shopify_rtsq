@@ -9,9 +9,10 @@ class DistanceLookup extends Model
 {
     use HasFactory;
 
-    protected $table="distance_lookup";
+    protected $table = "distance_lookup";
 
-    public static function getDistanceData($originZip, $destinationZip){
+    public static function getDistanceData($originZip, $destinationZip)
+    {
         $distanceRows = DistanceLookup::where(['origin_zip' => $originZip, 'destination_zip' => $destinationZip])->first();
 
         if (!blank($distanceRows)) {
@@ -22,8 +23,8 @@ class DistanceLookup extends Model
 
     }
 
-    public static function insertDistanceData($distanceData, $combinations){
-
+    public static function insertDistanceData($distanceData, $combinations)
+    {
         $toBeInserted = [];
         foreach ($combinations as $key => $combination) {
             $distance = reset($distanceData->rows[$key]->elements)->distance;
@@ -33,8 +34,8 @@ class DistanceLookup extends Model
                 'distance_mi' => $distance->text,
                 'distance_m' => $distance->value,
                 'lookup_count' => 1,
-                'created_at'=>now(),
-                'updated_at'=>now()
+                'created_at' => now(),
+                'updated_at' => now()
             ];
         }
 

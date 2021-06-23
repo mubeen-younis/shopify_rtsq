@@ -3,7 +3,7 @@
 
 namespace App\CustomClasses\LocationGroups;
 
-use App\Constants\Constants;
+use App\Constants\Constant;
 use App\Models\DistanceLookup;
 use Illuminate\Support\Facades\Log;
 
@@ -59,7 +59,6 @@ class GetDistance
                     $enabledCombinations[] = ['origin_zip' => $origin['zip'], 'destination_zip' => $destination->postal_code];
                 }
             }
-
             // If origin url is set, then we right trim the '|' sign from the string. There can be multiple origins in
             // url string.
             // i.e. 'Chicago+IL+60701+US|Chicago+IL+60701+US|' to 'Chicago+IL+60701+US|Chicago+IL+60701+US'
@@ -84,14 +83,13 @@ class GetDistance
 
         }
 
-        $apiKey = Constants::GOOGLE_DISTANCE_MATRIX_API_KEY;
+        $apiKey = Constant::GOOGLE_DISTANCE_MATRIX_API_KEY;
         $detail = '';
 
         /* API Call */
         if ($originUrl != '') {
             $distanceObj = (new self)->getDistanceFromGoogleApi($originUrl, $destinationUrl, $apiKey);
         }
-
         if (isset($distanceObj) && $distanceObj != 'server_error') {
             $detail = jsonDecode($distanceObj);
         } else {
@@ -135,7 +133,7 @@ class GetDistance
 
     public function getDistanceFromGoogleApi($origin, $destination, $apiKey)
     {
-        $url = Constants::DISTANCE_MATRIX_URL;
+        $url = Constant::DISTANCE_MATRIX_URL;
         $url .= "origins=" . $origin . "&";
         $url .= "destinations=" . $destination . "&";
         $url .= "key=" . $apiKey;

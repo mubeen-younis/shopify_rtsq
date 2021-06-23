@@ -3,9 +3,12 @@
 
 namespace App\CustomClasses\CdnLogistics;
 
+use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\Fedex\Fedex;
+use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\QuoteSettings;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -18,16 +21,18 @@ class CdnLogisticsCompileResults extends CdnLogistics
     public $priceDetails;
     public $quoteSettings;
     public $isResidential;
+    public $currency;
+    public $orderWidgetDetails;
 
     public function __construct()
     {
         parent::__construct();
         $this->rates = [];
-        // TODO : Will get when we add res and lift
-        $this->lfgAsOptionEnable = true;
+        $this->lfgAsOptionEnable = false;
         $this->isMultiShipment = false;
         $this->priceDetails = [];
         $this->quoteSettings = [];
+        $this->orderWidgetDetails = [];
 
     }
 
@@ -40,6 +45,8 @@ class CdnLogisticsCompileResults extends CdnLogistics
     {
         $groups = [];
         $this->isResidential = $objectData['isResidential'] ?? false;
+        $allOriginAndItems = $objectData['originWithItems'] ?? [];
+        $this->currency = $objectData['currency'] ?? 'USD';
         $quoteSettings = QuoteSettings::getQuoteSettingsByInsId($providerId)->toArray();
         $this->quoteSettings = jsonDecode($quoteSettings['settings'], true);
         // Checking if liftgate as an option is enabled
@@ -48,13 +55,19 @@ class CdnLogisticsCompileResults extends CdnLogistics
         if (count($originsRatesresponse) > 1) {
             $this->isMultiShipment = true;
         }
+        $abc = [];
         foreach ($originsRatesresponse as $locId => $ratesResponse) {
-            $ratesResponse = jsonDecode($ratesResponse);
+            $abc[$locId] = 1;
+            $serviceArr = [];
             $this->priceDetails = [];
+            $ratesResponse = jsonDecode($ratesResponse);
             // Checking if no rates returned
             if (self::isErrorExists($ratesResponse)) {
-                continue;
+                // continue;
+                return [];
             }
+            $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
+            $this->orderWidgetDetails[$locId] = $originAndItems;
             $ratesResponse = $ratesResponse->q;
 
             $responsePrice = $ratesResponse->quotetotal;
@@ -71,19 +84,37 @@ class CdnLogisticsCompileResults extends CdnLogistics
             $transit = ($deliveryEstimates > 0) ? " (Estimated transit time of " . $deliveryEstimates . " business days.)" : "";
             $label = ($this->quoteSettings['label_as'] == '') ? 'Freight ' : $this->quoteSettings['label_as'] . ' ';
             $serviceArr['normal'] = $this->getServiceArray($label, $transit, $this->priceDetails['total_price_without_liftgate'], 1, 'nrm');
+            $serviceArr['normal']['service_name'] = $this->isResidential ? $serviceArr['normal']['service_name'] . ' (R)' : $serviceArr['normal']['service_name'];
+            $serviceArr['normal']['description'] = $this->isResidential ? ' with residential delivery' : '';
+            $serviceArr['normal']['accessorials'] = $this->isResidential ? ['R'] : [];
+            // For Order Widget
+            $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
+            $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['normal'];
+            $serviceArr['normal']['order_widget_details'] = $normOrdWidDet['order_widget_details'];
+            /////
             if ($this->lfgAsOptionEnable) {
                 $serviceArr['liftgate'] = $this->getServiceArray($label, $transit, $this->priceDetails['total_price'], 1, 'lfg');
+                $serviceArr['liftgate']['service_name'] = $this->isResidential ? $serviceArr['liftgate']['service_name'] . ' (R|L)' : $serviceArr['liftgate']['service_name'] . ' (L)';
+                $serviceArr['liftgate']['description'] = $this->isResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
+                $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
+                // For Order Widget
+                $lfgOrdWidDet['order_widget_details'][$locId] = $originAndItems;
+                $lfgOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['liftgate'];
+                $serviceArr['liftgate']['order_widget_details'] = $lfgOrdWidDet['order_widget_details'];
+                /////
             }
+
             $groups[$locId] = $serviceArr;
         }
         // Checking if responses and groups are greater then 1 then treating as multi shipment
         if ($this->isMultiShipment && count($groups) > 1) {
             $this->rates = $this->sumServiceRatesForMultiSHip($groups);
         } else {
-            $this->rates = $this->singleShipmentDetail($serviceArr);
+            $this->rates = array_values($serviceArr);
         }
+        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates);
         return $this->rates;
-        //return $this->rates;
+
     }
 
     public function getLiftgatePrice($surchargeDetail)
@@ -98,13 +129,17 @@ class CdnLogisticsCompileResults extends CdnLogistics
 
     public function getServiceArray($label, $transit, $servicePrice, $serviceCount, $type)
     {
-        return [
-            'service_name' => $label . $transit,
-            'service_code' => getUnqServiceCode('cdn', $type, $serviceCount),
-            'total_price' => number_format($servicePrice, 2),
-            // TODO: Will bedynamic
-            'currency' => 'USD',
-        ];
+        try {
+            return [
+                'service_name' => $label . $transit,
+                'service_code' => Str::orderedUuid()->toString(),
+                'total_price' => number_format(convertDolsToCents($servicePrice), 2, '.', ''),
+                'currency' => $this->currency
+            ];
+        } catch (\Exception $exception) {
+            // dd($servicePrice, $exception);
+        }
+
     }
 
 
@@ -119,61 +154,73 @@ class CdnLogisticsCompileResults extends CdnLogistics
 
     public function sumServiceRatesForMultiSHip($groups)
     {
+
+        $normalArr = array_column($groups, 'normal');
+        $normalOrderWidgetDet = call_user_func_array('array_merge', array_column($normalArr, 'order_widget_details'));
+        // dd(2, $normalArr, $normalOrderWidgetDet);
+        if ($this->lfgAsOptionEnable) {
+            $liftgateArr = array_column($groups, 'liftgate');
+            $liftgateOrderWidgetDet = call_user_func_array('array_merge', array_column($liftgateArr, 'order_widget_details'));
+        }
         $multiResp = [];
         $normalSum = self::sumQuoteTypes($groups, 'normal', 'total_price');
         if ($normalSum > 0) {
             $multiResp['normal'] = $this->getServiceArray('Freight', '', $normalSum, 1, 'ms');
             $multiResp['normal']['service_name'] = $this->isResidential ? $multiResp['normal']['service_name'] . ' (R)' : $multiResp['normal']['service_name'];
             $multiResp['normal']['description'] = $this->isResidential ? 'with residential delivery' : '';
+            $multiResp['normal']['accessorials'] = $this->isResidential ? ['R'] : [];
+            $multiResp['normal']['order_widget_details'] = $normalOrderWidgetDet;
         }
         $liftgateSum = self::sumQuoteTypes($groups, 'liftgate', 'total_price');
-        if ($liftgateSum > 0) {
+        if ($liftgateSum > 0 && $this->lfgAsOptionEnable) {
             $multiResp['liftgate'] = $this->getServiceArray('Freight', '', $liftgateSum, 1, 'ms');
             $multiResp['liftgate']['service_name'] = $this->isResidential ? $multiResp['liftgate']['service_name'] . ' (R|L)' : $multiResp['liftgate']['service_name'] . ' (L)';
             $multiResp['liftgate']['description'] = $this->isResidential ? 'with residential and liftgate delivery' : 'with liftgate delivery';
+            $multiResp['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
+            $multiResp['liftgate']['order_widget_details'] = $liftgateOrderWidgetDet;
         }
+        // dd(2, $multiResp);
         return array_values($multiResp);
 
     }
 
-    public function singleShipmentDetail($services)
-    {
-        foreach ($services as $acsType => $service) {
-            switch ($acsType) {
-                case "normal":
-                    $services[$acsType]['service_name'] = $this->isResidential ? $services[$acsType]['service_name'] . ' (R)' : $services[$acsType]['service_name'];
-                    $services[$acsType]['description'] = $this->isResidential ? ' with residential delivery' : '';
-                    break;
-                case "liftgate";
-                    $services[$acsType]['service_name'] = $this->isResidential ? $services[$acsType]['service_name'] . ' (R|L)' : $services[$acsType]['service_name'] . ' (L)';
-                    $services[$acsType]['description'] = $this->isResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
-                    break;
-            }
-        }
-        return array_values($services);
-    }
-
-//  service arrae hai koi b  agar mormal aarae to auto detect residential on hai to hum r ko add kar dain ga
-// service arrae hai koi b  agar liftgate aarae to l to aana he aana hai agar resisential on hai to sath r b aajay ga
-    public function setQuoteLabel($acsType, $services)
-    {
-        switch ($acsType) {
-            case "normal":
-                $services[$acsType]['service_name'] = $this->isResidential ? $services[$acsType]['service_name'] . ' (R)' : $services[$acsType]['service_name'];
-                $services[$acsType]['description'] = $this->isResidential ? ' with residential delivery' : '';
-                break;
-            case "liftgate";
-                $services[$acsType]['service_name'] = $this->isResidential ? $services[$acsType]['service_name'] . ' (R|L)' : $services[$acsType]['service_name'] . ' (L)';
-                $services[$acsType]['description'] = $this->isResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
-                break;
-        }
-    }
-
     public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
-        $sum = collect(array_column($array, $column));
-        return $sum->sum($toSumColumn);
+        try {
+            $sum = collect(array_column($array, $column));
+            return $sum->sum($toSumColumn);
+        } catch (\Exception $exception) {
+           // dd(2, $array, $column, $toSumColumn);
+        }
+
 
     }
+
+    /* public function singleShipmentDetail($services)
+     {
+         foreach ($services as $acsType => $service) {
+             switch ($acsType) {
+                 case "normal":
+                     $services[$acsType]['service_name'] = $this->isResidential ? $services[$acsType]['service_name'] . ' (R)' : $services[$acsType]['service_name'];
+                     $services[$acsType]['description'] = $this->isResidential ? ' with residential delivery' : '';
+                     $services[$acsType]['accessorials'] = $this->isResidential ? ['R'] : [];
+                     break;
+                 case "liftgate";
+                     $services[$acsType]['service_name'] = $this->isResidential ? $services[$acsType]['service_name'] . ' (R|L)' : $services[$acsType]['service_name'] . ' (L)';
+                     $services[$acsType]['description'] = $this->isResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
+                     $services[$acsType]['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
+                     break;
+             }
+         }
+         $services = array_values($services);
+         foreach ($services as $key => $rate) {
+             // $locationId = key($this->orderWidgetDetails);
+             $services[$key]['origin_with_items'] = $this->orderWidgetDetails;
+             $services[$key]['origin_with_items']
+             ['service_detail'] = $rate;
+         }
+         dd(234, $services);
+     }*/
+
 
 }

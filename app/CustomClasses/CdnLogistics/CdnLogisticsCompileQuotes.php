@@ -10,7 +10,6 @@ use App\CustomClasses\CarrierProviders;
 /**
  * @author Saif  <saif@eniture-dev.com>
  */
-
 class CdnLogisticsCompileQuotes extends CdnLogistics
 {
     protected static $shop;
@@ -91,21 +90,20 @@ class CdnLogisticsCompileQuotes extends CdnLogistics
         return $accsArr;
     }
 
-    public static function getCommodityDetails($itemss)
+    public static function getCommodityDetails($items)
     {
-        // TODO: Will be changed after product settings
-        $items[] = $itemss;
         $lineItems = [];
         $wsItemInfo = [];
         foreach ($items as $key => $item) {
-            $lineItems[$key]['lineItemQuantity'] = $item['quantity'] ?? '1';
-            $lineItems[$key]['lineItemDescription'] = $item['name'] ?? 'test';
-            $lineItems[$key]['lineItemClass'] = $item['product_freight_class'] ?? '100';
-            $lineItems[$key]['lineItemWeight'] = $item['product_weight'] ?? '80';
-            $lineItems[$key]['lineItemWidth'] = $item['product_width'] ?? '';
-            $lineItems[$key]['lineItemHeight'] = $item['product_height'] ?? '';
-            $lineItems[$key]['lineItemLength'] = $item['product_length'] ?? '';
-            $lineItems[$key]['lineItemNMFC'] = $item['nmfc'] ?? '1234';
+            $lineItems[$key]['lineItemQuantity'] = $item['quantity'] ?? '';
+            $lineItems[$key]['lineItemDescription'] = $item['name'] ?? '';
+            $lineItems[$key]['lineItemClass'] = $item['freight_class'] ?? '';
+            $lineItems[$key]['lineItemWeight'] = $item['weight'] ?? '';
+            $lineItems[$key]['lineItemWidth'] = $item['width'] ?? '';
+            $lineItems[$key]['lineItemHeight'] = $item['height'] ?? '';
+            $lineItems[$key]['lineItemLength'] = $item['length'] ?? '';
+            //TODO: need to check
+            $lineItems[$key]['lineItemNMFC'] = $item['nmfc'] ?? '';
             $lineItems[$key]['handlingUnitLengthCode'] = 'IN';
         }
         $wsItemInfo['handlingUnitDetails'] = $lineItems;

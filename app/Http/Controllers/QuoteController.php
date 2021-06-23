@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LocationGroups\ProductLocation;
+use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\InstalledProviders;
+use App\Models\OrderWidgetService;
 use App\Models\ResidentialSettings;
 use App\Models\Store;
 use Illuminate\Http\Request;
@@ -117,7 +119,6 @@ class QuoteController extends Controller
     {
         if (!empty($this->originWithItems) && count($this->originWithItems) == 1) {
             $originWithItems = array_values($this->originWithItems);
-            // TODO : Will Be Set
             $wareHouseDistanceInMiles = $originWithItems[0]['location_info']['miles'] ?? '';
             $locationInfo = $originWithItems[0]['location_info']['additionals'] ?? [];
             if (empty($locationInfo)) {
@@ -137,6 +138,10 @@ class QuoteController extends Controller
         }
     }
 
+    /**
+     * @param $locationInfo
+     * @param $wareHouseDistanceInMiles
+     */
     public function setInStoreData($locationInfo, $wareHouseDistanceInMiles)
     {
         $inStorePostalCodes = $locationInfo['instore_pickup_data']['postalCodes'] ?? [];
@@ -158,6 +163,10 @@ class QuoteController extends Controller
         }
     }
 
+    /**
+     * @param $locationInfo
+     * @param $wareHouseDistanceInMiles
+     */
     public function setLocDelData($locationInfo, $wareHouseDistanceInMiles)
     {
         $locDelPostalCodes = $locationInfo['local_delivery_data']['postalCodes'] ?? [];
@@ -232,6 +241,13 @@ class QuoteController extends Controller
             ));
 
         }
+        if (!empty($ratesResponse)) {
+            // Saving all services in db for Order Widget
+            OrderWidgetService::saveOrderWidgetServices($ratesResponse, $this->shopId, $this->requestPayload);
+        }
+
+        // Removing Unwanted indes e.g Order Wdget Data
+        $ratesResponse = ProvidersHelperTrait::removeUnwantedIndexFromRates($ratesResponse);
         $this->finalRatesResponse['rates'] = array_merge($this->locDelRates, $this->inStoreRates, $ratesResponse);
     }
 
@@ -260,17 +276,6 @@ class QuoteController extends Controller
 
     public function testRatesResponse()
     {
-        $fedex1[0]['service_name'] = 'Fedex_p';
-        $fedex1[0]['service_code'] = 'ON';
-        $fedex1[0]['total_price'] = 900;
-        $fedex1[0]['description'] = 'Test abc';
-        $fedex1[0]['currency'] = 'USD';
-        $fedex2[1]['service_name'] = 'Fedex_p2';
-        $fedex2[1]['service_code'] = 'ON';
-        $fedex2[1]['total_price'] = 780;
-        $fedex2[1]['description'] = 'Test abc';
-        $fedex2[1]['currency'] = 'USD';
-        $cc['rates'] = array_merge($fedex1, $fedex2);
-        return response()->json($cc);
+        return ProvidersHelperTrait::testRatesResponse();
     }
 }

@@ -4,7 +4,7 @@
 namespace App\CustomClasses\Smarty;
 
 
-use App\Constants\Constants;
+use App\Constants\Constant;
 use App\Constants\Endpoints;
 
 class CheckAddress
@@ -58,8 +58,8 @@ class CheckAddress
         */
         $addressArray = array(
             'street' => $address,
-            'auth-id' => Constants::SMARTY_AUTH_ID,//Smarty Streets Auth ID
-            'auth-token' => Constants::SMARTY_AUTH_TOKEN                 //Smarty Streets Auth Token
+            'auth-id' => Constant::SMARTY_AUTH_ID,//Smarty Streets Auth ID
+            'auth-token' => Constant::SMARTY_AUTH_TOKEN                 //Smarty Streets Auth Token
         );
 
 

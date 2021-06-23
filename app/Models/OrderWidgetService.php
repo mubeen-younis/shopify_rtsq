@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class OrderWidgetService extends Model
+{
+    use HasFactory;
+
+    protected $table = 'order_widget_services';
+
+    public static function saveOrderWidgetServices($services, $storeId, $requestPayload)
+    {
+        $toInsertData = [];
+        foreach ($services as $service) {
+            $toInsertData[] = ['uuid' => $service['service_code'],
+                'total_price' => $service['total_price'],
+                'currency' => $service['currency'],
+                'order_widget_data' => jsonEncode($service),
+                'request_payload' => base64_encode(jsonEncode($requestPayload)),
+                'store_id' => $storeId,
+                'installed_provider_id' => $service['provider_id'],
+                'created_at' => now(),
+                'updated_at' => now()
+            ];
+        }
+
+        self::insert($toInsertData);
+    }
+}

@@ -4,7 +4,7 @@
 namespace App\CustomClasses;
 
 
-use App\Constants\Constants;
+use App\Constants\Constant;
 use App\Models\Configuration;
 use App\Models\Store;
 use Illuminate\Support\Facades\URL;
@@ -74,7 +74,7 @@ class ShopifyFunctions
     {
         $endPoint = 'https://' . $shop . $this->apiVersion . '/carrier_services.json';
         $requestParams['carrier_service'] = [
-            'name' => Constants::APP_NAME,
+            'name' => Constant::APP_NAME,
             'callback_url' => $this->protocol . Configuration::getKeyValue('carrier_service_url') . '?shop=' . $shop,
             'service_discovery' => true
         ];

@@ -110,6 +110,14 @@ if (!function_exists('shopifyServicesArray')) {
         ];
     }
 }
+if (!function_exists('convertDolsToCents')) {
+    function convertDolsToCents($amountInDols)
+    {
+        $amountInDols = (float)$amountInDols;
+        return $amountInDols * 100;
+
+    }
+}
 
 
 
