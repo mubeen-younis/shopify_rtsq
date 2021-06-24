@@ -6,7 +6,6 @@ namespace App\CustomClasses\Webhooks;
 
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
-use App\Models\Configuration;
 use App\Models\Store;
 use App\Models\StoreWebhooks;
 

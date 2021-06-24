@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Log;
 
 class ProductSettings extends Model
 {
@@ -13,7 +14,7 @@ class ProductSettings extends Model
 
     // protected $hidden = ['id']; // add all columns which you want to hide
 
-    protected $fillable = ['source_product_id', 'variant_id'];
+    protected $fillable = ['source_product_id', 'variant_id', 'dropship_location'];
 
     public static function getProductVariant($productId, $variantId)
     {
@@ -36,11 +37,25 @@ class ProductSettings extends Model
             $product->image_src = $variant['img_src'] ?? '';
             $product->nmfc = $variant['nmfc'] ?? '';
             $product->price = $variant['price'] ?? 0;
+
+            $product->sku = $variant['sku'] ?? '';
+            $product->width = $variant['width'] ?? '';
+            $product->height = $variant['height'] ?? '';
+            $product->length = $variant['length'] ?? '';
+            $product->weight = $variant['weight'] ?? '';
+            $product->insurance = $variant['insurance'] ?? false;
+            $product->quote_as_ltl = $variant['quote_as_ltl'] ?? false;
+            $product->quote_as_parcel = $variant['quote_as_parcel'] ?? false;
+            $product->freight_class = $variant['freight_class'] ?? '';
+            $product->dropship_enabled = $variant['dropship_enabled'] ?? false;
+            $product->hazardous_enabled = $variant['hazardous_enabled'] ?? false;
             $product->store_id = $storeId;
             $product->settings = jsonEncode(removeKeyValues(['nmfc', 'price', 'name', 'variant_id'], $variant));
+            $product->dropship_location = $variant['dropship_location'] ?? null;
             $product->save();
-            return $product->id;
+            return $product->variant_id;
         } catch (\Exception $exception) {
+            Log::info('produt settings exception' . $storeId . jsonEncode($exception));
             return $exception->getMessage();
         }
 

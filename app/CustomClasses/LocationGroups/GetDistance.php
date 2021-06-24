@@ -4,6 +4,7 @@
 namespace App\CustomClasses\LocationGroups;
 
 use App\Constants\Constant;
+use App\Constants\Endpoints;
 use App\Models\DistanceLookup;
 use Illuminate\Support\Facades\Log;
 
@@ -133,7 +134,7 @@ class GetDistance
 
     public function getDistanceFromGoogleApi($origin, $destination, $apiKey)
     {
-        $url = Constant::DISTANCE_MATRIX_URL;
+        $url = Endpoints::distanceMatrixUrl();
         $url .= "origins=" . $origin . "&";
         $url .= "destinations=" . $destination . "&";
         $url .= "key=" . $apiKey;

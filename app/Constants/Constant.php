@@ -10,9 +10,10 @@ class Constant
     const TEST_TYPE = 1;
     const JOB_TIMEOUT = 300;
     const APP_NAME = 'RTSQ';
-    // TODO : WIll get from db
     const GOOGLE_DISTANCE_MATRIX_API_KEY = 'AIzaSyAEpMbPnNPg2I2_X_65ulD9eHCH5KG7Exc';
-    public  const DISTANCE_MATRIX_URL = 'https://maps.googleapis.com/maps/api/distancematrix/json?units=imperial&';
+    const GOOGLE_LOCATION_API_KEY = 'AIzaSyADPlm4GliK0B0HpHn6kKLJ2XAH7b3hd2w';
     const SMARTY_AUTH_ID = '08c1de68-5ad4-51e0-2347-570cffad9270';
     const SMARTY_AUTH_TOKEN = 'mWpMet3Osmtl4raNPJY8';
+    const SHOPIFY_CLIENT_ID = '65ce4ffe1788a497d2917ae56cce51c8';
+    const SHOPIFY_CLIENT_SECRET = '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';
 }

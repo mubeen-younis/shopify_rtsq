@@ -3,6 +3,7 @@
 
 namespace App\CustomClasses\Fedex;
 
+use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
 use App\Models\InstalledProviders;
 use function Symfony\Component\Translation\t;
@@ -46,7 +47,7 @@ class FedexTestConnection
      */
     public static function getRequest($params)
     {
-        $endPoint = WsEndpoint();
+        $endPoint = Endpoints::getFedexEndpoint();
         $data = array(
             'requestKey' => md5(time()),
             'carrierName' => 'fedex',

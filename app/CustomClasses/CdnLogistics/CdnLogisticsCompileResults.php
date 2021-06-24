@@ -47,17 +47,17 @@ class CdnLogisticsCompileResults extends CdnLogistics
         $this->isResidential = $objectData['isResidential'] ?? false;
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
-        $quoteSettings = QuoteSettings::getQuoteSettingsByInsId($providerId)->toArray();
-        $this->quoteSettings = jsonDecode($quoteSettings['settings'], true);
-        // Checking if liftgate as an option is enabled
-        $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery'] || ($this->isResidential && $this->quoteSettings['always_quote_lift_gate_delivery'])) ? true : false;
+        $quoteSettings = optional(QuoteSettings::getQuoteSettingsByInsId($providerId))->toArray();
+        if (!blank($quoteSettings)) {
+            $this->quoteSettings = jsonDecode($quoteSettings['settings'], true);
+            // Checking if liftgate as an option is enabled
+            $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery'] || ($this->isResidential && $this->quoteSettings['always_quote_lift_gate_delivery'])) ? true : false;
+        }
         // Checking count of responses
         if (count($originsRatesresponse) > 1) {
             $this->isMultiShipment = true;
         }
-        $abc = [];
         foreach ($originsRatesresponse as $locId => $ratesResponse) {
-            $abc[$locId] = 1;
             $serviceArr = [];
             $this->priceDetails = [];
             $ratesResponse = jsonDecode($ratesResponse);
@@ -190,7 +190,7 @@ class CdnLogisticsCompileResults extends CdnLogistics
             $sum = collect(array_column($array, $column));
             return $sum->sum($toSumColumn);
         } catch (\Exception $exception) {
-           // dd(2, $array, $column, $toSumColumn);
+            // dd(2, $array, $column, $toSumColumn);
         }
 
 

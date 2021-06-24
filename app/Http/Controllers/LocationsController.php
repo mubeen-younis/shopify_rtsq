@@ -3,15 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Constants\Constant;
+use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
 use App\Jobs\TestJob;
-use App\Models\Configuration;
 use App\Models\Locations;
+use App\Models\ProductSettings;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use phpDocumentor\Reflection\Location;
 
 class LocationsController extends Controller
 {
@@ -188,25 +189,6 @@ class LocationsController extends Controller
             $additionals = $request->except(['location_id', 'zip_code', 'city', 'state',
                 'country', 'address', 'apartment', 'store_id', 'store_url', 'location_type']);
             $location->additionals = jsonEncode($additionals);
-            $additionals =
-                /*         $additionals = [
-                             'instore_pickup' => $request->enable_instore ?? '',
-                             'local_delivery' => $request->enable_ld ?? '',
-                             'ld_enable_supress' => $request->ld_enable_supress ?? '',
-                             'instore_pickup_data' => [
-                                 'miles' => $request->instore_miles ?? '',
-                                 'postalCodes' => !empty($request->instore_zipcodes) ? implode(',', $request->instore_zipcodes) : '',
-                                 'checkout_description' => $request->instock_description ?? '',
-                             ],
-                             'local_delivery_data' => [
-                                 'miles' => $request->ld_miles ?? '',
-                                 'postalCodes' => !empty($request->ld_zipcodes) ? implode(',', $request->ld_zipcodes) : '',
-                                 'local_delivery_fee' => $request->ld_fee ?? '',
-                                 'checkout_description' => $request->ld_description ?? '',
-                             ],
-                         ];*/
-
-
                 $location->save();
             return arrayOfResponse(false, 'Successfully ' . $method . ' ' . $callBy . ' Address', ['location_id' => $location->uuid]);
         } catch (\Exception $exception) {
@@ -236,6 +218,9 @@ class LocationsController extends Controller
             return responseContent(arrayOfResponse(true, 'No location Id'));
         }
         if (Locations::where('uuid', $request->location_id)->exists()) {
+            $location = Locations::where('uuid', $request->location_id)->first();
+            // For Dropshipped Products
+            ProductSettings::where('dropship_location', $location->id)->update(['dropship_location' => null]);
             Locations::where('uuid', $request->location_id)->delete();
             return responseContent(arrayOfResponse(false, 'Location deleted successfully'));
         } else {
@@ -254,10 +239,8 @@ class LocationsController extends Controller
             return responseContent(arrayOfResponse(true, 'No valid zip Code provided'));
         }
 
-        // TODO: Will Get Configuration Key From DB
-        // $apiKey=Configuration::getKeyValue('google_api_key');
-        $apiKey = 'AIzaSyADPlm4GliK0B0HpHn6kKLJ2XAH7b3hd2w';
-        $url = "https://maps.googleapis.com/maps/api/geocode/json?address=" . urlencode($zipCode) . "&key=" . $apiKey;
+        $apiKey = Constant::GOOGLE_LOCATION_API_KEY;
+        $url = Endpoints::locationFromZip() . "?address=" . urlencode($zipCode) . "&key=" . $apiKey;
         $zipcodeDetail = $this->curlRequest->enSingleCurlRequest($url, [], [], 'GET', false);
         /*  if ($zipcodeDetail['info']['http_code'] != 200) {
               return responseContent(arrayOfResponse(true, 'Unable to connect to server'));
@@ -303,6 +286,20 @@ class LocationsController extends Controller
         } else {
             return responseContent(arrayOfResponse(true, 'Something Went Wrong'));
         }
+    }
+
+    public function dropshipConfirmation(Request $request)
+    {
+        $location = Locations::where('uuid', $request->dropship_id)->first();
+        if (blank($location)) {
+            return responseContent(arrayOfResponse(false, 'No dropship found'));
+        }
+        $locationId = $location->id;
+        if (ProductSettings::where('dropship_location', $locationId)->exists()) {
+            $countOfProducts = ProductSettings::where('dropship_location', $locationId)->count();
+            return arrayOfResponse(true, 'Warning! If you delete this location, Drop ship settings will be disable against (' . $countOfProducts . ') products.');
+        }
+        return arrayOfResponse(false, 'No product settings found against this location');
     }
 
     public function testJob()

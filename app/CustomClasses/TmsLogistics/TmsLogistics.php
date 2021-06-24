@@ -22,9 +22,11 @@ class TmsLogistics extends CarrierProviders
 
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
-        $abc[90]='kdkd';
-        return 1;
-        return TmsLogisticsCompileQuotes::getQuotesRequest();
+        return TmsLogisticsCompileQuotes::getQuotesRequest($provSett, $objectData);
     }
 
+    public static function getProviderRatesResponse($response, $providerId, $objectData)
+    {
+        return TmsLogisticsCompileResults::getRatesResponse($response, $providerId, $objectData);
+    }
 }

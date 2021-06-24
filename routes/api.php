@@ -73,6 +73,7 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         Route::get('/get_locations', [LocationsController::class, 'getLocations']);
         Route::post('/delete_location', [LocationsController::class, 'deleteLocation']);
         Route::get('/get_loc_from_zip', [LocationsController::class, 'getLocationFromZip']);
+        Route::post('/dropship_confirmation', [LocationsController::class, 'dropshipConfirmation']);
         //Route::get('/testjob', [LocationsController::class, 'testJob']);
 
 

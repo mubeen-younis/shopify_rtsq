@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\Configuration;
+use App\Constants\Constant;
 use App\Models\Store;
 use Closure;
 use Illuminate\Http\Request;
@@ -19,7 +19,7 @@ class EnsureTokenIsValid
     public function handle(Request $request, Closure $next)
     {
         if (!empty($request->header('authorization'))) {
-            $clientSecret = Configuration::getKeyValue('shopify_client_secret');
+            $clientSecret = Constant::SHOPIFY_CLIENT_SECRET;
             $token = $request->bearerToken();
             $tokenParts = explode(".", $token);
             // JWT Header

@@ -5,7 +5,7 @@ namespace App\CustomClasses;
 
 
 use App\Constants\Constant;
-use App\Models\Configuration;
+use App\Constants\Endpoints;
 use App\Models\Store;
 use Illuminate\Support\Facades\URL;
 
@@ -36,7 +36,7 @@ class ShopifyFunctions
         $requestParams['recurring_application_charge'] = [
             'name' => $planDetails->name,
             'price' => $planDetails->price,
-            'return_url' => $this->protocol . Configuration::getKeyValue('charge_redirect_url') . '?shop=' . $shop . '&level=' . $planDetails->level,
+            'return_url' => $this->protocol . Endpoints::chargeRedirectUrl() . '?shop=' . $shop . '&level=' . $planDetails->level,
             'trial_days' => 0,
             'test' => true
         ];
@@ -75,7 +75,7 @@ class ShopifyFunctions
         $endPoint = 'https://' . $shop . $this->apiVersion . '/carrier_services.json';
         $requestParams['carrier_service'] = [
             'name' => Constant::APP_NAME,
-            'callback_url' => $this->protocol . Configuration::getKeyValue('carrier_service_url') . '?shop=' . $shop,
+            'callback_url' => $this->protocol . Endpoints::carrierServiceUrl() . '?shop=' . $shop,
             'service_discovery' => true
         ];
         return $this->getRequestArray($endPoint, jsonEncode($requestParams), 'POST', $shop);
@@ -86,7 +86,6 @@ class ShopifyFunctions
         $endPoint = 'https://' . $shop . $this->apiVersion . '/products/' . $productId . '.json';
         return $this->getRequestArray($endPoint, [], 'GET', $shop);
     }
-
 
 
     /**

@@ -22,10 +22,25 @@ class ProductSettings extends Migration
             $table->string('product_type', 25)->nullable();
             $table->string('sku', 100)->nullable();
             $table->string('nmfc', 10)->nullable();
+            $table->string('width', 10)->nullable();
+            $table->string('height', 10)->nullable();
+            $table->string('length', 10)->nullable();
+            $table->string('weight', 10)->nullable();
+
+            $table->boolean('insurance')->default(false);
+            $table->string('quote_as_ltl', 10)->default(false);
+            $table->string('freight_class', 10)->nullable();
+            $table->boolean('quote_as_parcel')->default(false);
+
+            $table->boolean('dropship_enabled')->default(false);
+            $table->boolean('hazardous_enabled')->default(false);
+            $table->integer('dropship_location')->nullable();
+
             $table->float('price', 10, 2)->nullable();
             $table->integer('store_id')->unsigned();
             $table->foreign('store_id')
                 ->references('id')->on('stores');
+
             $table->json('settings');
             $table->timestamps();
         });

@@ -70,18 +70,21 @@ class Locations extends Model
         }
         return [];
     }
+
     public static function getDropship($dropshipId = null)
     {
         if ($dropshipId === null) {
             $locations = Locations::where('type', Constant::DROPSHIP)->first();
         } else {
-                $locations = Locations::where('id', $dropshipId)->first();
-            }
+            $locations = Locations::where('id', $dropshipId)->first();
+
+        }
         if (!blank($locations)) {
-                return $locations;
+            return $locations;
         }
         return [];
     }
+
 
 
 }

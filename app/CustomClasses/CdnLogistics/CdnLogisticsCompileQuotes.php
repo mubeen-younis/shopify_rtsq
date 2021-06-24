@@ -14,28 +14,32 @@ class CdnLogisticsCompileQuotes extends CdnLogistics
 {
     protected static $shop;
     protected static $destination;
-    protected static $provRequestArray;
+    protected static $provRequestArray = [];
     protected static $protocol = "https://";
     protected static $isLiftgateEnabled = false;
     protected static $isResidential = false;
 
     public static function getQuotesRequest($settings, $objectData)
     {
-        //extract($objectData);
+
         self::$shop = $objectData['shop'];
         self::$destination = $objectData['destination'];
         self::$isResidential = $objectData['isDestResidential'];
         $originWithItems = $objectData['originWithItems'] ?? [];
         self::$provRequestArray = [];
-        foreach ($originWithItems as $locId => $items) {
-            self::$provRequestArray[$locId] = self::getRequest($settings, $locId, $items);
+        foreach ($originWithItems as $locId => $itemDetails) {
+            // Checking if shipment is ltl then setting request
+            if (!$itemDetails['is_ltl']) {
+                return [];
+            }
+            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails);
         }
         return self::$provRequestArray;
 
     }
 
 
-    public static function getRequest($settings, $locId, $items)
+    public static function getRequest($settings, $items)
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';

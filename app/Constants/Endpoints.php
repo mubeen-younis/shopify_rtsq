@@ -2,23 +2,52 @@
 
 namespace App\Constants;
 
-use App\Models\Configuration;
+use Illuminate\Support\Facades\URL;
 
 class Endpoints
 {
     public static function getFedexEndpoint()
     {
-        return Configuration::getKeyValue('fedex_ws_endpoint');
+        return 'eniture-dev3.com/ws/index.php';
     }
 
     public static function getCdnLogEndpoint()
     {
-        return Configuration::getKeyValue('cdn_ws_endpoint');
+        return 'eniture-dev3.com/ws/index.php';
+    }
+
+    public static function getTmsLogEndpoint()
+    {
+        return 'eniture-dev3.com/ws/index.php';
     }
 
     public static function smartyEndpoint()
     {
-        //return Configuration::getKeyValue('smarty_endpoint');
         return 'https://api.smartystreets.com/street-address';
+    }
+
+    public static function distanceMatrixUrl()
+    {
+        return 'https://maps.googleapis.com/maps/api/distancematrix/json?units=imperial&';
+    }
+
+    public static function locationFromZip()
+    {
+        return 'https://maps.googleapis.com/maps/api/geocode/json';
+    }
+
+
+    public static function carrierServiceUrl()
+    {
+        return URL::to('/api/get_quote');
+    }
+    public static function chargeRedirectUrl()
+    {
+        return 'monolithic-app-ui.eniture-dev3.com/approveCharge';
+    }
+
+    public static function dev3WsEndPoint()
+    {
+        return 'eniture-dev3.com/ws/index.php';
     }
 }

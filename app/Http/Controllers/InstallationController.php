@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Constants\Constant;
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\Webhooks\CarrierService;
 use App\CustomClasses\Webhooks\Webhooks;
-use App\Models\Configuration;
 use App\Models\Store;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -32,8 +32,8 @@ class InstallationController extends Controller
         $code = $request->code;
         $shop = $request->shop;
         // CarrierService::registerCarrierService($shop);
-        $clientId = Configuration::getKeyValue('shopify_client_id');
-        $clientSecret = Configuration::getKeyValue('shopify_client_secret');
+        $clientId = Constant::SHOPIFY_CLIENT_ID;
+        $clientSecret = Constant::SHOPIFY_CLIENT_SECRET;
         $postRequest = [
             'client_id' => $clientId,
             'client_secret' => $clientSecret,
@@ -63,7 +63,7 @@ class InstallationController extends Controller
 
     public function installAppFromShopify(Request $request)
     {
-        $clientSecret = Configuration::getKeyValue('shopify_client_secret');
+        $clientSecret = Constant::SHOPIFY_CLIENT_SECRET;
         if ($this->validateIncomingRequest($request->all(), $clientSecret)) {
             $storeWhere = ['store_url' => $request->shop, 'status' => 1];
             if (Store::where($storeWhere)->exists()) {

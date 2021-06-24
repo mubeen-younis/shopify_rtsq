@@ -3,6 +3,7 @@
 
 namespace App\CustomClasses\TmsLogistics;
 
+use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
 use App\Models\InstalledProviders;
 use function Symfony\Component\Translation\t;
@@ -38,8 +39,7 @@ class TmsLogTestConnection
 
     public static function getRequest($params)
     {
-        //TODO: Will Get From DB
-        $endPoint = WsEndpoint();
+        $endPoint = Endpoints::getTmsLogEndpoint();
         $data = [
             'platform' => 'shopify',
             'dont_auth' => '1',

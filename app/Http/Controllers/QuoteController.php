@@ -41,6 +41,7 @@ class QuoteController extends Controller
     public $inStoreRates = [];
     public $locDelRates = [];
     public $suppressRates = false;
+    public $isLtlProductExist = false;
 
     /**
      * @param Request $request
@@ -82,6 +83,7 @@ class QuoteController extends Controller
             Log::info('Empty origin and items array');
             return [];
         }
+
 
         // Setting Instore And Local Delivery Details
         $this->setInstoreAndLocDelDet();
@@ -153,7 +155,7 @@ class QuoteController extends Controller
         }
         $inStoreMiles = $locationInfo['instore_pickup_data']['miles'] ?? '';
         if ((!empty($inStoreMiles) && !empty($wareHouseDistanceInMiles)) &&
-            ($wareHouseDistanceInMiles <= $inStoreMiles)
+            ($inStoreMiles <= $wareHouseDistanceInMiles)
         ) {
             $this->isInstoreEnabled = true;
         }
@@ -177,8 +179,9 @@ class QuoteController extends Controller
             }
         }
         $locDelMiles = $locationInfo['local_delivery_data']['miles'] ?? '';
+
         if ((!empty($locDelMiles) && !empty($wareHouseDistanceInMiles)) &&
-            ($wareHouseDistanceInMiles <= $locDelMiles)
+            ($locDelMiles <= $wareHouseDistanceInMiles)
         ) {
             $this->isLocDelEnabled = true;
         }
@@ -192,8 +195,10 @@ class QuoteController extends Controller
     /**
      * Will Set All Providers Request For Ws to get Quotes
      */
+
     public function setProvidersRequest()
     {
+
         foreach ($this->installedProviders as $provider) {
             $providerName = $provider['route'];
             $installedProvId = $provider['installed_provider_id'];
@@ -204,13 +209,37 @@ class QuoteController extends Controller
             }
             //Fedex-1[32550]
             //Fedex-1[32555]
-            //Fedex-2[32550]
-            //Fedex-2[32555]
-            $this->quotesRequest[$providerName . '-' . $installedProvId] = $providerClass::getProviderQuoteRequest($provider, getObjectData($this, [])
-            );
+            $providerRequestArr = $providerClass::getProviderQuoteRequest($provider, getObjectData($this, []));
+            if (!empty($providerRequestArr)) {
+                $this->quotesRequest[$providerName . '-' . $installedProvId] = $providerRequestArr;
+            }
         }
 
     }
+    /*    public function setProvidersRequest()
+        {
+            foreach ($this->originWithItems as $locId => $itemDetails) {
+                foreach ($this->installedProviders as $provider) {
+                    $providerName = $provider['route'];
+                    $installedProvId = $provider['installed_provider_id'];
+                    $providerClass = SettingsController::getProviderClass($providerName);
+                    if (!class_exists($providerClass)) {
+                        Log::info('Class Not Found Providers Request' . $providerClass);
+                        continue;
+                    }
+                    //Fedex-1[32550]
+                    //Fedex-1[32555]
+                    //Fedex-2[32550]
+                    //Fedex-2[32555]
+                    $providerRequestArr = $providerClass::getProviderQuoteRequest($provider, getObjectData($this, []), $itemDetails);
+                    if (!empty($providerRequestArr)) {
+                        $this->quotesRequest[$providerName . '-' . $installedProvId][$locId] = $providerRequestArr;
+                    }
+                }
+            }
+
+
+        }*/
 
     /**
      * Will Send All Providers Request To Ws and will set quotes response

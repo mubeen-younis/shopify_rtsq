@@ -21,6 +21,7 @@ class CreateOrderWidgetServicesTable extends Migration
             $table->json('order_widget_data');
             $table->text('request_payload');
             $table->integer('store_id')->unsigned();
+            $table->bigInteger('order_id')->nullable();
             $table->foreign('store_id')
                 ->references('id')->on('stores');
             $table->integer('installed_provider_id')->unsigned();

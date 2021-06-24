@@ -7,6 +7,7 @@ namespace App\CustomClasses\LocationGroups;
 use App\Constants\Constant;
 use App\Models\Locations;
 use App\Models\ProductSettings;
+use App\CustomClasses\LocationGroups\GetDistance;
 
 
 class ProductLocation
@@ -25,12 +26,15 @@ class ProductLocation
         $dropShipLocations = [];
 
         foreach ($items as $item) {
-            $product = optional(ProductSettings::getProductVariant($item['product_id'], $item['variant_id']))->toArray();
-            $productSettings = !empty($product['settings']) ? jsonDecode($product['settings'], true) : [];
+            $productSettings = optional(collect(ProductSettings::getProductVariant($item['product_id'], $item['variant_id']))->except(['settings',
+                'created_at',
+                'updated_at', 'store_id']))->toArray();
             $item = array_merge($item, $productSettings);
-            if (blank($product) || blank($productSettings)) {
-                continue;
+            // if items weight greater then 150 will be treat as ltl
+            if ($item['quote_as_parcel']) {
+                $item['quote_as_ltl'] = $item['weight'] > 150 ? true : false;
             }
+
             $item['total_weight'] = self::calculateTotalWeight($item);
             if (!self::$isHazardous) {
                 self::checkHazardous($productSettings);
@@ -44,11 +48,13 @@ class ProductLocation
              * that one to group items.
              */
 
-            if ($productSettings['dropship_enabled'] == true) {
-                $dropShipLocationId = (int)data_get($productSettings, 'dropship_location', false);
+            if ($item['dropship_enabled'] == true) {
+
+                $dropShipLocationId = (int)data_get($item, 'dropship_location', false);
                 if (!$dropShipLocationId) {
                     continue;
                 }
+
                 if (!in_array($dropShipLocationId, $dropShipLocationIds)) {
                     $dropShipLocation = optional(Locations::getDropship($dropShipLocationId))->toArray();
                     $dropShip = (new self)->getLocationDistance($dropShipLocation, $destination);
@@ -69,7 +75,10 @@ class ProductLocation
                 $groupedItems['w' . $nearestAddr['id']]['location_info'] = $nearestAddr;
             }
         }
-
+// Checking if Ltl Item Exists IN SHipment then treating whole shipment as ltl
+        foreach ($groupedItems as $locID => $itemDetails) {
+            $groupedItems[$locID]['is_ltl'] = self::checkLtlItemExists($itemDetails['items']);
+        }
         $groupedItems['is_hazardous'] = self::$isHazardous;
         if (isset($_GET['show_error'])) {
             echo '<pre>';
@@ -141,6 +150,12 @@ class ProductLocation
             return arrayOfResponse(true, 'No Warehouse Found');
         }
 
+    }
+
+    public static function checkLtlItemExists($itemDetails)
+    {
+
+        return collect($itemDetails)->contains('quote_as_ltl', 1);
     }
 
 

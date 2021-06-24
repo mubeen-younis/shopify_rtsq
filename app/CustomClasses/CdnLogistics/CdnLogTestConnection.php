@@ -3,6 +3,7 @@
 
 namespace App\CustomClasses\CdnLogistics;
 
+use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
 
 class CdnLogTestConnection
@@ -37,7 +38,7 @@ class CdnLogTestConnection
     public static function getRequest($params)
     {
         //TODO: Will Get From DB
-        $endPoint = WsEndpoint();
+        $endPoint = Endpoints::getCdnLogEndpoint();
         $data = array(
             'requestKey' => md5(time()),
             'carrierName' => 'cdnLogistics',
