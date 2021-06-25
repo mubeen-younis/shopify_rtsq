@@ -108,14 +108,20 @@ class LocationsController extends Controller
             // Checking if zipcode matches with current location saved record
             // its important when updating to know whether a zip exists on any other record or not
             if ($location->zip_code != $request->zip_code) {
-                if (Locations::where('zip_code', $request->zip_code)->where('type', Constant::WAREHOUSE)->exists()) {
+                if (Locations::where('zip_code', $request->zip_code)
+                    ->where('type', Constant::WAREHOUSE)
+                    ->where('store_id', $request->store_id)
+                    ->exists()) {
                     return arrayOfResponse(true, 'Warehouse address with this zipcode already exists');
                 }
             }
         } else {
             $location = new Locations();
 
-            if (Locations::where('zip_code', $request->zip_code)->where('type', Constant::WAREHOUSE)->exists()) {
+            if (Locations::where('zip_code', $request->zip_code)
+                ->where('type', Constant::WAREHOUSE)
+                ->where('store_id', $request->store_id)
+                ->exists()) {
                 return arrayOfResponse(true, 'Warehouse already exists');
             }
         }
@@ -140,14 +146,18 @@ class LocationsController extends Controller
             // Checking if zipcode matches with current location saved record
             // its important when updating to know whether a zip exists on any other record or not
             if ($location->zip_code != $request->zip_code) {
-                if (Locations::where('zip_code', $request->zip_code)->where('type', Constant::DROPSHIP)->exists()) {
+                if (Locations::where('zip_code', $request->zip_code)
+                    ->where('store_id', $request->store_id)
+                    ->where('type', Constant::DROPSHIP)->exists()) {
                     return arrayOfResponse(true, 'Dropship address with this zipcode already exists');
 
                 }
             }
         } else {
             $location = new Locations();
-            if (Locations::where('zip_code', $request->zip_code)->where('type', Constant::DROPSHIP)->exists()) {
+            if (Locations::where('zip_code', $request->zip_code)
+                ->where('store_id', $request->store_id)
+                ->where('type', Constant::DROPSHIP)->exists()) {
                 return arrayOfResponse(true, 'Dropship already exists');
             }
         }
@@ -189,7 +199,7 @@ class LocationsController extends Controller
             $additionals = $request->except(['location_id', 'zip_code', 'city', 'state',
                 'country', 'address', 'apartment', 'store_id', 'store_url', 'location_type']);
             $location->additionals = jsonEncode($additionals);
-                $location->save();
+            $location->save();
             return arrayOfResponse(false, 'Successfully ' . $method . ' ' . $callBy . ' Address', ['location_id' => $location->uuid]);
         } catch (\Exception $exception) {
             return arrayOfResponse(true, $exception->getMessage());

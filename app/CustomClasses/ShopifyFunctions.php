@@ -33,7 +33,7 @@ class ShopifyFunctions
      */
     public function recurringChargeDetails($planDetails, $shop)
     {
-        $endPoint = 'https://' . $shop . $this->apiVersion . '/recurring_application_charges.json';
+        $endPoint = $this->protocol . $shop . $this->apiVersion . '/recurring_application_charges.json';
         $requestParams['recurring_application_charge'] = [
             'name' => $planDetails->name,
             'price' => $planDetails->price,
@@ -55,14 +55,14 @@ class ShopifyFunctions
      */
     public function chargeStatusDetails($chargeId, $shop)
     {
-        $endPoint = 'https://' . $shop . $this->apiVersion . '/recurring_application_charges/' . $chargeId . '.json';
+        $endPoint = $this->protocol . $shop . $this->apiVersion . '/recurring_application_charges/' . $chargeId . '.json';
         return $this->getRequestArray($endPoint, [], 'GET', $shop);
 
     }
 
     public function getWebhookDetails($topic, $shop, $hookAction)
     {//createOrdersWebhook('orders/create', $appId);
-        $endPoint = 'https://' . $shop . $this->apiVersion . '/webhooks.json';
+        $endPoint = $this->protocol . $shop . $this->apiVersion . '/webhooks.json';
         $topicParam = '&webhook_topic=' . str_replace('/', '_', $topic);
         $hookUrl = $this->appUrl . $hookAction . "?shop=" . $shop . $topicParam;
 //            $topic = 'orders/create';
@@ -77,7 +77,7 @@ class ShopifyFunctions
 
     public function registerCarrierServiceDetails($shop)
     {
-        $endPoint = 'https://' . $shop . $this->apiVersion . '/carrier_services.json';
+        $endPoint = $this->protocol . $shop . $this->apiVersion . '/carrier_services.json';
         $requestParams['carrier_service'] = [
             'name' => Constant::APP_NAME,
             'callback_url' => $this->protocol . Endpoints::carrierServiceUrl() . '?shop=' . $shop,
@@ -88,19 +88,19 @@ class ShopifyFunctions
 
     public function getProductDetails($shop, $productId)
     {
-        $endPoint = 'https://' . $shop . $this->apiVersion . '/products/' . $productId . '.json';
+        $endPoint = $this->protocol . $shop . $this->apiVersion . '/products/' . $productId . '.json';
         return $this->getRequestArray($endPoint, [], 'GET', $shop);
     }
 
     public function updateOrderAdditionalNotes($shop, $orderId, $data)
     {
-        $endPoint = 'https://' . $shop . $this->apiVersion . '/orders/' . $orderId . '.json';
+        $endPoint = $this->protocol . $shop . $this->apiVersion . '/orders/' . $orderId . '.json';
         return $this->getRequestArray($endPoint, jsonEncode($data), 'PUT', $shop);
     }
 
     public function getOrderById($orderId, $shop)
     {
-        $endPoint = 'https://' . $shop . $this->apiVersion . '/orders/' . $orderId . '.json';
+        $endPoint = $this->protocol . $shop . $this->apiVersion . '/orders/' . $orderId . '.json';
         return $this->getRequestArray($endPoint, [], 'GET', $shop);
     }
 

@@ -39,8 +39,9 @@ class Endpoints
 
     public static function carrierServiceUrl()
     {
-        return URL::to('/api/get_quote');
+        return removeHttp(URL::to('/api/get_quote'));
     }
+
     public static function chargeRedirectUrl()
     {
         return 'monolithic-app-ui.eniture-dev3.com/approveCharge';
