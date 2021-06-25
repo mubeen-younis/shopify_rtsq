@@ -14,10 +14,8 @@ class ProvidersSeeder extends Seeder
      */
     public function run()
     {
-        $providers = [['name' => 'CDN Logistics', 'scac_code' => 'cdn', 'type' => 2, 'description' => 'Test Carrier', 'image' => 'cdn.png'
+        $providers = [['name' => 'CDN Logistics', 'scac_code' => 'cdn', 'route' => 'CdnLogistics','type' => 2, 'description' => 'Test Carrier', 'image' => 'cdn.png'
             , 'status' => 1, 'sort' => 1],
-            ['name' => 'Gain consulting - TMS Logistics', 'scac_code' => 'gstm', 'type' => 2, 'description' => 'Test Carrier', 'image' => 'gainconsulting.png'
-                , 'status' => 1, 'sort' => 2],
         ];
         DB::table('providers')->insert($providers);
     }
