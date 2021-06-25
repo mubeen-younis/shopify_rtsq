@@ -87,6 +87,18 @@ class ShopifyFunctions
         return $this->getRequestArray($endPoint, [], 'GET', $shop);
     }
 
+    public function updateOrderAdditionalNotes($shop,$orderId,$data)
+    {
+        $endPoint = 'https://' . $shop . $this->apiVersion . '/orders/' . $orderId . '.json';
+        return $this->getRequestArray($endPoint, jsonEncode($data), 'PUT', $shop);
+    }
+
+    public function getOrderById($orderId, $shop)
+    {
+        $endPoint = 'https://' . $shop . $this->apiVersion . '/orders/' . $orderId . '.json';
+        return $this->getRequestArray($endPoint,[], 'GET', $shop);
+    }
+
 
     /**
      * @param $shop

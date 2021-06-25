@@ -33,6 +33,7 @@ Route::post('/get_quote', [\App\Http\Controllers\QuoteController::class, 'getQuo
 Route::middleware([\App\Http\Middleware\EnsureStoreIsValid::class])->group(function () {
     Route::get('/get_product_settings', [\App\Http\Controllers\ProductSettingsController::class, 'getProductSettings']);
     Route::post('/save_product_settings', [\App\Http\Controllers\ProductSettingsController::class, 'saveProductSettings']);
+    Route::get('/get_order_details', [\App\Http\Controllers\OrderWidgetDetailsController::class, 'getDetails']);
 });
 
 // WebHOOKS

@@ -99,4 +99,10 @@ class InstalledProviders extends Model
         return $insProv->id;
 
     }
+
+    public static function getRouteIdByInstProviderId($id)
+    {
+        $insProv = self::join('providers', 'providers.id', 'installed_providers.provider_id')->where('installed_providers.id', $id)->select('providers.route')->first();
+        return $insProv->route;
+    }
 }
