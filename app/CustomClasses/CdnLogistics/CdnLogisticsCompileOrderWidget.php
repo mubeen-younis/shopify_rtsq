@@ -1,0 +1,135 @@
+<?php
+
+
+namespace App\CustomClasses\CdnLogistics;
+
+
+class CdnLogisticsCompileOrderWidget
+{
+
+    public static function formatOrderWidgetNotes($shipments)
+    {
+
+        $notes = [];
+        dump($shipments);
+        if (!empty($shipments)) {
+
+            foreach ($shipments as $key => $shipment) {
+                $shipmentCount = (int)array_search($key, array_keys($shipments));
+                $origin = $shipment['origin'] ?? null;
+                $textString = '';
+                $textString .= $origin ? (new self)->formatAddressString($key,$origin) : '';
+                $service = $shipment['service'];
+                $textString .= $service['service_name'] . ' ' . (new self)->formatPriceString($service);
+                $textString .= (new self())->getAccessorialString($service);
+
+                $shipWidgetHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Origin & Services';
+                $notes[$shipWidgetHeading] = $textString;
+
+                $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
+                $notes[$itemsHeading] = (new self())->formatItemsString($shipment['items']);
+
+            }
+        }
+
+        return $notes;
+    }
+    /**
+     * Format Items to string
+     *
+     * @param $items
+     *
+     * @return string
+     */
+    public function formatItemsString($items)
+    {
+        $itemsStr = '';
+        foreach ($items as $key1 => $item) {
+            $itemsStr .= $item['quantity'] . ' x ' . addslashes($item['name']) . ' | ';
+        }
+        $itemsStr = rtrim($itemsStr, ' | ');
+
+        return $itemsStr;
+    }
+
+    /**
+     * Format the accessorials array to string,
+     * which will be used to display in the Additional Details
+     *
+     * @param $value
+     *
+     * @return string
+     */
+    public function getAccessorialString($value)
+    {
+        $accessorials = isset($value['accessorials']) ? $value['accessorials']: [];
+
+        $deliveryLabels = [
+            'R' => 'Residential Delivery',
+            'L' => 'Lift Gate Delivery',
+            'limitedAccess' => 'Limited Access Delivery',
+            'notifyBeforeDelivery' => 'Notify Before Delivery',
+            'hazmat' => 'Hazardous Material',
+            'special_handling' => 'Additional Handling',
+            'resPickup' => 'Residential Pickup',
+            'lfgPickup' => 'Lift Gate Pickup',
+            'tailgate' => 'Tailgate Delivery',
+            'insideDelivery' => 'Inside Delivery'
+        ];
+        $accessorialsStr = ' | ';
+
+        foreach ($accessorials as $value) {
+            if (empty($value))
+                continue;
+            $accessorialsStr .= $deliveryLabels[trim($value)] . ' | ';
+        }
+        $accessorialsStr = rtrim($accessorialsStr, ' | ');
+        return $accessorialsStr;
+    }
+
+    /**
+     * Format the address string
+     *
+     * @param $address
+     *
+     * @return string
+     */
+    public function formatAddressString($shipmentId,$origin)
+    {
+        $address = $origin;
+        $addrString = '';
+
+        $addrString .= preg_replace('/[0-9]+/', '', trim($shipmentId))=='d'?'Dropship':'Warehouse';
+        // Adding a separator after shipment type - Warehouse or Dropship
+        $addrString .=' - ';
+        $addrString .= isset($address['nickname']) ? $address['nickname']:'California';
+        // Inserting comma after nickname or type of origin
+        $addrString .= ', ';
+
+        $addrString .= !empty($address['city'])?$address['city'].' ':'';
+        $addrString .= isset($address['state']) ? $address['state'].' ' :  '';
+        $addrString .= !empty($address['zip_code']) ? $address['zip_code'] : '';//zipcode
+        // Inserting comma before country if it is present
+        $addrString .= !empty($address['country']) ? ', '.$address['country'] : '';//zipcode
+
+        $addrString .= ' | ';
+
+        return $addrString;
+    }
+    /**
+     * Format price string
+     *
+     * @param $value
+     *
+     * @return string
+     */
+    public function formatPriceString($value)
+    {
+        $priceString = '';
+        if (isset($value['total_price'])) {
+            #changed to following
+            $priceString .= $value['total_price'] == 0 ? '$00' : '$' . number_format($value['total_price'], 2);
+        }
+        return $priceString;
+    }
+}
