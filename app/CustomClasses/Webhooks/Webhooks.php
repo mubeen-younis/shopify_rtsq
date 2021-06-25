@@ -57,7 +57,7 @@ class Webhooks
         $this->shop = $shop;
         $this->orderWebhooks();
         $this->draftOrderWebhooks();
-        $this->checkoutWebhooks();
+        //$this->checkoutWebhooks();
         $this->appUninstallWebhook();
         $response = $this->curlRequest->enMultiCurl($this->webHookRequests, 'POST');
         StoreWebhooks::saveWebHooksResponse(Store::getStoreIdFromShop($shop), $response);
@@ -76,13 +76,13 @@ class Webhooks
             $this->webHookRequests[$topic] = $this->shopifyFuncs->getWebhookDetails($topic, $this->shop, $this->draftOrdersWebHookRoute);
         }
     }
-/*
+
     public function checkoutWebhooks()
     {
         foreach ($this->checkoutsWebHookTopics as $topic) {
             $this->webHookRequests[$topic] = $this->shopifyFuncs->getWebhookDetails($topic, $this->shop, $this->checkoutsWebHookRoute);
         }
-    }*/
+    }
 
     public function appUninstallWebhook()
     {
