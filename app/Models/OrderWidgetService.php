@@ -10,17 +10,19 @@ class OrderWidgetService extends Model
     use HasFactory;
 
     protected $table = 'order_widget_services';
+    protected $fillable = ['order_id'];
 
     public static function getOrderWidgetData($uuidCode)
     {
         return optional(self::where('uuid', $uuidCode)->first())->toArray();
     }
 
-    public static function updateOrderId($id,$orderId)
+    public static function updateOrderId($id, $orderId)
     {
         self::where('id', $id)->update(['order_id' => $orderId]);
         return responseContent(['error' => false, 'message' => 'Status Updated']);
     }
+
     public static function saveOrderWidgetServices($services, $storeId, $requestPayload)
     {
         $toInsertData = [];
