@@ -30,7 +30,7 @@ class CdnLogisticsCompileQuotes extends CdnLogistics
         foreach ($originWithItems as $locId => $itemDetails) {
             // Checking if shipment is ltl then setting request
             if (!$itemDetails['is_ltl']) {
-                return [];
+                continue;
             }
             self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails);
         }

@@ -108,7 +108,6 @@ trait ProvidersHelperTrait
     }
 
 
-
     public static function providersCurl($provRequestArray)
     {
         $chs = [];
@@ -166,7 +165,6 @@ trait ProvidersHelperTrait
         // close multi handle
         curl_multi_close($mh);
 
-        // dd($responses);
         return $responses;
     }
 }

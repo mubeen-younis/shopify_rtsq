@@ -30,7 +30,7 @@ class TmsLogisticsCompileQuotes extends TmsLogistics
         foreach ($originWithItems as $locId => $itemDetails) {
             // Checking if shipment is ltl then setting request
             if (!$itemDetails['is_ltl']) {
-                return [];
+                continue;
             }
             self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails);
         }
@@ -109,8 +109,8 @@ class TmsLogisticsCompileQuotes extends TmsLogistics
 
     public static function getAccessorialArray()
     {
-        self::$isLiftgateEnabled = true;
-        self::$isResidential = true;
+        //self::$isLiftgateEnabled = true;
+        //self::$isResidential = true;
         /*       'accessorial' => [
        //      'delivery_appointment',  // Delivery Appointment
                'delivery_liftgate_service',  // Delivery Liftgate

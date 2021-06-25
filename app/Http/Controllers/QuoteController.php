@@ -64,6 +64,7 @@ class QuoteController extends Controller
 
         // Getting Installed Providers and there Quote Settings and Connection Settings
         $this->installedProviders = optional(InstalledProviders::getStoreInstalledProvidersById($this->shopId))->toArray();
+
         // If No Provider Found
         if (blank($this->installedProviders)) {
             Log::info('No installed Providers Found');
@@ -78,6 +79,8 @@ class QuoteController extends Controller
 
         // Setting Location Groups and Hazardous shipment
         $this->setItemsLocationGroupsAndHazFlag();
+
+
 
         if (blank($this->originWithItems)) {
             Log::info('Empty origin and items array');
@@ -97,6 +100,7 @@ class QuoteController extends Controller
         $this->setProvidersRequest();
         // Getting All Carrieir Request Response From WS
         $this->getQuotesFromWs();
+        
         // Applying Quote Settings and getting responses
         $this->getFinalRatesResponse();
 
