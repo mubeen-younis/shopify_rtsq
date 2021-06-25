@@ -22,21 +22,20 @@ class WebhookController extends Controller
 
     public function ordersWebhook()
     {
-        Log::info('Orders Request params: ' . jsonEncode($this->requestParams));
-        Log::info('Orders Headers: ' . jsonEncode(getallheaders()));
-
-        $orderWidgetDataDb = $this->getOrderWidgetDataDb();
-        if(!blank($orderWidgetDataDb)){
-            $shipments = $this->getOrderWidgetDetails($orderWidgetDataDb);
-            $providerClass = $this->getProviderClass($orderWidgetDataDb);
-            if(!blank($shipments) && !blank($providerClass)){
-                $notes = $providerClass::getProviderOrderWidgetData($shipments);
-                $this->updateNotesShopify($notes);
-                dump($notes);
+        if ($this->requestParams['webhook_topic'] == "orders_create") {
+            Log::info('Equal Data:');
+            $orderWidgetDataDb = $this->getOrderWidgetDataDb();
+            if (!blank($orderWidgetDataDb)) {
+                $shipments = $this->getOrderWidgetDetails($orderWidgetDataDb);
+                $providerClass = $this->getProviderClass($orderWidgetDataDb);
+                if (!blank($shipments) && !blank($providerClass)) {
+                    $notes = $providerClass::getProviderOrderWidgetData($shipments);
+                    $this->updateNotesShopify($notes);
+                }
             }
+            return response(true, 200);
         }
 
-        return response(true, 200);
     }
 
     public function draftOrdersWebhook()
@@ -48,8 +47,6 @@ class WebhookController extends Controller
 
     public function checkoutsWebhook()
     {
-        Log::info('Checkouts Request params: ' . jsonEncode($this->requestParams));
-        Log::info('Checkouts Headers: ' . jsonEncode(getallheaders()));
         return response(true, 200);
     }
 
@@ -77,42 +74,45 @@ class WebhookController extends Controller
     }
 
 
-    public function getOrderWidgetDetails($orderWidgetDataDb){
-        $orderWidgetDataIndex = $orderWidgetDataDb['order_widget_data']?? null;
+    public function getOrderWidgetDetails($orderWidgetDataDb)
+    {
+        $orderWidgetDataIndex = $orderWidgetDataDb['order_widget_data'] ?? null;
 
-        if(blank($orderWidgetDataIndex)) {
-            Log::info('No order widget data found in the order_widget_index - column'.json_encode($orderWidgetDataDb));
+        if (blank($orderWidgetDataIndex)) {
+            Log::info('No order widget data found in the order_widget_index - column' . json_encode($orderWidgetDataDb));
             return false;
         }
 
         $orderWidgetDataIndex = jsonDecode($orderWidgetDataIndex, true);
 
-        return  $orderWidgetDataIndex['order_widget_details'] ?? false;
+        return $orderWidgetDataIndex['order_widget_details'] ?? false;
     }
 
-    public function getOrderWidgetDataDb(){
-        $uuidCode = $this->requestParams['shipping_lines'][0]['code']??null;
+    public function getOrderWidgetDataDb()
+    {
+        $uuidCode = $this->requestParams['shipping_lines'][0]['code'] ?? null;
         $orderId = $this->requestParams['id'];
 
-        if(blank($uuidCode)){
+        if (blank($uuidCode)) {
             Log::info('UUID Code not found from Shopify');
             return false;
         }
 
         $orderWidgetDataDb = OrderWidgetService::getOrderWidgetData($uuidCode);
 
-        if(blank($orderWidgetDataDb)){
+        if (blank($orderWidgetDataDb)) {
             Log::info('No order widget data found from database');
             return false;
         }
         //updating order id in database
-        OrderWidgetService::updateOrderId($orderWidgetDataDb['id'],$orderId);
+        OrderWidgetService::updateOrderId($orderWidgetDataDb['id'], $orderId);
 
         return $orderWidgetDataDb;
     }
 
-    public function updateNotesShopify($notes){
-        Log::info('Notes made'.json_encode($notes));
+    public function updateNotesShopify($notes)
+    {
+        Log::info('Notes made' . json_encode($notes));
         $orderId = $this->requestParams['id'];
         $shop = $this->requestParams['shop'];
         $updateNotes = [
@@ -121,7 +121,7 @@ class WebhookController extends Controller
                 'note_attributes' => $notes,
             ]
         ];
-        $details = (new ShopifyFunctions())->updateOrderAdditionalNotes($shop,$orderId,$updateNotes);
+        $details = (new ShopifyFunctions())->updateOrderAdditionalNotes($shop, $orderId, $updateNotes);
         $shopifyResponse = (new CurlRequest())->enSingleCurlRequest($details['endpoint'], $details['request'],
             $details['headers'], $details['method'], false);
 

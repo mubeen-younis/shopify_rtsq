@@ -24,7 +24,6 @@ class EnsureWebhookIsValid
         $secretKey = Constant::SHOPIFY_CLIENT_SECRET;
         $calculatedHmac = base64_encode(hash_hmac('sha256', $data, $secretKey, true));
         if (hash_equals($hmacHeader, $calculatedHmac)) {
-            Log::info('Equal Data: ' . jsonEncode($data));
             return $next($request);
         } else {
             Log::info('Not Equal Data: ' . jsonEncode($data));

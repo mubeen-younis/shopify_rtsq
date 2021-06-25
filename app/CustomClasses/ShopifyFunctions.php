@@ -6,6 +6,7 @@ namespace App\CustomClasses;
 
 use App\Constants\Constant;
 use App\Constants\Endpoints;
+use App\Models\DevelopmentStore;
 use App\Models\Store;
 use Illuminate\Support\Facades\URL;
 
@@ -37,9 +38,12 @@ class ShopifyFunctions
             'name' => $planDetails->name,
             'price' => $planDetails->price,
             'return_url' => $this->protocol . Endpoints::chargeRedirectUrl() . '?shop=' . $shop . '&level=' . $planDetails->level,
-            'trial_days' => 0,
-            'test' => true
+            'trial_days' => 0
         ];
+        $developmentStores = DevelopmentStore::getDevStores();
+        if (!blank($developmentStores) && in_array($shop, $developmentStores)) {
+            $requestParams['recurring_application_charge']['test'] = true;
+        }
         return $this->getRequestArray($endPoint, jsonEncode($requestParams), 'POST', $shop);
     }
 
@@ -87,7 +91,7 @@ class ShopifyFunctions
         return $this->getRequestArray($endPoint, [], 'GET', $shop);
     }
 
-    public function updateOrderAdditionalNotes($shop,$orderId,$data)
+    public function updateOrderAdditionalNotes($shop, $orderId, $data)
     {
         $endPoint = 'https://' . $shop . $this->apiVersion . '/orders/' . $orderId . '.json';
         return $this->getRequestArray($endPoint, jsonEncode($data), 'PUT', $shop);
@@ -96,7 +100,7 @@ class ShopifyFunctions
     public function getOrderById($orderId, $shop)
     {
         $endPoint = 'https://' . $shop . $this->apiVersion . '/orders/' . $orderId . '.json';
-        return $this->getRequestArray($endPoint,[], 'GET', $shop);
+        return $this->getRequestArray($endPoint, [], 'GET', $shop);
     }
 
 

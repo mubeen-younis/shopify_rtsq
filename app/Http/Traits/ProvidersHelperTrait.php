@@ -73,6 +73,14 @@ trait ProvidersHelperTrait
             'country' => $locationDet->country];
     }
 
+    public static function convertAmountToCents($ratesResponse)
+    {
+        foreach ($ratesResponse as $key => $value) {
+            $ratesResponse[$key]['total_price'] = (float)$ratesResponse[$key]['total_price'] * 100;
+        }
+        return $ratesResponse;
+    }
+
     public static function getOriginAndItemsFromLocId($locId, $originWithItems)
     {
         $items = $originWithItems[$locId]['items'];

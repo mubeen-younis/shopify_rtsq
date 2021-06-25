@@ -133,7 +133,7 @@ class CdnLogisticsCompileResults extends CdnLogistics
             return [
                 'service_name' => $label . $transit,
                 'service_code' => Str::orderedUuid()->toString(),
-                'total_price' => number_format(convertDolsToCents($servicePrice), 2, '.', ''),
+                'total_price' => number_format($servicePrice, 2, '.', ''),
                 'currency' => $this->currency
             ];
         } catch (\Exception $exception) {

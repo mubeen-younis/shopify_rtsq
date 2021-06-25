@@ -28,7 +28,7 @@ class ProductLocation
         foreach ($items as $item) {
             $productSettings = optional(collect(ProductSettings::getProductVariant($item['product_id'], $item['variant_id']))->except(['settings',
                 'created_at',
-                'updated_at', 'store_id']))->toArray();
+                'updated_at', 'store_id', 'name']))->toArray();
             $item = array_merge($item, $productSettings);
             // if items weight greater then 150 will be treat as ltl
             if ($item['quote_as_parcel']) {

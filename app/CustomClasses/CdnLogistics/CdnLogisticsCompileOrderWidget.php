@@ -11,7 +11,6 @@ class CdnLogisticsCompileOrderWidget
     {
 
         $notes = [];
-        dump($shipments);
         if (!empty($shipments)) {
 
             foreach ($shipments as $key => $shipment) {

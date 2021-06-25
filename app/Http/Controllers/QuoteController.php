@@ -81,7 +81,6 @@ class QuoteController extends Controller
         $this->setItemsLocationGroupsAndHazFlag();
 
 
-
         if (blank($this->originWithItems)) {
             Log::info('Empty origin and items array');
             return [];
@@ -100,7 +99,7 @@ class QuoteController extends Controller
         $this->setProvidersRequest();
         // Getting All Carrieir Request Response From WS
         $this->getQuotesFromWs();
-        
+
         // Applying Quote Settings and getting responses
         $this->getFinalRatesResponse();
 
@@ -275,6 +274,7 @@ class QuoteController extends Controller
 
         }
         if (!empty($ratesResponse)) {
+            $ratesResponse = ProvidersHelperTrait::convertAmountToCents($ratesResponse);
             // Saving all services in db for Order Widget
             OrderWidgetService::saveOrderWidgetServices($ratesResponse, $this->shopId, $this->requestPayload);
         }
