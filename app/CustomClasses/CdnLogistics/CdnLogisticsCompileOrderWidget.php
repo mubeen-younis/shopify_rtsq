@@ -4,6 +4,8 @@
 namespace App\CustomClasses\CdnLogistics;
 
 
+use App\Models\Locations;
+
 class CdnLogisticsCompileOrderWidget
 {
 
@@ -11,7 +13,6 @@ class CdnLogisticsCompileOrderWidget
     {
 
         $notes = [];
-        dump($shipments);
         if (!empty($shipments)) {
 
             foreach ($shipments as $key => $shipment) {
@@ -99,10 +100,14 @@ class CdnLogisticsCompileOrderWidget
         $address = $origin;
         $addrString = '';
 
+        $locationId = (int) filter_var($shipmentId, FILTER_SANITIZE_NUMBER_INT);
+
+        $location = Locations::getDropship($locationId);
+
         $addrString .= preg_replace('/[0-9]+/', '', trim($shipmentId))=='d'?'Dropship':'Warehouse';
         // Adding a separator after shipment type - Warehouse or Dropship
         $addrString .=' - ';
-        $addrString .= isset($address['nickname']) ? $address['nickname']:'California';
+        $addrString .= $location['nickname'] ?? '';
         // Inserting comma after nickname or type of origin
         $addrString .= ', ';
 
