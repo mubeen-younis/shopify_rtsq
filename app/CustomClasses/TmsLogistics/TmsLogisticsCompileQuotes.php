@@ -103,14 +103,14 @@ class TmsLogisticsCompileQuotes extends TmsLogistics
             '24' => 'TForce Freight', // configured
             //        '152302' => 'SAFE TRUCKING LLC', // no carrier found
             //        '152560' => 'PRIMELINE LOGISTICS INC', // no carrier found
-            '153996' => 'SAFEX TRANSPORT' // no carrier found
+            //'153996' => 'SAFEX TRANSPORT' // no carrier found
         ];
     }
 
     public static function getAccessorialArray()
     {
-        //self::$isLiftgateEnabled = true;
-        //self::$isResidential = true;
+        self::$isLiftgateEnabled = true;
+        self::$isResidential = false;
         /*       'accessorial' => [
        //      'delivery_appointment',  // Delivery Appointment
                'delivery_liftgate_service',  // Delivery Liftgate

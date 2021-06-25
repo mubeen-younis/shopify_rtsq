@@ -76,7 +76,8 @@ trait ProvidersHelperTrait
     public static function convertAmountToCents($ratesResponse)
     {
         foreach ($ratesResponse as $key => $value) {
-            $ratesResponse[$key]['total_price'] = (float)$ratesResponse[$key]['total_price'] * 100;
+            $amount = $value['total_price'] * 100;
+            $ratesResponse[$key]['total_price'] = numberFormat($amount);
         }
         return $ratesResponse;
     }

@@ -118,7 +118,13 @@ if (!function_exists('convertDolsToCents')) {
 
     }
 }
+if (!function_exists('numberFormat')) {
+    function numberFormat($number)
+    {
+        return number_format($number, 2, '.', '');
 
+    }
+}
 
 
 

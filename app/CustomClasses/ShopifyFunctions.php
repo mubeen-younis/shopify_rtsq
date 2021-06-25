@@ -40,6 +40,7 @@ class ShopifyFunctions
             'return_url' => $this->protocol . Endpoints::chargeRedirectUrl() . '?shop=' . $shop . '&level=' . $planDetails->level,
             'trial_days' => 0
         ];
+        // Checking if it is in test stores table
         $developmentStores = DevelopmentStore::getDevStores();
         if (!blank($developmentStores) && in_array($shop, $developmentStores)) {
             $requestParams['recurring_application_charge']['test'] = true;
