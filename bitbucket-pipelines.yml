@@ -1,0 +1,45 @@
+# This is a sample build configuration for PHP.
+# Check our guides at https://confluence.atlassian.com/x/e8YWN for more examples.
+# Only use spaces to indent your .yml configuration.
+# -----
+# You can specify a custom docker image from Docker Hub as your build environment.
+image: php:7.1.29
+options:
+  max-time: 60
+pipelines:
+  branches:
+    development:
+      - step:
+          caches:
+            - composer
+          script:
+            - pipe: atlassian/ssh-run:0.2.2
+              variables:
+                SSH_USER: 'eniture'
+                SERVER: '3.210.152.102'
+                MODE: 'command'
+                COMMAND: '/home/eniture/public_html/real-time-shipping-quotes-api/remote-script.sh'
+
+    staging:
+      - step:
+          caches:
+            - composer
+          script:
+            - pipe: atlassian/ssh-run:0.2.2
+              variables:
+                SSH_USER: 'eniture'
+                SERVER: '3.213.234.241'
+                MODE: 'command'
+                COMMAND: '/home/eniture/public_html/real-time-shipping-quotes-api/remote-script.sh'
+
+    master:
+      - step:
+          caches:
+            - composer
+          script:
+            - pipe: atlassian/ssh-run:0.2.2
+              variables:
+                SSH_USER: 'eniture'
+                SERVER: '3.94.2.214'
+                MODE: 'command'
+                COMMAND: '/home/eniture/public_html/real-time-shipping-quotes-api/remote-script.sh'

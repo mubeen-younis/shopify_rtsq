@@ -3,6 +3,7 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/real-time-shipping-quotes-api.iml" filepath="$PROJECT_DIR$/.idea/real-time-shipping-quotes-api.iml" />
+      <module fileurl="file://$PROJECT_DIR$/../real-time-shipping-quotes-ui/.idea/real-time-shipping-quotes-ui.iml" filepath="$PROJECT_DIR$/../real-time-shipping-quotes-ui/.idea/real-time-shipping-quotes-ui.iml" />
     </modules>
   </component>
 </project>
