@@ -13,7 +13,7 @@ class Endpoints
 
     public static function getCdnLogEndpoint()
     {
-        return 'eniture-dev3.com/ws/index.php';
+        return 'eniture-qa.com/ws/index.php';
     }
 
     public static function getTmsLogEndpoint()
@@ -45,7 +45,7 @@ class Endpoints
     public static function chargeRedirectUrl()
     {
         return 'monolithic-app-ui.eniture-dev3.com/approveCharge';
-      //  return 'rtsq.eniture-qa.com/approveCharge';
+        //  return 'rtsq.eniture-qa.com/approveCharge';
     }
 
     public static function dev3WsEndPoint()
