@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'Real Time Shipping Quotes'),
 
     /*
     |--------------------------------------------------------------------------
@@ -53,6 +53,10 @@ return [
     */
 
     'url' => env('APP_URL', 'http://localhost'),
+
+    'SHOPIFY_CLIENT_ID' => env('SHOPIFY_CLIENT_ID', ''),
+    'SHOPIFY_CLIENT_SECRET' => env('SHOPIFY_CLIENT_SECRET', ''),
+
 
     'asset_url' => env('ASSET_URL', null),
 

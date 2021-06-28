@@ -9,6 +9,9 @@ use App\Constants\Endpoints;
 use App\Models\DevelopmentStore;
 use App\Models\Store;
 use Illuminate\Support\Facades\URL;
+/**
+ * @author Saif  <saif@eniture-dev.com>
+ */
 
 class ShopifyFunctions
 {
@@ -60,6 +63,12 @@ class ShopifyFunctions
 
     }
 
+    /**
+     * @param $topic
+     * @param $shop
+     * @param $hookAction
+     * @return array
+     */
     public function getWebhookDetails($topic, $shop, $hookAction)
     {//createOrdersWebhook('orders/create', $appId);
         $endPoint = $this->protocol . $shop . $this->apiVersion . '/webhooks.json';
@@ -75,6 +84,10 @@ class ShopifyFunctions
         return $this->getRequestArray($endPoint, jsonEncode($requestParams), 'POST', $shop);
     }
 
+    /**
+     * @param $shop
+     * @return array
+     */
     public function registerCarrierServiceDetails($shop)
     {
         $endPoint = $this->protocol . $shop . $this->apiVersion . '/carrier_services.json';
@@ -86,18 +99,34 @@ class ShopifyFunctions
         return $this->getRequestArray($endPoint, jsonEncode($requestParams), 'POST', $shop);
     }
 
+    /**
+     * @param $shop
+     * @param $productId
+     * @return array
+     */
     public function getProductDetails($shop, $productId)
     {
         $endPoint = $this->protocol . $shop . $this->apiVersion . '/products/' . $productId . '.json';
         return $this->getRequestArray($endPoint, [], 'GET', $shop);
     }
 
+    /**
+     * @param $shop
+     * @param $orderId
+     * @param $data
+     * @return array
+     */
     public function updateOrderAdditionalNotes($shop, $orderId, $data)
     {
         $endPoint = $this->protocol . $shop . $this->apiVersion . '/orders/' . $orderId . '.json';
         return $this->getRequestArray($endPoint, jsonEncode($data), 'PUT', $shop);
     }
 
+    /**
+     * @param $orderId
+     * @param $shop
+     * @return array
+     */
     public function getOrderById($orderId, $shop)
     {
         $endPoint = $this->protocol . $shop . $this->apiVersion . '/orders/' . $orderId . '.json';
@@ -124,6 +153,13 @@ class ShopifyFunctions
             'X-Shopify-Access-Token:' . $accessToken];
     }
 
+    /**
+     * @param $endPoint
+     * @param $request
+     * @param $method
+     * @param $shop
+     * @return array
+     */
     public function getRequestArray($endPoint, $request, $method, $shop)
     {
         return ['endpoint' => $endPoint,

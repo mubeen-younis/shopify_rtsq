@@ -19,7 +19,7 @@ class EnsureTokenIsValid
     public function handle(Request $request, Closure $next)
     {
         if (!empty($request->header('authorization'))) {
-            $clientSecret = Constant::SHOPIFY_CLIENT_SECRET;
+            $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
             $token = $request->bearerToken();
             $tokenParts = explode(".", $token);
             // JWT Header

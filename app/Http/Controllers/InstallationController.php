@@ -32,8 +32,8 @@ class InstallationController extends Controller
         $code = $request->code;
         $shop = $request->shop;
         // CarrierService::registerCarrierService($shop);
-        $clientId = Constant::SHOPIFY_CLIENT_ID;
-        $clientSecret = Constant::SHOPIFY_CLIENT_SECRET;
+        $clientId = config('app.SHOPIFY_CLIENT_ID');
+        $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
         $postRequest = [
             'client_id' => $clientId,
             'client_secret' => $clientSecret,
@@ -63,7 +63,7 @@ class InstallationController extends Controller
 
     public function installAppFromShopify(Request $request)
     {
-        $clientSecret = Constant::SHOPIFY_CLIENT_SECRET;
+        $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
         if ($this->validateIncomingRequest($request->all(), $clientSecret)) {
             $storeWhere = ['store_url' => $request->shop, 'status' => 1];
             if (Store::where($storeWhere)->exists()) {

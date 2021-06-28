@@ -21,7 +21,7 @@ class EnsureWebhookIsValid
         $hmacHeader = $request->header('X-Shopify-Hmac-Sha256');
         //$hmacHeader = $_SERVER['HTTP_X_SHOPIFY_HMAC_SHA256'];
         $data = file_get_contents('php://input');
-        $secretKey = Constant::SHOPIFY_CLIENT_SECRET;
+        $secretKey = config('app.SHOPIFY_CLIENT_SECRET');
         $calculatedHmac = base64_encode(hash_hmac('sha256', $data, $secretKey, true));
         if (hash_equals($hmacHeader, $calculatedHmac)) {
             return $next($request);
