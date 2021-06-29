@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Constants\Constant;
 use App\CustomClasses\CurlRequest;
+use App\CustomClasses\ShopifyFunctions;
 use App\CustomClasses\Webhooks\CarrierService;
 use App\CustomClasses\Webhooks\Webhooks;
 use App\Models\Store;
@@ -63,13 +64,17 @@ class InstallationController extends Controller
 
     public function installAppFromShopify(Request $request)
     {
+        $shop = $request->shop;
         $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
         if ($this->validateIncomingRequest($request->all(), $clientSecret)) {
-            $storeWhere = ['store_url' => $request->shop, 'status' => 1];
+            $storeWhere = ['store_url' => $shop, 'status' => 1];
             if (Store::where($storeWhere)->exists()) {
                 Log::info('Store exist');
-                // TODO: WE have to check that is access token is expired or not
-                return (arrayOfResponse(false, 'App is already installed', []));
+                $checkTokenIsValid = self::checkTokenIsValid($shop);
+                if ($checkTokenIsValid) {
+                    return (arrayOfResponse(false, 'App is already installed', []));
+                }
+                return (arrayOfResponse(true, 'Shop exist but token is not valid', []));
             } else {
                 Log::info('Store does not exist in DB');
                 return (arrayOfResponse(true, 'Shop does not exist', []));
@@ -111,6 +116,18 @@ class InstallationController extends Controller
     public function addOrUpdateStore($shop, $accessToken)
     {
         return Store::addOrUpdateStore($shop, $accessToken);
+    }
+
+    public static function checkTokenIsValid($shop)
+    {
+        $details = (new ShopifyFunctions())->getShopDetails($shop);
+        $response = (new CurlRequest())->enSingleCurlRequest($details['endpoint'], $details['request'],
+            $details['headers'], 'POST', false);
+        $response = jsonDecode($response['response'], true);
+        if (isset($response['shop'])) {
+            return true;
+        }
+        return false;
     }
 
     public function testToken()

@@ -9,10 +9,10 @@ use App\Constants\Endpoints;
 use App\Models\DevelopmentStore;
 use App\Models\Store;
 use Illuminate\Support\Facades\URL;
+
 /**
  * @author Saif  <saif@eniture-dev.com>
  */
-
 class ShopifyFunctions
 {
     public $apiVersion;
@@ -133,12 +133,19 @@ class ShopifyFunctions
         return $this->getRequestArray($endPoint, [], 'GET', $shop);
     }
 
+    public function getShopDetails($shop)
+    {
+        $endPoint = $this->protocol . $shop . $this->apiVersion . '/shop.json';
+        return $this->getRequestArray($endPoint, [], 'GET', $shop);
+    }
+
 
     /**
      * @param $shop
      * @return access_token
      */
-    public function getAccessToken($shop)
+    public
+    function getAccessToken($shop)
     {
         return Store::getAccessToken($shop);
     }
@@ -147,7 +154,8 @@ class ShopifyFunctions
      * @param $accessToken
      * @return string[]
      */
-    public function getHeaders($accessToken)
+    public
+    function getHeaders($accessToken)
     {
         return ['Content-Type: Application/json',
             'X-Shopify-Access-Token:' . $accessToken];
@@ -160,7 +168,8 @@ class ShopifyFunctions
      * @param $shop
      * @return array
      */
-    public function getRequestArray($endPoint, $request, $method, $shop)
+    public
+    function getRequestArray($endPoint, $request, $method, $shop)
     {
         return ['endpoint' => $endPoint,
             'request' => $request,
