@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\URL;
 
 class Endpoints
 {
+    protected static $wsQaEndpoint = 'eniture-qa.com/ws/index.php';
+    protected static $wsDevEndpoint = 'eniture-dev3.com/ws/index.php';
+
     public static function getFedexEndpoint()
     {
         return 'eniture-dev3.com/ws/index.php';
@@ -15,17 +18,17 @@ class Endpoints
     public static function getCdnLogEndpoint()
     {
         if (App::environment('local')) {
-            return 'eniture-dev3.com/ws/index.php';
+            return self::$wsDevEndpoint;
         } elseif (App::environment('staging')) {
-            return 'eniture-qa.com/ws/index.php';
+            return self::$wsQaEndpoint;
         } else {
-            return 'eniture-qa.com/ws/index.php';
+            return 'ws014.eniture.com';
         }
     }
 
     public static function getTmsLogEndpoint()
     {
-        return 'eniture-dev3.com/ws/index.php';
+        return self::$wsDevEndpoint;
     }
 
     public static function smartyEndpoint()
@@ -60,8 +63,4 @@ class Endpoints
         }
     }
 
-    public static function dev3WsEndPoint()
-    {
-        return 'eniture-dev3.com/ws/index.php';
-    }
 }
