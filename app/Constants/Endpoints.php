@@ -2,6 +2,7 @@
 
 namespace App\Constants;
 
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\URL;
 
 class Endpoints
@@ -13,7 +14,13 @@ class Endpoints
 
     public static function getCdnLogEndpoint()
     {
-        return 'eniture-qa.com/ws/index.php';
+        if (App::environment('local')) {
+            return 'eniture-dev3.com/ws/index.php';
+        } elseif (App::environment('staging')) {
+            return 'eniture-qa.com/ws/index.php';
+        } else {
+            return 'eniture-qa.com/ws/index.php';
+        }
     }
 
     public static function getTmsLogEndpoint()
@@ -44,8 +51,13 @@ class Endpoints
 
     public static function chargeRedirectUrl()
     {
-        return 'monolithic-app-ui.eniture-dev3.com/approveCharge';
-        //  return 'rtsq.eniture-qa.com/approveCharge';
+        if (App::environment('local')) {
+            return 'monolithic-app-ui.eniture-dev3.com/approveCharge';
+        } elseif (App::environment('staging')) {
+            return 'rtsq.eniture-qa.com/approveCharge';
+        } else {
+            return 'rtsq.eniture.com/approveCharge';
+        }
     }
 
     public static function dev3WsEndPoint()
