@@ -65,6 +65,7 @@ class InstallationController extends Controller
     public function installAppFromShopify(Request $request)
     {
         $shop = $request->shop;
+        $shop = $request->shop;
         $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
         if ($this->validateIncomingRequest($request->all(), $clientSecret)) {
             $storeWhere = ['store_url' => $shop, 'status' => 1];
@@ -122,7 +123,7 @@ class InstallationController extends Controller
     {
         $details = (new ShopifyFunctions())->getShopDetails($shop);
         $response = (new CurlRequest())->enSingleCurlRequest($details['endpoint'], $details['request'],
-            $details['headers'], 'POST', false);
+            $details['headers'], 'GET', false);
         $response = jsonDecode($response['response'], true);
         if (isset($response['shop'])) {
             return true;
