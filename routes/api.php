@@ -68,8 +68,7 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
 
 
         Route::post('/save_enabled_carriers/{provider}', [\App\Http\Controllers\SettingsController::class, 'saveEnabledCarriers']);
-
-        Route::post('/save_enabled_carriersss/{provider}', [\App\Http\Controllers\SettingsController::class, 'saveEnabledCarriers']);
+        Route::get('/get_prov_car_and_ins_car', [\App\Http\Controllers\ProviderCarriersController::class, 'getProvCarrierAndInstalledCarrier']);
 
 
         /////// LOCATIONS
@@ -90,7 +89,6 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         Route::get('/get_res_settings', [\App\Http\Controllers\ResidentialSettingsController::class, 'getSettings']);
 
         ///
-        Route::get('/get_prov_car_and_ins_car', [\App\Http\Controllers\ProviderCarriersController::class, 'getProvCarrierAndInstalledCarrier']);
 
 
     });
