@@ -7,6 +7,7 @@ use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\QuoteSettings;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Support\Arr;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -42,7 +43,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
         $groups = [];
-        $this->isResidential = $objectData['isResidential'] ?? false;
+        $this->isResidential = $objectData['isDestResidential'] ?? false;
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
         $quoteSettings = optional(QuoteSettings::getQuoteSettingsByInsId($providerId))->toArray();
@@ -67,8 +68,8 @@ class TmsLogisticsCompileResults extends TmsLogistics
                 $serviceArr[$carrierId] = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
 
             }
+
             $serviceArr = $this->applyRatingMethods($serviceArr);
-            dd(25, $serviceArr);
             $groups[$locId] = $serviceArr;
         }
         if (blank($serviceArr)) {
@@ -79,9 +80,10 @@ class TmsLogisticsCompileResults extends TmsLogistics
         if ($this->isMultiShipment && count($groups) > 1) {
             $this->rates = $this->sumServiceRatesForMultiSHip($groups);
         } else {
-            $this->rates = $this->singleShipmentRates(array_values($serviceArr));
+            $this->rates = $this->singleShipmentRates($serviceArr);
         }
         $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates);
+
         return $this->rates;
 
     }
@@ -108,17 +110,19 @@ class TmsLogisticsCompileResults extends TmsLogistics
         $serviceArr['normal']['description'] = $this->isResidential ? ' with residential delivery' : '';
         $serviceArr['normal']['accessorials'] = $this->isResidential ? ['R'] : [];
         $serviceArr['normal']['scac'] = $ratesResponse->carrier_scac;
+        $serviceArr['normal']['transit'] = $this->isResidential?$transit .' (R)':$transit;
         // For Order Widget
         $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
         $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['normal'];
         $serviceArr['normal']['order_widget_details'] = $normOrdWidDet['order_widget_details'];
-        /////
+
         if ($this->lfgAsOptionEnable) {
             $serviceArr['liftgate'] = $this->getServiceArray($label, $transit, $this->priceDetails['total_price'], 1, 'lfg');
             $serviceArr['liftgate']['service_name'] = $this->isResidential ? $serviceArr['liftgate']['service_name'] . ' (R|L)' : $serviceArr['liftgate']['service_name'] . ' (L)';
             $serviceArr['liftgate']['description'] = $this->isResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
             $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
             $serviceArr['liftgate']['scac'] = $ratesResponse->carrier_scac;
+            $serviceArr['liftgate']['transit'] = $this->isResidential?$transit .' (R|L)':$transit. ' (L)';
 
             // For Order Widget
             $lfgOrdWidDet['order_widget_details'][$locId] = $originAndItems;
@@ -126,6 +130,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
             $serviceArr['liftgate']['order_widget_details'] = $lfgOrdWidDet['order_widget_details'];
             /////
         }
+
         return $serviceArr;
     }
 
@@ -167,7 +172,6 @@ class TmsLogisticsCompileResults extends TmsLogistics
 
     public function applyRatingMethods($rates)
     {
-        $this->quoteSettings['rating_method'] = 3;
         $applRatMethRates = [];
         // 1 fpr cheapest, 2 for cheapest options , 3 for average
         switch ($this->quoteSettings['rating_method']) {
@@ -188,39 +192,87 @@ class TmsLogisticsCompileResults extends TmsLogistics
     {
         $serviceArr = [];
         $normalArr = collect(array_column($rates, 'normal'));
-        $serviceArr[0]['normal'] = $normalArr->where('total_price', $normalArr->min('total_price'))->first();
+        $cheapestNormalService = $normalArr->where('total_price', $normalArr->min('total_price'))->first();
+        //Setting the service name for displaying on checkout
+        $checkoutLabel = $this->quoteSettings['label_as'].$cheapestNormalService['transit'];
+        $cheapestNormalService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as'])?$checkoutLabel:$cheapestNormalService['service_name'];
+        $serviceArr['normal'][] = $cheapestNormalService;
+
+        //Todo - will consult will saif bhai - we need to display the label of checkout what user has entered with delivery estimates and  accessorials -
+        // so we need the delivery estimate param and accesorial param to create label.
+
         if ($this->lfgAsOptionEnable) {
             $liftgateArr = collect(array_column($rates, 'liftgate'));
-            $serviceArr[0]['liftgate'] = $liftgateArr->where('total_price', $liftgateArr->min('total_price'))->first();
+            $cheapestLfgService = $liftgateArr->where('total_price', $liftgateArr->min('total_price'))->first();
+            $checkoutLabel = $this->quoteSettings['label_as'].$cheapestLfgService['transit'];
+            $cheapestLfgService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as'])?$this->quoteSettings['label_as'].$checkoutLabel:$cheapestLfgService['service_name'];
+            $serviceArr['liftgate'][] = $cheapestLfgService;
         }
+
+        // Adding rating_method in order widget details
+        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Cheapest');
+
         return $serviceArr;
-        //  return array_merge_recursive($normalArr, $liftgateArr);
-        dd(25, $serviceArr);
     }
 
     public function getCheapestOptions($rates)
     {
-        dd(123);
+        $numberOfOptions = $this->quoteSettings['number_of_options']??1;
+        $serviceArr = [];
+        $normalArr = collect(array_column($rates, 'normal'));
+        $sorted = $normalArr->sortBy('total_price');
+        $serviceArr['normal'] = $sorted->take($numberOfOptions)->all();
+        if ($this->lfgAsOptionEnable) {
+            $liftgateArr = collect(array_column($rates, 'liftgate'));
+            $sorted = $liftgateArr->sortBy('total_price');
+            $serviceArr['liftgate'] = $sorted->take($numberOfOptions)->all();
+        }
+        // Adding rating_method in order widget details
+        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Cheapest Options');
+        return $serviceArr ;
     }
 
 
     public function getAverage($rates)
     {
         $serviceArr = [];
+        $numberOfOptions = $this->quoteSettings['number_of_options']??2;
         $normalArr = collect(array_column($rates, 'normal'));
-        $normalAvgPrice = $normalArr->avg('total_price');
-        $originAndItems = $normalArr[0]['order_widget_details'];
+        $label = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as'])?$this->quoteSettings['label_as']:'Freight';
+
+        $sorted = $normalArr->sortBy('total_price');
+        $optionsTaken = $sorted->take($numberOfOptions);
+
+        $filteredNormalOdwServices = $optionsTaken->map(function ($item, $key) {
+            return Arr::except($item, 'order_widget_details');
+        });
+        $normalAvgPrice = $optionsTaken->avg('total_price');
+
+
+        $originAndItems = (head(data_get($normalArr,'*.order_widget_details')));
         $locId = key($originAndItems);
         unset($originAndItems[$locId]['service']);
         $originAndItems = reset($originAndItems);
-        // Getting Normal Service Array
-        $serviceArr[0]['normal'] = $this->getShopifyServiceArr('TMS', '', $normalAvgPrice, '', $locId, $originAndItems, 'normal');
-        // Getting Liftgate Service Array
+        // Creating Normal Service Array
+        $serviceArr['normal'][] = $this->getShopifyServiceArr($label, '', $normalAvgPrice, '', $locId, $originAndItems, 'normal');
+        //Adding the services used to calculate the average rate for odw
+        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', $filteredNormalOdwServices->all());
+        // Creating Liftgate Service Array
         if ($this->lfgAsOptionEnable) {
-            $liftgateAvgPrice = collect(array_column($rates, 'liftgate'))->avg('total_price');
-            $serviceArr[0]['liftgate'] = $this->getShopifyServiceArr('TMS', '', $liftgateAvgPrice, '', $locId, $originAndItems, 'liftgate');
+            $liftgateArr = collect(array_column($rates, 'liftgate'));
+            $sorted = $liftgateArr->sortBy('total_price');
+            $optionsTaken = $sorted->take($numberOfOptions);
+            $liftgateAvgPrice = $optionsTaken->avg('total_price');
+
+            $filteredLfgOdwServices = $optionsTaken->map(function ($item, $key) {
+                return Arr::except($item, 'order_widget_details');
+            });
+            $serviceArr['liftgate'][] = $this->getShopifyServiceArr($label, '', $liftgateAvgPrice, '', $locId, $originAndItems, 'liftgate');
+            data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', $filteredLfgOdwServices->all());
         }
-        dd($serviceArr);
+        // Adding rating_method in order widget details
+        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Average Rate');
+
         return $serviceArr;
     }
 
@@ -248,17 +300,20 @@ class TmsLogisticsCompileResults extends TmsLogistics
 
     public function sumServiceRatesForMultiSHip($groups)
     {
-        $groupedArrArr = self::groupedCarrierArr($groups);
-
+        $normalSum = $liftgateSum = false;
         $normalArr = array_column($groups, 'normal');
-        $normalOrderWidgetDet = call_user_func_array('array_merge', array_column($normalArr, 'order_widget_details'));
-        // dd(2, $normalArr, $normalOrderWidgetDet);
+        $flattened = collect($normalArr)->flatten(1);
+
+        $normalSum = $flattened->sum('total_price');
+        $normalOrderWidgetDet = $flattened->pluck('order_widget_details');
+
         if ($this->lfgAsOptionEnable) {
             $liftgateArr = array_column($groups, 'liftgate');
-            $liftgateOrderWidgetDet = call_user_func_array('array_merge', array_column($liftgateArr, 'order_widget_details'));
+            $flattened = collect($liftgateArr)->flatten(1);
+            $liftgateSum = $flattened->sum('total_price');
+            $liftgateOrderWidgetDet = $flattened->pluck('order_widget_details');
         }
         $multiResp = [];
-        $normalSum = self::sumQuoteTypes($groups, 'normal', 'total_price');
         if ($normalSum > 0) {
             $multiResp['normal'] = $this->getServiceArray('Freight', '', $normalSum, 1, 'ms');
             $multiResp['normal']['service_name'] = $this->isResidential ? $multiResp['normal']['service_name'] . ' (R)' : $multiResp['normal']['service_name'];
@@ -266,7 +321,6 @@ class TmsLogisticsCompileResults extends TmsLogistics
             $multiResp['normal']['accessorials'] = $this->isResidential ? ['R'] : [];
             $multiResp['normal']['order_widget_details'] = $normalOrderWidgetDet;
         }
-        $liftgateSum = self::sumQuoteTypes($groups, 'liftgate', 'total_price');
         if ($liftgateSum > 0 && $this->lfgAsOptionEnable) {
             $multiResp['liftgate'] = $this->getServiceArray('Freight', '', $liftgateSum, 1, 'ms');
             $multiResp['liftgate']['service_name'] = $this->isResidential ? $multiResp['liftgate']['service_name'] . ' (R | L)' : $multiResp['liftgate']['service_name'] . ' (L)';
@@ -274,16 +328,14 @@ class TmsLogisticsCompileResults extends TmsLogistics
             $multiResp['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
             $multiResp['liftgate']['order_widget_details'] = $liftgateOrderWidgetDet;
         }
-        // dd(2, $multiResp);
         return array_values($multiResp);
-
     }
 
     public function singleShipmentRates($rates)
     {
-        $normalArr = array_column($rates, 'normal');
-        $liftgateArr = array_column($rates, 'liftgate');
-        return array_merge($normalArr, $liftgateArr);
+        $collection = collect($rates);
+        $services = $collection->flatten(1);
+        return  $services->values()->all();
     }
 
     public static function sumQuoteTypes($array, $column, $toSumColumn)

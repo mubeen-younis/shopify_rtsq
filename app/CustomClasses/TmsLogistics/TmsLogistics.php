@@ -60,7 +60,6 @@ class TmsLogistics extends CarrierProviders
     {
         return TmsLogisticsCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
-
     /**
      * @param $accountCarriers
      * @param $installedProvId
@@ -86,5 +85,10 @@ class TmsLogistics extends CarrierProviders
                 }
             }
         }
+    }
+
+    public static function getProviderOrderWidgetData($orderData)
+    {
+        return TmsLogisticsCompileOrderWidget::formatOrderWidgetNotes($orderData);
     }
 }

@@ -7,6 +7,7 @@ use App\CustomClasses\ShopifyFunctions;
 use App\Models\InstalledProviders;
 use App\Models\OrderWidgetService;
 use App\Models\Provider;
+use App\Models\QuoteSettings;
 use App\Models\Store;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -20,25 +21,42 @@ class WebhookController extends Controller
         $this->requestParams = $request->all();
     }
 
-    //adding comment
     public function ordersWebhook()
     {
         if ($this->requestParams['webhook_topic'] == "orders_create") {
             Log::info('Equal Data:');
             $orderWidgetDataDb = $this->getOrderWidgetDataDb();
             if (!blank($orderWidgetDataDb)) {
-                $shipments = $this->getOrderWidgetDetails($orderWidgetDataDb);
-                $providerClass = $this->getProviderClass($orderWidgetDataDb);
-                if (!blank($shipments) && !blank($providerClass)) {
-                    $notes = $providerClass::getProviderOrderWidgetData($shipments);
-                    $this->updateNotesShopify($notes);
+                $writeQuoteDetails = $this->checkWriteQuoteDetails($orderWidgetDataDb);
+                if ($writeQuoteDetails) {
+                    $shipments = $this->getOrderWidgetDetails($orderWidgetDataDb);
+                    $providerClass = $this->getProviderClass($orderWidgetDataDb);
+                    if (!blank($shipments) && !blank($providerClass)) {
+                        $notes = $providerClass::getProviderOrderWidgetData($shipments);
+                        $this->updateNotesShopify($notes);
+                    }
+
                 }
             }
             return response(true, 200);
         }
-
     }
 
+    public function checkWriteQuoteDetails($orderWidgetDataDb){
+        $quoteSettings = QuoteSettings::getQuoteSettingsByInsId($orderWidgetDataDb['installed_provider_id']);
+        if (!blank($quoteSettings)) {
+            $settings = jsonDecode($quoteSettings->settings);
+            if (!blank($settings)) {
+                $selectedQuoteDetails = $settings->quote_details ?? false;
+                // 2 = Value represents customer has selected to only write in Order details page
+                if ((int)$selectedQuoteDetails == 2) {
+                    Log::info('Customer selected not to write quote details but to show only on Order Details');
+                  return false;
+                }
+            }
+        }
+        return true;
+    }
     public function draftOrdersWebhook()
     {
         Log::info(' Draft Orders Request params: ' . jsonEncode($this->requestParams));
@@ -116,6 +134,15 @@ class WebhookController extends Controller
         Log::info('Notes made' . json_encode($notes));
         $orderId = $this->requestParams['id'];
         $shop = $this->requestParams['shop'];
+        $existingNotes =$this->requestParams['note_attributes']??false;
+        // This is being done to avoid overwriting existing notes being previously entered by some other app or customer on store
+        if(!blank($existingNotes)){
+            $plucked = collect($existingNotes)->pluck('value', 'name');
+            $formattedNotes = $plucked->all();
+            $formattedNotes['Note By Eniture']='';
+            $notes = array_merge($formattedNotes,$notes);
+            Log::info('Previous notes were not blank - after merging' . json_encode($notes));
+        }
         $updateNotes = [
             'order' => [
                 'id' => $orderId,
@@ -130,5 +157,6 @@ class WebhookController extends Controller
         if (isset($shopifyResponse['errors'])) {
             Log::info('Could Not Update Order Widget - Error from Shopify' . json_encode($shopifyResponse));
         }
+        Log::info('Notes updated on shopify:');
     }
 }
