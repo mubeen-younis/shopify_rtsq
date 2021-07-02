@@ -2,6 +2,7 @@
 
 
 namespace App\CustomClasses\TmsLogistics;
+
 use Illuminate\Support\Str;
 
 class TmsLogisticsCompileOrderWidget
@@ -9,7 +10,6 @@ class TmsLogisticsCompileOrderWidget
 
     public static function formatOrderWidgetNotes($shipments)
     {
-
         $notes = [];
         if (!empty($shipments)) {
 
@@ -17,7 +17,7 @@ class TmsLogisticsCompileOrderWidget
                 $shipmentCount = (int)array_search($key, array_keys($shipments));
                 $origin = $shipment['origin'] ?? null;
                 $textString = '';
-                $textString .= $origin ? (new self)->formatAddressString($key,$origin) : '';
+                $textString .= $origin ? (new self)->formatAddressString($key, $origin) : '';
                 $service = $shipment['service'];
                 $textString .= $service['service_name'] . ' ' . (new self)->formatPriceString($service);
                 $textString .= (new self)->formatRatingMethod($shipment);
@@ -35,6 +35,7 @@ class TmsLogisticsCompileOrderWidget
 
         return $notes;
     }
+
     /**
      * Format Rating method to string
      *
@@ -42,30 +43,33 @@ class TmsLogisticsCompileOrderWidget
      *
      * @return string
      */
-    public function formatRatingMethod($shipment){
-        $ratingStr='';
-        $ratingMethod = $shipment['rating_method']??'';
-        if(isset($ratingMethod)){
-            $ratingStr.= isset($ratingMethod['name'])&& !empty($ratingMethod['name'])?Str::start($ratingMethod['name'], ' | '):'';
-            $ratingStr.= (new self)->displayRatingMethodServices($ratingMethod);
+    public function formatRatingMethod($shipment)
+    {
+        $ratingStr = '';
+        $ratingMethod = $shipment['rating_method'] ?? '';
+        if (isset($ratingMethod)) {
+            $ratingStr .= isset($ratingMethod['name']) && !empty($ratingMethod['name']) ? Str::start($ratingMethod['name'], ' | ') : '';
+            $ratingStr .= (new self)->displayRatingMethodServices($ratingMethod);
         }
 
         return $ratingStr;
 
     }
+
     // This method will be used to display rating method services if they are present in the array . Mostly it will be displayed in case of average rating method
-    public function displayRatingMethodServices($ratingMethod){
-        $ratingServStr='';
-        $ratingMethod['services']=$ratingMethod['services']??'';
-        if(is_array($ratingMethod['services'])){
-            foreach($ratingMethod['services'] as $service){
-                $ratingServ=$service['service_name'] . ' ' . (new self)->formatPriceString($service);
-                $ratingServStr.=Str::start($ratingServ, ' | ');
+    public function displayRatingMethodServices($ratingMethod)
+    {
+        $ratingServStr = '';
+        $ratingMethod['services'] = $ratingMethod['services'] ?? '';
+        if (is_array($ratingMethod['services'])) {
+            foreach ($ratingMethod['services'] as $service) {
+                $ratingServ = $service['service_name'] . ' ' . (new self)->formatPriceString($service);
+                $ratingServStr .= Str::start($ratingServ, ' | ');
             }
         }
 
         return $ratingServStr;
-}
+    }
 
     /**
      * Format Items to string
@@ -95,7 +99,7 @@ class TmsLogisticsCompileOrderWidget
      */
     public function getAccessorialString($value)
     {
-        $accessorials = isset($value['accessorials']) ? $value['accessorials']: [];
+        $accessorials = isset($value['accessorials']) ? $value['accessorials'] : [];
 
         $deliveryLabels = [
             'R' => 'Residential Delivery',
@@ -127,28 +131,29 @@ class TmsLogisticsCompileOrderWidget
      *
      * @return string
      */
-    public function formatAddressString($shipmentId,$origin)
+    public function formatAddressString($shipmentId, $origin)
     {
         $address = $origin;
         $addrString = '';
 
-        $addrString .= preg_replace('/[0-9]+/', '', trim($shipmentId))=='d'?'Dropship':'Warehouse';
+        $addrString .= preg_replace('/[0-9]+/', '', trim($shipmentId)) == 'd' ? 'Dropship' : 'Warehouse';
         // Adding a separator after shipment type - Warehouse or Dropship
-        $addrString .=' - ';
-        $addrString .= isset($address['nickname']) ? $address['nickname']:'California';
+        $addrString .= ' - ';
+        $addrString .= isset($address['nickname']) ? $address['nickname'] : 'California';
         // Inserting comma after nickname or type of origin
         $addrString .= ', ';
 
-        $addrString .= !empty($address['city'])?$address['city'].' ':'';
-        $addrString .= isset($address['state']) ? $address['state'].' ' :  '';
+        $addrString .= !empty($address['city']) ? $address['city'] . ' ' : '';
+        $addrString .= isset($address['state']) ? $address['state'] . ' ' : '';
         $addrString .= !empty($address['zip_code']) ? $address['zip_code'] : '';//zipcode
         // Inserting comma before country if it is present
-        $addrString .= !empty($address['country']) ? ', '.$address['country'] : '';//zipcode
+        $addrString .= !empty($address['country']) ? ', ' . $address['country'] : '';//zipcode
 
         $addrString .= ' | ';
 
         return $addrString;
     }
+
     /**
      * Format price string
      *

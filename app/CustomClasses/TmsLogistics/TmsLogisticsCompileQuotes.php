@@ -98,6 +98,7 @@ class TmsLogisticsCompileQuotes extends TmsLogistics
         foreach ($enabledCarriers as $carrier) {
             $enabledCarrierArr[$carrier['value']] = $carrier['value'];
         }
+        return $enabledCarrierArr;
         /* return $enabledCarrierArr;
              return [
                   //        '9' => 'Old Dominion', // not configured

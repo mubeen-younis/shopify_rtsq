@@ -38,6 +38,7 @@ class EnsureTokenIsValid
             if (hash_equals($signature, $computedHmac)) {
                 return $next($request);
             } else {
+                // return $next($request);
                 return response()->json(['error' => true,
                     'message' => 'Token Mismatch'
                 ], 401);
