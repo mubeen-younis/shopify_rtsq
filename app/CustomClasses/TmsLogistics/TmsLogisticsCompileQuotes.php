@@ -46,7 +46,7 @@ class TmsLogisticsCompileQuotes extends TmsLogistics
         $endPoint = self::$protocol . Endpoints::getTmsLogEndpoint();
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
         $quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
-        // dd(22, $quoteSettings);
+        $enabledCarriers = !empty($settings['installed_carriers']) ? jsonDecode($settings['installed_carriers'], true) : [];
         self::$isLiftgateEnabled = !empty($quoteSettings) &&
         ($quoteSettings['always_quote_lift_gate_delivery'] || $quoteSettings['offer_lift_gate_delivery']) ? true : false;
         $data = [
@@ -58,7 +58,7 @@ class TmsLogisticsCompileQuotes extends TmsLogistics
             'apiKey' => $connectionSettings['apiKey'] ?? '',
             //    'apiKey' => 'h0j4l8a7tptk321zo', // wrong
             // customer carriers with ids will collect from get carriers API call
-            'carrierIds' => self::getEnabledCarriers(),
+            'carrierIds' => self::getEnabledCarriers($enabledCarriers),
 
             //------------------------------------------------
             'senderCity' => $locationInfo['city'] ?? '',
@@ -69,12 +69,6 @@ class TmsLogisticsCompileQuotes extends TmsLogistics
             'receiverState' => self::$destination['province'] ?? '',
             'receiverZip' => self::$destination['postal_code'] ?? '',
             'receiverCountryCode' => self::$destination['country'] ?? '',
-
-
-            //    'senderCity' => 'Chicago',
-            //    'senderState' => 'IL',
-            //    'senderZip' => '60701',
-            //    'senderCountryCode' => 'USA', // USA or CAN or MEX
 
             //    'shipmentTerm' => 'third_party', //prepaid, third_party, dropship (h0j4l8a7tnu9b3ptk321zo, this account is setup against thirdparty)
             'shipmentTerm' => 'third_party', //prepaid, third_party (h0j4l8a7tnu9b3ptk321zo, this account is setup against thirdparty)
@@ -93,24 +87,32 @@ class TmsLogisticsCompileQuotes extends TmsLogistics
 
     }
 
-    public static function getEnabledCarriers()
+    /**
+     * Setting Crrier Values as index and value of array
+     * @param $enabledCarriers
+     * @return array
+     */
+    public static function getEnabledCarriers($enabledCarriers)
     {
-        return [
-            //        '9' => 'Old Dominion', // not configured
-            '20' => 'YRC', // configured
-            '1' => 'FedEx Freight Priority', // not configured
-            //        '3772' => 'XPO Logistics', // not configured
-            '24' => 'TForce Freight', // configured
-            //        '152302' => 'SAFE TRUCKING LLC', // no carrier found
-            //        '152560' => 'PRIMELINE LOGISTICS INC', // no carrier found
-            //'153996' => 'SAFEX TRANSPORT' // no carrier found
-        ];
+        $enabledCarrierArr = [];
+        foreach ($enabledCarriers as $carrier) {
+            $enabledCarrierArr[$carrier['value']] = $carrier['value'];
+        }
+        /* return $enabledCarrierArr;
+             return [
+                  //        '9' => 'Old Dominion', // not configured
+                  '20' => 'YRC', // configured
+                  '1' => 'FedEx Freight Priority', // not configured
+                  //        '3772' => 'XPO Logistics', // not configured
+                  '24' => 'TForce Freight', // configured
+                  //        '152302' => 'SAFE TRUCKING LLC', // no carrier found
+                  //        '152560' => 'PRIMELINE LOGISTICS INC', // no carrier found
+                  //'153996' => 'SAFEX TRANSPORT' // no carrier found
+              ];*/
     }
 
     public static function getAccessorialArray()
     {
-        self::$isLiftgateEnabled = true;
-        self::$isResidential = false;
         /*       'accessorial' => [
        //      'delivery_appointment',  // Delivery Appointment
                'delivery_liftgate_service',  // Delivery Liftgate

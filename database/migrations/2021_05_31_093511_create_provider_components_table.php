@@ -19,6 +19,7 @@ class CreateProviderComponentsTable extends Migration
             $table->integer('provider_id')->unsigned();
             $table->foreign('provider_id')->references('id')->on('providers');
             $table->string('slug', 100);
+            $table->boolean('is_multi_tab')->default(false);
             $table->timestamps();
         });
     }

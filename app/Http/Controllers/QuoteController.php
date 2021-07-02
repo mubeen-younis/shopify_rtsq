@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LocationGroups\ProductLocation;
 use App\Http\Traits\ProvidersHelperTrait;
@@ -10,6 +11,7 @@ use App\Models\OrderWidgetService;
 use App\Models\ResidentialSettings;
 use App\Models\Store;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -64,7 +66,6 @@ class QuoteController extends Controller
 
         // Getting Installed Providers and there Quote Settings and Connection Settings
         $this->installedProviders = optional(InstalledProviders::getStoreInstalledProvidersById($this->shopId))->toArray();
-
         // If No Provider Found
         if (blank($this->installedProviders)) {
             Log::info('No installed Providers Found');
