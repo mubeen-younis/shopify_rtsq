@@ -29,4 +29,9 @@ class TmsLogistics extends CarrierProviders
     {
         return TmsLogisticsCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
+
+    public static function getProviderOrderWidgetData($orderData)
+    {
+        return TmsLogisticsCompileOrderWidget::formatOrderWidgetNotes($orderData);
+    }
 }
