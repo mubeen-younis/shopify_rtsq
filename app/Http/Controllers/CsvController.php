@@ -33,7 +33,6 @@ class CsvController extends Controller
 
     public function exportProductsShopify(Request $request)
     {
-
         $shop = $request->store_url;
         $storeDetails = $this->shopifyFuncs->getStoreProducts($shop, $this->productsLimitPerPage);
         $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($storeDetails['endpoint'], $storeDetails['headers']);
@@ -58,7 +57,7 @@ class CsvController extends Controller
             $this->checkLinkExists($shopifyResponse['headers']);
         }
         $file = ExportProducts::export($this->productVariants, $shop);
-        return response()->download(storage_path('csv_files/') . $file);
+       // return response()->download(storage_path('csv_files/') . $file);
         return 'done';
         // dd(23, $storeProducts);
 

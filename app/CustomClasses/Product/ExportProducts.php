@@ -109,6 +109,7 @@ class ExportProducts
     {
         $variantIds = Arr::pluck($variants, 'id');
         $variantsDbDetail = ProductSettings::whereIn('variant_id', $variantIds)/*->whereIn('source_product_id', [84738,48447225880])*/ ->get()->toArray();
+       // unset($variantIds);
         foreach ($variants as $variantKey => $variant) {
             if ($variantKey == array_key_first($variants)) {
                 fputcsv($openCsvFile, self::$csvFields);
@@ -124,7 +125,7 @@ class ExportProducts
         $variantDbDetail = collect($variantsDbDetail)->where('variant_id', $variant['id'])
                 ->where('source_product_id', $variant['product_id'])->first() ?? [];
         $variantDbDetail = Arr::except($variantDbDetail, self::$exceptDbFields);
-        return $variantDbDetail;
+        return $variant;
     }
 
     public static function makeZipArchive($files)
