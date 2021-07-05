@@ -133,12 +133,22 @@ class ShopifyFunctions
         return $this->getRequestArray($endPoint, [], 'GET', $shop);
     }
 
+    /**
+     * @param $shop
+     * @return array
+     */
     public function getShopDetails($shop)
     {
         $endPoint = $this->protocol . $shop . $this->apiVersion . '/shop.json';
         return $this->getRequestArray($endPoint, [], 'GET', $shop);
     }
 
+
+    public function getStoreProducts($shop, $productsLimitPerPage)
+    {
+        $endPoint = $this->protocol . $shop . $this->apiVersion . '/products.json?limit=' . $productsLimitPerPage;
+        return $this->getRequestArray($endPoint, [], 'GET', $shop);
+    }
 
     /**
      * @param $shop

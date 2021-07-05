@@ -66,6 +66,11 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         Route::post('/save_quote_sett/{provider}', [\App\Http\Controllers\SettingsController::class, 'saveQuoteSettings']);
         Route::get('/get_quote_sett/{provider}', [\App\Http\Controllers\SettingsController::class, 'getQuoteSettings']);
 
+
+        Route::post('/save_enabled_carriers/{provider}', [\App\Http\Controllers\SettingsController::class, 'saveEnabledCarriers']);
+        Route::get('/get_prov_car_and_ins_car', [\App\Http\Controllers\ProviderCarriersController::class, 'getProvCarrierAndInstalledCarrier']);
+
+
         /////// LOCATIONS
         Route::post('/save_location', [LocationsController::class, 'store']);
         Route::get('/get_warehouses', [LocationsController::class, 'warehouses']);
@@ -84,8 +89,13 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         Route::get('/get_res_settings', [\App\Http\Controllers\ResidentialSettingsController::class, 'getSettings']);
 
         ///
+
+
     });
 });
+
+Route::get('/export_products', [\App\Http\Controllers\CsvController::class, 'exportProductsShopify']);
+
 Route::get('/testjob', [LocationsController::class, 'testJob']);
 Route::post('/test_hit', [LocationsController::class, 'testHit']);
 
