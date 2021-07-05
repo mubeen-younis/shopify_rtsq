@@ -211,7 +211,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
             $liftgateArr = collect(array_column($rates, 'liftgate'));
             $cheapestLfgService = $liftgateArr->where('total_price', $liftgateArr->min('total_price'))->first();
             $checkoutLabel = $this->quoteSettings['label_as'] . $cheapestLfgService['transit'];
-            $cheapestLfgService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $this->quoteSettings['label_as'] . $checkoutLabel : $cheapestLfgService['service_name'];
+            $cheapestLfgService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ?  $checkoutLabel : $cheapestLfgService['service_name'];
             $serviceArr['liftgate'][] = $cheapestLfgService;
         }
 
