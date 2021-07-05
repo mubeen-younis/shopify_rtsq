@@ -4,12 +4,19 @@
 namespace App\CustomClasses\CdnLogistics;
 
 
+use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\Locations;
 
 class CdnLogisticsCompileOrderWidget
 {
+    use ProvidersHelperTrait;
 
     public static function formatOrderWidgetNotes($shipments)
+    {
+        return (new self())->makeOrderWidgetNotes($shipments);
+    }
+
+    public function makeOrderWidgetNotes($shipments)
     {
 
         $notes = [];
@@ -19,22 +26,25 @@ class CdnLogisticsCompileOrderWidget
                 $shipmentCount = (int)array_search($key, array_keys($shipments));
                 $origin = $shipment['origin'] ?? null;
                 $textString = '';
-                $textString .= $origin ? (new self)->formatAddressString($key,$origin) : '';
+                $textString .= $origin ? $this->formatAddressString($key, $origin) : '';
                 $service = $shipment['service'];
-                $textString .= $service['service_name'] . ' ' . (new self)->formatPriceString($service);
-                $textString .= (new self())->getAccessorialString($service);
-
+                $textString .= $service['service_name'] . ' ' . $this->formatPriceString($service);
+                $textString .= $this->getAccessorialString($service);
+                if (isset($origin['is_hazardous']) && $origin['is_hazardous'] == true) {
+                    $textString .= $this->getHazmatString();
+                }
                 $shipWidgetHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Origin & Services';
                 $notes[$shipWidgetHeading] = $textString;
 
                 $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
-                $notes[$itemsHeading] = (new self())->formatItemsString($shipment['items']);
+                $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
 
             }
         }
 
         return $notes;
     }
+
     /**
      * Format Items to string
      *
@@ -63,7 +73,7 @@ class CdnLogisticsCompileOrderWidget
      */
     public function getAccessorialString($value)
     {
-        $accessorials = isset($value['accessorials']) ? $value['accessorials']: [];
+        $accessorials = isset($value['accessorials']) ? $value['accessorials'] : [];
 
         $deliveryLabels = [
             'R' => 'Residential Delivery',
@@ -95,32 +105,33 @@ class CdnLogisticsCompileOrderWidget
      *
      * @return string
      */
-    public function formatAddressString($shipmentId,$origin)
+    public function formatAddressString($shipmentId, $origin)
     {
         $address = $origin;
         $addrString = '';
 
-        $locationId = (int) filter_var($shipmentId, FILTER_SANITIZE_NUMBER_INT);
+        $locationId = (int)filter_var($shipmentId, FILTER_SANITIZE_NUMBER_INT);
 
         $location = Locations::getDropship($locationId);
 
-        $addrString .= preg_replace('/[0-9]+/', '', trim($shipmentId))=='d'?'Dropship':'Warehouse';
+        $addrString .= preg_replace('/[0-9]+/', '', trim($shipmentId)) == 'd' ? 'Dropship' : 'Warehouse';
         // Adding a separator after shipment type - Warehouse or Dropship
-        $addrString .=' - ';
+        $addrString .= ' - ';
         $addrString .= $location['nickname'] ?? '';
         // Inserting comma after nickname or type of origin
         $addrString .= ', ';
 
-        $addrString .= !empty($address['city'])?$address['city'].' ':'';
-        $addrString .= isset($address['state']) ? $address['state'].' ' :  '';
+        $addrString .= !empty($address['city']) ? $address['city'] . ' ' : '';
+        $addrString .= isset($address['state']) ? $address['state'] . ' ' : '';
         $addrString .= !empty($address['zip_code']) ? $address['zip_code'] : '';//zipcode
         // Inserting comma before country if it is present
-        $addrString .= !empty($address['country']) ? ', '.$address['country'] : '';//zipcode
+        $addrString .= !empty($address['country']) ? ', ' . $address['country'] : '';//zipcode
 
         $addrString .= ' | ';
 
         return $addrString;
     }
+
     /**
      * Format price string
      *

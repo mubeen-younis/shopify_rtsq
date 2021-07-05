@@ -13,7 +13,7 @@ use App\CustomClasses\LocationGroups\GetDistance;
 class ProductLocation
 {
     public $instorePickUpEnabled = false;
-    public static $isHazardous = false;
+    public static $warehouseHazardous = false;
 
     public static function groupProductsLocation($objectData)
     {
@@ -24,6 +24,7 @@ class ProductLocation
 
         $dropShipLocationIds = [];
         $dropShipLocations = [];
+
 
         foreach ($items as $item) {
             $productSettings = optional(collect(ProductSettings::getProductVariant($item['product_id'], $item['variant_id']))->except(['settings',
@@ -39,9 +40,9 @@ class ProductLocation
             }
 
             $item['total_weight'] = self::calculateTotalWeight($item);
-            if (!self::$isHazardous) {
-                self::checkHazardous($productSettings);
-            }
+            /*  if (!self::$isHazardous) {
+                  self::checkHazardous($productSettings);
+              }*/
 
             /*
              * Here we are first checking if a product is dropship enabled or not.
@@ -63,26 +64,31 @@ class ProductLocation
                     $dropShip = (new self)->getLocationDistance($dropShipLocation, $destination);
                     $dropShipLocationIds[] = $dropShipLocationId;
                     $dropShipLocations[$dropShipLocationId] = $dropShip;
+                    $dropShipLocations[$dropShipLocationId]['is_hazardous'] = self::checkHazardous($item);
                 }
                 $groupedItems['d' . $dropShipLocationId]['items'][] = $item;
                 $groupedItems['d' . $dropShipLocationId]['location_info'] = $dropShipLocations[$dropShipLocationId];
+                //  $groupedItems['d' . $dropShipLocationId]['hazardous'] = ;
             } else {
                 /*
                  * We will choose one location if there are multiple warehouses added. And to choose from multiple warehouses
                  * what we are doing is one by one for each warehouse we will get the distance between origin and the
                  * destination and the warehouse with the nearest warehouse will then be choosen as the origin for it.
                  */
+                if (!self::$warehouseHazardous) {
+                    self::$warehouseHazardous = self::checkHazardous($item);
+                }
 
                 $nearestAddr = (isset($nearestAddr) && !empty($nearestAddr)) ? $nearestAddr : (new self)->findNearest($destination, $shopId);
                 $groupedItems['w' . $nearestAddr['id']]['items'][] = $item;
                 $groupedItems['w' . $nearestAddr['id']]['location_info'] = $nearestAddr;
+                $groupedItems['w' . $nearestAddr['id']]['location_info']['is_hazardous'] = self::$warehouseHazardous;
             }
         }
 // Checking if Ltl Item Exists IN SHipment then treating whole shipment as ltl
         foreach ($groupedItems as $locID => $itemDetails) {
             $groupedItems[$locID]['is_ltl'] = self::checkLtlItemExists($itemDetails['items']);
         }
-        $groupedItems['is_hazardous'] = self::$isHazardous;
         if (isset($_GET['show_error'])) {
             echo '<pre>';
             echo '<============== Location Groups: =====================>';
@@ -93,7 +99,7 @@ class ProductLocation
 
     public static function checkHazardous($productSettings)
     {
-        self::$isHazardous = $productSettings['hazardous_enabled'];
+        return $productSettings['hazardous_enabled'] ?? false;
     }
 
     public static function calculateTotalWeight($item)

@@ -25,7 +25,6 @@ class QuoteController extends Controller
     public $currency = 'USD';
 
     public $destination = [];
-    public $isHazShipment = false;
     public $originWithItems = [];
     public $installedAddons = [];
     public $requestPayload;
@@ -43,7 +42,6 @@ class QuoteController extends Controller
     public $inStoreRates = [];
     public $locDelRates = [];
     public $suppressRates = false;
-    public $isLtlProductExist = false;
 
     /**
      * @param Request $request
@@ -116,8 +114,6 @@ class QuoteController extends Controller
     public function setItemsLocationGroupsAndHazFlag()
     {
         $locationGroupsAndHaz = ProductLocation::groupProductsLocation(getObjectData($this, []));
-        $this->isHazShipment = $locationGroupsAndHaz['is_hazardous'];
-        unset($locationGroupsAndHaz['is_hazardous']);
         $this->originWithItems = $locationGroupsAndHaz;
     }
 
@@ -297,6 +293,11 @@ class QuoteController extends Controller
         }
         // Setting Residential Settings
         $this->residentialSettings = jsonDecode($residentialSettings['settings'], true);
+
+        if ($this->residentialSettings['always_quote_residential_delivery']) {
+            $this->isDestResidential = true;
+            return true;
+        }
         // Setting Residential Flag
         $this->isDestResidential = ResidentialSettings::autoDetectResidential($this->residentialSettings, $this->destination, $this->shop);
     }

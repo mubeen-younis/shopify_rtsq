@@ -46,8 +46,14 @@ class InstalledProviders extends Model
 
     public static function updateInstalledProviderStatus($id, $status)
     {
+        if ($status == 1) {
+            $message = "Provider activated successfully";
+
+        } else {
+            $message = "Provider deactivated successfully";
+        }
         self::where('uuid', $id)->update(['status' => $status]);
-        return responseContent(['error' => false, 'message' => 'Status Updated']);
+        return responseContent(['error' => false, 'message' => $message]);
 
     }
 

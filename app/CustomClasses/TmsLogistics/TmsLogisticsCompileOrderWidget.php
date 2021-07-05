@@ -3,12 +3,19 @@
 
 namespace App\CustomClasses\TmsLogistics;
 
+use App\Http\Traits\ProvidersHelperTrait;
 use Illuminate\Support\Str;
 
 class TmsLogisticsCompileOrderWidget
 {
+    use ProvidersHelperTrait;
 
     public static function formatOrderWidgetNotes($shipments)
+    {
+        return (new self())->makeOrderWidgetNotes($shipments);
+    }
+
+    public function makeOrderWidgetNotes($shipments)
     {
         $notes = [];
         if (!empty($shipments)) {
@@ -17,18 +24,22 @@ class TmsLogisticsCompileOrderWidget
                 $shipmentCount = (int)array_search($key, array_keys($shipments));
                 $origin = $shipment['origin'] ?? null;
                 $textString = '';
-                $textString .= $origin ? (new self)->formatAddressString($key, $origin) : '';
+                $textString .= $origin ? $this->formatAddressString($key, $origin) : '';
                 $service = $shipment['service'];
-                $textString .= $service['service_name'] . ' ' . (new self)->formatPriceString($service);
-                $textString .= (new self)->formatRatingMethod($shipment);
+                $textString .= $service['service_name'] . ' ' . $this->formatPriceString($service);
+                $textString .= $this->formatRatingMethod($shipment);
 
-                $textString .= (new self())->getAccessorialString($service);
+                $textString .= $this->getAccessorialString($service);
+
+                if (isset($origin['is_hazardous']) && $origin['is_hazardous'] == true) {
+                    $textString .= $this->getHazmatString();
+                }
 
                 $shipWidgetHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Origin & Services';
                 $notes[$shipWidgetHeading] = $textString;
 
                 $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
-                $notes[$itemsHeading] = (new self())->formatItemsString($shipment['items']);
+                $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
 
             }
         }
@@ -49,10 +60,23 @@ class TmsLogisticsCompileOrderWidget
         $ratingMethod = $shipment['rating_method'] ?? '';
         if (isset($ratingMethod)) {
             $ratingStr .= isset($ratingMethod['name']) && !empty($ratingMethod['name']) ? Str::start($ratingMethod['name'], ' | ') : '';
-            $ratingStr .= (new self)->displayRatingMethodServices($ratingMethod);
+            $ratingStr .= $this->displayRatingMethodServices($ratingMethod);
         }
 
         return $ratingStr;
+
+    }
+
+    public function formatHazardous($shipment)
+    {
+        $hazardousStr = '';
+        $hazardousMethod = $shipment['hazardous'] ?? '';
+        if (isset($hazardousMethod)) {
+            $hazardousStr .= isset($hazardousMethod['name']) && !empty($hazardousMethod['name']) ? Str::start($hazardousMethod['name'], ' | ') : '';
+            $hazardousStr .= $this->displayRatingMethodServices($hazardousMethod);
+        }
+
+        return $hazardousStr;
 
     }
 
@@ -63,7 +87,7 @@ class TmsLogisticsCompileOrderWidget
         $ratingMethod['services'] = $ratingMethod['services'] ?? '';
         if (is_array($ratingMethod['services'])) {
             foreach ($ratingMethod['services'] as $service) {
-                $ratingServ = $service['service_name'] . ' ' . (new self)->formatPriceString($service);
+                $ratingServ = $service['service_name'] . ' ' . $this->formatPriceString($service);
                 $ratingServStr .= Str::start($ratingServ, ' | ');
             }
         }
