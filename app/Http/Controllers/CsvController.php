@@ -5,8 +5,12 @@ namespace App\Http\Controllers;
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\Product\ExportProducts;
 use App\CustomClasses\ShopifyFunctions;
+use App\Models\CsvAttachmentLink;
+use Carbon\Carbon;
+use Carbon\CarbonInterval;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\URL;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -33,9 +37,12 @@ class CsvController extends Controller
 
     public function exportProductsShopify(Request $request)
     {
+        ini_set('max_execution_time', 500);
         $shop = $request->store_url;
+        $recieverEmail = $request->reciever_email;
         $storeDetails = $this->shopifyFuncs->getStoreProducts($shop, $this->productsLimitPerPage);
         $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($storeDetails['endpoint'], $storeDetails['headers']);
+
         if (isset($shopifyResponse['headers']['x-shopify-shop-api-call-limit']) && $shopifyResponse['headers']['x-shopify-shop-api-call-limit'][0] == $this->shopifyBucketSize) {
             sleep($shopifyResponse['headers']['retry-after'][0] ?? $this->delay);
             $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($storeDetails['endpoint'], $storeDetails['headers']);
@@ -56,8 +63,8 @@ class CsvController extends Controller
             $this->productVariants = array_merge($this->productVariants, collect($storeVariants)->flatten(1)->toArray());
             $this->checkLinkExists($shopifyResponse['headers']);
         }
-        $file = ExportProducts::export($this->productVariants, $shop);
-       // return response()->download(storage_path('csv_files/') . $file);
+        $file = ExportProducts::export($this->productVariants, $shop, $recieverEmail);
+        // return response()->download(storage_path('csv_files/') . $file);
         return 'done';
         // dd(23, $storeProducts);
 
@@ -87,6 +94,12 @@ class CsvController extends Controller
         $relLink = explode('; ', reset($matches))[0];
         $paginationLink = substr($relLink, 1, -1);
         $this->paginationLink = $paginationLink;
+    }
+
+    public function download(Request $request, $uuid)
+    {
+        $csv = CsvAttachmentLink::where('uuid', $uuid)->first();
+        dd(123, $csv);
     }
 
 }

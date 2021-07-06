@@ -19,6 +19,7 @@ class Constant
     const SMARTY_AUTH_TOKEN = 'mWpMet3Osmtl4raNPJY8';
     const SHOPIFY_CLIENT_ID = '65ce4ffe1788a497d2917ae56cce51c8';
     const SHOPIFY_CLIENT_SECRET = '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';
+    const SUPPORT_MAIL = 'saif@eniture-dev.com';
     /* For Qa
      *  const SHOPIFY_CLIENT_ID = '6a3faef82b7c6ec56f408f6cc6e36312';
      const SHOPIFY_CLIENT_SECRET = '705fcf4ff454401223c24309d70c3d82';*/

@@ -4,8 +4,14 @@
 namespace App\CustomClasses\Product;
 
 
+use App\Mail\CsvAttachmentlinkMail;
+use App\Models\CsvAttachmentLink;
 use App\Models\ProductSettings;
+use App\Models\Store;
+use GuzzleHttp\Psr7\Uri;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 use ZipArchive;
 
 /**
@@ -39,6 +45,8 @@ class ExportProducts
     public static $zipExtension = '.zip';
     public static $shopHash = "";
     public static $shopPath = "";
+    public static $shopName = "";
+    public static $recieverEmail = '';
 
     /**
      * ExportProducts constructor.
@@ -52,9 +60,12 @@ class ExportProducts
      * @param $productVariants
      * @param $storeUrl
      */
-    public static function export($productVariants, $storeUrl)
+    public static function export($productVariants, $storeUrl, $recieverEmail)
     {
-        self::$shopHash = md5($storeUrl);
+        self::$recieverEmail = "saifasif2300@gmail.com";
+        // self::$recieverEmail = $recieverEmail;
+        self::$shopName = $storeUrl;
+        self::$shopHash = md5(self::$shopName);
         return (new self())->exportProductVariants($productVariants);
 
     }
@@ -67,7 +78,6 @@ class ExportProducts
     {
         $filePaths = [];
         self::setShopPath();
-
         if (!empty($productVariants)) {
             $variantChunks = collect($productVariants)->chunk(self::$fileLimit)->toArray();
             foreach ($variantChunks as $chunkKey => $variants) {
@@ -78,8 +88,9 @@ class ExportProducts
             }
         }
         $zipFile = self::makeZipArchive($filePaths);
-        //TODO: Save FileName TO Db and Email Link
-        return $zipFile;
+        $link = self::saveFileAndGetLink($zipFile);
+        self::sendAttachmentLinkMail($link);
+
     }
 
     /**
@@ -109,7 +120,7 @@ class ExportProducts
     {
         $variantIds = Arr::pluck($variants, 'id');
         $variantsDbDetail = ProductSettings::whereIn('variant_id', $variantIds)/*->whereIn('source_product_id', [84738,48447225880])*/ ->get()->toArray();
-       // unset($variantIds);
+        // unset($variantIds);
         foreach ($variants as $variantKey => $variant) {
             if ($variantKey == array_key_first($variants)) {
                 fputcsv($openCsvFile, self::$csvFields);
@@ -158,5 +169,18 @@ class ExportProducts
             }
 
         }
+    }
+
+    public static function saveFileAndGetLink($zipFile)
+    {
+        $storeId = Store::getStoreIdFromShop(self::$shopName);
+        $uuid = CsvAttachmentLink::saveLink($zipFile, $storeId);
+        return URL::to('/download') .'/'. $uuid;
+    }
+
+    public static function sendAttachmentLinkMail($link)
+    {
+       // dd(123,self::$recieverEmail);
+        Mail::to(self::$recieverEmail)->send(new CsvAttachmentlinkMail($link));
     }
 }
