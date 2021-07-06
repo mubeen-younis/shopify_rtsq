@@ -20,25 +20,23 @@ use ZipArchive;
 class ExportProducts
 {
     public static $fileLimit = 2500;
-    public static $exceptDbFields = ['id', 'product_type', 'image_src', 'store_id', 'settings', 'created_at', 'updated_at'];
-    public static $csvFields = [
+    public static $csvHeader = [
         "name",
-        "variant_id",
-        "source_product_id",
-        "sku",
-        "nmfc",
-        "width",
-        "height",
-        "length",
-        "weight",
-        "insurance",
-        "quote_as_ltl",
-        "freight_class",
-        "quote_as_parcel",
-        "dropship_enabled",
-        "hazardous_enabled",
-        "dropship_location",
-        "price"
+        "VariantID",
+        "ProductID",
+        "SKU",
+        "NMFC",
+        "Length",
+        "Width",
+        "Height",
+        "Weight",
+        "Quote_as_ltl",
+        "Quote_as_parcel",
+        "Freight_class",
+        "Dropship",
+        "Dropship_location",
+        "Hazardous",
+        "Insurance"
     ];
     public static $dirPath = '';
     public static $csvExtension = '.csv';
@@ -62,8 +60,7 @@ class ExportProducts
      */
     public static function export($productVariants, $storeUrl, $recieverEmail)
     {
-        self::$recieverEmail = "saifasif2300@gmail.com";
-        // self::$recieverEmail = $recieverEmail;
+        self::$recieverEmail = $recieverEmail;
         self::$shopName = $storeUrl;
         self::$shopHash = md5(self::$shopName);
         return (new self())->exportProductVariants($productVariants);
@@ -123,7 +120,7 @@ class ExportProducts
         // unset($variantIds);
         foreach ($variants as $variantKey => $variant) {
             if ($variantKey == array_key_first($variants)) {
-                fputcsv($openCsvFile, self::$csvFields);
+                fputcsv($openCsvFile, self::$csvHeader);
             }
             $variantDetail = self::indexedVariantDetail($variant, $variantsDbDetail);
             fputcsv($openCsvFile, $variantDetail);
@@ -135,8 +132,26 @@ class ExportProducts
     {
         $variantDbDetail = collect($variantsDbDetail)->where('variant_id', $variant['id'])
                 ->where('source_product_id', $variant['product_id'])->first() ?? [];
-        $variantDbDetail = Arr::except($variantDbDetail, self::$exceptDbFields);
-        return $variant;
+        $variantDetail['name'] = $variant['title'] ?? '';
+        $variantDetail['variant_id'] = 'V' . $variant['id'] ?? '';
+        $variantDetail['product_id'] = 'P' . $variant['product_id'] ?? '';
+        $variantDetail['sku'] = $variant['sku'] ?? '';
+        if (!empty($variantDbDetail)) {
+            $variantDetail['nmfc'] = $variantDbDetail['nmfc'] ?? '';
+            $variantDetail['length'] = $variantDbDetail['length'] ?? '';
+            $variantDetail['width'] = $variantDbDetail['width'] ?? '';
+            $variantDetail['height'] = $variantDbDetail['height'] ?? '';
+            $variantDetail['weight'] = $variantDbDetail['weight'] ?? '';
+            $variantDetail['quote_as_ltl'] = $variantDbDetail['quote_as_ltl'] ?? 0;
+            $variantDetail['quote_as_parcel'] = $variantDbDetail['quote_as_parcel'] ?? 0;
+            $variantDetail['freight_class'] = $variantDbDetail['freight_class'] ?? '';
+            $variantDetail['dropship_enabled'] = $variantDbDetail['dropship_enabled'] ?? 0;
+            $variantDetail['dropship_location'] = $variantDbDetail['dropship_location'] ?? '';
+            $variantDetail['hazardous_enabled'] = $variantDbDetail['hazardous_enabled'] ?? 0;
+            $variantDetail['insurance'] = $variantDbDetail['insurance'] ?? 0;
+            $variantDetail['insurance'] = $variantDbDetail['insurance'] ?? 0;
+        }
+        return $variantDetail;
     }
 
     public static function makeZipArchive($files)
@@ -175,12 +190,12 @@ class ExportProducts
     {
         $storeId = Store::getStoreIdFromShop(self::$shopName);
         $uuid = CsvAttachmentLink::saveLink($zipFile, $storeId);
-        return URL::to('/download') .'/'. $uuid;
+        return URL::to('/download') . '/' . $uuid;
     }
 
     public static function sendAttachmentLinkMail($link)
     {
-       // dd(123,self::$recieverEmail);
+        // dd(123,self::$recieverEmail);
         Mail::to(self::$recieverEmail)->send(new CsvAttachmentlinkMail($link));
     }
 }

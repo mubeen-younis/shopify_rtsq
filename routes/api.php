@@ -89,14 +89,12 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         Route::get('/get_res_settings', [\App\Http\Controllers\ResidentialSettingsController::class, 'getSettings']);
 
         ///
+        Route::post('/export_products', [\App\Http\Controllers\CsvController::class, 'exportProductsShopify']);
 
 
     });
 });
-
-Route::get('/export_products', [\App\Http\Controllers\CsvController::class, 'exportProductsShopify']);
-
-Route::get('/testjob', [LocationsController::class, 'testJob']);
+Route::get('/testjob', [\App\Http\Controllers\CsvController::class, 'testCsvJob']);
 Route::post('/test_hit', [LocationsController::class, 'testHit']);
 
 

@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html>
-<head>
-    <title>Eniture Shipping</title>
-
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
-</head>
 <body>
-<h4><a href="{{ $link }}">
-        <button class="button button-green">Download Csv</button>
-    </a></h4>
-<p>Thank you</p>
+<div>
+    The export CSV template has been finished. Please <a href="{{$link}}">Click Here</a> to download the file. This
+    download link will get expire after 24 hours.
+    <br/>
+    If download link doesn't work, Please copy and paste below URL in your browser.<br/>
+    <i>{{$link}}</i>
+    <br/>
+    <p>Sincerely,<br/>
+        Customer Support<br/>
+        T: 404-369-0680 x2<br/>
+        E: support@eniture.com</p>
+    <img src="{{asset('assets/images/mailsignature.jpg')}}" width="150px"/>
+</div>
 </body>
 </html>
