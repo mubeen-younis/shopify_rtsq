@@ -144,6 +144,8 @@ class TmsLogisticsCompileQuotes extends TmsLogistics
             $lineItems[$key]['lineItemHeight'] = $item['height'] ?? '';
             $lineItems[$key]['lineItemLength'] = $item['length'] ?? '';
             $lineItems[$key]['lineItemNMFC'] = $item['nmfc'] ?? '';
+            $lineItems[$key]['isHazmat'] = !empty($item['hazardous_enabled'] && $item['hazardous_enabled'] == 1) ? '1' : '0';
+
             // $lineItems[$key]['handlingUnitLengthCode'] = 'IN';
         }
         return $lineItems;
