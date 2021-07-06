@@ -99,7 +99,37 @@ class CsvController extends Controller
     public function download(Request $request, $uuid)
     {
         $csv = CsvAttachmentLink::where('uuid', $uuid)->first();
-        dd(123, $csv);
+        if (blank($csv)) {
+            //TODO: Not Found Response
+            abort(404);
+        }
+        if ($csv['is_expired'] == 1) {
+            //TODO: Expiry Response
+            abort(401);
+        }
+        $fileName = $csv['file_name'] ?? '';
+        $filePath = storage_path('csv_files/') . $fileName;
+        if (blank($fileName) || !file_exists($filePath)) {
+            abort(404);
+        }
+        $outPutFileName = 'Products.zip';
+        header('Content-Description: File Transfer');
+        // header("Content-type: application/zip");
+        header('Content-Type: application/force-download');
+        // header("Content-Disposition: attachment; filename=\"" . basename($filePath) . "\";");
+        header("Content-Disposition: attachment; filename=\"" . $outPutFileName . "\";");
+
+        header('Content-Transfer-Encoding: binary');
+        header('Expires: 0');
+        header('Cache-Control: must-revalidate');
+        header('Pragma: public');
+        header('Content-Length: ' . filesize($filePath));
+        readfile($filePath);
+    }
+
+    public function getMemoryUsage()
+    {
+        return round(memory_get_usage() / 1048576, 2) . '' . ' MB';
     }
 
 }
