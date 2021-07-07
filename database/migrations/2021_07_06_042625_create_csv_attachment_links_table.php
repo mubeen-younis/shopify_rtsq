@@ -18,10 +18,9 @@ class CreateCsvAttachmentLinksTable extends Migration
             $table->increments('id');
             $table->uuid('uuid');
             $table->string('file_name', 255);
-            $table->string('file_ext', 15);
             $table->integer('store_id')->unsigned();
             $table->foreign('store_id')->references('id')->on('stores');
-            $table->boolean('is_expired')->default(false) ;
+            $table->boolean('is_expired')->default(false);
             $table->timestamps();
         });
     }

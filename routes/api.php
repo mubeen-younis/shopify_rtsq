@@ -90,6 +90,7 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
 
         ///
         Route::post('/export_products', [\App\Http\Controllers\CsvController::class, 'exportProductsShopify']);
+        Route::post('/upload_csv_get_headers', [\App\Http\Controllers\CsvController::class, 'uploadCsvAndGetHeaders']);
 
 
     });
