@@ -42,7 +42,8 @@ class WebhookController extends Controller
         }
     }
 
-    public function checkWriteQuoteDetails($orderWidgetDataDb){
+    public function checkWriteQuoteDetails($orderWidgetDataDb)
+    {
         $quoteSettings = QuoteSettings::getQuoteSettingsByInsId($orderWidgetDataDb['installed_provider_id']);
         if (!blank($quoteSettings)) {
             $settings = jsonDecode($quoteSettings->settings);
@@ -51,12 +52,13 @@ class WebhookController extends Controller
                 // 2 = Value represents customer has selected to only write in Order details page
                 if ((int)$selectedQuoteDetails == 2) {
                     Log::info('Customer selected not to write quote details but to show only on Order Details');
-                  return false;
+                    return false;
                 }
             }
         }
         return true;
     }
+
     public function draftOrdersWebhook()
     {
         Log::info(' Draft Orders Request params: ' . jsonEncode($this->requestParams));
@@ -114,14 +116,14 @@ class WebhookController extends Controller
 
         if (blank($uuidCode)) {
             Log::info('UUID Code not found from Shopify');
-            return false;
+            return '';
         }
 
         $orderWidgetDataDb = OrderWidgetService::getOrderWidgetData($uuidCode);
 
         if (blank($orderWidgetDataDb)) {
             Log::info('No order widget data found from database');
-            return false;
+            return '';
         }
         //updating order id in database
         OrderWidgetService::updateOrderId($orderWidgetDataDb['id'], $orderId);
@@ -134,13 +136,13 @@ class WebhookController extends Controller
         Log::info('Notes made' . json_encode($notes));
         $orderId = $this->requestParams['id'];
         $shop = $this->requestParams['shop'];
-        $existingNotes =$this->requestParams['note_attributes']??false;
+        $existingNotes = $this->requestParams['note_attributes'] ?? false;
         // This is being done to avoid overwriting existing notes being previously entered by some other app or customer on store
-        if(!blank($existingNotes)){
+        if (!blank($existingNotes)) {
             $plucked = collect($existingNotes)->pluck('value', 'name');
             $formattedNotes = $plucked->all();
-            $formattedNotes['Note By Eniture']='';
-            $notes = array_merge($formattedNotes,$notes);
+            $formattedNotes['Note By Eniture'] = '';
+            $notes = array_merge($formattedNotes, $notes);
             Log::info('Previous notes were not blank - after merging' . json_encode($notes));
         }
         $updateNotes = [
