@@ -115,7 +115,7 @@ class CsvController extends Controller
 
     public function testImport()
     {
-        (new ImportProducts())->processCsvImport('93dbf84c-6396-4220-83fb-d5d1edc85934');
+        (new ImportProducts())->processCsvImport('93dc4bcf-88ec-454c-8baa-c0e8599a9404');
     }
 
 }
