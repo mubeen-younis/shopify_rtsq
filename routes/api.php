@@ -88,8 +88,8 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         Route::post('/save_res_settings', [\App\Http\Controllers\ResidentialSettingsController::class, 'saveSettings']);
         Route::get('/get_res_settings', [\App\Http\Controllers\ResidentialSettingsController::class, 'getSettings']);
 
-        ///
-
+        // Order Detail Page
+        Route::get('/get_order_details', [\App\Http\Controllers\OrderWidgetDetailsController::class, 'getDetails']);
 
     });
 });
