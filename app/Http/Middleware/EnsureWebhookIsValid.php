@@ -29,6 +29,7 @@ class EnsureWebhookIsValid
         $calculatedHmac = base64_encode(hash_hmac('sha256', $data, $secretKey, true));
 
         if (hash_equals($hmacHeader, $calculatedHmac)) {
+            Log::info('Request Passed');
             return $next($request);
         } else {
             Log::info('Not Equal Data: ' . jsonEncode($data));

@@ -23,23 +23,30 @@ class WebhookController extends Controller
 
     public function ordersWebhook()
     {
-        if ($this->requestParams['webhook_topic'] == "orders_create") {
-            Log::info('Equal Data:');
-            $orderWidgetDataDb = $this->getOrderWidgetDataDb();
-            if (!blank($orderWidgetDataDb)) {
-                $writeQuoteDetails = $this->checkWriteQuoteDetails($orderWidgetDataDb);
-                if ($writeQuoteDetails) {
-                    $shipments = $this->getOrderWidgetDetails($orderWidgetDataDb);
-                    $providerClass = $this->getProviderClass($orderWidgetDataDb);
-                    if (!blank($shipments) && !blank($providerClass)) {
-                        $notes = $providerClass::getProviderOrderWidgetData($shipments);
-                        $this->updateNotesShopify($notes);
-                    }
+        try {
+            if ($this->requestParams['webhook_topic'] == "orders_create") {
+                Log::info('Request Data Webhook:  ' . jsonEncode($this->requestParams));
+                $orderWidgetDataDb = $this->getOrderWidgetDataDb();
+                if (!blank($orderWidgetDataDb)) {
+                    Log::info('Passed Order Widget Data DB ' . jsonEncode($orderWidgetDataDb));
+                    $writeQuoteDetails = $this->checkWriteQuoteDetails($orderWidgetDataDb);
+                    if ($writeQuoteDetails) {
+                        $shipments = $this->getOrderWidgetDetails($orderWidgetDataDb);
+                        $providerClass = $this->getProviderClass($orderWidgetDataDb);
+                        if (!blank($shipments) && !blank($providerClass)) {
+                            $notes = $providerClass::getProviderOrderWidgetData($shipments);
+                            $this->updateNotesShopify($notes);
+                        }
 
+                    }
                 }
             }
+
+        } catch (\Exception $exception) {
+            Log::info('Exception Occured ' . $exception->getMessage());
             return response(true, 200);
         }
+        return response(true, 200);
     }
 
     public function checkWriteQuoteDetails($orderWidgetDataDb)
@@ -113,13 +120,15 @@ class WebhookController extends Controller
     {
         $uuidCode = $this->requestParams['shipping_lines'][0]['code'] ?? null;
         $orderId = $this->requestParams['id'];
-
+        Log::info('UUID Code not found from Shopify ' . $uuidCode);
+        Log::info('Order Id Webhook ' . $orderId);
         if (blank($uuidCode)) {
-            Log::info('UUID Code not found from Shopify');
+            Log::info('UUID Code not found from Shopify ' . $uuidCode);
             return '';
         }
 
         $orderWidgetDataDb = OrderWidgetService::getOrderWidgetData($uuidCode);
+        Log::info('Order Widget Data DB ' . jsonEncode($orderWidgetDataDb));
 
         if (blank($orderWidgetDataDb)) {
             Log::info('No order widget data found from database');
