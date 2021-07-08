@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\InstalledProviderCarrier;
+use App\Models\InstalledProviders;
 use Illuminate\Http\Request;
 
 class SettingsController extends Controller
@@ -46,6 +48,16 @@ class SettingsController extends Controller
         }
     }
 
+
+    public static function saveEnabledCarriers(Request $request, $provider)
+    {
+        $installedProviderUuid = $request->installed_provider_id;
+        $installedProviderId = InstalledProviders::getInsprovIdByUuId($installedProviderUuid);
+        $enabledCarriers = $request->enabled_carriers;
+        $response = InstalledProviderCarrier::addOrUpdateData($enabledCarriers, $installedProviderId);
+        return responseContent($response);
+    }
+
     /**
      * @param $provider
      * @return string
@@ -55,6 +67,8 @@ class SettingsController extends Controller
         // Calling Provider CLass to save,update, or test connection settings
         return 'App\\CustomClasses\\' . $provider . '\\' . $provider;
     }
+
+
 
     /*   public function saveConnectionSettings(Request $request, $provider)
       {

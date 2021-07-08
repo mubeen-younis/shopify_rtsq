@@ -44,15 +44,17 @@ class CdnLogisticsCompileResults extends CdnLogistics
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
         $groups = [];
-        $this->isResidential = $objectData['isResidential'] ?? false;
+        $this->isResidential = $objectData['isDestResidential'] ?? false;
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
         $quoteSettings = optional(QuoteSettings::getQuoteSettingsByInsId($providerId))->toArray();
-        if (!blank($quoteSettings)) {
-            $this->quoteSettings = jsonDecode($quoteSettings['settings'], true);
-            // Checking if liftgate as an option is enabled
-            $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery'] || ($this->isResidential && $this->quoteSettings['always_quote_lift_gate_delivery'])) ? true : false;
+        if (blank($quoteSettings)) {
+            return [];
         }
+        $this->quoteSettings = jsonDecode($quoteSettings['settings'], true);
+        // Checking if liftgate as an option is enabled
+        $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery'] || ($this->isResidential && $this->quoteSettings['always_quote_lift_gate_delivery'])) ? true : false;
+
         // Checking count of responses
         if (count($originsRatesresponse) > 1) {
             $this->isMultiShipment = true;

@@ -86,8 +86,8 @@ trait ProvidersHelperTrait
     {
         $items = $originWithItems[$locId]['items'];
         $origin = $originWithItems[$locId]['location_info'];
-        $origin = collect($origin)->only(['city', 'state', 'zip_code', 'country'])->toArray();
-        return ['origin' => $origin, 'items' => $items,];
+        $origin = collect($origin)->only(['city', 'state', 'zip_code', 'country', 'is_hazardous'])->toArray();
+        return ['origin' => $origin, 'items' => $items];
     }
 
     public static function removeUnwantedIndexFromRates($ratesResponse)
@@ -116,6 +116,10 @@ trait ProvidersHelperTrait
         return response()->json($cc);
     }
 
+    public function getHazmatString()
+    {
+        return ' | Hazardous Material';
+    }
 
     public static function providersCurl($provRequestArray)
     {

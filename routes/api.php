@@ -93,6 +93,8 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         Route::post('/upload_csv_get_headers', [\App\Http\Controllers\CsvController::class, 'uploadCsvAndGetHeaders']);
         Route::post('/save_csv_mappings', [\App\Http\Controllers\CsvController::class, 'saveCsvMappings']);
 
+        // Order Detail Page
+        Route::get('/get_order_details', [\App\Http\Controllers\OrderWidgetDetailsController::class, 'getDetails']);
 
     });
 });

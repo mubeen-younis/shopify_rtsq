@@ -24,7 +24,8 @@ class CdnLogistics extends CarrierProviders
         // Removing Extra data from request
         $toRemoveKeys = removeCommonKeys();
         $connectionSettings = removeKeyValues($toRemoveKeys, (array)$request);
-        return InstalledProviders::addOrUpdateProviderAndConSett($request, $connectionSettings);
+        $response = InstalledProviders::addOrUpdateProviderAndConSett($request, $connectionSettings);
+        return responseContent($response);
     }
 
     public static function getProviderQuoteRequest($provSett, $objectData)

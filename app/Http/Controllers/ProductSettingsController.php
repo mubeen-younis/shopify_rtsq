@@ -8,6 +8,7 @@ use App\Models\Locations;
 use App\Models\ProductSettings;
 use App\Models\Store;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class ProductSettingsController extends Controller
 {
@@ -55,6 +56,7 @@ class ProductSettingsController extends Controller
         $shopifyResponse = jsonDecode($shopifyResponse['response'], true);
         //dd($shopifyResponse);
         if (isset($shopifyResponse['errors'])) {
+            Log::info('Shopify Error ' . jsonEncode($shopifyResponse));
             return arrayOfResponse(true, 'Product Not Found');
         }
         self::$productTitle = $shopifyResponse['product']['title'];

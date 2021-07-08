@@ -6,6 +6,7 @@ use App\Constants\Constant;
 use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
 use App\Jobs\TestJob;
+use App\Models\InstalledProviderCarrier;
 use App\Models\Locations;
 use App\Models\ProductSettings;
 use Illuminate\Http\Request;
@@ -326,4 +327,5 @@ class LocationsController extends Controller
     {
         return response()->json(['jfjjff']);
     }
+    
 }

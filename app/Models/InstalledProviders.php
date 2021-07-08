@@ -21,7 +21,8 @@ class InstalledProviders extends Model
             ->join('stores', 'stores.id', 'installed_providers.store_id')
             ->leftjoin('quote_settings', 'quote_settings.installed_provider_id', 'installed_providers.id')
             ->select('providers.*', 'installed_providers.id as installed_provider_id', 'installed_providers.status as status'
-                , 'installed_providers.uuid as uuid', 'installed_providers.nickname', 'provider_components.slug'
+                , 'installed_providers.uuid as uuid', 'installed_providers.nickname', 'provider_components.slug',
+                'provider_components.is_multi_tab'
                 , 'quote_settings.uuid as q_uuid')
             ->where('stores.store_url', $shop)
             ->get();
@@ -45,8 +46,14 @@ class InstalledProviders extends Model
 
     public static function updateInstalledProviderStatus($id, $status)
     {
+        if ($status == 1) {
+            $message = "Provider activated successfully";
+
+        } else {
+            $message = "Provider deactivated successfully";
+        }
         self::where('uuid', $id)->update(['status' => $status]);
-        return responseContent(['error' => false, 'message' => 'Status Updated']);
+        return responseContent(['error' => false, 'message' => $message]);
 
     }
 
@@ -56,8 +63,10 @@ class InstalledProviders extends Model
             ->leftjoin('provider_components', 'providers.id', 'provider_components.provider_id')
             ->join('stores', 'stores.id', 'installed_providers.store_id')
             ->leftjoin('quote_settings', 'quote_settings.installed_provider_id', 'installed_providers.id')
+            ->leftjoin('installed_multi_carrier_providers', 'installed_multi_carrier_providers.installed_provider_id', 'installed_providers.id')
             ->select('providers.*', 'installed_providers.id as installed_provider_id', 'installed_providers.nickname'
-                , 'installed_providers.connection_settings', 'quote_settings.settings as quote_settings', 'provider_components.slug')
+                , 'installed_providers.connection_settings', 'quote_settings.settings as quote_settings', 'provider_components.slug',
+                'installed_multi_carrier_providers.installed_provider_carriers as installed_carriers')
             ->where('stores.id', $id)
             ->where('installed_providers.status', 1)
             ->get();
@@ -86,9 +95,10 @@ class InstalledProviders extends Model
             $InsProvider->connection_settings = jsonEncode($connectionSettings);
             $InsProvider->save();
             $data = self::getStoreInstalledProvider($InsProvider->id);
-            return responseContent(arrayOfResponse(false, $message, ['installed_provider' => $data, 'save' => $save]));
+            return arrayOfResponse(false, $message, ['installed_provider' => $data, 'save' => $save,
+                'installed_provider_id' => $InsProvider->id]);
         } catch (\Exception $exception) {
-            return responseContent(['error' => true, 'message' => 'Something went wrong']);
+            return arrayOfResponse(true, 'Something went wrong');
         }
 
     }
@@ -97,6 +107,12 @@ class InstalledProviders extends Model
     {
         $insProv = self::where('uuid', $uuId)->first();
         return $insProv->id;
+
+    }
+
+    public static function getProviderIdByUuId($uuId)
+    {
+        return optional(self::where('uuid', $uuId)->first())->provider_id;
 
     }
 

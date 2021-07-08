@@ -73,7 +73,7 @@ class CdnLogisticsCompileQuotes extends CdnLogistics
             'receiverState' => self::$destination['province'] ?? '',
             'receiverZip' => self::$destination['postal_code'] ?? '',
             'receiverCountryCode' => self::$destination['country'] ?? '',
-            'Accessorial' => self::getAccessorialArray(),
+            'Accessorial' => self::getAccessorialArray($locationInfo),
             'commdityDetails' => self::getCommodityDetails($itemsArr),
             'unique_key' => md5(time()),
             'serverName' => self::$shop,
@@ -82,7 +82,7 @@ class CdnLogisticsCompileQuotes extends CdnLogistics
 
     }
 
-    public static function getAccessorialArray()
+    public static function getAccessorialArray($locationInfo)
     {
         $accsArr = [];
         if (self::$isLiftgateEnabled) {
@@ -90,6 +90,9 @@ class CdnLogisticsCompileQuotes extends CdnLogistics
         }
         if (self::$isResidential) {
             $accsArr['RESDEL'] = 'RESIDENTIAL DELIVERY';
+        }
+        if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == true) {
+            $accsArr['HAZ'] = 'HAZARDOUS MATERIAL';
         }
         return $accsArr;
     }

@@ -104,7 +104,7 @@ if (!function_exists('shopifyServicesArray')) {
         return [
             'service_name' => $label,
             'service_code' => \Illuminate\Support\Str::orderedUuid()->toString(),
-            'total_price' => number_format(convertDolsToCents($servicePrice), 2),
+            'total_price' => numberFormat(convertDolsToCents($servicePrice)),
             'currency' => $currency,
             'description' => $description
         ];

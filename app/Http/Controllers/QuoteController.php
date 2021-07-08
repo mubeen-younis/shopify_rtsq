@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LocationGroups\ProductLocation;
 use App\Http\Traits\ProvidersHelperTrait;
@@ -10,6 +11,7 @@ use App\Models\OrderWidgetService;
 use App\Models\ResidentialSettings;
 use App\Models\Store;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -23,7 +25,6 @@ class QuoteController extends Controller
     public $currency = 'USD';
 
     public $destination = [];
-    public $isHazShipment = false;
     public $originWithItems = [];
     public $installedAddons = [];
     public $requestPayload;
@@ -41,7 +42,6 @@ class QuoteController extends Controller
     public $inStoreRates = [];
     public $locDelRates = [];
     public $suppressRates = false;
-    public $isLtlProductExist = false;
 
     /**
      * @param Request $request
@@ -64,7 +64,6 @@ class QuoteController extends Controller
 
         // Getting Installed Providers and there Quote Settings and Connection Settings
         $this->installedProviders = optional(InstalledProviders::getStoreInstalledProvidersById($this->shopId))->toArray();
-
         // If No Provider Found
         if (blank($this->installedProviders)) {
             Log::info('No installed Providers Found');
@@ -115,8 +114,6 @@ class QuoteController extends Controller
     public function setItemsLocationGroupsAndHazFlag()
     {
         $locationGroupsAndHaz = ProductLocation::groupProductsLocation(getObjectData($this, []));
-        $this->isHazShipment = $locationGroupsAndHaz['is_hazardous'];
-        unset($locationGroupsAndHaz['is_hazardous']);
         $this->originWithItems = $locationGroupsAndHaz;
     }
 
@@ -296,6 +293,11 @@ class QuoteController extends Controller
         }
         // Setting Residential Settings
         $this->residentialSettings = jsonDecode($residentialSettings['settings'], true);
+
+        if ($this->residentialSettings['always_quote_residential_delivery']) {
+            $this->isDestResidential = true;
+            return true;
+        }
         // Setting Residential Flag
         $this->isDestResidential = ResidentialSettings::autoDetectResidential($this->residentialSettings, $this->destination, $this->shop);
     }
