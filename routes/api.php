@@ -91,11 +91,13 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         ///
         Route::post('/export_products', [\App\Http\Controllers\CsvController::class, 'exportProductsShopify']);
         Route::post('/upload_csv_get_headers', [\App\Http\Controllers\CsvController::class, 'uploadCsvAndGetHeaders']);
+        Route::post('/save_csv_mappings', [\App\Http\Controllers\CsvController::class, 'saveCsvMappings']);
 
 
     });
 });
 Route::get('/testjob', [\App\Http\Controllers\CsvController::class, 'testCsvJob']);
+Route::get('/test_import', [\App\Http\Controllers\CsvController::class, 'testImport']);
 Route::post('/test_hit', [LocationsController::class, 'testHit']);
 
 

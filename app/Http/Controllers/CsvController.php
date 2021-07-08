@@ -7,7 +7,9 @@ use App\CustomClasses\Product\ExportProducts;
 use App\CustomClasses\Product\ImportProducts;
 use App\CustomClasses\ShopifyFunctions;
 use App\Jobs\ExportCsv;
+use App\Jobs\ImportCsv;
 use App\Models\CsvAttachmentLink;
+use App\Models\ImportCsvFiles;
 use App\Models\ProductSettings;
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
@@ -45,7 +47,7 @@ class CsvController extends Controller
     {
         $file = $request->file('file');
         $extension = $file->getClientOriginalExtension();
-        $store = $request->store_url;
+        $store = trim($request->store_url);
         $firstLineHeaders = isset($request->has_headers) && $request->has_headers == 1 ? true : false;
         $storeHash = md5($store);
         $uploadPath = storage_path('uploaded_csv_files/') . $storeHash;
@@ -63,50 +65,20 @@ class CsvController extends Controller
         return responseContent(arrayOfResponse(true, 'Something Went Wrong'));
     }
 
+    public function saveCsvMappings(Request $request)
+    {
+        $response = ImportCsvFiles::saveMappings($request->all());
+        if ($response['error'] == true) {
+            return responseContent($response);
+        }
+        $importCsvUuid = $response['data']['uuid'];
+        return responseContent($response);
+        // dispatch(new ImportCsv($importCsvUuid));
+
+    }
+
     public function download(Request $request, $uuid)
     {
-        $filePath = storage_path('csv_files/') . 'Products-1.csv';
-        if (file_exists($filePath)) {
-            $csv = array_map('str_getcsv', file($filePath));
-            $filteredArrayVal = [];
-            foreach ($csv as $key => $line) {
-                if ($key == 0) {
-                    continue;
-                }
-                $filteredArray['name'] = $line[0];
-                $filteredArray['variant_id'] = preg_replace("/[^0-9]/", "", $line[1]);
-                $filteredArray['source_product_id'] = preg_replace("/[^0-9]/", "", $line[2]);
-                $filteredArray['sku'] = $line[3];
-                $filteredArray['nmfc'] = $line[4] ?? 0;
-                $filteredArray['length'] = $line[5] ?? 0;
-                $filteredArray['width'] = $line[6] ?? 0;
-                $filteredArray['height'] = $line[7] ?? 0;
-                $filteredArray['weight'] = $line[8] ?? 0;
-                $filteredArray['quote_as_ltl'] = $line[9] ?? 0;
-                $filteredArray['quote_as_parcel'] = $line[10] ?? 0;
-                $filteredArray['freight_class'] = $line[11] ?? 0;
-                $filteredArray['dropship_enabled'] = $line[12] ?? 0;
-                $filteredArray['dropship_location'] = $line[13] ?? 0;
-                $filteredArray['hazardous_enabled'] = $line[14] ?? 0;
-                $filteredArray['insurance'] = $line[15] ?? 0;
-                $filteredArray['store_id'] = 7;
-                $filteredArray['settings'] = '{}';
-                $filteredArrayVal[] = $filteredArray;
-            }
-            DB::table('product_settings')->upsert($filteredArrayVal, 'variant_id');
-            dd(22, $filteredArrayVal);
-            $headerRow = array_slice(range('A', 'Z'), 0, count($csv[0]));
-
-            if ($request['firstHeader'] == "true") {
-                $headerRow = $csv[0];
-                unset($csv[0]);
-            }
-            array_walk($csv, function (&$a) use ($csv, $headerRow) {
-                $a = array_combine(array_map('trim', $headerRow), array_map('trim', $a));
-            });
-            dd(23, $csv);
-        }
-        dd(123);
         $csv = CsvAttachmentLink::where('uuid', $uuid)->first();
         if (blank($csv)) {
             //TODO: Not Found Response
@@ -118,7 +90,6 @@ class CsvController extends Controller
         }
         $fileName = $csv['file_name'] ?? '';
         $filePath = storage_path('csv_files/') . $fileName;
-        ImportProducts::csvToArray($filePath, ',');
         if (blank($fileName) || !file_exists($filePath)) {
             abort(404);
         }
@@ -140,6 +111,11 @@ class CsvController extends Controller
     public function getMemoryUsage()
     {
         return round(memory_get_usage() / 1048576, 2) . '' . ' MB';
+    }
+
+    public function testImport()
+    {
+        (new ImportProducts())->processCsvImport('93dbf84c-6396-4220-83fb-d5d1edc85934');
     }
 
 }
