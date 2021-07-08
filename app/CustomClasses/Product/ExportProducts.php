@@ -19,7 +19,7 @@ use ZipArchive;
  */
 class ExportProducts
 {
-    public static $fileLimit = 2500;
+    public static $fileLimit = 2000;
     public static $csvHeader = [
         "name",
         "VariantID",
@@ -58,12 +58,12 @@ class ExportProducts
      * @param $productVariants
      * @param $storeUrl
      */
-    public static function export($productVariants, $storeUrl, $recieverEmail)
+    public static function export($products, $storeUrl, $recieverEmail)
     {
         self::$recieverEmail = $recieverEmail;
         self::$shopName = $storeUrl;
         self::$shopHash = md5(self::$shopName);
-        return (new self())->exportProductVariants($productVariants);
+        return (new self())->exportProductVariants($products);
 
     }
 
@@ -71,16 +71,16 @@ class ExportProducts
      * @param $productVariants
      * @return string
      */
-    public function exportProductVariants($productVariants)
+    public function exportProductVariants($products)
     {
         $filePaths = [];
         self::setShopPath();
-        if (!empty($productVariants)) {
-            $variantChunks = collect($productVariants)->chunk(self::$fileLimit)->toArray();
-            foreach ($variantChunks as $chunkKey => $variants) {
+        if (!empty($products)) {
+            $productChunks = collect($products)->chunk(self::$fileLimit)->toArray();
+            foreach ($productChunks as $chunkKey => $products) {
                 $filePaths[] = $filePath = self::getFilePath($chunkKey + 1);
                 $openCsvFile = fopen($filePath, 'w+');
-                self::makeCsv($openCsvFile, $variants);
+                self::makeCsv($openCsvFile, $products);
                 fclose($openCsvFile);
             }
         }
@@ -113,26 +113,34 @@ class ExportProducts
     }
 
 
-    public static function makeCsv($openCsvFile, $variants)
+    public static function makeCsv($openCsvFile, $products)
     {
-        $variantIds = Arr::pluck($variants, 'id');
-        $variantsDbDetail = ProductSettings::whereIn('variant_id', $variantIds)/*->whereIn('source_product_id', [84738,48447225880])*/ ->get()->toArray();
-        // unset($variantIds);
-        foreach ($variants as $variantKey => $variant) {
-            if ($variantKey == array_key_first($variants)) {
+        $variantIds = data_get($products, '*.variants.*.id');
+        $variantsDbDetail = ProductSettings::whereIn('variant_id', $variantIds)->get()/*->toArray()*/
+        ;
+        unset($variantIds);
+        $productKey = 0;
+        foreach ($products as $product) {
+            if (isset($productKey)) {
                 fputcsv($openCsvFile, self::$csvHeader);
             }
-            $variantDetail = self::indexedVariantDetail($variant, $variantsDbDetail);
-            fputcsv($openCsvFile, $variantDetail);
+            unset($productKey);
+            foreach ($product['variants'] as $variant) {
+                $variantDetail = self::indexedVariantDetail($variant, $product, $variantsDbDetail);
+                fputcsv($openCsvFile, $variantDetail);
+            }
         }
 
     }
 
-    public static function indexedVariantDetail($variant, $variantsDbDetail)
+    public static function indexedVariantDetail($variant, $product, $variantsDbDetail)
     {
-        $variantDbDetail = collect($variantsDbDetail)->where('variant_id', $variant['id'])
+        $variantDbDetail = $variantsDbDetail->where('variant_id', $variant['id'])
                 ->where('source_product_id', $variant['product_id'])->first() ?? [];
-        $variantDetail['name'] = $variant['title'] ?? '';
+        /*$variantDbDetail = collect($variantsDbDetail)->where('variant_id', $variant['id'])
+                ->where('source_product_id', $variant['product_id'])->first() ?? [];*/
+
+        $variantDetail['name'] = $variant['title'] == "Default Title" ? $product['title'] : $variant['title'];
         $variantDetail['variant_id'] = 'V' . $variant['id'] ?? '';
         $variantDetail['product_id'] = 'P' . $variant['product_id'] ?? '';
         $variantDetail['sku'] = $variant['sku'] ?? '';

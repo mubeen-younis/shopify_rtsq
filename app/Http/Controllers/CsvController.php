@@ -31,6 +31,7 @@ class CsvController extends Controller
 
     public function exportProductsShopify(Request $request)
     {
+        new ExportCsv($request->all());
         dispatch(new ExportCsv($request->all()))->afterResponse();
         $message = 'Export process started! Will send attachment link to your email address';
         return responseContent(arrayOfResponse(false, $message));

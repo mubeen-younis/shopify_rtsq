@@ -14,6 +14,9 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 
+/**
+ * @author Saif  <saif@eniture-dev.com>
+ */
 class ExportCsv implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
@@ -26,9 +29,10 @@ class ExportCsv implements ShouldQueue
     public $linkExists = false;
     public $shopifyBucketSize = "40/40";
     public $callLimit = "";
-    public $productVariants = [];
+    public $products = [];
     public $next = 'next';
     public $delayCall = 2;
+    public $shopifyQueryString;
 
     /**
      * Create a new job instance.
@@ -40,7 +44,8 @@ class ExportCsv implements ShouldQueue
         $this->request = $request;
         $this->curlRequest = new CurlRequest();
         $this->shopifyFuncs = new ShopifyFunctions();
-        // $this->handle();
+        $this->shopifyQueryString = "";
+        //$this->handle();
     }
 
     /**
@@ -51,7 +56,13 @@ class ExportCsv implements ShouldQueue
     public function handle()
     {
         ini_set('max_execution_time', 1000);
+        $this->setShopifyQueryString();
         $this->exportProductsShopify();
+    }
+
+    public function setShopifyQueryString()
+    {
+        $this->shopifyQueryString = 'limit=' . $this->productsLimitPerPage . '&fields=id,title,variants';
     }
 
     public function exportProductsShopify()
@@ -59,17 +70,17 @@ class ExportCsv implements ShouldQueue
         Log::info('Export Started' . jsonEncode($this->request));
         $shop = $this->request['store_url'];
         $recieverEmail = $this->request['reciever_email'];
-        $storeDetails = $this->shopifyFuncs->getStoreProducts($shop, $this->productsLimitPerPage);
+        $storeDetails = $this->shopifyFuncs->getStoreProducts($shop, $this->shopifyQueryString);
         $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($storeDetails['endpoint'], $storeDetails['headers']);
-
         if (isset($shopifyResponse['headers']['x-shopify-shop-api-call-limit']) && $shopifyResponse['headers']['x-shopify-shop-api-call-limit'][0] == $this->shopifyBucketSize) {
             sleep($shopifyResponse['headers']['retry-after'][0] ?? $this->delayCall);
             $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($storeDetails['endpoint'], $storeDetails['headers']);
         }
         Log::info('Shopify Response ' . jsonEncode($shopifyResponse));
         $storeProducts = jsonDecode($shopifyResponse['response'], true);
-        $storeVariants = data_get($storeProducts, 'products.*.variants');
-        $this->productVariants = array_merge($this->productVariants, collect($storeVariants)->flatten(1)->toArray());
+        // $storeVariants = data_get($storeProducts, 'products.*.variants');
+        // $this->products = array_merge($this->products, collect($storeVariants)->flatten(1)->toArray());
+        $this->products = array_merge($this->products, $storeProducts['products']);
         $this->checkLinkExists($shopifyResponse['headers']);
         while ($this->linkExists) {
             $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($this->paginationLink, $storeDetails['headers']);
@@ -78,14 +89,48 @@ class ExportCsv implements ShouldQueue
                 $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($this->paginationLink, $storeDetails['headers']);
             }
             $storeProducts = jsonDecode($shopifyResponse['response'], true);
-            $storeVariants = data_get($storeProducts, 'products.*.variants');
-            $this->productVariants = array_merge($this->productVariants, collect($storeVariants)->flatten(1)->toArray());
+            //  $storeVariants = data_get($storeProducts, 'products.*.variants');
+            // $this->products = array_merge($this->products, collect($storeVariants)->flatten(1)->toArray());
+            $this->products = array_merge($this->products, $storeProducts['products']);
             $this->checkLinkExists($shopifyResponse['headers']);
         }
-        $file = ExportProducts::export($this->productVariants, $shop, $recieverEmail);
+        $file = ExportProducts::export($this->products, $shop, $recieverEmail);
         Log::info('Export COmpleted   ' . $this->request['store_url']);
 
     }
+
+    /*  public function exportProductsShopify()
+      {
+          Log::info('Export Started' . jsonEncode($this->request));
+          $shop = $this->request['store_url'];
+          $recieverEmail = $this->request['reciever_email'];
+          $storeDetails = $this->shopifyFuncs->getStoreProducts($shop, $this->productsLimitPerPage);
+          $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($storeDetails['endpoint'], $storeDetails['headers']);
+
+          if (isset($shopifyResponse['headers']['x-shopify-shop-api-call-limit']) && $shopifyResponse['headers']['x-shopify-shop-api-call-limit'][0] == $this->shopifyBucketSize) {
+              sleep($shopifyResponse['headers']['retry-after'][0] ?? $this->delayCall);
+              $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($storeDetails['endpoint'], $storeDetails['headers']);
+          }
+          Log::info('Shopify Response ' . jsonEncode($shopifyResponse));
+          $storeProducts = jsonDecode($shopifyResponse['response'], true);
+          $storeVariants = data_get($storeProducts, 'products.*.variants');
+          $this->productVariants = array_merge($this->productVariants, collect($storeVariants)->flatten(1)->toArray());
+          $this->checkLinkExists($shopifyResponse['headers']);
+          while ($this->linkExists) {
+              $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($this->paginationLink, $storeDetails['headers']);
+              if (isset($shopifyResponse['headers']['x-shopify-shop-api-call-limit']) && $shopifyResponse['headers']['x-shopify-shop-api-call-limit'][0] == $this->shopifyBucketSize) {
+                  sleep($shopifyResponse['headers']['retry-after'][0] ?? $this->delayCall);
+                  $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($this->paginationLink, $storeDetails['headers']);
+              }
+              $storeProducts = jsonDecode($shopifyResponse['response'], true);
+              $storeVariants = data_get($storeProducts, 'products.*.variants');
+              $this->productVariants = array_merge($this->productVariants, collect($storeVariants)->flatten(1)->toArray());
+              $this->checkLinkExists($shopifyResponse['headers']);
+          }
+          $file = ExportProducts::export($this->productVariants, $shop, $recieverEmail);
+          Log::info('Export COmpleted   ' . $this->request['store_url']);
+
+      }*/
 
     protected function checkLinkExists($headers)
     {

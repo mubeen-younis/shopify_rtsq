@@ -1,6 +1,0 @@
-name,VariantID,ProductID,SKU,NMFC,Length,Width,Height,Weight,Quote_as_ltl,Quote_as_parcel,Freight_class,Dropship,Dropship_location,Hazardous,Insurance
-green,V40116067926187,P6753868218539,,22,33,33,33,119,1,0,,1,26,1,1
-black,V40116067958955,P6753868218539,,22,33,33,33,119,0,1,,1,26,1,1
-Default Title,V40163961110699,P677055827165988,,,,,,,,,,,,,
-Default Title,V40131545759915,P6727149977771,,123,44,44,44,44,1,0,65,1,26,1,0
-Default Title,V40221015376043,P6787987964075,,1234,22,22,22,70,1,0,60,0,,0,0

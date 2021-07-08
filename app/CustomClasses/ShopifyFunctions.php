@@ -144,9 +144,9 @@ class ShopifyFunctions
     }
 
 
-    public function getStoreProducts($shop, $productsLimitPerPage)
+    public function getStoreProducts($shop, $queryString)
     {
-        $endPoint = $this->protocol . $shop . $this->apiVersion . '/products.json?limit=' . $productsLimitPerPage;
+        $endPoint = $this->protocol . $shop . $this->apiVersion . '/products.json?' . $queryString;
         return $this->getRequestArray($endPoint, [], 'GET', $shop);
     }
 
