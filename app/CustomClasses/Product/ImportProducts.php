@@ -4,19 +4,12 @@
 namespace App\CustomClasses\Product;
 
 
-use App\Mail\CsvAttachmentlinkMail;
-use App\Models\CsvAttachmentLink;
+use App\Mail\ImportProductsConfirmationMail;
 use App\Models\ImportCsvFiles;
 use App\Models\Locations;
-use App\Models\ProductSettings;
-use App\Models\Store;
-use GuzzleHttp\Psr7\Uri;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\URL;
-use ZipArchive;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -26,7 +19,7 @@ class ImportProducts
 
     public $importCsvFilePath;
     public $fileName;
-    public $store;
+    public $storeUrl;
     public $storeHash;
     public $storeId;
     public $mappings;
@@ -37,11 +30,13 @@ class ImportProducts
     public $csvChunksLength;
     public $rowsAffected;
     public $uniqueBy;
+    public $recieverEmail;
 
     public function __construct()
     {
         $this->importCsvFilePath = '';
         $this->fileName = '';
+        $this->storeUrl = '';
         $this->storeHash = '';
         $this->mappings = [];
         $this->isFirstRowHeaders = false;
@@ -51,17 +46,20 @@ class ImportProducts
         $this->queryChunksLength = 1000;
         $this->csvChunksLength = 250;
         $this->uniqueBy = 'variant_id';
+        $this->recieverEmail = '';
     }
 
-    public function processCsvImport($Uuid)
+    public function processCsvImport($uuid)
     {
-        $importCsvRow = ImportCsvFiles::getRowByUuid($Uuid);
+        $importCsvRow = ImportCsvFiles::getRowByUuid($uuid);
         if (blank($importCsvRow)) {
-            Log::info('import csv row not found ' . $Uuid);
+            Log::info('import csv row not found ' . $uuid);
             return true;
         }
+        Log::info('Import Started of Row with ' . $uuid);
         $this->storeUrl = $importCsvRow['store_url'];
         $this->storeId = $importCsvRow['store_id'];
+        $this->recieverEmail = $importCsvRow['email_address'];
         $this->setStoreHash();
         $this->setDropships();
         $this->mappings = !blank($importCsvRow['mappings']) ? jsonDecode($importCsvRow['mappings'], true) : [];
@@ -69,6 +67,9 @@ class ImportProducts
         $this->fileName = $importCsvRow['file_name'];
         $this->setFilePath();
         $this->processFile();
+        $this->sendConfirmationMail();
+        ImportCsvFiles::updateStatus($uuid);
+        return true;
 
     }
 
@@ -93,7 +94,7 @@ class ImportProducts
     {
         ini_set("auto_detect_line_endings", true);
         if (!file_exists($this->importCsvFilePath)) {
-            Log::info('File Not Found ' . $this->fileName);
+            Log::info('File Not Found On Importing Csv' . $this->fileName);
             return false;
         }
         // Converting Csv TO String
@@ -108,9 +109,14 @@ class ImportProducts
                 if ($key == 0 && $this->isFirstRowHeaders) {
                     continue;
                 }
+                $variantId = removeString($this->getMappedValue($line, 'variant_id'));
+                $productId = removeString($this->getMappedValue($line, 'source_product_id'));
+                if (blank($variantId) || blank($productId)) {
+                    continue;
+                }
                 $filteredArray['name'] = $this->getMappedValue($line, 'name');
-                $filteredArray['variant_id'] = removeString($this->getMappedValue($line, 'variant_id'));
-                $filteredArray['source_product_id'] = removeString($this->getMappedValue($line, 'source_product_id'));
+                $filteredArray['variant_id'] = $variantId;
+                $filteredArray['source_product_id'] = $productId;
                 $filteredArray['sku'] = $this->getMappedValue($line, 'sku');
                 $filteredArray['nmfc'] = $this->getMappedValue($line, 'nmfc');
                 $filteredArray['length'] = $this->getMappedValue($line, 'length');
@@ -129,11 +135,13 @@ class ImportProducts
                     $filteredArray['dropship_enabled'] = 0;
                     $filteredArray['dropship_location'] = null;
                 }
-
-                $filteredArray['hazardous_enabled'] = $this->getMappedValue($line, 'hazardous_enabled') ?? 0;
-                $filteredArray['insurance'] = $this->getMappedValue($line, 'insurance') ?? 0;
+                $hazardous = trim($this->getMappedValue($line, 'hazardous_enabled'));
+                $filteredArray['hazardous_enabled'] = is_string($hazardous) ? 0 : $hazardous;
+                $insurance = trim($this->getMappedValue($line, 'insurance'));
+                $filteredArray['insurance'] = is_string($insurance) ? 0 : $insurance;
                 $filteredArray['store_id'] = $this->storeId;
                 $filteredArray['settings'] = '{}';
+                $filteredArray['updated_at'] = now();
                 $filteredArrayVal[] = $filteredArray;
             }
             //unset($csvChunks[$chunkKey]);
@@ -160,7 +168,7 @@ class ImportProducts
      */
     public function getMappedValue($line, $index)
     {
-        $valueIndex = $this->mappings[$index] ?? "";
+        $valueIndex = $this->mappings[$index] ?? null;
         if (blank($valueIndex)) {
             return null;
         }
@@ -169,17 +177,17 @@ class ImportProducts
 
     public function getQuoteMethod($line)
     {
-        $ltlValue = $this->getMappedValue($line, 'quote_as_ltl');
-        $parcelValue = $this->getMappedValue($line, 'quote_as_parcel');
-        if (blank($ltlValue) && blank($parcelValue)) {
-            return ['is_ltl' => 0, 'is_parcel' => 0];
+        $quoteMethod = $this->getMappedValue($line, 'quote_method');
+        if (!blank($quoteMethod)) {
+            if ($quoteMethod == "L") {
+                return ['is_ltl' => 1, 'is_parcel' => 0];
+            }
+            if ($quoteMethod == "S") {
+                return ['is_ltl' => 0, 'is_parcel' => 1];
+            }
         }
-        if (!blank($ltlValue)) {
-            return ['is_ltl' => 1, 'is_parcel' => 0];
-        }
-        if (!blank($parcelValue)) {
-            return ['is_ltl' => 0, 'is_parcel' => 1];
-        }
+        return ['is_ltl' => 0, 'is_parcel' => 0];
+
     }
 
     public function checkAndGetDropshippedVaraint($line)
@@ -216,6 +224,11 @@ class ImportProducts
         //Adding that entry to existing dropships so we dont have to query again
         $this->dropships->push($dropshipLocation);
         return $dropshipLocation->toArray();
+    }
+
+    public function sendConfirmationMail()
+    {
+        Mail::to($this->recieverEmail)->send(new ImportProductsConfirmationMail());
     }
 
 

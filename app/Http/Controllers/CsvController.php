@@ -6,8 +6,8 @@ use App\CustomClasses\CurlRequest;
 use App\CustomClasses\Product\ExportProducts;
 use App\CustomClasses\Product\ImportProducts;
 use App\CustomClasses\ShopifyFunctions;
-use App\Jobs\ExportCsv;
-use App\Jobs\ImportCsv;
+use App\Jobs\ExportCsvJob;
+use App\Jobs\ImportCsvJob;
 use App\Models\CsvAttachmentLink;
 use App\Models\ImportCsvFiles;
 use App\Models\ProductSettings;
@@ -31,8 +31,10 @@ class CsvController extends Controller
 
     public function exportProductsShopify(Request $request)
     {
-        new ExportCsv($request->all());
-        dispatch(new ExportCsv($request->all()))->afterResponse();
+        $shop = $request['store_url'];
+        $recieverEmail = $request['reciever_email'];
+        ExportCsvJob::dispatch($shop, $recieverEmail)/*->delay(now()->addMinutes(1))*/
+        ;
         $message = 'Export process started! Will send attachment link to your email address';
         return responseContent(arrayOfResponse(false, $message));
 
@@ -40,7 +42,7 @@ class CsvController extends Controller
 
     public function testCsvJob(Request $request)
     {
-        new ExportCsv($request->all());
+        new ExportCsvJob($request->all());
     }
 
 
@@ -73,8 +75,10 @@ class CsvController extends Controller
             return responseContent($response);
         }
         $importCsvUuid = $response['data']['uuid'];
+        ImportCsvJob::dispatch($importCsvUuid)/*->delay(now()->addMinutes(1))*/
+        ;
         return responseContent($response);
-        // dispatch(new ImportCsv($importCsvUuid));
+        // dispatch(new ImportCsvJob($importCsvUuid));
 
     }
 
@@ -116,7 +120,7 @@ class CsvController extends Controller
 
     public function testImport()
     {
-        (new ImportProducts())->processCsvImport('93dc4bcf-88ec-454c-8baa-c0e8599a9404');
+        (new ImportProducts())->processCsvImport('93ddd400-886c-44b5-9e57-5341e5824de6');
     }
 
 }

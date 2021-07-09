@@ -156,7 +156,7 @@ class CurlRequest
 //        curl_setopt($soap_do, CURLOPT_TIMEOUT, 5);
 
 
-        curl_setopt($soap_do, CURLOPT_FAILONERROR, true);
+       // curl_setopt($soap_do, CURLOPT_FAILONERROR, true);
         $result = curl_exec($soap_do);
         //dd($result);
         if (curl_errno($soap_do)) {

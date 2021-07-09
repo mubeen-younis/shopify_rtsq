@@ -4,12 +4,16 @@
 namespace App\CustomClasses\Product;
 
 
+use App\CustomClasses\CurlRequest;
+use App\CustomClasses\ShopifyFunctions;
 use App\Mail\CsvAttachmentlinkMail;
 use App\Models\CsvAttachmentLink;
+use App\Models\Locations;
 use App\Models\ProductSettings;
 use App\Models\Store;
 use GuzzleHttp\Psr7\Uri;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use ZipArchive;
@@ -19,8 +23,20 @@ use ZipArchive;
  */
 class ExportProducts
 {
-    public static $fileLimit = 2000;
-    public static $csvHeader = [
+
+    public $curlRequest;
+    public $shopifyFuncs;
+    public $productsLimitPerPage;
+    public $paginationLink = false;
+    public $linkExists = false;
+    public $shopifyBucketSize = "40/40";
+    public $callLimit = "";
+    public $products = [];
+    public $next = 'next';
+    public $delayCall = 2;
+    public $shopifyQueryString;
+    public $fileLimit = 2500;
+    public $csvHeader = [
         "name",
         "VariantID",
         "ProductID",
@@ -30,82 +46,156 @@ class ExportProducts
         "Width",
         "Height",
         "Weight",
-        "Quote_as_ltl",
-        "Quote_as_parcel",
+        "Quote Method",
+        /*  "Quote_as_parcel",*/
         "Freight_class",
-        "Dropship",
-        "Dropship_location",
+        /* "Dropship",
+         "Dropship_location",*/
+        "Dropship Nickname",
+        "Dropship City",
+        "Dropship State",
+        "Dropship ZIP",
+        "Dropship Country",
         "Hazardous",
         "Insurance"
     ];
-    public static $dirPath = '';
-    public static $csvExtension = '.csv';
-    public static $zipExtension = '.zip';
-    public static $shopHash = "";
-    public static $shopPath = "";
-    public static $shopName = "";
-    public static $recieverEmail = '';
+    public $dirPath = '';
+    public $csvExtension = '.csv';
+    public $zipExtension = '.zip';
+    public $storeHash;
+    public $storePath;
+    public $storeName;
+    public $storeId;
+    public $recieverEmail;
+    public $dropships;
+
 
     /**
      * ExportProducts constructor.
      */
     public function __construct()
     {
-        self::$dirPath = storage_path('csv_files/');
+        $this->dirPath = storage_path('csv_files/');
+        $this->dropships = [];
+        $this->curlRequest = new CurlRequest();
+        $this->shopifyFuncs = new ShopifyFunctions();
+        $this->productsLimitPerPage = 250;
+        $this->setShopifyQueryString();
     }
 
-    /**
-     * @param $productVariants
-     * @param $storeUrl
-     */
-    public static function export($products, $storeUrl, $recieverEmail)
-    {
-        self::$recieverEmail = $recieverEmail;
-        self::$shopName = $storeUrl;
-        self::$shopHash = md5(self::$shopName);
-        return (new self())->exportProductVariants($products);
 
+    public function setShopifyQueryString()
+    {
+        $this->shopifyQueryString = 'limit=' . $this->productsLimitPerPage . '&fields=id,title,variants';
     }
 
-    /**
-     * @param $productVariants
-     * @return string
-     */
-    public function exportProductVariants($products)
+    public function exportProductsShopify($shop, $recieverEmail)
     {
+        $storeDetails = $this->shopifyFuncs->getStoreProducts($shop, $this->shopifyQueryString);
+        Log::info('Details ' . jsonEncode($storeDetails));
+        $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($storeDetails['endpoint'], $storeDetails['headers']);
+        if (isset($shopifyResponse['headers']['x-shopify-shop-api-call-limit']) && $shopifyResponse['headers']['x-shopify-shop-api-call-limit'][0] == $this->shopifyBucketSize) {
+            sleep($shopifyResponse['headers']['retry-after'][0] ?? $this->delayCall);
+            $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($storeDetails['endpoint'], $storeDetails['headers']);
+        }
+        Log::info('Shopify Response ' . jsonEncode($shopifyResponse));
+        $storeProducts = jsonDecode($shopifyResponse['response'], true);
+        if (isset($storeProducts['products'])) {
+            // $storeVariants = data_get($storeProducts, 'products.*.variants');
+            // $this->products = array_merge($this->products, collect($storeVariants)->flatten(1)->toArray());
+            $this->products = array_merge($this->products, $storeProducts['products']);
+            $this->checkLinkExists($shopifyResponse['headers']);
+            while ($this->linkExists) {
+                $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($this->paginationLink, $storeDetails['headers']);
+                if (isset($shopifyResponse['headers']['x-shopify-shop-api-call-limit']) && $shopifyResponse['headers']['x-shopify-shop-api-call-limit'][0] == $this->shopifyBucketSize) {
+                    sleep($shopifyResponse['headers']['retry-after'][0] ?? $this->delayCall);
+                    $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($this->paginationLink, $storeDetails['headers']);
+                }
+                $storeProducts = jsonDecode($shopifyResponse['response'], true);
+                //  $storeVariants = data_get($storeProducts, 'products.*.variants');
+                // $this->products = array_merge($this->products, collect($storeVariants)->flatten(1)->toArray());
+                $this->products = array_merge($this->products, $storeProducts['products']);
+                $this->checkLinkExists($shopifyResponse['headers']);
+            }
+            $this->exportProductVariants($this->products, $shop, $recieverEmail);
+        }
+    }
+
+
+    protected function checkLinkExists($headers)
+    {
+        if (isset($headers['link'])) {
+            $this->setPaginationLink($headers['link'][0]);
+            if (empty($this->paginationLink) || $this->paginationLink == false) {
+                $this->linkExists = false;
+            } else {
+                $this->linkExists = true;
+            }
+        } else {
+            $this->linkExists = false;
+        }
+    }
+
+    protected function setPaginationLink($link)
+    {
+        $rel = $this->next;
+        $links = explode(', ', $link);
+        $matches = array_filter($links, function ($var) use ($rel) {
+            return preg_match("/\b$rel\b/i", $var);
+        });
+        $relLink = explode('; ', reset($matches))[0];
+        $paginationLink = substr($relLink, 1, -1);
+        $this->paginationLink = $paginationLink;
+    }
+
+
+    public function exportProductVariants($products, $storeUrl, $recieverEmail)
+    {
+        $this->recieverEmail = $recieverEmail;
+        $this->storeName = $storeUrl;
+        $this->storeId = Store::getStoreIdFromShop($this->storeName);
+        $this->setDropships();
+        $this->storeHash = md5($this->storeName);
         $filePaths = [];
-        self::setShopPath();
+        $this->setShopPath();
         if (!empty($products)) {
-            $productChunks = collect($products)->chunk(self::$fileLimit)->toArray();
+            $productChunks = collect($products)->chunk($this->fileLimit)->toArray();
             foreach ($productChunks as $chunkKey => $products) {
-                $filePaths[] = $filePath = self::getFilePath($chunkKey + 1);
+                $filePaths[] = $filePath = $this->getFilePath($chunkKey + 1);
                 $openCsvFile = fopen($filePath, 'w+');
-                self::makeCsv($openCsvFile, $products);
+                $this->makeCsv($openCsvFile, $products);
                 fclose($openCsvFile);
             }
         }
-        $zipFile = self::makeZipArchive($filePaths);
-        $link = self::saveFileAndGetLink($zipFile);
-        self::sendAttachmentLinkMail($link);
+        $zipFile = $this->makeZipArchive($filePaths);
+        $link = $this->saveFileAndGetLink($zipFile);
+        $this->sendAttachmentLinkMail($link);
 
     }
+
+    public function setDropships()
+    {
+        $dropshipLocations = Locations::getStoreDropships($this->storeId);
+        $this->dropships = !blank($dropshipLocations) ? $dropshipLocations : collect(new Locations());
+    }
+
 
     /**
      * Setting directory path to Shop md5 Directory
      */
-    public static function setShopPath()
+    public function setShopPath()
     {
-        self::$shopPath = self::$dirPath . self::$shopHash;
+        $this->storePath = $this->dirPath . $this->storeHash;
     }
 
-    public static function getFilePath($fileSuffex)
+    public function getFilePath($fileSuffex)
     {
         /** Create Filname and Path to Store */
-        $fileName = 'Products-' . $fileSuffex . self::$csvExtension;
-        if (!file_exists(self::$shopPath)) {
-            mkdir(self::$shopPath, 0777, true);
+        $fileName = 'Products-' . $fileSuffex . $this->csvExtension;
+        if (!file_exists($this->storePath)) {
+            mkdir($this->storePath, 0777, true);
         }
-        $filePath = self::$shopPath . $fileName;
+        $filePath = $this->storePath . $fileName;
         if (file_exists($filePath)) {
             unlink($filePath);
         }
@@ -113,7 +203,7 @@ class ExportProducts
     }
 
 
-    public static function makeCsv($openCsvFile, $products)
+    public function makeCsv($openCsvFile, $products)
     {
         $variantIds = data_get($products, '*.variants.*.id');
         $variantsDbDetail = ProductSettings::whereIn('variant_id', $variantIds)->get()/*->toArray()*/
@@ -122,24 +212,23 @@ class ExportProducts
         $productKey = 0;
         foreach ($products as $product) {
             if (isset($productKey)) {
-                fputcsv($openCsvFile, self::$csvHeader);
+                fputcsv($openCsvFile, $this->csvHeader);
             }
             unset($productKey);
             foreach ($product['variants'] as $variant) {
-                $variantDetail = self::indexedVariantDetail($variant, $product, $variantsDbDetail);
+                $variantDetail = $this->indexedVariantDetail($variant, $product, $variantsDbDetail);
                 fputcsv($openCsvFile, $variantDetail);
             }
         }
 
     }
 
-    public static function indexedVariantDetail($variant, $product, $variantsDbDetail)
+    public function indexedVariantDetail($variant, $product, $variantsDbDetail)
     {
         $variantDbDetail = $variantsDbDetail->where('variant_id', $variant['id'])
                 ->where('source_product_id', $variant['product_id'])->first() ?? [];
         /*$variantDbDetail = collect($variantsDbDetail)->where('variant_id', $variant['id'])
                 ->where('source_product_id', $variant['product_id'])->first() ?? [];*/
-
         $variantDetail['name'] = $variant['title'] == "Default Title" ? $product['title'] : $variant['title'];
         $variantDetail['variant_id'] = 'V' . $variant['id'] ?? '';
         $variantDetail['product_id'] = 'P' . $variant['product_id'] ?? '';
@@ -150,23 +239,34 @@ class ExportProducts
             $variantDetail['width'] = $variantDbDetail['width'] ?? '';
             $variantDetail['height'] = $variantDbDetail['height'] ?? '';
             $variantDetail['weight'] = $variantDbDetail['weight'] ?? '';
-            $variantDetail['quote_as_ltl'] = $variantDbDetail['quote_as_ltl'] ?? 0;
-            $variantDetail['quote_as_parcel'] = $variantDbDetail['quote_as_parcel'] ?? 0;
+            $variantDetail['quote_method'] = $variantDbDetail['quote_as_ltl'] == 1 ? 'L' : ($variantDbDetail['quote_as_parcel'] == 1 ? 'S' : '');
             $variantDetail['freight_class'] = $variantDbDetail['freight_class'] ?? '';
-            $variantDetail['dropship_enabled'] = $variantDbDetail['dropship_enabled'] ?? 0;
-            $variantDetail['dropship_location'] = $variantDbDetail['dropship_location'] ?? '';
+            $dropshipDetail = self::getDropshipDetail($variantDbDetail['dropship_enabled'] ?? 0, $variantDbDetail['dropship_location'] ?? '');
+            $variantDetail['dropship_nickname'] = $dropshipDetail['nickname'] ?? '';
+            $variantDetail['dropship_city'] = $dropshipDetail['city'] ?? '';
+            $variantDetail['dropship_state'] = $dropshipDetail['state'] ?? '';
+            $variantDetail['dropship_zip'] = $dropshipDetail['zip_code'] ?? '';
+            $variantDetail['dropship_country'] = $dropshipDetail['country'] ?? '';
             $variantDetail['hazardous_enabled'] = $variantDbDetail['hazardous_enabled'] ?? 0;
-            $variantDetail['insurance'] = $variantDbDetail['insurance'] ?? 0;
             $variantDetail['insurance'] = $variantDbDetail['insurance'] ?? 0;
         }
         return $variantDetail;
     }
 
-    public static function makeZipArchive($files)
+    public function getDropshipDetail($isDropshipEnabled, $dropshipLocation)
+    {
+        if ($isDropshipEnabled == 0 || blank($dropshipLocation)) {
+            return false;
+        }
+        $dropshipLocation = optional($this->dropships->where('id', $dropshipLocation)->first())->toArray();
+        return $dropshipLocation;
+    }
+
+    public function makeZipArchive($files)
     {
         $zip = new ZipArchive();
-        $fileName = self::$shopHash . '-' . time() . self::$zipExtension;
-        $zipFilePath = self::$dirPath . $fileName;
+        $fileName = $this->storeHash . '-' . time() . $this->zipExtension;
+        $zipFilePath = $this->dirPath . $fileName;
         if (file_exists($zipFilePath)) {
             unlink($zipFilePath);
         }
@@ -174,7 +274,7 @@ class ExportProducts
             foreach ($files as $key => $filePath) {
                 $key++;
                 if (file_exists($filePath)) {
-                    $zip->addFile($filePath, 'Products-' . $key . self::$csvExtension);
+                    $zip->addFile($filePath, 'Products-' . $key . $this->csvExtension);
                 }
 
             }
@@ -194,16 +294,16 @@ class ExportProducts
         }
     }
 
-    public static function saveFileAndGetLink($zipFile)
+    public function saveFileAndGetLink($zipFile)
     {
-        $storeId = Store::getStoreIdFromShop(self::$shopName);
+        $storeId = Store::getStoreIdFromShop($this->storeName);
         $uuid = CsvAttachmentLink::saveLink($zipFile, $storeId);
         return URL::to('/download') . '/' . $uuid;
     }
 
-    public static function sendAttachmentLinkMail($link)
+    public function sendAttachmentLinkMail($link)
     {
-        // dd(123,self::$recieverEmail);
-        Mail::to(self::$recieverEmail)->send(new CsvAttachmentlinkMail($link));
+        // dd(123,$this->>recieverEmail);
+        Mail::to($this->recieverEmail)->send(new CsvAttachmentlinkMail($link));
     }
 }

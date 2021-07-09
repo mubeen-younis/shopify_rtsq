@@ -12,6 +12,7 @@ class ImportCsvFiles extends Model
     use HasFactory;
 
     protected $table = 'import_csv_files';
+    protected $fillable = ['is_import_completed', 'updated_at'];
 
     public static function saveMappings($request)
     {
@@ -45,5 +46,11 @@ class ImportCsvFiles extends Model
             ->where('import_csv_files.uuid', $Uuid)
             ->select('import_csv_files.*', 'stores.store_url')
             ->first())->toArray();
+    }
+
+    public static function updateStatus($uuid)
+    {
+        self::where('uuid', $uuid)->update(['is_import_completed' => 1,
+            'updated_at' => now()]);
     }
 }
