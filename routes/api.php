@@ -33,7 +33,10 @@ Route::post('/get_quote', [\App\Http\Controllers\QuoteController::class, 'getQuo
 Route::middleware([\App\Http\Middleware\EnsureStoreIsValid::class])->group(function () {
     Route::get('/get_product_settings', [\App\Http\Controllers\ProductSettingsController::class, 'getProductSettings']);
     Route::post('/save_product_settings', [\App\Http\Controllers\ProductSettingsController::class, 'saveProductSettings']);
+
+    // Order Detail Page
     Route::get('/get_order_details', [\App\Http\Controllers\OrderWidgetDetailsController::class, 'getDetails']);
+
 });
 
 // WebHOOKS
@@ -92,10 +95,6 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         Route::post('/export_products', [\App\Http\Controllers\CsvController::class, 'exportProductsShopify']);
         Route::post('/upload_csv_get_headers', [\App\Http\Controllers\CsvController::class, 'uploadCsvAndGetHeaders']);
         Route::post('/save_csv_mappings', [\App\Http\Controllers\CsvController::class, 'saveCsvMappings']);
-
-        // Order Detail Page
-        Route::get('/get_order_details', [\App\Http\Controllers\OrderWidgetDetailsController::class, 'getDetails']);
-
     });
 });
 Route::get('/testjob', [\App\Http\Controllers\CsvController::class, 'testCsvJob']);
