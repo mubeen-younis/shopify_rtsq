@@ -311,13 +311,17 @@ class TmsLogisticsCompileResults extends TmsLogistics
     {
         $serviceArr[$rateType] = $this->getServiceArray($label, $transit, $price);
         if ($rateType == 'normal') {
-            $serviceArr[$rateType]['service_name'] = $this->isResidential ? $serviceArr[$rateType]['service_name'] . ' (R)' : $serviceArr[$rateType]['service_name'];
-            $serviceArr[$rateType]['accessorials'] = $this->isResidential ? ['R'] : [];
-            $serviceArr[$rateType]['description'] = $this->isResidential ? ' with residential delivery' : '';
+            $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
+            $serviceArr[$rateType]['service_name'] = $this->isAutoResidential ?
+                $serviceArr[$rateType]['service_name'] . $suffix :
+                $serviceArr[$rateType]['service_name'];
+            $serviceArr[$rateType]['accessorials'] = $this->getAccessorials();;
+            $serviceArr[$rateType]['description'] = $this->isAutoResidential ?
+                $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
         } elseif ($rateType == 'liftgate') {
-            $serviceArr[$rateType]['service_name'] = $this->isResidential ? $serviceArr[$rateType]['service_name'] . ' (R|L)' : $serviceArr[$rateType]['service_name'] . ' (L)';
+            $serviceArr[$rateType]['service_name'] = $this->isAutoResidential ? $serviceArr[$rateType]['service_name'] . ' (R|L)' : $serviceArr[$rateType]['service_name'] . ' (L)';
             $serviceArr[$rateType]['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
-            $serviceArr[$rateType]['description'] = $this->isResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
+            $serviceArr[$rateType]['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
         }
         if (!empty($scac)) {
             $serviceArr[$rateType]['scac'] = $scac;
