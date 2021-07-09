@@ -22,6 +22,18 @@ class TmsLogisticsCompileResults extends TmsLogistics
     public $isResidential;
     public $currency;
     public $orderWidgetDetails;
+    /**
+     * @var false
+     */
+    public $isAutoResidential;
+    /**
+     * @var bool
+     */
+    public $isAlwaysLfg;
+    /**
+     * @var bool
+     */
+    public $isLfgResidential;
 
     public function __construct()
     {
@@ -53,10 +65,6 @@ class TmsLogisticsCompileResults extends TmsLogistics
 
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
-        $this->isLfg = ($this->quoteSettings['offer_lift_gate_delivery']) ||
-        ($this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg']) ||
-        ($this->quoteSettings['always_quote_lift_gate_delivery'])?
-            true : false;
         $this->isAlwaysLfg =  ($this->quoteSettings['always_quote_lift_gate_delivery'])?
             true : false;
         $this->isLfgResidential = ($this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'])?true:false;
