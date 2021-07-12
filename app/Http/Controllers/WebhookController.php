@@ -120,7 +120,6 @@ class WebhookController extends Controller
     {
         $uuidCode = $this->requestParams['shipping_lines'][0]['code'] ?? null;
         $orderId = $this->requestParams['id'];
-        Log::info('UUID Code not found from Shopify ' . $uuidCode);
         Log::info('Order Id Webhook ' . $orderId);
         if (blank($uuidCode)) {
             Log::info('UUID Code not found from Shopify ' . $uuidCode);
