@@ -35,6 +35,8 @@ class InstallationController extends Controller
         // CarrierService::registerCarrierService($shop);
         $clientId = config('app.SHOPIFY_CLIENT_ID');
         $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
+        Log::info('Client id'. jsonEncode($clientId));
+        Log::info('Client id'. jsonEncode($clientSecret));
         $postRequest = [
             'client_id' => $clientId,
             'client_secret' => $clientSecret,

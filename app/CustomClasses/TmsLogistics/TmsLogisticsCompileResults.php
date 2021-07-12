@@ -22,6 +22,18 @@ class TmsLogisticsCompileResults extends TmsLogistics
     public $isResidential;
     public $currency;
     public $orderWidgetDetails;
+    /**
+     * @var false
+     */
+    public $isAutoResidential;
+    /**
+     * @var bool
+     */
+    public $isAlwaysLfg;
+    /**
+     * @var bool
+     */
+    public $isLfgResidential;
 
     public function __construct()
     {
@@ -43,7 +55,6 @@ class TmsLogisticsCompileResults extends TmsLogistics
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
         $groups = [];
-        $this->isResidential = $objectData['isDestResidential'] ?? false;
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
         $quoteSettings = optional(QuoteSettings::getQuoteSettingsByInsId($providerId))->toArray();
@@ -51,8 +62,15 @@ class TmsLogisticsCompileResults extends TmsLogistics
             return [];
         }
         $this->quoteSettings = jsonDecode($quoteSettings['settings'], true);
+
+        $this->isResidential = $objectData['isDestResidential'] ?? false;
+        $this->isAutoResidential = $objectData['autoResidential'] ?? false;
+        $this->isAlwaysLfg =  ($this->quoteSettings['always_quote_lift_gate_delivery'])?
+            true : false;
+        $this->isLfgResidential = ($this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'])?true:false;
+
         // Checking if liftgate as an option is enabled
-        $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery'] || ($this->isResidential && $this->quoteSettings['always_quote_lift_gate_delivery'])) ? true : false;
+        $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery']) ? true : false;
 
         // Checking count of responses
         if (count($originsRatesresponse) > 1) {
@@ -112,11 +130,15 @@ class TmsLogisticsCompileResults extends TmsLogistics
         $transit = ($deliveryEstimates > 0) ? " (Estimated transit time of " . $deliveryEstimates . " business days.)" : "";
         $label = $ratesResponse->carrier_name ? $ratesResponse->carrier_name . ' ' : 'Freight ';
         $serviceArr['normal'] = $this->getServiceArray($label, $transit, $this->priceDetails['total_price_without_liftgate'], 1, 'nrm');
-        $serviceArr['normal']['service_name'] = $this->isResidential ? $serviceArr['normal']['service_name'] . ' (R)' : $serviceArr['normal']['service_name'];
-        $serviceArr['normal']['description'] = $this->isResidential ? ' with residential delivery' : '';
-        $serviceArr['normal']['accessorials'] = $this->isResidential ? ['R'] : [];
+        $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
+        $serviceArr['normal']['service_name'] = $this->isAutoResidential ?
+            $serviceArr['normal']['service_name'] . $suffix :
+            $serviceArr['normal']['service_name'];
+        $serviceArr['normal']['description'] = $this->isAutoResidential ?
+            $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
+        $serviceArr['normal']['accessorials'] = $this->getAccessorials();
         $serviceArr['normal']['scac'] = $ratesResponse->carrier_scac;
-        $serviceArr['normal']['transit'] = $this->isResidential ? $transit . ' (R)' : $transit;
+        $serviceArr['normal']['transit'] = $this->isAutoResidential ? $transit . $suffix : $transit;
         // For Order Widget
         $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
         $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['normal'];
@@ -124,11 +146,11 @@ class TmsLogisticsCompileResults extends TmsLogistics
 
         if ($this->lfgAsOptionEnable) {
             $serviceArr['liftgate'] = $this->getServiceArray($label, $transit, $this->priceDetails['total_price'], 1, 'lfg');
-            $serviceArr['liftgate']['service_name'] = $this->isResidential ? $serviceArr['liftgate']['service_name'] . ' (R|L)' : $serviceArr['liftgate']['service_name'] . ' (L)';
-            $serviceArr['liftgate']['description'] = $this->isResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
+            $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'] . ' (R|L)' : $serviceArr['liftgate']['service_name'] . ' (L)';
+            $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
             $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
             $serviceArr['liftgate']['scac'] = $ratesResponse->carrier_scac;
-            $serviceArr['liftgate']['transit'] = $this->isResidential ? $transit . ' (R|L)' : $transit . ' (L)';
+            $serviceArr['liftgate']['transit'] = $this->isAutoResidential ? $transit . ' (R|L)' : $transit . ' (L)';
 
             // For Order Widget
             $lfgOrdWidDet['order_widget_details'][$locId] = $originAndItems;
@@ -140,7 +162,12 @@ class TmsLogisticsCompileResults extends TmsLogistics
         return $serviceArr;
     }
 
-
+    public function getAccessorials(){
+        $accessorialsArray = [];
+        if($this->isResidential){$accessorialsArray[]='R';}
+        if($this->isAlwaysLfg || $this->isLfgResidential){$accessorialsArray[]='L';}
+        return $accessorialsArray;
+    }
     public function getLiftgatePrice($surchargeDetail)
     {
         foreach ($surchargeDetail as $accessor) {
@@ -204,9 +231,6 @@ class TmsLogisticsCompileResults extends TmsLogistics
         $cheapestNormalService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestNormalService['service_name'];
         $serviceArr['normal'][] = $cheapestNormalService;
 
-        //Todo - will consult will saif bhai - we need to display the label of checkout what user has entered with delivery estimates and  accessorials -
-        // so we need the delivery estimate param and accesorial param to create label.
-
         if ($this->lfgAsOptionEnable) {
             $liftgateArr = collect(array_column($rates, 'liftgate'));
             $cheapestLfgService = $liftgateArr->where('total_price', $liftgateArr->min('total_price'))->first();
@@ -218,6 +242,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
         // Adding rating_method in order widget details
         data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Cheapest');
 
+        //dd($serviceArr);
         return $serviceArr;
     }
 
@@ -286,13 +311,17 @@ class TmsLogisticsCompileResults extends TmsLogistics
     {
         $serviceArr[$rateType] = $this->getServiceArray($label, $transit, $price);
         if ($rateType == 'normal') {
-            $serviceArr[$rateType]['service_name'] = $this->isResidential ? $serviceArr[$rateType]['service_name'] . ' (R)' : $serviceArr[$rateType]['service_name'];
-            $serviceArr[$rateType]['accessorials'] = $this->isResidential ? ['R'] : [];
-            $serviceArr[$rateType]['description'] = $this->isResidential ? ' with residential delivery' : '';
+            $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
+            $serviceArr[$rateType]['service_name'] = $this->isAutoResidential ?
+                $serviceArr[$rateType]['service_name'] . $suffix :
+                $serviceArr[$rateType]['service_name'];
+            $serviceArr[$rateType]['accessorials'] = $this->getAccessorials();;
+            $serviceArr[$rateType]['description'] = $this->isAutoResidential ?
+                $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
         } elseif ($rateType == 'liftgate') {
-            $serviceArr[$rateType]['service_name'] = $this->isResidential ? $serviceArr[$rateType]['service_name'] . ' (R|L)' : $serviceArr[$rateType]['service_name'] . ' (L)';
+            $serviceArr[$rateType]['service_name'] = $this->isAutoResidential ? $serviceArr[$rateType]['service_name'] . ' (R|L)' : $serviceArr[$rateType]['service_name'] . ' (L)';
             $serviceArr[$rateType]['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
-            $serviceArr[$rateType]['description'] = $this->isResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
+            $serviceArr[$rateType]['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
         }
         if (!empty($scac)) {
             $serviceArr[$rateType]['scac'] = $scac;
@@ -319,15 +348,17 @@ class TmsLogisticsCompileResults extends TmsLogistics
         $multiResp = [];
         if ($normalSum > 0) {
             $multiResp['normal'] = $this->getServiceArray('Freight', '', $normalSum, 1, 'ms');
-            $multiResp['normal']['service_name'] = $this->isResidential ? $multiResp['normal']['service_name'] . ' (R)' : $multiResp['normal']['service_name'];
-            $multiResp['normal']['description'] = $this->isResidential ? 'with residential delivery' : '';
-            $multiResp['normal']['accessorials'] = $this->isResidential ? ['R'] : [];
+            $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
+            $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'] . $suffix : $multiResp['normal']['service_name'];
+            $multiResp['normal']['description'] = $this->isAutoResidential ? $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
+            $multiResp['normal']['accessorials'] = $this->getAccessorials();
             $multiResp['normal']['order_widget_details'] = $normalOrderWidgetDet;
+
         }
         if ((isset($liftgateSum) && $liftgateSum > 0) && $this->lfgAsOptionEnable) {
             $multiResp['liftgate'] = $this->getServiceArray('Freight', '', $liftgateSum, 1, 'ms');
-            $multiResp['liftgate']['service_name'] = $this->isResidential ? $multiResp['liftgate']['service_name'] . ' (R | L)' : $multiResp['liftgate']['service_name'] . ' (L)';
-            $multiResp['liftgate']['description'] = $this->isResidential ? 'with residential and liftgate delivery' : 'with liftgate delivery';
+            $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'] . ' (R | L)' : $multiResp['liftgate']['service_name'] . ' (L)';
+            $multiResp['liftgate']['description'] = $this->isAutoResidential ? 'with residential and liftgate delivery' : 'with liftgate delivery';
             $multiResp['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
             $multiResp['liftgate']['order_widget_details'] = $liftgateOrderWidgetDet;
         }

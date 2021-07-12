@@ -18,6 +18,7 @@ class CdnLogisticsCompileQuotes extends CdnLogistics
     protected static $protocol = "https://";
     protected static $isLiftgateEnabled = false;
     protected static $isResidential = false;
+    protected static $isAutoResidential=false;
 
     public static function getQuotesRequest($settings, $objectData)
     {
@@ -46,10 +47,9 @@ class CdnLogisticsCompileQuotes extends CdnLogistics
         $endPoint = self::$protocol . Endpoints::getCdnLogEndpoint();
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
         $quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
-        // dd(22, $quoteSettings);
         self::$isLiftgateEnabled = !empty($quoteSettings) &&
-        ($quoteSettings['always_quote_lift_gate_delivery'] || $quoteSettings['offer_lift_gate_delivery']) ? true : false;
-        $data = array(
+        ($quoteSettings['always_quote_lift_gate_delivery'] || $quoteSettings['offer_lift_gate_delivery'] || self::$isAutoResidential && $quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
+         $data = array(
             'requestKey' => md5(time()),
             'carrierName' => 'cdnLogistics',
             'carrier_mode' => 'pro',

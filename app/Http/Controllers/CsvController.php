@@ -1,0 +1,121 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\CustomClasses\CurlRequest;
+use App\CustomClasses\Product\ExportProducts;
+use App\CustomClasses\Product\ImportProducts;
+use App\CustomClasses\ShopifyFunctions;
+use App\Jobs\ExportCsv;
+use App\Jobs\ImportCsv;
+use App\Models\CsvAttachmentLink;
+use App\Models\ImportCsvFiles;
+use App\Models\ProductSettings;
+use Carbon\Carbon;
+use Carbon\CarbonInterval;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\URL;
+
+/**
+ * @author Saif  <saif@eniture-dev.com>
+ */
+class CsvController extends Controller
+{
+
+    public function __construct()
+    {
+
+    }
+
+    public function exportProductsShopify(Request $request)
+    {
+        dispatch(new ExportCsv($request->all()))->afterResponse();
+        $message = 'Export process started! Will send attachment link to your email address';
+        return responseContent(arrayOfResponse(false, $message));
+
+    }
+
+    public function testCsvJob(Request $request)
+    {
+        new ExportCsv($request->all());
+    }
+
+
+    public function uploadCsvAndGetHeaders(Request $request)
+    {
+        $file = $request->file('file');
+        $extension = $file->getClientOriginalExtension();
+        $store = trim($request->store_url);
+        $firstLineHeaders = isset($request->has_headers) && $request->has_headers == 1 ? true : false;
+        $storeHash = md5($store);
+        $uploadPath = storage_path('uploaded_csv_files/') . $storeHash;
+        if (!file_exists($uploadPath)) {
+            mkdir($uploadPath, 0777, true);
+        }
+        if ($request->hasFile('file')) {
+            $fileName = time() . '.' . $extension;
+            $file->move($uploadPath, $fileName);
+            $csvHeaders = ImportProducts::getCsvHeaders($uploadPath . '/' . $fileName, $firstLineHeaders);
+            return responseContent(arrayOfResponse(false, '', ['headers' => $csvHeaders,
+                'file_name' => $fileName,
+                'first_line_headers' => $firstLineHeaders]));
+        }
+        return responseContent(arrayOfResponse(true, 'Something Went Wrong'));
+    }
+
+    public function saveCsvMappings(Request $request)
+    {
+        $response = ImportCsvFiles::saveMappings($request->all());
+        if ($response['error'] == true) {
+            return responseContent($response);
+        }
+        $importCsvUuid = $response['data']['uuid'];
+        return responseContent($response);
+        // dispatch(new ImportCsv($importCsvUuid));
+
+    }
+
+    public function download(Request $request, $uuid)
+    {
+        $csv = CsvAttachmentLink::where('uuid', $uuid)->first();
+        if (blank($csv)) {
+            //TODO: Not Found Response
+            abort(404);
+        }
+        if ($csv['is_expired'] == 1) {
+            //TODO: Expiry Response
+            abort(401);
+        }
+        $fileName = $csv['file_name'] ?? '';
+        $filePath = storage_path('csv_files/') . $fileName;
+        if (blank($fileName) || !file_exists($filePath)) {
+            abort(404);
+        }
+        $outPutFileName = 'Products.zip';
+        header('Content-Description: File Transfer');
+        // header("Content-type: application/zip");
+        header('Content-Type: application/force-download');
+        // header("Content-Disposition: attachment; filename=\"" . basename($filePath) . "\";");
+        header("Content-Disposition: attachment; filename=\"" . $outPutFileName . "\";");
+
+        header('Content-Transfer-Encoding: binary');
+        header('Expires: 0');
+        header('Cache-Control: must-revalidate');
+        header('Pragma: public');
+        header('Content-Length: ' . filesize($filePath));
+        readfile($filePath);
+    }
+
+    public function getMemoryUsage()
+    {
+        return round(memory_get_usage() / 1048576, 2) . '' . ' MB';
+    }
+
+    public function testImport()
+    {
+        (new ImportProducts())->processCsvImport('93dbf84c-6396-4220-83fb-d5d1edc85934');
+    }
+
+}

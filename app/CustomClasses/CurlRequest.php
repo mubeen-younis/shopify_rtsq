@@ -7,6 +7,7 @@ namespace App\CustomClasses;
  * Class CurlRequest
  * @package App
  */
+
 /**
  * @author Saif  <saif@eniture-dev.com>
  */
@@ -134,7 +135,7 @@ class CurlRequest
      * @param null $desc
      * @return array
      */
-    public function customRequestForCursorBaseShopify($endPoint, $request, $header, $method, $desc = null)
+    public function customRequestForCursorBaseShopify($endPoint, $header)
     {
         $soap_do = curl_init();
         $headers = [];

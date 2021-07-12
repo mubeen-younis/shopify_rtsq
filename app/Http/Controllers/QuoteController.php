@@ -299,7 +299,7 @@ class QuoteController extends Controller
             return true;
         }
         // Setting Residential Flag
-        $this->isDestResidential = ResidentialSettings::autoDetectResidential($this->residentialSettings, $this->destination, $this->shop);
+        $this->isDestResidential = $this->autoResidential = ResidentialSettings::autoDetectResidential($this->residentialSettings, $this->destination, $this->shop);
     }
 
     public function suppressedRates()
