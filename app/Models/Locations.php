@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Constants\Constant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Locations extends Model
 {
@@ -85,6 +86,32 @@ class Locations extends Model
         return [];
     }
 
+    public static function saveDropshipFromImportProducts($details)
+    {
+        $additionals['nickname'] = $details['nickname'] ?? null;
+        $additionals['instore_pickup'] = false;
+        $additionals['local_delivery'] = false;
+        $additionals['suppress_rates'] = false;
+        $additionals['instore_pickup_data']['miles'] = null;
+        $additionals['instore_pickup_data']['postalCodes'] = null;
+        $additionals['instore_pickup_data']['checkout_description'] = null;
+        $additionals['local_delivery_data']['miles'] = null;
+        $additionals['local_delivery_data']['postalCodes'] = null;
+        $additionals['local_delivery_data']['local_delivery_fee'] = null;
+        $additionals['local_delivery_data']['checkout_description'] = null;
+        $location = new self();
+        $location->uuid = Str::orderedUuid()->toString();
+        $location->nickname = $details['nickname'];
+        $location->store_id = $details['store_id'];
+        $location->type = Constant::DROPSHIP;
+        $location->zip_code = $details['zip_code'];
+        $location->city = $details['city'];
+        $location->state = $details['state'];
+        $location->country = $details['country'];
+        $location->additionals = jsonEncode($additionals);
+        $location->save();
+        return $location;
+    }
 
 
 }
