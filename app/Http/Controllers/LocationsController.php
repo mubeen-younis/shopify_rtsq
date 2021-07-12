@@ -308,7 +308,7 @@ class LocationsController extends Controller
         $locationId = $location->id;
         if (ProductSettings::where('dropship_location', $locationId)->exists()) {
             $countOfProducts = ProductSettings::where('dropship_location', $locationId)->count();
-            return arrayOfResponse(true, 'Warning! If you delete this location, Drop ship settings will be disable against (' . $countOfProducts . ') products.');
+            return arrayOfResponse(true, 'If you delete this location, Drop ship settings will be disable against (' . $countOfProducts . ') products.');
         }
         return arrayOfResponse(false, 'No product settings found against this location');
     }
@@ -327,5 +327,5 @@ class LocationsController extends Controller
     {
         return response()->json(['jfjjff']);
     }
-    
+
 }

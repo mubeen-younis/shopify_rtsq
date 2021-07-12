@@ -18,6 +18,10 @@ class TmsLogisticsCompileQuotes extends TmsLogistics
     protected static $protocol = "https://";
     protected static $isLiftgateEnabled = false;
     protected static $isResidential = false;
+    /**
+     * @var false
+     */
+    protected static $isAutoResidential = false;
 
     public static function getQuotesRequest($settings, $objectData)
     {
@@ -25,6 +29,7 @@ class TmsLogisticsCompileQuotes extends TmsLogistics
         self::$shop = $objectData['shop'];
         self::$destination = $objectData['destination'];
         self::$isResidential = $objectData['isDestResidential'];
+        self::$isAutoResidential = $objectData['autoResidential'] ?? false;
         $originWithItems = $objectData['originWithItems'] ?? [];
         self::$provRequestArray = [];
         foreach ($originWithItems as $locId => $itemDetails) {
@@ -48,7 +53,7 @@ class TmsLogisticsCompileQuotes extends TmsLogistics
         $quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         $enabledCarriers = !empty($settings['installed_carriers']) ? jsonDecode($settings['installed_carriers'], true) : [];
         self::$isLiftgateEnabled = !empty($quoteSettings) &&
-        ($quoteSettings['always_quote_lift_gate_delivery'] || $quoteSettings['offer_lift_gate_delivery']) ? true : false;
+        ($quoteSettings['always_quote_lift_gate_delivery'] || $quoteSettings['offer_lift_gate_delivery'] || self::$isAutoResidential && $quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
         $data = [
             'platform' => 'shopify',
             'dont_auth' => '1',
