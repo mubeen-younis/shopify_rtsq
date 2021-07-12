@@ -68,9 +68,9 @@ class CdnLogisticsCompileResults extends CdnLogistics
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
 
-        $this->isAlwaysLfg =  ($this->quoteSettings['always_quote_lift_gate_delivery'])?
+        $this->isAlwaysLfg = ($this->quoteSettings['always_quote_lift_gate_delivery']) ?
             true : false;
-        $this->isLfgResidential = ($this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'])?true:false;
+        $this->isLfgResidential = ($this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
 
         // Checking if liftgate as an option is enabled
         $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery']) ? true : false;
@@ -80,6 +80,7 @@ class CdnLogisticsCompileResults extends CdnLogistics
             $this->isMultiShipment = true;
         }
         foreach ($originsRatesresponse as $locId => $ratesResponse) {
+            Log::info('Cdn Rates Response : Provider ' . $providerId . ' Response ' . $ratesResponse);
             $serviceArr = [];
             $this->priceDetails = [];
             $ratesResponse = jsonDecode($ratesResponse);
@@ -144,10 +145,15 @@ class CdnLogisticsCompileResults extends CdnLogistics
 
     }
 
-    public function getAccessorials(){
+    public function getAccessorials()
+    {
         $accessorialsArray = [];
-        if($this->isResidential){$accessorialsArray[]='R';}
-        if($this->isAlwaysLfg || $this->isLfgResidential){$accessorialsArray[]='L';}
+        if ($this->isResidential) {
+            $accessorialsArray[] = 'R';
+        }
+        if ($this->isAlwaysLfg || $this->isLfgResidential) {
+            $accessorialsArray[] = 'L';
+        }
         return $accessorialsArray;
     }
 

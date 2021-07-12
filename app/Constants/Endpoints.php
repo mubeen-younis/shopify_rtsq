@@ -22,7 +22,7 @@ class Endpoints
         } elseif (App::environment('staging')) {
             return self::$wsQaEndpoint;
         } else {
-            return 'ws014.eniture.com';
+            return 'eniture.com/ws/index.php';
         }
     }
 

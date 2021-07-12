@@ -101,6 +101,8 @@ Route::get('/testjob', [\App\Http\Controllers\CsvController::class, 'testCsvJob'
 Route::get('/test_import', [\App\Http\Controllers\CsvController::class, 'testImport']);
 Route::post('/test_hit', [LocationsController::class, 'testHit']);
 
+Route::get('/import_customer_data', [\App\Http\Controllers\QuoteController::class, 'importCustomerData']);
+
 
 
 

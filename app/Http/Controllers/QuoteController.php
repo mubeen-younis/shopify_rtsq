@@ -12,7 +12,9 @@ use App\Models\ResidentialSettings;
 use App\Models\Store;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Psy\Util\Str;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -49,6 +51,7 @@ class QuoteController extends Controller
      */
     public function getQuote(Request $request)
     {
+        dd(\Illuminate\Support\Str::orderedUuid()->toString());
         Log::info('Quote Request Payload' . jsonEncode($request->all()));
         $this->requestPayload = $request->all();
         $this->shop = $this->requestPayload['shop'];
@@ -312,5 +315,39 @@ class QuoteController extends Controller
     public function testRatesResponse()
     {
         return ProvidersHelperTrait::testRatesResponse();
+    }
+
+
+    public function importCustomerData(Request $request)
+    {
+        $productVariants = [];
+        $data = DB::table('product_settings_shop')->where('user_id', $request->shop)->get();
+        $data = $data->chunk(500);
+        foreach ($data as $chunkKey => $productsChunk) {
+            foreach ($productsChunk as $key => $product) {
+                $filtArr['name'] = "";
+                $filtArr['variant_id'] = $product->variant_id;
+                $filtArr['source_product_id'] = $product->product_id;
+                $filtArr['sku'] = $product->product_sku;
+                $filtArr['nmfc'] = $product->nmfc;
+                $filtArr['length'] = $product->product_length;
+                $filtArr['width'] = $product->product_widht;
+                $filtArr['height'] = $product->product_height;
+                $filtArr['weight'] = $product->product_weight;
+                $filtArr['quote_as_ltl'] = $product->freight_enable;
+                $filtArr['quote_as_parcel'] = $product->small_enable;
+                $filtArr['freight_class'] = $product->product_freight_class;
+                $filtArr['dropship_enabled'] = $product->dropship_enable;
+                if (!empty($product->dropship_location) && $product->dropship_location != 0) {
+                    $filtArr['dropship_location'] = $product->dropship_location;
+                }
+                $filtArr['hazardous_enabled'] = $product->hazardous_enable;
+                $filtArr['insurance'] = null;
+                $filtArr['store_id'] = 14;
+                $filtArr['settings'] = jsonEncode([]);
+                $productVariants[] = $filtArr;
+            }
+        }
+        dd(123, $productVariants);
     }
 }
