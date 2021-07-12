@@ -327,27 +327,28 @@ class QuoteController extends Controller
                 $filtArr['name'] = "";
                 $filtArr['variant_id'] = $product->variant_id;
                 $filtArr['source_product_id'] = $product->product_id;
-                $filtArr['sku'] = $product->product_sku;
-                $filtArr['nmfc'] = $product->nmfc;
-                $filtArr['length'] = $product->product_length;
-                $filtArr['width'] = $product->product_widht;
-                $filtArr['height'] = $product->product_height;
-                $filtArr['weight'] = $product->product_weight;
-                $filtArr['quote_as_ltl'] = $product->freight_enable;
-                $filtArr['quote_as_parcel'] = $product->small_enable;
-                $filtArr['freight_class'] = $product->product_freight_class;
-                $filtArr['dropship_enabled'] = $product->dropship_enable;
+                $filtArr['sku'] = $product->product_sku ?? null;
+                $filtArr['nmfc'] = $product->nmfc ?? null;
+                $filtArr['length'] = $product->product_length ?? null;
+                $filtArr['width'] = $product->product_widht ?? null;
+                $filtArr['height'] = $product->product_height ?? null;
+                $filtArr['weight'] = $product->product_weight ?? null;
+                $filtArr['quote_as_ltl'] = $product->freight_enable ?? 0;
+                $filtArr['quote_as_parcel'] = $product->small_enable ?? 1;
+                $filtArr['freight_class'] = $product->product_freight_class ?? null;
+                $filtArr['dropship_enabled'] = $product->dropship_enable ?? 0;
                 if (!empty($product->dropship_location) && $product->dropship_location != 0) {
-                    $filtArr['dropship_location'] = $product->dropship_location;
+                    $filtArr['dropship_location'] = $product->dropship_location ?? null;
                 }
-                $filtArr['hazardous_enabled'] = $product->hazardous_enable;
-                $filtArr['insurance'] = null;
-                $filtArr['store_id'] = 14;
+                $filtArr['hazardous_enabled'] = $product->hazardous_enable ?? 0;
+                $filtArr['insurance'] = 0;
+                // TODO: Will Change Accordingly
+                $filtArr['store_id'] = 15;
                 $filtArr['settings'] = jsonEncode([]);
                 $productVariants[] = $filtArr;
             }
         }
-        dd(123, $productVariants);
         $noOfRowsAffected = DB::table('product_settings')->upsert($productVariants, 'variant_id');
+        dd(123, $noOfRowsAffected);
     }
 }
