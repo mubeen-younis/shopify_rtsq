@@ -51,7 +51,6 @@ class QuoteController extends Controller
      */
     public function getQuote(Request $request)
     {
-        dd(\Illuminate\Support\Str::orderedUuid()->toString());
         Log::info('Quote Request Payload' . jsonEncode($request->all()));
         $this->requestPayload = $request->all();
         $this->shop = $this->requestPayload['shop'];
@@ -349,5 +348,6 @@ class QuoteController extends Controller
             }
         }
         dd(123, $productVariants);
+        $noOfRowsAffected = DB::table('product_settings')->upsert($productVariants, 'variant_id');
     }
 }
