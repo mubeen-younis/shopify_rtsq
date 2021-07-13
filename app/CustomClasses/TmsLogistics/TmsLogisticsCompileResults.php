@@ -86,7 +86,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
             $serviceArr = [];
             $tmsCarrierRates = collect($tmsCarrierRates)->except(['residentialStatus', 'liftGateStatus']);
             foreach ($tmsCarrierRates as $carrierId => $ratesResponse) {
-                if (self::isErrorExists($ratesResponse)) {
+                if (self::isErrorExists($ratesResponse) || blank($ratesResponse)) {
                     continue;
                 }
                 $serviceArr[$carrierId] = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);

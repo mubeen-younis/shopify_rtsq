@@ -37,7 +37,7 @@ class CheckAddress
             $error = '0';
         }
         if ($error != '0') {
-            $address = $streetAddress . $city . $state . $zip;
+            $address = $streetAddress . ' ' . $city . ' ' . $state . ' ' . $zip;
 
             return $address;
         } else {
