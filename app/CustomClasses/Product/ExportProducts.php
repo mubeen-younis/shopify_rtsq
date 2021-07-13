@@ -227,36 +227,32 @@ class ExportProducts
     {
         $variantDbDetail = $variantsDbDetail->where('variant_id', $variant['id'])
                 ->where('source_product_id', $variant['product_id'])->first() ?? [];
-        /*$variantDbDetail = collect($variantsDbDetail)->where('variant_id', $variant['id'])
-                ->where('source_product_id', $variant['product_id'])->first() ?? [];*/
         $variantDetail['name'] = $variant['title'] == "Default Title" ? $product['title'] : $variant['title'];
-        $variantDetail['variant_id'] = 'V' . $variant['id'] ?? '';
-        $variantDetail['product_id'] = 'P' . $variant['product_id'] ?? '';
-        $variantDetail['sku'] = $variant['sku'] ?? '';
-        if (!empty($variantDbDetail)) {
-            $variantDetail['nmfc'] = $variantDbDetail['nmfc'] ?? '';
-            $variantDetail['length'] = $variantDbDetail['length'] ?? '';
-            $variantDetail['width'] = $variantDbDetail['width'] ?? '';
-            $variantDetail['height'] = $variantDbDetail['height'] ?? '';
-            $variantDetail['weight'] = $variantDbDetail['weight'] ?? '';
-            $variantDetail['quote_method'] = $variantDbDetail['quote_as_ltl'] == 1 ? 'L' : ($variantDbDetail['quote_as_parcel'] == 1 ? 'S' : '');
-            $variantDetail['freight_class'] = $variantDbDetail['freight_class'] ?? '';
-            $dropshipDetail = self::getDropshipDetail($variantDbDetail['dropship_enabled'] ?? 0, $variantDbDetail['dropship_location'] ?? '');
-            $variantDetail['dropship_nickname'] = $dropshipDetail['nickname'] ?? '';
-            $variantDetail['dropship_city'] = $dropshipDetail['city'] ?? '';
-            $variantDetail['dropship_state'] = $dropshipDetail['state'] ?? '';
-            $variantDetail['dropship_zip'] = $dropshipDetail['zip_code'] ?? '';
-            $variantDetail['dropship_country'] = $dropshipDetail['country'] ?? '';
-            $variantDetail['hazardous_enabled'] = $variantDbDetail['hazardous_enabled'] ?? 0;
-            $variantDetail['insurance'] = $variantDbDetail['insurance'] ?? 0;
-        }
+        $variantDetail['variant_id'] = 'V' . $variant['id'] ?? null;
+        $variantDetail['product_id'] = 'P' . $variant['product_id'] ?? null;
+        $variantDetail['sku'] = $variant['sku'] ?? null;
+        $variantDetail['nmfc'] = $variantDbDetail['nmfc'] ?? null;
+        $variantDetail['length'] = $variantDbDetail['length'] ?? null;
+        $variantDetail['width'] = $variantDbDetail['width'] ?? null;
+        $variantDetail['height'] = $variantDbDetail['height'] ?? null;
+        $variantDetail['weight'] = $variantDbDetail['weight'] ?? null;
+        $variantDetail['quote_method'] = !empty($variantDbDetail) ? ($variantDbDetail['quote_as_ltl'] == 1 ? 'L' : ($variantDbDetail['quote_as_parcel'] == 1 ? 'S' : null)) : null;
+        $variantDetail['freight_class'] = $variantDbDetail['freight_class'] ?? null;
+        $dropshipDetail = self::getDropshipDetail($variantDbDetail['dropship_enabled'] ?? 0, $variantDbDetail['dropship_location'] ?? null);
+        $variantDetail['dropship_nickname'] = $dropshipDetail['nickname'] ?? null;
+        $variantDetail['dropship_city'] = $dropshipDetail['city'] ?? null;
+        $variantDetail['dropship_state'] = $dropshipDetail['state'] ?? null;
+        $variantDetail['dropship_zip'] = $dropshipDetail['zip_code'] ?? null;
+        $variantDetail['dropship_country'] = $dropshipDetail['country'] ?? null;
+        $variantDetail['hazardous_enabled'] = $variantDbDetail['hazardous_enabled'] ?? 0;
+        $variantDetail['insurance'] = $variantDbDetail['insurance'] ?? 0;
         return $variantDetail;
     }
 
     public function getDropshipDetail($isDropshipEnabled, $dropshipLocation)
     {
         if ($isDropshipEnabled == 0 || blank($dropshipLocation)) {
-            return false;
+            return [];
         }
         $dropshipLocation = optional($this->dropships->where('id', $dropshipLocation)->first())->toArray();
         return $dropshipLocation;

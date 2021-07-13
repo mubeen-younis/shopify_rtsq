@@ -172,7 +172,7 @@ class ImportProducts
         if (blank($valueIndex)) {
             return null;
         }
-        return $line[$valueIndex];
+        return $line[$valueIndex] ?? null;
     }
 
     public function getQuoteMethod($line)
