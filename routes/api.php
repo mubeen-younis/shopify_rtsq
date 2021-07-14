@@ -93,6 +93,11 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         ///
         Route::post('/upload_csv_get_headers', [\App\Http\Controllers\CsvController::class, 'uploadCsvAndGetHeaders']);
         Route::post('/save_csv_mappings', [\App\Http\Controllers\CsvController::class, 'saveCsvMappings']);
+
+
+        /// Support Mail
+        Route::post('/send_support_mail', [\App\Http\Controllers\SupportController::class, 'sendSupportMail']);
+
     });
 });
 Route::post('/export_products', [\App\Http\Controllers\CsvController::class, 'exportProductsShopify']);

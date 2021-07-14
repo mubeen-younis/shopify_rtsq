@@ -15,6 +15,8 @@ class ProductSettingsController extends Controller
     public static $variantsInfo = [];
 
     public static $productTitle = '';
+    public static $productImage = '';
+
 
     public function getProductSettings(Request $request)
     {
@@ -30,6 +32,7 @@ class ProductSettingsController extends Controller
         return responseContent(arrayOfResponse(false, '', ['variants' => self::$variantsInfo,
             'product_id' => $productId,
             'title' => self::$productTitle,
+            'image' => self::$productImage,
             'dropships' => $dropshipLocations]));
 
 
@@ -59,6 +62,7 @@ class ProductSettingsController extends Controller
             Log::info('Shopify Error ' . jsonEncode($shopifyResponse));
             return arrayOfResponse(true, 'Product Not Found');
         }
+        self::$productImage = $shopifyResponse['product']['image']['src'] ?? null;
         self::$productTitle = $shopifyResponse['product']['title'];
         return $shopifyResponse['product']['variants'];
 
