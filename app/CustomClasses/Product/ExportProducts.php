@@ -105,7 +105,10 @@ class ExportProducts
             // $this->products = array_merge($this->products, collect($storeVariants)->flatten(1)->toArray());
             $this->products = array_merge($this->products, $storeProducts['products']);
             $this->checkLinkExists($shopifyResponse['headers']);
+            $count = 1;
             while ($this->linkExists) {
+                Log::info('Count Of Paginated Link' . $count);
+                $count++;
                 $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($this->paginationLink, $storeDetails['headers']);
                 if (isset($shopifyResponse['headers']['x-shopify-shop-api-call-limit']) && $shopifyResponse['headers']['x-shopify-shop-api-call-limit'][0] == $this->shopifyBucketSize) {
                     sleep($shopifyResponse['headers']['retry-after'][0] ?? $this->delayCall);
@@ -117,6 +120,7 @@ class ExportProducts
                 $this->products = array_merge($this->products, $storeProducts['products']);
                 $this->checkLinkExists($shopifyResponse['headers']);
             }
+            Log::info('Fetched all products and going to export');
             $this->exportProductVariants($this->products, $shop, $recieverEmail);
         }
     }
@@ -161,15 +165,19 @@ class ExportProducts
         if (!empty($products)) {
             $productChunks = collect($products)->chunk($this->fileLimit)->toArray();
             foreach ($productChunks as $chunkKey => $products) {
+                Log::info('Products Chunks Started '.$chunkKey);
                 $filePaths[] = $filePath = $this->getFilePath($chunkKey + 1);
                 $openCsvFile = fopen($filePath, 'w+');
                 $this->makeCsv($openCsvFile, $products);
                 fclose($openCsvFile);
             }
         }
+        Log::info('Added Lines to Csv and now making zip of');
         $zipFile = $this->makeZipArchive($filePaths);
+        Log::info('Saving File and Getting Link');
         $link = $this->saveFileAndGetLink($zipFile);
         $this->sendAttachmentLinkMail($link);
+        Log::info('Sent Attachment Link Mail');
 
     }
 
