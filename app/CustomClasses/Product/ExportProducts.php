@@ -91,6 +91,7 @@ class ExportProducts
 
     public function exportProductsShopify($shop, $recieverEmail)
     {
+        ini_set('memory_limit', '-1');
         $storeDetails = $this->shopifyFuncs->getStoreProducts($shop, $this->shopifyQueryString);
         Log::info('Details ' . jsonEncode($storeDetails));
         $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($storeDetails['endpoint'], $storeDetails['headers']);

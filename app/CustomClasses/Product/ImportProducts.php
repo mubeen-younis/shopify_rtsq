@@ -51,6 +51,7 @@ class ImportProducts
 
     public function processCsvImport($uuid)
     {
+        ini_set('memory_limit', '-1');
         $importCsvRow = ImportCsvFiles::getRowByUuid($uuid);
         if (blank($importCsvRow)) {
             Log::info('import csv row not found ' . $uuid);
