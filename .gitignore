@@ -71,3 +71,4 @@ yarn-error.log
 /storage/uploads
 /.idea
 /composer.lock
+/laravel-worker.conf

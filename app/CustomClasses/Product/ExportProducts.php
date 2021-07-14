@@ -299,7 +299,6 @@ class ExportProducts
 
     public function sendAttachmentLinkMail($link)
     {
-        // dd(123,$this->>recieverEmail);
         Mail::to($this->recieverEmail)->send(new CsvAttachmentlinkMail($link));
     }
 }

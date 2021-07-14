@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Constants\Constant;
 use App\CustomClasses\Product\ImportProducts;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -15,6 +16,8 @@ class ImportCsvJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public $importCsvUuid;
+
+    public $timeout = Constant::JOB_TIMEOUT;
 
     /**
      * Create a new job instance.

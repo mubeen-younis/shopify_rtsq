@@ -40,12 +40,6 @@ class CsvController extends Controller
 
     }
 
-    public function testCsvJob(Request $request)
-    {
-        new ExportCsvJob($request->all());
-    }
-
-
     public function uploadCsvAndGetHeaders(Request $request)
     {
         $file = $request->file('file');
@@ -89,7 +83,8 @@ class CsvController extends Controller
             //TODO: Not Found Response
             abort(404);
         }
-        if ($csv['is_expired'] == 1) {
+
+        if ($csv['is_expired'] == 1 || self::checkIsmorethen24Hours($csv->created_at)) {
             //TODO: Expiry Response
             abort(401);
         }
@@ -121,6 +116,22 @@ class CsvController extends Controller
     public function testImport()
     {
         (new ImportProducts())->processCsvImport('93ddd400-886c-44b5-9e57-5341e5824de6');
+    }
+
+    public function testCsvJob(Request $request)
+    {
+        new ExportCsvJob($request->all());
+    }
+
+    public static function checkIsmorethen24Hours($dateB)
+    {
+        $dateA = date('Y-m-d h:m:s');
+        $timediff = strtotime($dateA) - strtotime($dateB);
+
+        if ($timediff > 86400) {
+            return true;
+        }
+        return false;
     }
 
 }
