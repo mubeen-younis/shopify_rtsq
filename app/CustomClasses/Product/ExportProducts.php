@@ -111,8 +111,8 @@ class ExportProducts
                 $count++;
                 $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($this->paginationLink, $storeDetails['headers']);
                 if (isset($shopifyResponse['headers']['x-shopify-shop-api-call-limit']) && $shopifyResponse['headers']['x-shopify-shop-api-call-limit'][0] == $this->shopifyBucketSize) {
-                    Log::info('Sleeped header return   ' . $count);
-                    sleep($shopifyResponse['headers']['retry-after'][0] ?? $this->delayCall);
+                    Log::info('Sleeped header return foo   ' . $count);
+                    sleep(1);
                     $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($this->paginationLink, $storeDetails['headers']);
                 }
                 $storeProducts = jsonDecode($shopifyResponse['response'], true);
@@ -166,7 +166,7 @@ class ExportProducts
         if (!empty($products)) {
             $productChunks = collect($products)->chunk($this->fileLimit)->toArray();
             foreach ($productChunks as $chunkKey => $products) {
-                Log::info('Products Chunks Started '.$chunkKey);
+                Log::info('Products Chunks Started ' . $chunkKey);
                 $filePaths[] = $filePath = $this->getFilePath($chunkKey + 1);
                 $openCsvFile = fopen($filePath, 'w+');
                 $this->makeCsv($openCsvFile, $products);

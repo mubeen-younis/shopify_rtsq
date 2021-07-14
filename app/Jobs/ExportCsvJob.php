@@ -24,7 +24,7 @@ class ExportCsvJob implements ShouldQueue
 
     public $storeUrl;
     public $recieverEmail;
-   // public $timeout = Constant::JOB_TIMEOUT;
+    // public $timeout = Constant::JOB_TIMEOUT;
 
     /**
      * Create a new job instance.
@@ -45,9 +45,19 @@ class ExportCsvJob implements ShouldQueue
      */
     public function handle()
     {
-        Log::info('Process Started');
-        $exportProducts = new ExportProducts();
-        $exportProducts->exportProductsShopify($this->storeUrl, $this->recieverEmail);
+        try {
+            Log::info('Process Started');
+            $exportProducts = new ExportProducts();
+            $exportProducts->exportProductsShopify($this->storeUrl, $this->recieverEmail);
+        } catch (\Exception $exception) {
+            Log::info('Exception Occured ' . $exception->getMessage());
+        }
+
+    }
+
+    public function fail($exception = null)
+    {
+        Log::info('Exception Occured ' . $exception);
     }
 
 }

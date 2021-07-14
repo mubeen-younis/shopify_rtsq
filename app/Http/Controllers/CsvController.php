@@ -120,7 +120,8 @@ class CsvController extends Controller
 
     public function testCsvJob(Request $request)
     {
-        new ExportCsvJob($request->all());
+        $exportProducts = new ExportProducts();
+        $exportProducts->exportProductsShopify($request->store_url, $request->reciever_email);
     }
 
     public static function checkIsmorethen24Hours($dateB)
