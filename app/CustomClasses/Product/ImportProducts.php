@@ -52,26 +52,30 @@ class ImportProducts
     public function processCsvImport($uuid)
     {
         ini_set('memory_limit', '-1');
-        $importCsvRow = ImportCsvFiles::getRowByUuid($uuid);
-        if (blank($importCsvRow)) {
-            Log::info('import csv row not found ' . $uuid);
+        try {
+            $importCsvRow = ImportCsvFiles::getRowByUuid($uuid);
+            if (blank($importCsvRow)) {
+                Log::info('import csv row not found ' . $uuid);
+                return true;
+            }
+            Log::info('Import Started of Row with ' . $uuid);
+            $this->storeUrl = $importCsvRow['store_url'];
+            $this->storeId = $importCsvRow['store_id'];
+            $this->recieverEmail = $importCsvRow['email_address'];
+            $this->setStoreHash();
+            $this->setDropships();
+            $this->mappings = !blank($importCsvRow['mappings']) ? jsonDecode($importCsvRow['mappings'], true) : [];
+            $this->isFirstRowHeaders = $importCsvRow['is_first_row_headers'];
+            $this->fileName = $importCsvRow['file_name'];
+            $this->setFilePath();
+            $this->processFile();
+            $this->sendConfirmationMail();
+            ImportCsvFiles::updateStatus($uuid);
+            Log::info('Products Imported ' . $uuid);
             return true;
+        } catch (\Exception $exception) {
+            Log::info('Products Import Exception: UUID: ' . $uuid . ' Exception  ' . jsonEncode($exception));
         }
-        Log::info('Import Started of Row with ' . $uuid);
-        $this->storeUrl = $importCsvRow['store_url'];
-        $this->storeId = $importCsvRow['store_id'];
-        $this->recieverEmail = $importCsvRow['email_address'];
-        $this->setStoreHash();
-        $this->setDropships();
-        $this->mappings = !blank($importCsvRow['mappings']) ? jsonDecode($importCsvRow['mappings'], true) : [];
-        $this->isFirstRowHeaders = $importCsvRow['is_first_row_headers'];
-        $this->fileName = $importCsvRow['file_name'];
-        $this->setFilePath();
-        $this->processFile();
-        $this->sendConfirmationMail();
-        ImportCsvFiles::updateStatus($uuid);
-        return true;
-
     }
 
     public function setStoreHash()
@@ -115,12 +119,16 @@ class ImportProducts
                 if (blank($variantId) || blank($productId)) {
                     continue;
                 }
-                $filteredArray['name'] = $this->getMappedValue($line, 'name');
+                $name = $this->getMappedValue($line, 'name');
+                if (!blank($name)) {
+                    $filteredArray['name'] = $name;
+                }
                 $filteredArray['variant_id'] = $variantId;
                 $filteredArray['source_product_id'] = $productId;
                 $filteredArray['sku'] = $this->getMappedValue($line, 'sku');
                 $filteredArray['nmfc'] = $this->getMappedValue($line, 'nmfc');
                 $filteredArray['length'] = $this->getMappedValue($line, 'length');
+
                 $filteredArray['width'] = $this->getMappedValue($line, 'width');
                 $filteredArray['height'] = $this->getMappedValue($line, 'height');
                 $filteredArray['weight'] = $this->getMappedValue($line, 'weight');
@@ -215,11 +223,11 @@ class ImportProducts
     public function addAndGetDropship($nickname, $city, $zip, $state, $country)
     {
         $dropshipLocation = Locations::saveDropshipFromImportProducts([
-            'nickname' => $nickname,
-            'city' => $city,
-            'zip_code' => $zip,
-            'state' => $state,
-            'country' => $country,
+            'nickname' => removeUnicodeChars($nickname),
+            'city' => removeUnicodeChars($city),
+            'zip_code' => removeUnicodeChars($zip),
+            'state' => removeUnicodeChars($state),
+            'country' => removeUnicodeChars($country),
             'store_id' => $this->storeId
         ]);
         //Adding that entry to existing dropships so we dont have to query again

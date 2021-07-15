@@ -143,6 +143,12 @@ if (!function_exists('removeString')) {
         return preg_replace("/[^0-9]/", "", $word);
     }
 }
+if (!function_exists('removeUnicodeChars')) {
+    function removeUnicodeChars($word)
+    {
+        return preg_replace('/[\x00-\x1F\x80-\xFF]/', '', $word);
+    }
+}
 
 
 
