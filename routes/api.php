@@ -103,7 +103,7 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
 Route::post('/export_products', [\App\Http\Controllers\CsvController::class, 'exportProductsShopify']);
 Route::get('/testjob', [\App\Http\Controllers\CsvController::class, 'testCsvJob']);
 Route::get('/test_import', [\App\Http\Controllers\CsvController::class, 'testImport']);
-Route::post('/test_hit', [LocationsController::class, 'testHit']);
+Route::get('/test_hit', [LocationsController::class, 'testHit']);
 
 Route::get('/import_customer_data', [\App\Http\Controllers\QuoteController::class, 'importCustomerData']);
 Route::get('/run_commands', [\App\Http\Controllers\CommandsController::class, 'runCommand']);

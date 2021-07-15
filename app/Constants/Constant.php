@@ -8,7 +8,7 @@ class Constant
     const DROPSHIP = 2;
     const TEST_TYPE = 1;
     const JOB_TIMEOUT = 50000;
-    const APP_NAME = 'RTSQ';
+    const APP_NAME = 'Real Time Shipping Quotes';
     const GOOGLE_DISTANCE_MATRIX_API_KEY = 'AIzaSyAEpMbPnNPg2I2_X_65ulD9eHCH5KG7Exc';
     const GOOGLE_LOCATION_API_KEY = 'AIzaSyADPlm4GliK0B0HpHn6kKLJ2XAH7b3hd2w';
     const SMARTY_AUTH_ID = '08c1de68-5ad4-51e0-2347-570cffad9270';

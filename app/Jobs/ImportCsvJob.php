@@ -37,7 +37,7 @@ class ImportCsvJob implements ShouldQueue
      */
     public function handle()
     {
-        Log::info('Statrted Import ' . $this->importCsvUuid);
+        Log::info('Started Import ' . $this->importCsvUuid);
         (new ImportProducts())->processCsvImport($this->importCsvUuid);
     }
 }
