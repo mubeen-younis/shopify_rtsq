@@ -55,9 +55,5 @@ class ExportCsvJob implements ShouldQueue
 
     }
 
-    public function fail($exception = null)
-    {
-        Log::info('Exception Occured ' . $exception);
-    }
 
 }
