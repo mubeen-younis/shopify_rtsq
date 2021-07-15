@@ -157,7 +157,7 @@ class QuoteController extends Controller
         }
         $inStoreMiles = $locationInfo['instore_pickup_data']['miles'] ?? '';
         if ((!empty($inStoreMiles) && !empty($wareHouseDistanceInMiles)) &&
-            ($inStoreMiles <= $wareHouseDistanceInMiles)
+            ($inStoreMiles > $wareHouseDistanceInMiles)
         ) {
             $this->isInstoreEnabled = true;
         }
@@ -183,7 +183,7 @@ class QuoteController extends Controller
         $locDelMiles = $locationInfo['local_delivery_data']['miles'] ?? '';
 
         if ((!empty($locDelMiles) && !empty($wareHouseDistanceInMiles)) &&
-            ($locDelMiles <= $wareHouseDistanceInMiles)
+            ($locDelMiles > $wareHouseDistanceInMiles)
         ) {
             $this->isLocDelEnabled = true;
         }
