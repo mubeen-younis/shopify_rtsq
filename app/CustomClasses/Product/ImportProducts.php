@@ -145,9 +145,10 @@ class ImportProducts
                     $filteredArray['dropship_location'] = null;
                 }
                 $hazardous = trim($this->getMappedValue($line, 'hazardous_enabled'));
-                $filteredArray['hazardous_enabled'] = is_string($hazardous) ? 0 : $hazardous;
+                Log::info('hazardous '.$hazardous);
+                $filteredArray['hazardous_enabled'] = !empty($hazardous) && $hazardous==1 ? 1 : 0;
                 $insurance = trim($this->getMappedValue($line, 'insurance'));
-                $filteredArray['insurance'] = is_string($insurance) ? 0 : $insurance;
+                $filteredArray['insurance'] = !empty($insurance) && $insurance==1 ? 1 : 0;
                 $filteredArray['store_id'] = $this->storeId;
                 $filteredArray['settings'] = '{}';
                 $filteredArray['updated_at'] = now();

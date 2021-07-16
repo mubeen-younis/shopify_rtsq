@@ -43,7 +43,14 @@ class CsvController extends Controller
     public function uploadCsvAndGetHeaders(Request $request)
     {
         $file = $request->file('file');
+        $size = $file->getSize();
+        if ($size > 1000000) {
+            return responseContent(arrayOfResponse(true, 'File size must be less then one MB'));
+        }
         $extension = $file->getClientOriginalExtension();
+        if ($extension != "csv") {
+            return responseContent(arrayOfResponse(true, 'File extension must be .csv'));
+        }
         $store = trim($request->store_url);
         $firstLineHeaders = isset($request->has_headers) && $request->has_headers == 1 ? true : false;
         $storeHash = md5($store);

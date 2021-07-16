@@ -45,4 +45,8 @@ class Billing extends Model
         return self::where(['store_id' => $storeId, 'status' => 'active'])->exists();
     }
 
+    public static function getActivePlanIdFromStoreId($storeId)
+    {
+        return Billing::where('store_id', $storeId)->select('plan_id')->first()->plan_id;
+    }
 }

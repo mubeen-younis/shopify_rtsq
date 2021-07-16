@@ -14,4 +14,8 @@ class Constant
     const SMARTY_AUTH_ID = '08c1de68-5ad4-51e0-2347-570cffad9270';
     const SMARTY_AUTH_TOKEN = 'mWpMet3Osmtl4raNPJY8';
     const SUPPORT_MAIL = 'support@eniture.com';
+    const ACTIVE_PROVIDER_FLAG = 1;
+    const BASIC_PROVIDER_LIMIT = 1;
+    const STANDARD_PROVIDER_LIMIT = 3;
+    const ADVANCED_PROVIDER_LIMIT = 5;
 }

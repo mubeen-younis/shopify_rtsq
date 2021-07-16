@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Constants\Constant;
+use App\Http\Traits\PlansTrait;
 use App\Models\InstalledProviderCarrier;
 use App\Models\InstalledProviders;
 use Illuminate\Http\Request;
 
 class SettingsController extends Controller
 {
+    use PlansTrait;
+
     /**
      * @param Request $request
      * @param $provider
@@ -15,11 +19,17 @@ class SettingsController extends Controller
      */
     public function saveConnectionSettings(Request $request, $provider)
     {
+        $storeId = $request->store_id;
+        if (!isset($request['testType'])) {
+            if ($this->isPlanLimitReached($storeId)) {
+                return responseContent(arrayOfResponse(true, 'Plan limit reached ! You are not allowed to add more providers, deactivate an installed provider Or upgarade your plan'));
+            }
+        }
         $providerClass = $this->getProviderClass($provider);
         if (class_exists($providerClass)) {
             return $providerClass::saveConnectionSettings($request->all());
         } else {
-            return responseContent(['error' => true, 'message' => 'Class Not Found']);
+            return responseContent(arrayOfResponse(true, 'Class Not Found'));
         }
     }
 
@@ -34,21 +44,32 @@ class SettingsController extends Controller
         if (class_exists($providerClass)) {
             return $providerClass::saveQuoteSettings($request->all());
         } else {
-            return responseContent(['error' => true, 'message' => 'Class Not Found']);
+            return responseContent(arrayOfResponse(true, 'Class Not Found'));
         }
     }
 
+    /**
+     * @param Request $request
+     * @param $provider
+     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     */
     public function getQuoteSettings(Request $request, $provider)
     {
         $providerClass = self::getProviderClass($provider);
         if (class_exists($providerClass)) {
             return $providerClass::getQuoteSettings($request->all());
         } else {
-            return responseContent(['error' => true, 'message' => 'Class Not Found']);
+            return responseContent(arrayOfResponse(true, 'Class Not Found'));
+
         }
     }
 
 
+    /**
+     * @param Request $request
+     * @param $provider
+     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     */
     public static function saveEnabledCarriers(Request $request, $provider)
     {
         $installedProviderUuid = $request->installed_provider_id;
@@ -68,32 +89,4 @@ class SettingsController extends Controller
         return 'App\\CustomClasses\\' . $provider . '\\' . $provider;
     }
 
-
-
-    /*   public function saveConnectionSettings(Request $request, $provider)
-      {
-          // Making Function to Execute According to Provider
-          $varFunction = 'save' . $provider . 'ConSett';
-          return $this->$varFunction($request->all());
-      }*/
-
-    /*    public function saveFedexConSett($request)
-        {
-            if (!blank($request->testType)) {
-                $response = Fedex::testConnectionSettings($request);
-            } else {
-                $response = Fedex::saveConnectionSettings($request);
-            }
-            return responseContent($response);
-        }
-
-        public function saveTmsConSett($request)
-        {
-            if (!blank($request->testType)) {
-                $response = TmsLogistics::testConnectionSettings($request);
-            } else {
-                $response = TmsLogistics::saveConnectionSettings($request);
-            }
-            return responseContent($response);
-        }*/
 }

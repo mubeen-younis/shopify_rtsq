@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Constants\Constant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -53,7 +54,7 @@ class InstalledProviders extends Model
             $message = "Provider deactivated successfully";
         }
         self::where('uuid', $id)->update(['status' => $status]);
-        return responseContent(['error' => false, 'message' => $message]);
+        return arrayOfResponse(false, $message);
 
     }
 
@@ -120,5 +121,10 @@ class InstalledProviders extends Model
     {
         $insProv = self::join('providers', 'providers.id', 'installed_providers.provider_id')->where('installed_providers.id', $id)->select('providers.route')->first();
         return $insProv->route;
+    }
+
+    public static function countOfStoreActiveProviders($storeId)
+    {
+        return self::where(['store_id' => $storeId, 'status' => Constant::ACTIVE_PROVIDER_FLAG])->count();
     }
 }

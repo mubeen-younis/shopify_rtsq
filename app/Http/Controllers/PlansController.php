@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
+use App\Http\Traits\PlansTrait;
 use App\Models\Billing;
 use App\Models\Plan;
 use App\Models\Store;
@@ -11,6 +12,7 @@ use Illuminate\Http\Request;
 
 class PlansController extends Controller
 {
+    use PlansTrait;
 
     public $curlRequest;
     public $shopifyFuncs;
@@ -41,13 +43,17 @@ class PlansController extends Controller
     public function chargePlan(Request $request)
     {
         $planId = $request->plan_id;
+        $storeId = $request->store_id;
+        if (!$this->isPlanAllowedToDegrade($storeId, $planId)) {
+            return responseContent(arrayOfResponse(true, "You are not allowed to degrade your plan, First deactivate your providers which you don't want"));
+        }
         $shop = $request->shop;
         if (blank($planId) || blank($shop)) {
-            return responseContent(['error' => true, 'message' => 'No Charge Id or Shop']);
+            return responseContent(arrayOfResponse(true, 'No Charge Id or Shop'));
         }
         $planDetails = Plan::where('id', $planId)->first();
         if (blank($planId)) {
-            return responseContent(['error' => true, 'message' => 'No Plan Found']);
+            return responseContent(arrayOfResponse(true, 'No Plan Found'));
         }
         $request = $this->shopifyFuncs->recurringChargeDetails($planDetails, $shop);
         $shopifyResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
@@ -62,7 +68,6 @@ class PlansController extends Controller
                 'confirmation_url' => $decodedResp['recurring_application_charge']['confirmation_url']]);
         } else {
             return responseContent(['error' => true, 'message' => 'Something went wrong on creating a charge']);
-
         }
 
     }
