@@ -24,6 +24,8 @@ use App\Http\Middleware\EnsureWebhookIsValid;
 // Route for installing app
 
 
+Route::post('/validate_incoming_request', [InstallationController::class, 'validateRequest']);
+
 Route::post('/install_app', [InstallationController::class, 'installApp']);
 Route::post('/install_app_from_shopify', [InstallationController::class, 'installAppFromShopify']);
 Route::post('/update_billing_status', [\App\Http\Controllers\PlansController::class, 'updateBillingStatus']);
@@ -106,7 +108,7 @@ Route::get('/testjob', [\App\Http\Controllers\CsvController::class, 'testCsvJob'
 Route::get('/test_import', [\App\Http\Controllers\CsvController::class, 'testImport']);
 Route::get('/test_hit', [LocationsController::class, 'testHit']);
 
-Route::get('/import_customer_data', [\App\Http\Controllers\QuoteController::class, 'importCustomerData']);
+//Route::get('/import_customer_data', [\App\Http\Controllers\QuoteController::class, 'importCustomerData']);
 Route::get('/run_commands', [\App\Http\Controllers\CommandsController::class, 'runCommand']);
 
 
