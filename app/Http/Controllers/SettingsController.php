@@ -20,11 +20,17 @@ class SettingsController extends Controller
     public function saveConnectionSettings(Request $request, $provider)
     {
         $storeId = $request->store_id;
-        if (!isset($request['testType'])) {
-            if ($this->isPlanLimitReached($storeId)) {
-                return responseContent(arrayOfResponse(true, 'Plan limit reached ! You are not allowed to add more providers, deactivate an installed provider Or upgarade your plan'));
+        $action = $request->action;
+        $editProvider = $action =='edit_provider';
+
+        if(!$editProvider){
+            if (!isset($request['testType'])) {
+                if ($this->isPlanLimitReached($storeId)) {
+                    return responseContent(arrayOfResponse(true, 'Plan limit reached ! You are not allowed to add more providers, deactivate an installed provider Or upgrade your plan'));
+                }
             }
         }
+
         $providerClass = $this->getProviderClass($provider);
         if (class_exists($providerClass)) {
             return $providerClass::saveConnectionSettings($request->all());
