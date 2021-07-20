@@ -28,7 +28,6 @@ class WebhookController extends Controller
                 Log::info('Request Data Webhook:  ' . jsonEncode($this->requestParams));
                 $orderWidgetDataDb = $this->getOrderWidgetDataDb();
                 if (!blank($orderWidgetDataDb)) {
-                    Log::info('Passed Order Widget Data DB ' . jsonEncode($orderWidgetDataDb));
                     $writeQuoteDetails = $this->checkWriteQuoteDetails($orderWidgetDataDb);
                     if ($writeQuoteDetails) {
                         $shipments = $this->getOrderWidgetDetails($orderWidgetDataDb);
@@ -37,7 +36,6 @@ class WebhookController extends Controller
                             $notes = $providerClass::getProviderOrderWidgetData($shipments);
                             $this->updateNotesShopify($notes);
                         }
-
                     }
                 }
             }
