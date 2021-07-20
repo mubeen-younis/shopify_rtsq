@@ -34,7 +34,7 @@ class InstalledProviders extends Model
         return self::join('providers', 'providers.id', 'installed_providers.provider_id')
             ->leftjoin('provider_components', 'providers.id', 'provider_components.provider_id')
             ->join('stores', 'stores.id', 'installed_providers.store_id')
-            ->select('providers.*', 'installed_providers.id as installed_provider_id', 'installed_providers.uuid as uuid', 'installed_providers.nickname', 'provider_components.slug')
+            ->select('providers.*', 'installed_providers.id as installed_provider_id', 'installed_providers.status as status','installed_providers.uuid as uuid', 'installed_providers.nickname', 'provider_components.slug')
             ->where('installed_providers.id', $installedId)
             ->first();
     }
