@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\URL;
 
 class Endpoints
 {
-    protected static $wsQaEndpoint = 'https://eniture-qa.com/ws/index.php';
+    protected static $wsQaEndpoint = 'eniture-qa.com/ws/index.php';
     protected static $wsDevEndpoint = 'eniture-dev3.com/ws/index.php';
 
     public static function getFedexEndpoint()
