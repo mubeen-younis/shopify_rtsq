@@ -65,9 +65,9 @@ class TmsLogisticsCompileResults extends TmsLogistics
 
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
-        $this->isAlwaysLfg =  ($this->quoteSettings['always_quote_lift_gate_delivery'])?
+        $this->isAlwaysLfg = ($this->quoteSettings['always_quote_lift_gate_delivery']) ?
             true : false;
-        $this->isLfgResidential = ($this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'])?true:false;
+        $this->isLfgResidential = ($this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
 
         // Checking if liftgate as an option is enabled
         $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery']) ? true : false;
@@ -79,6 +79,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
         foreach ($originsRatesresponse as $locId => $tmsCarrierRates) {
 
             $tmsCarrierRates = jsonDecode($tmsCarrierRates);
+            Log::info('Tms Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($tmsCarrierRates));
             if (self::isErrorExists($tmsCarrierRates)) {
                 return [];
             }
@@ -92,7 +93,9 @@ class TmsLogisticsCompileResults extends TmsLogistics
                 $serviceArr[$carrierId] = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
 
             }
-
+            if (blank($serviceArr)) {
+                continue;
+            }
             $serviceArr = $this->applyRatingMethods($serviceArr);
             $groups[$locId] = $serviceArr;
         }
@@ -115,7 +118,6 @@ class TmsLogisticsCompileResults extends TmsLogistics
     public function getRatesServiceArray($ratesResponse, $locId, $originAndItems)
     {
         $this->priceDetails = [];
-        Log::info('rates response' . jsonEncode($ratesResponse));
         $serviceArr = [];
         $responsePrice = $ratesResponse->total_cost;
         $this->priceDetails['total_price'] = $this->addHandlingFee((str_replace(',', '', $responsePrice)),
@@ -162,12 +164,18 @@ class TmsLogisticsCompileResults extends TmsLogistics
         return $serviceArr;
     }
 
-    public function getAccessorials(){
+    public function getAccessorials()
+    {
         $accessorialsArray = [];
-        if($this->isResidential){$accessorialsArray[]='R';}
-        if($this->isAlwaysLfg || $this->isLfgResidential){$accessorialsArray[]='L';}
+        if ($this->isResidential) {
+            $accessorialsArray[] = 'R';
+        }
+        if ($this->isAlwaysLfg || $this->isLfgResidential) {
+            $accessorialsArray[] = 'L';
+        }
         return $accessorialsArray;
     }
+
     public function getLiftgatePrice($surchargeDetail)
     {
         foreach ($surchargeDetail as $accessor) {
@@ -235,7 +243,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
             $liftgateArr = collect(array_column($rates, 'liftgate'));
             $cheapestLfgService = $liftgateArr->where('total_price', $liftgateArr->min('total_price'))->first();
             $checkoutLabel = $this->quoteSettings['label_as'] . $cheapestLfgService['transit'];
-            $cheapestLfgService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ?  $checkoutLabel : $cheapestLfgService['service_name'];
+            $cheapestLfgService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestLfgService['service_name'];
             $serviceArr['liftgate'][] = $cheapestLfgService;
         }
 

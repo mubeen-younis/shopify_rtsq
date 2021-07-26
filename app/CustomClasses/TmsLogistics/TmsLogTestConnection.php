@@ -11,6 +11,7 @@ use function Symfony\Component\Translation\t;
 class TmsLogTestConnection
 {
     protected $curlRequest;
+    protected static $protocol = "https://";
 
     public function __construct()
     {
@@ -39,7 +40,7 @@ class TmsLogTestConnection
 
     public static function getRequest($params)
     {
-        $endPoint = Endpoints::getTmsLogEndpoint();
+        $endPoint = self::$protocol . Endpoints::getTmsLogEndpoint();
         $data = [
             'platform' => 'shopify',
             'dont_auth' => '1',
