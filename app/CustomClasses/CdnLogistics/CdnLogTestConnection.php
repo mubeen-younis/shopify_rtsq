@@ -9,6 +9,7 @@ use App\CustomClasses\CurlRequest;
 class CdnLogTestConnection
 {
     protected $curlRequest;
+    protected static $protocol = "https://";
 
     public function __construct()
     {
@@ -37,8 +38,7 @@ class CdnLogTestConnection
 
     public static function getRequest($params)
     {
-        //TODO: Will Get From DB
-        $endPoint = Endpoints::getCdnLogEndpoint();
+        $endPoint = self::$protocol . Endpoints::getCdnLogEndpoint();
         $data = array(
             'requestKey' => md5(time()),
             'carrierName' => 'cdnLogistics',

@@ -72,3 +72,4 @@ yarn-error.log
 /.idea
 /composer.lock
 /laravel-worker.conf
+/laravel-worker.conf
