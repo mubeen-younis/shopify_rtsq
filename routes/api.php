@@ -24,6 +24,8 @@ use App\Http\Middleware\EnsureWebhookIsValid;
 // Route for installing app
 
 
+Route::post('/validate_incoming_request', [InstallationController::class, 'validateRequest']);
+
 Route::post('/install_app', [InstallationController::class, 'installApp']);
 Route::post('/install_app_from_shopify', [InstallationController::class, 'installAppFromShopify']);
 Route::post('/update_billing_status', [\App\Http\Controllers\PlansController::class, 'updateBillingStatus']);
@@ -50,7 +52,7 @@ Route::middleware([EnsureWebhookIsValid::class])->group(function () {
 // Middleware for verifying signed signature in jwt
 Route::middleware([EnsureTokenIsValid::class])->group(function () {
     Route::get('/get_plans', [\App\Http\Controllers\PlansController::class, 'getPlans']);
-    Route::post('/charge_plan', [\App\Http\Controllers\PlansController::class, 'chargePlan']);
+
 
     // Providers
     Route::get('/get_providers', [\App\Http\Controllers\ProvidersController::class, 'getProviders']);
@@ -58,8 +60,9 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
     //Installed Providers
     Route::get('/get_store_providers', [\App\Http\Controllers\InstalledProviderController::class, 'getStoreInstalledProviders']);
     Route::get('/get_provider_conn_sett', [\App\Http\Controllers\InstalledProviderController::class, 'getProviderConnSettings']);
-    Route::post('/update_ins_prov_status', [\App\Http\Controllers\InstalledProviderController::class, 'updateInstalledProviderStatus']);
     Route::middleware([\App\Http\Middleware\EnsureStoreIsValid::class])->group(function () {
+        Route::post('/charge_plan', [\App\Http\Controllers\PlansController::class, 'chargePlan']);
+        Route::post('/update_ins_prov_status', [\App\Http\Controllers\InstalledProviderController::class, 'updateInstalledProviderStatus']);
         // Connection Settings
         // Will save , update and test connection settings of all carriers
         Route::post('/save_conn_sett/{provider}', [\App\Http\Controllers\SettingsController::class, 'saveConnectionSettings']);
@@ -93,15 +96,20 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         ///
         Route::post('/upload_csv_get_headers', [\App\Http\Controllers\CsvController::class, 'uploadCsvAndGetHeaders']);
         Route::post('/save_csv_mappings', [\App\Http\Controllers\CsvController::class, 'saveCsvMappings']);
+
+
+        /// Support Mail
+        Route::post('/send_support_mail', [\App\Http\Controllers\SupportController::class, 'sendSupportMail']);
+
     });
 });
 Route::post('/export_products', [\App\Http\Controllers\CsvController::class, 'exportProductsShopify']);
 Route::get('/testjob', [\App\Http\Controllers\CsvController::class, 'testCsvJob']);
 Route::get('/test_import', [\App\Http\Controllers\CsvController::class, 'testImport']);
-Route::post('/test_hit', [LocationsController::class, 'testHit']);
+Route::get('/test_hit', [LocationsController::class, 'testHit']);
 
-Route::get('/import_customer_data', [\App\Http\Controllers\QuoteController::class, 'importCustomerData']);
-
+//Route::get('/import_customer_data', [\App\Http\Controllers\QuoteController::class, 'importCustomerData']);
+Route::get('/run_commands', [\App\Http\Controllers\CommandsController::class, 'runCommand']);
 
 
 

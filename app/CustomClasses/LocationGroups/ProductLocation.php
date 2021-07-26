@@ -36,7 +36,7 @@ class ProductLocation
             $item = array_merge($item, $productSettings);
             // if items weight greater then 150 will be treat as ltl
             if ($item['quote_as_parcel']) {
-                $item['quote_as_ltl'] = $item['weight'] > 150 ? true : false;
+                $item['quote_as_ltl'] = ($item['weight'] * $item['quantity']) > 150 ? true : false;
             }
 
             $item['total_weight'] = self::calculateTotalWeight($item);

@@ -14,6 +14,7 @@ class ProductSettings extends Migration
     public function up()
     {
         Schema::create('product_settings', function (Blueprint $table) {
+            $table->engine = 'InnoDB';
             $table->increments('id');
             $table->string('name', 100)->nullable();
             $table->bigInteger('variant_id')->unique();

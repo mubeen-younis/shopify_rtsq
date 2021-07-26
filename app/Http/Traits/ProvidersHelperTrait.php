@@ -116,11 +116,6 @@ trait ProvidersHelperTrait
         return response()->json($cc);
     }
 
-    public function getHazmatString()
-    {
-        return ' | Hazardous Material';
-    }
-
     public static function providersCurl($provRequestArray)
     {
         $chs = [];

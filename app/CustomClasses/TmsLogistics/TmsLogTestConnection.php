@@ -6,6 +6,7 @@ namespace App\CustomClasses\TmsLogistics;
 use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
 use App\Models\InstalledProviders;
+use Illuminate\Support\Facades\Log;
 use function Symfony\Component\Translation\t;
 
 class TmsLogTestConnection
@@ -27,8 +28,11 @@ class TmsLogTestConnection
     public function getTestConResponse($params)
     {
         $request = self::getRequest($params);
+        Log::info('TMS Test Connection Request- '.jsonEncode($request));
+        Log::info('TMS Test Connection Endpoint- '.$request['endpoint']);
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
+        Log::info('TMS Test Connection Response- '.jsonEncode($providerResp));
         $providerResp = jsonDecode($providerResp['response'], true);
         if ((isset($providerResp['severity']) && $providerResp['severity'] == "ERROR") || blank($providerResp)) {
             $message = /*$providerResp['Message'] ??*/

@@ -35,8 +35,8 @@ class InstallationController extends Controller
         // CarrierService::registerCarrierService($shop);
         $clientId = config('app.SHOPIFY_CLIENT_ID');
         $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
-        Log::info('Client id'. jsonEncode($clientId));
-        Log::info('Client id'. jsonEncode($clientSecret));
+        Log::info('Client id' . jsonEncode($clientId));
+        Log::info('Client id' . jsonEncode($clientSecret));
         $postRequest = [
             'client_id' => $clientId,
             'client_secret' => $clientSecret,
@@ -103,10 +103,8 @@ class InstallationController extends Controller
         $computedHmac = hash_hmac('sha256', http_build_query($params), $secretKey);
         // Use hmac data to check that the response is from Shopify or not
         if (hash_equals($hmac, $computedHmac)) {
-            Log::info('Shopify installation validated');
             return true;
         } else {
-            Log::info('Shopify installation not validated');
             return false;
         }
     }
@@ -136,6 +134,18 @@ class InstallationController extends Controller
     public function testToken()
     {
         dd('ok');
+    }
+
+    public function validateRequest(Request $request)
+    {
+        $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
+        if ($this->validateIncomingRequest($request->all(), $clientSecret)) {
+            Log::info('Valid Request   ' . jsonEncode($request->all()));
+            return responseContent(arrayOfResponse(false, 'Valid Request'));
+        } else {
+            Log::info(' Not Valid Request   ' . jsonEncode($request->all()));
+            return responseContent(arrayOfResponse(true, 'Not Valid Request'));
+        }
     }
 
 }

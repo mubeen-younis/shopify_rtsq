@@ -10,6 +10,7 @@ use App\Models\InstalledProviderCarrier;
 use App\Models\Locations;
 use App\Models\ProductSettings;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -323,9 +324,7 @@ class LocationsController extends Controller
         echo 23;
     }
 
-    public function testHit()
-    {
-        return response()->json(['jfjjff']);
-    }
+
+
 
 }

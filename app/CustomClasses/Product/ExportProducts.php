@@ -91,6 +91,7 @@ class ExportProducts
 
     public function exportProductsShopify($shop, $recieverEmail)
     {
+        ini_set('memory_limit', '-1');
         $storeDetails = $this->shopifyFuncs->getStoreProducts($shop, $this->shopifyQueryString);
         Log::info('Details ' . jsonEncode($storeDetails));
         $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($storeDetails['endpoint'], $storeDetails['headers']);
@@ -105,10 +106,14 @@ class ExportProducts
             // $this->products = array_merge($this->products, collect($storeVariants)->flatten(1)->toArray());
             $this->products = array_merge($this->products, $storeProducts['products']);
             $this->checkLinkExists($shopifyResponse['headers']);
+            $count = 1;
             while ($this->linkExists) {
+                Log::info('Count Of Paginated Link' . $count);
+                $count++;
                 $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($this->paginationLink, $storeDetails['headers']);
                 if (isset($shopifyResponse['headers']['x-shopify-shop-api-call-limit']) && $shopifyResponse['headers']['x-shopify-shop-api-call-limit'][0] == $this->shopifyBucketSize) {
-                    sleep($shopifyResponse['headers']['retry-after'][0] ?? $this->delayCall);
+                    Log::info('Sleeped header return foo   ' . $count);
+                    sleep(1);
                     $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($this->paginationLink, $storeDetails['headers']);
                 }
                 $storeProducts = jsonDecode($shopifyResponse['response'], true);
@@ -117,6 +122,7 @@ class ExportProducts
                 $this->products = array_merge($this->products, $storeProducts['products']);
                 $this->checkLinkExists($shopifyResponse['headers']);
             }
+            Log::info('Fetched all products and going to export');
             $this->exportProductVariants($this->products, $shop, $recieverEmail);
         }
     }
@@ -161,15 +167,19 @@ class ExportProducts
         if (!empty($products)) {
             $productChunks = collect($products)->chunk($this->fileLimit)->toArray();
             foreach ($productChunks as $chunkKey => $products) {
+                Log::info('Products Chunks Started ' . $chunkKey);
                 $filePaths[] = $filePath = $this->getFilePath($chunkKey + 1);
                 $openCsvFile = fopen($filePath, 'w+');
                 $this->makeCsv($openCsvFile, $products);
                 fclose($openCsvFile);
             }
         }
+        Log::info('Added Lines to Csv and now making zip of');
         $zipFile = $this->makeZipArchive($filePaths);
+        Log::info('Saving File and Getting Link');
         $link = $this->saveFileAndGetLink($zipFile);
         $this->sendAttachmentLinkMail($link);
+        Log::info('Sent Attachment Link Mail');
 
     }
 
@@ -227,36 +237,32 @@ class ExportProducts
     {
         $variantDbDetail = $variantsDbDetail->where('variant_id', $variant['id'])
                 ->where('source_product_id', $variant['product_id'])->first() ?? [];
-        /*$variantDbDetail = collect($variantsDbDetail)->where('variant_id', $variant['id'])
-                ->where('source_product_id', $variant['product_id'])->first() ?? [];*/
         $variantDetail['name'] = $variant['title'] == "Default Title" ? $product['title'] : $variant['title'];
-        $variantDetail['variant_id'] = 'V' . $variant['id'] ?? '';
-        $variantDetail['product_id'] = 'P' . $variant['product_id'] ?? '';
-        $variantDetail['sku'] = $variant['sku'] ?? '';
-        if (!empty($variantDbDetail)) {
-            $variantDetail['nmfc'] = $variantDbDetail['nmfc'] ?? '';
-            $variantDetail['length'] = $variantDbDetail['length'] ?? '';
-            $variantDetail['width'] = $variantDbDetail['width'] ?? '';
-            $variantDetail['height'] = $variantDbDetail['height'] ?? '';
-            $variantDetail['weight'] = $variantDbDetail['weight'] ?? '';
-            $variantDetail['quote_method'] = $variantDbDetail['quote_as_ltl'] == 1 ? 'L' : ($variantDbDetail['quote_as_parcel'] == 1 ? 'S' : '');
-            $variantDetail['freight_class'] = $variantDbDetail['freight_class'] ?? '';
-            $dropshipDetail = self::getDropshipDetail($variantDbDetail['dropship_enabled'] ?? 0, $variantDbDetail['dropship_location'] ?? '');
-            $variantDetail['dropship_nickname'] = $dropshipDetail['nickname'] ?? '';
-            $variantDetail['dropship_city'] = $dropshipDetail['city'] ?? '';
-            $variantDetail['dropship_state'] = $dropshipDetail['state'] ?? '';
-            $variantDetail['dropship_zip'] = $dropshipDetail['zip_code'] ?? '';
-            $variantDetail['dropship_country'] = $dropshipDetail['country'] ?? '';
-            $variantDetail['hazardous_enabled'] = $variantDbDetail['hazardous_enabled'] ?? 0;
-            $variantDetail['insurance'] = $variantDbDetail['insurance'] ?? 0;
-        }
+        $variantDetail['variant_id'] = 'V' . $variant['id'] ?? null;
+        $variantDetail['product_id'] = 'P' . $variant['product_id'] ?? null;
+        $variantDetail['sku'] = $variant['sku'] ?? null;
+        $variantDetail['nmfc'] = $variantDbDetail['nmfc'] ?? null;
+        $variantDetail['length'] = $variantDbDetail['length'] ?? null;
+        $variantDetail['width'] = $variantDbDetail['width'] ?? null;
+        $variantDetail['height'] = $variantDbDetail['height'] ?? null;
+        $variantDetail['weight'] = $variantDbDetail['weight'] ?? null;
+        $variantDetail['quote_method'] = !empty($variantDbDetail) ? ($variantDbDetail['quote_as_ltl'] == 1 ? 'L' : ($variantDbDetail['quote_as_parcel'] == 1 ? 'S' : null)) : null;
+        $variantDetail['freight_class'] = $variantDbDetail['freight_class'] ?? null;
+        $dropshipDetail = self::getDropshipDetail($variantDbDetail['dropship_enabled'] ?? 0, $variantDbDetail['dropship_location'] ?? null);
+        $variantDetail['dropship_nickname'] = $dropshipDetail['nickname'] ?? null;
+        $variantDetail['dropship_city'] = $dropshipDetail['city'] ?? null;
+        $variantDetail['dropship_state'] = $dropshipDetail['state'] ?? null;
+        $variantDetail['dropship_zip'] = $dropshipDetail['zip_code'] ?? null;
+        $variantDetail['dropship_country'] = $dropshipDetail['country'] ?? null;
+        $variantDetail['hazardous_enabled'] = $variantDbDetail['hazardous_enabled'] ?? 0;
+        $variantDetail['insurance'] = $variantDbDetail['insurance'] ?? 0;
         return $variantDetail;
     }
 
     public function getDropshipDetail($isDropshipEnabled, $dropshipLocation)
     {
         if ($isDropshipEnabled == 0 || blank($dropshipLocation)) {
-            return false;
+            return [];
         }
         $dropshipLocation = optional($this->dropships->where('id', $dropshipLocation)->first())->toArray();
         return $dropshipLocation;
@@ -303,7 +309,6 @@ class ExportProducts
 
     public function sendAttachmentLinkMail($link)
     {
-        // dd(123,$this->>recieverEmail);
         Mail::to($this->recieverEmail)->send(new CsvAttachmentlinkMail($link));
     }
 }

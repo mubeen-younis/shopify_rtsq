@@ -157,7 +157,7 @@ class QuoteController extends Controller
         }
         $inStoreMiles = $locationInfo['instore_pickup_data']['miles'] ?? '';
         if ((!empty($inStoreMiles) && !empty($wareHouseDistanceInMiles)) &&
-            ($inStoreMiles <= $wareHouseDistanceInMiles)
+            ($inStoreMiles > $wareHouseDistanceInMiles)
         ) {
             $this->isInstoreEnabled = true;
         }
@@ -183,7 +183,7 @@ class QuoteController extends Controller
         $locDelMiles = $locationInfo['local_delivery_data']['miles'] ?? '';
 
         if ((!empty($locDelMiles) && !empty($wareHouseDistanceInMiles)) &&
-            ($locDelMiles <= $wareHouseDistanceInMiles)
+            ($locDelMiles > $wareHouseDistanceInMiles)
         ) {
             $this->isLocDelEnabled = true;
         }
@@ -334,7 +334,7 @@ class QuoteController extends Controller
                 $filtArr['height'] = $product->product_height ?? null;
                 $filtArr['weight'] = $product->product_weight ?? null;
                 $filtArr['quote_as_ltl'] = $product->freight_enable ?? 0;
-                $filtArr['quote_as_parcel'] = $product->small_enable ?? 1;
+                $filtArr['quote_as_parcel'] = $product->small_enable ?? 0;
                 $filtArr['freight_class'] = $product->product_freight_class ?? null;
                 $filtArr['dropship_enabled'] = $product->dropship_enable ?? 0;
                 if (!empty($product->dropship_location) && $product->dropship_location != 0) {
@@ -343,7 +343,7 @@ class QuoteController extends Controller
                 $filtArr['hazardous_enabled'] = $product->hazardous_enable ?? 0;
                 $filtArr['insurance'] = 0;
                 // TODO: Will Change Accordingly
-                $filtArr['store_id'] = 15;
+                $filtArr['store_id'] = 2;
                 $filtArr['settings'] = jsonEncode([]);
                 $productVariants[] = $filtArr;
             }
