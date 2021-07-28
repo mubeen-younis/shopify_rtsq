@@ -61,6 +61,8 @@ class Endpoints
     public static function chargeRedirectUrl()
     {
         if (App::environment('local')) {
+            return 'monolithic-app-ui.eniture-dev3.com/approveCharge';
+        } elseif (App::environment('local_amr')) {
             return 'rtsq-ui.eniture-dev3.com/approveCharge';
         } elseif (App::environment('staging')) {
             return 'rtsq.eniture-qa.com/approveCharge';
