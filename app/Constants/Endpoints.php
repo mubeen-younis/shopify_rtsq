@@ -61,12 +61,17 @@ class Endpoints
     public static function chargeRedirectUrl()
     {
         if (App::environment('local')) {
-            return 'monolithic-app-ui.eniture-dev3.com/approveCharge';
+            return 'rtsq-ui.eniture-dev3.com/approveCharge';
         } elseif (App::environment('staging')) {
             return 'rtsq.eniture-qa.com/approveCharge';
         } else {
             return 'rtsq.eniture.com/approveCharge';
         }
+    }
+
+    public static function hubspotUrl()
+    {
+       return 'https://eniture.com/ws/eniture/hubspot/hubspot.php';
     }
 
 }
