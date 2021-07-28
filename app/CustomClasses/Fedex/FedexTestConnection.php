@@ -6,11 +6,13 @@ namespace App\CustomClasses\Fedex;
 use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
 use App\Models\InstalledProviders;
+use Illuminate\Support\Facades\Log;
 use function Symfony\Component\Translation\t;
 
 class FedexTestConnection
 {
     protected $curlRequest;
+    protected static $protocol = "https://";
 
     public function __construct()
     {
@@ -33,6 +35,7 @@ class FedexTestConnection
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
         $providerResp = jsonDecode($providerResp['response'], true);
+        Log::info('Fedex Test Response '.jsonEncode($providerResp));
         if ((isset($providerResp['severity']) && $providerResp['severity'] == "ERROR") || blank($providerResp)) {
             $message = /*$providerResp['Message'] ??*/
                 "Not Valid Credentials";
@@ -47,7 +50,11 @@ class FedexTestConnection
      */
     public static function getRequest($params)
     {
-        $endPoint = Endpoints::getFedexEndpoint();
+        $endPoint = self::$protocol . Endpoints::getFedexEndpoint();
+        $billingCountry = $params['billing_address']['country'] ?? null;
+        $billingCountry = strtoupper($billingCountry) == "US" ? "USA" : (strtoupper($billingCountry) == "CA" ? "CAN" : $billingCountry);
+        $physicalCountry = $locationInfo['physical_address']['country'] ?? null;
+        $physicalCountry = strtoupper($physicalCountry) == "US" ? "USA" : (strtoupper($physicalCountry) == "CA" ? "CAN" : $physicalCountry);
         $data = array(
             'requestKey' => md5(time()),
             'carrierName' => 'fedex',
@@ -56,28 +63,28 @@ class FedexTestConnection
             'platform' => 'shopify',
             'key' => $params['authentication_key'] ?? '',
             'password' => $params['password'] ?? '',
-            'AccountNumber' => $params['account_number'] ?? '',
+            'AccountNumber' => $params['billing_account_number'] ?? '',
             'MeterNumber' => $params['meter_number'] ?? '',
-            'billingLineAddress' => '87 Elizabeth Avenue',
-            'billingCity' => 'St. Johns',
-            'billingState' => 'NF',
-            'billingZip' => 'A1B1R6',
-            'billingCountry' => 'CA',
+            'billingLineAddress' => $params['billing_address']['address'] ?? '',
+            'billingCity' => $params['billing_address']['city'] ?? '',
+            'billingState' => $params['billing_address']['state'] ?? '',
+            'billingZip' => $params['billing_address']['zip_code'] ?? '',
+            'billingCountry' => 'US',
             'receiverLineAddress' => '1202 Chalet Ln',
             'receiverCity' => 'HOUSTON',
             'receiverState' => 'TX',
             'receiverZip' => '77009',
             'receiverCountry' => 'US',
             'shippingChargesBy' => 'SENDER',
-            'shippingChargesAccount' => '771325912',
-            'third_party_account' => '',
+            'shippingChargesAccount' => $params['shipper_account_number'] ?? '',
+            'third_party_account' => $params['third_party_account_number'] ?? '',
             'freightAccountType' => 'SENDER',
-            'physicalAddress' => '87 Elizabeth Avenue',
-            'physicalCity' => 'St. Johns',
-            'physicalStateOrProvinceCode' => 'NF',
-            'physicalPostalCode' => 'A1B1R6',
-            'physicalCountry' => 'CA',
-            'accountType' => 'shipper',
+            'physicalAddress' => $params['physical_address']['address'] ?? '',
+            'physicalCity' => $params['physical_address']['city'] ?? '',
+            'physicalStateOrProvinceCode' => $params['physical_address']['state'] ?? '',
+            'physicalPostalCode' => $params['physical_address']['zip_code'] ?? '',
+            'physicalCountry' => 'US',
+            'accountType' => 'shipper', // thirdParty / shipper
             'shipmentDate' => '05/17/2021',
             'transactionId' => '1620844508',
             'role' => 'SHIPPER',
@@ -118,6 +125,7 @@ class FedexTestConnection
             'unique_key' => md5(time()),
             'serverName' => 'harold-snow.myshopify.com',
         );
+        Log::info('Fedex Test Request '.jsonEncode($data));
 // convert array to build query
         $requestData = http_build_query($data);
 

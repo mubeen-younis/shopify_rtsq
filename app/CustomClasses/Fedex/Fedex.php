@@ -47,7 +47,12 @@ class Fedex extends CarrierProviders
 
     public static function getProviderRatesResponse($response, $providerId, $objectData)
     {
-        dd(26, $response, $providerId);
+        return FedexCompileResults::getRatesResponse($response, $providerId, $objectData);
+    }
+
+    public static function getProviderOrderWidgetData($orderData)
+    {
+        return FedexCompileOrderWidget::formatOrderWidgetNotes($orderData);
     }
 
 

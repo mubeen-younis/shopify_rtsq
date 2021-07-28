@@ -52,7 +52,7 @@ if (!function_exists('removeKeyValues')) {
 if (!function_exists('removeCommonKeys')) {
     function removeCommonKeys()
     {
-        return ['provider_id', 'testType', 'store_id', 'store_url', 'installed_provider_id', 'providerRoute'];
+        return ['provider_id', 'testType', 'store_id', 'store_url', 'installed_provider_id', 'providerRoute', 'action'];
     }
 }
 

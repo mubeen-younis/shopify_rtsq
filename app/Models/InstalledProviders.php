@@ -61,8 +61,8 @@ class InstalledProviders extends Model
     public static function getStoreInstalledProvidersById($id)
     {
         return self::join('providers', 'providers.id', 'installed_providers.provider_id')
-            ->leftjoin('provider_components', 'providers.id', 'provider_components.provider_id')
             ->join('stores', 'stores.id', 'installed_providers.store_id')
+            ->leftjoin('provider_components', 'providers.id', 'provider_components.provider_id')
             ->leftjoin('quote_settings', 'quote_settings.installed_provider_id', 'installed_providers.id')
             ->leftjoin('installed_multi_carrier_providers', 'installed_multi_carrier_providers.installed_provider_id', 'installed_providers.id')
             ->select('providers.*', 'installed_providers.id as installed_provider_id', 'installed_providers.nickname'

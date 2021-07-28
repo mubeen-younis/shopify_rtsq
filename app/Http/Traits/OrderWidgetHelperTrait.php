@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Traits;
+
 use Illuminate\Support\Str;
 use App\Models\Locations;
 
@@ -9,7 +10,7 @@ use App\Models\Locations;
  */
 trait OrderWidgetHelperTrait
 {
-    public function get3plCarrierString($key,$shipment)
+    public function get3plCarrierString($key, $shipment)
     {
         $textString = '';
         $origin = $shipment['origin'] ?? null;
@@ -27,11 +28,10 @@ trait OrderWidgetHelperTrait
         return $textString;
     }
 
-    public function getNormalCarrierString($key,$shipment)
+    public function getNormalCarrierString($key, $shipment)
     {
         $textString = '';
         $origin = $shipment['origin'] ?? null;
-
         $textString .= $origin ? $this->formatAddressString($key, $origin) : '';
         $service = $shipment['service'];
         $textString .= $service['service_name'] . ' ' . $this->formatPriceString($service);
@@ -42,7 +42,8 @@ trait OrderWidgetHelperTrait
         return $textString;
     }
 
-    public function finalizeNotes($shipmentCount,$shipment,$textString){
+    public function finalizeNotes($shipmentCount, $shipment, $textString)
+    {
         $notes = [];
         $shipWidgetHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Origin & Services';
         $notes[$shipWidgetHeading] = $textString;
@@ -51,10 +52,12 @@ trait OrderWidgetHelperTrait
         $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
         return $notes;
     }
+
     public function getHazmatString()
     {
         return ' | Hazardous Material';
     }
+
     /**
      * Format the address string
      *
@@ -115,9 +118,9 @@ trait OrderWidgetHelperTrait
      *
      * @return string
      */
-    public function getAccessorialString($value)
+    public function getAccessorialString($serviceDetail)
     {
-        $accessorials = isset($value['accessorials']) ? $value['accessorials'] : [];
+        $accessorials = isset($serviceDetail['accessorials']) ? $serviceDetail['accessorials'] : [];
 
         $deliveryLabels = [
             'R' => 'Residential Delivery',
@@ -129,14 +132,22 @@ trait OrderWidgetHelperTrait
             'resPickup' => 'Residential Pickup',
             'lfgPickup' => 'Lift Gate Pickup',
             'tailgate' => 'Tailgate Delivery',
-            'insideDelivery' => 'Inside Delivery'
+            'insideDelivery' => 'Inside Delivery',
+            'T' => ''
         ];
         $accessorialsStr = ' | ';
 
         foreach ($accessorials as $value) {
-            if (empty($value))
+            if (empty($value)) {
                 continue;
-            $accessorialsStr .= $deliveryLabels[trim($value)] . ' | ';
+            }
+            $value = trim($value);
+            // Added For Hold At Terminal
+            if ($value == "T") {
+                $accessorialsStr .= $serviceDetail['description'] . ' | ';
+            } else {
+                $accessorialsStr .= $deliveryLabels[$value] . ' | ';
+            }
         }
         $accessorialsStr = rtrim($accessorialsStr, ' | ');
         return $accessorialsStr;
@@ -160,6 +171,7 @@ trait OrderWidgetHelperTrait
 
         return $itemsStr;
     }
+
     /**
      * Format Rating method to string
      *
