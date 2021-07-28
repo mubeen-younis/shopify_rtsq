@@ -71,7 +71,11 @@ class Endpoints
 
     public static function hubspotUrl()
     {
-       return 'https://eniture.com/ws/eniture/hubspot/hubspot.php';
+        if (App::environment('production')) {
+            return 'https://eniture.com/ws/eniture/hubspot/hubspot.php';
+        }
+         else {
+            return 'https://eniture-qa.com/ws/eniture/hubspot/hubspot.php';
+        }
     }
-
 }

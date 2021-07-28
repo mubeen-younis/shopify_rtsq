@@ -21,6 +21,17 @@ class HubspotController extends Controller
         $this->curlRequest = new CurlRequest();
         $this->shopifyFuncs = new ShopifyFunctions();
     }
+
+    /**
+     * @return array
+     */
+    public static function getLeadStatus($status): array
+    {
+        $typeData['leadStatus'] = $status;
+        $typeData['lifecycle'] = 'customer';
+        return $typeData;
+    }
+
     /**
      * @param string $type
      *
@@ -28,49 +39,15 @@ class HubspotController extends Controller
      */
     public function updateProduct($shop)
     {
-        $hubspotPropertyAppName = Constant::HUBSPOT_PROPERTY_APP_NAME;
-        $trialPkgApp = '';
-        $purchasedApp = '';
-        $currentDate = date('Y-m-d');
         $customerData = HubspotCustomers::getData($shop);
-
+        Log::info('Plan change hubspot request');
         Log::info('$customerData from DB' . jsonEncode($customerData));
-
-        $request = $this->shopifyFuncs->getAllRecurringChargeDetails($shop);
-        $shopifyResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
-            $request['request'], $request['headers'], $request['method'], false);
-        $appChargesHistory = jsonDecode($shopifyResp['response'], true);
-
-        if (isset($appChargesHistory['recurring_application_charges'])) {
-            $shiftedChargesArray = array_shift($appChargesHistory['recurring_application_charges']);
-            Log::info('$shiftedChargesArray' . jsonEncode($shiftedChargesArray));
-            if ($shiftedChargesArray['status'] == 'active' && $shiftedChargesArray['billing_on'] <= $currentDate) {
-                $purchasedApp = $hubspotPropertyAppName;
-            } elseif ($shiftedChargesArray['status'] == 'active' && $shiftedChargesArray['billing_on'] > $currentDate) {
-                $trialPkgApp = $hubspotPropertyAppName;
-            } elseif ($shiftedChargesArray['status'] == 'pending' && $shiftedChargesArray['trial_days'] <= 0) {
-                $purchasedApp = $hubspotPropertyAppName;
-            } elseif ($shiftedChargesArray['status'] == 'pending' && $shiftedChargesArray['trial_days'] > 0) {
-                $trialPkgApp = $hubspotPropertyAppName;
-            }
-            Log::info('$purchasedApp' . jsonEncode($purchasedApp));
-            Log::info('$trialPkgApp' . jsonEncode($trialPkgApp));
-        }
-        $request = $this->shopifyFuncs->getShopDetails($shop);
-        $shopifyResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
-            $request['request'], $request['headers'], $request['method'], false);
-        $shopData = jsonDecode($shopifyResp['response'], true);
-        $shopData = $shopData['shop']??[];
-        Log::info('$shopData from Shopify' . jsonEncode($shopData));
-        $typeData['leadStatus'] = 'Active';
-        $typeData['lifecycle'] = 'customer';
-
+         $appChargesHistory = $this->getAppChargesHistory($shop);
+        list($purchasedApp, $trialPkgApp) = $this->getTrialOrPurchasedApp($appChargesHistory);
+        $shopData = $this->getShopData($shop);
+        $typeData = self::getLeadStatus('Active');
         $hubspotResp = $this->updateHubspotWs($customerData, $typeData, $trialPkgApp, $purchasedApp,'',$shopData);
-
-        if ((isset($hubspotResp['SUCCESS']) && $hubspotResp['SUCCESS'] == 'success') && (!isset($customerData['hubspot_id']) || (isset($customerData['hubspot_id']) && $customerData['hubspot_id'] == 0))) {
-            $customerData['hubspot_id'] = $hubspotResp['CONTACTID'];
-        }
-        HubspotCustomers::addOrUpdateCustomer($shop,$shopData,$customerData['hubspot_id']);
+        $this->updateHubDataDb($hubspotResp, $customerData, $shop, $shopData);
     }
     /**
      * update data on hubspot
@@ -81,73 +58,21 @@ class HubspotController extends Controller
      *
      * @return array updated data from hubspot
      */
-    public function updateHubspotWs($customerData,$typeData,$trialPkgApp, $purchasedApp,$deletedApp='',$shopData = array())
+    public function updateHubspotWs(array $customerData, $typeData, $trialPkgApp, $purchasedApp, $deletedApp='', $shopData = array())
     {
-        $nameArr = explode(' ', $shopData['shop_owner']);
-        $fName = (isset($nameArr[0]) ? $nameArr[0] : '');
-        $lName = '';
-        if (isset($nameArr[1])) {
-            unset($nameArr[0]);
-            $lName = implode(' ', $nameArr);
-        }
-        // First check if email and domain name matches
-        $match = $this->isDomainMatch($shopData['email'], $shopData['domain']);
-        $postData = array(
-            'contactProperties' => array(
-                //'company' => 'dev-amr-rtsq-2',
-                'company' => $shopData['name'],
-                'website' => $shopData['myshopify_domain'],
-                //'website' => 'dev-amr-rtsq-2.myshopify.com',
-                'email' => $shopData['email'],
-                //'email' => 'ammar@eniture-dev.com',
-                'firstname' => 'Ammar',
-                //firstname' => $fName,
-                'lastname' => 'Umer',
-                //'lastname' => $lName,
-                'city' => $shopData['city'],
-                'state' => $shopData['province_code'] ?? $shopData['province'],
-                'email_company_domains_match' => $match,
-                'zip' => $shopData['zip'],
-                'country' => $shopData['country_code'],
-                'address' => $shopData['address1'],
-                'phone' => $shopData['phone'],
-                'shipment_per_week' => '',
-                'hs_lead_status' => $typeData['leadStatus'],
-                'lifecyclestage' => $typeData['lifecycle'],
-                'product_trials' => $trialPkgApp,
-                'products_purchased' => $purchasedApp,
-                'products_lost' => $deletedApp
-            ),
-        );
-
-        if (isset($customerData['hubspot_id']) && $customerData['hubspot_id'] > 0) {
-            $postData['contactProperties']['contact_id'] = $customerData['hubspot_id'];;
-        }
-        dump($postData);
-
-        Log::info('$postData' . jsonEncode($postData));
-        $postString = http_build_query($postData);
-        $shopifyResp = $this->curlRequest->enSingleCurlRequest(Endpoints::hubspotUrl(),
-            $postString,array('Expect:'),'POST', false);
-        $wsHubspotResponse = jsonDecode($shopifyResp['response'], true);
-        Log::info('$wsHubspotResponse' . jsonEncode($wsHubspotResponse));
-        return $wsHubspotResponse;
+        $postData = $this->formatPostData($shopData, $typeData, $trialPkgApp, $purchasedApp, $deletedApp, $customerData);
+        return $this->getWsResponse($postData);
     }
 
     public static function deleteProduct($shop,$shopData){
         Log::info('Hubspot Customer App Deletion Request');
         Log::info('$shopData from shopify'.jsonEncode($shopData));
-        $hubspotPropertyAppName = Constant::HUBSPOT_PROPERTY_APP_NAME;
-        $deletedApp = $hubspotPropertyAppName;
-        $typeData['leadStatus'] = 'Lost';
-        $typeData['lifecycle'] = 'customer';
+        $deletedApp = Constant::HUBSPOT_PROPERTY_APP_NAME;
+        $typeData = self::getLeadStatus('Lost');
         $customerData = HubspotCustomers::getData($shop);
         Log::info('$customerData from DB' . jsonEncode($customerData));
         $hubspotResp = (new self)->updateHubspotWs($customerData, $typeData, '', '',$deletedApp,$shopData);
-        if ((isset($hubspotResp['SUCCESS']) && $hubspotResp['SUCCESS'] == 'success') && (!isset($customerData['hubspot_id']) || (isset($customerData['hubspot_id']) && $customerData['hubspot_id'] == 0))) {
-            $customerData['hubspot_id'] = $hubspotResp['CONTACTID'];
-        }
-        HubspotCustomers::addOrUpdateCustomer($shop,$shopData,$customerData['hubspot_id']);
+        (new self)->updateHubDataDb($hubspotResp, $customerData, $shop, $shopData);
     }
     /**
      * It will match the user's registered email with its registered domain and
@@ -189,6 +114,139 @@ class HubspotController extends Controller
         }
     }
 
+    /**
+     * @param $shop
+     * @return array
+     */
+    public function getAppChargesHistory($shop): array
+    {
+        $request = $this->shopifyFuncs->getAllRecurringChargeDetails($shop);
+        $shopifyResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
+            $request['request'], $request['headers'], $request['method'], false);
+        return jsonDecode($shopifyResp['response'], true);
+    }
+
+    /**
+     * @param $shop
+     * @return array|mixed
+     */
+    public function getShopData($shop)
+    {
+        $request = $this->shopifyFuncs->getShopDetails($shop);
+        $shopifyResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
+            $request['request'], $request['headers'], $request['method'], false);
+        $shopData = jsonDecode($shopifyResp['response'], true);
+        $shopData = $shopData['shop'] ?? [];
+        Log::info('$shopData from Shopify' . jsonEncode($shopData));
+        return $shopData;
+    }
+
+    /**
+     * @param array $hubspotResp
+     * @param array $customerData
+     * @param $shop
+     * @param $shopData
+     */
+    public function updateHubDataDb(array $hubspotResp, array $customerData, $shop, $shopData): void
+    {
+        if ((isset($hubspotResp['SUCCESS']) && $hubspotResp['SUCCESS'] == 'success') && (!isset($customerData['hubspot_id']) || (isset($customerData['hubspot_id']) && $customerData['hubspot_id'] == 0))) {
+            $customerData['hubspot_id'] = $hubspotResp['CONTACTID'];
+        }
+        HubspotCustomers::addOrUpdateCustomer($shop, $shopData, $customerData['hubspot_id']);
+    }
+
+    /**
+     * @param array $appChargesHistory
+     * @return string[]
+     */
+    public function getTrialOrPurchasedApp(array $appChargesHistory): array
+    {
+        $hubspotPropertyAppName = Constant::HUBSPOT_PROPERTY_APP_NAME;
+        $trialPkgApp = '';
+        $purchasedApp = '';
+        $currentDate = date('Y-m-d');
+        if (isset($appChargesHistory['recurring_application_charges'])) {
+            $shiftedChargesArray = array_shift($appChargesHistory['recurring_application_charges']);
+            Log::info('$shiftedChargesArray' . jsonEncode($shiftedChargesArray));
+            if ($shiftedChargesArray['status'] == 'active' && $shiftedChargesArray['billing_on'] <= $currentDate) {
+                $purchasedApp = $hubspotPropertyAppName;
+            } elseif ($shiftedChargesArray['status'] == 'active' && $shiftedChargesArray['billing_on'] > $currentDate) {
+                $trialPkgApp = $hubspotPropertyAppName;
+            } elseif ($shiftedChargesArray['status'] == 'pending' && $shiftedChargesArray['trial_days'] <= 0) {
+                $purchasedApp = $hubspotPropertyAppName;
+            } elseif ($shiftedChargesArray['status'] == 'pending' && $shiftedChargesArray['trial_days'] > 0) {
+                $trialPkgApp = $hubspotPropertyAppName;
+            }
+            Log::info('$purchasedApp' . jsonEncode($purchasedApp));
+            Log::info('$trialPkgApp' . jsonEncode($trialPkgApp));
+        }
+        return array($purchasedApp, $trialPkgApp);
+    }
+
+    /**
+     * @param array $postData
+     * @return array|bool|float|int|mixed|object|string|null
+     */
+    public function getWsResponse(array $postData)
+    {
+        Log::info('$postData' . jsonEncode($postData));
+        $postString = http_build_query($postData);
+        Log::info('Endpoint Hubspot' . jsonEncode(Endpoints::hubspotUrl()));
+        $shopifyResp = $this->curlRequest->enSingleCurlRequest(Endpoints::hubspotUrl(),
+            $postString, array('Expect:'), 'POST', false);
+        $wsHubspotResponse = jsonDecode($shopifyResp['response'], true);
+        Log::info('$wsHubspotResponse' . jsonEncode($wsHubspotResponse));
+        return $wsHubspotResponse;
+    }
+
+    /**
+     * @param $shopData
+     * @param $typeData
+     * @param $trialPkgApp
+     * @param $purchasedApp
+     * @param $deletedApp
+     * @param array $customerData
+     * @return array|array[]
+     */
+    public function formatPostData($shopData, $typeData, $trialPkgApp, $purchasedApp, $deletedApp, array $customerData): array
+    {
+        $nameArr = explode(' ', $shopData['shop_owner']);
+        $fName = ($nameArr[0] ?? '');
+        $lName = '';
+        if (isset($nameArr[1])) {
+            unset($nameArr[0]);
+            $lName = implode(' ', $nameArr);
+        }
+        // First check if email and domain name matches
+        $match = $this->isDomainMatch($shopData['email'], $shopData['domain']);
+        $postData = array(
+            'contactProperties' => array(
+                'company' => $shopData['name'],
+                'website' => $shopData['myshopify_domain'],
+                'email' => $shopData['email'],
+                'firstname' => $fName,
+                'lastname' => $lName,
+                'city' => $shopData['city'],
+                'state' => $shopData['province_code'] ?? $shopData['province'],
+                'email_company_domains_match' => $match,
+                'zip' => $shopData['zip'],
+                'country' => $shopData['country_code'],
+                'address' => $shopData['address1'],
+                'phone' => $shopData['phone'],
+                'shipment_per_week' => '',
+                'hs_lead_status' => $typeData['leadStatus'],
+                'lifecyclestage' => $typeData['lifecycle'],
+                'product_trials' => $trialPkgApp,
+                'products_purchased' => $purchasedApp,
+                'products_lost' => $deletedApp
+            ),
+        );
+
+        if (isset($customerData['hubspot_id']) && $customerData['hubspot_id'] > 0) {
+            $postData['contactProperties']['contact_id'] = $customerData['hubspot_id'];;
+        }
+        return $postData;
+    }
 
 
 }

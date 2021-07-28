@@ -11,7 +11,7 @@ class HubspotCustomers extends Model
     use HasFactory;
 
     protected $table = "hubspot_customers";
-    protected $fillable = ['shop', 'domain', 'shop_raw_info','timestamp','hubspot_id'];
+    protected $fillable = ['shop', 'domain', 'shop_raw_info','hubspot_id'];
     public static function getData($shop)
     {
         $customers = HubspotCustomers::where(['shop' => $shop])->first();
