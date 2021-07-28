@@ -5,16 +5,18 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
+use App\Models\Store;
 
 class HubspotCustomers extends Model
 {
     use HasFactory;
 
     protected $table = "hubspot_customers";
-    protected $fillable = ['shop', 'domain', 'shop_raw_info','hubspot_id'];
+    protected $fillable = ['store_id', 'domain', 'shop_raw_info','hubspot_id'];
     public static function getData($shop)
     {
-        $customers = HubspotCustomers::where(['shop' => $shop])->first();
+        $storeId = Store::getStoreIdFromShop($shop);
+        $customers = HubspotCustomers::where(['store_id' => $storeId])->first();
         if (!blank($customers)) {
             return $customers->toArray();
         }
@@ -22,9 +24,10 @@ class HubspotCustomers extends Model
     }
     public static function addOrUpdateCustomer($shop, $shopData,$hubspotId)
     {
-        $storeWhere = ["shop" => $shop];
+        $storeId = Store::getStoreIdFromShop($shop);
+        $storeWhere = ["store_id" => $storeId];
         $customer = HubspotCustomers::firstOrNew($storeWhere);
-        $customer->shop = $shop;
+        $customer->store_id = $storeId;
         $customer->domain = $shopData['domain'];
         $customer->hubspot_id = $hubspotId;
         $customer->shop_raw_info = json_encode($shopData);
