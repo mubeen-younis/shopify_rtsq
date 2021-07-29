@@ -20,19 +20,26 @@ class CdnLogisticsCompileResults extends CdnLogistics
     public $isMultiShipment;
     public $priceDetails;
     public $quoteSettings;
+    /**
+     * @var false
+     * Check whether is destination is residential or always quote residential delivery
+     */
     public $isResidential;
     public $currency;
     public $orderWidgetDetails;
     /**
      * @var false
+     * Automatically detect residential addresses
      */
     public $isAutoResidential;
     /**
      * @var bool
+     * Always quote lift gate delivery
      */
     public $isAlwaysLfg;
     /**
      * @var bool
+     *  Always include lift gate delivery when a residential address is detected
      */
     public $isLfgResidential;
 
@@ -106,7 +113,8 @@ class CdnLogisticsCompileResults extends CdnLogistics
             $deliveryEstimates = $this->quoteSettings['show_delivery_estimate'] ? $ratesResponse->busdays : '0';
             $transit = ($deliveryEstimates > 0) ? " (Estimated transit time of " . $deliveryEstimates . " business days.)" : "";
             $label = ($this->quoteSettings['label_as'] == '') ? 'Freight ' : $this->quoteSettings['label_as'] . ' ';
-            $serviceArr['normal'] = $this->getServiceArray($label, $transit, $this->priceDetails['total_price_without_liftgate'], 1, 'nrm');
+            $normalPrice = $this->isAlwaysLfg ? $this->priceDetails['total_price'] : ($this->isLfgResidential ? $this->priceDetails['total_price'] : $this->priceDetails['total_price_without_liftgate']);
+            $serviceArr['normal'] = $this->getServiceArray($label, $transit, $normalPrice, 1, 'nrm');
             $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
             $serviceArr['normal']['service_name'] = $this->isAutoResidential ?
                 $serviceArr['normal']['service_name'] . $suffix :

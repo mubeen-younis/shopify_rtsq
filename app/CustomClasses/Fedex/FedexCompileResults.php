@@ -25,17 +25,23 @@ class FedexCompileResults extends Fedex
     public $orderWidgetDetails;
     /**
      * @var false
+     * Automatically detect residential addresses
      */
     public $isAutoResidential;
     /**
      * @var bool
+     * Always quote lift gate delivery
      */
     public $isAlwaysLfg;
     /**
      * @var bool
+     *  Always include lift gate delivery when a residential address is detected
      */
     public $isLfgResidential;
-
+    /**
+     * @var bool
+     *  Flag for hold at terminal
+     */
     public $holdAtTerminal;
 
     public function __construct()
@@ -143,7 +149,8 @@ class FedexCompileResults extends Fedex
         $transit = $this->getDeliveryEstimates($ratesResponse);
         $fedexServiceType = $this->getFedexServiceType($serviceType);
         $label = $this->quoteSettings['label_as'] != null ? $this->quoteSettings['label_as'] . ' ' . $fedexServiceType . ' ' : 'Freight ' . $fedexServiceType . ' ';
-        $serviceArr['normal'] = $this->getServiceArray($label, $transit, $this->priceDetails['total_price_without_liftgate'], 1, 'nrm');
+        $normalPrice = $this->isAlwaysLfg ? $this->priceDetails['total_price'] : ($this->isLfgResidential ? $this->priceDetails['total_price'] : $this->priceDetails['total_price_without_liftgate']);
+        $serviceArr['normal'] = $this->getServiceArray($label, $transit, $normalPrice, 1, 'nrm');
         $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
         $serviceArr['normal']['service_name'] = $this->isAutoResidential ?
             $serviceArr['normal']['service_name'] . $suffix :
@@ -232,7 +239,7 @@ class FedexCompileResults extends Fedex
         $totalPrice = $this->addHandlingFee((str_replace(',', '', $holdAtTerminalResponse->totalNetCharge)),
             $this->quoteSettings['hold_at_terminal_price'] ?? 0);
         $holdTerminal = [
-            'service_name' => $label .$transit. ' (T)',
+            'service_name' => $label . $transit . ' (T)',
             'total_price' => $totalPrice,
             'description' => 'Hold at terminal | ' . $description
         ];

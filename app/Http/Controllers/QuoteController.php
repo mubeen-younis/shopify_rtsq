@@ -37,6 +37,7 @@ class QuoteController extends Controller
     public $finalRatesResponse = [];
 
     public $isDestResidential = false;
+    public $autoResidential = false;
     public $residentialSettings = [];
 
     public $isInstoreEnabled = false;
