@@ -51,7 +51,7 @@ trait PlansTrait
     public function isPlanAllowedToDegrade($storeId, $planId): bool
     {
         $activePlanId = Billing::getActivePlanIdFromStoreId($storeId);
-        if (blank($planId)) {
+        if (blank($activePlanId)) {
             return true;
         }
         if ($planId > $activePlanId) {
@@ -72,5 +72,6 @@ trait PlansTrait
                 return false;
             }
         }
+        return true;
     }
 }
