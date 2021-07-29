@@ -105,6 +105,18 @@ class FedexCompileQuotes
         );
         $cutOffDetails = self::getShipDateTime($quoteSettings);
         $data = array_merge($data, $cutOffDetails);
+        if (isset($quoteSettings['weight_of_handling_unit']) && !blank($quoteSettings['weight_of_handling_unit'])) {
+            $data['handlingUnitWeight'] = $quoteSettings['weight_of_handling_unit'];
+        }
+        if (isset($quoteSettings['max_weight_per_handling_unit']) && !blank($quoteSettings['max_weight_per_handling_unit'])) {
+            $data['maxWeightPerHandlingUnit'] = $quoteSettings['max_weight_per_handling_unit'];
+        }
+
+        $discountEnable = (isset($quoteSettings['account_discount']) && $quoteSettings['account_discount'] == 2) ? 1 : 0;
+        $percentDiscount = isset($quoteSettings['incentive_discount_percentage']) ? $quoteSettings['incentive_discount_percentage'] : '';
+        if ($discountEnable == 1 && !blank($percentDiscount)) {
+            $data['percentDiscount'] = $percentDiscount;
+        }
 // convert array to build query
         $requestData = http_build_query($data);
         return ['endpoint' => $endPoint,

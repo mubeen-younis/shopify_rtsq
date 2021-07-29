@@ -110,7 +110,6 @@ class FedexCompileResults extends Fedex
 
         // Checking if responses and groups are greater then 1 then treating as multi shipment
         if ($this->isMultiShipment && count($groups) > 1) {
-            dd('multi', $groups);
             $this->rates = $this->sumServiceRatesForMultiSHip($groups);
         } else {
             $this->rates = $this->singleShipmentRates($serviceArr);
@@ -214,6 +213,8 @@ class FedexCompileResults extends Fedex
 
         // Only get numbers (miles) from the string
         $miles = (float)$milesText;
+        // Get transit date or days according to quoteSettings
+        $transit = $this->getDeliveryEstimates($holdAtTerminalResponse);
 
         // Initialize the empty address string
         $address = '';
@@ -231,7 +232,7 @@ class FedexCompileResults extends Fedex
         $totalPrice = $this->addHandlingFee((str_replace(',', '', $holdAtTerminalResponse->totalNetCharge)),
             $this->quoteSettings['hold_at_terminal_price'] ?? 0);
         $holdTerminal = [
-            'service_name' => $label . ' (T)',
+            'service_name' => $label .$transit. ' (T)',
             'total_price' => $totalPrice,
             'description' => 'Hold at terminal | ' . $description
         ];
@@ -288,31 +289,102 @@ class FedexCompileResults extends Fedex
 
     public function sumServiceRatesForMultiSHip($groups)
     {
+        /*
+         * Grouping Services According to Service Type
+         *
+         * e.g fedex_freight_priority
+         * */
+        $filteredArray = [];
+        foreach ($groups as $locId => $services) {
+            foreach ($services as $serviceType => $rates) {
+                $filteredArray[$serviceType][] = $rates;
+            }
 
-        $normalArr = array_column($groups, 'normal');
-        $normalOrderWidgetDet = call_user_func_array('array_merge', array_column($normalArr, 'order_widget_details'));
-        // dd(2, $normalArr, $normalOrderWidgetDet);
-        if ($this->lfgAsOptionEnable) {
-            $liftgateArr = array_column($groups, 'liftgate');
-            $liftgateOrderWidgetDet = call_user_func_array('array_merge', array_column($liftgateArr, 'order_widget_details'));
         }
         $multiResp = [];
-        $normalSum = self::sumQuoteTypes($groups, 'normal', 'total_price');
-        if ($normalSum > 0) {
-            $multiResp['normal'] = $this->getServiceArray('Freight', '', $normalSum, 1, 'ms');
-            $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
-            $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'] . $suffix : $multiResp['normal']['service_name'];
-            $multiResp['normal']['description'] = $this->isAutoResidential ? $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
-            $multiResp['normal']['accessorials'] = $this->getAccessorials();
-            $multiResp['normal']['order_widget_details'] = $normalOrderWidgetDet;
+        $normalPrioritySum = 0;
+        $liftgatePrioritySum = 0;
+        $holdAtTermPrioritySum = 0;
+        /*
+         * Checking if customer enabled fedex priority and fedex priority is there in results
+         *
+         * Making SUm of all priorities service types e.g normal,liftgate,hold at terminal
+         * */
+        if (isset($filteredArray['fedex_freight_priority'])) {
+            $priorityArray = $filteredArray['fedex_freight_priority'];
+            $normalPrioritySum = self::sumQuoteTypes($priorityArray, 'normal', 'total_price');
+            if ($normalPrioritySum > 0) {
+                $normalArr = array_column($priorityArray, 'normal');
+                $normalOrderWidgetDet = call_user_func_array('array_merge', array_column($normalArr, 'order_widget_details'));
+                $multiResp['normal'] = $this->getServiceArray('Freight', '', $normalPrioritySum, 1, 'ms');
+                $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
+                $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'] . $suffix : $multiResp['normal']['service_name'];
+                $multiResp['normal']['description'] = $this->isAutoResidential ? $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
+                $multiResp['normal']['accessorials'] = $this->getAccessorials();
+                $multiResp['normal']['order_widget_details'] = $normalOrderWidgetDet;
+            }
+            $liftgatePrioritySum = self::sumQuoteTypes($priorityArray, 'liftgate', 'total_price');
+            if ($liftgatePrioritySum > 0 && $this->lfgAsOptionEnable) {
+                $liftgateArr = array_column($priorityArray, 'liftgate');
+                $liftgateOrderWidgetDet = call_user_func_array('array_merge', array_column($liftgateArr, 'order_widget_details'));
+                $multiResp['liftgate'] = $this->getServiceArray('Freight', '', $liftgatePrioritySum, 1, 'ms');
+                $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'] . ' (R|L)' : $multiResp['liftgate']['service_name'] . ' (L)';
+                $multiResp['liftgate']['description'] = $this->isAutoResidential ? 'with residential and liftgate delivery' : 'with liftgate delivery';
+                $multiResp['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
+                $multiResp['liftgate']['order_widget_details'] = $liftgateOrderWidgetDet;
+            }
+            $holdAtTermPrioritySum = self::sumQuoteTypes($priorityArray, 'hold_at_term', 'total_price');
+            if ($holdAtTermPrioritySum > 0 && $this->holdAtTerminal) {
+                $holdAtTermArr = array_column($priorityArray, 'hold_at_term');
+                $holdAtTermOrderWidgetDet = call_user_func_array('array_merge', array_column($holdAtTermArr, 'order_widget_details'));
+                $multiResp['hold_at_term'] = $this->getServiceArray('Freight', '', $holdAtTermPrioritySum, 1, 'ms');
+                $multiResp['hold_at_term']['service_name'] = $multiResp['hold_at_term']['service_name'] . ' (T)';
+                $multiResp['hold_at_term']['description'] = '';
+                $multiResp['hold_at_term']['accessorials'] = ['T'];
+                $multiResp['hold_at_term']['order_widget_details'] = $holdAtTermOrderWidgetDet;
+            }
         }
-        $liftgateSum = self::sumQuoteTypes($groups, 'liftgate', 'total_price');
-        if ($liftgateSum > 0 && $this->lfgAsOptionEnable) {
-            $multiResp['liftgate'] = $this->getServiceArray('Freight', '', $liftgateSum, 1, 'ms');
-            $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'] . ' (R|L)' : $multiResp['liftgate']['service_name'] . ' (L)';
-            $multiResp['liftgate']['description'] = $this->isAutoResidential ? 'with residential and liftgate delivery' : 'with liftgate delivery';
-            $multiResp['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
-            $multiResp['liftgate']['order_widget_details'] = $liftgateOrderWidgetDet;
+        /*
+         * Checking if Fedex Economy Service is there
+         *
+         *
+         * if fedex economies normal service sum is less than fedex priorities normal service sum then overriding the data of multiresponse of normal
+            * if fedex economies liftgate service sum is less than fedex priorities liftgate service sum then overriding the data of multiresponse of liftgate
+
+         * */
+        if (isset($filteredArray['fedex_freight_economy'])) {
+            $economyArray = $filteredArray['fedex_freight_economy'];
+            $normalEconomySum = self::sumQuoteTypes($economyArray, 'normal', 'total_price');
+            if ($normalEconomySum > 0 && ($normalPrioritySum == 0 || $normalPrioritySum > $normalEconomySum)) {
+                $normalArr = array_column($economyArray, 'normal');
+                $normalOrderWidgetDet = call_user_func_array('array_merge', array_column($normalArr, 'order_widget_details'));
+                $multiResp['normal'] = $this->getServiceArray('Freight', '', $normalEconomySum, 1, 'ms');
+                $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
+                $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'] . $suffix : $multiResp['normal']['service_name'];
+                $multiResp['normal']['description'] = $this->isAutoResidential ? $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
+                $multiResp['normal']['accessorials'] = $this->getAccessorials();
+                $multiResp['normal']['order_widget_details'] = $normalOrderWidgetDet;
+            }
+            $liftgateEconomySum = self::sumQuoteTypes($economyArray, 'liftgate', 'total_price');
+            if (($liftgateEconomySum > 0 && $this->lfgAsOptionEnable) && ($liftgatePrioritySum == 0 || $liftgatePrioritySum > $liftgateEconomySum)) {
+                $liftgateArr = array_column($economyArray, 'liftgate');
+                $liftgateOrderWidgetDet = call_user_func_array('array_merge', array_column($liftgateArr, 'order_widget_details'));
+                $multiResp['liftgate'] = $this->getServiceArray('Freight', '', $liftgateEconomySum, 1, 'ms');
+                $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'] . ' (R|L)' : $multiResp['liftgate']['service_name'] . ' (L)';
+                $multiResp['liftgate']['description'] = $this->isAutoResidential ? 'with residential and liftgate delivery' : 'with liftgate delivery';
+                $multiResp['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
+                $multiResp['liftgate']['order_widget_details'] = $liftgateOrderWidgetDet;
+            }
+            $holdAtTermEconomySum = self::sumQuoteTypes($economyArray, 'hold_at_term', 'total_price');
+            if (($holdAtTermEconomySum > 0 && $this->holdAtTerminal) && ($holdAtTermPrioritySum == 0 || $holdAtTermPrioritySum > $holdAtTermEconomySum)) {
+                $holdAtTermArr = array_column($economyArray, 'hold_at_term');
+                $holdAtTermOrderWidgetDet = call_user_func_array('array_merge', array_column($holdAtTermArr, 'order_widget_details'));
+                $multiResp['hold_at_term'] = $this->getServiceArray('Freight', '', $holdAtTermEconomySum, 1, 'ms');
+                $multiResp['hold_at_term']['service_name'] = $multiResp['hold_at_term']['service_name'] . ' (T)';
+                $multiResp['hold_at_term']['description'] = '';
+                $multiResp['hold_at_term']['accessorials'] = ['T'];
+                $multiResp['hold_at_term']['order_widget_details'] = $holdAtTermOrderWidgetDet;
+            }
         }
         return array_values($multiResp);
     }
