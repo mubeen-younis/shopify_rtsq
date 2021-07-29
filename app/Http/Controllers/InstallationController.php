@@ -7,13 +7,17 @@ use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
 use App\CustomClasses\Webhooks\CarrierService;
 use App\CustomClasses\Webhooks\Webhooks;
+use App\Models\HubspotCustomers;
 use App\Models\Store;
+use App\Http\Controllers\HubspotController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 class InstallationController extends Controller
 {
     public $curlRequest;
+    public $shopifyFuncs;
+    public $hubspotController;
 
     /**
      * InstallationController constructor.
@@ -21,6 +25,7 @@ class InstallationController extends Controller
     public function __construct()
     {
         $this->curlRequest = new CurlRequest();
+        $this->shopifyFuncs = new ShopifyFunctions();
     }
 
     /**
@@ -36,7 +41,7 @@ class InstallationController extends Controller
         $clientId = config('app.SHOPIFY_CLIENT_ID');
         $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
         Log::info('Client id' . jsonEncode($clientId));
-        Log::info('Client id' . jsonEncode($clientSecret));
+        Log::info('Client secret' . jsonEncode($clientSecret));
         $postRequest = [
             'client_id' => $clientId,
             'client_secret' => $clientSecret,
@@ -47,13 +52,14 @@ class InstallationController extends Controller
             $endPoint = "https://" . $shop . "/admin/oauth/access_token";
             $curlResponse = $this->curlRequest->enSingleCurlRequest($endPoint, http_build_query($postRequest), [], 'POST', true);
             $accessToken = jsonDecode($curlResponse['response'], true);
-            // If shopify returned response with Access Token
+             //If shopify returned response with Access Token
             if (isset($accessToken['access_token'])) {
                 $this->addOrUpdateStore($shop, $accessToken['access_token']);
                 // Create Shopify Webhooks
                 Webhooks::webhooks($shop);
                 // Registering Service For Rates
                 CarrierService::registerCarrierService($shop);
+                //$this->hubspotController->updateProduct($shop);
                 return responseContent(['error' => false, 'message' => 'App installed Successfully'], 200);
             } else {
                 return responseContent(['error' => true, 'message' => 'Something went wrong on getting access token'], 200);

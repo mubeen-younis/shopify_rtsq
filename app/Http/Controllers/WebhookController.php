@@ -81,6 +81,7 @@ class WebhookController extends Controller
         Log::info('Uninstall Request params: ' . jsonEncode($this->requestParams));
         Log::info('Uninstall Headers: ' . jsonEncode(getallheaders()));
         Store::where('store_url', $this->requestParams['shop'])->update(['status' => 0]);
+        HubspotController::deleteProduct($this->requestParams['shop'],$this->requestParams);
         return response(true, 200);
     }
 

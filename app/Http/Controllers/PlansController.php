@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
+use App\Http\Controllers\HubspotController;
 use App\Http\Traits\PlansTrait;
 use App\Models\Billing;
 use App\Models\Plan;
@@ -16,7 +17,7 @@ class PlansController extends Controller
 
     public $curlRequest;
     public $shopifyFuncs;
-
+    public $hubspotController;
     /**
      * PlansController constructor.
      */
@@ -24,6 +25,7 @@ class PlansController extends Controller
     {
         $this->curlRequest = new CurlRequest();
         $this->shopifyFuncs = new ShopifyFunctions();
+        $this->hubspotController = new HubspotController();
     }
 
     /**
@@ -95,6 +97,7 @@ class PlansController extends Controller
         if (isset($decodedResp['recurring_application_charge']['id'])) {
             $storeId = Store::getStoreIdFromShop($shop);
             $billingId = $this->addOrUpdateBilling($decodedResp['recurring_application_charge'], $storeId, $planId);
+            $this->hubspotController->updateProduct($shop);
             return responseContent(['error' => false, 'message' => 'Billing Successfully Updated']);
         } else {
             return responseContent(['error' => true, 'message' => 'Something went wrong on updating charge details']);
