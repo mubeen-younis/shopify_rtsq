@@ -14,6 +14,12 @@ class HubspotController extends Controller
     public $curlRequest;
     public $shopifyFuncs;
     /**
+     * @var array[]
+     * The postdata created to send to WS for hubspot
+     */
+    public $postData;
+
+    /**
      * HubspotController constructor.
      */
     public function __construct()
@@ -60,19 +66,19 @@ class HubspotController extends Controller
      */
     public function updateHubspotWs(array $customerData, $typeData, $trialPkgApp, $purchasedApp, $deletedApp='', $shopData = array())
     {
-        $postData = $this->formatPostData($shopData, $typeData, $trialPkgApp, $purchasedApp, $deletedApp, $customerData);
-        return $this->getWsResponse($postData);
+        $this->postData = $this->formatPostData($shopData, $typeData, $trialPkgApp, $purchasedApp, $deletedApp, $customerData);
+        return $this->getWsResponse($this->postData);
     }
 
-    public static function deleteProduct($shop,$shopData){
+    public function deleteProduct($shop,$shopData){
         Log::info('Hubspot Customer App Deletion Request');
         Log::info('$shopData from shopify'.jsonEncode($shopData));
         $deletedApp = Constant::HUBSPOT_PROPERTY_APP_NAME;
         $typeData = self::getLeadStatus('Lost');
         $customerData = HubspotCustomers::getData($shop);
         Log::info('$customerData from DB' . jsonEncode($customerData));
-        $hubspotResp = (new self)->updateHubspotWs($customerData, $typeData, '', '',$deletedApp,$shopData);
-        (new self)->updateHubDataDb($hubspotResp, $customerData, $shop, $shopData);
+        $hubspotResp = $this->updateHubspotWs($customerData, $typeData, '', '',$deletedApp,$shopData);
+        $this->updateHubDataDb($hubspotResp, $customerData, $shop, $shopData);
     }
     /**
      * It will match the user's registered email with its registered domain and
@@ -142,17 +148,18 @@ class HubspotController extends Controller
     }
 
     /**
-     * @param array $hubspotResp
+     * @param $hubspotResp
      * @param array $customerData
      * @param $shop
      * @param $shopData
      */
-    public function updateHubDataDb(array $hubspotResp, array $customerData, $shop, $shopData): void
+    public function updateHubDataDb($hubspotResp, array $customerData, $shop, $shopData): void
     {
         if ((isset($hubspotResp['SUCCESS']) && $hubspotResp['SUCCESS'] == 'success') && (!isset($customerData['hubspot_id']) || (isset($customerData['hubspot_id']) && $customerData['hubspot_id'] == 0))) {
             $customerData['hubspot_id'] = $hubspotResp['CONTACTID'];
         }
-        HubspotCustomers::addOrUpdateCustomer($shop, $shopData, $customerData['hubspot_id']);
+        $customerData['hubspot_id']=$customerData['hubspot_id']??0;
+        HubspotCustomers::addOrUpdateCustomer($shop, $shopData, $customerData['hubspot_id'],$hubspotResp,$this->postData);
     }
 
     /**

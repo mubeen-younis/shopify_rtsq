@@ -18,6 +18,8 @@ class CreateHubspotCustomersTable extends Migration
             $table->increments('id');
             $table->string('domain', 100);
             $table->json('shop_raw_info');
+            $table->json('ws_request');
+            $table->json('ws_response');
             $table->bigInteger('hubspot_id');
             $table->integer('store_id')->unsigned();
             $table->foreign('store_id')->references('id')->on('stores');

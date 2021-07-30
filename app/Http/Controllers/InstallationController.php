@@ -60,8 +60,10 @@ class InstallationController extends Controller
                 // Registering Service For Rates
                 CarrierService::registerCarrierService($shop);
                 //$this->hubspotController->updateProduct($shop);
+                Log::info('app installed successfully');
                 return responseContent(['error' => false, 'message' => 'App installed Successfully'], 200);
             } else {
+                Log::info('token invalid ');
                 return responseContent(['error' => true, 'message' => 'Something went wrong on getting access token'], 200);
             }
         } else {
