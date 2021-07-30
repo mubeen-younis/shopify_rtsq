@@ -62,6 +62,8 @@ class Endpoints
     {
         if (App::environment('local')) {
             return 'monolithic-app-ui.eniture-dev3.com/approveCharge';
+        } elseif (App::environment('local_amr')) {
+            return 'rtsq-ui.eniture-dev3.com/approveCharge';
         } elseif (App::environment('staging')) {
             return 'rtsq.eniture-qa.com/approveCharge';
         } else {
@@ -69,4 +71,13 @@ class Endpoints
         }
     }
 
+    public static function hubspotUrl()
+    {
+        if (App::environment('production')) {
+            return 'https://eniture.com/ws/eniture/hubspot/hubspot.php';
+        }
+         else {
+            return 'https://eniture-qa.com/ws/eniture/hubspot/hubspot.php';
+        }
+    }
 }
