@@ -16,10 +16,12 @@ use Illuminate\Support\Facades\Log;
 class WebhookController extends Controller
 {
     public $requestParams;
+    public $hubspotController;
 
     public function __construct(Request $request)
     {
         $this->requestParams = $request->all();
+        $this->hubspotController = new HubspotController();
     }
 
     public function ordersWebhook()
@@ -79,12 +81,14 @@ class WebhookController extends Controller
 
     public function uninstallAppWebhook()
     {
+
         try {
             Log::info('Uninstall Request params: ' . jsonEncode($this->requestParams));
             Log::info('Uninstall Headers: ' . jsonEncode(getallheaders()));
             $store = Store::where('store_url', $this->requestParams['shop'])->first();
             $store->status = 0;
             $store->update();
+            $this->hubspotController->deleteProduct($this->requestParams['shop'], $this->requestParams);
             Billing::deleteBillingFromStoreId($store->id);
             return response(true, 200);
         } catch (\Exception $exception) {

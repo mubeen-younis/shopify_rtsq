@@ -64,6 +64,17 @@ class ShopifyFunctions
     }
 
     /**
+     * @param $shop
+     * @return array
+     */
+    public function getAllRecurringChargeDetails($shop)
+    {
+        $endPoint = $this->protocol . $shop . $this->apiVersion . '/recurring_application_charges.json';
+        return $this->getRequestArray($endPoint, [], 'GET', $shop);
+
+    }
+
+    /**
      * @param $topic
      * @param $shop
      * @param $hookAction
