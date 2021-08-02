@@ -6,6 +6,7 @@ namespace App\CustomClasses\CdnLogistics;
 use App\Constants\Constant;
 use App\CustomClasses\CarrierProviders;
 use App\Models\InstalledProviders;
+use App\Models\QuoteSettings;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -25,6 +26,9 @@ class CdnLogistics extends CarrierProviders
         $toRemoveKeys = removeCommonKeys();
         $connectionSettings = removeKeyValues($toRemoveKeys, (array)$request);
         $response = InstalledProviders::addOrUpdateProviderAndConSett($request, $connectionSettings);
+        if (isset($response['data']['save']) && $response['data']['save'] == 1) {
+            QuoteSettings::addOrUpdateQuoteSettings($response['data']['installed_provider_uuid'], self::defaultQuoteSettings());
+        }
         return responseContent($response);
     }
 
@@ -41,6 +45,21 @@ class CdnLogistics extends CarrierProviders
     public static function getProviderOrderWidgetData($orderData)
     {
         return CdnLogisticsCompileOrderWidget::formatOrderWidgetNotes($orderData);
+    }
+
+    public static function defaultQuoteSettings()
+    {
+        return array(
+            'label_as' => 'Cdn Logistics',
+            'show_delivery_estimate' => true,
+            'always_quote_lift_gate_delivery' => false,
+            'offer_lift_gate_delivery' => false,
+            'auto_detected_residential_addresses_Lfg' => false,
+            'weight_of_handling_unit' => '',
+            'max_weight_per_handling_unit' => '',
+            'handling_fee' => '',
+            'quote_details' => 1
+        );
     }
 
 }

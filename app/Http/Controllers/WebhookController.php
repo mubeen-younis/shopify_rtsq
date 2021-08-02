@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
+use App\Models\Billing;
 use App\Models\InstalledProviders;
 use App\Models\OrderWidgetService;
 use App\Models\Provider;
@@ -78,10 +79,19 @@ class WebhookController extends Controller
 
     public function uninstallAppWebhook()
     {
-        Log::info('Uninstall Request params: ' . jsonEncode($this->requestParams));
-        Log::info('Uninstall Headers: ' . jsonEncode(getallheaders()));
-        Store::where('store_url', $this->requestParams['shop'])->update(['status' => 0]);
-        return response(true, 200);
+        try {
+            Log::info('Uninstall Request params: ' . jsonEncode($this->requestParams));
+            Log::info('Uninstall Headers: ' . jsonEncode(getallheaders()));
+            $store = Store::where('store_url', $this->requestParams['shop'])->first();
+            $store->status = 0;
+            $store->update();
+            Billing::deleteBillingFromStoreId($store->id);
+            return response(true, 200);
+        } catch (\Exception $exception) {
+            Log::info('Exception Occured on uninstall webhook ' . jsonEncode($exception->getMessage()));
+            return response(true, 200);
+        }
+
     }
 
     /**

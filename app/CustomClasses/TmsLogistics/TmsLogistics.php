@@ -8,6 +8,7 @@ use App\CustomClasses\CarrierProviders;
 use App\Models\InstalledProviderCarrier;
 use App\Models\InstalledProviders;
 use App\Models\MultiCarrierProvider;
+use App\Models\QuoteSettings;
 
 class TmsLogistics extends CarrierProviders
 {
@@ -28,6 +29,7 @@ class TmsLogistics extends CarrierProviders
         // $instResponse['data']['save'] == 1 means first time adding provider
         if ($instResponse['error'] == false && (isset($instResponse['data']['save']) && $instResponse['data']['save'] == 1)) {
             $installedProvId = $instResponse['data']['installed_provider_id'] ?? null;
+            QuoteSettings::addOrUpdateQuoteSettings($instResponse['data']['installed_provider_uuid'], self::defaultQuoteSettings());
             $getAccountCarriers = TmsLogisticsGetCarriers::getCarriers($request);
             if ($getAccountCarriers['error'] == true || blank($installedProvId)) {
                 return responseContent($response);
@@ -36,6 +38,7 @@ class TmsLogistics extends CarrierProviders
             if (!blank($accountCarriers)) {
                 self::saveAccountCarriers($accountCarriers, $installedProvId);
             }
+
         }
         return responseContent($response);
     }
@@ -60,6 +63,7 @@ class TmsLogistics extends CarrierProviders
     {
         return TmsLogisticsCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
+
     /**
      * @param $accountCarriers
      * @param $installedProvId
@@ -91,4 +95,22 @@ class TmsLogistics extends CarrierProviders
     {
         return TmsLogisticsCompileOrderWidget::formatOrderWidgetNotes($orderData);
     }
+
+    public static function defaultQuoteSettings()
+    {
+        return array(
+            'label_as' => 'Tms Logistics',
+            'show_delivery_estimate' => true,
+            'always_quote_lift_gate_delivery' => false,
+            'offer_lift_gate_delivery' => false,
+            'auto_detected_residential_addresses_Lfg' => false,
+            'weight_of_handling_unit' => '',
+            'max_weight_per_handling_unit' => '',
+            'rating_method' => 1,
+            'number_of_options' => '',
+            'handling_fee' => '',
+            'quote_details' => 1
+        );
+    }
+
 }
