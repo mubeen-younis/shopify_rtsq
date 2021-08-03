@@ -100,7 +100,7 @@ class FedexCompileQuotes
             'accessorials' => self::getAccessorials(),
             'RESIDENTIAL_DELIVERY' => self::$isResidential == true ? 'Y' : 'N', // 'Y' or 'N'
             'unique_key' => md5(time()),
-            'serverName' => 'harold-snow.myshopify.com',
+            'serverName' => self::$shop,
             'holdAtTerminal' => $quoteSettings['hold_at_terminal'] ?? false
         );
         $cutOffDetails = self::getShipDateTime($quoteSettings);
