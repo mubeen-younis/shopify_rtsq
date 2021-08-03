@@ -12,7 +12,13 @@ class Endpoints
 
     public static function getFedexEndpoint()
     {
-        return 'eniture-dev3.com/ws/index.php';
+        if (App::environment('local')) {
+            return self::$wsDevEndpoint;
+        } elseif (App::environment('staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'ws021.eniture.com';
+        }
     }
 
     public static function getCdnLogEndpoint()
@@ -75,8 +81,7 @@ class Endpoints
     {
         if (App::environment('production')) {
             return 'https://eniture.com/ws/eniture/hubspot/hubspot.php';
-        }
-         else {
+        } else {
             return 'https://eniture-qa.com/ws/eniture/hubspot/hubspot.php';
         }
     }

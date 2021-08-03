@@ -287,7 +287,7 @@ class FedexCompileResults extends Fedex
 
     public static function isErrorExists($ratesResponse)
     {
-        if (isset($ratesResponse->error) && $ratesResponse->error == 1) {
+        if (isset($ratesResponse->severity)) {
             Log::info('Fedex Rates Error ' . jsonEncode($ratesResponse->Message));
             return true;
         }
