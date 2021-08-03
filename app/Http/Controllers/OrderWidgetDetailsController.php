@@ -20,7 +20,7 @@ class OrderWidgetDetailsController extends Controller
     {
         // Get the order id from the request.
         $shop = $request->store_url;
-        $orderId = $request->order_id??null;
+        $orderId = $request->order_id ?? null;
         if (!blank($orderId)) {
             // Now we will get details of order from shopify
             $orderDetails = $this->getOrderDetailsFromShopify($orderId, $shop);
@@ -48,7 +48,6 @@ class OrderWidgetDetailsController extends Controller
                             return responseContent(arrayOfResponse(false, '', ['shipments' => $notes, 'order_name' => $orderName, 'order_id' => $orderId]));
 
                         }
-                        Log::info('No order widget data found in the order_widget_index - column' . json_encode($orderWidgetData));
                         return responseContent(arrayOfResponse(true, 'No order widget data found in order_widget_index - column from database'), 401);
 
                     }
@@ -75,48 +74,49 @@ class OrderWidgetDetailsController extends Controller
      *
      * @return string
      */
-    public function formatAddressString($shipmentId,$origin)
+    public function formatAddressString($shipmentId, $origin)
     {
         $address = $origin;
         $addrString = '';
 
-        $locationId = (int) filter_var($shipmentId, FILTER_SANITIZE_NUMBER_INT);
+        $locationId = (int)filter_var($shipmentId, FILTER_SANITIZE_NUMBER_INT);
 
         $location = Locations::getDropship($locationId);
 
-        $addrString .= preg_replace('/[0-9]+/', '', trim($shipmentId))=='d'?'Dropship':'Warehouse';
+        $addrString .= preg_replace('/[0-9]+/', '', trim($shipmentId)) == 'd' ? 'Dropship' : 'Warehouse';
         // Adding a separator after shipment type - Warehouse or Dropship
-        $addrString .=' - ';
+        $addrString .= ' - ';
         $addrString .= $location['nickname'] ?? '';
         // Inserting comma after nickname or type of origin
         $addrString .= ', ';
 
-        $addrString .= !empty($address['city'])?$address['city'].' ':'';
-        $addrString .= isset($address['state']) ? $address['state'].' ' :  '';
+        $addrString .= !empty($address['city']) ? $address['city'] . ' ' : '';
+        $addrString .= isset($address['state']) ? $address['state'] . ' ' : '';
         $addrString .= !empty($address['zip_code']) ? $address['zip_code'] : '';//zipcode
         // Inserting comma before country if it is present
-        $addrString .= !empty($address['country']) ? ', '.$address['country'] : '';//zipcode
+        $addrString .= !empty($address['country']) ? ', ' . $address['country'] : '';//zipcode
 
         return $addrString;
     }
 
-    public function formatShipmentData($shipments){
+    public function formatShipmentData($shipments)
+    {
 
-        if(!empty($shipments)) {
+        if (!empty($shipments)) {
             $newShipments = collect($shipments);
             $final = $newShipments->map(function ($shipment, $key) {
                 // $shipmentCount = (int)array_search($key, array_keys($shipments));
                 $origin = $shipment['origin'] ?? null;
-                $hazardous=[];
+                $hazardous = [];
                 if (isset($origin['is_hazardous']) && $origin['is_hazardous'] == true) {
-                  $hazardous[]='Hazardous Material';
+                    $hazardous[] = 'Hazardous Material';
                 }
 
                 $origin = $origin ? $this->formatAddressString($key, $origin) : '';
                 $service = $shipment['service'];
                 $serviceName = $service['service_name'] . ' ' . $this->formatPriceString($service);
                 $accessorials = $this->getAccessorials($service);
-                $accessorials = array_merge($accessorials,$hazardous);
+                $accessorials = array_merge($accessorials, $hazardous);
                 $items = $this->formatItems($shipment['items']);
 
                 $shipment['origin'] = $origin;
@@ -134,17 +134,19 @@ class OrderWidgetDetailsController extends Controller
         return [];
     }
 
-    public function formatItems($items){
+    public function formatItems($items)
+    {
         $itemsArr = [];
         foreach ($items as $key1 => $item) {
-            $itemsArr[]= $item['quantity'] . ' x ' . addslashes($item['name']) ;
+            $itemsArr[] = $item['quantity'] . ' x ' . addslashes($item['name']);
         }
 
         return $itemsArr;
     }
-    public function getAccessorials($value)
+
+    public function getAccessorials($serviceDetail)
     {
-        $accessorials = isset($value['accessorials']) ? $value['accessorials']: [];
+        $accessorials = isset($serviceDetail['accessorials']) ? $serviceDetail['accessorials'] : [];
 
         $deliveryLabels = [
             'R' => 'Residential Delivery',
@@ -156,17 +158,25 @@ class OrderWidgetDetailsController extends Controller
             'resPickup' => 'Residential Pickup',
             'lfgPickup' => 'Lift Gate Pickup',
             'tailgate' => 'Tailgate Delivery',
-            'insideDelivery' => 'Inside Delivery'
+            'insideDelivery' => 'Inside Delivery',
+            'T' => ''
         ];
 
-        $accessorial=[];
+        $accessorial = [];
         foreach ($accessorials as $value) {
             if (empty($value))
                 continue;
-            $accessorial[]= $deliveryLabels[trim($value)];
+            $value = trim($value);
+            // Added For Hold At Terminal
+            if ($value == "T") {
+                $accessorial[] = $serviceDetail['description'];
+            } else {
+                $accessorial[] = $deliveryLabels[trim($value)];
+            }
         }
         return $accessorial;
     }
+
     public function formatPriceString($value)
     {
         $priceString = '';
@@ -177,8 +187,9 @@ class OrderWidgetDetailsController extends Controller
         return $priceString;
     }
 
-    public function getOrderDetailsFromShopify($orderId,$shop){
-        $details = (new ShopifyFunctions())->getOrderById($orderId,$shop);
+    public function getOrderDetailsFromShopify($orderId, $shop)
+    {
+        $details = (new ShopifyFunctions())->getOrderById($orderId, $shop);
         $shopifyResponse = (new CurlRequest())->enSingleCurlRequest($details['endpoint'], $details['request'],
             $details['headers'], $details['method'], false);
 
