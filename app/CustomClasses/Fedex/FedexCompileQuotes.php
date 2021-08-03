@@ -55,7 +55,7 @@ class FedexCompileQuotes
         $quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::$isLiftgateEnabled = !empty($quoteSettings) &&
         ($quoteSettings['always_quote_lift_gate_delivery'] || $quoteSettings['offer_lift_gate_delivery'] || self::$isAutoResidential && $quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
-        $endPoint = Endpoints::getFedexEndpoint();
+        $endPoint = self::$protocol . Endpoints::getFedexEndpoint();
         $billingCountry = $connectionSettings['billing_address']['country'] ?? null;
         //$billingCountry = strtoupper($billingCountry) == "US" ? "USA" : (strtoupper($billingCountry) == "CA" ? "CAN" : $billingCountry);
         $physicalCountry = $locationInfo['country'] ?? null;
