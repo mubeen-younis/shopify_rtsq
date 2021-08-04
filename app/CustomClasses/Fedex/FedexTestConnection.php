@@ -3,6 +3,7 @@
 
 namespace App\CustomClasses\Fedex;
 
+use App\Constants\Constant;
 use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
 use App\Models\InstalledProviders;
@@ -35,10 +36,10 @@ class FedexTestConnection
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
         $providerResp = jsonDecode($providerResp['response'], true);
-        Log::info('Fedex Test Response '.jsonEncode($providerResp));
+        Log::info('Fedex Test Response ' . jsonEncode($providerResp));
         if ((isset($providerResp['severity']) && $providerResp['severity'] == "ERROR") || blank($providerResp)) {
             $message = /*$providerResp['Message'] ??*/
-                "Not Valid Credentials";
+                Constant::INVALID_CREDS_MSG;
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
         }
         return responseContent(arrayOfResponse(false, 'Test Connection Successful', ['type' => 1]));
@@ -125,7 +126,7 @@ class FedexTestConnection
             'unique_key' => md5(time()),
             'serverName' => 'harold-snow.myshopify.com',
         );
-        Log::info('Fedex Test Request '.jsonEncode($data));
+        Log::info('Fedex Test Request ' . jsonEncode($data));
 // convert array to build query
         $requestData = http_build_query($data);
 

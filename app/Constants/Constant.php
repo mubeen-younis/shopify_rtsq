@@ -19,4 +19,5 @@ class Constant
     const STANDARD_PROVIDER_LIMIT = 3;
     const ADVANCED_PROVIDER_LIMIT = 5;
     const HUBSPOT_PROPERTY_APP_NAME = 'Shopify Real Time Shipping Quotes';
+    const INVALID_CREDS_MSG = 'Invalid credentials';
 }
