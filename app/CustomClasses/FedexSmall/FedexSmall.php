@@ -8,6 +8,7 @@ use App\Constants\Constant;
 use App\CustomClasses\CarrierProviders;
 use App\Models\InstalledProviders;
 use App\Models\QuoteSettings;
+use Illuminate\Support\Facades\Log;
 
 class FedexSmall extends CarrierProviders
 {

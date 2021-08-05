@@ -20,7 +20,15 @@ trait ProvidersHelperTrait
             // $provWithZip[2]= Zip Code
             $provWithId = $provWithZip[0] . '-' . $provWithZip[1];
             // [Fedex-1][32550]
-            $groupedResponse[$provWithId][$provWithZip[2]] = $response;
+            /*
+             * As Fedex SMall COntains response with types e.g 'normal,smart_post'*/
+            if ($provWithZip[0] == "FedexSmall") {
+                // [$provWithZip[3]]=type e.g normal,smart_post
+                $groupedResponse[$provWithId][$provWithZip[2]][$provWithZip[3]] = $response;
+            } else {
+                $groupedResponse[$provWithId][$provWithZip[2]] = $response;
+
+            }
         }
         return $groupedResponse;
     }
@@ -125,32 +133,54 @@ trait ProvidersHelperTrait
         $mh = curl_multi_init();
         // create running flag
         $running = null;
-
         // cycle through requests and set up
         foreach ($provRequestArray as $provName => $provider) {
+            $provNameWithoutProvId = explode('-', $provName);
             foreach ($provider as $key => $request) {
-                $key = $provName . '-' . $key;
-                $requestData = $request['request'];
-                $header = $request['headers'];
-                $hittingUrl = $request['endpoint'];
-                // dd($requestData, $header, $hittingUrl);
-                // init individual curl handle
-                $chs[$key] = curl_init();
-                // set url
-                curl_setopt($chs[$key], CURLOPT_URL, $hittingUrl);
-                // check for post data and handle if present
-                curl_setopt($chs[$key], CURLOPT_POST, 1);
-                curl_setopt($chs[$key], CURLOPT_POSTFIELDS, $requestData);
-
-                curl_setopt($chs[$key], CURLOPT_RETURNTRANSFER, 1);
-                curl_setopt($chs[$key], CURLOPT_SSL_VERIFYPEER, false);
-                curl_setopt($chs[$key], CURLOPT_SSL_VERIFYHOST, 0);
-                curl_setopt($chs[$key], CURLOPT_HTTPHEADER, $header);
-
                 /*
-                 * execute Curl Reqeusst
-                 */
-                curl_multi_add_handle($mh, $chs[$key]);
+                 * Customization done FOr Fedex SMall as Fedex Contains Services with types
+                 * Which needs an extra layer of loop to get types and there request data*/
+                if ($provNameWithoutProvId[0] == "FedexSmall") {
+                    foreach ($request as $type => $req) {
+                        $key = $provName . '-' . $key . '-' . $type;
+                        $requestData = $req['request'];
+                        $header = $req['headers'];
+                        $hittingUrl = $req['endpoint'];
+                        $chs[$key] = curl_init();
+                        curl_setopt($chs[$key], CURLOPT_URL, $hittingUrl);
+                        curl_setopt($chs[$key], CURLOPT_POST, 1);
+                        curl_setopt($chs[$key], CURLOPT_POSTFIELDS, $requestData);
+
+                        curl_setopt($chs[$key], CURLOPT_RETURNTRANSFER, 1);
+                        curl_setopt($chs[$key], CURLOPT_SSL_VERIFYPEER, false);
+                        curl_setopt($chs[$key], CURLOPT_SSL_VERIFYHOST, 0);
+                        curl_setopt($chs[$key], CURLOPT_HTTPHEADER, $header);
+
+                        curl_multi_add_handle($mh, $chs[$key]);
+                    }
+                    /*
+                     * Else Condition if For All Other Carriers*/
+                } else {
+                    $key = $provName . '-' . $key;
+                    $requestData = $request['request'];
+                    $header = $request['headers'];
+                    $hittingUrl = $request['endpoint'];
+                    // dd($requestData, $header, $hittingUrl);
+                    // init individual curl handle
+                    $chs[$key] = curl_init();
+                    // set url
+                    curl_setopt($chs[$key], CURLOPT_URL, $hittingUrl);
+                    // check for post data and handle if present
+                    curl_setopt($chs[$key], CURLOPT_POST, 1);
+                    curl_setopt($chs[$key], CURLOPT_POSTFIELDS, $requestData);
+
+                    curl_setopt($chs[$key], CURLOPT_RETURNTRANSFER, 1);
+                    curl_setopt($chs[$key], CURLOPT_SSL_VERIFYPEER, false);
+                    curl_setopt($chs[$key], CURLOPT_SSL_VERIFYHOST, 0);
+                    curl_setopt($chs[$key], CURLOPT_HTTPHEADER, $header);
+                    curl_multi_add_handle($mh, $chs[$key]);
+                }
+
             }
         }
 

@@ -3,6 +3,7 @@
 
 namespace App\CustomClasses\FedexSmall;
 
+use App\Constants\Constant;
 use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
 use App\Models\InstalledProviders;
@@ -35,10 +36,10 @@ class FedexSmallTestConnection
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
         $providerResp = jsonDecode($providerResp['response'], true);
-        Log::info('Fedex Test Response ' . jsonEncode($providerResp));
-        if ((isset($providerResp['severity']) && $providerResp['severity'] == "ERROR") || blank($providerResp)) {
+        Log::info('Fedex Small Test Response ' . jsonEncode($providerResp));
+        if (isset($providerResp['error']) || isset($providerResp['HighestSeverity']) || blank($providerResp)) {
             $message = /*$providerResp['Message'] ??*/
-                "Not Valid Credentials";
+                'Invalid Credentials';
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
         }
         return responseContent(arrayOfResponse(false, 'Test Connection Successful', ['type' => 1]));
@@ -50,82 +51,82 @@ class FedexSmallTestConnection
      */
     public static function getRequest($params)
     {
-        $endPoint = self::$protocol . Endpoints::getFedexEndpoint();
-        $billingCountry = $params['billing_address']['country'] ?? null;
-        $billingCountry = strtoupper($billingCountry) == "US" ? "USA" : (strtoupper($billingCountry) == "CA" ? "CAN" : $billingCountry);
-        $physicalCountry = $locationInfo['physical_address']['country'] ?? null;
-        $physicalCountry = strtoupper($physicalCountry) == "US" ? "USA" : (strtoupper($physicalCountry) == "CA" ? "CAN" : $physicalCountry);
-        $data = array(
+        $endPoint = self::$protocol . Endpoints::getFedexSmallEndpoint(1);
+        $data = [
+            // -------------Carrier Credentials------------- //
+            /* '         key' => $params['authentication_key'] ?? '',
+                        'password' => $params['password'] ?? '',
+                        'AccountNumber' => $params['account_number'] ?? '',
+                        'MeterNumber' => $params['meter_number'] ?? '',*/
+
+            'fedex_user_id' => $params['authentication_key'] ?? '',
+            'fedex_password' => $params['password'] ?? '',
+            'fedex_account_number' => $params['account_number'] ?? '',
+            'fedex_meter_number' => $params['meter_number'] ?? '',
             'requestKey' => md5(time()),
+//            'licence_key' => 'TDVB9ONC-M7QJRPRQ-5EDIH32D-DE73Y57I',
+//            'sever_name' => 'https://wwesmallpackages.eniture.com/', // $_SERVER['SERVER_NAME'];
+            // -------------Receiver Address------------- //
+//            'receiverPersonName' => 'Receiver Name',
+//            'receiverCompanyName' => 'Receiver Company',
+//            'receiverPhoneNumber' => '1234567820',
+//            'receiverStreetLines' => array('receiver Address Line 1'),
+//            'receiverCity' => 'San Francisco',
+//            'receiverState' => 'CA',
+//            'receiverZip' => '94107',
+//            'receiverCountry' => 'US',
+//            'Residential' => 'on',
+            // -------------Sender Address------------- //
+//            'senderPersonName' => 'Sender Name',
+//            'senderCompanyName' => 'sender Company',
+//            'senderPhoneNumber' => '1234567820',
+//            'senderStreetLines' => array('sender Address Line 1'),
+//            'senderCity' => 'Salt Lake City',
+//            'senderState' => 'UT',
+//            'senderZip' => '84103',
+//            'senderCountry' => 'US',
+            // -------------API INFO------------- //
             'carrierName' => 'fedex',
-            'carrier_mode' => 'pro',
-            'dont_auth' => '1',
+            'carrier_mode' => 'test',
             'platform' => 'shopify',
-            'key' => $params['authentication_key'] ?? '',
-            'password' => $params['password'] ?? '',
-            'AccountNumber' => $params['billing_account_number'] ?? '',
-            'MeterNumber' => $params['meter_number'] ?? '',
-            'billingLineAddress' => $params['billing_address']['address'] ?? '',
-            'billingCity' => $params['billing_address']['city'] ?? '',
-            'billingState' => $params['billing_address']['state'] ?? '',
-            'billingZip' => $params['billing_address']['zip_code'] ?? '',
-            'billingCountry' => 'US',
-            'receiverLineAddress' => '1202 Chalet Ln',
-            'receiverCity' => 'HOUSTON',
-            'receiverState' => 'TX',
-            'receiverZip' => '77009',
-            'receiverCountry' => 'US',
-            'shippingChargesBy' => 'SENDER',
-            'shippingChargesAccount' => $params['shipper_account_number'] ?? '',
-            'third_party_account' => $params['third_party_account_number'] ?? '',
-            'freightAccountType' => 'SENDER',
-            'physicalAddress' => $params['physical_address']['address'] ?? '',
-            'physicalCity' => $params['physical_address']['city'] ?? '',
-            'physicalStateOrProvinceCode' => $params['physical_address']['state'] ?? '',
-            'physicalPostalCode' => $params['physical_address']['zip_code'] ?? '',
-            'physicalCountry' => 'US',
-            'accountType' => 'shipper', // thirdParty / shipper
-            'shipmentDate' => '05/17/2021',
-            'transactionId' => '1620844508',
-            'role' => 'SHIPPER',
-            'paymentType' => 'PREPAID',
-            'CollectTermsType' => 'STANDARD',
-            'Version' =>
-                array(
-                    'ServiceId' => 'crs',
-                    'Major' => '18',
-                    'Intermediate' => '0',
-                    'Minor' => '0',
-                ),
-            'commdityDetails' =>
-                array(
-                    'handlingUnitDetails' =>
-                        array(
-                            'wsHandlingUnit' =>
-                                array(
-                                    0 =>
-                                        array(
-                                            'typeOfHandlingUnit' => 'YOUR_PACKAGING',
-                                            'handlingUnitLengthCode' => 'IN',
-                                            'handlingUnitVolumeCode' => 'CUBIC_FT',
-                                            'handlingUnitWeightCode' => 'LB',
-                                            'BillOfLaddingNumber' => 'BOL_12345',
-                                            'PurchaseOrderNumber' => 'PO_12345',
-                                            'lineItemHeight' => '5',
-                                            'lineItemLength' => '24',
-                                            'lineItemWidth' => '24',
-                                            'lineItemClass' => '92.5',
-                                            'lineItemWeight' => '100',
-                                            'lineItemPiece' => '1',
-                                            'lineItemDescription' => 'Heavy Stuff',
-                                        ),
-                                ),
-                        ),
-                ),
-            'unique_key' => md5(time()),
-            'serverName' => 'harold-snow.myshopify.com',
-        );
-        Log::info('Fedex Test Request ' . jsonEncode($data));
+//            'AccountNumber' => '510087402',
+//            'MeterNumber' => '118713416',
+//            'password' => 'LPJ3BoRqNfDqfhZ5x2NfLIb1n',
+//            'key' => 'TzKhvuHFEI0n6kzQ',
+            'dont_auth' => '1',
+            'sever_name' => 'dev-ats-1.myshopify.com',//'https://wwesmallpackages.eniture.com/', // $_SERVER['SERVER_NAME'];
+//            'pkg_type' => 00,
+////            'pkg_type' => Array(
+////                //00 > Customer Packaging
+////                //01 > UPS Letter
+////                //03 > UPS Tube
+////                //04 > UPS PAKE
+////                //S > UPS Express Box - Small
+////                //M > UPS Express Box - Medium
+////                //L > UPS Express Box - Large
+////
+////                '0' => 00,
+////            ),
+//            'weight' => Array(
+//                '0' => 5.0
+//            ),
+//            'height' => Array(
+//                '0' => 5.5
+//            ),
+//            'width' => Array(
+//                '0' => 5.5
+//            ),
+//            'length' => Array(
+//                '0' => 5.5
+//            ),
+//            'count' => Array(
+//                '0' => 1
+//            ),
+//            'insured_val' => Array(
+//                '0' => 1.00
+//            ),
+        ];
+        Log::info('Fedex Small Test Request ' . jsonEncode($data));
 // convert array to build query
         $requestData = http_build_query($data);
 

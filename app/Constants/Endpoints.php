@@ -21,6 +21,14 @@ class Endpoints
         }
     }
 
+    public static function getFedexSmallEndpoint($test = 0)
+    {
+        if ($test == 1) {
+            return 'ws025.eniture.com/s/fedex/fedex_shipment_rates_test.php';
+        }
+        return 'ws025.eniture.com/s/fedex/fedex_shipment_rates.php';
+    }
+
     public static function getCdnLogEndpoint()
     {
         if (App::environment('local')) {

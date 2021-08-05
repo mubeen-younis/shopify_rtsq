@@ -14,8 +14,6 @@ use Illuminate\Support\Str;
 class FedexSmallCompileResults extends FedexSmall
 {
     public $rates;
-    public $lfgStatus;
-    public $lfgAsOptionEnable;
     public $isMultiShipment;
     public $priceDetails;
     public $quoteSettings;
@@ -27,28 +25,11 @@ class FedexSmallCompileResults extends FedexSmall
      * Automatically detect residential addresses
      */
     public $isAutoResidential;
-    /**
-     * @var bool
-     * Always quote lift gate delivery
-     */
-    public $isAlwaysLfg;
-    /**
-     * @var bool
-     *  Always include lift gate delivery when a residential address is detected
-     */
-    public $isLfgResidential;
-    /**
-     * @var bool
-     *  Flag for hold at terminal
-     */
-    public $holdAtTerminal;
 
     public function __construct()
     {
         parent::__construct();
         $this->rates = [];
-        $this->lfgAsOptionEnable = false;
-        $this->lfgStatus = false;
         $this->isMultiShipment = false;
         $this->priceDetails = [];
         $this->quoteSettings = [];
@@ -63,7 +44,6 @@ class FedexSmallCompileResults extends FedexSmall
 
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
-        Log::info('Fedex Rates Response: Provider Id : ' . $providerId . ' Response : ' . jsonEncode($originsRatesresponse));
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
@@ -72,41 +52,25 @@ class FedexSmallCompileResults extends FedexSmall
             return [];
         }
         $this->quoteSettings = jsonDecode($quoteSettings['settings'], true);
-
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
-        $this->isAlwaysLfg = ($this->quoteSettings['always_quote_lift_gate_delivery']) ?
-            true : false;
-        $this->isLfgResidential = ($this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
-
-        // Checking if liftgate as an option is enabled
-        $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery']) ? true : false;
-        $this->holdAtTerminal = $this->quoteSettings['hold_at_terminal'] ?? false;
 
         // Checking count of responses
         if (count($originsRatesresponse) > 1) {
             $this->isMultiShipment = true;
         }
-        foreach ($originsRatesresponse as $locId => $ratesResponse) {
-            Log::info('Fedex Rates Response : Provider ' . $providerId . ' Response ' . $ratesResponse);
-            $ratesResponse = jsonDecode($ratesResponse);
-            // Checking if no rates returned
-            if (self::isErrorExists($ratesResponse)) {
-                // continue;
-                return [];
-            }
-            $this->lfgStatus = isset($ratesResponse->liftGateStatus) && $ratesResponse->liftGateStatus == "l" ? True : false;
+        foreach ($originsRatesresponse as $locId => $types) {
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $this->orderWidgetDetails[$locId] = $originAndItems;
-            $ratesResponse = $ratesResponse->q;
             $serviceArr = [];
-            foreach ($ratesResponse as $service) {
-                $serviceType = strtolower($service->serviceType);
-                if (!isset($this->quoteSettings[$serviceType]) || $this->quoteSettings[$serviceType] == false) {
+            foreach ($types as $type => $servicesResponse) {
+                if (self::isErrorExists($servicesResponse)) {
                     continue;
                 }
-                $serviceArr[$serviceType] = $this->getRatesServiceArray($service, $serviceType, $locId, $originAndItems);
+                $servicesResponse = jsonDecode($servicesResponse);
+                dd(123, $servicesResponse);
             }
+
             if (blank($serviceArr)) {
                 continue;
             }

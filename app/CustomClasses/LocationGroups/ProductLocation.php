@@ -87,7 +87,13 @@ class ProductLocation
         }
 // Checking if Ltl Item Exists IN SHipment then treating whole shipment as ltl
         foreach ($groupedItems as $locID => $itemDetails) {
-            $groupedItems[$locID]['is_ltl'] = self::checkLtlItemExists($itemDetails['items']);
+            if (self::checkLtlItemExists($itemDetails['items'])) {
+                $groupedItems[$locID]['is_ltl'] = 1;
+                $groupedItems[$locID]['is_shipment_parcel'] = 0;
+            } else {
+                $groupedItems[$locID]['is_ltl'] = 0;
+                $groupedItems[$locID]['is_shipment_parcel'] = 1;
+            }
         }
         if (isset($_GET['show_error'])) {
             echo '<pre>';
