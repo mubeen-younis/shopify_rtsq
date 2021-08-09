@@ -29,9 +29,46 @@ class FedexSmallCompileQuotes
     protected static $girth = 0;
     protected static $shipmentWeight = 0;
     protected static $currency = '';
+    /**
+     * Check whether all days are selected
+     * @var bool
+     */
+    protected static $shipAllDays;
+
+    /**
+     * Days on which store ship orders
+     * @var array
+     */
+    protected static $shipDays;
+
+    public function __construct()
+    {
+        self::$shop = '';
+        self::$destination = '';
+        self::$provRequestArray = '';
+        self::$protocol = "https://";
+        self::$isLiftgateEnabled = false;
+        self::$isResidential = false;
+        self::$isHazardous = false;
+        self::$quoteSettings = [];
+        self::$insuranceEnabled = false;
+        self::$insuredItems = [];
+        self::$isAutoResidential = false;
+        self::$girth = 0;
+        self::$shipmentWeight = 0;
+        self::$currency = '';
+        self::$shipAllDays = true;
+        self::$shipDays = [];
+    }
 
 
     public static function getQuotesRequest($settings, $objectData)
+    {
+        return (new self())->getQuotesRequestArray($settings, $objectData);
+
+    }
+
+    public function getQuotesRequestArray($settings, $objectData)
     {
         self::$shop = $objectData['shop'];
         self::$currency = $objectData['currency'];
@@ -48,7 +85,6 @@ class FedexSmallCompileQuotes
             self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails);
         }
         return self::$provRequestArray;
-
     }
 
     /**
@@ -101,7 +137,7 @@ class FedexSmallCompileQuotes
             'receiverPhoneNumber' => '1234567820',
             'receiverStreetLines' => self::$destination['address1'] ?? '',
             'receiverCity' => self::$destination['city'] ?? '',
-            'receiverState' => self::$destination['province'] ?? '',
+            'receiverState' => self::getStateCode(self::$destination['province']),
             'receiverZip' => self::$destination['postal_code'] ?? '',
             'receiverCountry' => self::$destination['country'] ?? '',
             // ===================Start Dangerous Goods / Hasmat=========================
@@ -122,11 +158,30 @@ class FedexSmallCompileQuotes
             $data['prefferedCurrency'] = self::$currency; //'USD';
             $data['includeDeclaredValue'] = 1;
         }
+        self::whatDaysStoreShipOrder();
+        if (self::$shipAllDays === false) {
+            $data['shipmentWeekDays'] = self::$shipDays;
+        }
+        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        $data = array_merge($data, $cutOffDetails);
         $selectedServcies = self::getServicesArray(array('origin_country' => $data['senderCountry'], 'destination_country' => $data['receiverCountry']));
+
         $requestData = self::getRequestByTypes($data, $endPoint);
         return $requestData;
 
 
+    }
+
+
+    public static function whatDaysStoreShipOrder()
+    {
+
+        if (self::$quoteSettings['all_week_days_select'] == true) {
+            self::$shipAllDays = true;
+        } else {
+            self::$shipAllDays = false;
+            self::$shipDays = self::$quoteSettings['week_days'];
+        }
     }
 
     public static function getVersion()
@@ -201,7 +256,8 @@ class FedexSmallCompileQuotes
          ),*/
     }
 
-    public static function getRequestByTypes($data, $endPoint)
+    public
+    static function getRequestByTypes($data, $endPoint)
     {
         $requests = [];
         $requests['normal'] = ['endpoint' => $endPoint,
@@ -212,11 +268,12 @@ class FedexSmallCompileQuotes
         return $requests;
     }
 
-    public static function getFilteredRequestBytype($requestData, $type)
+    public
+    static function getFilteredRequestBytype($requestData, $type)
     {
         switch ($type) {
             case 'normal':
-                $request = Arr::except($requestData, ['rate_type', 'one_rate_packages', 'one_rate_package_type', 'smartPOST']);
+                $requestData = Arr::except($requestData, ['rate_type', 'one_rate_packages', 'one_rate_package_type', 'smartPOST']);
                 break;
             case 'one_rate':
                 unset($requestData['rate_type']['weight_based_pricing']);
@@ -235,6 +292,105 @@ class FedexSmallCompileQuotes
                 break;
         }
         return http_build_query($requestData);
+    }
+
+    public static function getShipDateTime($settings)
+    {
+        /**
+         * Get the details of the shop from Shopify.
+         */
+        try {
+            $shopDetails = (new ShopifyFunctions())->getShopDetails(self::$shop);
+            $shopDetails = (new CurlRequest())->enSingleCurlRequest($shopDetails['endpoint'],
+                $shopDetails['request'], $shopDetails['headers'], $shopDetails['method'], false);
+            $shopDetails = jsonDecode($shopDetails['response'], true);
+            /**
+             * System's date (Our server's date)
+             */
+            $systemTime = date('Y-m-d H:i:s');
+
+            $datetime = new \DateTime($systemTime);
+
+            /**
+             * Shop timezone and time
+             */
+            $shopTimezone = $shopDetails['shop']['timezone'];
+            $shopTime = new \DateTimeZone($shopTimezone);
+
+            /**
+             * Set our system timezone to shop's timezone.
+             */
+            $datetime->setTimezone($shopTime);
+
+            // Convert time to date format
+
+            $cutOffTime = !empty($settings['order_cut_off_time']) ? $settings['order_cut_off_time'] : '';
+            $shipDateTimeInfo = [
+                'modifyShipmentDateTime' => !empty($settings['fulfillment_offset_days']) ? 1 : (!empty($cutOffTime) ? 1 : 0),
+                'OrderCutoffTime' => $cutOffTime,
+                'shipmentOffsetDays' => $settings['fulfillment_offset_days'],
+                'storeDateTime' => $datetime->format('Y-m-d H:i:s')
+            ];
+            Log::info('Shipment cut off and offset details ' . jsonEncode($shipDateTimeInfo));
+        } catch (\Exception $exception) {
+            $shipDateTimeInfo = [
+                // When standard plan activated.
+                'modifyShipmentDateTime' => 0,
+                'OrderCutoffTime' => '',
+                'shipmentOffsetDays' => '',
+                'storeDateTime' => ''
+            ];
+        }
+        return $shipDateTimeInfo;
+
+    }
+
+    public static function getCountryCode($country)
+    {
+        $countryCode = $country;
+        $country = strtolower($country);
+        switch ($country) {
+            case 'usa':
+                $countryCode = 'US';
+                break;
+            case 'can':
+                $countryCode = 'CA';
+                break;
+            case 'canada':
+                $countryCode = 'CA';
+                break;
+            default:
+                $countryCode = strtoupper($country);
+                break;
+        }
+        return $countryCode;
+    }
+
+    public static function getStateCode($state)
+    {
+        $stateCode = $state;
+        $state = strtolower($state);
+        switch ($state) {
+            case 'nsw':
+                $stateCode = 'NS';
+                break;
+            case 'qld':
+                $stateCode = 'QL';
+                break;
+            case 'tas':
+                $stateCode = 'TS';
+                break;
+            case 'vic':
+                $stateCode = 'VI';
+                break;
+            case 'act':
+                $stateCode = 'CT';
+                break;
+            default:
+                $stateCode = strtoupper($state);
+                break;
+        }
+        return $stateCode;
     }
 
 }
