@@ -3,6 +3,7 @@
 namespace App\Http\Traits;
 
 use App\Models\Locations;
+use Illuminate\Support\Arr;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -47,6 +48,72 @@ trait ProvidersHelperTrait
             $price = (float)$price + $handelFeeAmt;
         }
         return (float)$price;
+    }
+
+
+    public function addMarkupFee($price, $markupFee)
+    {
+        if ($markupFee != '' && $markupFee != 0) {
+            $price = self::getFloatPrice($price);
+            if (strrchr($markupFee, "%")) {
+                $prcnt = (float)$markupFee;
+                $handelFeeAmt = (float)$price / 100 * $prcnt;
+            } else {
+                $handelFeeAmt = (float)$markupFee;
+            }
+
+            $price = (float)$price + $handelFeeAmt;
+        }
+        return $this->gracefulRound($price, 2, 4);
+    }
+
+
+    public function gracefulRound($val, $min = 2, $max = 4)
+    {
+        $result = round($val, $min);
+        if ($result == 0 && $min < $max) {
+            return $this->gracefulRound($val, ++$min, $max);
+        } else {
+            return $result;
+        }
+    }
+
+    public function addHazardousFee($code, $price, $hazardous, $quoteSettings)
+    {
+        $shortCodes = array('air' => array(14, 01, 13, 59, 02, 12, '1DA', '1DM',
+            '1DP', '3DS', 'ND', 'ND4', 'ND5', 'SC', 'SC3', 'SC25', 'SND', 'SND5',
+            'FDX_INTERNATIONAL_PRIORITY', 'FDX_INTERNATIONAL_ECONOMY', 'FDX_PRIORITY_OVERNIGHT',
+            'FDX_STANDARD_OVERNIGHT', 'FDX_FEDEX_2_DAY_AM', 'FDX_FEDEX_2_DAY', 'FDX_FEDEX_EXPRESS_SAVER',
+            'PUR_PurolatorExpress9AM', 'PUR_PurolatorExpress10:30AM', 'PUR_PurolatorExpress',
+            'FEDEX_EXPRESS_SAVER', 'FEDEX_2_DAY_AM', 'FEDEX_2_DAY', 'STANDARD_OVERNIGHT',
+            'PRIORITY_OVERNIGHT', 'FIRST_OVERNIGHT', 'INTERNATIONAL_FIRST', 'INTERNATIONAL_PRIORITY',
+            'INTERNATIONAL_ECONOMY', 'PurolatorExpress', 'PurolatorExpressU.S.',
+            'PurolatorExpressU.S.9AM', 'PurolatorExpressU.S.10:30AM',
+            'PurolatorExpress10:30AM', 'PurolatorExpress9AM', 'PuroloatorExpressU.S.9AM', 'PurolatorExpressInternational', 'PurolatorExpressInternational12:00'));
+        //TODO: WIll Change Index of it
+        $onlyQuoteGroundHazardous = $quoteSettings['hazardous_enabled'] ?? 0;
+        $airHazardousFee = $quoteSettings['air_hazardous_material_fee'];
+        $price = floatval($price);
+        $groundHazardousFee = $quoteSettings['ground_hazardous_material_fee'];
+        /*
+         * If Hazardous is enabled
+         * */
+        if ($hazardous == 1 && $price != 0) {
+            /*
+             * If It is ground Service and customer defined hazardous fee
+             * WIll add hazardous fee to service price
+             * */
+            if (!in_array($code, $shortCodes['air']) && $groundHazardousFee != '' && $groundHazardousFee != 0) {
+                $price = $price + $groundHazardousFee;
+            }
+            /*
+             * If It is air service and only quote ground service for hazardous is disabled
+             * */
+            if ($onlyQuoteGroundHazardous != 1 && in_array($code, $shortCodes['air']) && floatval($airHazardousFee) != 0) {
+                $price = $price + $airHazardousFee;
+            }
+        }
+        return $price;
     }
 
     public static function getFloatPrice($priceStr)
@@ -122,6 +189,18 @@ trait ProvidersHelperTrait
         $fedex2[1]['currency'] = 'USD';
         $cc['rates'] = array_merge($fedex1, $fedex2);
         return response()->json($cc);
+    }
+
+    public static function getEnabledServices($serviceTypeArr)
+    {
+        if (blank($serviceTypeArr)) {
+            return [];
+        }
+        $services = Arr::where($serviceTypeArr, function ($value, $key) {
+            return $value == true;
+        });
+        return array_keys($services);
+
     }
 
     public static function providersCurl($provRequestArray)
