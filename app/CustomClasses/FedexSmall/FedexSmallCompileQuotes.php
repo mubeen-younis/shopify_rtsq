@@ -150,7 +150,7 @@ class FedexSmallCompileQuotes
             // TODO: Will be Set in Items Array For Insurance
             'price' => $items['items']['item_price'] ?? 0,
         );
-        $lineItems = self::getLineItemsAndSetInsDetails($itemsArr);
+        $lineItems = self::getLineItemsAndSetInsuranceDetails($itemsArr);
         $data = array_merge($data, $lineItems);
         $data['product_insurance_active'] = self::$insuredItems['is_insurance_active'];
         if (self::$insuranceEnabled) {
@@ -179,22 +179,16 @@ class FedexSmallCompileQuotes
         if (self::$quoteSettings['all_week_days_select'] == true) {
             self::$shipAllDays = true;
         } else {
-            self::$shipAllDays = false;
             self::$shipDays = self::$quoteSettings['week_days'];
+            if (!blank(self::$shipDays)) {
+                self::$shipAllDays = false;
+            }
+            self::$shipAllDays = true;
         }
     }
 
-    public static function getVersion()
-    {
-        return [
-            'ServiceId' => 'crs',
-            'Major' => '18',
-            'Intermediate' => '0',
-            'Minor' => '0',
-        ];
-    }
 
-    public static function getLineItemsAndSetInsDetails($items)
+    public static function getLineItemsAndSetInsuranceDetails($items)
     {
         $lineItems = [];
         self::$girth = 0;
@@ -391,6 +385,24 @@ class FedexSmallCompileQuotes
                 break;
         }
         return $stateCode;
+    }
+
+    public function isStandardServiceEnabled($serviceArray)
+    {
+        $isEnabled = false;
+        if (!empty($serviceArray)) {
+            $specialServices = ['HOME_DELIVERY_DATE_CERTAIN', 'HOME_DELIVERY_EVENING', 'HOME_DELIVERY_APPOINTMENT', 'SMART_POST'];
+
+            if (isset($serviceArray['domestic'])) {
+                $isEnabled = count(array_diff(array_keys($serviceArray['domestic']), $specialServices)) > 0;
+            }
+
+            if (isset($serviceArray['international'])) {
+                $isEnabled = count($serviceArray['int']) > 0;
+            }
+        }
+
+        return $isEnabled;
     }
 
 }
