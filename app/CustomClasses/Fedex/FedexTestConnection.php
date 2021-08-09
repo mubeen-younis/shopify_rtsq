@@ -70,7 +70,7 @@ class FedexTestConnection
             'billingCity' => $params['billing_address']['city'] ?? '',
             'billingState' => $params['billing_address']['state'] ?? '',
             'billingZip' => $params['billing_address']['zip_code'] ?? '',
-            'billingCountry' => 'US',
+            'billingCountry' => $params['billing_address']['country'] ?? '',
             'receiverLineAddress' => '1202 Chalet Ln',
             'receiverCity' => 'HOUSTON',
             'receiverState' => 'TX',
@@ -84,7 +84,7 @@ class FedexTestConnection
             'physicalCity' => $params['physical_address']['city'] ?? '',
             'physicalStateOrProvinceCode' => $params['physical_address']['state'] ?? '',
             'physicalPostalCode' => $params['physical_address']['zip_code'] ?? '',
-            'physicalCountry' => 'US',
+            'physicalCountry' => $params['physical_address']['country'] ?? '',
             'accountType' => 'shipper', // thirdParty / shipper
             'shipmentDate' => '05/17/2021',
             'transactionId' => '1620844508',
