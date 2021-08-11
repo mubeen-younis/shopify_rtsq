@@ -439,9 +439,7 @@ class FedexCompileResults extends Fedex
                 $dateTimeObj = new \DateTime($ratesResponse->deliveryTimestamp);
                 $deliveryEstimates = " (Estimated transit date " . $dateTimeObj->format('Y-m-d \b\y h:i A') . ")";
             } catch (\Exception $e) {
-                if ($_GET['show_error']) {
-                    echo 'Error while creating datetime object for delivery estimation, thank you for your patience';
-                }
+               
             }
         } elseif ($this->quoteSettings['delivery_estimate_options'] == 2) {
             $deliveryEstimates = " (Estimated transit time of " . $ratesResponse->totalTransitTimeInDays . " business days.)";

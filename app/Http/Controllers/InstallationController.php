@@ -52,7 +52,7 @@ class InstallationController extends Controller
             $endPoint = "https://" . $shop . "/admin/oauth/access_token";
             $curlResponse = $this->curlRequest->enSingleCurlRequest($endPoint, http_build_query($postRequest), [], 'POST', true);
             $accessToken = jsonDecode($curlResponse['response'], true);
-             //If shopify returned response with Access Token
+            //If shopify returned response with Access Token
             if (isset($accessToken['access_token'])) {
                 $this->addOrUpdateStore($shop, $accessToken['access_token']);
                 // Create Shopify Webhooks

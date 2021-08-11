@@ -24,7 +24,7 @@ use App\Http\Middleware\EnsureWebhookIsValid;
 // Route for installing app
 
 
-Route::post('/validate_incoming_request', [InstallationController::class, 'validateRequest']);
+Route::any('/validate_incoming_request', [InstallationController::class, 'validateRequest']);
 
 Route::post('/install_app', [InstallationController::class, 'installApp']);
 Route::post('/install_app_from_shopify', [InstallationController::class, 'installAppFromShopify']);

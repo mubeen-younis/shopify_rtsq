@@ -6,6 +6,7 @@ namespace App\CustomClasses\FedexSmall;
 use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
+use App\Http\Traits\ProvidersHelperTrait;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
@@ -250,15 +251,32 @@ class FedexSmallCompileQuotes
          ),*/
     }
 
-    public
-    static function getRequestByTypes($data, $endPoint)
+    public static function getRequestByTypes($request, $endPoint)
     {
         $requests = [];
-        $requests['normal'] = ['endpoint' => $endPoint,
-            'request' => self::getFilteredRequestBytype($data, 'normal'),
-            'method' => 'POST',
-            'headers' => []
-        ];
+        if (self::isStandardServiceEnabled()) {
+            $requests['normal'] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestBytype($request, 'normal'), []);
+        }
+
+        // Build the one rate request
+        if (!empty($request['rate_type']['one_rate_pricing'])) {
+            $requests['one_rate'] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestBytype($request, 'one_rate'), []);
+        }
+
+        $residential = self::$isResidential == true ? 'Y' : (self::$isAutoResidential == true ? 'Y' : 'N');
+        if ($residential == 'Y') {
+            $premiumHDServices = ['date_certain' => 'HOME_DELIVERY_DATE_CERTAIN', 'evening' => 'HOME_DELIVERY_EVENING', 'appointment' => 'HOME_DELIVERY_APPOINTMENT'];
+            foreach ($premiumHDServices as $type => $premiumHDService) {
+                if (isset(self::$quoteSettings['services']['domestic'][$premiumHDService]) && self::$quoteSettings['services']['domestic'][$premiumHDService] == true) {
+                    $requests[$type] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestBytype($request, $type), []);
+                }
+            }
+        }
+
+        // If smart post is enabled than create a new request for other domestic services
+        if (isset(self::$quoteSettings['services']['domestic']['SMART_POST']) && self::$quoteSettings['services']['domestic']['SMART_POST'] == true) {
+            $requests['smart_post'] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestBytype($request, 'smart_post'), []);
+        }
         return $requests;
     }
 
@@ -285,7 +303,7 @@ class FedexSmallCompileQuotes
                     $this->postData->rate->destination->phone : '985574564';*/
                 break;
         }
-        return http_build_query($requestData);
+        return $requestData;
     }
 
     public static function getShipDateTime($settings)
@@ -387,18 +405,18 @@ class FedexSmallCompileQuotes
         return $stateCode;
     }
 
-    public function isStandardServiceEnabled($serviceArray)
+    public static function isStandardServiceEnabled()
     {
         $isEnabled = false;
+        $serviceArray = self::$quoteSettings['services'] ?? [];
         if (!empty($serviceArray)) {
             $specialServices = ['HOME_DELIVERY_DATE_CERTAIN', 'HOME_DELIVERY_EVENING', 'HOME_DELIVERY_APPOINTMENT', 'SMART_POST'];
-
-            if (isset($serviceArray['domestic'])) {
-                $isEnabled = count(array_diff(array_keys($serviceArray['domestic']), $specialServices)) > 0;
+            $activeDomServices = ProvidersHelperTrait::getEnabledServices($serviceArray['domestic']);
+            if (count(array_diff($activeDomServices, $specialServices)) > 0) {
+                $isEnabled = true;
             }
-
-            if (isset($serviceArray['international'])) {
-                $isEnabled = count($serviceArray['int']) > 0;
+            if (count($serviceArray['international']) > 0) {
+                $isEnabled = true;
             }
         }
 

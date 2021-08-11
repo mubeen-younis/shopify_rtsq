@@ -30,6 +30,8 @@ class FedexSmallCompileResults extends FedexSmall
     public $isShipmentInternational;
     public $destination;
     public $isShipmentHazardous;
+    public $oneRateLabel = "FedEx One Rate ";
+    public $cheapestRateFromShipment;
 
     public function __construct()
     {
@@ -41,6 +43,7 @@ class FedexSmallCompileResults extends FedexSmall
         $this->orderWidgetDetails = [];
         $this->isShipmentInternational = false;
         $this->destination = [];
+        $this->cheapestRateFromShipment = [];
 
     }
 
@@ -72,26 +75,29 @@ class FedexSmallCompileResults extends FedexSmall
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $this->isShipmentHazardous = data_get($allOriginAndItems, $locId . '.location_info.is_hazardous', false);
             $activeServices = $this->getActiveDomesticOrInternationalServices($originAndItems);
-            $serviceArr = [];
+            $servicesArr = [];
             foreach ($types as $type => $servicesResponse) {
                 $servicesResponse = jsonDecode($servicesResponse);
                 if (self::isErrorExists($servicesResponse)) {
                     continue;
                 }
-                $this->getServicesRates($servicesResponse, $type, $activeServices, $locId, $originAndItems);
+                $serviceTypeArr = $this->getServicesRates($servicesResponse, $type, $activeServices, $locId, $originAndItems);
+                if (!blank($serviceTypeArr)) {
+                    $servicesArr = array_merge($servicesArr, $serviceTypeArr);
+                }
             }
-
-            if (blank($serviceArr)) {
+            if (blank($servicesArr)) {
                 continue;
             }
-            $groups[$locId] = $serviceArr;
+            $this->setCheapestFromShipment($servicesArr, $locId);
+            $groups[$locId] = $servicesArr;
         }
-
+        $this->isMultiShipment = true;
         // Checking if responses and groups are greater then 1 then treating as multi shipment
         if ($this->isMultiShipment && count($groups) > 1) {
-            $this->rates = $this->sumServiceRatesForMultiSHip($groups);
+            $this->rates = $this->multiShipmentRates();
         } else {
-            $this->rates = $this->singleShipmentRates($serviceArr);
+            $this->rates = $this->singleShipmentRates($servicesArr);
         }
         $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates);
         return $this->rates;
@@ -100,9 +106,18 @@ class FedexSmallCompileResults extends FedexSmall
 
     public function singleShipmentRates($rates)
     {
-        $collection = collect($rates);
-        $services = $collection->flatten(1);
-        return $services->values()->all();
+        return $rates;
+    }
+
+    public function multiShipmentRates()
+    {
+        $shipmentsSum = collect($this->cheapestRateFromShipment)->sum('total_price');
+        $orderWidgetDet = call_user_func_array('array_merge', array_column($this->cheapestRateFromShipment, 'order_widget_details'));
+        $multiResp['multi'] = $this->getServiceArray('Parcel', '', $shipmentsSum);
+        $multiResp['multi']['description'] = $this->isAutoResidential ? ' with residential delivery' : '';
+        $multiResp['multi']['accessorials'] = $this->isAutoResidential ? ['R'] : [];
+        $multiResp['multi']['order_widget_details'] = $orderWidgetDet;
+        return array_values($multiResp);
     }
 
 
@@ -114,6 +129,8 @@ class FedexSmallCompileResults extends FedexSmall
         if ($isError) {
             return '';
         }
+        $shipmentRates = [];
+        $requestParams = ['req_type' => $serviceType, 'locId' => $locId, 'originAndItems' => $originAndItems];
 
         if (isset($ratesResponse->q)) {
             $services = $ratesResponse->q;
@@ -122,20 +139,26 @@ class FedexSmallCompileResults extends FedexSmall
         } else {
             $services = $ratesResponse->RateReplyDetails;
         }
+
         if (isset($services->ServiceType)) {
-            $this->setServiceRates($services, $activeServices, $ratesResponse, array('req_type' => $serviceType, 'locCode' => $originAndItems));
+            $rate = $this->setServiceRates($services, $activeServices, $ratesResponse, $requestParams);
+            if (!blank($rate))
+                $shipmentRates[] = $rate;
         } else {
             foreach ($services as $service) {
-                $this->setServiceRates($service, $activeServices, $ratesResponse, array('req_type' => $serviceType, 'locCode' => $originAndItems));
+                $rate = $this->setServiceRates($service, $activeServices, $ratesResponse, $requestParams);
+                if (!blank($rate))
+                    $shipmentRates[] = $rate;
             }
         }
+        return $shipmentRates;
     }
 
 
     public function setServiceRates($serviceDetail, $activeServices, $ratesResponse, $params = array())
     {
-        dd(123, $this->quoteSettings);
-        $result = true;
+        $locId = $params['locId'];
+        $originAndItems = $params['originAndItems'];
         $service = isset($serviceDetail->RatedShipmentDetails) ? $serviceDetail->RatedShipmentDetails : array('error' => 'error');
         $service = $this->ratedShipmentDetails($service);
         $service = reset($service);
@@ -164,20 +187,12 @@ class FedexSmallCompileResults extends FedexSmall
             if ($this->isServiceEnabled($serviceDetail->ServiceType, $activeServices, $params['req_type'])) {
                 $nameCond = array();
                 if ($params['req_type'] == 'one_rate') {
-                    $nameCond['replace'] = array('FedEx ' => 'FedEx One Rate ');
+                    $nameCond['replace'] = array('FedEx ' => $this->oneRateLabel);
                 }
                 $nameCond['type'] = $params['req_type'];
                 $serviceName = $this->fedexSmallServiceNames($serviceDetail->ServiceType, $nameCond);
                 $price = $this->checkPrice($price);
-
-                if (isset($serviceDetail->DeliveryTimestamp) || isset($serviceDetail->totalTransitTimeInDays)) {
-                    if (isset($this->quoteSettings['delivery_estimate']) && $this->quoteSettings['delivery_estimate'] == 2) {
-                        $transitDate = " (Estimated number of days until delivery is " . $serviceDetail->totalTransitTimeInDays . ")";
-                    } elseif (isset($this->quoteSettings['delivery_estimate']) && $this->quoteSettings['delivery_estimate'] == 1) {
-                        $transitDate = " (Estimated delivery date is " . date('m-d-Y \b\y h:i A', strtotime($serviceDetail->DeliveryTimestamp)) . ")";
-                    }
-                }
-                $serviceName = $serviceName . $transitDate;
+                $transitDate = $this->getDeliveryEstimates($serviceDetail);
                 /**
                  * Set the description line for the international services
                  */
@@ -187,51 +202,31 @@ class FedexSmallCompileResults extends FedexSmall
                 if (empty($description)) {
                     $description = $this->isAutoResidential ? 'with residential delivery' : null;
                 }
-                $labelSufes = isset($this->labelSufex) ? $this->labelSufex : '';
-                $serviceCode = $this->getUnqServiceCode($serviceDetail->ServiceType, 'sm');
-                # only for $this->boxSizingObj->multiReqPkg enabled stores
-                # @ticket 4006
-                if ($this->boxSizingObj->multiReqPkg) {
-                    $isAirService = in_array($serviceDetail->ServiceType, $this->airServices);
-                    $this->rates[] = array(
-                        'service_name' => $serviceName . $labelSufes,
-                        'service_code' => ($params['req_type'] == 'one_rate') ? $serviceCode . '_onerate' :
-                            ($isAirService ? $serviceCode . '_air' : $serviceCode . '_normal'),
-                        'total_price' => $price,
-                        'req_type' => $isAirService == 1 && $params['req_type'] == 'normal' ? 'air' : ($params['req_type'] == 'one_rate' ? 'onerate' : $params['req_type']),
-                        'currency' => $this->currency,
-                        /*
-                         * s-type is later used for multishipment small apps scenario to show (R) with Shipping if any
-                         * service uses autoDetectResidential and furthermore description is being added for single shipment as well.
-                         * author Eniture|Ammar
-                         * dated 2020-Feb-18
-                         */
-                        'description' => (isset($description)) ? $description : '',
-                        's_type' => $this->isAutoResidential ? 'r' : null,
-                        'scac_code' => $serviceDetail->ServiceType
-                    );
-                } else {
-                    $this->rates[] = array(
-                        'service_name' => $serviceName . $labelSufes,
-                        'service_code' => ($params['req_type'] == 'one_rate') ? $serviceCode . '_onerate' : $serviceCode,
-                        'total_price' => $price,
-                        'req_type' => $params['req_type'] == 'one_rate' ? 'onerate' : $params['req_type'],
-                        'currency' => $this->currency,
-                        /*
-                         * s-type is later used for multishipment small apps scenario to show (R) with Shipping if any
-                         * service uses autoDetectResidential and furthermore description is being added for single shipment as well.
-                         * author Eniture|Ammar
-                         * dated 2020-Feb-18
-                         */
-                        'description' => (isset($description)) ? $description : '',
-                        's_type' => $this->isAutoResidential ? 'r' : null,
-                        'scac_code' => $serviceDetail->ServiceType
-                    );
-                }
+
+                /*     $isAirService = in_array($serviceDetail->ServiceType, $this->airServices);
+                     $this->rates[] = array(
+                         'service_name' => $serviceName,
+                         'service_code' => ($params['req_type'] == 'one_rate') ? $serviceCode . '_onerate' :
+                             ($isAirService ? $serviceCode . '_air' : $serviceCode . '_normal'),
+                         'total_price' => $price,
+                         'req_type' => $isAirService == 1 && $params['req_type'] == 'normal' ? 'air' : ($params['req_type'] == 'one_rate' ? 'onerate' : $params['req_type']),
+                         'currency' => $this->currency,
+                         'description' => (isset($description)) ? $description : '',
+                         's_type' => $this->isAutoResidential ? 'r' : null,
+                         'scac_code' => $serviceDetail->ServiceType
+                     );*/
+                $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
+                $serviceArr['description'] = $description;
+                $serviceArr['accessorials'] = $this->isAutoResidential ? ['R'] : [];
+                // For Order Widget
+                $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
+                $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr;
+                $serviceArr['order_widget_details'] = $normOrdWidDet['order_widget_details'];
+                return $serviceArr;
 
             }
         }
-        return $result;
+        return [];
     }
 
 
@@ -309,10 +304,9 @@ class FedexSmallCompileResults extends FedexSmall
 
     public function getCarrierServiceMarkupVal($code, $markup)
     {
-        $markupPrefix = "fedex_";
-        $type = $this->isShipmentInternational ? '_markup_international' : '_markup';
-        $index = $markupPrefix . strtolower($code) . $type;
-        $markupFee = $markup[$index];
+        $type = $this->isShipmentInternational ? '_INT_mark' : '_mark';
+        $index = $code . $type;
+        $markupFee = $markup[$index] ?? 0;
         return $markupFee;
     }
 
@@ -338,16 +332,17 @@ class FedexSmallCompileResults extends FedexSmall
         $premiumHDServices = ['date_certain' => 'HOME_DELIVERY_DATE_CERTAIN', 'evening' => 'HOME_DELIVERY_EVENING', 'appointment' => 'HOME_DELIVERY_APPOINTMENT'];
         // If there request type is available in the above array that mean the service is enabled on the quote settings.
         // the request only be fired when the service is enabled on the quote settings.
-        if (!empty($activeServices[$premiumHDServices[$reqType]])) {
+        $premiumIndex = $premiumHDServices[$reqType] ?? "";
+        //if (isset($activeServices[$premiumIndex]) && !empty($activeServices[$premiumIndex])) {
+        if (in_array($premiumIndex, $activeServices)) {
             $isEnabled = true;
         } else {
-            $isEnabled = array_key_exists($serviceType, $activeServices);
+            $isEnabled = in_array($serviceType, $activeServices);
         }
-
         return $isEnabled;
     }
 
-    public function getServiceArray($label, $transit, $servicePrice, $serviceCount, $type)
+    public function getServiceArray($label, $transit, $servicePrice)
     {
         try {
             return [
@@ -386,7 +381,7 @@ class FedexSmallCompileResults extends FedexSmall
     }
 
 
-    public function getDeliveryEstimates($ratesResponse)
+    public function getDeliveryEstimates($serviceDetail)
     {
         /**
          * Delivery estimation changed to date from days count
@@ -396,19 +391,13 @@ class FedexSmallCompileResults extends FedexSmall
          * delivery_estimate_options == 2 means Display estimated number of days.
          * delivery_estimate_options == 3 means Display estimated delivery date.
          */
-        if ($this->quoteSettings['delivery_estimate_options'] == 3) {
-            try {
-                $dateTimeObj = new \DateTime($ratesResponse->deliveryTimestamp);
-                $deliveryEstimates = " (Estimated transit date " . $dateTimeObj->format('Y-m-d \b\y h:i A') . ")";
-            } catch (\Exception $e) {
-                if ($_GET['show_error']) {
-                    echo 'Error while creating datetime object for delivery estimation, thank you for your patience';
-                }
+        $deliveryEstimates = "";
+        if (isset($serviceDetail->DeliveryTimestamp) || isset($serviceDetail->totalTransitTimeInDays)) {
+            if (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 2) {
+                $deliveryEstimates = " (Estimated number of days until delivery is " . $serviceDetail->totalTransitTimeInDays . ")";
+            } elseif (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 3) {
+                $deliveryEstimates = " (Estimated delivery date is " . date('m-d-Y \b\y h:i A', strtotime($serviceDetail->DeliveryTimestamp)) . ")";
             }
-        } elseif ($this->quoteSettings['delivery_estimate_options'] == 2) {
-            $deliveryEstimates = " (Estimated transit time of " . $ratesResponse->totalTransitTimeInDays . " business days.)";
-        } else {
-            $deliveryEstimates = '';
         }
         return $deliveryEstimates;
     }
@@ -533,6 +522,13 @@ class FedexSmallCompileResults extends FedexSmall
                 break;
         }
         return $price;
+    }
+
+    public function setCheapestFromShipment($shipmentRates, $locId)
+    {
+        $rates = collect($shipmentRates);
+        $minRate = $rates->where('total_price', $rates->min('total_price'))->first();
+        $this->cheapestRateFromShipment[$locId] = $minRate;
     }
 
 }
