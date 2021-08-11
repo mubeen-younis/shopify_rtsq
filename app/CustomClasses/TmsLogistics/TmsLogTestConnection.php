@@ -3,6 +3,7 @@
 
 namespace App\CustomClasses\TmsLogistics;
 
+use App\Constants\Constant;
 use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
 use App\Models\InstalledProviders;
@@ -36,7 +37,7 @@ class TmsLogTestConnection
         $providerResp = jsonDecode($providerResp['response'], true);
         if ((isset($providerResp['severity']) && $providerResp['severity'] == "ERROR") || blank($providerResp)) {
             $message = /*$providerResp['Message'] ??*/
-                "Not Valid Credentials";
+                Constant::INVALID_CREDS_MSG;
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
         }
         return responseContent(arrayOfResponse(false, 'Test Connection Successful', ['type' => 1]));

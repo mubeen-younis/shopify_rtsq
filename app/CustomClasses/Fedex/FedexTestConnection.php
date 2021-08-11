@@ -3,6 +3,7 @@
 
 namespace App\CustomClasses\Fedex;
 
+use App\Constants\Constant;
 use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
 use App\Models\InstalledProviders;
@@ -35,10 +36,10 @@ class FedexTestConnection
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
         $providerResp = jsonDecode($providerResp['response'], true);
-        Log::info('Fedex Test Response '.jsonEncode($providerResp));
+        Log::info('Fedex Test Response ' . jsonEncode($providerResp));
         if ((isset($providerResp['severity']) && $providerResp['severity'] == "ERROR") || blank($providerResp)) {
             $message = /*$providerResp['Message'] ??*/
-                "Not Valid Credentials";
+                Constant::INVALID_CREDS_MSG;
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
         }
         return responseContent(arrayOfResponse(false, 'Test Connection Successful', ['type' => 1]));
@@ -69,7 +70,7 @@ class FedexTestConnection
             'billingCity' => $params['billing_address']['city'] ?? '',
             'billingState' => $params['billing_address']['state'] ?? '',
             'billingZip' => $params['billing_address']['zip_code'] ?? '',
-            'billingCountry' => 'US',
+            'billingCountry' => $params['billing_address']['country'] ?? '',
             'receiverLineAddress' => '1202 Chalet Ln',
             'receiverCity' => 'HOUSTON',
             'receiverState' => 'TX',
@@ -83,7 +84,7 @@ class FedexTestConnection
             'physicalCity' => $params['physical_address']['city'] ?? '',
             'physicalStateOrProvinceCode' => $params['physical_address']['state'] ?? '',
             'physicalPostalCode' => $params['physical_address']['zip_code'] ?? '',
-            'physicalCountry' => 'US',
+            'physicalCountry' => $params['physical_address']['country'] ?? '',
             'accountType' => 'shipper', // thirdParty / shipper
             'shipmentDate' => '05/17/2021',
             'transactionId' => '1620844508',
@@ -125,7 +126,7 @@ class FedexTestConnection
             'unique_key' => md5(time()),
             'serverName' => 'harold-snow.myshopify.com',
         );
-        Log::info('Fedex Test Request '.jsonEncode($data));
+        Log::info('Fedex Test Request ' . jsonEncode($data));
 // convert array to build query
         $requestData = http_build_query($data);
 

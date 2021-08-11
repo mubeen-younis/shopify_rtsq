@@ -140,7 +140,7 @@ if (!function_exists('removeHttp')) {
 if (!function_exists('removeString')) {
     function removeString($word)
     {
-        return preg_replace("/[^0-9]/", "", $word);
+        return preg_replace("/[^0-9.]/", "", $word);
     }
 }
 if (!function_exists('removeUnicodeChars')) {

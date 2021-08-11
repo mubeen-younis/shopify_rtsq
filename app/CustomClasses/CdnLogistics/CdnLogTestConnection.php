@@ -3,6 +3,7 @@
 
 namespace App\CustomClasses\CdnLogistics;
 
+use App\Constants\Constant;
 use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
 
@@ -30,7 +31,7 @@ class CdnLogTestConnection
         $providerResp = jsonDecode($providerResp['response'], true);
         if ((isset($providerResp['error']) && $providerResp['error'] == 1)) {
             $message = /*$providerResp['error_desc'][0] ??*/
-                "Not Valid Credentials";
+                Constant::INVALID_CREDS_MSG;
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
         }
         return responseContent(arrayOfResponse(false, 'Test Connection Successful', ['type' => 1]));
