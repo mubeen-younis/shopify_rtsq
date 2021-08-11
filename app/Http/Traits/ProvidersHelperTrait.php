@@ -221,43 +221,44 @@ trait ProvidersHelperTrait
                  * Which needs an extra layer of loop to get types and there request data*/
                 if ($provNameWithoutProvId[0] == "FedexSmall") {
                     foreach ($request as $type => $req) {
-                        $key = $provName . '-' . $key . '-' . $type;
+                        // $key = $provName . '-' . $key . '-' . $type;
+                        $requestKey = $provName . '-' . $key . '-' . $type;
                         $requestData = $req['request'];
                         $header = $req['headers'];
                         $hittingUrl = $req['endpoint'];
-                        $chs[$key] = curl_init();
-                        curl_setopt($chs[$key], CURLOPT_URL, $hittingUrl);
-                        curl_setopt($chs[$key], CURLOPT_POST, 1);
-                        curl_setopt($chs[$key], CURLOPT_POSTFIELDS, $requestData);
+                        $chs[$requestKey] = curl_init();
+                        curl_setopt($chs[$requestKey], CURLOPT_URL, $hittingUrl);
+                        curl_setopt($chs[$requestKey], CURLOPT_POST, 1);
+                        curl_setopt($chs[$requestKey], CURLOPT_POSTFIELDS, $requestData);
 
-                        curl_setopt($chs[$key], CURLOPT_RETURNTRANSFER, 1);
-                        curl_setopt($chs[$key], CURLOPT_SSL_VERIFYPEER, false);
-                        curl_setopt($chs[$key], CURLOPT_SSL_VERIFYHOST, 0);
-                        curl_setopt($chs[$key], CURLOPT_HTTPHEADER, $header);
+                        curl_setopt($chs[$requestKey], CURLOPT_RETURNTRANSFER, 1);
+                        curl_setopt($chs[$requestKey], CURLOPT_SSL_VERIFYPEER, false);
+                        curl_setopt($chs[$requestKey], CURLOPT_SSL_VERIFYHOST, 0);
+                        curl_setopt($chs[$requestKey], CURLOPT_HTTPHEADER, $header);
 
-                        curl_multi_add_handle($mh, $chs[$key]);
+                        curl_multi_add_handle($mh, $chs[$requestKey]);
                     }
                     /*
                      * Else Condition if For All Other Carriers*/
                 } else {
-                    $key = $provName . '-' . $key;
+                    $requestKey = $provName . '-' . $key;
                     $requestData = $request['request'];
                     $header = $request['headers'];
                     $hittingUrl = $request['endpoint'];
                     // dd($requestData, $header, $hittingUrl);
                     // init individual curl handle
-                    $chs[$key] = curl_init();
+                    $chs[$requestKey] = curl_init();
                     // set url
-                    curl_setopt($chs[$key], CURLOPT_URL, $hittingUrl);
+                    curl_setopt($chs[$requestKey], CURLOPT_URL, $hittingUrl);
                     // check for post data and handle if present
-                    curl_setopt($chs[$key], CURLOPT_POST, 1);
-                    curl_setopt($chs[$key], CURLOPT_POSTFIELDS, $requestData);
+                    curl_setopt($chs[$requestKey], CURLOPT_POST, 1);
+                    curl_setopt($chs[$requestKey], CURLOPT_POSTFIELDS, $requestData);
 
-                    curl_setopt($chs[$key], CURLOPT_RETURNTRANSFER, 1);
-                    curl_setopt($chs[$key], CURLOPT_SSL_VERIFYPEER, false);
-                    curl_setopt($chs[$key], CURLOPT_SSL_VERIFYHOST, 0);
-                    curl_setopt($chs[$key], CURLOPT_HTTPHEADER, $header);
-                    curl_multi_add_handle($mh, $chs[$key]);
+                    curl_setopt($chs[$requestKey], CURLOPT_RETURNTRANSFER, 1);
+                    curl_setopt($chs[$requestKey], CURLOPT_SSL_VERIFYPEER, false);
+                    curl_setopt($chs[$requestKey], CURLOPT_SSL_VERIFYHOST, 0);
+                    curl_setopt($chs[$requestKey], CURLOPT_HTTPHEADER, $header);
+                    curl_multi_add_handle($mh, $chs[$requestKey]);
                 }
 
             }
@@ -269,13 +270,13 @@ trait ProvidersHelperTrait
         } while ($running > 0);
 
         // cycle through requests
-        foreach ($chs as $key => $ch) {
+        foreach ($chs as $requestKey => $ch) {
             $response = curl_multi_getcontent($ch);
 
             $info = curl_getinfo($ch);
 
             // Checking if smc3 token is expired earlier then 24 hours then firing request again for multi curl
-            $responses[$key] = $response;
+            $responses[$requestKey] = $response;
             // close individual handle
             curl_multi_remove_handle($mh, $ch);
         }

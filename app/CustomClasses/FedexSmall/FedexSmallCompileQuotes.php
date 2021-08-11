@@ -144,7 +144,7 @@ class FedexSmallCompileQuotes
             // ===================Start Dangerous Goods / Hasmat=========================
 
             // ========== Residential Delivery ==========
-            'residential_delivery' => self::$isResidential == true ? 'Y' : (self::$isAutoResidential == true ? 'Y' : 'N'),
+            'residential_delivery' => self::$isResidential == true ? 'on' : 'off',
 
             'pkg_type' => 00,
             'insured_val' => '00',
@@ -165,8 +165,18 @@ class FedexSmallCompileQuotes
         }
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
         $data = array_merge($data, $cutOffDetails);
+        /*
+         * For Smart post Request*/
         $selectedServcies = self::getServicesArray(array('origin_country' => $data['senderCountry'], 'destination_country' => $data['receiverCountry']));
-
+        if ($data['senderCountry'] == 'US' && !empty($connectionSettings['hub_id']) && self::$shipmentWeight <= 70 && self::$girth <= 130 && isset($selectedServcies['SMART_POST'])) {
+            if (!empty($connectionSettings['hub_id'])) {
+                $data['smartPOST'] = array(
+                    'hubId' => $connectionSettings['hub_id'], // Required
+                    'ancillaryEndorsement' => 'CARRIER_LEAVE_IF_NO_RESPONSE', //  Optional.
+                    'indicia' => 'PARCEL_SELECT'  // Required
+                );
+            }
+        }
         $requestData = self::getRequestByTypes($data, $endPoint);
         return $requestData;
 
