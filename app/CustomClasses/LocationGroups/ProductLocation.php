@@ -116,8 +116,8 @@ class ProductLocation
             'country' => $location['country'] ?? ''
         ]], $destination);
 
-        $location['miles'] = !empty($distance[0]['distance_mi']) ? preg_replace("/[^0-9]/", "", $distance[0]['distance_mi']) : '';
-        $location['metres'] = !empty($distance[0]['distance_m']) ? preg_replace("/[^0-9]/", "", $distance[0]['distance_m']) : '';
+        $location['miles'] = !empty($distance[0]['distance_mi']) ? (float)$distance[0]['distance_mi'] : '';
+        $location['metres'] = !empty($distance[0]['distance_m']) ? (float)$distance[0]['distance_m'] : '';
 
 
         return $location;
@@ -152,8 +152,8 @@ class ProductLocation
 
             $minDistanceOrigin = $distances->where('distance_m', $distances->min('distance_m'))->first();
             $nearestWarehouse = $warehouses->where('zip_code', $minDistanceOrigin['origin_zip'])->first();
-            $nearestWarehouse->miles = !empty($minDistanceOrigin['distance_mi']) ? preg_replace("/[^0-9]/", "", $minDistanceOrigin['distance_mi']) : '';
-            $nearestWarehouse->metres = !empty($minDistanceOrigin['distance_m']) ? preg_replace("/[^0-9]/", "", $minDistanceOrigin['distance_m']) : '';
+            $nearestWarehouse->miles = !empty($minDistanceOrigin['distance_mi']) ? (float)$minDistanceOrigin['distance_mi'] : '';
+            $nearestWarehouse->metres = !empty($minDistanceOrigin['distance_m']) ? (float)$minDistanceOrigin['distance_m'] : '';
             return $nearestWarehouse->toArray();
         } else {
             return arrayOfResponse(true, 'No Warehouse Found');
