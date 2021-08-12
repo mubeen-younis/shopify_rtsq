@@ -149,6 +149,12 @@ if (!function_exists('removeUnicodeChars')) {
         return preg_replace('/[\x00-\x1F\x80-\xFF]/', '', $word);
     }
 }
+if (!function_exists('percentageOfTwoNums')) {
+    function percentageOfTwoNums($num1, $num2)
+    {
+        return $num1 / $num2 * 100;
+    }
+}
 
 
 

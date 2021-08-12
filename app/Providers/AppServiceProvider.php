@@ -25,6 +25,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         //error_reporting(0);
+        ini_set("precision", 14);
+        ini_set("serialize_precision", -1);
         Schema::defaultStringLength(191);
 
     }

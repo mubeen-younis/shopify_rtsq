@@ -10,6 +10,7 @@ use App\Models\Billing;
 use App\Models\Plan;
 use App\Models\Store;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class PlansController extends Controller
 {
@@ -60,6 +61,7 @@ class PlansController extends Controller
         $request = $this->shopifyFuncs->recurringChargeDetails($planDetails, $shop);
         $shopifyResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
+        Log::info('Shopify CHarge Response '.$shopifyResp['response']);
         $decodedResp = jsonDecode($shopifyResp['response'], true);
         if (isset($decodedResp['recurring_application_charge']['id'])) {
             $storeId = Store::getStoreIdFromShop($shop);

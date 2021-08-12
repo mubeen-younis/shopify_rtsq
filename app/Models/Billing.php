@@ -20,6 +20,8 @@ class Billing extends Model
             $billing->store_id = $storeId;
             $billing->shopify_charge_id = $details['id'];
             $billing->capped_amount = $details['capped_amount'] ?? 0;
+            $billing->capped_amount_balance_used = $details['balance_used'] ?? 0;
+            $billing->capped_amount_balance_remaining = $details['balance_remaining'] ?? 0;
             $billing->status = $details['status'] ?? '';
             $billing->return_url = $details['return_url'] ?? '';
             $billing->decorated_return_url = $details['decorated_return_url'] ?? '';

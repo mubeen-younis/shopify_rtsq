@@ -168,8 +168,8 @@ class QuoteController extends Controller
             $this->isInstoreEnabled = true;
         }
         if ($this->isInstoreEnabled) {
-            $checkoutDesc = $locationInfo['instore_pickup_data']['checkout_description'] ?? 'In Store Pickup';
-            $this->inStoreRates[] = shopifyServicesArray('In Store Pickup', 0, $this->currency, $checkoutDesc);
+            $checkoutHeading = $locationInfo['instore_pickup_data']['checkout_description'] ?? 'In-Store Pickup';
+            $this->inStoreRates[] = shopifyServicesArray($checkoutHeading, 0, $this->currency, '');
         }
     }
 
@@ -194,9 +194,9 @@ class QuoteController extends Controller
             $this->isLocDelEnabled = true;
         }
         if ($this->isLocDelEnabled) {
-            $checkoutDesc = $locationInfo['local_delivery_data']['checkout_description'] ?? 'Local Delivery';
+            $checkoutHeading = $locationInfo['local_delivery_data']['checkout_description'] ?? 'Local Delivery';
             $locDelFee = $locationInfo['local_delivery_data']['local_delivery_fee'] ?? 0;
-            $this->locDelRates[] = shopifyServicesArray('Local Delivery', $locDelFee, $this->currency, $checkoutDesc);
+            $this->locDelRates[] = shopifyServicesArray($checkoutHeading, $locDelFee, $this->currency, '');
         }
     }
 

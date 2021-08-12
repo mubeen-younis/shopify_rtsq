@@ -22,6 +22,8 @@ class CreateBillingsTable extends Migration
             $table->foreign('store_id')->references('id')->on('stores');
             $table->bigInteger('shopify_charge_id');
             $table->double('capped_amount', 8, 2)->nullable();
+            $table->double('capped_amount_balance_used', 8, 2)->default(0);
+            $table->double('capped_amount_balance_remaining', 8, 2)->default(0);
             $table->string('status', 20)->nullable();
             $table->string('return_url', 255);
             $table->string('decorated_return_url', 255)->nullable();
