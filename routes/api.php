@@ -101,6 +101,10 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         /// Support Mail
         Route::post('/send_support_mail', [\App\Http\Controllers\SupportController::class, 'sendSupportMail']);
 
+        /// Boxing
+        Route::get('/get_store_boxes_and_sbs_details', [\App\Http\Controllers\SbsController::class, 'getBoxesAndSbsDetails']);
+
+
     });
 });
 Route::post('/export_products', [\App\Http\Controllers\CsvController::class, 'exportProductsShopify']);

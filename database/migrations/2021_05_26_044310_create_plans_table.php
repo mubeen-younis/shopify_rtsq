@@ -22,6 +22,9 @@ class CreatePlansTable extends Migration
             $table->longText('terms');
             $table->string('level', 255);
             $table->smallInteger('trial_days');
+            $table->double('capped_amount', 8, 2);
+            $table->longText('capped_amount_description');
+            $table->string('notify_on_cap_amount_perc_usage', 4);
             $table->timestamps();
         });
     }

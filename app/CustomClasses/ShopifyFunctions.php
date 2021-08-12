@@ -40,8 +40,10 @@ class ShopifyFunctions
         $requestParams['recurring_application_charge'] = [
             'name' => $planDetails->name,
             'price' => $planDetails->price,
+            'terms' => $planDetails->terms,
+            'capped_amount' => $planDetails->capped_amount ?? 60,
             'return_url' => $this->protocol . Endpoints::chargeRedirectUrl() . '?shop=' . $shop . '&level=' . $planDetails->level,
-            'trial_days' => 0
+            'trial_days' => $planDetails->trial_days ?? 0
         ];
         // Checking if it is in test stores table
         $developmentStores = DevelopmentStore::getDevStores();
