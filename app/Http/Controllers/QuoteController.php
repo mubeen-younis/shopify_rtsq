@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Constants\Endpoints;
+use App\CustomClasses\Boxing3dBin\Boxing;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LocationGroups\ProductLocation;
 use App\Http\Traits\ProvidersHelperTrait;
@@ -10,6 +11,7 @@ use App\Models\InstalledProviders;
 use App\Models\OrderWidgetService;
 use App\Models\ResidentialSettings;
 use App\Models\Store;
+use App\Models\StoreAddons;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
@@ -45,6 +47,8 @@ class QuoteController extends Controller
     public $inStoreRates = [];
     public $locDelRates = [];
     public $suppressRates = false;
+    public $itemsPackaging = [];
+    public $packagingEnabled = false;
 
     /**
      * @param Request $request
@@ -82,12 +86,10 @@ class QuoteController extends Controller
         // Setting Location Groups and Hazardous shipment
         $this->setItemsLocationGroupsAndHazFlag();
 
-
         if (blank($this->originWithItems)) {
             Log::info('Empty origin and items array');
             return [];
         }
-
 
         // Setting Instore And Local Delivery Details
         $this->setInstoreAndLocDelDet();
@@ -95,6 +97,14 @@ class QuoteController extends Controller
         if ($this->suppressRates) {
             Log::info('Suppressed Rates');
             return $this->suppressedRates();
+        }
+
+        /*Pacakging From 3d Bin*/
+        $this->setItemsPackaging();
+
+        if ($this->packagingEnabled && (isset($this->itemsPackaging['error']) || blank($this->itemsPackaging))) {
+            Log::info('Packaging was enabled and some error occured on packaging ' . jsonEncode($this->itemsPackaging));
+            return [];
         }
 
         // Setting all carriers request for Ws
@@ -118,6 +128,22 @@ class QuoteController extends Controller
     {
         $locationGroupsAndHaz = ProductLocation::groupProductsLocation(getObjectData($this, []));
         $this->originWithItems = $locationGroupsAndHaz;
+    }
+
+
+    public function setItemsPackaging()
+    {
+        $this->setPackagingEnabled();
+        if ($this->packagingEnabled) {
+            $this->itemsPackaging = (new Boxing())->packedItems(getObjectData($this, []));
+        }
+
+    }
+
+
+    public function setPackagingEnabled()
+    {
+        $this->packagingEnabled = StoreAddons::isSbsAddonEnabled($this->shopId);
     }
 
     public function setInstoreAndLocDelDet()

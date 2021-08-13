@@ -58,4 +58,14 @@ class Billing extends Model
     {
         return Billing::where('store_id', $storeId)->delete();
     }
+
+    public static function getStoreCappedAmount($storeId)
+    {
+        return optional(Billing::where('store_id', $storeId))->capped_amount ?? 0;
+    }
+
+    public static function getStoreBillingDetails($storeId)
+    {
+        return Billing::where('store_id', $storeId)->first();
+    }
 }

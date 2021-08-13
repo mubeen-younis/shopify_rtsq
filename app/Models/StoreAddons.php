@@ -2,10 +2,57 @@
 
 namespace App\Models;
 
+use App\Constants\Constant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class StoreAddons extends Model
 {
     use HasFactory;
+
+    protected $table = 'store_addons';
+
+    public static function addOrUpdateSbsAddon($params)
+    {
+        try {
+            $sbsAddOn = self::join('addons', 'addons.id', 'store_addons.addon_id')
+                ->where(['store_addons.store_id' => $params['store_id'],
+                    'addons.code' => Constant::MULTI_BOX_PACKAGING])->first();
+            if (blank($sbsAddOn)) {
+                $sbsAddOn = new self();
+                $sbsAddOn->uuid = Str::orderedUuid()->toString();
+            }
+            $sbsAddOn->notification_email_address = $params['notification_email_address'] ?? null;
+            $sbsAddOn->status = $params['status'] ?? 0;
+            $sbsAddOn->store_id = $params['store_id'];
+            $sbsAddOn->addon_id = Addons::getSbsAddonId();
+            $sbsAddOn->save();
+            return arrayOfResponse(false, 'Updated Successfully', ['uuid' => $sbsAddOn->uuid]);
+        } catch (\Exception $exception) {
+            dd(123, $exception);
+            return arrayOfResponse(true, 'Something went wrong', ['error' => $exception->getMessage()]);
+        }
+
+    }
+
+
+    /**
+     * @param $storeId
+     * @return bool
+     */
+    public static function isSbsAddonEnabled($storeId)
+    {
+        $sbsAddOn = optional(self::join('addons', 'addons.id', 'store_addons.addon_id')
+            ->where(['store_addons.store_id' => $storeId,
+                'addons.code' => Constant::MULTI_BOX_PACKAGING])->first())->toArray();
+        if (blank($sbsAddOn)) {
+            return false;
+        }
+        if ($sbsAddOn['status'] == 0) {
+            return false;
+        }
+        return true;
+    }
 }
+

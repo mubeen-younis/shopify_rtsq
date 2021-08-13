@@ -12,7 +12,6 @@ use App\CustomClasses\LocationGroups\GetDistance;
 
 class ProductLocation
 {
-    public $instorePickUpEnabled = false;
     public static $warehouseHazardous = false;
 
     public static function groupProductsLocation($objectData)
@@ -95,6 +94,8 @@ class ProductLocation
                 $groupedItems[$locID]['is_shipment_parcel'] = 1;
             }
         }
+
+
         if (isset($_GET['show_error'])) {
             echo '<pre>';
             echo '<============== Location Groups: =====================>';

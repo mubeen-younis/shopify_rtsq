@@ -103,6 +103,8 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
 
         /// Boxing
         Route::get('/get_store_boxes_and_sbs_details', [\App\Http\Controllers\SbsController::class, 'getBoxesAndSbsDetails']);
+        Route::post('/add_or_update_box', [\App\Http\Controllers\SbsController::class, 'addOrUpdateBox']);
+        Route::post('/add_or_update_sbs_settings', [\App\Http\Controllers\SbsController::class, 'addOrUpdateSbsSettings']);
 
 
     });

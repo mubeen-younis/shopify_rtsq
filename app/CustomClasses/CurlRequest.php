@@ -114,8 +114,6 @@ class CurlRequest
             $response = curl_multi_getcontent($ch);
 
             $info = curl_getinfo($ch);
-
-            // Checking if smc3 token is expired earlier then 24 hours then firing request again for multi curl
             $responses[$key] = $response;
             // close individual handle
             curl_multi_remove_handle($mh, $ch);

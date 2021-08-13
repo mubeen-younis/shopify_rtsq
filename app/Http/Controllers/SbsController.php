@@ -2,27 +2,44 @@
 
 namespace App\Http\Controllers;
 
+use App\CustomClasses\CurlRequest;
+use App\CustomClasses\ShopifyFunctions;
 use App\Models\Addons;
 use App\Models\Billing;
+use App\Models\BoxesType;
 use App\Models\BoxSizes;
 use App\Models\ProductSettings;
+use App\Models\StoreAddons;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
+/**
+ * @author Saif  <saif@eniture-dev.com>
+ */
 class SbsController extends Controller
 {
     //
     public $storeId;
 
+    /**
+     * @param Request $request
+     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     */
     public function getBoxesAndSbsDetails(Request $request)
     {
         $this->storeId = $request->store_id;
         $sbsDetails = $this->getSbsDetails();
         $boxes = $this->getBoxesDetail();
         $productBoxes = $this->getProductBoxesDetail();
-        return responseContent(arrayOfResponse(false, '', ['sbs_details' => $sbsDetails, 'boxes' => $boxes, 'productBoxes' => $productBoxes]));
+        $boxTypes = $this->getBoxTypes();
+        return responseContent(arrayOfResponse(false, '', ['sbs_details' => $sbsDetails,
+            'boxes' => $boxes, 'productBoxes' => $productBoxes, 'boxes_type' => $boxTypes]));
     }
 
 
+    /**
+     * @return array
+     */
     public function getSbsDetails()
     {
         $sbsDetails = optional(Addons::join('store_addons', 'store_addons.addon_id', 'addons.id')
@@ -43,6 +60,9 @@ class SbsController extends Controller
     }
 
 
+    /**
+     * @return mixed
+     */
     public function getBillingDetails()
     {
         $percentageOfUsage = 0;
@@ -58,11 +78,18 @@ class SbsController extends Controller
     }
 
 
+    /**
+     * @return array
+     */
     public function getBoxesDetail()
     {
         return BoxSizes::getStoreBoxSizes($this->storeId);
     }
 
+
+    /**
+     * @return array
+     */
     public function getProductBoxesDetail()
     {
         $multiBoxProductsArr = [];
@@ -71,10 +98,54 @@ class SbsController extends Controller
             return [];
         }
         foreach ($multiBoxProducts as $index => $prodSettings) {
-            $index++;
-            $name = blank($prodSettings['name']) ? 'spq' . $index : $prodSettings['name'];
-            $multiBoxProductsArr[$name] = BoxSizes::getBoxesFromProductSettingsId($prodSettings['id']);
+            $productIndex = $index + 1;
+            $name = blank($prodSettings['name']) ? 'spq' . $productIndex : $prodSettings['name'];
+            $multiBoxProductsArr[$index]['name'] = $name;
+            $multiBoxProductsArr[$index]['product_id'] = $prodSettings['id'];
+            $multiBoxProductsArr[$index]['boxes'] = BoxSizes::getBoxesFromProductSettingsId($prodSettings['id']);
         }
         return $multiBoxProductsArr;
+    }
+
+
+    /**
+     * @param Request $request
+     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     */
+    public function addOrUpdateBox(Request $request)
+    {
+        $response = BoxSizes::addOrUpdateBox($request->all());
+        return responseContent($response);
+    }
+
+
+    /**
+     * @param Request $request
+     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     */
+    public function addOrUpdateSbsSettings(Request $request)
+    {
+        $requestedCappedAmount = $request->capped_amount ?? 0;
+        $addonResponse = StoreAddons::addOrUpdateSbsAddon($request->all());
+        $billingDetails = Billing::getStoreBillingDetails($request->store_id);
+        if ($billingDetails->capped_amount > $requestedCappedAmount) {
+            return responseContent($addonResponse);
+        }
+        $details = (new ShopifyFunctions())->getUpdateCappedAmountDetails($request->store_url, $requestedCappedAmount, $billingDetails->shopify_charge_id);
+        $curlResp = (new CurlRequest())->enSingleCurlRequest($details['endpoint'],
+            $details['request'], $details['headers'], $details['method'], false);
+        Log::info('Update Capped Amount Shopify Response ' . $curlResp['response']);
+        $response = jsonDecode($curlResp['response'], true);
+        $updateCapAmountUrl = $response['recurring_application_charge']['update_capped_amount_url'] ?? '';
+        if (!blank($updateCapAmountUrl)) {
+            return responseContent(arrayOfResponse(false, '', ['update_capped_amount_url' => $updateCapAmountUrl]));
+        }
+        return responseContent(arrayOfResponse(true, "Not able to update capped amount this time"));
+
+    }
+
+    public function getBoxTypes()
+    {
+        return BoxesType::boxTypes();
     }
 }

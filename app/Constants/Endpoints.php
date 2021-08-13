@@ -93,4 +93,10 @@ class Endpoints
             return 'https://eniture-qa.com/ws/eniture/hubspot/hubspot.php';
         }
     }
+
+    public static function binPackagingUrl()
+    {
+        return "https://eu.api.3dbinpacking.com/packer/packIntoMany";
+
+    }
 }
