@@ -21,4 +21,6 @@ class Constant
     const HUBSPOT_PROPERTY_APP_NAME = 'Shopify Real Time Shipping Quotes';
     const INVALID_CREDS_MSG = 'Invalid credentials';
     const MULTI_BOX_PACKAGING = 'mbp';
+    const SEVERE_BOXING_ERROR = 1;
+    const NOTICE_BOXING_ERROR = 2;
 }

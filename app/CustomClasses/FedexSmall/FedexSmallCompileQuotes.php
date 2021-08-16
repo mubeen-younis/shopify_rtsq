@@ -41,12 +41,14 @@ class FedexSmallCompileQuotes
      * @var array
      */
     protected static $shipDays;
+    protected static $packagingEnabled;
+    protected static $itemsPackaging;
 
     public function __construct()
     {
         self::$shop = '';
-        self::$destination = '';
-        self::$provRequestArray = '';
+        self::$destination = [];
+        self::$provRequestArray = [];
         self::$protocol = "https://";
         self::$isLiftgateEnabled = false;
         self::$isResidential = false;
@@ -60,6 +62,8 @@ class FedexSmallCompileQuotes
         self::$currency = '';
         self::$shipAllDays = true;
         self::$shipDays = [];
+        self::$packagingEnabled = false;
+        self::$itemsPackaging = [];
     }
 
 
@@ -69,6 +73,7 @@ class FedexSmallCompileQuotes
 
     }
 
+
     public function getQuotesRequestArray($settings, $objectData)
     {
         self::$shop = $objectData['shop'];
@@ -76,6 +81,8 @@ class FedexSmallCompileQuotes
         self::$destination = $objectData['destination'];
         self::$isResidential = $objectData['isDestResidential'];
         self::$isAutoResidential = $objectData['autoResidential'] ?? false;
+        self::$packagingEnabled = $objectData['packagingEnabled'] ?? false;
+        self::$itemsPackaging = $objectData['itemsPackaging'] ?? [];
         $originWithItems = $objectData['originWithItems'] ?? [];
         self::$provRequestArray = [];
         foreach ($originWithItems as $locId => $itemDetails) {
@@ -83,7 +90,7 @@ class FedexSmallCompileQuotes
             if (!$itemDetails['is_shipment_parcel']) {
                 continue;
             }
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails);
+            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
         }
         return self::$provRequestArray;
     }
@@ -92,7 +99,7 @@ class FedexSmallCompileQuotes
      * @param $params
      * @return array
      */
-    public static function getRequest($settings, $items)
+    public static function getRequest($settings, $items, $locId)
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
@@ -101,7 +108,7 @@ class FedexSmallCompileQuotes
         self::$isLiftgateEnabled = !empty(self::$quoteSettings) &&
         (self::$quoteSettings['always_quote_lift_gate_delivery'] || self::$quoteSettings['offer_lift_gate_delivery'] || self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
         $endPoint = self::$protocol . Endpoints::getFedexSmallEndpoint();
-        $data = array(
+        $requestData = array(
             // -------------Carrier type and Status------------- //
 
             // -------------Carrier Credentials------------- //
@@ -151,33 +158,33 @@ class FedexSmallCompileQuotes
             // TODO: Will be Set in Items Array For Insurance
             'price' => $items['items']['item_price'] ?? 0,
         );
-        $lineItems = self::getLineItemsAndSetInsuranceDetails($itemsArr);
-        $data = array_merge($data, $lineItems);
-        $data['product_insurance_active'] = self::$insuredItems['is_insurance_active'];
+        $lineItems = self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId);
+        $requestData = array_merge($requestData, $lineItems);
+        $requestData['product_insurance_active'] = self::$insuredItems['is_insurance_active'] ?? false;
         if (self::$insuranceEnabled) {
-            $data['includeInsuranceValue'] = 1;
-            $data['prefferedCurrency'] = self::$currency; //'USD';
-            $data['includeDeclaredValue'] = 1;
+            $requestData['includeInsuranceValue'] = 1;
+            $requestData['prefferedCurrency'] = self::$currency; //'USD';
+            $requestData['includeDeclaredValue'] = 1;
         }
         self::whatDaysStoreShipOrder();
         if (self::$shipAllDays === false) {
-            $data['shipmentWeekDays'] = self::$shipDays;
+            $requestData['shipmentWeekDays'] = self::$shipDays;
         }
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        $data = array_merge($data, $cutOffDetails);
+        $requestData = array_merge($requestData, $cutOffDetails);
         /*
          * For Smart post Request*/
-        $selectedServcies = self::getServicesArray(array('origin_country' => $data['senderCountry'], 'destination_country' => $data['receiverCountry']));
-        if ($data['senderCountry'] == 'US' && !empty($connectionSettings['hub_id']) && self::$shipmentWeight <= 70 && self::$girth <= 130 && isset($selectedServcies['SMART_POST'])) {
+        $selectedServcies = self::getServicesArray(array('origin_country' => $requestData['senderCountry'], 'destination_country' => $requestData['receiverCountry']));
+        if ($requestData['senderCountry'] == 'US' && !empty($connectionSettings['hub_id']) && self::$shipmentWeight <= 70 && self::$girth <= 130 && isset($selectedServcies['SMART_POST'])) {
             if (!empty($connectionSettings['hub_id'])) {
-                $data['smartPOST'] = array(
+                $requestData['smartPOST'] = array(
                     'hubId' => $connectionSettings['hub_id'], // Required
                     'ancillaryEndorsement' => 'CARRIER_LEAVE_IF_NO_RESPONSE', //  Optional.
                     'indicia' => 'PARCEL_SELECT'  // Required
                 );
             }
         }
-        $requestData = self::getRequestByTypes($data, $endPoint);
+        $requestData = self::getRequestByTypes($requestData, $endPoint);
         return $requestData;
 
 
@@ -187,10 +194,10 @@ class FedexSmallCompileQuotes
     public static function whatDaysStoreShipOrder()
     {
 
-        if (self::$quoteSettings['all_week_days_select'] == true) {
+        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
             self::$shipAllDays = true;
         } else {
-            self::$shipDays = self::$quoteSettings['week_days'];
+            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
             if (!blank(self::$shipDays)) {
                 self::$shipAllDays = false;
             }
@@ -199,8 +206,11 @@ class FedexSmallCompileQuotes
     }
 
 
-    public static function getLineItemsAndSetInsuranceDetails($items)
+    public static function getLineItemsAndSetInsuranceDetails($items, $locId)
     {
+        if (self::isPackagingExist($locId)) {
+            return self::packagedItemsFrom3dBin($locId);
+        }
         $lineItems = [];
         self::$girth = 0;
         self::$shipmentWeight = 0;
@@ -210,6 +220,7 @@ class FedexSmallCompileQuotes
             $width = $item['width'] ?? 0;
             $height = $item['height'] ?? 0;
             $weight = $item['weight'] ?? 0;
+            // TODO : Will Set ship item alone
             $lineItems['ship_item_alone'][] = 0;
             $lineItems['height'][] = strval($height);
             $lineItems['width'][] = strval($width);
@@ -240,11 +251,40 @@ class FedexSmallCompileQuotes
 
     }
 
+
+    public static function isPackagingExist($locId)
+    {
+        if (self::$packagingEnabled && (isset(self::$itemsPackaging[$locId]['boxes']) && !blank(self::$itemsPackaging[$locId]['boxes']))) {
+            return true;
+        }
+        return false;
+    }
+
+
+    public static function packagedItemsFrom3dBin($locId)
+    {
+        $packedItemsInBoxes = [];
+        foreach (self::$itemsPackaging[$locId]['boxes'] as $box) {
+            $boxDetail = $box['bin_data'];
+            //TODO: Need to check
+            $packedItemsInBoxes['ship_item_alone'][] = 1;
+            $packedItemsInBoxes['height'][] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes['width'][] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes['length'][] = $boxDetail['d'] ?? '';
+            $packedItemsInBoxes['weight'][] = $boxDetail['weight'] ?? '';
+            $packedItemsInBoxes['count'][] = 1;
+
+        }
+        return $packedItemsInBoxes;
+    }
+
+
     public static function getServicesArray($originDestination)
     {
         $activeServices = ($originDestination['origin_country'] == $originDestination['destination_country']) ? (!empty(self::$quoteSettings['services']['domestic']) ? self::$quoteSettings['services']['domestic'] : []) : (!empty(self::$quoteSettings['services']['international']) ? self::$quoteSettings['services']['international'] : []);
         return $activeServices;
     }
+
 
     public static function getAccessorials()
     {
@@ -260,6 +300,7 @@ class FedexSmallCompileQuotes
              'LIFTGATE_DELIVERY',
          ),*/
     }
+
 
     public static function getRequestByTypes($request, $endPoint)
     {
@@ -290,8 +331,8 @@ class FedexSmallCompileQuotes
         return $requests;
     }
 
-    public
-    static function getFilteredRequestBytype($requestData, $type)
+
+    public static function getFilteredRequestBytype($requestData, $type)
     {
         switch ($type) {
             case 'normal':
@@ -315,6 +356,7 @@ class FedexSmallCompileQuotes
         }
         return $requestData;
     }
+
 
     public static function getShipDateTime($settings)
     {
@@ -367,6 +409,7 @@ class FedexSmallCompileQuotes
 
     }
 
+
     public static function getCountryCode($country)
     {
         $countryCode = $country;
@@ -414,6 +457,7 @@ class FedexSmallCompileQuotes
         }
         return $stateCode;
     }
+
 
     public static function isStandardServiceEnabled()
     {

@@ -3,7 +3,9 @@
 namespace App\Http\Traits;
 
 use App\Models\Locations;
+use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -124,10 +126,11 @@ trait ProvidersHelperTrait
         return str_replace($search, $replace, $priceStr, $count);
     }
 
-    public static function addProviderIndexInServices($providerId, $rates)
+    public static function addProviderIndexInServices($providerId, $rates,$shipmentType='ltl')
     {
         foreach ($rates as $key => $rate) {
             $rates[$key]['provider_id'] = $providerId;
+            $rates[$key]['shipment_type'] = $shipmentType;
         }
         return $rates;
     }
@@ -161,6 +164,13 @@ trait ProvidersHelperTrait
     {
         $items = $originWithItems[$locId]['items'];
         $origin = $originWithItems[$locId]['location_info'];
+        $origin = collect($origin)->only(['city', 'state', 'zip_code', 'country', 'is_hazardous'])->toArray();
+        return ['origin' => $origin, 'items' => $items];
+    }
+
+    public static function getPacakgingDetailFromLocId($locId, $packaging,$isEnabled)
+    {
+        $items = $packaging[$locId]['items'];
         $origin = collect($origin)->only(['city', 'state', 'zip_code', 'country', 'is_hazardous'])->toArray();
         return ['origin' => $origin, 'items' => $items];
     }
@@ -284,5 +294,40 @@ trait ProvidersHelperTrait
         curl_multi_close($mh);
 
         return $responses;
+    }
+
+    public function importCustomerData(Request $request)
+    {
+        $productVariants = [];
+        $data = DB::table('product_settings_shop')->where('user_id', $request->shop)->get();
+        $data = $data->chunk(500);
+        foreach ($data as $chunkKey => $productsChunk) {
+            foreach ($productsChunk as $key => $product) {
+                $filtArr['name'] = "";
+                $filtArr['variant_id'] = $product->variant_id;
+                $filtArr['source_product_id'] = $product->product_id;
+                $filtArr['sku'] = $product->product_sku ?? null;
+                $filtArr['nmfc'] = $product->nmfc ?? null;
+                $filtArr['length'] = $product->product_length ?? null;
+                $filtArr['width'] = $product->product_widht ?? null;
+                $filtArr['height'] = $product->product_height ?? null;
+                $filtArr['weight'] = $product->product_weight ?? null;
+                $filtArr['quote_as_ltl'] = $product->freight_enable ?? 0;
+                $filtArr['quote_as_parcel'] = $product->small_enable ?? 0;
+                $filtArr['freight_class'] = $product->product_freight_class ?? null;
+                $filtArr['dropship_enabled'] = $product->dropship_enable ?? 0;
+                if (!empty($product->dropship_location) && $product->dropship_location != 0) {
+                    $filtArr['dropship_location'] = $product->dropship_location ?? null;
+                }
+                $filtArr['hazardous_enabled'] = $product->hazardous_enable ?? 0;
+                $filtArr['insurance'] = 0;
+                // TODO: Will Change Accordingly
+                $filtArr['store_id'] = 2;
+                $filtArr['settings'] = jsonEncode([]);
+                $productVariants[] = $filtArr;
+            }
+        }
+        $noOfRowsAffected = DB::table('product_settings')->upsert($productVariants, 'variant_id');
+        dd(123, $noOfRowsAffected);
     }
 }

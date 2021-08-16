@@ -38,6 +38,9 @@ Route::middleware([\App\Http\Middleware\EnsureStoreIsValid::class])->group(funct
 // Order Detail Page
     Route::get('/get_order_details', [\App\Http\Controllers\OrderWidgetDetailsController::class, 'getDetails']);
 
+    // Packaging Details
+    Route::get('/get_order_packaging_details', [\App\Http\Controllers\PackagingDetailController::class, 'getPackagingDetails']);
+
 });
 
 // WebHOOKS
@@ -105,6 +108,7 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         Route::get('/get_store_boxes_and_sbs_details', [\App\Http\Controllers\SbsController::class, 'getBoxesAndSbsDetails']);
         Route::post('/add_or_update_box', [\App\Http\Controllers\SbsController::class, 'addOrUpdateBox']);
         Route::post('/add_or_update_sbs_settings', [\App\Http\Controllers\SbsController::class, 'addOrUpdateSbsSettings']);
+        Route::get('/get_box_detail', [\App\Http\Controllers\SbsController::class, 'getBoxDetail']);
 
 
     });

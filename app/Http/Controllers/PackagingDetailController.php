@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\CustomClasses\CurlRequest;
+use App\CustomClasses\ShopifyFunctions;
+use App\Models\PackagingDetail;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+
+/**
+ * @author Saif  <saif@eniture-dev.com>
+ */
+class PackagingDetailController extends Controller
+{
+
+    protected $formattedPackagingData = [];
+
+
+    /**
+     * @param Request $request
+     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     */
+    public function getPackagingDetails(Request $request)
+    {
+        // Get the order id from the request.
+        $shop = $request->store_url;
+        $orderId = $request->order_id ?? null;
+        if (blank($orderId)) {
+            return responseContent(arrayOfResponse(true, 'Order Id not found'));
+        }
+        // Now we will get details of order from shopify
+        $orderDetails = $this->getOrderDetailsFromShopify($orderId, $shop);
+        if (isset($orderDetails['errors'])) {
+            Log::info('Could Not get Order Details from Shopify against Order Id' . jsonEncode($orderDetails));
+            return responseContent(arrayOfResponse(true, 'Could not get details of order from shopify'));
+        }
+        $uuidCode = $orderDetails['order']['shipping_lines'][0]['code'] ?? null;
+        $orderName = $orderDetails['order']['name'] ?? null;
+        if (blank($uuidCode) || !Str::isUuid($uuidCode)) {
+            Log::info('UUID Code from Shopify is Empty Or Not Valid : ' . $uuidCode);
+            return responseContent(arrayOfResponse(true, 'Could not get details of order from shopify because code not found'));
+        }
+        // getting order widget data from the database
+        $packagingDataDb = PackagingDetail::getPackagingData($uuidCode);
+        if (blank($packagingDataDb)) {
+            return responseContent(arrayOfResponse(true, 'No order widget data found from database'));
+        }
+
+        $packagingData = jsonDecode($packagingDataDb['packaging_detail'], true);
+        if ($this->errorExistInPackaging($packagingData)) {
+            return responseContent(arrayOfResponse(true, '', ['message' => $packagingData['message']]));
+        }
+        $this->setFormattedPackagingData($packagingData);
+        return responseContent(arrayOfResponse(false, '', ['packaging_data' => $this->formattedPackagingData, 'order_name' => $orderName, 'order_id' => $orderId]));
+
+    }
+
+
+    /**
+     * @param $orderId
+     * @param $shop
+     * @return array|mixed
+     */
+    public function getOrderDetailsFromShopify($orderId, $shop)
+    {
+        $details = (new ShopifyFunctions())->getOrderById($orderId, $shop);
+        $shopifyResponse = (new CurlRequest())->enSingleCurlRequest($details['endpoint'], $details['request'],
+            $details['headers'], $details['method'], false);
+        $shopifyResponse = jsonDecode($shopifyResponse['response'], true);
+        return $shopifyResponse;
+    }
+
+
+    /**
+     * @param $packagingData
+     */
+    public function setFormattedPackagingData($packagingData)
+    {
+        $this->formattedPackagingData = $packagingData;
+    }
+}

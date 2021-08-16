@@ -22,11 +22,15 @@ class CreateOrderWidgetServicesTable extends Migration
             $table->text('request_payload');
             $table->integer('store_id')->unsigned();
             $table->bigInteger('order_id')->nullable();
+            $table->integer('packaging_id')->unsigned()->nullable();
+            $table->foreign('packaging_id')
+                ->references('id')->on('packaging_details');
             $table->foreign('store_id')
                 ->references('id')->on('stores');
             $table->integer('installed_provider_id')->unsigned();
             $table->foreign('installed_provider_id')
                 ->references('id')->on('installed_providers');
+
             $table->timestamps();
         });
     }

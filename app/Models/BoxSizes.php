@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class BoxSizes extends Model
@@ -12,15 +13,33 @@ class BoxSizes extends Model
 
     protected $table = 'box_sizes';
 
+    /*
+        public function scopeExclude($query, $value = [])
+        {
+            return $query->select(array_diff($this->columns, (array) $value));
+        }*/
+
     public static function getStoreBoxSizes($storeId)
     {
-        return optional(self::where('store_id', $storeId)->where('product_id', null)->get())->toArray() ?? [];
+        return optional(self::where('store_id', $storeId)->where('product_id', null)->get()->makeHidden(['id']))->toArray() ?? [];
     }
+
 
     public static function getAvailableBoxesOfStore($storeId)
     {
         return optional(self::where(['store_id' => $storeId,
                 'product_id' => null, 'available' => 1])->get())->toArray() ?? [];
+    }
+
+
+    public static function getBoxDetailByUuid($boxUuid)
+    {
+        return optional(self::where(['uuid' => $boxUuid])->first()->makeHidden(['id']))->toArray() ?? [];
+    }
+
+    public static function getBoxesOfProduct($productId)
+    {
+        return optional(self::where(['product_id' => $productId, 'available' => 1])->get()->makeHidden(['id']))->toArray() ?? [];
     }
 
     public static function getBoxesFromProductSettingsId($prodSettingsId)
@@ -58,6 +77,7 @@ class BoxSizes extends Model
             $box->save();
             return arrayOfResponse(false, $message, ['save' => $save, 'installed_provider_uuid' => $box->uuid]);
         } catch (\Exception $exception) {
+            Log::info('Exception on saving box ' . jsonEncode($exception));
             return arrayOfResponse(true, 'Something went wrong');
         }
 

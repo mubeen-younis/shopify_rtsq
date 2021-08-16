@@ -30,7 +30,6 @@ class StoreAddons extends Model
             $sbsAddOn->save();
             return arrayOfResponse(false, 'Updated Successfully', ['uuid' => $sbsAddOn->uuid]);
         } catch (\Exception $exception) {
-            dd(123, $exception);
             return arrayOfResponse(true, 'Something went wrong', ['error' => $exception->getMessage()]);
         }
 

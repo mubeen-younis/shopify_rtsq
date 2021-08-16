@@ -144,6 +144,15 @@ class SbsController extends Controller
 
     }
 
+    public function getBoxDetail(Request $request)
+    {
+        $boxDetail = BoxSizes::getBoxDetailByUuid($request->box_uuid);
+        if (blank($boxDetail)) {
+            return responseContent(arrayOfResponse(true, 'Box not found'));
+        }
+        return responseContent(arrayOfResponse(false, '', ['box_detail' => $boxDetail]));
+    }
+
     public function getBoxTypes()
     {
         return BoxesType::boxTypes();

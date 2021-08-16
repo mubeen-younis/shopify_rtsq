@@ -2,21 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Constants\Endpoints;
+use App\Constants\Constant;
 use App\CustomClasses\Boxing3dBin\Boxing;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LocationGroups\ProductLocation;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\InstalledProviders;
 use App\Models\OrderWidgetService;
+use App\Models\PackagingDetail;
 use App\Models\ResidentialSettings;
 use App\Models\Store;
 use App\Models\StoreAddons;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Psy\Util\Str;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -49,6 +47,7 @@ class QuoteController extends Controller
     public $suppressRates = false;
     public $itemsPackaging = [];
     public $packagingEnabled = false;
+    public $bothLtl = false;
 
     /**
      * @param Request $request
@@ -68,7 +67,6 @@ class QuoteController extends Controller
         // Getting Destination from payload
         $this->destination = $this->requestPayload['rate']['destination'] ?? [];
         $this->items = $this->requestPayload['rate']['items'] ?? [];
-
         // Getting Installed Providers and there Quote Settings and Connection Settings
         $this->installedProviders = optional(InstalledProviders::getStoreInstalledProvidersById($this->shopId))->toArray();
         // If No Provider Found
@@ -76,46 +74,33 @@ class QuoteController extends Controller
             Log::info('No installed Providers Found');
             return [];
         }
-
-        // TODO: Will be dynamic when we add addons
-        $this->installedAddons = [];
-
         // Setting address residential flafg and residential settings
         $this->setAddressResidentialSettingsAndResFlag();
-
         // Setting Location Groups and Hazardous shipment
         $this->setItemsLocationGroupsAndHazFlag();
-
         if (blank($this->originWithItems)) {
             Log::info('Empty origin and items array');
             return [];
         }
-
         // Setting Instore And Local Delivery Details
         $this->setInstoreAndLocDelDet();
-
         if ($this->suppressRates) {
             Log::info('Suppressed Rates');
             return $this->suppressedRates();
         }
-
         /*Pacakging From 3d Bin*/
         $this->setItemsPackaging();
 
-        if ($this->packagingEnabled && (isset($this->itemsPackaging['error']) || blank($this->itemsPackaging))) {
+        if ($this->packagingEnabled && ((isset($this->itemsPackaging['error']) && $this->itemsPackaging['error'] == Constant::SEVERE_BOXING_ERROR) || blank($this->itemsPackaging))) {
             Log::info('Packaging was enabled and some error occured on packaging ' . jsonEncode($this->itemsPackaging));
             return [];
         }
-
         // Setting all carriers request for Ws
         $this->setProvidersRequest();
         // Getting All Carrieir Request Response From WS
         $this->getQuotesFromWs();
-
         // Applying Quote Settings and getting responses
-        $this->getFinalRatesResponse();
-
-
+        $this->setFinalRatesResponse();
         return response()->json($this->finalRatesResponse);
     }
 
@@ -123,7 +108,6 @@ class QuoteController extends Controller
     /**
      * Will Set Location Groups and Hazmat Detail
      */
-
     public function setItemsLocationGroupsAndHazFlag()
     {
         $locationGroupsAndHaz = ProductLocation::groupProductsLocation(getObjectData($this, []));
@@ -131,16 +115,22 @@ class QuoteController extends Controller
     }
 
 
+    /**
+     * Sets Packaging Flag And Items Packaging
+     */
     public function setItemsPackaging()
     {
         $this->setPackagingEnabled();
         if ($this->packagingEnabled) {
-            $this->itemsPackaging = (new Boxing())->packedItems(getObjectData($this, []));
+            $this->itemsPackaging = (new Boxing())->getItemsPackaging(getObjectData($this, []));
         }
 
     }
 
 
+    /**
+     * Sets Packaging Flag
+     */
     public function setPackagingEnabled()
     {
         $this->packagingEnabled = StoreAddons::isSbsAddonEnabled($this->shopId);
@@ -174,6 +164,7 @@ class QuoteController extends Controller
         }
     }
 
+
     /**
      * @param $locationInfo
      * @param $wareHouseDistanceInMiles
@@ -198,6 +189,7 @@ class QuoteController extends Controller
             $this->inStoreRates[] = shopifyServicesArray($checkoutHeading, 0, $this->currency, '');
         }
     }
+
 
     /**
      * @param $locationInfo
@@ -226,10 +218,10 @@ class QuoteController extends Controller
         }
     }
 
+
     /**
      * Will Set All Providers Request For Ws to get Quotes
      */
-
     public function setProvidersRequest()
     {
 
@@ -250,30 +242,7 @@ class QuoteController extends Controller
         }
 
     }
-    /*    public function setProvidersRequest()
-        {
-            foreach ($this->originWithItems as $locId => $itemDetails) {
-                foreach ($this->installedProviders as $provider) {
-                    $providerName = $provider['route'];
-                    $installedProvId = $provider['installed_provider_id'];
-                    $providerClass = SettingsController::getProviderClass($providerName);
-                    if (!class_exists($providerClass)) {
-                        Log::info('Class Not Found Providers Request' . $providerClass);
-                        continue;
-                    }
-                    //Fedex-1[32550]
-                    //Fedex-1[32555]
-                    //Fedex-2[32550]
-                    //Fedex-2[32555]
-                    $providerRequestArr = $providerClass::getProviderQuoteRequest($provider, getObjectData($this, []), $itemDetails);
-                    if (!empty($providerRequestArr)) {
-                        $this->quotesRequest[$providerName . '-' . $installedProvId][$locId] = $providerRequestArr;
-                    }
-                }
-            }
 
-
-        }*/
 
     /**
      * Will Send All Providers Request To Ws and will set quotes response
@@ -283,10 +252,11 @@ class QuoteController extends Controller
         $this->quotesResponse = CarrierProviders::getQuotesFromWs($this->quotesRequest);
     }
 
+
     /**
      * Will Send responses of respective providers to there classes and will get compiled rates responses
      */
-    public function getFinalRatesResponse()
+    public function setFinalRatesResponse()
     {
         $ratesResponse = [];
         foreach ($this->quotesResponse as $providerWithId => $response) {
@@ -304,16 +274,35 @@ class QuoteController extends Controller
             ));
 
         }
-        if (!empty($ratesResponse)) {
-            $ratesResponse = ProvidersHelperTrait::convertAmountToCents($ratesResponse);
-            // Saving all services in db for Order Widget
-            OrderWidgetService::saveOrderWidgetServices($ratesResponse, $this->shopId, $this->requestPayload);
-        }
+        $ratesResponse = $this->saveOrdWidPackDetAndFormResp($ratesResponse);
 
-        // Removing Unwanted indes e.g Order Wdget Data
-        $ratesResponse = ProvidersHelperTrait::removeUnwantedIndexFromRates($ratesResponse);
         $this->finalRatesResponse['rates'] = array_merge($this->locDelRates, $this->inStoreRates, $ratesResponse);
     }
+
+
+    /**
+     * @param $ratesResponse
+     * @return array
+     */
+    public function saveOrdWidPackDetAndFormResp($ratesResponse)
+    {
+        if (!empty($ratesResponse)) {
+            $packagingId = null;
+            $ratesResponse = ProvidersHelperTrait::convertAmountToCents($ratesResponse);
+            if ($this->packagingEnabled && !blank($this->itemsPackaging)) {
+                //if (!$this->isErrorInPackaging()) {
+                $packagingId = PackagingDetail::savePackagingDetails($this->itemsPackaging, $this->requestPayload, $this->shopId);
+                //}
+            }
+            // Saving all services in db for Order Widget
+            OrderWidgetService::saveOrderWidgetServices($ratesResponse, $this->shopId, $this->requestPayload, $packagingId);
+            // Removing Unwanted indes e.g Order Wdget Data
+            $ratesResponse = ProvidersHelperTrait::removeUnwantedIndexFromRates($ratesResponse);
+            return $ratesResponse;
+        }
+        return [];
+    }
+
 
     /**
      * Will Get Residential Settings against store and set residential flag from smarty
@@ -336,6 +325,20 @@ class QuoteController extends Controller
         $this->isDestResidential = $this->autoResidential = ResidentialSettings::autoDetectResidential($this->residentialSettings, $this->destination, $this->shop);
     }
 
+
+    /**
+     * @return bool
+     */
+    public function isErrorInPackaging()
+    {
+        return isset($this->itemsPackaging['error']) && $this->itemsPackaging['error'] != Constant::SEVERE_BOXING_ERROR ? false : (!isset($this->itemsPackaging['error']) ? false : true);
+
+    }
+
+
+    /**
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function suppressedRates()
     {
         $rates = array_merge($this->inStoreRates, $this->locDelRates);
@@ -343,44 +346,13 @@ class QuoteController extends Controller
     }
 
 
+    /**
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function testRatesResponse()
     {
         return ProvidersHelperTrait::testRatesResponse();
     }
 
-
-    public function importCustomerData(Request $request)
-    {
-        $productVariants = [];
-        $data = DB::table('product_settings_shop')->where('user_id', $request->shop)->get();
-        $data = $data->chunk(500);
-        foreach ($data as $chunkKey => $productsChunk) {
-            foreach ($productsChunk as $key => $product) {
-                $filtArr['name'] = "";
-                $filtArr['variant_id'] = $product->variant_id;
-                $filtArr['source_product_id'] = $product->product_id;
-                $filtArr['sku'] = $product->product_sku ?? null;
-                $filtArr['nmfc'] = $product->nmfc ?? null;
-                $filtArr['length'] = $product->product_length ?? null;
-                $filtArr['width'] = $product->product_widht ?? null;
-                $filtArr['height'] = $product->product_height ?? null;
-                $filtArr['weight'] = $product->product_weight ?? null;
-                $filtArr['quote_as_ltl'] = $product->freight_enable ?? 0;
-                $filtArr['quote_as_parcel'] = $product->small_enable ?? 0;
-                $filtArr['freight_class'] = $product->product_freight_class ?? null;
-                $filtArr['dropship_enabled'] = $product->dropship_enable ?? 0;
-                if (!empty($product->dropship_location) && $product->dropship_location != 0) {
-                    $filtArr['dropship_location'] = $product->dropship_location ?? null;
-                }
-                $filtArr['hazardous_enabled'] = $product->hazardous_enable ?? 0;
-                $filtArr['insurance'] = 0;
-                // TODO: Will Change Accordingly
-                $filtArr['store_id'] = 2;
-                $filtArr['settings'] = jsonEncode([]);
-                $productVariants[] = $filtArr;
-            }
-        }
-        $noOfRowsAffected = DB::table('product_settings')->upsert($productVariants, 'variant_id');
-        dd(123, $noOfRowsAffected);
-    }
 }
+

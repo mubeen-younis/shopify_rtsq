@@ -2,6 +2,7 @@
 
 namespace App\CustomClasses\Boxing3dBin;
 
+use App\Constants\Constant;
 use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
 use App\Models\BoxSizes;
@@ -15,6 +16,7 @@ class Boxing
     public $packagingRequest;
     public $shopId;
     public $storeBoxes;
+    public $finalBoxesForWs;
 
     public function __construct()
     {
@@ -22,25 +24,29 @@ class Boxing
         $this->packagingRequest = [];
         $this->shopId = '';
         $this->storeBoxes = [];
+        $this->finalBoxesForWs = [];
 
     }
 
-    public function packedItems($objectData)
+    public function getItemsPackaging($objectData)
     {
         $this->originWithItems = $objectData['originWithItems'];
         $this->shopId = $objectData['shopId'];
         $this->setStoreBoxes();
         if (blank($this->storeBoxes)) {
-            return ['error' => 'No boxes are there ' . $this->shopId];
+            return ['error' => Constant::SEVERE_BOXING_ERROR, 'message' => 'No boxes are there for shop ID' . $this->shopId];
         }
 
         $this->setPackagingRequest();
 
-        if (empty($this->packagingRequest)) {
-            return ['error' => 'Packaging Request is Empty ' . $this->shopId];
-        }
+        /* if (empty($this->packagingRequest)) {
+             return ['error' => 'Packaging Request is Empty ' . $this->shopId];
+         }*/
 
-        $this->get3dBinResponse();
+        $this->getAndSet3dBinResponse();
+        // dd(222,finalBoxesForWs);
+
+        return $this->finalBoxesForWs;
     }
 
 
@@ -138,13 +144,13 @@ class Boxing
             * Means ON product settings customer have selected item as own package
                 */
             } elseif ($item['item_ship_as'] == 1) {
-                $this->getOwnPackagedItem($item);
+                $this->setOwnPackagedItem($item, $locId);
                 /*
            * If item ship as ==3
            * Means ON product settings customer have selected item as own package
                */
             } elseif ($item['item_ship_as'] == 2) {
-                $this->getMultiPackagedItem($item);
+                $this->setMultiPackagedItem($item, $locId);
             }
 
         }
@@ -167,20 +173,152 @@ class Boxing
     }
 
 
-    public function getOwnPackagedItem()
+    public function setOwnPackagedItem($item, $locId)
     {
+        $boxDetail['length'] = $item['length'] ?? '';
+        $boxDetail['width'] = $item['width'] ?? '';
+        $boxDetail['height'] = $item['height'] ?? '';
+        $boxDetail['weight'] = $item['weight'] ?? '';
+        $boxDetail['id'] = 'own_package';
+
+        $itemDetail = $boxDetail;
+        $itemDetail['id'] = $item['id'] ?? '';
+        $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
+        $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
+        $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
+
 
     }
 
-    public function getMultiPackagedItem()
-    {
 
+    public function setMultiPackagedItem($item, $locId)
+    {
+        $productBoxes = BoxSizes::getBoxesOfProduct($item['id']);
+        if (blank($productBoxes)) {
+            $this->finalBoxesForWs[$locId]['error'] = Constant::SEVERE_BOXING_ERROR;
+            $this->finalBoxesForWs[$locId]['message'] = 'No box defined for multi package product';
+            return null;
+        }
+        $itemDetail['length'] = $item['length'] ?? '';
+        $itemDetail['width'] = $item['width'] ?? '';
+        $itemDetail['height'] = $item['height'] ?? '';
+        $itemDetail['weight'] = $item['weight'] ?? '';
+        $itemDetail['id'] = $item['id'];
+        foreach ($productBoxes as $box) {
+            // TODO : Need to see the index for Multi Packaged weight
+            $boxDetail = ['length' => $box['length'] ?? '', 'width' => $box['width'] ?? '', 'height' => $box['height'] ?? '', 'weight' => 0, 'id' => $box['id'] ?? ''];
+            $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
+            $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
+            $this->finalBoxesForWs[$locId]['packed'][] = $detail;
+        }
     }
 
-    public function get3dBinResponse()
+
+    public function getAndSet3dBinResponse()
     {
+        if (empty($this->packagingRequest)) {
+            return null;
+        }
         $curlResponse = (new CurlRequest())->enMultiCurl($this->packagingRequest, 'POST');
-        dd(123, $curlResponse, $this->packagingRequest);
+        //$curlResponse = $this->demo3dBInResp();
+        $this->formatResponse($curlResponse);
+
+    }
+
+
+    public function formatResponse($curlResponse)
+    {
+        foreach ($curlResponse as $locId => $response) {
+            // dd(12, $response);
+            $response = jsonDecode($response, true);
+            $this->setPackagingResponse($response['response'] ?? [], $locId);
+        }
+
+    }
+
+    public function setPackagingResponse($response, $locId)
+    {
+        if (isset($response['bins_packed']) && !blank($response['bins_packed'])) {
+            $this->setPackedItems3dBinResponse($response['bins_packed'], $locId);
+        }
+        if (isset($response['not_packed_items']) && !blank($response['not_packed_items'])) {
+            $this->setUnPackedItems3dBinResponse($response['not_packed_items'], $locId);
+        }
+    }
+
+
+    public function setPackedItems3dBinResponse($bins, $locId)
+    {
+        $this->finalBoxesForWs[$locId]['boxes'] = !empty($this->finalBoxesForWs[$locId]['boxes']) ? array_merge($this->finalBoxesForWs[$locId]['boxes'], $bins) : $bins;
+        $this->finalBoxesForWs[$locId]['packed'][] = $bins;
+    }
+
+
+    public function setUnPackedItems3dBinResponse($unPackedItems, $locId)
+    {
+        foreach ($unPackedItems as $item) {
+
+            $boxDetail['length'] = $item['d'] ?? '';
+            $boxDetail['width'] = $item['w'] ?? '';
+            $boxDetail['height'] = $item['h'] ?? '';
+            $boxDetail['weight'] = $item['wg'] ?? '';
+            $boxDetail['id'] = 'own_package';
+
+            $itemDetail = $boxDetail;
+            $itemDetail['id'] = $item['id'] ?? '';
+            $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
+            $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
+            $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
+        }
+    }
+
+
+    public function demo3dBInResp()
+    {
+        $resp['w52'] = '{"response":{"id":"1628935677_c132b82d90d6eccf0e8c7df1b8a177ed","total_cost":0,"total_utilization":2.3324,"bins_packed":[{"bin_data":{"w":7,"h":7,"d":7,"id":1,"used_space":2.3324,"weight":5,"gross_weight":5,"used_weight":25,"stack_height":2,"order_id":"unknown"},"image_complete":"https:\/\/eu.api.3dbinpacking.com\/images\/d549b90ece00d180c5b69a51b6354842\/20210814\/edb5f27df7aa3236772eecb41b6cb8b4\/1628935677-3081-5175069.png","images_generation_time":0.00252,"packing_time":0.00327,"items":[{"id":22,"w":2,"h":2,"d":2,"wg":5,"image_separated":"https:\/\/eu.api.3dbinpacking.com\/images\/d549b90ece00d180c5b69a51b6354842\/20210814\/edb5f27df7aa3236772eecb41b6cb8b4\/1628935677-3063-4099527.png","image_sbs":"https:\/\/eu.api.3dbinpacking.com\/images\/d549b90ece00d180c5b69a51b6354842\/20210814\/edb5f27df7aa3236772eecb41b6cb8b4\/1628935677-3073-7699429.png","coordinates":{"x1":0,"y1":0,"z1":0,"x2":2,"y2":2,"z2":2}}]}],"errors":[],"status":1,"not_packed_items":[],"response_time":0.02973}}';
+        return $resp;
+    }
+
+
+    public function arrayFormatOf3dBinResponse($boxDetail = [], $itemDetail = [])
+    {
+        $arr = array(
+            "bin_data" => array(
+                "w" => $boxDetail['width'] ?? '',
+                "h" => $boxDetail['height'] ?? '',
+                "d" => $boxDetail['length'] ?? '',
+                "id" => $boxDetail['id'] ?? '',
+                "used_space" => 2.3324,
+                "weight" => $boxDetail['weight'] ?? '',
+                "gross_weight" => 5,
+                "used_weight" => 25,
+                "stack_height" => 2,
+                "order_id" => "unknown"
+            ),
+            "image_complete" => "https://eu.api.3dbinpacking.com/images/d549b90ece00d180c5b69a51b6354842/20210814/edb5f27df7aa3236772eecb41b6cb8b4/1628935677-3081-5175069.png",
+            "images_generation_time" => 0.00252,
+            "packing_time" => 0.00327,
+            "items" => array(
+                array(
+                    "id" => $itemDetail['id'] ?? '',
+                    "w" => $itemDetail['width'] ?? '',
+                    "h" => $itemDetail['height'] ?? '',
+                    "d" => $itemDetail['length'] ?? '',
+                    "wg" => $itemDetail['weight'] ?? '',
+                    "image_separated" => "https://eu.api.3dbinpacking.com/images/d549b90ece00d180c5b69a51b6354842/20210814/edb5f27df7aa3236772eecb41b6cb8b4/1628935677-3063-4099527.png",
+                    "image_sbs" => "https://eu.api.3dbinpacking.com/images/d549b90ece00d180c5b69a51b6354842/20210814/edb5f27df7aa3236772eecb41b6cb8b4/1628935677-3073-7699429.png",
+                    "coordinates" => array(
+                        "x1" => 0,
+                        "y1" => 0,
+                        "z1" => 0,
+                        "x2" => 2,
+                        "y2" => 2,
+                        "z2" => 2
+                    )
+                )
+            )
+        );
+        return $arr;
     }
 
 }

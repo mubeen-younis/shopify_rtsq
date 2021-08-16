@@ -23,7 +23,7 @@ class OrderWidgetService extends Model
         return responseContent(['error' => false, 'message' => 'Status Updated']);
     }
 
-    public static function saveOrderWidgetServices($services, $storeId, $requestPayload)
+    public static function saveOrderWidgetServices($services, $storeId, $requestPayload, $packagingId = null)
     {
         $toInsertData = [];
         foreach ($services as $service) {
@@ -32,13 +32,13 @@ class OrderWidgetService extends Model
                 'currency' => $service['currency'],
                 'order_widget_data' => jsonEncode($service),
                 'request_payload' => base64_encode(jsonEncode($requestPayload)),
+                'packaging_id' => $packagingId,
                 'store_id' => $storeId,
                 'installed_provider_id' => $service['provider_id'],
                 'created_at' => now(),
                 'updated_at' => now()
             ];
         }
-
         self::insert($toInsertData);
     }
 }

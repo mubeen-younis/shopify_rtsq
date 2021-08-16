@@ -32,6 +32,7 @@ class FedexSmallCompileResults extends FedexSmall
     public $isShipmentHazardous;
     public $oneRateLabel = "FedEx One Rate ";
     public $cheapestRateFromShipment;
+    public $packagingEnabled;
 
     public function __construct()
     {
@@ -44,6 +45,7 @@ class FedexSmallCompileResults extends FedexSmall
         $this->isShipmentInternational = false;
         $this->destination = [];
         $this->cheapestRateFromShipment = [];
+        $this->packagingEnabled = false;
 
     }
 
@@ -56,6 +58,7 @@ class FedexSmallCompileResults extends FedexSmall
     {
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
+        $this->packagingEnabled = $objectData['packagingEnabled'] ?? false;
         $this->destination = $objectData['destination'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
         $quoteSettings = optional(QuoteSettings::getQuoteSettingsByInsId($providerId))->toArray();
@@ -99,7 +102,7 @@ class FedexSmallCompileResults extends FedexSmall
         } else {
             $this->rates = $this->singleShipmentRates($servicesArr);
         }
-        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates);
+        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'small');
         return $this->rates;
 
     }
