@@ -54,9 +54,9 @@ class FedexSmall extends CarrierProviders
         return FedexSmallCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
-    public static function getProviderOrderWidgetData($orderData)
+    public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return FedexSmallCompileOrderWidget::formatOrderWidgetNotes($orderData);
+        return FedexSmallCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
     }
 
     public static function defaultQuoteSettings()

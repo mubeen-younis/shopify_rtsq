@@ -37,9 +37,25 @@ class BoxSizes extends Model
         return optional(self::where(['uuid' => $boxUuid])->first()->makeHidden(['id']))->toArray() ?? [];
     }
 
+    public static function deleteBoxByUuid($boxUuid)
+    {
+        if (self::where(['uuid' => $boxUuid])->exists()) {
+            self::where(['uuid' => $boxUuid])->delete();
+            return arrayOfResponse(false, 'Box deleted successfully');
+        }
+        return arrayOfResponse(true, 'Box not found');
+
+    }
+
     public static function getBoxesOfProduct($productId)
     {
         return optional(self::where(['product_id' => $productId, 'available' => 1])->get()->makeHidden(['id']))->toArray() ?? [];
+    }
+
+
+    public static function getBoxNickname($boxId)
+    {
+        return optional(self::where(['id' => $boxId])->first())->name ?? null;
     }
 
     public static function getBoxesFromProductSettingsId($prodSettingsId)

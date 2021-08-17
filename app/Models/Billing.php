@@ -9,7 +9,7 @@ class Billing extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['store_id', 'plan_id', 'status'];
+    protected $fillable = ['store_id', 'plan_id', 'status', 'capped_amount_balance_used', 'capped_amount_balance_remaining'];
 
     public static function addorUpdateBilling($details, $storeId, $planId)
     {
@@ -56,16 +56,22 @@ class Billing extends Model
 
     public static function deleteBillingFromStoreId($storeId)
     {
-        return Billing::where('store_id', $storeId)->delete();
+        return self::where('store_id', $storeId)->delete();
     }
 
     public static function getStoreCappedAmount($storeId)
     {
-        return optional(Billing::where('store_id', $storeId))->capped_amount ?? 0;
+        return optional(self::where('store_id', $storeId))->capped_amount ?? 0;
     }
 
     public static function getStoreBillingDetails($storeId)
     {
-        return Billing::where('store_id', $storeId)->first();
+        return self::where(['store_id' => $storeId, 'status' => 'active'])->first();
+    }
+
+    public static function syncCappedAmount($balanceUsed, $balanceRemaining, $storeId)
+    {
+        self::where('store_id', $storeId)->update(['capped_amount_balance_used' => $balanceUsed,
+            'capped_amount_balance_remaining' => $balanceRemaining]);
     }
 }

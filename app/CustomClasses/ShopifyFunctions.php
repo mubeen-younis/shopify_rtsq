@@ -53,6 +53,16 @@ class ShopifyFunctions
         return $this->getRequestArray($endPoint, jsonEncode($requestParams), 'POST', $shop);
     }
 
+    public function getUsageBaseChargeDetails($chargeId, $shop, $amount, $description)
+    {
+        $endPoint = $this->protocol . $shop . $this->apiVersion . '/recurring_application_charges/' . $chargeId . '/usage_charges.json';
+        $requestParams['usage_charge'] = [
+            'description' => $description,
+            'price' => $amount
+        ];
+        return $this->getRequestArray($endPoint, jsonEncode($requestParams), 'POST', $shop);
+    }
+
 
     /**
      * @param $shop
@@ -62,7 +72,7 @@ class ShopifyFunctions
      */
     public function getUpdateCappedAmountDetails($shop, $cappedAmount, $shopifyChargeId)
     {
-        $endPoint = $this->protocol . $shop . $this->apiVersion . '/recurring_application_charges/' . $shopifyChargeId . '/customize.json?recurring_application_charge[capped_amount]='.$cappedAmount;
+        $endPoint = $this->protocol . $shop . $this->apiVersion . '/recurring_application_charges/' . $shopifyChargeId . '/customize.json?recurring_application_charge[capped_amount]=' . $cappedAmount;
         return $this->getRequestArray($endPoint, [], 'PUT', $shop);
     }
 

@@ -23,4 +23,5 @@ class Constant
     const MULTI_BOX_PACKAGING = 'mbp';
     const SEVERE_BOXING_ERROR = 1;
     const NOTICE_BOXING_ERROR = 2;
+    const USAGE_BASE_CHARGE_DESC = "Charging yesterdays's addon transactions of store";
 }

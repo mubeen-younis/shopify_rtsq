@@ -5,6 +5,7 @@ namespace App\CustomClasses\Boxing3dBin;
 use App\Constants\Constant;
 use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
+use App\Models\AddonTransactions;
 use App\Models\BoxSizes;
 
 /**
@@ -17,6 +18,8 @@ class Boxing
     public $shopId;
     public $storeBoxes;
     public $finalBoxesForWs;
+    public $storeAddonId;
+    public $perTransactionCharge;
 
     public function __construct()
     {
@@ -25,12 +28,15 @@ class Boxing
         $this->shopId = '';
         $this->storeBoxes = [];
         $this->finalBoxesForWs = [];
+        $this->perTransactionCharge = '';
 
     }
 
     public function getItemsPackaging($objectData)
     {
         $this->originWithItems = $objectData['originWithItems'];
+        $this->storeAddonId = $objectData['installedAddons']['sbs']['id'];
+        $this->perTransactionCharge = $objectData['installedAddons']['sbs']['usage_charge'];
         $this->shopId = $objectData['shopId'];
         $this->setStoreBoxes();
         if (blank($this->storeBoxes)) {
@@ -229,7 +235,8 @@ class Boxing
     public function formatResponse($curlResponse)
     {
         foreach ($curlResponse as $locId => $response) {
-            // dd(12, $response);
+            // Adding Entry of transactions to addon_transactions table
+            $this->saveTransactionOfSbs($response);
             $response = jsonDecode($response, true);
             $this->setPackagingResponse($response['response'] ?? [], $locId);
         }
@@ -266,6 +273,7 @@ class Boxing
 
             $itemDetail = $boxDetail;
             $itemDetail['id'] = $item['id'] ?? '';
+            $itemDetail['q'] = $item['q'] ?? '';
             $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
             $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
             $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
@@ -305,6 +313,7 @@ class Boxing
                     "h" => $itemDetail['height'] ?? '',
                     "d" => $itemDetail['length'] ?? '',
                     "wg" => $itemDetail['weight'] ?? '',
+                    "q" => $itemDetail['q'] ?? 1,
                     "image_separated" => "https://eu.api.3dbinpacking.com/images/d549b90ece00d180c5b69a51b6354842/20210814/edb5f27df7aa3236772eecb41b6cb8b4/1628935677-3063-4099527.png",
                     "image_sbs" => "https://eu.api.3dbinpacking.com/images/d549b90ece00d180c5b69a51b6354842/20210814/edb5f27df7aa3236772eecb41b6cb8b4/1628935677-3073-7699429.png",
                     "coordinates" => array(
@@ -321,4 +330,9 @@ class Boxing
         return $arr;
     }
 
+
+    public function saveTransactionOfSbs($response)
+    {
+        AddonTransactions::saveTransaction($this->storeAddonId, $this->perTransactionCharge);
+    }
 }

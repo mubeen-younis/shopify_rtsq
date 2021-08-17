@@ -35,8 +35,9 @@ class WebhookController extends Controller
                     if ($writeQuoteDetails) {
                         $shipments = $this->getOrderWidgetDetails($orderWidgetDataDb);
                         $providerClass = $this->getProviderClass($orderWidgetDataDb);
+                        $extraParams = $this->getExtraParams($orderWidgetDataDb);
                         if (!blank($shipments) && !blank($providerClass)) {
-                            $notes = $providerClass::getProviderOrderWidgetData($shipments);
+                            $notes = $providerClass::getProviderOrderWidgetData($shipments, $extraParams);
                             $this->updateNotesShopify($notes);
                         }
                     }
@@ -180,5 +181,12 @@ class WebhookController extends Controller
             Log::info('Could Not Update Order Widget - Error from Shopify' . json_encode($shopifyResponse));
         }
         Log::info('Notes updated on shopify:');
+    }
+
+
+    public function getExtraParams($orderWidgetDataDb)
+    {
+        return ['packaging_id' => $orderWidgetDataDb['packaging_id'] ?? null
+        ];
     }
 }

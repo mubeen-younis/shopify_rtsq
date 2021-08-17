@@ -19,6 +19,14 @@ class PackagingDetail extends Model
             ->first())->toArray();
     }
 
+
+    public static function getPackagingDataById($id)
+    {
+        return optional(self::where('id', $id)
+            ->select('packaging_details.packaging_detail')
+            ->first())->toArray();
+    }
+
     public static function savePackagingDetails($itemsPacakging, $requestPayload = null, $storeId)
     {
         $packagingDetail = new self();

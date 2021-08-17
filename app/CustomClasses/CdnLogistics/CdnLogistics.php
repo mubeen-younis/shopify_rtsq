@@ -42,7 +42,7 @@ class CdnLogistics extends CarrierProviders
         return CdnLogisticsCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
-    public static function getProviderOrderWidgetData($orderData)
+    public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
         return CdnLogisticsCompileOrderWidget::formatOrderWidgetNotes($orderData);
     }

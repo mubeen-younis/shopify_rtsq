@@ -53,5 +53,21 @@ class StoreAddons extends Model
         }
         return true;
     }
+
+    /**
+     * @param $storeId
+     * @return bool
+     */
+    public static function getSbsAddonDetails($storeId)
+    {
+        $sbsAddOn = optional(self::join('addons', 'addons.id', 'store_addons.addon_id')
+            ->where(['store_addons.store_id' => $storeId,
+                'addons.code' => Constant::MULTI_BOX_PACKAGING])->first())->toArray();
+        if (blank($sbsAddOn)) {
+            return [];
+        }
+        return $sbsAddOn;
+
+    }
 }
 

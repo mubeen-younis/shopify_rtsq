@@ -2,6 +2,9 @@
 
 namespace App\Http\Traits;
 
+use App\Constants\Constant;
+use App\Models\BoxSizes;
+use App\Models\PackagingDetail;
 use Illuminate\Support\Str;
 use App\Models\Locations;
 
@@ -93,6 +96,43 @@ trait OrderWidgetHelperTrait
     }
 
 
+    public function finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail = [])
+    {
+        $notes = [];
+        $shipWidgetHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Origin & Services';
+        $notes[$shipWidgetHeading] = $textString;
+        $packing = $this->getShipmentBoxes($locId, $packagingDetail);
+        if (blank($packing)) {
+            $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
+            $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
+            return $notes;
+        }
+        $shipmentCount = $shipmentCount + 1;
+        foreach ($packing as $key => $box) {
+            $boxCount = $key + 1;
+            $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Box ' . ($boxCount);
+            $notes[$boxHeading] = $this->formatBoxString($shipment['items'], $box);
+        }
+        return $notes;
+
+
+    }
+
+    public function getShipmentBoxes($locId, $packagingDetail)
+    {
+
+        if (blank($packagingDetail)) {
+            return [];
+        }
+        if ((isset($packagingDetail['error']) && $packagingDetail['error'] == Constant::SEVERE_BOXING_ERROR) ||
+            (isset($packagingDetail[$locId]['error']) && $packagingDetail[$locId]['error'] == Constant::SEVERE_BOXING_ERROR)) {
+            return [];
+        }
+        return $packagingDetail[$locId]['boxes'] ?? [];
+
+    }
+
+
     /**
      * Format price string
      *
@@ -172,6 +212,47 @@ trait OrderWidgetHelperTrait
         return $itemsStr;
     }
 
+
+    /**
+     * Format Box String
+     * @param $items
+     * @param $box
+     */
+    public function formatBoxString($items, $boxAndPackedItems)
+    {
+        $boxString = '';
+        $itemsStr = '';
+        $box = $boxAndPackedItems['bin_data'] ?? '';
+        $packedItems = $boxAndPackedItems['items'] ?? '';
+        $nickname = $this->getBoxNickname($box, $packedItems, $items);
+        $boxString .= 'Nickname: ' . $nickname . ' | ';
+        $boxString .= 'Size: ' . $box['d'] . ' x ' . $box['w'] . ' x ' . $box['h'];
+        foreach ($packedItems as $packedItem) {
+            $itemName = $this->getItemName($items, $packedItem['id']);
+            $itemQuantity = $packedItem['q'] ?? 1;
+            $itemsStr .= ' | ' . $itemQuantity . ' x ' . $itemName;
+        }
+        $boxString .= $itemsStr;
+        return $boxString;
+    }
+
+    public function getBoxNickname($box, $packedItems, $items)
+    {
+        if ($box['id'] == "own_package") {
+            $boxName = $this->getItemName($items, $packedItems[0]['id']);
+            return $boxName == "Default Title" ? 'Box' : $boxName;
+        }
+        $boxName = BoxSizes::getBoxNickname($box['id']);
+        return $boxName ?? 'Box';
+    }
+
+    public function getItemName($items, $packedItemId)
+    {
+        $itemName = collect($items)->where('id', $packedItemId)->first();
+        $itemName = $itemName['name'] ?? "Default Title";
+        return $itemName;
+    }
+
     /**
      * Format Rating method to string
      *
@@ -205,5 +286,18 @@ trait OrderWidgetHelperTrait
         }
 
         return $ratingServStr;
+    }
+
+
+    public function getPackagingDetail($extraParams)
+    {
+        if (isset($extraParams['packaging_id']) && !blank($extraParams['packaging_id'])) {
+            $packagingDetail = PackagingDetail::getPackagingDataById($extraParams['packaging_id']);
+            if (blank($packagingDetail)) {
+                return [];
+            }
+            return jsonDecode($packagingDetail['packaging_detail'], true);
+        }
+        return [];
     }
 }

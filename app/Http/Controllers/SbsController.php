@@ -153,6 +153,12 @@ class SbsController extends Controller
         return responseContent(arrayOfResponse(false, '', ['box_detail' => $boxDetail]));
     }
 
+    public function deleteBox(Request $request)
+    {
+        $boxDetail = BoxSizes::deleteBoxByUuid($request->box_uuid);
+        return responseContent($boxDetail);
+    }
+
     public function getBoxTypes()
     {
         return BoxesType::boxTypes();

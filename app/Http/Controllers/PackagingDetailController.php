@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Constants\Constant;
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
 use App\Models\PackagingDetail;
@@ -36,6 +37,7 @@ class PackagingDetailController extends Controller
             Log::info('Could Not get Order Details from Shopify against Order Id' . jsonEncode($orderDetails));
             return responseContent(arrayOfResponse(true, 'Could not get details of order from shopify'));
         }
+
         $uuidCode = $orderDetails['order']['shipping_lines'][0]['code'] ?? null;
         $orderName = $orderDetails['order']['name'] ?? null;
         if (blank($uuidCode) || !Str::isUuid($uuidCode)) {
@@ -79,5 +81,18 @@ class PackagingDetailController extends Controller
     public function setFormattedPackagingData($packagingData)
     {
         $this->formattedPackagingData = $packagingData;
+    }
+
+
+    /**
+     * @param $packaging
+     * @return bool
+     */
+    public function errorExistInPackaging($packaging): bool
+    {
+        if (isset($packaging['error']) && $packaging['error'] == Constant::SEVERE_BOXING_ERROR) {
+            return true;
+        }
+        return false;
     }
 }

@@ -10,19 +10,20 @@ class FedexSmallCompileOrderWidget
 {
     use OrderWidgetHelperTrait;
 
-    public static function formatOrderWidgetNotes($shipments)
+    public static function formatOrderWidgetNotes($shipments, $extraParams = [])
     {
-        return (new self())->makeOrderWidgetNotes($shipments);
+        return (new self())->makeOrderWidgetNotes($shipments, $extraParams);
     }
 
-    public function makeOrderWidgetNotes($shipments)
+    public function makeOrderWidgetNotes($shipments, $extraParams)
     {
         $notes = [];
+        $packagingDetail = $this->getPackagingDetail($extraParams);
         if (!empty($shipments)) {
-            foreach ($shipments as $key => $shipment) {
-                $shipmentCount = (int)array_search($key, array_keys($shipments));
-                $textString = $this->getNormalCarrierString($key, $shipment);
-                $notes = array_merge($notes, $this->finalizeNotes($shipmentCount, $shipment, $textString));
+            foreach ($shipments as $locId => $shipment) {
+                $shipmentCount = (int)array_search($locId, array_keys($shipments));
+                $textString = $this->getNormalCarrierString($locId, $shipment);
+                $notes = array_merge($notes, $this->finalizeSmallNotes($shipmentCount, $shipment, $textString,$locId ,$packagingDetail));
             }
         }
         return $notes;

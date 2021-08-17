@@ -99,12 +99,12 @@ if (!function_exists('getUnqServiceCode')) {
 }
 
 if (!function_exists('shopifyServicesArray')) {
-    function shopifyServicesArray($label, $servicePrice, $currency, $description)
+    function shopifyServicesArray($label, $servicePrice, $currency, $description, $convertAmount = true)
     {
         return [
             'service_name' => $label,
             'service_code' => \Illuminate\Support\Str::orderedUuid()->toString(),
-            'total_price' => numberFormat(convertDolsToCents($servicePrice)),
+            'total_price' => $convertAmount == true ? numberFormat(convertDolsToCents($servicePrice)) : numberFormat($servicePrice),
             'currency' => $currency,
             'description' => $description
         ];
@@ -155,7 +155,12 @@ if (!function_exists('percentageOfTwoNums')) {
         return $num1 / $num2 * 100;
     }
 }
-
+if (!function_exists('getUuid')) {
+    function getUuid()
+    {
+        return \Illuminate\Support\Str::orderedUuid()->toString();
+    }
+}
 
 
 

@@ -91,7 +91,7 @@ class TmsLogistics extends CarrierProviders
         }
     }
 
-    public static function getProviderOrderWidgetData($orderData)
+    public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
         return TmsLogisticsCompileOrderWidget::formatOrderWidgetNotes($orderData);
     }

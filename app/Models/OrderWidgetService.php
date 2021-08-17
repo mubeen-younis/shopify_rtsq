@@ -34,7 +34,7 @@ class OrderWidgetService extends Model
                 'request_payload' => base64_encode(jsonEncode($requestPayload)),
                 'packaging_id' => $packagingId,
                 'store_id' => $storeId,
-                'installed_provider_id' => $service['provider_id'],
+                'installed_provider_id' => $service['provider_id'] ?? null,
                 'created_at' => now(),
                 'updated_at' => now()
             ];

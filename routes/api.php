@@ -109,7 +109,7 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         Route::post('/add_or_update_box', [\App\Http\Controllers\SbsController::class, 'addOrUpdateBox']);
         Route::post('/add_or_update_sbs_settings', [\App\Http\Controllers\SbsController::class, 'addOrUpdateSbsSettings']);
         Route::get('/get_box_detail', [\App\Http\Controllers\SbsController::class, 'getBoxDetail']);
-
+        Route::post('/delete_box', [\App\Http\Controllers\SbsController::class, 'deleteBox']);
 
     });
 });

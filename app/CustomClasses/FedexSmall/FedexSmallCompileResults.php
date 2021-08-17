@@ -80,6 +80,7 @@ class FedexSmallCompileResults extends FedexSmall
             $activeServices = $this->getActiveDomesticOrInternationalServices($originAndItems);
             $servicesArr = [];
             foreach ($types as $type => $servicesResponse) {
+                Log::info('Fedex SMall Response By Type : ' . $type . ' :' . $servicesResponse);
                 $servicesResponse = jsonDecode($servicesResponse);
                 if (self::isErrorExists($servicesResponse)) {
                     continue;
@@ -174,6 +175,7 @@ class FedexSmallCompileResults extends FedexSmall
             $this->currency != $service->ShipmentRateDetail->TotalBaseCharge->Currency) {
             $this->currency = $service->ShipmentRateDetail->TotalBaseCharge->Currency;
         }
+
         //  $skipService = false then we dont need to skip this service
         //  if there is no any error and we dont need to skip this service
         $skipService = $this->skipService($serviceDetail);
@@ -185,7 +187,6 @@ class FedexSmallCompileResults extends FedexSmall
             $markuppedPrice = $this->addCarrierServiceMarkupVal($monetaryValue, $serviceDetail->ServiceType);
             $price = $this->addHandlingFee($markuppedPrice, $this->quoteSettings['handling_fee'] ?? 0);
             $price = $this->addHazardousFee($serviceDetail->ServiceType, $price, $this->isShipmentHazardous, $this->quoteSettings);
-
 //            if (array_key_exists($serviceDetail->ServiceType, $activeServices)) {
             if ($this->isServiceEnabled($serviceDetail->ServiceType, $activeServices, $params['req_type'])) {
                 $nameCond = array();
@@ -194,7 +195,7 @@ class FedexSmallCompileResults extends FedexSmall
                 }
                 $nameCond['type'] = $params['req_type'];
                 $serviceName = $this->fedexSmallServiceNames($serviceDetail->ServiceType, $nameCond);
-                $price = $this->checkPrice($price);
+                //$price = $this->checkPrice($price);
                 $transitDate = $this->getDeliveryEstimates($serviceDetail);
                 /**
                  * Set the description line for the international services
@@ -355,6 +356,7 @@ class FedexSmallCompileResults extends FedexSmall
                 'currency' => $this->currency
             ];
         } catch (\Exception $exception) {
+            Log::info('Exception on Getting Service');
             // dd($servicePrice, $exception);
         }
 

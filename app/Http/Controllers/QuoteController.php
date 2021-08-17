@@ -7,6 +7,7 @@ use App\CustomClasses\Boxing3dBin\Boxing;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LocationGroups\ProductLocation;
 use App\Http\Traits\ProvidersHelperTrait;
+use App\Models\AddonTransactions;
 use App\Models\InstalledProviders;
 use App\Models\OrderWidgetService;
 use App\Models\PackagingDetail;
@@ -47,7 +48,7 @@ class QuoteController extends Controller
     public $suppressRates = false;
     public $itemsPackaging = [];
     public $packagingEnabled = false;
-    public $bothLtl = false;
+    public $isBothLtlAndSmallShipment = false;
 
     /**
      * @param Request $request
@@ -88,7 +89,14 @@ class QuoteController extends Controller
             Log::info('Suppressed Rates');
             return $this->suppressedRates();
         }
-        /*Pacakging From 3d Bin*/
+        /*Charge Transactions
+          Usage Base Charge From SHopify
+          Will Process All Pending transactions of yesterday
+               */
+        $this->processStorePendingTransactions();
+        /*Pacakging From 3d Bin
+        Sets Packaging If SBs is ENabled and small Carrier is Enabled
+        */
         $this->setItemsPackaging();
 
         if ($this->packagingEnabled && ((isset($this->itemsPackaging['error']) && $this->itemsPackaging['error'] == Constant::SEVERE_BOXING_ERROR) || blank($this->itemsPackaging))) {
@@ -112,6 +120,7 @@ class QuoteController extends Controller
     {
         $locationGroupsAndHaz = ProductLocation::groupProductsLocation(getObjectData($this, []));
         $this->originWithItems = $locationGroupsAndHaz;
+        $this->setIsBothLtlAndSmallShipment();
     }
 
 
@@ -133,9 +142,21 @@ class QuoteController extends Controller
      */
     public function setPackagingEnabled()
     {
-        $this->packagingEnabled = StoreAddons::isSbsAddonEnabled($this->shopId);
+        $sbsDetails = StoreAddons::getSbsAddonDetails($this->shopId);
+        if (blank($sbsDetails)) {
+            $this->packagingEnabled = false;
+        }
+        if ($sbsDetails['status'] == 0) {
+            $this->packagingEnabled = false;;
+        }
+        $this->packagingEnabled = true;
+        $this->installedAddons['sbs'] = $sbsDetails;
     }
 
+
+    /**
+     * @return false|void
+     */
     public function setInstoreAndLocDelDet()
     {
         if (!empty($this->originWithItems) && count($this->originWithItems) == 1) {
@@ -155,6 +176,12 @@ class QuoteController extends Controller
             if (isset($locationInfo['local_delivery']) && $locationInfo['local_delivery']) {
                 $this->setLocDelData($locationInfo, $wareHouseDistanceInMiles);
             }
+
+            /* Custom Work DOne For Global Fitness Customer
+            If Warehouse distance is less then 50 miles
+            Appending Inside Delivery option and amount of inside delivery on checkout rates
+
+            */
             if (in_array($this->shop, ['dev-zeeshan-1.myshopify.com', 'gfiwebmaster.myshopify.com', 'qa-mahnoor-8.myshopify.com'])) {
                 if ($wareHouseDistanceInMiles < 50) {
                     $this->locDelRates[] = shopifyServicesArray('Inside Delivery', 200, $this->currency, '');
@@ -274,6 +301,8 @@ class QuoteController extends Controller
             ));
 
         }
+        /*Saving Order detail Widget , Packaging ANd Formatting Response
+          */
         $ratesResponse = $this->saveOrdWidPackDetAndFormResp($ratesResponse);
 
         $this->finalRatesResponse['rates'] = array_merge($this->locDelRates, $this->inStoreRates, $ratesResponse);
@@ -286,6 +315,9 @@ class QuoteController extends Controller
      */
     public function saveOrdWidPackDetAndFormResp($ratesResponse)
     {
+        if ($this->isBothLtlAndSmallShipment && !empty($ratesResponse)) {
+            $ratesResponse = CarrierProviders::getCheapestFromSMallAndLtlShipment($ratesResponse);
+        }
         if (!empty($ratesResponse)) {
             $packagingId = null;
             $ratesResponse = ProvidersHelperTrait::convertAmountToCents($ratesResponse);
@@ -325,6 +357,19 @@ class QuoteController extends Controller
         $this->isDestResidential = $this->autoResidential = ResidentialSettings::autoDetectResidential($this->residentialSettings, $this->destination, $this->shop);
     }
 
+    public function setIsBothLtlAndSmallShipment()
+    {
+        $originWithItems = collect($this->originWithItems);
+        $ltlShipment = $originWithItems->where('is_ltl', 1)->first();
+        $smallShipment = $originWithItems->where('is_shipment_parcel', 1)->first();
+        if (!blank($ltlShipment) && !blank($smallShipment)) {
+            $this->isBothLtlAndSmallShipment = true;
+        } else {
+            $this->isBothLtlAndSmallShipment = false;
+        }
+        Log::info('Is Both SMall And Ltl SHipment : ' . $this->isBothLtlAndSmallShipment);
+    }
+
 
     /**
      * @return bool
@@ -345,6 +390,11 @@ class QuoteController extends Controller
         return response()->json(['rates' => $rates]);
     }
 
+    public function processStorePendingTransactions()
+    {
+        AddonTransactions::processPendingTransactions($this->shopId, $this->shop);
+    }
+
 
     /**
      * @return \Illuminate\Http\JsonResponse
@@ -353,6 +403,7 @@ class QuoteController extends Controller
     {
         return ProvidersHelperTrait::testRatesResponse();
     }
+
 
 }
 
