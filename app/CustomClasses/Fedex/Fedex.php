@@ -57,7 +57,7 @@ class Fedex extends CarrierProviders
 
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return FedexCompileOrderWidget::formatOrderWidgetNotes($orderData);
+        return FedexCompileOrderWidget::formatOrderWidgetNotes($orderData,$extraParams);
     }
 
     public static function defaultQuoteSettings()

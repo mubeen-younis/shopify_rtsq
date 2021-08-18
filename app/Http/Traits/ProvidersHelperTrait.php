@@ -2,10 +2,13 @@
 
 namespace App\Http\Traits;
 
+use App\Http\Controllers\SettingsController;
+use App\Models\InstalledProviders;
 use App\Models\Locations;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -126,7 +129,7 @@ trait ProvidersHelperTrait
         return str_replace($search, $replace, $priceStr, $count);
     }
 
-    public static function addProviderIndexInServices($providerId, $rates,$shipmentType='ltl')
+    public static function addProviderIndexInServices($providerId, $rates, $shipmentType = 'ltl')
     {
         foreach ($rates as $key => $rate) {
             $rates[$key]['provider_id'] = $providerId;
@@ -168,7 +171,7 @@ trait ProvidersHelperTrait
         return ['origin' => $origin, 'items' => $items];
     }
 
-    public static function getPacakgingDetailFromLocId($locId, $packaging,$isEnabled)
+    public static function getPacakgingDetailFromLocId($locId, $packaging, $isEnabled)
     {
         $items = $packaging[$locId]['items'];
         $origin = collect($origin)->only(['city', 'state', 'zip_code', 'country', 'is_hazardous'])->toArray();
@@ -199,6 +202,18 @@ trait ProvidersHelperTrait
         $fedex2[1]['currency'] = 'USD';
         $cc['rates'] = array_merge($fedex1, $fedex2);
         return response()->json($cc);
+    }
+
+
+    public static function getProviderClassByInsProvId($installedProvId)
+    {
+        $provider = InstalledProviders::getRouteIdByInstProviderId($installedProvId);
+        $providerClass = SettingsController::getProviderClass($provider);
+        if (!class_exists($providerClass)) {
+            Log::info('Class Not Found - Order Widget Request' . $providerClass);
+            return null;
+        }
+        return $providerClass;
     }
 
     public static function getEnabledServices($serviceTypeArr)

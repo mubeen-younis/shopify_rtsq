@@ -300,4 +300,34 @@ trait OrderWidgetHelperTrait
         }
         return [];
     }
+
+
+    public function getMultiProviderOrderWidgetData($orderWidgetDataDb, $shipmentsData)
+    {
+        $multiProviderData = $shipmentsData['multi_provider_order_widget'] ?? [];
+        if (blank($multiProviderData)) {
+            return null;
+        }
+        $notes = [];
+        $shipmentCount = 0;
+        foreach ($multiProviderData as $instProvId => $provShipments) {
+            $providerClass = ProvidersHelperTrait::getProviderClassByInsProvId($instProvId);
+            if (blank($providerClass)) {
+                return null;
+            }
+            foreach ($provShipments as $locId => $shipment) {
+                $shipments = [];
+                $shipmentCount = $shipmentCount + 1;
+                $shipments[$locId] = $shipment;
+                $extraParams = ['packaging_id' => $orderWidgetDataDb['packaging_id'] ?? null,
+                    'shipment_count' => $shipmentCount];
+                $providerData = $providerClass::getProviderOrderWidgetData($shipments, $extraParams);
+                if (!blank($providerData)) {
+                    $notes = array_merge($notes, $providerData);
+                }
+
+            }
+        }
+        return $notes;
+    }
 }

@@ -31,24 +31,26 @@ class ProductSettings extends Model
         try {
             $productWhere = ['source_product_id' => $productId, 'variant_id' => $variantId];
             $product = ProductSettings::firstOrNew($productWhere);
-            $product->name = $request['name'] ?? '';
+            $product->name = $request['name'] ?? null;
             $product->variant_id = $variantId;
             $product->source_product_id = $productId;
-            $product->image_src = $variant['img_src'] ?? '';
-            $product->nmfc = $variant['nmfc'] ?? '';
+            $product->image_src = $variant['img_src'] ?? null;
+            $product->nmfc = $variant['nmfc'] ?? null;
             $product->price = $variant['price'] ?? 0;
 
-            $product->sku = $variant['sku'] ?? '';
-            $product->width = $variant['width'] ?? '';
-            $product->height = $variant['height'] ?? '';
-            $product->length = $variant['length'] ?? '';
-            $product->weight = $variant['weight'] ?? '';
+            $product->sku = $variant['sku'] ?? null;
+            $product->width = $variant['width'] ?? null;
+            $product->height = $variant['height'] ?? null;
+            $product->length = $variant['length'] ?? null;
+            $product->weight = $variant['weight'] ?? null;
             $product->insurance = $variant['insurance'] ?? false;
             $product->quote_as_ltl = $variant['quote_as_ltl'] ?? false;
             $product->quote_as_parcel = $variant['quote_as_parcel'] ?? false;
-            $product->freight_class = $variant['freight_class'] ?? '';
+            $product->freight_class = $variant['freight_class'] ?? null;
             $product->dropship_enabled = $variant['dropship_enabled'] ?? false;
             $product->hazardous_enabled = $variant['hazardous_enabled'] ?? false;
+            $product->item_ship_as = $variant['item_ship_as'] ?? 0;
+            $product->allow_vertically = $variant['allow_vertically'] ?? 0;
             $product->store_id = $storeId;
             $product->settings = jsonEncode(removeKeyValues(['nmfc', 'price', 'name', 'variant_id'], $variant));
             $product->dropship_location = $variant['dropship_location'] ?? null;

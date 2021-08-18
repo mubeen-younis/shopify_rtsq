@@ -42,6 +42,7 @@ class CarrierProviders
     public static function getCheapestFromSMallAndLtlShipment($ratesResponse)
     {
         $combinedRates = [];
+        $multiInstalledProviderDetails = [];
         $ratesResponse = collect($ratesResponse);
         $smallCarriersRatesResponse = $ratesResponse->where('shipment_type', 'small')->values()->all();
         $ltlCarriersRatesResponse = $ratesResponse->where('shipment_type', 'ltl')->values()->all();
@@ -52,10 +53,14 @@ class CarrierProviders
         }
         $smallCheapestRate = collect($smallCarriersRatesResponse);
         $smallCheapestRate = $smallCheapestRate->where('total_price', $smallCheapestRate->min('total_price'))->first();
+
+        // This is for the case of being ltl and small shipment in same order
+        $multiInstalledProviderDetails[$smallCheapestRate['provider_id']] = $smallCheapestRate['order_widget_details'];
         $combinedRates[] = $smallCheapestRate;
 
         $ltlCheapestRate = collect($ltlCarriersRatesResponse);
         $ltlCheapestRate = $ltlCheapestRate->where('total_price', $ltlCheapestRate->min('total_price'))->first();
+        $multiInstalledProviderDetails[$ltlCheapestRate['provider_id']] = $ltlCheapestRate['order_widget_details'];
         $combinedRates[] = $ltlCheapestRate;
 
         $shipmentsSum = collect($combinedRates)->sum('total_price');
@@ -64,6 +69,9 @@ class CarrierProviders
         $multiResp['multi'] = shopifyServicesArray('Freight', $shipmentsSum, $currency, '', false);
         $multiResp['multi']['accessorials'] = [];
         $multiResp['multi']['order_widget_details'] = $orderWidgetDet;
+        // This is for the case of being ltl and small shipment in same order
+        $multiResp['multi']['order_widget_details']['multi_provider_order_widget'] = $multiInstalledProviderDetails;
+        Log::info('Order is of multi type shipment');
         return array_values($multiResp);
     }
 

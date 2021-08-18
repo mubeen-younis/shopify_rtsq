@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
+use App\Http\Traits\OrderWidgetHelperTrait;
 use App\Models\Billing;
 use App\Models\InstalledProviders;
 use App\Models\OrderWidgetService;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Log;
 
 class WebhookController extends Controller
 {
+    use OrderWidgetHelperTrait;
+
     public $requestParams;
     public $hubspotController;
 
@@ -29,15 +32,27 @@ class WebhookController extends Controller
         try {
             if ($this->requestParams['webhook_topic'] == "orders_create") {
                 Log::info('Request Data Webhook:  ' . jsonEncode($this->requestParams));
+                $notes = '';
                 $orderWidgetDataDb = $this->getOrderWidgetDataDb();
                 if (!blank($orderWidgetDataDb)) {
                     $writeQuoteDetails = $this->checkWriteQuoteDetails($orderWidgetDataDb);
                     if ($writeQuoteDetails) {
                         $shipments = $this->getOrderWidgetDetails($orderWidgetDataDb);
-                        $providerClass = $this->getProviderClass($orderWidgetDataDb);
-                        $extraParams = $this->getExtraParams($orderWidgetDataDb);
-                        if (!blank($shipments) && !blank($providerClass)) {
-                            $notes = $providerClass::getProviderOrderWidgetData($shipments, $extraParams);
+
+                        /** Case : Multi SHipment with both small and ltl in it
+                         * This if block is used for identifying both shipments and get noted of them from there respective classes
+                         */
+                        if (blank($orderWidgetDataDb['installed_provider_id']) && isset($shipments['multi_provider_order_widget'])) {
+                            $notes = $this->getMultiProviderOrderWidgetData($orderWidgetDataDb, $shipments);
+                            /////////////////////////////////////
+                        } else {
+                            $providerClass = $this->getProviderClass($orderWidgetDataDb);
+                            $extraParams = $this->getExtraParams($orderWidgetDataDb);
+                            if (!blank($shipments) && !blank($providerClass)) {
+                                $notes = $providerClass::getProviderOrderWidgetData($shipments, $extraParams);
+                            }
+                        }
+                        if (!blank($notes)) {
                             $this->updateNotesShopify($notes);
                         }
                     }

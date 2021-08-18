@@ -36,6 +36,8 @@ class ProductSettings extends Migration
             $table->boolean('dropship_enabled')->default(false);
             $table->boolean('hazardous_enabled')->default(false);
             $table->integer('dropship_location')->nullable();
+            $table->tinyInteger('item_ship_as')->default(0)->nullable();
+            $table->boolean('allow_vertically')->default(false)->nullable();
 
             $table->float('price', 10, 2)->nullable();
             $table->integer('store_id')->unsigned();

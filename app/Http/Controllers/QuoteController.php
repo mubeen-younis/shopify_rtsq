@@ -8,6 +8,7 @@ use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LocationGroups\ProductLocation;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\AddonTransactions;
+use App\Models\Billing;
 use App\Models\InstalledProviders;
 use App\Models\OrderWidgetService;
 use App\Models\PackagingDetail;
@@ -99,7 +100,7 @@ class QuoteController extends Controller
         */
         $this->setItemsPackaging();
 
-        if ($this->packagingEnabled && ((isset($this->itemsPackaging['error']) && $this->itemsPackaging['error'] == Constant::SEVERE_BOXING_ERROR) || blank($this->itemsPackaging))) {
+        if ($this->packagingEnabled && ((isset($this->itemsPackaging['error']) && $this->itemsPackaging['error'] == Constant::SEVERE_BOXING_ERROR))) {
             Log::info('Packaging was enabled and some error occured on packaging ' . jsonEncode($this->itemsPackaging));
             return [];
         }
@@ -145,9 +146,16 @@ class QuoteController extends Controller
         $sbsDetails = StoreAddons::getSbsAddonDetails($this->shopId);
         if (blank($sbsDetails)) {
             $this->packagingEnabled = false;
+            return null;
         }
         if ($sbsDetails['status'] == 0) {
-            $this->packagingEnabled = false;;
+            $this->packagingEnabled = false;
+            return null;
+        }
+        $billingDetails = optional(Billing::getStoreBillingDetails($this->shopId))->toArray();
+        if (blank($billingDetails) || !Boxing::canGetPackagingFrom3dBin($sbsDetails['usage_charge'], $billingDetails['capped_amount_balance_remaining'])) {
+            $this->packagingEnabled = false;
+            return null;
         }
         $this->packagingEnabled = true;
         $this->installedAddons['sbs'] = $sbsDetails;

@@ -335,4 +335,18 @@ class Boxing
     {
         AddonTransactions::saveTransaction($this->storeAddonId, $this->perTransactionCharge);
     }
+
+
+    /**
+     * @param $usagePerChage
+     * @param $remainingBalance
+     * @return bool
+     */
+    public static function canGetPackagingFrom3dBin($usagePerChage, $remainingBalance): bool
+    {
+        if ($remainingBalance > $usagePerChage) {
+            return true;
+        }
+        return false;
+    }
 }
