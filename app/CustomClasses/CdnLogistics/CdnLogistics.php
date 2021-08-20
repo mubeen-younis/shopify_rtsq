@@ -47,6 +47,12 @@ class CdnLogistics extends CarrierProviders
         return CdnLogisticsCompileOrderWidget::formatOrderWidgetNotes($orderData);
     }
 
+    public static function getProviderOrderDetails($shipments, $extraParams)
+    {
+        return CdnLogisticsCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
+
+    }
+
     public static function defaultQuoteSettings()
     {
         return array(

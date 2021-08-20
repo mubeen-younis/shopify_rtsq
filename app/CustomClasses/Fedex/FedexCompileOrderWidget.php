@@ -5,6 +5,8 @@ namespace App\CustomClasses\Fedex;
 
 
 use App\Http\Traits\OrderWidgetHelperTrait;
+use App\Models\Locations;
+use Illuminate\Support\Facades\Log;
 
 class FedexCompileOrderWidget
 {
@@ -28,4 +30,45 @@ class FedexCompileOrderWidget
         }
         return $notes;
     }
+
+    public static function formatOrderDetail($shipments, $extraParams)
+    {
+        return (new self())->makeOrderDetailArray($shipments, $extraParams);
+    }
+
+    public function makeOrderDetailArray($shipments, $extraParams)
+    {
+        if (!empty($shipments)) {
+            $newShipments = collect($shipments);
+            $final = $newShipments->map(function ($shipment, $key) {
+                // $shipmentCount = (int)array_search($key, array_keys($shipments));
+                $origin = $shipment['origin'] ?? null;
+                $hazardous = [];
+                if (isset($origin['is_hazardous']) && $origin['is_hazardous'] == true) {
+                    $hazardous[] = 'Hazardous Material';
+                }
+
+                $origin = $origin ? $this->formatAddressString($key, $origin) : '';
+                $service = $shipment['service'];
+                $serviceName = $service['service_name'] . ' ' . $this->formatPriceString($service);
+                $accessorials = $this->getAccessorials($service);
+                $accessorials = array_merge($accessorials, $hazardous);
+                $items = $this->formatItems($shipment['items']);
+
+                $shipment['origin'] = $origin;
+                $shipment['service'] = $serviceName;
+                $shipment['accessorial'] = $accessorials;
+                $shipment['items'] = $items;
+
+                return $shipment;
+
+            });
+            return array_values($final->toArray());
+        }
+
+        Log::info('No shipments found in order_widget_details');
+        return [];
+    }
+
+
 }

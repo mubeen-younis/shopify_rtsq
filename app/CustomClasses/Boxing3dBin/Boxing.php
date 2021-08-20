@@ -215,7 +215,7 @@ class Boxing
             $boxDetail = ['length' => $box['length'] ?? '', 'width' => $box['width'] ?? '', 'height' => $box['height'] ?? '', 'weight' => 0, 'id' => $box['id'] ?? ''];
             $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
             $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
-            $this->finalBoxesForWs[$locId]['packed'][] = $detail;
+            $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
         }
     }
 
@@ -296,14 +296,14 @@ class Boxing
                 "h" => $boxDetail['height'] ?? '',
                 "d" => $boxDetail['length'] ?? '',
                 "id" => $boxDetail['id'] ?? '',
-                "used_space" => 2.3324,
+                "used_space" => 100,
                 "weight" => $boxDetail['weight'] ?? '',
-                "gross_weight" => 5,
-                "used_weight" => 25,
+                "gross_weight" => $boxDetail['weight'] ?? '',
+                "used_weight" => $boxDetail['weight'] ?? '',
                 "stack_height" => 2,
                 "order_id" => "unknown"
             ),
-            "image_complete" => "https://eu.api.3dbinpacking.com/images/d549b90ece00d180c5b69a51b6354842/20210814/edb5f27df7aa3236772eecb41b6cb8b4/1628935677-3081-5175069.png",
+            "image_complete" => Constant::UNPACKED_BOX_URL,
             "images_generation_time" => 0.00252,
             "packing_time" => 0.00327,
             "items" => array(
@@ -314,8 +314,8 @@ class Boxing
                     "d" => $itemDetail['length'] ?? '',
                     "wg" => $itemDetail['weight'] ?? '',
                     "q" => $itemDetail['q'] ?? 1,
-                    "image_separated" => "https://eu.api.3dbinpacking.com/images/d549b90ece00d180c5b69a51b6354842/20210814/edb5f27df7aa3236772eecb41b6cb8b4/1628935677-3063-4099527.png",
-                    "image_sbs" => "https://eu.api.3dbinpacking.com/images/d549b90ece00d180c5b69a51b6354842/20210814/edb5f27df7aa3236772eecb41b6cb8b4/1628935677-3073-7699429.png",
+                    "image_separated" => Constant::UNPACKED_BOX_URL,
+                    "image_sbs" => Constant::UNPACKED_BOX_URL,
                     "coordinates" => array(
                         "x1" => 0,
                         "y1" => 0,

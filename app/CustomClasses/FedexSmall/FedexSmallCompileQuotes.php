@@ -103,6 +103,7 @@ class FedexSmallCompileQuotes
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
+        self::setHazardousFlag($locationInfo);
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::$isLiftgateEnabled = !empty(self::$quoteSettings) &&
@@ -156,11 +157,11 @@ class FedexSmallCompileQuotes
             'pkg_type' => 00,
             'insured_val' => '00',
             // TODO: Will be Set in Items Array For Insurance
-            'price' => $items['items']['item_price'] ?? 0,
+            //'price' => $items['items']['item_price'] ?? 0,
         );
         $lineItems = self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId);
         $requestData = array_merge($requestData, $lineItems);
-        $requestData['product_insurance_active'] = self::$insuredItems['is_insurance_active'] ?? false;
+        $requestData['product_insurance_active'] = self::$insuranceEnabled ?? false;
         if (self::$insuranceEnabled) {
             $requestData['includeInsuranceValue'] = 1;
             $requestData['prefferedCurrency'] = self::$currency; //'USD';
@@ -209,7 +210,7 @@ class FedexSmallCompileQuotes
     public static function getLineItemsAndSetInsuranceDetails($items, $locId)
     {
         if (self::isPackagingExist($locId)) {
-            return self::packagedItemsFrom3dBin($locId);
+            return self::packagedItemsFrom3dBin($locId, $items);
         }
         $lineItems = [];
         self::$girth = 0;
@@ -228,11 +229,11 @@ class FedexSmallCompileQuotes
             $prodWeight = $weight * strval($item['quantity']);
             $lineItems['weight'][] = $weight;
             $lineItems['count'][] = strval($item['quantity']);
-            $prodgrith = (strval($length) + (strval($width) * 2) + (strval($height) * 2)) * strval($item['quantity']);
+            $prodgrith = ($length + $width) * 2 + $height * 2 * $item['quantity'];
             self::$shipmentWeight += $prodWeight;
             self::$girth += $prodgrith;
+            $lineItems['price'][] = $item['price'] > 0 ? $item['price'] / 100 : 0;
             // Insurance Filter
-            // $this->isInsuranceStandardFeature($item) ? $insurance_enable = TRUE : "";
             if ($item['insurance'] == 1) {
                 self::$insuranceEnabled = true;
                 self::$insuredItems['is_insurance_active'][] = 1;
@@ -240,11 +241,6 @@ class FedexSmallCompileQuotes
             } else {
                 self::$insuredItems['is_insurance_active'][] = 0;
                 self::$insuredItems['insured_price'][] = 0;
-            }
-            if (!self::$isHazardous) {
-                if ($item['hazardous_enabled'] && $item['hazardous_enabled'] == 1) {
-                    self::$isHazardous = true;
-                }
             }
         }
         return $lineItems;
@@ -261,10 +257,11 @@ class FedexSmallCompileQuotes
     }
 
 
-    public static function packagedItemsFrom3dBin($locId)
+    public static function packagedItemsFrom3dBin($locId, $items)
     {
         $packedItemsInBoxes = [];
         foreach (self::$itemsPackaging[$locId]['boxes'] as $box) {
+            self::$insuranceEnabled = false;
             $boxDetail = $box['bin_data'];
             //TODO: Need to check
             $packedItemsInBoxes['ship_item_alone'][] = 1;
@@ -273,9 +270,35 @@ class FedexSmallCompileQuotes
             $packedItemsInBoxes['length'][] = $boxDetail['d'] ?? '';
             $packedItemsInBoxes['weight'][] = $boxDetail['weight'] ?? '';
             $packedItemsInBoxes['count'][] = 1;
+            $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+            $packedItemsInBoxes['price'][] = $totalLineItemPriceInBox;
+            if (self::$insuranceEnabled) {
+                self::$insuredItems['is_insurance_active'][] = 1;
+                self::$insuredItems['insured_price'][] = $totalLineItemPriceInBox > 0 ? $totalLineItemPriceInBox / 100 : 0;
+            } else {
+                self::$insuredItems['is_insurance_active'][] = 0;
+                self::$insuredItems['insured_price'][] = 0;
+            }
 
         }
         return $packedItemsInBoxes;
+    }
+
+    public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
+    {
+        $sum = 0;
+        $items = collect($items);
+        $packedItems = $box['items'];
+        foreach ($packedItems as $packedItem) {
+            $itemDetail = $items->where('id', $packedItem['id'])->first();
+            if (isset($itemDetail['price'])) {
+                $sum += $itemDetail['price'];
+            }
+            if (isset($itemDetail['insurance']) && $itemDetail['insurance'] == 1) {
+                self::$insuranceEnabled = true;
+            }
+        }
+        return $sum;
     }
 
 
@@ -475,6 +498,15 @@ class FedexSmallCompileQuotes
         }
 
         return $isEnabled;
+    }
+
+
+    public static function setHazardousFlag($locationInfo)
+    {
+        if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == 1) {
+            self::$isHazardous = true;
+        }
+        self::$isHazardous = false;
     }
 
 }

@@ -3,13 +3,18 @@
 namespace App\Http\Traits;
 
 use App\Constants\Constant;
+use App\Http\Controllers\SettingsController;
 use App\Models\BoxSizes;
+use App\Models\InstalledProviders;
+use App\Models\OrderWidgetService;
 use App\Models\PackagingDetail;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use App\Models\Locations;
 
 /**
  * @author Ammar  <ammar@eniture-dev.com>
+ * @author Saif  <saif@eniture-dev.com>
  */
 trait OrderWidgetHelperTrait
 {
@@ -96,6 +101,66 @@ trait OrderWidgetHelperTrait
     }
 
 
+    public function getAccessorials($serviceDetail)
+    {
+        $accessorials = isset($serviceDetail['accessorials']) ? $serviceDetail['accessorials'] : [];
+
+        $deliveryLabels = [
+            'R' => 'Residential Delivery',
+            'L' => 'Lift Gate Delivery',
+            'limitedAccess' => 'Limited Access Delivery',
+            'notifyBeforeDelivery' => 'Notify Before Delivery',
+            'hazmat' => 'Hazardous Material',
+            'special_handling' => 'Additional Handling',
+            'resPickup' => 'Residential Pickup',
+            'lfgPickup' => 'Lift Gate Pickup',
+            'tailgate' => 'Tailgate Delivery',
+            'insideDelivery' => 'Inside Delivery',
+            'T' => ''
+        ];
+
+        $accessorial = [];
+        foreach ($accessorials as $value) {
+            if (empty($value))
+                continue;
+            $value = trim($value);
+            // Added For Hold At Terminal
+            if ($value == "T") {
+                $accessorial[] = $serviceDetail['description'];
+            } else {
+                $accessorial[] = $deliveryLabels[trim($value)];
+            }
+        }
+        return $accessorial;
+    }
+
+    public function formatItems($items)
+    {
+        $itemsArr = [];
+        foreach ($items as $key1 => $item) {
+            $itemsArr[] = $item['quantity'] . ' x ' . addslashes($item['name']);
+        }
+
+        return $itemsArr;
+    }
+
+    public function formatSmallItems($shipment, $locId, $packagingDetail = [])
+    {
+        $packing = $this->getShipmentBoxes($locId, $packagingDetail);
+        if (blank($packing)) {
+            $items = $this->formatItems($shipment['items']);
+            return $items;
+        }
+        foreach ($packing as $key => $box) {
+            $items = $this->formatBoxes($shipment['items'], $box);
+            return $items;
+        }
+        return [];
+
+
+    }
+
+
     public function finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail = [])
     {
         $notes = [];
@@ -117,6 +182,7 @@ trait OrderWidgetHelperTrait
 
 
     }
+
 
     public function getShipmentBoxes($locId, $packagingDetail)
     {
@@ -236,6 +302,7 @@ trait OrderWidgetHelperTrait
         return $boxString;
     }
 
+
     public function getBoxNickname($box, $packedItems, $items)
     {
         if ($box['id'] == "own_package") {
@@ -245,6 +312,7 @@ trait OrderWidgetHelperTrait
         $boxName = BoxSizes::getBoxNickname($box['id']);
         return $boxName ?? 'Box';
     }
+
 
     public function getItemName($items, $packedItemId)
     {
@@ -329,5 +397,65 @@ trait OrderWidgetHelperTrait
             }
         }
         return $notes;
+    }
+
+
+    public function getMultiProviderOrderDetails($orderWidgetDataDb, $shipmentsData)
+    {
+        $multiProviderData = $shipmentsData['multi_provider_order_widget'] ?? [];
+        if (blank($multiProviderData)) {
+            return [];
+        }
+        $details = [];
+        $shipmentCount = 0;
+        foreach ($multiProviderData as $instProvId => $provShipments) {
+            $providerClass = ProvidersHelperTrait::getProviderClassByInsProvId($instProvId);
+            if (blank($providerClass)) {
+                return [];
+            }
+            foreach ($provShipments as $locId => $shipment) {
+                $shipments = [];
+                $shipmentCount = $shipmentCount + 1;
+                $shipments[$locId] = $shipment;
+                $extraParams = ['packaging_id' => $orderWidgetDataDb['packaging_id'] ?? null,
+                    'shipment_count' => $shipmentCount];
+                $providerData = $providerClass::getProviderOrderDetails($shipments, $extraParams);
+                if (!blank($providerData)) {
+                    $details = array_merge($details, $providerData);
+                }
+
+            }
+        }
+        return $details;
+    }
+
+    public function getOrderWidgetDetails($orderWidgetDataDb)
+    {
+        $orderWidgetDataIndex = $orderWidgetDataDb['order_widget_data'] ?? null;
+
+        if (blank($orderWidgetDataIndex)) {
+            Log::info('No order widget data found in the order_widget_index - column' . json_encode($orderWidgetDataDb));
+            return false;
+        }
+
+        $orderWidgetDataIndex = jsonDecode($orderWidgetDataIndex, true);
+
+        return $orderWidgetDataIndex['order_widget_details'] ?? false;
+    }
+
+
+    /**
+     * @param $orderWidgetData
+     * @return string
+     */
+    public function getProviderClass($orderWidgetData): string
+    {
+        $provider = InstalledProviders::getRouteIdByInstProviderId($orderWidgetData['installed_provider_id']);
+        $providerClass = SettingsController::getProviderClass($provider);
+        if (!class_exists($providerClass)) {
+            Log::info('Class Not Found - Order Widget Request' . $providerClass);
+            return false;
+        }
+        return $providerClass;
     }
 }
