@@ -266,7 +266,6 @@ class CdnLogisticsCompileResults extends CdnLogistics
              $services[$key]['origin_with_items']
              ['service_detail'] = $rate;
          }
-         dd(234, $services);
      }*/
 
 

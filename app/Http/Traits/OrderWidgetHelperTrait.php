@@ -36,6 +36,7 @@ trait OrderWidgetHelperTrait
         return $textString;
     }
 
+
     public function getNormalCarrierString($key, $shipment)
     {
         $textString = '';
@@ -49,6 +50,7 @@ trait OrderWidgetHelperTrait
         }
         return $textString;
     }
+
 
     public function finalizeNotes($shipmentCount, $shipment, $textString)
     {
@@ -134,30 +136,41 @@ trait OrderWidgetHelperTrait
         return $accessorial;
     }
 
+    public function formatSmallItems($shipment, $locId, $packagingDetail = [])
+    {
+        $packaging = $this->getShipmentBoxes($locId, $packagingDetail);
+        if (blank($packaging)) {
+            $items = $this->formatItems($shipment['items']);
+            return $items;
+        }
+        $items = $this->formatBoxes($shipment['items'], $packaging);
+        return $items;
+
+    }
+
+
     public function formatItems($items)
     {
         $itemsArr = [];
-        foreach ($items as $key1 => $item) {
+        foreach ($items as $item) {
             $itemsArr[] = $item['quantity'] . ' x ' . addslashes($item['name']);
         }
 
         return $itemsArr;
     }
 
-    public function formatSmallItems($shipment, $locId, $packagingDetail = [])
+    
+    public function formatBoxes($items, $boxes)
     {
-        $packing = $this->getShipmentBoxes($locId, $packagingDetail);
-        if (blank($packing)) {
-            $items = $this->formatItems($shipment['items']);
-            return $items;
-        }
-        foreach ($packing as $key => $box) {
-            $items = $this->formatBoxes($shipment['items'], $box);
-            return $items;
-        }
-        return [];
+        $formattedBoxes = [];
+        $boxCount = 0;
+        foreach ($boxes as $box) {
+            $boxCount++;
+            $binData = $box['bin_data'];
+            $formattedBoxes[] = 'Box ' . $boxCount . ': ' . $binData['d'] . ' x ' . $binData['w'] . ' x ' . $binData['h'];
 
-
+        }
+        return $formattedBoxes;
     }
 
 

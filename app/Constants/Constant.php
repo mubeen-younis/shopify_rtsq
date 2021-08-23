@@ -25,4 +25,5 @@ class Constant
     const NOTICE_BOXING_ERROR = 2;
     const USAGE_BASE_CHARGE_DESC = "Charging yesterdays's addon transactions of store";
     const UNPACKED_BOX_URL = "http://eu.api.3dbinpacking.com/images/29283f1d530b350d166b6ddc31fa2bfa/20171206/86407cf14c6c451d191d2e0b555eb9f5/1512573750-1033-8129432.png";
+    const BOXING_MSG = "Error in packaging your items";
 }

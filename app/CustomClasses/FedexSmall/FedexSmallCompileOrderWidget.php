@@ -38,24 +38,23 @@ class FedexSmallCompileOrderWidget
 
     public function makeOrderDetailArray($shipments, $extraParams)
     {
-        dd(234, $extraParams);
         $packagingDetail = $this->getPackagingDetail($extraParams);
         if (!empty($shipments)) {
             $newShipments = collect($shipments);
-            $final = $newShipments->map(function ($shipment, $key) {
-                // $shipmentCount = (int)array_search($key, array_keys($shipments));
+            $final = $newShipments->map(function ($shipment, $locId) use ($packagingDetail) {
+                // $shipmentCount = (int)array_search($locId, array_keys($shipments));
                 $origin = $shipment['origin'] ?? null;
                 $hazardous = [];
                 if (isset($origin['is_hazardous']) && $origin['is_hazardous'] == true) {
                     $hazardous[] = 'Hazardous Material';
                 }
 
-                $origin = $origin ? $this->formatAddressString($key, $origin) : '';
+                $origin = $origin ? $this->formatAddressString($locId, $origin) : '';
                 $service = $shipment['service'];
                 $serviceName = $service['service_name'] . ' ' . $this->formatPriceString($service);
                 $accessorials = $this->getAccessorials($service);
                 $accessorials = array_merge($accessorials, $hazardous);
-                $items = $this->formatItems($shipment['items']);
+                $items = $this->formatSmallItems($shipment, $locId, $packagingDetail);
 
                 $shipment['origin'] = $origin;
                 $shipment['service'] = $serviceName;

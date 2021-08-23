@@ -268,7 +268,7 @@ class FedexSmallCompileQuotes
             $packedItemsInBoxes['height'][] = $boxDetail['h'] ?? '';
             $packedItemsInBoxes['width'][] = $boxDetail['w'] ?? '';
             $packedItemsInBoxes['length'][] = $boxDetail['d'] ?? '';
-            $packedItemsInBoxes['weight'][] = $boxDetail['weight'] ?? '';
+            $packedItemsInBoxes['weight'][] = $boxDetail['comulative_weight'] ?? '';
             $packedItemsInBoxes['count'][] = 1;
             $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
             $packedItemsInBoxes['price'][] = $totalLineItemPriceInBox;

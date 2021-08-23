@@ -50,7 +50,6 @@ class Boxing
          }*/
 
         $this->getAndSet3dBinResponse();
-        // dd(222,finalBoxesForWs);
 
         return $this->finalBoxesForWs;
     }
@@ -127,8 +126,9 @@ class Boxing
             $bins[$boxId]['h'] = $box['height'] ?? '';
             $bins[$boxId]['d'] = $box['length'] ?? '';
             $bins[$boxId]['id'] = $boxId;
-            $bins[$boxId]['max_wg'] = $box['max_weight'] ?? '';
-            $bins[$boxId]['box_weight'] = $box['box_weight'] ?? '';
+            $maxWeight = !empty($box['max_weight']) ? (!empty($box['box_weight']) ? $box['max_weight'] - $box['box_weight'] : $box['max_weight']) : '';
+            $bins[$boxId]['max_wg'] = $maxWeight;
+            // $bins[$boxId]['box_weight'] = $box['box_weight'] ?? '';
         }
         return $bins;
     }
@@ -243,6 +243,7 @@ class Boxing
 
     }
 
+
     public function setPackagingResponse($response, $locId)
     {
         if (isset($response['bins_packed']) && !blank($response['bins_packed'])) {
@@ -256,8 +257,21 @@ class Boxing
 
     public function setPackedItems3dBinResponse($bins, $locId)
     {
+        $bins = $this->addBoxWeightInPackedBinsWeight($bins);
         $this->finalBoxesForWs[$locId]['boxes'] = !empty($this->finalBoxesForWs[$locId]['boxes']) ? array_merge($this->finalBoxesForWs[$locId]['boxes'], $bins) : $bins;
         $this->finalBoxesForWs[$locId]['packed'][] = $bins;
+    }
+
+    public function addBoxWeightInPackedBinsWeight($bins)
+    {
+        $formattedBins = [];
+        $collectionOfBoxes = collect($this->storeBoxes);
+        foreach ($bins as $bin) {
+            $binData = $collectionOfBoxes->where('id', $bin['bin_data']['id'])->first();
+            $bin['bin_data']['comulative_weight'] = !empty($binData['box_weight']) ? $bin['bin_data']['weight'] + $binData['box_weight'] : $bin['bin_data']['weight'];
+            $formattedBins[] = $bin;
+        }
+        return $formattedBins;
     }
 
 
@@ -298,6 +312,8 @@ class Boxing
                 "id" => $boxDetail['id'] ?? '',
                 "used_space" => 100,
                 "weight" => $boxDetail['weight'] ?? '',
+                // Will use that index for Ws Request
+                "comulative_weight" => $boxDetail['weight'] ?? '',
                 "gross_weight" => $boxDetail['weight'] ?? '',
                 "used_weight" => $boxDetail['weight'] ?? '',
                 "stack_height" => 2,

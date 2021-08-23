@@ -365,6 +365,7 @@ class QuoteController extends Controller
         $this->isDestResidential = $this->autoResidential = ResidentialSettings::autoDetectResidential($this->residentialSettings, $this->destination, $this->shop);
     }
 
+    
     public function setIsBothLtlAndSmallShipment()
     {
         $originWithItems = collect($this->originWithItems);

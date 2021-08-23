@@ -80,7 +80,39 @@ class PackagingDetailController extends Controller
      */
     public function setFormattedPackagingData($packagingData)
     {
-        $this->formattedPackagingData = $packagingData;
+        $formattedData = [];
+        foreach ($packagingData as $locId => $data) {
+            if (isset($data['error']) && $data['error'] == Constant::SEVERE_BOXING_ERROR) {
+                return $formattedData['error'] = $data['message'] ? $data['message'] : Constant::BOXING_MSG;
+            }
+            if (isset($data['packed']) && !blank($data['packed'])) {
+                $formattedData['packed'] = $this->getPackedData($data['packed']);
+            }
+            if (isset($data['unpacked']) && !blank($data['unpacked'])) {
+                $formattedData['unpacked'] = $this->getUnPackedData($data['unpacked']);
+            }
+            $this->formattedPackagingData[] = $formattedData;
+        }
+
+    }
+
+
+    public function getPackedData($packedData)
+    {
+        $data = [];
+        foreach ($packedData as $packed) {
+            $data[] = $packed;
+        }
+        return $data;
+    }
+
+    public function getUnPackedData($unPackedData)
+    {
+        $data = [];
+        foreach ($unPackedData as $unPacked) {
+            $data[] = $unPacked;
+        }
+        return $data;
     }
 
 
