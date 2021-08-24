@@ -185,6 +185,15 @@ class FedexSmallCompileQuotes
                 );
             }
         }
+        if (self::isPackagingExist($locId) && !empty(self::$itemsPackaging[$locId]['fedex_one_rate']['boxes']) && !isset(self::$itemsPackaging[$locId]['fedex_one_rate']['unpacked'])) {
+            $requestData['rate_type'] = array(
+                'weight_based_pricing' => 1,
+                'one_rate_pricing' => "1",
+            );
+            $requestData['one_rate_packages'] = self::getFedexOneRatePackages($items, self::$itemsPackaging[$locId]['fedex_one_rate']);
+            // TODO: WIll Set
+            $requestData['one_rate_package_type'] = 1;
+        }
         $requestData = self::getRequestByTypes($requestData, $endPoint);
         return $requestData;
 
@@ -261,6 +270,34 @@ class FedexSmallCompileQuotes
     {
         $packedItemsInBoxes = [];
         foreach (self::$itemsPackaging[$locId]['boxes'] as $box) {
+            self::$insuranceEnabled = false;
+            $boxDetail = $box['bin_data'];
+            //TODO: Need to check
+            $packedItemsInBoxes['ship_item_alone'][] = 1;
+            $packedItemsInBoxes['height'][] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes['width'][] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes['length'][] = $boxDetail['d'] ?? '';
+            $packedItemsInBoxes['weight'][] = $boxDetail['comulative_weight'] ?? '';
+            $packedItemsInBoxes['count'][] = 1;
+            $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+            $packedItemsInBoxes['price'][] = $totalLineItemPriceInBox;
+            if (self::$insuranceEnabled) {
+                self::$insuredItems['is_insurance_active'][] = 1;
+                self::$insuredItems['insured_price'][] = $totalLineItemPriceInBox > 0 ? $totalLineItemPriceInBox / 100 : 0;
+            } else {
+                self::$insuredItems['is_insurance_active'][] = 0;
+                self::$insuredItems['insured_price'][] = 0;
+            }
+
+        }
+        return $packedItemsInBoxes;
+    }
+
+
+    public static function getFedexOneRatePackages($items, $boxes)
+    {
+        $packedItemsInBoxes = [];
+        foreach ($boxes['boxes'] as $box) {
             self::$insuranceEnabled = false;
             $boxDetail = $box['bin_data'];
             //TODO: Need to check

@@ -42,7 +42,7 @@ class FedexTestConnection
                 Constant::INVALID_CREDS_MSG;
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
         }
-        return responseContent(arrayOfResponse(false, 'Test Connection Successful', ['type' => 1]));
+        return responseContent(arrayOfResponse(false, Constant::TEST_CONN_SUCCESS_MSG, ['type' => 1]));
     }
 
     /**

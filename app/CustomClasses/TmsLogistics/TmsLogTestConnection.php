@@ -29,18 +29,18 @@ class TmsLogTestConnection
     public function getTestConResponse($params)
     {
         $request = self::getRequest($params);
-        Log::info('TMS Test Connection Request- '.jsonEncode($request));
-        Log::info('TMS Test Connection Endpoint- '.$request['endpoint']);
+        Log::info('TMS Test Connection Request- ' . jsonEncode($request));
+        Log::info('TMS Test Connection Endpoint- ' . $request['endpoint']);
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
-        Log::info('TMS Test Connection Response- '.jsonEncode($providerResp));
+        Log::info('TMS Test Connection Response- ' . jsonEncode($providerResp));
         $providerResp = jsonDecode($providerResp['response'], true);
         if ((isset($providerResp['severity']) && $providerResp['severity'] == "ERROR") || blank($providerResp)) {
             $message = /*$providerResp['Message'] ??*/
                 Constant::INVALID_CREDS_MSG;
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
         }
-        return responseContent(arrayOfResponse(false, 'Test Connection Successful', ['type' => 1]));
+        return responseContent(arrayOfResponse(false, Constant::TEST_CONN_SUCCESS_MSG, ['type' => 1]));
     }
 
     public static function getRequest($params)

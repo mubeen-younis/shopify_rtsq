@@ -26,4 +26,9 @@ class Constant
     const USAGE_BASE_CHARGE_DESC = "Charging yesterdays's addon transactions of store";
     const UNPACKED_BOX_URL = "http://eu.api.3dbinpacking.com/images/29283f1d530b350d166b6ddc31fa2bfa/20171206/86407cf14c6c451d191d2e0b555eb9f5/1512573750-1033-8129432.png";
     const BOXING_MSG = "Error in packaging your items";
+    const TEST_CONN_SUCCESS_MSG = 'Test connection successful';
+    const SBS_USERNAME = 'paul.birkhead@eniture.com';
+    const SBS_PASSWORD = 'f0b88cbd8a7c62db802e160ca9ef6efb';
+    const FEDEX_SMALL_NAME = 'FedexSmall';
+    const NORMAL_PACKAGING = 'normal_packaging';
 }

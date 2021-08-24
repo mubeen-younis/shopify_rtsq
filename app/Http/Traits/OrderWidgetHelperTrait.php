@@ -159,7 +159,7 @@ trait OrderWidgetHelperTrait
         return $itemsArr;
     }
 
-    
+
     public function formatBoxes($items, $boxes)
     {
         $formattedBoxes = [];
@@ -167,8 +167,8 @@ trait OrderWidgetHelperTrait
         foreach ($boxes as $box) {
             $boxCount++;
             $binData = $box['bin_data'];
-            $formattedBoxes[] = 'Box ' . $boxCount . ': ' . $binData['d'] . ' x ' . $binData['w'] . ' x ' . $binData['h'];
-
+            // $formattedBoxes[] = 'Box ' . $boxCount . ': ' . $binData['d'] . ' x ' . $binData['w'] . ' x ' . $binData['h'];
+            $formattedBoxes[] = $this->formatBoxString($items, $box);
         }
         return $formattedBoxes;
     }

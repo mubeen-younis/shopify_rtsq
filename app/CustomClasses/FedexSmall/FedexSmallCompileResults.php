@@ -365,7 +365,7 @@ class FedexSmallCompileResults extends FedexSmall
 
     public static function isErrorExists($ratesResponse)
     {
-        if (isset($ratesResponse->severity) || isset($ratesResponse->error)) {
+        if (isset($ratesResponse->severity) || isset($ratesResponse->error) || blank($ratesResponse)) {
             Log::info('Fedex Small Rates Error ' . jsonEncode($ratesResponse));
             return true;
         }

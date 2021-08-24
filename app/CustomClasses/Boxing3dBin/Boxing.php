@@ -7,6 +7,7 @@ use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
 use App\Models\AddonTransactions;
 use App\Models\BoxSizes;
+use App\Models\InstalledProviders;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -20,6 +21,8 @@ class Boxing
     public $finalBoxesForWs;
     public $storeAddonId;
     public $perTransactionCharge;
+    public $oneRatePackagingEligible;
+    public $fedexBoxes;
 
     public function __construct()
     {
@@ -29,6 +32,8 @@ class Boxing
         $this->storeBoxes = [];
         $this->finalBoxesForWs = [];
         $this->perTransactionCharge = '';
+        $this->oneRatePackagingEligible = false;
+        $this->fedexBoxes = [];
 
     }
 
@@ -43,6 +48,7 @@ class Boxing
             return ['error' => Constant::SEVERE_BOXING_ERROR, 'message' => 'No boxes are there for shop ID' . $this->shopId];
         }
 
+        $this->setOneRateEligAndFedexBoxes();
         $this->setPackagingRequest();
 
         /* if (empty($this->packagingRequest)) {
@@ -50,7 +56,6 @@ class Boxing
          }*/
 
         $this->getAndSet3dBinResponse();
-
         return $this->finalBoxesForWs;
     }
 
@@ -61,28 +66,49 @@ class Boxing
     }
 
 
+    public function setOneRateEligAndFedexBoxes()
+    {
+        $fedexBoxes = optional(BoxSizes::getFedexSmallAvailableBoxes($this->shopId))->toArray() ?? [];
+        if (blank($fedexBoxes)) {
+            return null;
+        }
+        $this->fedexBoxes = $fedexBoxes;
+        $fedexProviders = optional(InstalledProviders::getFedexSmallActiveProviders($this->shopId))->toArray() ?? [];
+        if (blank($fedexProviders)) {
+            return null;
+        }
+        $this->oneRatePackagingEligible = true;
+    }
+
+
     public function setPackagingRequest()
     {
         foreach ($this->originWithItems as $locId => $itemsDetail) {
             if ($itemsDetail['is_shipment_parcel'] == 1) {
                 $requestParams = $this->get3dBinRequest($itemsDetail, $locId);
                 if (!blank($requestParams)) {
-                    $this->packagingRequest[$locId] = $requestParams;
+                    $this->packagingRequest[$locId . '-normal_packaging'] = $requestParams;
+                }
+                if ($this->oneRatePackagingEligible) {
+                    $requestParams = $this->get3dBinRequest($itemsDetail, $locId, $this->fedexBoxes, Constant::FEDEX_SMALL_NAME);
+                    if (!blank($requestParams)) {
+                        $this->packagingRequest[$locId . '-fedex_one_rate'] = $requestParams;
+                    }
                 }
             }
         }
     }
 
 
-    public function get3dBinRequest($itemsDetail, $locId)
+    public function get3dBinRequest($itemsDetail, $locId, $specifiedBoxes = [], $provider = null)
     {
         $request = [];
         $endPoint = Endpoints::binPackagingUrl();
-        $request['username'] = 'paul.birkhead@eniture.com';
-        $request['api_key'] = 'f0b88cbd8a7c62db802e160ca9ef6efb';
+        $request['username'] = Constant::SBS_USERNAME;
+        $request['api_key'] = Constant::SBS_PASSWORD;
         $request['params'] = $this->getCommonParmeters();
-        $request['bins'] = $this->getBins();
-        $items = $this->getItems($itemsDetail['items'], $locId);
+        $request['bins'] = $this->getBins($specifiedBoxes);
+        $items = $this->getItems($itemsDetail['items'], $locId, $provider);
         if (empty($items)) {
             return [];
         }
@@ -116,8 +142,11 @@ class Boxing
     }
 
 
-    public function getBins()
+    public function getBins($specifiedBoxes = [])
     {
+        if (!blank($specifiedBoxes)) {
+            return $this->getSpecificBoxes($specifiedBoxes);
+        }
         $bins = [];
         foreach ($this->storeBoxes as $box) {
             $boxId = $box['id'];
@@ -133,9 +162,29 @@ class Boxing
         return $bins;
     }
 
-
-    public function getItems($itemsDetail, $locId)
+    public function getSpecificBoxes($specifiedBins)
     {
+        $bins = [];
+        foreach ($specifiedBins as $box) {
+            $boxId = $box['id'];
+            $bins[$boxId]['nickname'] = $box['name'] ?? '';
+            $bins[$boxId]['w'] = $box['width'] ?? '';
+            $bins[$boxId]['h'] = $box['height'] ?? '';
+            $bins[$boxId]['d'] = $box['length'] ?? '';
+            $bins[$boxId]['id'] = $boxId;
+            $maxWeight = !empty($box['max_weight']) ? (!empty($box['box_weight']) ? $box['max_weight'] - $box['box_weight'] : $box['max_weight']) : '';
+            $bins[$boxId]['max_wg'] = $maxWeight;
+            // $bins[$boxId]['box_weight'] = $box['box_weight'] ?? '';
+        }
+        return $bins;
+    }
+
+
+    public function getItems($itemsDetail, $locId, $provider = null)
+    {
+        if ($provider == Constant::FEDEX_SMALL_NAME) {
+            $this->getOneRateItems($itemsDetail);
+        }
         $items = [];
         foreach ($itemsDetail as $item) {
             /*
@@ -163,6 +212,28 @@ class Boxing
         return $items;
     }
 
+
+    public function getOneRateItems($itemsDetail)
+    {
+        $items = [];
+        foreach ($itemsDetail as $item) {
+            /*Not ELigible FOr ONe Rate*/
+            if ($item['item_ship_as'] == 1 || $item['item_ship_as'] == 2) {
+                return [];
+            }
+            /*
+             * If item ship as ==0
+             * Means ON product settings customer havent selected item
+             * as ship own package or ship as multi pacakage*/
+            if ($item['item_ship_as'] == 0) {
+                $productSettingsId = $item['id'];
+                $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
+
+            }
+
+        }
+        return $items;
+    }
 
     public function getItemDetailForPackaging($item)
     {
@@ -225,7 +296,8 @@ class Boxing
         if (empty($this->packagingRequest)) {
             return null;
         }
-        $curlResponse = (new CurlRequest())->enMultiCurl($this->packagingRequest, 'POST');
+        //  $curlResponse = (new CurlRequest())->enMultiCurl($this->packagingRequest, 'POST');
+        $curlResponse = $this->boxingMultiCurl($this->packagingRequest);
         //$curlResponse = $this->demo3dBInResp();
         $this->formatResponse($curlResponse);
 
@@ -234,32 +306,55 @@ class Boxing
 
     public function formatResponse($curlResponse)
     {
-        foreach ($curlResponse as $locId => $response) {
+        foreach ($curlResponse as $locIdWithType => $response) {
+            $locIdWithType = explode('-', $locIdWithType);
+            $locId = $locIdWithType[0];
+            $type = $locIdWithType[1];
             // Adding Entry of transactions to addon_transactions table
             $this->saveTransactionOfSbs($response);
             $response = jsonDecode($response, true);
-            $this->setPackagingResponse($response['response'] ?? [], $locId);
+            $this->setPackagingResponse($response['response'] ?? [], $locId, $type);
         }
+
 
     }
 
 
-    public function setPackagingResponse($response, $locId)
+    public function setPackagingResponse($response, $locId, $type = null)
     {
+        //if ($type == "normal_packaging") {
         if (isset($response['bins_packed']) && !blank($response['bins_packed'])) {
-            $this->setPackedItems3dBinResponse($response['bins_packed'], $locId);
+            $this->setPackedItems3dBinResponse($response['bins_packed'], $locId, $type);
         }
         if (isset($response['not_packed_items']) && !blank($response['not_packed_items'])) {
-            $this->setUnPackedItems3dBinResponse($response['not_packed_items'], $locId);
+            $this->setUnPackedItems3dBinResponse($response['not_packed_items'], $locId, $type);
         }
+        // }
+
     }
 
+    /*    public function setProvidersSpecificPackaging($response, $locId, $type)
+        {
+            if (isset($response['bins_packed']) && !blank($response['bins_packed'])) {
+                $this->setPackedItems3dBinResponse($response['bins_packed'], $locId, $type);
+            }
+            if (isset($response['not_packed_items']) && !blank($response['not_packed_items'])) {
+                $this->setUnPackedItems3dBinResponse($response['not_packed_items'], $locId, $type);
+            }
+        }*/
 
-    public function setPackedItems3dBinResponse($bins, $locId)
+
+    public function setPackedItems3dBinResponse($bins, $locId, $type = null)
     {
         $bins = $this->addBoxWeightInPackedBinsWeight($bins);
-        $this->finalBoxesForWs[$locId]['boxes'] = !empty($this->finalBoxesForWs[$locId]['boxes']) ? array_merge($this->finalBoxesForWs[$locId]['boxes'], $bins) : $bins;
-        $this->finalBoxesForWs[$locId]['packed'][] = $bins;
+        if ($type == Constant::NORMAL_PACKAGING || blank($type)) {
+            $this->finalBoxesForWs[$locId]['boxes'] = !empty($this->finalBoxesForWs[$locId]['boxes']) ? array_merge($this->finalBoxesForWs[$locId]['boxes'], $bins) : $bins;
+            $this->finalBoxesForWs[$locId]['packed'] = !empty($this->finalBoxesForWs[$locId]['packed']) ? array_merge($this->finalBoxesForWs[$locId]['packed'], $bins) : $bins;
+        } else {
+            $this->finalBoxesForWs[$locId][$type]['boxes'] = !empty($this->finalBoxesForWs[$locId][$type]['boxes']) ? array_merge($this->finalBoxesForWs[$locId][$type]['boxes'], $bins) : $bins;
+            $this->finalBoxesForWs[$locId][$type]['packed'] = !empty($this->finalBoxesForWs[$locId][$type]['packed']) ? array_merge($this->finalBoxesForWs[$locId][$type]['packed'], $bins) : $bins;
+        }
+
     }
 
     public function addBoxWeightInPackedBinsWeight($bins)
@@ -275,7 +370,7 @@ class Boxing
     }
 
 
-    public function setUnPackedItems3dBinResponse($unPackedItems, $locId)
+    public function setUnPackedItems3dBinResponse($unPackedItems, $locId, $type = null)
     {
         foreach ($unPackedItems as $item) {
 
@@ -289,8 +384,15 @@ class Boxing
             $itemDetail['id'] = $item['id'] ?? '';
             $itemDetail['q'] = $item['q'] ?? '';
             $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
-            $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
-            $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
+            /*$this->finalBoxesForWs[$locId]['boxes'][] = $detail;
+            $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;*/
+            if ($type == Constant::NORMAL_PACKAGING || blank($type)) {
+                $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
+                $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
+            } else {
+                $this->finalBoxesForWs[$locId][$type]['boxes'][] = $detail;
+                $this->finalBoxesForWs[$locId][$type]['unpacked'][] = $detail;
+            }
         }
     }
 
@@ -364,5 +466,57 @@ class Boxing
             return true;
         }
         return false;
+    }
+
+
+    public function boxingMultiCurl($boxingRequestArr)
+    {
+        $chs = [];
+        // create array for responses
+        $responses = [];
+        // init curl multi handle
+        $mh = curl_multi_init();
+        // create running flag
+        $running = null;
+        // cycle through requests and set up
+        foreach ($boxingRequestArr as $locIdWithType => $request) {
+            $requestKey = $locIdWithType;
+            $requestData = $request['request'];
+            $header = $request['headers'];
+            $hittingUrl = $request['endpoint'];
+            // dd($requestData, $header, $hittingUrl);
+            // init individual curl handle
+            $chs[$requestKey] = curl_init();
+            // set url
+            curl_setopt($chs[$requestKey], CURLOPT_URL, $hittingUrl);
+            // check for post data and handle if present
+            curl_setopt($chs[$requestKey], CURLOPT_POST, 1);
+            curl_setopt($chs[$requestKey], CURLOPT_POSTFIELDS, $requestData);
+
+            curl_setopt($chs[$requestKey], CURLOPT_RETURNTRANSFER, 1);
+            curl_setopt($chs[$requestKey], CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($chs[$requestKey], CURLOPT_SSL_VERIFYHOST, 0);
+            curl_setopt($chs[$requestKey], CURLOPT_HTTPHEADER, $header);
+            curl_multi_add_handle($mh, $chs[$requestKey]);
+        }
+
+        do {
+            // execute curl requests
+            curl_multi_exec($mh, $running);
+        } while ($running > 0);
+
+        // cycle through requests
+        foreach ($chs as $requestKey => $ch) {
+            $response = curl_multi_getcontent($ch);
+
+            $info = curl_getinfo($ch);
+            $responses[$requestKey] = $response;
+            // close individual handle
+            curl_multi_remove_handle($mh, $ch);
+        }
+        // close multi handle
+        curl_multi_close($mh);
+
+        return $responses;
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Constants\Constant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
@@ -52,6 +53,18 @@ class BoxSizes extends Model
         return optional(self::where(['product_id' => $productId, 'available' => 1])->get()->makeHidden(['id']))->toArray() ?? [];
     }
 
+    public static function getFedexSmallAvailableBoxes($storeId)
+    {
+        return self::join('boxes_type', 'boxes_type.id', 'box_sizes.box_type_id')
+            ->join('providers', 'providers.id', 'boxes_type.provider_id')
+            ->where(['store_id' => $storeId,
+                'product_id' => null, 'available' => 1,
+                'providers.route' => Constant::FEDEX_SMALL_NAME])
+            ->select('box_sizes.id', 'box_sizes.name', 'box_sizes.length', 'box_sizes.width', 'box_sizes.height',
+                'box_sizes.max_weight', 'box_sizes.box_weight', 'box_sizes.box_type_id'
+                , 'boxes_type.box_code')->get();
+    }
+
 
     public static function getBoxNickname($boxId)
     {
@@ -83,6 +96,7 @@ class BoxSizes extends Model
             $box->length = $params['length'];
             $box->width = $params['width'] ?? null;
             $box->height = $params['height'] ?? null;
+            $box->quantity = $params['quantity'] ?? null;
             $box->max_weight = $params['max_weight'] ?? null;
             $box->box_weight = $params['box_weight'] ?? null;
             $box->fee = $params['fee'] ?? null;
