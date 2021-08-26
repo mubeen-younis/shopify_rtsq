@@ -7,6 +7,8 @@ use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
 use App\Http\Traits\ProvidersHelperTrait;
+use App\Models\BoxesType;
+use App\Models\BoxSizes;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
@@ -43,6 +45,7 @@ class FedexSmallCompileQuotes
     protected static $shipDays;
     protected static $packagingEnabled;
     protected static $itemsPackaging;
+    protected static $isEligibleForOneRate;
 
     public function __construct()
     {
@@ -64,6 +67,7 @@ class FedexSmallCompileQuotes
         self::$shipDays = [];
         self::$packagingEnabled = false;
         self::$itemsPackaging = [];
+        self::$isEligibleForOneRate = false;
     }
 
 
@@ -106,8 +110,7 @@ class FedexSmallCompileQuotes
         self::setHazardousFlag($locationInfo);
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
-        self::$isLiftgateEnabled = !empty(self::$quoteSettings) &&
-        (self::$quoteSettings['always_quote_lift_gate_delivery'] || self::$quoteSettings['offer_lift_gate_delivery'] || self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
+        self::setIsEligibleForOneRate();
         $endPoint = self::$protocol . Endpoints::getFedexSmallEndpoint();
         $requestData = array(
             // -------------Carrier type and Status------------- //
@@ -156,8 +159,6 @@ class FedexSmallCompileQuotes
 
             'pkg_type' => 00,
             'insured_val' => '00',
-            // TODO: Will be Set in Items Array For Insurance
-            //'price' => $items['items']['item_price'] ?? 0,
         );
         $lineItems = self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId);
         $requestData = array_merge($requestData, $lineItems);
@@ -185,14 +186,11 @@ class FedexSmallCompileQuotes
                 );
             }
         }
-        if (self::isPackagingExist($locId) && !empty(self::$itemsPackaging[$locId]['fedex_one_rate']['boxes']) && !isset(self::$itemsPackaging[$locId]['fedex_one_rate']['unpacked'])) {
-            $requestData['rate_type'] = array(
-                'weight_based_pricing' => 1,
-                'one_rate_pricing' => "1",
-            );
-            $requestData['one_rate_packages'] = self::getFedexOneRatePackages($items, self::$itemsPackaging[$locId]['fedex_one_rate']);
-            // TODO: WIll Set
-            $requestData['one_rate_package_type'] = 1;
+        if (self::$isEligibleForOneRate && self::isPackagingExist($locId) && !empty(self::$itemsPackaging[$locId]['fedex_one_rate']['boxes']) && !isset(self::$itemsPackaging[$locId]['fedex_one_rate']['unpacked'])) {
+            $requestData['rate_type']['one_rate_pricing'] = 1;
+            $packagesAndType = self::getFedexOneRatePackages($items, self::$itemsPackaging[$locId]['fedex_one_rate']);
+            $requestData['one_rate_packages'] = $packagesAndType['packages'];
+            $requestData['one_rate_package_type'] = $packagesAndType['type'];
         }
         $requestData = self::getRequestByTypes($requestData, $endPoint);
         return $requestData;
@@ -230,7 +228,6 @@ class FedexSmallCompileQuotes
             $width = $item['width'] ?? 0;
             $height = $item['height'] ?? 0;
             $weight = $item['weight'] ?? 0;
-            // TODO : Will Set ship item alone
             $lineItems['ship_item_alone'][] = 0;
             $lineItems['height'][] = strval($height);
             $lineItems['width'][] = strval($width);
@@ -272,7 +269,6 @@ class FedexSmallCompileQuotes
         foreach (self::$itemsPackaging[$locId]['boxes'] as $box) {
             self::$insuranceEnabled = false;
             $boxDetail = $box['bin_data'];
-            //TODO: Need to check
             $packedItemsInBoxes['ship_item_alone'][] = 1;
             $packedItemsInBoxes['height'][] = $boxDetail['h'] ?? '';
             $packedItemsInBoxes['width'][] = $boxDetail['w'] ?? '';
@@ -297,28 +293,22 @@ class FedexSmallCompileQuotes
     public static function getFedexOneRatePackages($items, $boxes)
     {
         $packedItemsInBoxes = [];
+        $boxCode = "";
         foreach ($boxes['boxes'] as $box) {
-            self::$insuranceEnabled = false;
             $boxDetail = $box['bin_data'];
-            //TODO: Need to check
-            $packedItemsInBoxes['ship_item_alone'][] = 1;
-            $packedItemsInBoxes['height'][] = $boxDetail['h'] ?? '';
-            $packedItemsInBoxes['width'][] = $boxDetail['w'] ?? '';
-            $packedItemsInBoxes['length'][] = $boxDetail['d'] ?? '';
-            $packedItemsInBoxes['weight'][] = $boxDetail['comulative_weight'] ?? '';
-            $packedItemsInBoxes['count'][] = 1;
-            $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
-            $packedItemsInBoxes['price'][] = $totalLineItemPriceInBox;
-            if (self::$insuranceEnabled) {
-                self::$insuredItems['is_insurance_active'][] = 1;
-                self::$insuredItems['insured_price'][] = $totalLineItemPriceInBox > 0 ? $totalLineItemPriceInBox / 100 : 0;
-            } else {
-                self::$insuredItems['is_insurance_active'][] = 0;
-                self::$insuredItems['insured_price'][] = 0;
-            }
-
+            $boxCode = BoxesType::getBoxCode($boxDetail['id']);
+            $packedItemsInBoxes[$boxDetail['id']] = array(
+                'ship_item_alone' => '1',
+                'height' => $boxDetail['h'] ?? '',
+                'width' => $boxDetail['w'] ?? '',
+                'length' => $boxDetail['d'] ?? '',
+                'weight' => $boxDetail['comulative_weight'] ?? '',
+                'count' => '1',
+            );
         }
-        return $packedItemsInBoxes;
+        $packageAndType['packages'] = $packedItemsInBoxes;
+        $packageAndType['type'] = $boxCode;
+        return $packageAndType;
     }
 
     public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
@@ -544,6 +534,25 @@ class FedexSmallCompileQuotes
             self::$isHazardous = true;
         }
         self::$isHazardous = false;
+    }
+
+
+    public static function setIsEligibleForOneRate()
+    {
+        $oneRateServices = self::$quoteSettings['services']['one_rate'] ?? [];
+        if (blank($oneRateServices)) {
+            self::$isEligibleForOneRate = false;
+            return null;
+        }
+        $oneRateActiveServices = Arr::where($oneRateServices, function ($value, $key) {
+            return $value == true;
+        });
+        $oneRateActiveServices = array_keys($oneRateActiveServices);
+        if (!blank($oneRateActiveServices)) {
+            self::$isEligibleForOneRate = true;
+        } else {
+            self::$isEligibleForOneRate = false;
+        }
     }
 
 }

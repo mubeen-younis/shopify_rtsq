@@ -15,7 +15,7 @@ class PackagingDetail extends Model
     {
         return optional(self::join('order_widget_services', 'order_widget_services.packaging_id', 'packaging_details.id')
             ->where('order_widget_services.uuid', $uuidCode)
-            ->select('packaging_details.packaging_detail')
+            ->select('packaging_details.packaging_detail', 'order_widget_services.order_widget_data')
             ->first())->toArray();
     }
 
@@ -26,6 +26,7 @@ class PackagingDetail extends Model
             ->select('packaging_details.packaging_detail')
             ->first())->toArray();
     }
+
 
     public static function savePackagingDetails($itemsPacakging, $requestPayload = null, $storeId)
     {

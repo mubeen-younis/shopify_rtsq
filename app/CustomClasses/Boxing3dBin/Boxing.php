@@ -24,6 +24,7 @@ class Boxing
     public $oneRatePackagingEligible;
     public $fedexBoxes;
 
+    
     public function __construct()
     {
         $this->originWithItems = [];
@@ -37,6 +38,11 @@ class Boxing
 
     }
 
+
+    /**
+     * @param $objectData
+     * @return array
+     */
     public function getItemsPackaging($objectData)
     {
         $this->originWithItems = $objectData['originWithItems'];
@@ -66,6 +72,9 @@ class Boxing
     }
 
 
+    /**
+     * @return void|null
+     */
     public function setOneRateEligAndFedexBoxes()
     {
         $fedexBoxes = optional(BoxSizes::getFedexSmallAvailableBoxes($this->shopId))->toArray() ?? [];
@@ -89,6 +98,9 @@ class Boxing
                 if (!blank($requestParams)) {
                     $this->packagingRequest[$locId . '-normal_packaging'] = $requestParams;
                 }
+                /*
+                 * THis is for fedex small if in case of one rate request
+                 * */
                 if ($this->oneRatePackagingEligible) {
                     $requestParams = $this->get3dBinRequest($itemsDetail, $locId, $this->fedexBoxes, Constant::FEDEX_SMALL_NAME);
                     if (!blank($requestParams)) {
@@ -100,6 +112,13 @@ class Boxing
     }
 
 
+    /**
+     * @param $itemsDetail
+     * @param $locId
+     * @param array $specifiedBoxes
+     * @param null $provider
+     * @return array
+     */
     public function get3dBinRequest($itemsDetail, $locId, $specifiedBoxes = [], $provider = null)
     {
         $request = [];
@@ -118,6 +137,9 @@ class Boxing
     }
 
 
+    /**
+     * @return string[]
+     */
     public function getCommonParmeters()
     {
         return [
@@ -142,6 +164,10 @@ class Boxing
     }
 
 
+    /**
+     * @param array $specifiedBoxes
+     * @return array
+     */
     public function getBins($specifiedBoxes = [])
     {
         if (!blank($specifiedBoxes)) {
@@ -162,6 +188,11 @@ class Boxing
         return $bins;
     }
 
+
+    /**
+     * @param $specifiedBins
+     * @return array
+     */
     public function getSpecificBoxes($specifiedBins)
     {
         $bins = [];
@@ -180,6 +211,12 @@ class Boxing
     }
 
 
+    /**
+     * @param $itemsDetail
+     * @param $locId
+     * @param null $provider
+     * @return array
+     */
     public function getItems($itemsDetail, $locId, $provider = null)
     {
         if ($provider == Constant::FEDEX_SMALL_NAME) {
@@ -213,6 +250,10 @@ class Boxing
     }
 
 
+    /**
+     * @param $itemsDetail
+     * @return array
+     */
     public function getOneRateItems($itemsDetail)
     {
         $items = [];
@@ -235,6 +276,11 @@ class Boxing
         return $items;
     }
 
+
+    /**
+     * @param $item
+     * @return array
+     */
     public function getItemDetailForPackaging($item)
     {
         $sbsItem['id'] = $item['id'] ?? '';
@@ -243,13 +289,16 @@ class Boxing
         $sbsItem['d'] = $item['length'] ?? '';
         $sbsItem['w'] = $item['width'] ?? '';
         $sbsItem['q'] = $item['quantity'] ?? '';
-        //TODO : Will Set
-        $sbsItem['vr'] = 0;
+        $sbsItem['vr'] = $item['allow_vertically'] ?? 0;
         return $sbsItem;
 
     }
 
 
+    /**
+     * @param $item
+     * @param $locId
+     */
     public function setOwnPackagedItem($item, $locId)
     {
         $boxDetail['length'] = $item['length'] ?? '';

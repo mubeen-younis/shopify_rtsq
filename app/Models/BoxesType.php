@@ -15,4 +15,12 @@ class BoxesType extends Model
     {
         return optional(self::all())->toArray() ?? [];
     }
+
+    public static function getBoxCode($boxId)
+    {
+        return optional(self::join('box_sizes', 'box_sizes.box_type_id', 'boxes_type.id')
+                ->where(['box_sizes.id' => $boxId])
+                ->select('boxes_type.box_code')
+                ->first())->box_code ?? null;
+    }
 }

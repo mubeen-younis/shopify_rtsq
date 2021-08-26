@@ -109,7 +109,6 @@ class CdnLogisticsCompileQuotes extends CdnLogistics
             $lineItems[$key]['lineItemWidth'] = $item['width'] ?? '';
             $lineItems[$key]['lineItemHeight'] = $item['height'] ?? '';
             $lineItems[$key]['lineItemLength'] = $item['length'] ?? '';
-            //TODO: need to check
             $lineItems[$key]['lineItemNMFC'] = $item['nmfc'] ?? '';
             $lineItems[$key]['handlingUnitLengthCode'] = 'IN';
         }

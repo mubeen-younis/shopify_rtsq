@@ -95,7 +95,6 @@ trait ProvidersHelperTrait
             'INTERNATIONAL_ECONOMY', 'PurolatorExpress', 'PurolatorExpressU.S.',
             'PurolatorExpressU.S.9AM', 'PurolatorExpressU.S.10:30AM',
             'PurolatorExpress10:30AM', 'PurolatorExpress9AM', 'PuroloatorExpressU.S.9AM', 'PurolatorExpressInternational', 'PurolatorExpressInternational12:00'));
-        //TODO: WIll Change Index of it
         $onlyQuoteGroundHazardous = $quoteSettings['hazardous_enabled'] ?? 0;
         $airHazardousFee = $quoteSettings['air_hazardous_material_fee'];
         $price = floatval($price);
@@ -336,7 +335,6 @@ trait ProvidersHelperTrait
                 }
                 $filtArr['hazardous_enabled'] = $product->hazardous_enable ?? 0;
                 $filtArr['insurance'] = 0;
-                // TODO: Will Change Accordingly
                 $filtArr['store_id'] = 2;
                 $filtArr['settings'] = jsonEncode([]);
                 $productVariants[] = $filtArr;

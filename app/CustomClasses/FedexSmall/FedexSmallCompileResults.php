@@ -222,6 +222,7 @@ class FedexSmallCompileResults extends FedexSmall
                 $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
                 $serviceArr['description'] = $description;
                 $serviceArr['accessorials'] = $this->isAutoResidential ? ['R'] : [];
+                $serviceArr['service_type'] = $params['req_type'] ?? '';
                 // For Order Widget
                 $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
                 $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr;

@@ -180,6 +180,7 @@ trait OrderWidgetHelperTrait
         $shipWidgetHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Origin & Services';
         $notes[$shipWidgetHeading] = $textString;
         $packing = $this->getShipmentBoxes($locId, $packagingDetail);
+        dd(234, $packing, $shipment);
         if (blank($packing)) {
             $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
             $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
@@ -199,7 +200,6 @@ trait OrderWidgetHelperTrait
 
     public function getShipmentBoxes($locId, $packagingDetail)
     {
-
         if (blank($packagingDetail)) {
             return [];
         }

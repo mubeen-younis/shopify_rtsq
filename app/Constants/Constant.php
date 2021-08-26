@@ -31,4 +31,6 @@ class Constant
     const SBS_PASSWORD = 'f0b88cbd8a7c62db802e160ca9ef6efb';
     const FEDEX_SMALL_NAME = 'FedexSmall';
     const NORMAL_PACKAGING = 'normal_packaging';
+    const ONE_RATE = 'one_rate';
+    const PLAN_LIMIT_MSG = 'Plan limit reached ! You are not allowed to activate more providers, deactivate an installed provider Or upgarade your plan';
 }

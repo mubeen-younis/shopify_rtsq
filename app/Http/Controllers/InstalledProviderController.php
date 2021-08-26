@@ -39,7 +39,7 @@ class InstalledProviderController extends Controller
         $storeId = $request->store_id;
         if ($request->status == Constant::ACTIVE_PROVIDER_FLAG) {
             if ($this->isPlanLimitReached($storeId)) {
-                return responseContent(arrayOfResponse(true, 'Plan limit reached ! You are not allowed to activate more providers, deactivate an installed provider Or upgarade your plan'));
+                return responseContent(arrayOfResponse(true, Constant::PLAN_LIMIT_MSG));
             }
         }
         $response = InstalledProviders::updateInstalledProviderStatus($request->installed_provider_id, $request->status);

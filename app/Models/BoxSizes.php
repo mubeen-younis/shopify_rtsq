@@ -71,10 +71,12 @@ class BoxSizes extends Model
         return optional(self::where(['id' => $boxId])->first())->name ?? null;
     }
 
+
     public static function getBoxesFromProductSettingsId($prodSettingsId)
     {
         return optional(self::where('product_id', $prodSettingsId)->get())->toArray() ?? [];
     }
+
 
     public static function addOrUpdateBox($params)
     {

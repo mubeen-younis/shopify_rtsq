@@ -47,14 +47,15 @@ class PackagingDetailController extends Controller
         // getting order widget data from the database
         $packagingDataDb = PackagingDetail::getPackagingData($uuidCode);
         if (blank($packagingDataDb)) {
-            return responseContent(arrayOfResponse(true, 'No order widget data found from database'));
+            return responseContent(arrayOfResponse(true, 'No packaging data found from database'));
         }
 
         $packagingData = jsonDecode($packagingDataDb['packaging_detail'], true);
+        $orderWidgetData = jsonDecode($packagingDataDb['order_widget_data'], true);
         if ($this->errorExistInPackaging($packagingData)) {
             return responseContent(arrayOfResponse(true, '', ['message' => $packagingData['message']]));
         }
-        $this->setFormattedPackagingData($packagingData);
+        $this->setFormattedPackagingData($packagingData, $orderWidgetData);
         return responseContent(arrayOfResponse(false, '', ['packaging_data' => $this->formattedPackagingData, 'order_name' => $orderName, 'order_id' => $orderId]));
 
     }
@@ -78,18 +79,30 @@ class PackagingDetailController extends Controller
     /**
      * @param $packagingData
      */
-    public function setFormattedPackagingData($packagingData)
+    public function setFormattedPackagingData($packagingData, $orderWidgetData)
     {
         $formattedData = [];
         foreach ($packagingData as $locId => $data) {
+            $serviceType = $orderWidgetData['order_widget_details'][$locId]['service']['service_type'] ?? "";
             if (isset($data['error']) && $data['error'] == Constant::SEVERE_BOXING_ERROR) {
                 return $formattedData['error'] = $data['message'] ? $data['message'] : Constant::BOXING_MSG;
             }
-            if (isset($data['packed']) && !blank($data['packed'])) {
-                $formattedData['packed'] = $this->getPackedData($data['packed']);
-            }
-            if (isset($data['unpacked']) && !blank($data['unpacked'])) {
-                $formattedData['unpacked'] = $this->getUnPackedData($data['unpacked']);
+            /*Condition is for One Rate
+            If the service selected on checkout if of one rate
+            Need to display one rate packaging on packaging detail
+            */
+            if ($serviceType == Constant::ONE_RATE) {
+                $packedData = $data['fedex_one_rate']['packed'] ?? [];
+                if (!blank($packedData)) {
+                    $formattedData['packed'] = $this->getPackedData($packedData);
+                }
+            } else {
+                if (isset($data['packed']) && !blank($data['packed'])) {
+                    $formattedData['packed'] = $this->getPackedData($data['packed']);
+                }
+                if (isset($data['unpacked']) && !blank($data['unpacked'])) {
+                    $formattedData['unpacked'] = $this->getUnPackedData($data['unpacked']);
+                }
             }
             $this->formattedPackagingData[] = $formattedData;
         }

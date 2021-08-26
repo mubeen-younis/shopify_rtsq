@@ -66,6 +66,8 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
     Route::middleware([\App\Http\Middleware\EnsureStoreIsValid::class])->group(function () {
         Route::post('/charge_plan', [\App\Http\Controllers\PlansController::class, 'chargePlan']);
         Route::post('/update_ins_prov_status', [\App\Http\Controllers\InstalledProviderController::class, 'updateInstalledProviderStatus']);
+
+        Route::post('/is_allowed_to_add_provider', [\App\Http\Controllers\PlansController::class, 'isAllowedToAddProvider']);
         // Connection Settings
         // Will save , update and test connection settings of all carriers
         Route::post('/save_conn_sett/{provider}', [\App\Http\Controllers\SettingsController::class, 'saveConnectionSettings']);

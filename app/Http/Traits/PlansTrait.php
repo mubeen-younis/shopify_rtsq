@@ -39,8 +39,9 @@ trait PlansTrait
                 if ($countOfActiveProviders < Constant::ADVANCED_PROVIDER_LIMIT) {
                     return false;
                 }
-                return true;
+
         }
+        return true;
     }
 
     /**

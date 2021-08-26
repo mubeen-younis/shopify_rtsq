@@ -87,12 +87,10 @@ class CsvController extends Controller
     {
         $csv = CsvAttachmentLink::where('uuid', $uuid)->first();
         if (blank($csv)) {
-            //TODO: Not Found Response
             abort(404);
         }
 
         if ($csv['is_expired'] == 1 || self::checkIsmorethen24Hours($csv->created_at)) {
-            //TODO: Expiry Response
             abort(401);
         }
         $fileName = $csv['file_name'] ?? '';

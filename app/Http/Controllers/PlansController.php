@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Constants\Constant;
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
 use App\Http\Controllers\HubspotController;
@@ -19,6 +20,7 @@ class PlansController extends Controller
     public $curlRequest;
     public $shopifyFuncs;
     public $hubspotController;
+
     /**
      * PlansController constructor.
      */
@@ -61,7 +63,7 @@ class PlansController extends Controller
         $request = $this->shopifyFuncs->recurringChargeDetails($planDetails, $shop);
         $shopifyResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
-        Log::info('Shopify CHarge Response '.$shopifyResp['response']);
+        Log::info('Shopify CHarge Response ' . $shopifyResp['response']);
         $decodedResp = jsonDecode($shopifyResp['response'], true);
         if (isset($decodedResp['recurring_application_charge']['id'])) {
             $storeId = Store::getStoreIdFromShop($shop);
@@ -116,5 +118,16 @@ class PlansController extends Controller
     public function addOrUpdateBilling($details, $storeId, $planId)
     {
         return Billing::addorUpdateBilling($details, $storeId, $planId);
+    }
+
+
+    public function isAllowedToAddProvider(Request $request)
+    {
+        $planLimited = $this->isPlanLimitReached($request->store_id);
+        if ($planLimited) {
+            return responseContent(arrayOfResponse(true, Constant::PLAN_LIMIT_MSG));
+
+        }
+        return responseContent(arrayOfResponse(false, ''));
     }
 }
