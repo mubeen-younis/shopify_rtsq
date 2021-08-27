@@ -31,7 +31,7 @@ class ResidentialSettings extends Model
             $settings->settings = !empty($reSettings) ? jsonEncode($reSettings) : jsonEncode([]);
             $settings->updated_at = now();
             $settings->save();
-            return responseContent(arrayOfResponse(false, 'Settings saved successfully', ['settings_id' => $settings->store_id]));
+            return responseContent(arrayOfResponse(false, 'Address type settings saved successfully', ['settings_id' => $settings->store_id]));
         } catch (\Exception $exception) {
             Log::info('Db Exception ' . jsonEncode($exception->getMessage()));
             return responseContent(arrayOfResponse(true, $exception->getMessage()));
@@ -58,9 +58,9 @@ class ResidentialSettings extends Model
     }
 
     /**
-     * @param       $residentialSettings
-     * @param       $planDetail
-     * @param       $destinations
+     * @param  $residentialSettings
+     * @param $planDetail
+     * @param $destinations
      * @param       $app
      * @param false $shop
      * @param false $app_id

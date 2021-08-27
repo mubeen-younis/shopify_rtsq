@@ -81,13 +81,13 @@ class InstalledProviders extends Model
                 if (blank($InsProvider)) {
                     return responseContent(['error' => true, 'message' => 'Provider Not Found']);
                 }
-                $message = 'Updated Successfully';
+                $message = 'updated Successfully';
                 $save = 0;
             } else {
                 $InsProvider = new InstalledProviders();
                 $InsProvider->status = 1;
                 $InsProvider->uuid = Str::orderedUuid()->toString();
-                $message = 'Added Successfully';
+                $message = 'added Successfully';
                 $save = 1;
             }
             $InsProvider->store_id = $request['store_id'];

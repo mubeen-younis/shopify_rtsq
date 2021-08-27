@@ -61,13 +61,13 @@ class InstallationController extends Controller
                 CarrierService::registerCarrierService($shop);
                 //$this->hubspotController->updateProduct($shop);
                 Log::info('app installed successfully');
-                return responseContent(['error' => false, 'message' => 'App installed Successfully'], 200);
+                return responseContent(['error' => false, 'message' => 'App installed successfully'], 200);
             } else {
                 Log::info('token invalid ');
                 return responseContent(['error' => true, 'message' => 'Something went wrong on getting access token'], 200);
             }
         } else {
-            return responseContent(['error' => true, 'message' => 'Invalid Request'], 401);
+            return responseContent(['error' => true, 'message' => 'Invalid request'], 401);
         }
 
     }
