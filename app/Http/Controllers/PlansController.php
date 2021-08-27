@@ -10,6 +10,8 @@ use App\Http\Traits\PlansTrait;
 use App\Models\Billing;
 use App\Models\Plan;
 use App\Models\Store;
+use App\Models\StoreAddons;
+use App\Models\StoreTrialDays;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -60,7 +62,8 @@ class PlansController extends Controller
         if (blank($planId)) {
             return responseContent(arrayOfResponse(true, 'No Plan Found'));
         }
-        $request = $this->shopifyFuncs->recurringChargeDetails($planDetails, $shop);
+        $getStoreTrialDaysLeft = StoreTrialDays::getTrialDaysLeft($planDetails->trial_days ?? 14, $storeId);
+        $request = $this->shopifyFuncs->recurringChargeDetails($planDetails, $shop, $getStoreTrialDaysLeft);
         $shopifyResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
         Log::info('Shopify CHarge Response ' . $shopifyResp['response']);
@@ -102,6 +105,16 @@ class PlansController extends Controller
             $storeId = Store::getStoreIdFromShop($shop);
             $billingId = $this->addOrUpdateBilling($decodedResp['recurring_application_charge'], $storeId, $planId);
             $this->hubspotController->updateProduct($shop);
+
+            /*Checking IF Exists Store IN Trial Table
+
+            *If Not Exists then Adding Store Entry To Trial Tables
+             */
+            StoreTrialDays::addStoreToTrialDays($storeId);
+
+            /*Updating Notifed Flag Of Capped AMount Usage*/
+            StoreAddons::updateCappedAmountNotification($storeId, false);
+
             return responseContent(['error' => false, 'message' => 'Billing Successfully Updated']);
         } else {
             return responseContent(['error' => true, 'message' => 'Something went wrong on updating charge details']);

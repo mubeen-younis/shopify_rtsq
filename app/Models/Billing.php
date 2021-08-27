@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use App\Constants\Constant;
+use App\Mail\CappedAmountUsageMail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Mail;
 
 class Billing extends Model
 {
@@ -73,5 +76,21 @@ class Billing extends Model
     {
         self::where('store_id', $storeId)->update(['capped_amount_balance_used' => $balanceUsed,
             'capped_amount_balance_remaining' => $balanceRemaining]);
+        $storeAddOnDetail = StoreAddons::getSbsAddonDetails($storeId);
+        $notificationEmail = $storeAddOnDetail['notification_email_address'] ?? null;
+        if (!blank($storeAddOnDetail) && $storeAddOnDetail['is_notified'] == 0 && !blank($notificationEmail)) {
+            $billingDetail = self::where('store_id', $storeId)->first();
+            $cappedAmount = optional($billingDetail)->capped_amount ?? 0;
+            $balanceUsed = optional($billingDetail)->capped_amount_balance_used ?? 0;
+            if ($cappedAmount != 0 && $balanceUsed != 0) {
+                $percentage = percentageOfTwoNums($balanceUsed, $cappedAmount);
+                if ($percentage >= Constant::NOTIFY_ON_PERCENT) {
+                    Mail::to($notificationEmail)->send(new CappedAmountUsageMail());
+                    StoreAddons::updateCappedAmountNotification($storeId, true);
+                }
+            }
+        }
+
+
     }
 }

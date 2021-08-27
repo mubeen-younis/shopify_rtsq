@@ -32,5 +32,7 @@ class Constant
     const FEDEX_SMALL_NAME = 'FedexSmall';
     const NORMAL_PACKAGING = 'normal_packaging';
     const ONE_RATE = 'one_rate';
+    const DEF_CAPPED_AMOUNT = 60;
+    const NOTIFY_ON_PERCENT = 80;
     const PLAN_LIMIT_MSG = 'Plan limit reached ! You are not allowed to activate more providers, deactivate an installed provider Or upgarade your plan';
 }

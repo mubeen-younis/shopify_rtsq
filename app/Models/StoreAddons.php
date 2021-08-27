@@ -12,6 +12,7 @@ class StoreAddons extends Model
     use HasFactory;
 
     protected $table = 'store_addons';
+    protected $fillable = ['is_notified'];
 
     public static function addOrUpdateSbsAddon($params)
     {
@@ -54,9 +55,10 @@ class StoreAddons extends Model
         return true;
     }
 
+
     /**
      * @param $storeId
-     * @return bool
+     * @return array
      */
     public static function getSbsAddonDetails($storeId)
     {
@@ -68,6 +70,17 @@ class StoreAddons extends Model
         }
         return $sbsAddOn;
 
+    }
+
+    /**
+     * @param $storeId
+     * @return bool
+     */
+    public static function updateCappedAmountNotification($storeId, $notified)
+    {
+        self::join('addons', 'addons.id', 'store_addons.addon_id')
+            ->where(['store_addons.store_id' => $storeId,
+                'addons.code' => Constant::MULTI_BOX_PACKAGING])->update(['is_notified' => $notified]);
     }
 }
 

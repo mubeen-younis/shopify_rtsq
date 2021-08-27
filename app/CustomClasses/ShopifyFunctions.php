@@ -34,16 +34,16 @@ class ShopifyFunctions
      * @param $shop
      * @return array
      */
-    public function recurringChargeDetails($planDetails, $shop)
+    public function recurringChargeDetails($planDetails, $shop, $storeTrialDays = 0)
     {
         $endPoint = $this->protocol . $shop . $this->apiVersion . '/recurring_application_charges.json';
         $requestParams['recurring_application_charge'] = [
             'name' => $planDetails->name,
             'price' => $planDetails->price,
             'terms' => $planDetails->terms,
-            'capped_amount' => $planDetails->capped_amount ?? 60,
+            'capped_amount' => $planDetails->capped_amount ?? Constant::DEF_CAPPED_AMOUNT,
             'return_url' => $this->protocol . Endpoints::chargeRedirectUrl() . '?shop=' . $shop . '&level=' . $planDetails->level,
-            'trial_days' => $planDetails->trial_days ?? 0
+            'trial_days' => $storeTrialDays
         ];
         // Checking if it is in test stores table
         $developmentStores = DevelopmentStore::getDevStores();
