@@ -20,7 +20,7 @@ class Saia extends CarrierProviders
     public static function saveConnectionSettings($request)
     {
         if (isset($request['testType']) && $request['testType'] == Constant::TEST_TYPE) {
-            return CdnLogTestConnection::testConnection($request);
+            return SaiaTestConnection::testConnection($request);
         }
         // Removing Extra data from request
         $toRemoveKeys = removeCommonKeys();
@@ -34,17 +34,17 @@ class Saia extends CarrierProviders
 
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
-        return CdnLogisticsCompileQuotes::getQuotesRequest($provSett, $objectData);
+        return SaiaCompileQuotes::getQuotesRequest($provSett, $objectData);
     }
 
     public static function getProviderRatesResponse($response, $providerId, $objectData)
     {
-        return CdnLogisticsCompileResults::getRatesResponse($response, $providerId, $objectData);
+        return SaiaCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return CdnLogisticsCompileOrderWidget::formatOrderWidgetNotes($orderData);
+        return SaiaCompileOrderWidget::formatOrderWidgetNotes($orderData);
     }
 
     public static function getProviderOrderDetails($shipments, $extraParams)
