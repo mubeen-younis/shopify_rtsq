@@ -36,4 +36,6 @@ class Constant
     const NOTIFY_ON_PERCENT = 80;
     const PLAN_LIMIT_MSG = 'Plan limit reached ! You are not allowed to activate more providers, deactivate an installed provider Or upgarade your plan';
     const SBS_TERMS = '3 cents per packaging solution when the optional feature is enabled.';
+    const CAPPED_AMOUNT_SUBJECT = 'Low Balance Alert.';
+
 }
