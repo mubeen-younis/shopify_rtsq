@@ -331,7 +331,7 @@ class QuoteController extends Controller
             $ratesResponse = ProvidersHelperTrait::convertAmountToCents($ratesResponse);
             if ($this->packagingEnabled && !blank($this->itemsPackaging)) {
                 //if (!$this->isErrorInPackaging()) {
-                $packagingId = PackagingDetail::savePackagingDetails($this->itemsPackaging, $this->requestPayload, $this->shopId);
+                $packagingId = PackagingDetail::savePackagingDetails($this->itemsPackaging, $this->shopId, $this->requestPayload);
                 //}
             }
             // Saving all services in db for Order Widget

@@ -28,7 +28,7 @@ class PackagingDetail extends Model
     }
 
 
-    public static function savePackagingDetails($itemsPacakging, $requestPayload = null, $storeId)
+    public static function savePackagingDetails($itemsPacakging, $storeId, $requestPayload = [])
     {
         $packagingDetail = new self();
         $packagingDetail->packaging_detail = jsonEncode($itemsPacakging);
