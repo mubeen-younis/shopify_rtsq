@@ -40,7 +40,7 @@ class ShopifyFunctions
         $requestParams['recurring_application_charge'] = [
             'name' => $planDetails->name,
             'price' => $planDetails->price,
-            'terms' => $planDetails->terms,
+            'terms' => Constant::SBS_TERMS,
             'capped_amount' => $planDetails->capped_amount ?? Constant::DEF_CAPPED_AMOUNT,
             'return_url' => $this->protocol . Endpoints::chargeRedirectUrl() . '?shop=' . $shop . '&level=' . $planDetails->level,
             'trial_days' => $storeTrialDays
