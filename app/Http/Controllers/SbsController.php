@@ -128,7 +128,7 @@ class SbsController extends Controller
         $requestedCappedAmount = $request->capped_amount ?? 0;
         $addonResponse = StoreAddons::addOrUpdateSbsAddon($request->all());
         $billingDetails = Billing::getStoreBillingDetails($request->store_id);
-        if ($billingDetails->capped_amount > $requestedCappedAmount) {
+        if ($billingDetails->capped_amount > $requestedCappedAmount || $requestedCappedAmount == 0) {
             return responseContent($addonResponse);
         }
         $details = (new ShopifyFunctions())->getUpdateCappedAmountDetails($request->store_url, $requestedCappedAmount, $billingDetails->shopify_charge_id);
