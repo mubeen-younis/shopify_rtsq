@@ -63,6 +63,7 @@ trait OrderWidgetHelperTrait
         return $notes;
     }
 
+
     public function getHazmatString()
     {
         return ' | Hazardous Material';
