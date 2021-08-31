@@ -88,7 +88,7 @@ class SaiaCompileResults extends Saia
             $this->isMultiShipment = true;
         }
         foreach ($originsRatesresponse as $locId => $ratesResponse) {
-            Log::info('Cdn Rates Response : Provider ' . $providerId . ' Response ' . $ratesResponse);
+            Log::info('Saia Rates Response : Provider ' . $providerId . ' Response ' . $ratesResponse);
             $serviceArr = [];
             $this->priceDetails = [];
             $ratesResponse = jsonDecode($ratesResponse);
@@ -100,18 +100,17 @@ class SaiaCompileResults extends Saia
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $this->orderWidgetDetails[$locId] = $originAndItems;
             $ratesResponse = $ratesResponse->q;
-
-            $responsePrice = $ratesResponse->quotetotal;
+            $responsePrice = $ratesResponse->totalNetCharge;
             // Adding Handling fee
             $this->priceDetails['total_price'] = $charge = $this->addHandlingFee((str_replace(',', '', $responsePrice)),
                 $this->quoteSettings['handling_fee']);
             if ($this->lfgAsOptionEnable) {
-                $this->getLiftgatePrice($ratesResponse->ratequoteline);
+                $this->getLiftgatePrice($ratesResponse->surcharges);
             } else {
                 // If there is no liftgate option enabled then actual price is without liftgate price
                 $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'];
             }
-            $deliveryEstimates = $this->quoteSettings['show_delivery_estimate'] ? $ratesResponse->busdays : '0';
+            $deliveryEstimates = $this->quoteSettings['show_delivery_estimate'] ? $ratesResponse->transitDays : '0';
             $transit = ($deliveryEstimates > 0) ? " (Estimated transit time of " . $deliveryEstimates . " business days.)" : "";
             $label = ($this->quoteSettings['label_as'] == '') ? 'Freight ' : $this->quoteSettings['label_as'] . ' ';
             $normalPrice = $this->isAlwaysLfg ? $this->priceDetails['total_price'] : ($this->isLfgResidential ? $this->priceDetails['total_price'] : $this->priceDetails['total_price_without_liftgate']);
@@ -121,7 +120,7 @@ class SaiaCompileResults extends Saia
                 $serviceArr['normal']['service_name'] . $suffix :
                 $serviceArr['normal']['service_name'];
             $serviceArr['normal']['description'] = $this->isAutoResidential ?
-                $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
+                ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
             $serviceArr['normal']['accessorials'] = $this->getAccessorials();
             // For Order Widget
             $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
@@ -168,12 +167,10 @@ class SaiaCompileResults extends Saia
 
     public function getLiftgatePrice($surchargeDetail)
     {
-        foreach ($surchargeDetail as $accessor) {
-            if ($accessor->chargecode == 'LIFT' && !empty($accessor->chrg)) {
-                $this->priceDetails['liftgate'] = $accessor->chrg;
-                $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $accessor->chrg;
-            }
-        }
+        $liftgateFee = $surchargeDetail->liftgateFee ?? 0;
+        $this->priceDetails['liftgate'] = $liftgateFee;
+        $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $liftgateFee;
+
     }
 
     public function getServiceArray($label, $transit, $servicePrice, $serviceCount, $type)
@@ -194,8 +191,8 @@ class SaiaCompileResults extends Saia
 
     public static function isErrorExists($ratesResponse)
     {
-        if (isset($ratesResponse->error) && $ratesResponse->error == 1) {
-            Log::info('Cdn Rates Error ' . jsonEncode($ratesResponse->error_desc));
+        if (isset($ratesResponse->severity) && $ratesResponse->severity == "ERROR") {
+            Log::info('Cdn Rates Error ' . jsonEncode($ratesResponse->message));
             return true;
         }
         return false;

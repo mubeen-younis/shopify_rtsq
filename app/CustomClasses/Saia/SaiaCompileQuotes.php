@@ -49,22 +49,17 @@ class SaiaCompileQuotes extends Saia
         $quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::$isLiftgateEnabled = !empty($quoteSettings) &&
         ($quoteSettings['always_quote_lift_gate_delivery'] || $quoteSettings['offer_lift_gate_delivery'] || self::$isAutoResidential && $quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
+        $appType = !empty($connectionSettings['third_party_account_number']) ? 'ThirdParty' : 'Outbound';
         $data = array(
             'requestKey' => md5(time()),
-            'carrierName' => 'cdnLogistics',
+            'carrierName' => 'saia',
             'carrier_mode' => 'pro',
             'dont_auth' => '1',
             'platform' => 'shopify',
-            /*'userName' => '94487',
-            'password' => 'blazer13',
-            'proNumber' => '94487',*/
-            'userName' => $connectionSettings['username'] ?? '',
-            'password' => $connectionSettings['password'] ?? '',
-            'proNumber' => $connectionSettings['account_number'] ?? '',
-            /*  'senderCity' => 'Gardena',
-              'senderState' => 'CA',
-              'senderZip' => '90249',
-              'senderCountryCode' => 'US',*/
+            'application' => $appType, // Inbound, Outbound, ThirdParty
+            'accountNumber' => $connectionSettings['account_number'],
+            'userID' => $connectionSettings['username'],
+            'password' => $connectionSettings['password'],
             'senderCity' => $locationInfo['city'] ?? '',
             'senderState' => $locationInfo['state'] ?? '',
             'senderZip' => $locationInfo['zip_code'] ?? '',
@@ -73,7 +68,7 @@ class SaiaCompileQuotes extends Saia
             'receiverState' => self::$destination['province'] ?? '',
             'receiverZip' => self::$destination['postal_code'] ?? '',
             'receiverCountryCode' => self::$destination['country'] ?? '',
-            'Accessorial' => self::getAccessorialArray($locationInfo),
+            'accessorial' => self::getAccessorialArray($locationInfo),
             'commdityDetails' => self::getCommodityDetails($itemsArr),
             'unique_key' => md5(time()),
             'serverName' => self::$shop,
@@ -82,27 +77,29 @@ class SaiaCompileQuotes extends Saia
 
     }
 
+
     public static function getAccessorialArray($locationInfo)
     {
         $accsArr = [];
         if (self::$isLiftgateEnabled) {
-            $accsArr['LIFT'] = 'Lift Gate Service';
+            $accsArr['LIFT'] = 'LiftgateService';
         }
         if (self::$isResidential) {
-            $accsArr['RESDEL'] = 'RESIDENTIAL DELIVERY';
+            $accsArr['RESDEL'] = 'ResidentialDelivery';
         }
         if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == true) {
-            $accsArr['HAZ'] = 'HAZARDOUS MATERIAL';
+            $accsArr['HAZ'] = 'Hazardous';
         }
-        return $accsArr;
+        return array_values($accsArr);
     }
+
 
     public static function getCommodityDetails($items)
     {
         $lineItems = [];
-        $wsItemInfo = [];
+
         foreach ($items as $key => $item) {
-            $lineItems[$key]['lineItemQuantity'] = $item['quantity'] ?? '';
+            $lineItems[$key]['piecesOfLineItem'] = $item['quantity'] ?? '';
             $lineItems[$key]['lineItemDescription'] = $item['name'] ?? '';
             $lineItems[$key]['lineItemClass'] = $item['freight_class'] ?? '';
             $lineItems[$key]['lineItemWeight'] = $item['weight'] ?? '';
@@ -112,8 +109,7 @@ class SaiaCompileQuotes extends Saia
             $lineItems[$key]['lineItemNMFC'] = $item['nmfc'] ?? '';
             $lineItems[$key]['handlingUnitLengthCode'] = 'IN';
         }
-        $wsItemInfo['handlingUnitDetails'] = $lineItems;
-        return $wsItemInfo;
+        return $lineItems;
 
     }
 }
