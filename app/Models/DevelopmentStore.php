@@ -15,4 +15,18 @@ class DevelopmentStore extends Model
     {
         return optional(self::where('status', 1)->pluck('store_url'))->toArray();
     }
+
+    public static function addStore($storeUrl)
+    {
+        if (!empty($storeUrl) && !self::where('store_url', $storeUrl)->exists()) {
+            $store = new self();
+            $store->store_url = $storeUrl;
+            $store->status = 1;
+            $store->save();
+            return responseContent(arrayOfResponse(false, $storeUrl . ' added to dev store'));
+        } else {
+            return responseContent(arrayOfResponse(true, 'Store URl is blank or store already exists'));
+        }
+
+    }
 }

@@ -7,6 +7,7 @@ use App\CustomClasses\ShopifyFunctions;
 use App\Models\Locations;
 use App\Models\ProductSettings;
 use App\Models\Store;
+use App\Models\StoreAddons;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -23,6 +24,7 @@ class ProductSettingsController extends Controller
         $shop = $request->shop;
         $productId = $request->product_id;
         $storeId = $request->store_id;
+        $sbsStatus = StoreAddons::isSbsAddonEnabled($storeId);
         $productVariants = self::getProductVariants($shop, $productId);
         if (isset($productVariants['error'])) {
             return responseContent($productVariants);
@@ -33,7 +35,8 @@ class ProductSettingsController extends Controller
             'product_id' => $productId,
             'title' => self::$productTitle,
             'image' => self::$productImage,
-            'dropships' => $dropshipLocations]));
+            'dropships' => $dropshipLocations,
+            'is_sbs_enabled' => $sbsStatus]));
 
 
     }

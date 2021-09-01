@@ -29,6 +29,7 @@ class ProductSettings extends Model
     public static function addOrUpdate($productId, $variantId, $storeId, $variant)
     {
         try {
+            Log::info('Product INfo :' .$productId.' '. jsonEncode($variant));
             $productWhere = ['source_product_id' => $productId, 'variant_id' => $variantId];
             $product = ProductSettings::firstOrNew($productWhere);
             $product->name = $request['name'] ?? null;

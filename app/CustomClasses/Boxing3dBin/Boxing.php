@@ -24,7 +24,7 @@ class Boxing
     public $oneRatePackagingEligible;
     public $fedexBoxes;
 
-    
+
     public function __construct()
     {
         $this->originWithItems = [];
@@ -330,13 +330,19 @@ class Boxing
         $itemDetail['height'] = $item['height'] ?? '';
         $itemDetail['weight'] = $item['weight'] ?? '';
         $itemDetail['id'] = $item['id'];
-        foreach ($productBoxes as $box) {
-            // TODO : Need to see the index for Multi Packaged weight
-            $boxDetail = ['length' => $box['length'] ?? '', 'width' => $box['width'] ?? '', 'height' => $box['height'] ?? '', 'weight' => 0, 'id' => $box['id'] ?? ''];
-            $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
-            $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
-            $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
+        for ($i = 0; $i < $item['quantity']; $i++) {
+            foreach ($productBoxes as $box) {
+                $boxQuantity = $box['quantity'] ?? 1;
+                for ($z = 0; $z < $boxQuantity; $z++) {
+                    $boxDetail = ['length' => $box['length'] ?? '', 'width' => $box['width'] ?? '', 'height' => $box['height'] ?? '', 'weight' => $box['max_weight'] ?? 0, 'id' => $box['id'] ?? ''];
+                    $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
+                    $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
+                    $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
+                }
+
+            }
         }
+
     }
 
 
