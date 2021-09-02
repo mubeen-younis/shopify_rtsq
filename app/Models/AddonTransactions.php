@@ -31,6 +31,7 @@ class AddonTransactions extends Model
 
     public static function processPendingTransactions($storeId, $storeUrl)
     {
+
         $addOnTrans = AddonTransactions::join('store_addons', 'store_addons.id', 'addon_transactions.store_addon_id')
             ->where(['store_addons.store_id' => $storeId,
                 'addon_transactions.status' => 0])

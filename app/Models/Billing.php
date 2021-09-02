@@ -76,6 +76,9 @@ class Billing extends Model
     {
         self::where('store_id', $storeId)->update(['capped_amount_balance_used' => $balanceUsed,
             'capped_amount_balance_remaining' => $balanceRemaining]);
+        /*
+         * CHecking if percentage is greater then 80 then sending notification email
+         * */
         $storeAddOnDetail = StoreAddons::getSbsAddonDetails($storeId);
         $notificationEmail = $storeAddOnDetail['notification_email_address'] ?? null;
         if (!blank($storeAddOnDetail) && $storeAddOnDetail['is_notified'] == 0 && !blank($notificationEmail)) {
