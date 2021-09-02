@@ -53,6 +53,11 @@ class BoxSizes extends Model
         return optional(self::where(['product_id' => $productId, 'available' => 1])->get()->makeHidden(['id']))->toArray() ?? [];
     }
 
+    public static function getBoxesOfProductWithId($productId)
+    {
+        return optional(self::where(['product_id' => $productId, 'available' => 1])->get())->toArray() ?? [];
+    }
+
     public static function getFedexSmallAvailableBoxes($storeId)
     {
         return self::join('boxes_type', 'boxes_type.id', 'box_sizes.box_type_id')

@@ -62,6 +62,7 @@ class Boxing
          }*/
 
         $this->getAndSet3dBinResponse();
+
         return $this->finalBoxesForWs;
     }
 
@@ -107,6 +108,7 @@ class Boxing
                         $this->packagingRequest[$locId . '-fedex_one_rate'] = $requestParams;
                     }
                 }
+
             }
         }
     }
@@ -127,7 +129,11 @@ class Boxing
         $request['api_key'] = Constant::SBS_PASSWORD;
         $request['params'] = $this->getCommonParmeters();
         $request['bins'] = $this->getBins($specifiedBoxes);
-        $items = $this->getItems($itemsDetail['items'], $locId, $provider);
+        if ($provider == null) {
+            $items = $this->getItems($itemsDetail['items'], $locId);
+        } else {
+            $items = $this->getProviderItems($itemsDetail['items'], $locId, $provider);
+        }
         if (empty($items)) {
             return [];
         }
@@ -219,9 +225,6 @@ class Boxing
      */
     public function getItems($itemsDetail, $locId, $provider = null)
     {
-        if ($provider == Constant::FEDEX_SMALL_NAME) {
-            $this->getOneRateItems($itemsDetail);
-        }
         $items = [];
         foreach ($itemsDetail as $item) {
             /*
@@ -245,6 +248,17 @@ class Boxing
                 $this->setMultiPackagedItem($item, $locId);
             }
 
+        }
+        return $items;
+    }
+
+    public function getProviderItems($itemsDetail, $locId, $provider = null)
+    {
+        $items = [];
+        switch ($provider) {
+            case "FedexSmall":
+                $items = $this->getOneRateItems($itemsDetail);
+                break;
         }
         return $items;
     }
@@ -319,7 +333,7 @@ class Boxing
 
     public function setMultiPackagedItem($item, $locId)
     {
-        $productBoxes = BoxSizes::getBoxesOfProduct($item['id']);
+        $productBoxes = BoxSizes::getBoxesOfProductWithId($item['id']);
         if (blank($productBoxes)) {
             $this->finalBoxesForWs[$locId]['error'] = Constant::SEVERE_BOXING_ERROR;
             $this->finalBoxesForWs[$locId]['message'] = 'No box defined for multi package product';
@@ -342,7 +356,6 @@ class Boxing
 
             }
         }
-
     }
 
 
