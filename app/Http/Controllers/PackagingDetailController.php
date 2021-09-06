@@ -81,8 +81,8 @@ class PackagingDetailController extends Controller
      */
     public function setFormattedPackagingData($packagingData, $orderWidgetData)
     {
-        $formattedData = [];
         foreach ($packagingData as $locId => $data) {
+            $formattedData = [];
             $serviceType = $orderWidgetData['order_widget_details'][$locId]['service']['service_type'] ?? "";
             if (isset($data['error']) && $data['error'] == Constant::SEVERE_BOXING_ERROR) {
                 return $formattedData['error'] = $data['message'] ? $data['message'] : Constant::BOXING_MSG;
@@ -106,6 +106,7 @@ class PackagingDetailController extends Controller
             }
             $this->formattedPackagingData[] = $formattedData;
         }
+
 
     }
 

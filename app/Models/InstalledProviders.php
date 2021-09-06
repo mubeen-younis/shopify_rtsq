@@ -58,6 +58,11 @@ class InstalledProviders extends Model
 
     }
 
+    public static function disableAllStoreInstProv($storeId)
+    {
+        self::where('store_id', $storeId)->update(['status' => 0]);
+    }
+
     public static function getStoreInstalledProvidersById($id)
     {
         return self::join('providers', 'providers.id', 'installed_providers.provider_id')

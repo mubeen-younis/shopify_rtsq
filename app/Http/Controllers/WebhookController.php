@@ -102,10 +102,13 @@ class WebhookController extends Controller
             Log::info('Uninstall Request params: ' . jsonEncode($this->requestParams));
             Log::info('Uninstall Headers: ' . jsonEncode(getallheaders()));
             $store = Store::where('store_url', $this->requestParams['shop'])->first();
-            $store->status = 0;
-            $store->update();
-            $this->hubspotController->deleteProduct($this->requestParams['shop'], $this->requestParams);
-            Billing::deleteBillingFromStoreId($store->id);
+            if (!blank($store)) {
+                $store->status = 0;
+                $store->update();
+                $this->hubspotController->deleteProduct($this->requestParams['shop'], $this->requestParams);
+                Billing::deleteBillingFromStoreId($store->id);
+                InstalledProviders::disableAllStoreInstProv($store->id);
+            }
             return response(true, 200);
         } catch (\Exception $exception) {
             Log::info('Exception Occured on uninstall webhook ' . jsonEncode($exception->getMessage()));

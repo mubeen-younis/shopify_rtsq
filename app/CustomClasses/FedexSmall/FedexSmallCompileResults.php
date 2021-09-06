@@ -414,7 +414,7 @@ class FedexSmallCompileResults extends FedexSmall
         // If origin country code is not equal to destination country code, it means international delivery.
         if ($this->isShipmentInternational) {
             $descriptionLine = !blank($this->quoteSettings['international_service_description']) ?
-                $this->quoteSettings['international_services_description'] : $descriptionLine;
+                $this->quoteSettings['international_service_description'] : $descriptionLine;
         }
         return $descriptionLine;
     }

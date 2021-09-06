@@ -65,6 +65,11 @@ class BoxSizes extends Model
         return optional(self::where(['product_id' => $productId, 'available' => 1])->get()->makeHidden(['id']))->toArray() ?? [];
     }
 
+    public static function getBoxesOfProductWithId($productId)
+    {
+        return optional(self::where(['product_id' => $productId, 'available' => 1])->get())->toArray() ?? [];
+    }
+
     public static function getFedexSmallAvailableBoxes($storeId)
     {
         return self::join('boxes_type', 'boxes_type.id', 'box_sizes.box_type_id')
@@ -101,6 +106,10 @@ class BoxSizes extends Model
                 $message = 'Updated successfully';
                 $save = 0;
             } else {
+                if (self::where('name', trim($params['name']))
+                    ->where('store_id', $params['store_id'])->exists()) {
+                    return arrayOfResponse(true, 'Box nickname already exists');
+                }
                 $box = new self();
                 $box->uuid = Str::orderedUuid()->toString();
                 $message = 'Added successfully';
@@ -114,7 +123,7 @@ class BoxSizes extends Model
             $box->max_weight = $params['max_weight'] ?? null;
             $box->box_weight = $params['box_weight'] ?? null;
             $box->fee = $params['fee'] ?? null;
-            $box->available = $params['available'] ?? 0;
+            $box->available = $params['available'] ?? 1;
             $box->box_type_id = $params['box_type_id'] ?? null;
             $box->product_id = $params['product_id'] ?? null;
             $box->store_id = $params['store_id'] ?? null;

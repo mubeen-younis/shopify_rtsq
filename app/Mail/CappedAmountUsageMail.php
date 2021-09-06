@@ -30,6 +30,7 @@ class CappedAmountUsageMail extends Mailable
     public function build()
     {
         return $this->from(Constant::SUPPORT_MAIL)
+            ->subject(Constant::CAPPED_AMOUNT_SUBJECT)
             ->view('email.capped_amount_notification');
     }
 }

@@ -24,7 +24,7 @@ class Boxing
     public $oneRatePackagingEligible;
     public $fedexBoxes;
 
-    
+
     public function __construct()
     {
         $this->originWithItems = [];
@@ -62,6 +62,7 @@ class Boxing
          }*/
 
         $this->getAndSet3dBinResponse();
+
         return $this->finalBoxesForWs;
     }
 
@@ -107,6 +108,7 @@ class Boxing
                         $this->packagingRequest[$locId . '-fedex_one_rate'] = $requestParams;
                     }
                 }
+
             }
         }
     }
@@ -127,7 +129,11 @@ class Boxing
         $request['api_key'] = Constant::SBS_PASSWORD;
         $request['params'] = $this->getCommonParmeters();
         $request['bins'] = $this->getBins($specifiedBoxes);
-        $items = $this->getItems($itemsDetail['items'], $locId, $provider);
+        if ($provider == null) {
+            $items = $this->getItems($itemsDetail['items'], $locId);
+        } else {
+            $items = $this->getProviderItems($itemsDetail['items'], $locId, $provider);
+        }
         if (empty($items)) {
             return [];
         }
@@ -219,9 +225,6 @@ class Boxing
      */
     public function getItems($itemsDetail, $locId, $provider = null)
     {
-        if ($provider == Constant::FEDEX_SMALL_NAME) {
-            $this->getOneRateItems($itemsDetail);
-        }
         $items = [];
         foreach ($itemsDetail as $item) {
             /*
@@ -245,6 +248,17 @@ class Boxing
                 $this->setMultiPackagedItem($item, $locId);
             }
 
+        }
+        return $items;
+    }
+
+    public function getProviderItems($itemsDetail, $locId, $provider = null)
+    {
+        $items = [];
+        switch ($provider) {
+            case "FedexSmall":
+                $items = $this->getOneRateItems($itemsDetail);
+                break;
         }
         return $items;
     }
@@ -319,7 +333,7 @@ class Boxing
 
     public function setMultiPackagedItem($item, $locId)
     {
-        $productBoxes = BoxSizes::getBoxesOfProduct($item['id']);
+        $productBoxes = BoxSizes::getBoxesOfProductWithId($item['id']);
         if (blank($productBoxes)) {
             $this->finalBoxesForWs[$locId]['error'] = Constant::SEVERE_BOXING_ERROR;
             $this->finalBoxesForWs[$locId]['message'] = 'No box defined for multi package product';
@@ -330,12 +344,17 @@ class Boxing
         $itemDetail['height'] = $item['height'] ?? '';
         $itemDetail['weight'] = $item['weight'] ?? '';
         $itemDetail['id'] = $item['id'];
-        foreach ($productBoxes as $box) {
-            // TODO : Need to see the index for Multi Packaged weight
-            $boxDetail = ['length' => $box['length'] ?? '', 'width' => $box['width'] ?? '', 'height' => $box['height'] ?? '', 'weight' => 0, 'id' => $box['id'] ?? ''];
-            $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
-            $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
-            $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
+        for ($i = 0; $i < $item['quantity']; $i++) {
+            foreach ($productBoxes as $box) {
+                $boxQuantity = $box['quantity'] ?? 1;
+                for ($z = 0; $z < $boxQuantity; $z++) {
+                    $boxDetail = ['length' => $box['length'] ?? '', 'width' => $box['width'] ?? '', 'height' => $box['height'] ?? '', 'weight' => $box['max_weight'] ?? 0, 'id' => $box['id'] ?? ''];
+                    $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
+                    $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
+                    $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
+                }
+
+            }
         }
     }
 
