@@ -14,6 +14,8 @@ class BoxSizes extends Model
 
     protected $table = 'box_sizes';
 
+    protected $fillable = ['available'];
+
     /*
         public function scopeExclude($query, $value = [])
         {
@@ -46,6 +48,16 @@ class BoxSizes extends Model
         }
         return arrayOfResponse(true, 'Box not found');
 
+    }
+
+    public static function updateBoxStatus($boxUuid, $status)
+    {
+        try {
+            self::where(['uuid' => $boxUuid])->update(['available' => $status]);
+            return arrayOfResponse(false, 'Box updated successfully');
+        } catch (\Exception $exception) {
+            return arrayOfResponse(true, $exception->getMessage());
+        }
     }
 
     public static function getBoxesOfProduct($productId)

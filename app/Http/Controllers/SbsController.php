@@ -163,4 +163,11 @@ class SbsController extends Controller
     {
         return BoxesType::boxTypes();
     }
+
+
+    public function updateBoxStatus(Request $request)
+    {
+        $response = BoxSizes::updateBoxStatus($request->box_uuid, $request->available);
+        return responseContent($response);
+    }
 }

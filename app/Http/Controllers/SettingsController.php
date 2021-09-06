@@ -23,6 +23,7 @@ class SettingsController extends Controller
         $action = $request->action;
         $editProvider = $action =='edit_provider';
 
+       // if (!isset($request['installed_provider_id']) && !isset($request['testType'])) {
         if(!$editProvider){
             if (!isset($request['testType'])) {
                 if ($this->isPlanLimitReached($storeId)) {
