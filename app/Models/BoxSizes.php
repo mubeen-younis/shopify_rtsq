@@ -48,6 +48,16 @@ class BoxSizes extends Model
 
     }
 
+    public static function updateBoxStatus($boxUuid, $status)
+    {
+        try {
+            self::where(['uuid' => $boxUuid])->update(['available' => $status]);
+            return arrayOfResponse(false, 'Box updated successfully');
+        } catch (\Exception $exception) {
+            return arrayOfResponse(true, $exception->getMessage());
+        }
+    }
+
     public static function getBoxesOfProduct($productId)
     {
         return optional(self::where(['product_id' => $productId, 'available' => 1])->get()->makeHidden(['id']))->toArray() ?? [];
