@@ -32,6 +32,18 @@ class Endpoints
         }
     }
 
+    public static function getDaylightEndpoint()
+    {
+        if (App::environment('local')) {
+            return self::$wsDevEndpoint;
+        } elseif (App::environment('staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            //TODO : need
+            return 'ws080.eniture.com';
+        }
+    }
+
     public static function getFedexSmallEndpoint($test = 0)
     {
         if ($test == 1) {

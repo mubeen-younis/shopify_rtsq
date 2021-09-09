@@ -27,17 +27,18 @@ class DistanceLookup extends Model
     {
         $toBeInserted = [];
         foreach ($combinations as $key => $combination) {
-            $distance = reset($distanceData->rows[$key]->elements)->distance;
-
-            $toBeInserted[] = [
-                'origin_zip' => $combination['origin_zip'],
-                'destination_zip' => $combination['destination_zip'],
-                'distance_mi' => $distance->text,
-                'distance_m' => $distance->value,
-                'lookup_count' => 1,
-                'created_at' => now(),
-                'updated_at' => now()
-            ];
+            $distance = optional(reset($distanceData->rows[$key]->elements))->distance ?? null;
+            if (!blank($distance)) {
+                $toBeInserted[] = [
+                    'origin_zip' => $combination['origin_zip'],
+                    'destination_zip' => $combination['destination_zip'],
+                    'distance_mi' => $distance->text,
+                    'distance_m' => $distance->value,
+                    'lookup_count' => 1,
+                    'created_at' => now(),
+                    'updated_at' => now()
+                ];
+            }
         }
 
         DistanceLookup::insert($toBeInserted);
