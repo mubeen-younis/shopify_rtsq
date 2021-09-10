@@ -21,6 +21,9 @@ class CreateBoxesTypeTable extends Migration
             $table->double('width', 8, 2);
             $table->double('height', 8, 2);
             $table->double('weight', 8, 2);
+            $table->double('max_weight', 8, 2);
+            $table->double('box_weight', 8, 2);
+            $table->integer('quantity');
             $table->integer('provider_id')->unsigned()->nullable()->comment('set null if it is a common box');
             $table->foreign('provider_id')->references('id')->on('providers');
             $table->timestamps();

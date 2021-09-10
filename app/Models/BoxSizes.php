@@ -14,6 +14,8 @@ class BoxSizes extends Model
 
     protected $table = 'box_sizes';
 
+    protected $fillable = ['available'];
+
     /*
         public function scopeExclude($query, $value = [])
         {
