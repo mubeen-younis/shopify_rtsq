@@ -49,14 +49,14 @@ class Saia extends CarrierProviders
 
     public static function getProviderOrderDetails($shipments, $extraParams)
     {
-        return CdnLogisticsCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
+        return SaiaCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
 
     }
 
     public static function defaultQuoteSettings()
     {
         return array(
-            'label_as' => 'Cdn Logistics',
+            'label_as' => 'Saia',
             'show_delivery_estimate' => true,
             'always_quote_lift_gate_delivery' => false,
             'offer_lift_gate_delivery' => false,

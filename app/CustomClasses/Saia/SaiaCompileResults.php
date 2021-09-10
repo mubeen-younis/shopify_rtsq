@@ -192,7 +192,7 @@ class SaiaCompileResults extends Saia
     public static function isErrorExists($ratesResponse)
     {
         if (isset($ratesResponse->severity) && $ratesResponse->severity == "ERROR") {
-            Log::info('Cdn Rates Error ' . jsonEncode($ratesResponse->message));
+            Log::info('Saia Rates Error ' . jsonEncode($ratesResponse->message));
             return true;
         }
         return false;
@@ -229,6 +229,7 @@ class SaiaCompileResults extends Saia
         return array_values($multiResp);
     }
 
+
     public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
         try {
@@ -241,30 +242,6 @@ class SaiaCompileResults extends Saia
 
     }
 
-    /* public function singleShipmentDetail($services)
-     {
-         foreach ($services as $acsType => $service) {
-             switch ($acsType) {
-                 case "normal":
-                     $services[$acsType]['service_name'] = $this->isResidential ? $services[$acsType]['service_name'] . ' (R)' : $services[$acsType]['service_name'];
-                     $services[$acsType]['description'] = $this->isResidential ? ' with residential delivery' : '';
-                     $services[$acsType]['accessorials'] = $this->isResidential ? ['R'] : [];
-                     break;
-                 case "liftgate";
-                     $services[$acsType]['service_name'] = $this->isResidential ? $services[$acsType]['service_name'] . ' (R|L)' : $services[$acsType]['service_name'] . ' (L)';
-                     $services[$acsType]['description'] = $this->isResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
-                     $services[$acsType]['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
-                     break;
-             }
-         }
-         $services = array_values($services);
-         foreach ($services as $key => $rate) {
-             // $locationId = key($this->orderWidgetDetails);
-             $services[$key]['origin_with_items'] = $this->orderWidgetDetails;
-             $services[$key]['origin_with_items']
-             ['service_detail'] = $rate;
-         }
-     }*/
 
 
 }
