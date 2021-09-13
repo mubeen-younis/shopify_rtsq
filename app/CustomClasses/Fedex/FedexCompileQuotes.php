@@ -261,7 +261,6 @@ class FedexCompileQuotes
     {
         if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
             self::$shipAllDays = true;
-            dd(1, self::$quoteSettings);
         } else {
             self::$shipDays = self::$quoteSettings['week_days'] ?? [];
             if (!blank(self::$shipDays)) {
