@@ -131,7 +131,7 @@ class SbsController extends Controller
         if ($billingDetails->capped_amount >= $requestedCappedAmount || $requestedCappedAmount == 0) {
             return responseContent($addonResponse);
         }
-        $details = (new ShopifyFunctions())->getUpdateCappedAmountDetails($request->store_url, $requestedCappedAmount, $billingDetails->shopify_charge_id);
+        $details = (new ShopifyFunctions())->getUpdateCappedAmountDetails($request->store_url, numberFormat($requestedCappedAmount), $billingDetails->shopify_charge_id);
         $curlResp = (new CurlRequest())->enSingleCurlRequest($details['endpoint'],
             $details['request'], $details['headers'], $details['method'], false);
         Log::info('Update Capped Amount Shopify Response ' . $curlResp['response']);
@@ -164,7 +164,7 @@ class SbsController extends Controller
         return BoxesType::boxTypes();
     }
 
-    
+
     public function updateBoxStatus(Request $request)
     {
         $response = BoxSizes::updateBoxStatus($request->box_uuid, $request->available);
