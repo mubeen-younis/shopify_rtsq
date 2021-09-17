@@ -50,7 +50,7 @@ class TmsLogTestConnection
             'platform' => 'shopify',
             'dont_auth' => '1',
             'carrierName' => 'logisticallyTMS',
-            'carrier_mode' => 'pro', // test, pro, getCarriers
+            'carrier_mode' => 'test', // test, pro, getCarriers
             // ------------------------- Logistically TMS Api required parameters ----------------
             'apiKey' => $params['apiKey'] ?? '',
 //    'apiKey' => 'h0j4l8a7tptk321zo', // wrong
