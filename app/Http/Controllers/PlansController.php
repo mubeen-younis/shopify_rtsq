@@ -51,10 +51,10 @@ class PlansController extends Controller
     {
         $planId = $request->plan_id;
         $storeId = $request->store_id;
+        $shop = $request->shop;
         if (!$this->isPlanAllowedToDegrade($storeId, $planId)) {
             return responseContent(arrayOfResponse(true, "You are not allowed to downgrade your plan, First deactivate your providers which you don't want"));
         }
-        $shop = $request->shop;
         if (blank($planId) || blank($shop)) {
             return responseContent(arrayOfResponse(true, 'No Charge Id or Shop'));
         }

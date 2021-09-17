@@ -128,6 +128,20 @@ class SbsController extends Controller
         $requestedCappedAmount = $request->capped_amount ?? 0;
         $addonResponse = StoreAddons::addOrUpdateSbsAddon($request->all());
         $billingDetails = Billing::getStoreBillingDetails($request->store_id);
+        
+        /*
+         * Added For Stores from which we haven't got permission for capped amounts
+         * */
+        ///////////////////////////////////
+        if ($billingDetails->capped_amount == 0) {
+            $details = $this->checkForCappedAmountPermission($billingDetails, $requestedCappedAmount, $request->all());
+            if ((isset($details['error']) && $details['error'] == false) && isset($details['data']['update_capped_amount_url'])) {
+                return responseContent(arrayOfResponse(false, '', ['update_capped_amount_url' => $details['data']['update_capped_amount_url']]));
+            }
+        }
+        ////////////////////////
+
+
         if ($billingDetails->capped_amount >= $requestedCappedAmount || $requestedCappedAmount == 0) {
             return responseContent($addonResponse);
         }
@@ -144,6 +158,7 @@ class SbsController extends Controller
 
     }
 
+
     public function getBoxDetail(Request $request)
     {
         $boxDetail = BoxSizes::getBoxDetailByUuid($request->box_uuid);
@@ -153,21 +168,59 @@ class SbsController extends Controller
         return responseContent(arrayOfResponse(false, '', ['box_detail' => $boxDetail]));
     }
 
+
     public function deleteBox(Request $request)
     {
         $boxDetail = BoxSizes::deleteBoxByUuid($request->box_uuid);
         return responseContent($boxDetail);
     }
 
+
     public function getBoxTypes()
     {
         return BoxesType::boxTypes();
     }
 
-    
+
     public function updateBoxStatus(Request $request)
     {
         $response = BoxSizes::updateBoxStatus($request->box_uuid, $request->available);
         return responseContent($response);
+    }
+
+    public function checkForCappedAmountPermission($billingDetails, $requestedCappedAmount, $requestParams)
+    {
+        $details = (new ShopifyFunctions())->getShopRecurringChargeDetail($requestParams['store_url'], $billingDetails->shopify_charge_id);
+        $curlResp = (new CurlRequest())->enSingleCurlRequest($details['endpoint'],
+            $details['request'], $details['headers'], $details['method'], false);
+        $response = jsonDecode($curlResp['response'], true);
+        if (!empty($response) && !isset($response['recurring_application_charge']['capped_amount'])) {
+            $planDetailUrl = $this->getUpdatePlanDetailUrl($billingDetails, $requestedCappedAmount, $requestParams);
+            if ($planDetailUrl != false) {
+                return arrayOfResponse(false, '', ['update_capped_amount_url' => $planDetailUrl]);
+            }
+            return arrayOfResponse(true, 'Something went wrong on getting charge details');
+        }
+        return arrayOfResponse(false, 'Already have capped amount in recurring charge');
+    }
+
+
+    public function getUpdatePlanDetailUrl($billingDetails, $requestedCappedAmount, $requestParams)
+    {
+        $request['store_id'] = $billingDetails->store_id;
+        $request['plan_id'] = $billingDetails->plan_id;
+        $objetoRequest = new Request();
+        $objetoRequest->setMethod('POST');
+        $objetoRequest->request->add([
+            'store_id' => $billingDetails->store_id,
+            'plan_id' => $billingDetails->plan_id,
+            'shop' => $requestParams['store_url']
+        ]);
+        $plans = (new PlansController())->chargePlan($objetoRequest);;
+        $details = jsonDecode($plans->content(), true);
+        if (isset($details['error']) && $details['error'] == false) {
+            return $details['confirmation_url'];
+        }
+        return false;
     }
 }
