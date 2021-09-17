@@ -45,81 +45,47 @@ class TqlTestConnection
 
     public static function getRequest($params)
     {
-        $endPoint = self::$protocol . Endpoints::getTmsLogEndpoint();
-        $data = [
+        $endPoint = self::$protocol . Endpoints::getTqlEndpoint();
+        $data = array(
             'platform' => 'shopify',
-            'dont_auth' => '1',
-            'carrierName' => 'logisticallyTql',
-            'carrier_mode' => 'pro', // test, pro, getCarriers
-            // ------------------------- Logistically Tql Api required parameters ----------------
-            'apiKey' => $params['apiKey'] ?? '',
-//    'apiKey' => 'h0j4l8a7tptk321zo', // wrong
-            // customer carriers with ids will collect from get carriers API call
-            'carrierIds' => [
-//        '9' => 'Old Dominion', // not configured
-                '20' => 'YRC', // configured
-                '1' => 'FedEx Freight Priority', // not configured
-//        '3772' => 'XPO Logistics', // not configured
-                '24' => 'TForce Freight', // configured
-//        '152302' => 'SAFE TRUCKING LLC', // no carrier found
-//        '152560' => 'PRIMELINE LOGISTICS INC', // no carrier found
-                '153996' => 'SAFEX TRANSPORT' // no carrier found
-            ],
-
+            'server_name' => $params['store_url'] ?? '',
+            'carrierName' => 'tql',
+            'carrier_mode' => 'test',
+            // -------------------------TQL Api required parameters----------------
+            'clientId' => $params['client_id'] ?? '',
+            'clientSecret' => $params['client_secret'] ?? '',
+            'traxUsername' => $params['username'] ?? '',
+            'traxPassword' => $params['password'] ?? '',
+            'subscriptionKey' => $params['subscription_key'] ?? '',
             //------------------------------------------------
-
             'receiverCity' => 'Fayetteville',
             'receiverState' => 'GA',
             'receiverZip' => '30215',
-            'receiverCountryCode' => 'US', // USA or CAN or MEX
-
-            'senderCity' => 'Schertz',
-            'senderState' => 'TX',
-            'senderZip' => '78154',
-            'senderCountryCode' => 'US', // USA or CAN or MEX
-
-//    'senderCity' => 'Chicago',
-//    'senderState' => 'IL',
-//    'senderZip' => '60701',
-//    'senderCountryCode' => 'USA', // USA or CAN or MEX
-
-//    'shipmentTerm' => 'third_party', //prepaid, third_party, dropship (h0j4l8a7tnu9b3ptk321zo, this account is setup against thirdparty)
-            'shipmentTerm' => 'third_party', //prepaid, third_party (h0j4l8a7tnu9b3ptk321zo, this account is setup against thirdparty)
-
-            'accessorial' => [
-//      'delivery_appointment',  // Delivery Appointment
-                'delivery_liftgate_service',  // Delivery Liftgate
-//      'delivery_notification',  // Delivery Notification
-//      'delivery_inside',  // Inside Delivery
-                'delivery_residential',  // Residential Delivery
-            ],
-            'commdityDetails' =>
+            'receiverCountryCode' => 'US',
+            'senderCity' => 'Chicago',
+            'senderState' => 'IL',
+            'senderZip' => '60701',
+            'senderCountryCode' => 'US',
+            'accessorial' =>
                 array(
-                    0 =>
-                        array(
-                            'lineItemHeight' => '12',
-                            'lineItemLength' => '12',
-                            'lineItemWidth' => '12',
-                            'lineItemClass' => '110',
-                            'lineItemWeight' => '294',
-                            'piecesOfLineItem' => '1',
-                        ),
-                    1 =>
-                        array(
-                            'lineItemHeight' => '12',
-                            'lineItemLength' => '12',
-                            'lineItemWidth' => '12',
-                            'lineItemClass' => '50',
-                            'lineItemWeight' => '294',
-                            'piecesOfLineItem' => '1',
-                        ),
+                    'LGDEL',
                 ),
-//  'residentialDelivery' => 'Y',  // Y or N
-            'requestKey' => md5(time()),
+            'commdityDetails' =>
+                self::getLineItems(),
+            'hazmatMaterial' => 'Y', // Y / N ,
+            'dont_auth' => '1',
+            'residentialDelivery' => 'Y',  // Y or N
+            'modifyShipmentDateTime' => '0',
+            'OrderCutoffTime' => '10:30',
+            'shipmentOffsetDays' => '4',
+//  'storeDateTime' => '2020-03-20 15:43:04', // '2019-10-18 14:00:00',
+            'storeDateTime' => date('Y-m-d h:i:s'), // '2019-10-18 14:00:00',
+            'shipmentWeekDays' => array('1', '2', '3', '4', '5'),
+            'requestKey' => 'f20d32fa0cb09a207d570188',
             'serverName' => 'wc.eniture-dev.com',
-//  'handlingUnitWeight' => '40',
-//  'maxWeightPerHandlingUnit' => '50',
-        ];
+            'handlingUnitWeight' => '40',
+            'maxWeightPerHandlingUnit' => '50',
+        );
 
 // convert array to build query
         $requestData = http_build_query($data);
@@ -131,5 +97,24 @@ class TqlTestConnection
         ];
 
 
+    }
+
+    public static function getLineItems()
+    {
+        $lineItem = [];
+
+        for ($i = 0; $i < 1; $i++) {
+
+            $lineItem[] = array(
+                'lineItemHeight' => '27',
+                'lineItemLength' => '58',
+                'lineItemWidth' => '23',
+                'lineItemClass' => '50',
+                'lineItemWeight' => '300',
+                'piecesOfLineItem' => '1',
+                'lineItemPackageCode' => 'PLT',
+            );
+        }
+        return $lineItem;
     }
 }
