@@ -29,7 +29,7 @@ class ShopifyFunctions
         $this->appUrl = URL::to('/api');
     }
 
-    
+
     /**
      * @param $planDetails
      * @param $shop
