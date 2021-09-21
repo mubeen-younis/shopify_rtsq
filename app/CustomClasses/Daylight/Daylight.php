@@ -56,7 +56,7 @@ class Daylight extends CarrierProviders
     public static function defaultQuoteSettings()
     {
         return array(
-            'label_as' => 'Cdn Logistics',
+            'label_as' => 'Daylight',
             'show_delivery_estimate' => true,
             'always_quote_lift_gate_delivery' => false,
             'offer_lift_gate_delivery' => false,
