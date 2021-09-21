@@ -23,6 +23,8 @@ class TqlCompileQuotes extends Tql
      */
     protected static $isAutoResidential = false;
 
+    protected static $isHazardous = 'N';
+
     public static function getQuotesRequest($settings, $objectData)
     {
 
@@ -57,34 +59,34 @@ class TqlCompileQuotes extends Tql
         $data = [
             'platform' => 'shopify',
             'dont_auth' => '1',
-            'carrierName' => 'logisticallyTMS',
+            'carrierName' => 'tql',
             'carrier_mode' => 'pro', // test, pro, getCarriers
             // ------------------------- Logistically TMS Api required parameters ----------------
-            'apiKey' => $connectionSettings['apiKey'] ?? '',
-            //    'apiKey' => 'h0j4l8a7tptk321zo', // wrong
-            // customer carriers with ids will collect from get carriers API call
-            'carrierIds' => self::getEnabledCarriers($enabledCarriers),
+            'clientId' => $connectionSettings['client_id'] ?? '',
+            'clientSecret' => $connectionSettings['client_secret'] ?? '',
+            'traxUsername' => $connectionSettings['username'] ?? '',
+            'traxPassword' => $connectionSettings['password'] ?? '',
+            'subscriptionKey' => $connectionSettings['subscription_key'] ?? '',
 
             //------------------------------------------------
             'senderCity' => $locationInfo['city'] ?? '',
             'senderState' => $locationInfo['state'] ?? '',
             'senderZip' => $locationInfo['zip_code'] ?? '',
-            'senderCountryCode' => $locationInfo['country'] ?? '',
+            'senderCountryCode' => self::getCountryCode($locationInfo['country'] ?? ''),
             'receiverCity' => self::$destination['city'] ?? '',
             'receiverState' => self::$destination['province'] ?? '',
             'receiverZip' => self::$destination['postal_code'] ?? '',
-            'receiverCountryCode' => self::$destination['country'] ?? '',
-
-            //    'shipmentTerm' => 'third_party', //prepaid, third_party, dropship (h0j4l8a7tnu9b3ptk321zo, this account is setup against thirdparty)
-            'shipmentTerm' => 'third_party', //prepaid, third_party (h0j4l8a7tnu9b3ptk321zo, this account is setup against thirdparty)
-
+            'receiverCountryCode' => self::getCountryCode(self::$destination['country'] ?? ''),
             'accessorial' => self::getAccessorialArray(),
             'commdityDetails' => self::getCommodityDetails($itemsArr),
+            'hazmatMaterial' => self::$isHazardous, // Y / N ,
+            'residentialDelivery' => self::$isResidential ? 'Y' : 'N',  // Y or N
+            // TODO : Need TO set
+            /*    'handlingUnitWeight' => '40',
+                'maxWeightPerHandlingUnit' => '50',*/
             'unique_key' => md5(time()),
             'requestKey' => md5(time()),
             'serverName' => self::$shop,
-            //  'handlingUnitWeight' => '40',
-            //  'maxWeightPerHandlingUnit' => '50',
         ];
 
         return CarrierProviders::getRequestArray($endPoint, $data, []);
@@ -92,48 +94,18 @@ class TqlCompileQuotes extends Tql
 
     }
 
-    /**
-     * Setting Crrier Values as index and value of array
-     * @param $enabledCarriers
-     * @return array
-     */
-    public static function getEnabledCarriers($enabledCarriers)
-    {
-        $enabledCarrierArr = [];
-        foreach ($enabledCarriers as $carrier) {
-            $enabledCarrierArr[$carrier['value']] = $carrier['value'];
-        }
-        return $enabledCarrierArr;
-        /* return $enabledCarrierArr;
-             return [
-                  //        '9' => 'Old Dominion', // not configured
-                  '20' => 'YRC', // configured
-                  '1' => 'FedEx Freight Priority', // not configured
-                  //        '3772' => 'XPO Logistics', // not configured
-                  '24' => 'TForce Freight', // configured
-                  //        '152302' => 'SAFE TRUCKING LLC', // no carrier found
-                  //        '152560' => 'PRIMELINE LOGISTICS INC', // no carrier found
-                  //'153996' => 'SAFEX TRANSPORT' // no carrier found
-              ];*/
-    }
 
     public static function getAccessorialArray()
     {
-        /*       'accessorial' => [
-       //      'delivery_appointment',  // Delivery Appointment
-               'delivery_liftgate_service',  // Delivery Liftgate
-       //      'delivery_notification',  // Delivery Notification
-       //      'delivery_inside',  // Inside Delivery
-               'delivery_residential',  // Residential Delivery
-           ],*/
         $accsArr = [];
         if (self::$isLiftgateEnabled) {
-            $accsArr[] = 'delivery_liftgate_service';
+            $accsArr['LGDEL'] = 'LGDEL';
         }
-        if (self::$isResidential) {
-            $accsArr[] = 'delivery_residential';
+        if (!blank($accsArr)) {
+            return array_values($accsArr);
         }
         return $accsArr;
+
     }
 
     public static function getCommodityDetails($items)
@@ -149,10 +121,34 @@ class TqlCompileQuotes extends Tql
             $lineItems[$key]['lineItemHeight'] = $item['height'] ?? '';
             $lineItems[$key]['lineItemLength'] = $item['length'] ?? '';
             $lineItems[$key]['lineItemNMFC'] = $item['nmfc'] ?? '';
-            $lineItems[$key]['isHazmat'] = !empty($item['hazardous_enabled'] && $item['hazardous_enabled'] == 1) ? '1' : '0';
+            $lineItems[$key]['lineItemPackageCode'] = 'PLT';
+            if ($item['hazardous_enabled'] && $item['hazardous_enabled'] == 1) {
+                self::$isHazardous = 'Y';
+            }
 
-            // $lineItems[$key]['handlingUnitLengthCode'] = 'IN';
         }
         return $lineItems;
+    }
+
+    public static function getCountryCode($country)
+    {
+        $country = strtolower($country);
+        switch ($country) {
+            case 'usa':
+            case 'us':
+                $countryCode = 'USA';
+                break;
+            case 'can':
+                $countryCode = 'CA';
+                break;
+                break;
+            case 'canada':
+                $countryCode = 'CA';
+                break;
+            default:
+                $countryCode = strtoupper($country);
+                break;
+        }
+        return $countryCode;
     }
 }

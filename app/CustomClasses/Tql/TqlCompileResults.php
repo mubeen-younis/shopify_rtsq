@@ -35,6 +35,8 @@ class TqlCompileResults extends Tql
      */
     public $isLfgResidential;
 
+    public $enabledCarriers;
+
     public function __construct()
     {
         parent::__construct();
@@ -44,6 +46,7 @@ class TqlCompileResults extends Tql
         $this->priceDetails = [];
         $this->quoteSettings = [];
         $this->orderWidgetDetails = [];
+        $this->enabledCarriers = [];
 
     }
 
@@ -76,27 +79,25 @@ class TqlCompileResults extends Tql
         if (count($originsRatesresponse) > 1) {
             $this->isMultiShipment = true;
         }
-        foreach ($originsRatesresponse as $locId => $tmsCarrierRates) {
+        foreach ($originsRatesresponse as $locId => $tqlCarrierRates) {
 
-            $tmsCarrierRates = jsonDecode($tmsCarrierRates);
-            Log::info('Tms Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($tmsCarrierRates));
-            if (self::isErrorExists($tmsCarrierRates)) {
+            $tqlCarrierRates = jsonDecode($tqlCarrierRates);
+            Log::info('Tql Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($tqlCarrierRates));
+            if (self::isErrorExists($tqlCarrierRates)) {
                 return [];
             }
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $serviceArr = [];
-            $tmsCarrierRates = collect($tmsCarrierRates)->except(['residentialStatus', 'liftGateStatus']);
-            foreach ($tmsCarrierRates as $carrierId => $ratesResponse) {
-                if (self::isErrorExists($ratesResponse) || blank($ratesResponse)) {
-                    continue;
-                }
-                $serviceArr[$carrierId] = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
-
-            }
-            if (blank($serviceArr)) {
+            $ratesResponse = optional($tqlCarrierRates)->q ?? null;
+            if (blank($ratesResponse)) {
                 continue;
             }
-            $serviceArr = $this->applyRatingMethods($serviceArr);
+            $serviceArr[$locId] = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
+            if (!blank($serviceArr[$locId])) {
+                $serviceArr = $this->applyRatingMethods($serviceArr);
+            } else {
+                $serviceArr = [];
+            }
             $groups[$locId] = $serviceArr;
         }
         if (blank($serviceArr)) {
@@ -115,53 +116,75 @@ class TqlCompileResults extends Tql
 
     }
 
-    public function getRatesServiceArray($ratesResponse, $locId, $originAndItems)
+    public function getRatesServiceArray($tqlRatesResponse, $locId, $originAndItems)
     {
-        $this->priceDetails = [];
-        $serviceArr = [];
-        $responsePrice = $ratesResponse->total_cost;
-        $this->priceDetails['total_price'] = $this->addHandlingFee((str_replace(',', '', $responsePrice)),
-            $this->quoteSettings['handling_fee'] ?? 0);
-        if ($this->lfgAsOptionEnable) {
-            $this->getLiftgatePrice($ratesResponse->accessorials);
-        } else {
-            // If there is no liftgate option enabled then actual price is without liftgate price
-            $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'];
-        }
-        $deliveryEstimates = !empty($this->quoteSettings['show_delivery_estimate']) ? $ratesResponse->transit_days : 0;
-        $transit = ($deliveryEstimates > 0) ? " (Estimated transit time of " . $deliveryEstimates . " business days.)" : "";
-        $label = $ratesResponse->carrier_name ? $ratesResponse->carrier_name . ' ' : 'Freight ';
-        $serviceArr['normal'] = $this->getServiceArray($label, $transit, $this->priceDetails['total_price_without_liftgate'], 1, 'nrm');
-        $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
-        $serviceArr['normal']['service_name'] = $this->isAutoResidential ?
-            $serviceArr['normal']['service_name'] . $suffix :
-            $serviceArr['normal']['service_name'];
-        $serviceArr['normal']['description'] = $this->isAutoResidential ?
-            $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
-        $serviceArr['normal']['accessorials'] = $this->getAccessorials();
-        $serviceArr['normal']['scac'] = $ratesResponse->carrier_scac;
-        $serviceArr['normal']['transit'] = $this->isAutoResidential ? $transit . $suffix : $transit;
-        // For Order Widget
-        $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
-        $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['normal'];
-        $serviceArr['normal']['order_widget_details'] = $normOrdWidDet['order_widget_details'];
-
-        if ($this->lfgAsOptionEnable) {
-            $serviceArr['liftgate'] = $this->getServiceArray($label, $transit, $this->priceDetails['total_price'], 1, 'lfg');
-            $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'] . ' (R|L)' : $serviceArr['liftgate']['service_name'] . ' (L)';
-            $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
-            $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
-            $serviceArr['liftgate']['scac'] = $ratesResponse->carrier_scac;
-            $serviceArr['liftgate']['transit'] = $this->isAutoResidential ? $transit . ' (R|L)' : $transit . ' (L)';
-
+        $servicesWithLevel = [];
+        foreach ($tqlRatesResponse as $ratesResponse) {
+            /*   if ($this->skipService($ratesResponse)) {
+                   continue;
+               }*/
+            $this->priceDetails = [];
+            $responsePrice = $ratesResponse->customerRate ?? 0;
+            $serviceLevel = $ratesResponse->serviceLevel;
+            $this->priceDetails['total_price'] = $this->addHandlingFee((str_replace(',', '', $responsePrice)),
+                $this->quoteSettings['handling_fee'] ?? 0);
+            if ($this->lfgAsOptionEnable) {
+                $this->getLiftgatePrice($ratesResponse->priceCharges);
+            } else {
+                // If there is no liftgate option enabled then actual price is without liftgate price
+                $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'];
+            }
+            $deliveryEstimates = !empty($this->quoteSettings['show_delivery_estimate']) ? $ratesResponse->transit_days : 0;
+            $transit = ($deliveryEstimates > 0) ? " (Estimated transit time of " . $deliveryEstimates . " business days.)" : "";
+            $label = $ratesResponse->carrier ? $ratesResponse->carrier . ' ' : 'Freight ';
+            $serviceArr['normal'] = $this->getServiceArray($label, $transit, $this->priceDetails['total_price_without_liftgate'], 1, 'nrm');
+            $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
+            $serviceArr['normal']['service_name'] = $this->isAutoResidential ?
+                $serviceArr['normal']['service_name'] . $suffix :
+                $serviceArr['normal']['service_name'];
+            $serviceArr['normal']['description'] = $this->isAutoResidential ?
+                $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
+            $serviceArr['normal']['accessorials'] = $this->getAccessorials();
+            $serviceArr['normal']['scac'] = $ratesResponse->scac;
+            $serviceArr['normal']['transit'] = $this->isAutoResidential ? $transit . $suffix : $transit;
             // For Order Widget
-            $lfgOrdWidDet['order_widget_details'][$locId] = $originAndItems;
-            $lfgOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['liftgate'];
-            $serviceArr['liftgate']['order_widget_details'] = $lfgOrdWidDet['order_widget_details'];
-            /////
-        }
+            $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
+            $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['normal'];
+            $serviceArr['normal']['order_widget_details'] = $normOrdWidDet['order_widget_details'];
 
-        return $serviceArr;
+            if ($this->lfgAsOptionEnable) {
+                $serviceArr['liftgate'] = $this->getServiceArray($label, $transit, $this->priceDetails['total_price'], 1, 'lfg');
+                $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'] . ' (R|L)' : $serviceArr['liftgate']['service_name'] . ' (L)';
+                $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
+                $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
+                $serviceArr['liftgate']['scac'] = $ratesResponse->scac;
+                $serviceArr['liftgate']['transit'] = $this->isAutoResidential ? $transit . ' (R|L)' : $transit . ' (L)';
+
+                // For Order Widget
+                $lfgOrdWidDet['order_widget_details'][$locId] = $originAndItems;
+                $lfgOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['liftgate'];
+                $serviceArr['liftgate']['order_widget_details'] = $lfgOrdWidDet['order_widget_details'];
+                /////
+            }
+            
+            $servicesWithLevel[$serviceLevel][] = $serviceArr;
+        }
+        dd(2345, $servicesWithLevel);
+        return $servicesWithLevel;
+    }
+
+    public function skipService($service)
+    {
+        if (!isset($this->enabledCarriers[strtolower($service->scac)])) {
+            return true;
+        }
+        if ($service->serviceLevel == "Standard" && $this->quoteSettings['standard_enabled'] == false) {
+            return true;
+        }
+        if (strpos($service->serviceLevel, "Guaranteed") !== false && $this->quoteSettings['guaranteed_enabled'] == false) {
+            return true;
+        }
+        return false;
     }
 
     public function getAccessorials()
@@ -179,8 +202,8 @@ class TqlCompileResults extends Tql
     public function getLiftgatePrice($surchargeDetail)
     {
         foreach ($surchargeDetail as $accessor) {
-            if ($accessor->accessorial_type == 'delivery_liftgate_service' && !empty($accessor->charge)) {
-                $this->priceDetails['liftgate'] = $accessor->charge;
+            if ($accessor->description == 'Lift Gate' && !empty($accessor->amount)) {
+                $this->priceDetails['liftgate'] = $accessor->amount;
                 $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $this->priceDetails['liftgate'];
             }
         }
@@ -205,7 +228,7 @@ class TqlCompileResults extends Tql
     public static function isErrorExists($ratesResponse)
     {
         if (isset($ratesResponse->severity) && $ratesResponse->severity == "ERROR") {
-            Log::info('Tms Rates Error ' . jsonEncode($ratesResponse->Message));
+            Log::info('Tql Rates Error ' . jsonEncode($ratesResponse->Message));
             return true;
         }
         return false;
