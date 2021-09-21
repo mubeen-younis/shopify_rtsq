@@ -92,8 +92,10 @@ class GetDistance
             $distanceObj = (new self)->getDistanceFromGoogleApi($originUrl, $destinationUrl, $apiKey);
         }
         if (isset($distanceObj) && $distanceObj != 'server_error') {
+            Log::info('Google api Distance Object :' . $distanceObj);
             $detail = jsonDecode($distanceObj);
         } else {
+            Log::info('Error From Google api :' . jsonEncode($distanceObj));
             $googleApiError = true;
         }
 
@@ -114,7 +116,6 @@ class GetDistance
             $finalDistance = array_merge($finalDistance, $distanceRows);
         }
 
-
         if (isset($_GET['show_error'])) {
             echo '<pre>';
             echo '<============== Distance from database: =====================>';
@@ -127,7 +128,6 @@ class GetDistance
             dump($finalDistance);
             echo '</pre>';
         }
-
         //return the final array of distance
         return $finalDistance;
     }

@@ -155,12 +155,18 @@ class ProductLocation
             }
 
             $distances = GetDistance::findDistance($origins, $destination);
-            $distances = collect($distances);
+            if (!blank($distances)) {
+                $distances = collect($distances);
+                $minDistanceOrigin = $distances->where('distance_m', $distances->min('distance_m'))->first();
+                $nearestWarehouse = $warehouses->where('zip_code', $minDistanceOrigin['origin_zip'])->first();
+                $nearestWarehouse->miles = !empty($minDistanceOrigin['distance_mi']) ? removeString($minDistanceOrigin['distance_mi']) : null;
+                $nearestWarehouse->metres = !empty($minDistanceOrigin['distance_m']) ? removeString($minDistanceOrigin['distance_m']) : null;
 
-            $minDistanceOrigin = $distances->where('distance_m', $distances->min('distance_m'))->first();
-            $nearestWarehouse = $warehouses->where('zip_code', $minDistanceOrigin['origin_zip'])->first();
-            $nearestWarehouse->miles = !empty($minDistanceOrigin['distance_mi']) ? removeString($minDistanceOrigin['distance_mi']) : '';
-            $nearestWarehouse->metres = !empty($minDistanceOrigin['distance_m']) ? removeString($minDistanceOrigin['distance_m']) : '';
+            } else {
+                $nearestWarehouse = $warehouses->first();
+                $nearestWarehouse->miles = null;
+                $nearestWarehouse->metres = null;
+            }
             return $nearestWarehouse->toArray();
         } else {
             return arrayOfResponse(true, 'No Warehouse Found');

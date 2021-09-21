@@ -29,6 +29,7 @@ class ShopifyFunctions
         $this->appUrl = URL::to('/api');
     }
 
+
     /**
      * @param $planDetails
      * @param $shop
@@ -53,6 +54,26 @@ class ShopifyFunctions
         return $this->getRequestArray($endPoint, jsonEncode($requestParams), 'POST', $shop);
     }
 
+
+    /**
+     * @param $shop
+     * @param $shopifyChargeId
+     * @return array
+     */
+    public function getShopRecurringChargeDetail($shop, $shopifyChargeId)
+    {
+        $endPoint = $this->protocol . $shop . $this->apiVersion . '/recurring_application_charges/' . $shopifyChargeId . '.json';
+        return $this->getRequestArray($endPoint, [], 'GET', $shop);
+    }
+
+
+    /**
+     * @param $chargeId
+     * @param $shop
+     * @param $amount
+     * @param $description
+     * @return array
+     */
     public function getUsageBaseChargeDetails($chargeId, $shop, $amount, $description)
     {
         $endPoint = $this->protocol . $shop . $this->apiVersion . '/recurring_application_charges/' . $chargeId . '/usage_charges.json';
@@ -89,6 +110,7 @@ class ShopifyFunctions
 
     }
 
+
     /**
      * @param $shop
      * @return array
@@ -99,6 +121,7 @@ class ShopifyFunctions
         return $this->getRequestArray($endPoint, [], 'GET', $shop);
 
     }
+
 
     /**
      * @param $topic
@@ -121,6 +144,7 @@ class ShopifyFunctions
         return $this->getRequestArray($endPoint, jsonEncode($requestParams), 'POST', $shop);
     }
 
+
     /**
      * @param $shop
      * @return array
@@ -136,6 +160,7 @@ class ShopifyFunctions
         return $this->getRequestArray($endPoint, jsonEncode($requestParams), 'POST', $shop);
     }
 
+
     /**
      * @param $shop
      * @param $productId
@@ -146,6 +171,7 @@ class ShopifyFunctions
         $endPoint = $this->protocol . $shop . $this->apiVersion . '/products/' . $productId . '.json';
         return $this->getRequestArray($endPoint, [], 'GET', $shop);
     }
+
 
     /**
      * @param $shop
@@ -159,6 +185,7 @@ class ShopifyFunctions
         return $this->getRequestArray($endPoint, jsonEncode($data), 'PUT', $shop);
     }
 
+
     /**
      * @param $orderId
      * @param $shop
@@ -169,6 +196,7 @@ class ShopifyFunctions
         $endPoint = $this->protocol . $shop . $this->apiVersion . '/orders/' . $orderId . '.json';
         return $this->getRequestArray($endPoint, [], 'GET', $shop);
     }
+
 
     /**
      * @param $shop
@@ -181,32 +209,38 @@ class ShopifyFunctions
     }
 
 
+    /**
+     * @param $shop
+     * @param $queryString
+     * @return array
+     */
     public function getStoreProducts($shop, $queryString)
     {
         $endPoint = $this->protocol . $shop . $this->apiVersion . '/products.json?' . $queryString;
         return $this->getRequestArray($endPoint, [], 'GET', $shop);
     }
 
+
     /**
      * @param $shop
      * @return access_token
      */
-    public
-    function getAccessToken($shop)
+    public function getAccessToken($shop)
     {
         return Store::getAccessToken($shop);
     }
+
 
     /**
      * @param $accessToken
      * @return string[]
      */
-    public
-    function getHeaders($accessToken)
+    public function getHeaders($accessToken)
     {
         return ['Content-Type: Application/json',
             'X-Shopify-Access-Token:' . $accessToken];
     }
+
 
     /**
      * @param $endPoint
@@ -215,8 +249,7 @@ class ShopifyFunctions
      * @param $shop
      * @return array
      */
-    public
-    function getRequestArray($endPoint, $request, $method, $shop)
+    public function getRequestArray($endPoint, $request, $method, $shop)
     {
         return ['endpoint' => $endPoint,
             'request' => $request,
