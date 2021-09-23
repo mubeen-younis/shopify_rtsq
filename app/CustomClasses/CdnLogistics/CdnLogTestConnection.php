@@ -43,7 +43,7 @@ class CdnLogTestConnection
         $data = array(
             'requestKey' => md5(time()),
             'carrierName' => 'cdnLogistics',
-            'carrier_mode' => 'pro',
+            'carrier_mode' => 'test',
             'dont_auth' => '1',
             'platform' => 'shopify',
             /*'userName' => '94487',
