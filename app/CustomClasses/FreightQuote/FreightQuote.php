@@ -19,7 +19,7 @@ class FreightQuote extends CarrierProviders
     public static function saveConnectionSettings($request)
     {
         if (isset($request['testType']) && $request['testType'] == Constant::TEST_TYPE) {
-            return TqlTestConnection::testConnection($request);
+            return FreightQuoteTestConnection::testConnection($request);
         }
         // Removing Extra data from request
         $toRemoveKeys = removeCommonKeys();
@@ -51,7 +51,7 @@ class FreightQuote extends CarrierProviders
      */
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
-        return TqlCompileQuotes::getQuotesRequest($provSett, $objectData);
+        return FreightQuoteCompileQuotes::getQuotesRequest($provSett, $objectData);
     }
 
 
@@ -63,35 +63,7 @@ class FreightQuote extends CarrierProviders
      */
     public static function getProviderRatesResponse($response, $providerId, $objectData)
     {
-        return TqlCompileResults::getRatesResponse($response, $providerId, $objectData);
-    }
-
-
-    /**
-     * @param $accountCarriers
-     * @param $installedProvId
-     */
-    public static function saveAccountCarriers($accountCarriers, $installedProvId)
-    {
-        if (!blank($accountCarriers)) {
-            $accountCarriers = optional(collect($accountCarriers)->pluck('id'))->toArray($accountCarriers);
-            if (!blank($accountCarriers)) {
-                $multiProvCarr = MultiCarrierProvider::join('providers', 'providers.id', 'multi_carrier_providers.provider_id')
-                    ->whereIn('multi_carrier_providers.value', $accountCarriers)
-                    ->where('providers.route', 'TmsLogistics')
-                    ->select('multi_carrier_providers.id', 'multi_carrier_providers.value')
-                    ->get();
-                $toSaveCarr = [];
-                foreach ($multiProvCarr as $value) {
-                    if (in_array($value->value, $accountCarriers)) {
-                        $toSaveCarr[] = ['id' => $value->id, 'value' => $value->value];
-                    }
-                }
-                if (!blank($toSaveCarr)) {
-                    InstalledProviderCarrier::addOrUpdateData($toSaveCarr, $installedProvId);
-                }
-            }
-        }
+        return FreightQuoteCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
 
@@ -102,7 +74,7 @@ class FreightQuote extends CarrierProviders
      */
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return TqlCompileOrderWidget::formatOrderWidgetNotes($orderData);
+        return FreightQuoteCompileOrderWidget::formatOrderWidgetNotes($orderData);
     }
 
 
@@ -113,7 +85,7 @@ class FreightQuote extends CarrierProviders
      */
     public static function getProviderOrderDetails($shipments, $extraParams)
     {
-        return TqlCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
+        return FreightQuoteCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
 
     }
 
@@ -124,7 +96,7 @@ class FreightQuote extends CarrierProviders
     public static function defaultQuoteSettings()
     {
         return array(
-            'label_as' => 'Tql Freight',
+            'label_as' => 'FreightQuote',
             'show_delivery_estimate' => true,
             'always_quote_lift_gate_delivery' => false,
             'offer_lift_gate_delivery' => false,
