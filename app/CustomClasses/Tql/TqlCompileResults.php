@@ -402,7 +402,50 @@ class TqlCompileResults extends Tql
         return $serviceArr;
     }
 
-    
+
+    public function getAverageFromEachServiceLevel($ratesResp)
+    {
+        $serviceArr = [];
+        $numberOfOptions = $this->quoteSettings['number_of_options'] ?? 2;
+        foreach ($ratesResp as $serviceLevel => $rates) {
+            $normalArr = collect(array_column($rates, 'normal'));
+            $label = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $this->quoteSettings['label_as'] : 'Freight';
+
+            $sorted = $normalArr->sortBy('total_price');
+            $optionsTaken = $sorted->take($numberOfOptions);
+
+            $filteredNormalOdwServices = $optionsTaken->map(function ($item, $key) {
+                return Arr::except($item, 'order_widget_details');
+            });
+            $normalAvgPrice = $optionsTaken->avg('total_price');
+            $originAndItems = (head(data_get($normalArr, '*.order_widget_details')));
+            $locId = key($originAndItems);
+            unset($originAndItems[$locId]['service']);
+            $originAndItems = reset($originAndItems);
+            // Creating Normal Service Array
+            $serviceArr['normal'][] = $this->getShopifyServiceArr($label, '', $normalAvgPrice, '', $locId, $originAndItems, 'normal');
+            //Adding the services used to calculate the average rate for odw
+            data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', $filteredNormalOdwServices->all());
+            // Creating Liftgate Service Array
+            if ($this->lfgAsOptionEnable) {
+                $liftgateArr = collect(array_column($rates, 'liftgate'));
+                $sorted = $liftgateArr->sortBy('total_price');
+                $optionsTaken = $sorted->take($numberOfOptions);
+                $liftgateAvgPrice = $optionsTaken->avg('total_price');
+                $filteredLfgOdwServices = $optionsTaken->map(function ($item, $key) {
+                    return Arr::except($item, 'order_widget_details');
+                });
+                $serviceArr['liftgate'][] = $this->getShopifyServiceArr($label, '', $liftgateAvgPrice, '', $locId, $originAndItems, 'liftgate');
+                data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', $filteredLfgOdwServices->all());
+            }
+            // Adding rating_method in order widget details
+            data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Average Rate From Each Service Level');
+        }
+
+        return $serviceArr;
+    }
+
+
     public function getShopifyServiceArr($label, $transit, $price, $scac, $locId, $originAndItems, $rateType)
     {
         $serviceArr[$rateType] = $this->getServiceArray($label, $transit, $price);
