@@ -19,10 +19,14 @@ class StoreAddons extends Model
         try {
             $sbsAddOn = self::join('addons', 'addons.id', 'store_addons.addon_id')
                 ->where(['store_addons.store_id' => $params['store_id'],
-                    'addons.code' => Constant::MULTI_BOX_PACKAGING])->first();
+                    'addons.code' => Constant::MULTI_BOX_PACKAGING])
+                ->select('store_addons.id')
+                ->first();
             if (blank($sbsAddOn)) {
                 $sbsAddOn = new self();
                 $sbsAddOn->uuid = Str::orderedUuid()->toString();
+            } else {
+                $sbsAddOn = self::where('id', $sbsAddOn->id)->first();
             }
             $sbsAddOn->notification_email_address = $params['notification_email_address'] ?? null;
             $sbsAddOn->status = $params['status'] ?? 0;
