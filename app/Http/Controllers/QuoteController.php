@@ -157,6 +157,17 @@ class QuoteController extends Controller
             $this->packagingEnabled = false;
             return null;
         }
+        $activeSmallCarrier = InstalledProviders::isSmallProviderEnabled($this->shopId);
+        if (blank($activeSmallCarrier)) {
+            $this->packagingEnabled = false;
+            return null;
+        }
+        $orig = collect($this->originWithItems);
+        $smallShipmentExist = $orig->where('is_shipment_parcel', 1)->first();
+        if (blank($smallShipmentExist)) {
+            $this->packagingEnabled = false;
+            return null;
+        }
         $this->packagingEnabled = true;
         $this->installedAddons['sbs'] = $sbsDetails;
     }
