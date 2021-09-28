@@ -85,13 +85,13 @@ class QuoteController extends Controller
         // Setting Location Groups and Hazardous shipment
         $this->setItemsLocationGroupsAndHazFlag();
         if (blank($this->originWithItems)) {
-            Log::info('Empty origin and items array');
+            Log::info('Empty origin and items array: ' . $this->shopId);
             return [];
         }
         // Setting Instore And Local Delivery Details
         $this->setInstoreAndLocDelDet();
         if ($this->suppressRates) {
-            Log::info('Suppressed Rates');
+            Log::info('Suppressed Rates : ' . $this->shopId);
             return $this->suppressedRates();
         }
         /*Charge Transactions
