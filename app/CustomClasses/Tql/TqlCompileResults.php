@@ -4,6 +4,8 @@
 namespace App\CustomClasses\Tql;
 
 use App\Http\Traits\ProvidersHelperTrait;
+use App\Models\InstalledProviderCarrier;
+use App\Models\MultiCarrierProvider;
 use App\Models\QuoteSettings;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -36,6 +38,7 @@ class TqlCompileResults extends Tql
     public $isLfgResidential;
 
     public $enabledCarriers;
+    public $cheapestRateFromShipment;
 
 
     public function __construct()
@@ -48,6 +51,7 @@ class TqlCompileResults extends Tql
         $this->quoteSettings = [];
         $this->orderWidgetDetails = [];
         $this->enabledCarriers = [];
+        $this->cheapestRateFromShipment = [];
 
     }
 
@@ -66,7 +70,7 @@ class TqlCompileResults extends Tql
             return [];
         }
         $this->quoteSettings = jsonDecode($quoteSettings['settings'], true);
-
+        $this->enabledCarriers = $this->getEnabledCarriers($providerId);
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
         $this->isAlwaysLfg = ($this->quoteSettings['always_quote_lift_gate_delivery']) ?
@@ -96,6 +100,7 @@ class TqlCompileResults extends Tql
             $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
             if (!blank($serviceArr)) {
                 $serviceArr = $this->applyRatingMethods($serviceArr);
+                $this->setCheapestForMultiShipment($locId, $serviceArr);
             } else {
                 $serviceArr = [];
             }
@@ -117,13 +122,26 @@ class TqlCompileResults extends Tql
 
     }
 
+
+    public function getEnabledCarriers($providerId)
+    {
+        $enabledCarriersJson = InstalledProviderCarrier::getInstCarriersFromInstProviderId($providerId);
+        if (blank($enabledCarriersJson)) {
+            return [];
+        }
+        $enabledCarriersId = collect(jsonDecode($enabledCarriersJson, true))->pluck('id')->toArray();
+        $enabledCarrierDetail = MultiCarrierProvider::getCarrierDetails($enabledCarriersId);
+        $enabledCarriersScac = collect($enabledCarrierDetail)->pluck('scac')->toArray();
+        return array_flip($enabledCarriersScac);
+    }
+
     public function getRatesServiceArray($tqlRatesResponse, $locId, $originAndItems)
     {
         $servicesWithLevel = [];
         foreach ($tqlRatesResponse as $ratesResponse) {
-            /*   if ($this->skipService($ratesResponse)) {
-                   continue;
-               }*/
+            if ($this->skipService($ratesResponse)) {
+                continue;
+            }
             $this->priceDetails = [];
             $responsePrice = $ratesResponse->customerRate ?? 0;
             $serviceLevel = $ratesResponse->serviceLevel;
@@ -137,7 +155,7 @@ class TqlCompileResults extends Tql
             }
             $deliveryEstimates = !empty($this->quoteSettings['show_delivery_estimate']) ? $ratesResponse->transit_days : 0;
             $transit = ($deliveryEstimates > 0) ? " (Estimated transit time of " . $deliveryEstimates . " business days.)" : "";
-            $label = $ratesResponse->carrier ? $ratesResponse->carrier . ' ' : 'Freight ';
+            $label = $ratesResponse->carrier ? $ratesResponse->carrier . ' ' . $ratesResponse->serviceLevel : 'Freight ';
             $serviceArr['normal'] = $this->getServiceArray($label, $transit, $this->priceDetails['total_price_without_liftgate'], $serviceLevel);
             $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
             $serviceArr['normal']['service_name'] = $this->isAutoResidential ?
@@ -147,6 +165,7 @@ class TqlCompileResults extends Tql
                 $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
             $serviceArr['normal']['accessorials'] = $this->getAccessorials();
             $serviceArr['normal']['scac'] = $ratesResponse->scac;
+            $serviceArr['normal']['quote_id'] = $ratesResponse->quoteId . "-" . $ratesResponse->id;
             $serviceArr['normal']['transit'] = $this->isAutoResidential ? $transit . $suffix : $transit;
             // For Order Widget
             $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
@@ -159,6 +178,7 @@ class TqlCompileResults extends Tql
                 $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
                 $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
                 $serviceArr['liftgate']['scac'] = $ratesResponse->scac;
+                $serviceArr['liftgate']['quote_id'] = $ratesResponse->quoteId . "-" . $ratesResponse->id;
                 $serviceArr['liftgate']['transit'] = $this->isAutoResidential ? $transit . ' (R|L)' : $transit . ' (L)';
 
                 // For Order Widget
@@ -297,7 +317,7 @@ class TqlCompileResults extends Tql
             $normalArr = collect(array_column($rates, 'normal'));
             $cheapestNormalService = $normalArr->where('total_price', $normalArr->min('total_price'))->first();
             //Setting the service name for displaying on checkout
-            $serviceLevelLabel = $this->quoteSettings['label_as_' . $serviceLevel] ?? strtoupper($serviceLevel) . " Freight ";
+            $serviceLevelLabel = $this->quoteSettings['label_as_' . $serviceLevel] ?? "Freight " . ucfirst($serviceLevel);
             $checkoutLabel = $serviceLevelLabel . $cheapestNormalService['transit'];
             $cheapestNormalService['service_name'] = $checkoutLabel;
             $serviceArr['normal'][] = $cheapestNormalService;
@@ -408,8 +428,9 @@ class TqlCompileResults extends Tql
         $serviceArr = [];
         $numberOfOptions = $this->quoteSettings['number_of_options'] ?? 2;
         foreach ($ratesResp as $serviceLevel => $rates) {
+            $serviceLevel = strtolower($serviceLevel);
             $normalArr = collect(array_column($rates, 'normal'));
-            $label = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $this->quoteSettings['label_as'] : 'Freight';
+            $label = $this->quoteSettings['label_as_' . $serviceLevel] ?? "Freight " . ucfirst($serviceLevel);
 
             $sorted = $normalArr->sortBy('total_price');
             $optionsTaken = $sorted->take($numberOfOptions);
@@ -471,6 +492,19 @@ class TqlCompileResults extends Tql
         $serviceArr[$rateType]['order_widget_details'] = $ordWidget['order_widget_details'];
         return $serviceArr[$rateType];
     }
+
+    public function setCheapestForMultiShipment($locId, $shipmentRates)
+    {
+        if (!blank($shipmentRates)) {
+            foreach ($shipmentRates as $serviceAccsType => $shipmentRate) {
+                $rates = collect($shipmentRate);
+                $minRate = $rates->where('total_price', $rates->min('total_price'))->first();
+                $this->cheapestRateFromShipment[$locId][$serviceAccsType] = $minRate;
+            }
+        }
+        //  dd(123, $this->cheapestRateFromShipment);
+    }
+
 
     public function sumServiceRatesForMultiSHip($groups)
     {

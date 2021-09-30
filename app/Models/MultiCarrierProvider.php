@@ -19,4 +19,11 @@ class MultiCarrierProvider extends Model
             ->select('multi_carrier_providers.id', 'three_pl_carriers.carrier_name', 'three_pl_carriers.scac', 'three_pl_carriers.value', 'three_pl_carriers.image_src')
             ->get();
     }
+
+    public static function getCarrierDetails($carrierIds)
+    {
+        return optional(self::join('three_pl_carriers', 'three_pl_carriers.id', 'multi_carrier_providers.three_pl_carrier_id')
+                ->whereIn('multi_carrier_providers.id', $carrierIds)
+                ->select('three_pl_carriers.carrier_name', 'three_pl_carriers.scac')->get())->toArray() ?? [];
+    }
 }
