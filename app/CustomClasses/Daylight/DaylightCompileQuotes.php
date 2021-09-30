@@ -44,7 +44,7 @@ class DaylightCompileQuotes extends Daylight
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
-        $endPoint = self::$protocol . Endpoints::getCdnLogEndpoint();
+        $endPoint = self::$protocol . Endpoints::getDaylightEndpoint();
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
         $quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::$isLiftgateEnabled = !empty($quoteSettings) &&
