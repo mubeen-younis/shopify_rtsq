@@ -508,15 +508,13 @@ class TqlCompileResults extends Tql
 
     public function sumServiceRatesForMultiSHip($groups)
     {
-        $normalArr = array_column($groups, 'normal');
-        $flattened = collect($normalArr)->flatten(1);
-        $normalOrderWidgetDet = call_user_func_array('array_merge', array_column($flattened->toArray(), 'order_widget_details'));
-        $normalSum = $flattened->sum('total_price');
+        $normalArr = array_column($this->cheapestRateFromShipment, 'normal');
+        $normalOrderWidgetDet = call_user_func_array('array_merge', array_column($normalArr, 'order_widget_details'));
+        $normalSum = collect($normalArr)->sum('total_price');
         if ($this->lfgAsOptionEnable) {
-            $liftgateArr = array_column($groups, 'liftgate');
-            $flattened = collect($liftgateArr)->flatten(1);
-            $liftgateOrderWidgetDet = call_user_func_array('array_merge', array_column($flattened->toArray(), 'order_widget_details'));
-            $liftgateSum = $flattened->sum('total_price');
+            $liftgateArr = array_column($this->cheapestRateFromShipment, 'liftgate');
+            $liftgateOrderWidgetDet = call_user_func_array('array_merge', array_column($liftgateArr, 'order_widget_details'));
+            $liftgateSum = collect($liftgateArr)->sum('total_price');
         }
         $multiResp = [];
         if ($normalSum > 0) {
