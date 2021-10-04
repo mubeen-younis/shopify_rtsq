@@ -1,0 +1,128 @@
+<?php
+
+
+namespace App\CustomClasses\Tql;
+
+use App\Constants\Endpoints;
+use App\CustomClasses\CurlRequest;
+use App\Models\InstalledProviders;
+use function Symfony\Component\Translation\t;
+
+class TqlGetCarriers
+{
+    protected $curlRequest;
+
+    public function __construct()
+    {
+        $this->curlRequest = new CurlRequest();
+    }
+
+    public static function getCarriers($params)
+    {
+        return (new self)->getCarriersResponse($params);
+
+    }
+
+    public function getCarriersResponse($params)
+    {
+        $request = self::getRequest($params);
+        $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
+            $request['request'], $request['headers'], $request['method'], false);
+        $providerResp = jsonDecode($providerResp['response'], true);
+        if ((isset($providerResp['severity']) && $providerResp['severity'] == "ERROR") || blank($providerResp)) {
+            $message = "Not Valid Credentials";
+            return arrayOfResponse(true, $message);
+        }
+        return arrayOfResponse(false, '', ['providerResp' => $providerResp]);
+    }
+
+    public static function getRequest($params)
+    {
+        $endPoint = Endpoints::getTmsLogEndpoint();
+        $data = [
+            'platform' => 'shopify',
+            'dont_auth' => '1',
+            'carrierName' => 'logisticallyTMS',
+            'carrier_mode' => 'getCarriers', // test, pro, getCarriers
+            // ------------------------- Logistically TMS Api required parameters ----------------
+            'apiKey' => $params['apiKey'] ?? '',
+//    'apiKey' => 'h0j4l8a7tptk321zo', // wrong
+            // customer carriers with ids will collect from get carriers API call
+            'carrierIds' => [
+//        '9' => 'Old Dominion', // not configured
+                '20' => 'YRC', // configured
+                '1' => 'FedEx Freight Priority', // not configured
+//        '3772' => 'XPO Logistics', // not configured
+                '24' => 'TForce Freight', // configured
+//        '152302' => 'SAFE TRUCKING LLC', // no carrier found
+//        '152560' => 'PRIMELINE LOGISTICS INC', // no carrier found
+                '153996' => 'SAFEX TRANSPORT' // no carrier found
+            ],
+
+            //------------------------------------------------
+
+            'receiverCity' => 'Fayetteville',
+            'receiverState' => 'GA',
+            'receiverZip' => '30215',
+            'receiverCountryCode' => 'US', // USA or CAN or MEX
+
+            'senderCity' => 'Schertz',
+            'senderState' => 'TX',
+            'senderZip' => '78154',
+            'senderCountryCode' => 'US', // USA or CAN or MEX
+
+//    'senderCity' => 'Chicago',
+//    'senderState' => 'IL',
+//    'senderZip' => '60701',
+//    'senderCountryCode' => 'USA', // USA or CAN or MEX
+
+//    'shipmentTerm' => 'third_party', //prepaid, third_party, dropship (h0j4l8a7tnu9b3ptk321zo, this account is setup against thirdparty)
+            'shipmentTerm' => 'third_party', //prepaid, third_party (h0j4l8a7tnu9b3ptk321zo, this account is setup against thirdparty)
+
+            'accessorial' => [
+//      'delivery_appointment',  // Delivery Appointment
+                'delivery_liftgate_service',  // Delivery Liftgate
+//      'delivery_notification',  // Delivery Notification
+//      'delivery_inside',  // Inside Delivery
+                'delivery_residential',  // Residential Delivery
+            ],
+            'commdityDetails' =>
+                array(
+                    0 =>
+                        array(
+                            'lineItemHeight' => '12',
+                            'lineItemLength' => '12',
+                            'lineItemWidth' => '12',
+                            'lineItemClass' => '110',
+                            'lineItemWeight' => '294',
+                            'piecesOfLineItem' => '1',
+                        ),
+                    1 =>
+                        array(
+                            'lineItemHeight' => '12',
+                            'lineItemLength' => '12',
+                            'lineItemWidth' => '12',
+                            'lineItemClass' => '50',
+                            'lineItemWeight' => '294',
+                            'piecesOfLineItem' => '1',
+                        ),
+                ),
+//  'residentialDelivery' => 'Y',  // Y or N
+            'requestKey' => md5(time()),
+            'serverName' => 'wc.eniture-dev.com',
+//  'handlingUnitWeight' => '40',
+//  'maxWeightPerHandlingUnit' => '50',
+        ];
+
+// convert array to build query
+        $requestData = http_build_query($data);
+
+        return ['endpoint' => $endPoint,
+            'request' => $requestData,
+            'method' => 'POST',
+            'headers' => []
+        ];
+
+
+    }
+}

@@ -9,6 +9,7 @@ use App\Models\InstalledProviderCarrier;
 use App\Models\InstalledProviders;
 use App\Models\MultiCarrierProvider;
 use App\Models\QuoteSettings;
+use Illuminate\Support\Facades\Log;
 
 class TmsLogistics extends CarrierProviders
 {
@@ -31,6 +32,7 @@ class TmsLogistics extends CarrierProviders
             $installedProvId = $instResponse['data']['installed_provider_id'] ?? null;
             QuoteSettings::addOrUpdateQuoteSettings($instResponse['data']['installed_provider_uuid'], self::defaultQuoteSettings());
             $getAccountCarriers = TmsLogisticsGetCarriers::getCarriers($request);
+            Log::info('Tms Carriers ' . jsonEncode($getAccountCarriers));
             if ($getAccountCarriers['error'] == true || blank($installedProvId)) {
                 return responseContent($response);
             }
@@ -74,9 +76,10 @@ class TmsLogistics extends CarrierProviders
             $accountCarriers = optional(collect($accountCarriers)->pluck('id'))->toArray($accountCarriers);
             if (!blank($accountCarriers)) {
                 $multiProvCarr = MultiCarrierProvider::join('providers', 'providers.id', 'multi_carrier_providers.provider_id')
-                    ->whereIn('multi_carrier_providers.value', $accountCarriers)
+                    ->join('three_pl_carriers', 'three_pl_carriers.id', 'multi_carrier_providers.three_pl_carrier_id')
+                    ->whereIn('three_pl_carriers.value', $accountCarriers)
                     ->where('providers.route', 'TmsLogistics')
-                    ->select('multi_carrier_providers.id', 'multi_carrier_providers.value')
+                    ->select('multi_carrier_providers.id', 'three_pl_carriers.value')
                     ->get();
                 $toSaveCarr = [];
                 foreach ($multiProvCarr as $value) {

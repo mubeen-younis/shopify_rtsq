@@ -51,6 +51,7 @@ class Endpoints
         return 'ws025.eniture.com/s/fedex/fedex_shipment_rates.php';
     }
 
+
     public static function getCdnLogEndpoint()
     {
         if (App::environment('local')) {
@@ -62,6 +63,7 @@ class Endpoints
         }
     }
 
+
     public static function getTmsLogEndpoint()
     {
         if (App::environment('local')) {
@@ -70,6 +72,17 @@ class Endpoints
             return self::$wsQaEndpoint;
         } else {
             return 'ws088tms.eniture.com';
+        }
+    }
+
+    public static function getTqlEndpoint()
+    {
+        if (App::environment('local')) {
+            return self::$wsDevEndpoint;
+        } elseif (App::environment('staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'ws078.eniture.com';
         }
     }
 
