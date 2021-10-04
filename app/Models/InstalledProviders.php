@@ -39,6 +39,18 @@ class InstalledProviders extends Model
             ->first();
     }
 
+
+    public static function isSmallProviderEnabled($shopId)
+    {
+        return self::join('providers', 'providers.id', 'installed_providers.provider_id')
+            ->join('stores', 'stores.id', 'installed_providers.store_id')
+            ->select('installed_providers.id as installed_provider_id', 'installed_providers.uuid as uuid')
+            ->where('installed_providers.store_id', $shopId)
+            ->where('providers.type', 1)
+            ->where('installed_providers.status', 1)
+            ->first();
+    }
+
     public static function getProviderConnSettings($id)
     {
         $settings = self::where('uuid', $id)->first();

@@ -25,6 +25,18 @@ class InstalledProviderCarrier extends Model
 
     }
 
+    /**
+     * @param $installedProviderId
+     * @return array|mixed
+     */
+    public static function getInstCarriersFromInstProviderId($installedProviderId)
+    {
+        return optional(self::join('installed_providers', 'installed_providers.id', 'installed_multi_carrier_providers.installed_provider_id')
+                ->where('installed_providers.id', $installedProviderId)
+                ->first())->installed_provider_carriers ?? [];
+
+    }
+
 
     /**
      * @param $providerCarriers

@@ -29,7 +29,7 @@ class DaylightTestConnection
         $request = self::getRequest($params);
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
-        Log::info('Saia Resp ' . $providerResp['response']);
+        Log::info('Daylight Test Connection Resp ' . $providerResp['response']);
         $providerResp = jsonDecode($providerResp['response'], true);
         if ((isset($providerResp['severity']) && $providerResp['severity'] == "SUCCESS")) {
             return responseContent(arrayOfResponse(false, Constant::TEST_CONN_SUCCESS_MSG, ['type' => 1]));
@@ -55,6 +55,7 @@ class DaylightTestConnection
              */
             'carrierName' => 'daylight',
             'carrier_mode' => 'test', // use test / pro
+            'platform' => 'shopify',
             /*
               comment "dont_auth" if you want Authentication.
               Uncomment "dont_auth" and set 1 if you don't want Authentication for license key and domain name etc.
