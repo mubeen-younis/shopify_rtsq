@@ -25,21 +25,6 @@ class FreightQuote extends CarrierProviders
         $toRemoveKeys = removeCommonKeys();
         $connectionSettings = removeKeyValues($toRemoveKeys, (array)$request);
         $response = $instResponse = InstalledProviders::addOrUpdateProviderAndConSett($request, $connectionSettings);
-        // For Getting Carriers On Saving Connection Settings
-        // $instResponse['data']['save'] == 1 means first time adding provider
-        /*        if ($instResponse['error'] == false && (isset($instResponse['data']['save']) && $instResponse['data']['save'] == 1)) {
-                    $installedProvId = $instResponse['data']['installed_provider_id'] ?? null;
-                    QuoteSettings::addOrUpdateQuoteSettings($instResponse['data']['installed_provider_uuid'], self::defaultQuoteSettings());
-                    $getAccountCarriers = TmsLogisticsGetCarriers::getCarriers($request);
-                    if ($getAccountCarriers['error'] == true || blank($installedProvId)) {
-                        return responseContent($response);
-                    }
-                    $accountCarriers = $getAccountCarriers['data']['providerResp']['data'] ?? [];
-                    if (!blank($accountCarriers)) {
-                        self::saveAccountCarriers($accountCarriers, $installedProvId);
-                    }
-
-                }*/
         return responseContent($response);
     }
 

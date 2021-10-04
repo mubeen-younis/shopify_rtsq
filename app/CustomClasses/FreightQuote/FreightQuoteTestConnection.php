@@ -29,11 +29,11 @@ class FreightQuoteTestConnection
     public function getTestConResponse($params)
     {
         $request = self::getRequest($params);
-        Log::info('Tql Test Connection Request- ' . jsonEncode($request));
-        Log::info('Tql Test Connection Endpoint- ' . $request['endpoint']);
+        Log::info('FreightQuote Test Connection Request- ' . jsonEncode($request));
+        Log::info('FreightQuote Test Connection Endpoint- ' . $request['endpoint']);
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
-        Log::info('Tql Test Connection Response- ' . jsonEncode($providerResp));
+        Log::info('FreightQuote Test Connection Response- ' . jsonEncode($providerResp));
         $providerResp = jsonDecode($providerResp['response'], true);
         if ((isset($providerResp['severity']) && $providerResp['severity'] == "ERROR") || blank($providerResp)) {
             $message = /*$providerResp['Message'] ??*/
@@ -45,7 +45,7 @@ class FreightQuoteTestConnection
 
     public static function getRequest($params)
     {
-        $endPoint = self::$protocol . Endpoints::getTqlEndpoint();
+        $endPoint = self::$protocol . Endpoints::getFreightQuoteEndpoint();
         $data = array(
             'platform' => 'shopify',
             'server_name' => $params['store_url'] ?? '',
