@@ -23,7 +23,7 @@ class OrderWidgetService extends Model
         return responseContent(['error' => false, 'message' => 'Status Updated']);
     }
 
-    public static function saveOrderWidgetServices($services, $storeId, $requestPayload, $packagingId = null)
+    public static function saveOrderWidgetServices($services, $storeId, $requestId, $packagingId = null)
     {
         $toInsertData = [];
         foreach ($services as $service) {
@@ -31,7 +31,7 @@ class OrderWidgetService extends Model
                 'total_price' => $service['total_price'],
                 'currency' => $service['currency'],
                 'order_widget_data' => jsonEncode($service),
-                'request_payload' => base64_encode(jsonEncode($requestPayload)),
+                'store_quote_request_id' => $requestId,
                 'packaging_id' => $packagingId,
                 'store_id' => $storeId,
                 'installed_provider_id' => $service['provider_id'] ?? null,

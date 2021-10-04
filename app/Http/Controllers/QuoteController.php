@@ -15,6 +15,7 @@ use App\Models\PackagingDetail;
 use App\Models\ResidentialSettings;
 use App\Models\Store;
 use App\Models\StoreAddons;
+use App\Models\StoreQuoteRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -50,6 +51,7 @@ class QuoteController extends Controller
     public $itemsPackaging = [];
     public $packagingEnabled = false;
     public $isBothLtlAndSmallShipment = false;
+    public $storeRequestId = null;
 
     /**
      * @param Request $request
@@ -69,6 +71,8 @@ class QuoteController extends Controller
         // Getting Destination from payload
         $this->destination = $this->requestPayload['rate']['destination'] ?? [];
         $this->items = $this->requestPayload['rate']['items'] ?? [];
+
+        $this->setStoreRequestId();
         // Getting Installed Providers and there Quote Settings and Connection Settings
         $this->installedProviders = optional(InstalledProviders::getStoreInstalledProvidersById($this->shopId))->toArray();
         // If No Provider Found
@@ -81,13 +85,13 @@ class QuoteController extends Controller
         // Setting Location Groups and Hazardous shipment
         $this->setItemsLocationGroupsAndHazFlag();
         if (blank($this->originWithItems)) {
-            Log::info('Empty origin and items array');
+            Log::info('Empty origin and items array: ' . $this->shopId);
             return [];
         }
         // Setting Instore And Local Delivery Details
         $this->setInstoreAndLocDelDet();
         if ($this->suppressRates) {
-            Log::info('Suppressed Rates');
+            Log::info('Suppressed Rates : ' . $this->shopId);
             return $this->suppressedRates();
         }
         /*Charge Transactions
@@ -154,6 +158,17 @@ class QuoteController extends Controller
         }
         $billingDetails = optional(Billing::getStoreBillingDetails($this->shopId))->toArray();
         if (blank($billingDetails) || !Boxing::canGetPackagingFrom3dBin($sbsDetails['usage_charge'], $billingDetails['capped_amount_balance_remaining'])) {
+            $this->packagingEnabled = false;
+            return null;
+        }
+        $activeSmallCarrier = InstalledProviders::isSmallProviderEnabled($this->shopId);
+        if (blank($activeSmallCarrier)) {
+            $this->packagingEnabled = false;
+            return null;
+        }
+        $orig = collect($this->originWithItems);
+        $smallShipmentExist = $orig->where('is_shipment_parcel', 1)->first();
+        if (blank($smallShipmentExist)) {
             $this->packagingEnabled = false;
             return null;
         }
@@ -335,12 +350,18 @@ class QuoteController extends Controller
                 //}
             }
             // Saving all services in db for Order Widget
-            OrderWidgetService::saveOrderWidgetServices($ratesResponse, $this->shopId, $this->requestPayload, $packagingId);
+            OrderWidgetService::saveOrderWidgetServices($ratesResponse, $this->shopId, $this->storeRequestId, $packagingId);
             // Removing Unwanted indes e.g Order Wdget Data
             $ratesResponse = ProvidersHelperTrait::removeUnwantedIndexFromRates($ratesResponse);
             return $ratesResponse;
         }
         return [];
+    }
+
+
+    public function setStoreRequestId()
+    {
+        $this->storeRequestId = StoreQuoteRequest::saveRequestPayload($this->requestPayload, $this->shopId);
     }
 
 
