@@ -82,8 +82,7 @@ class Endpoints
         } elseif (App::environment('staging')) {
             return self::$wsQaEndpoint;
         } else {
-            //TODO : Need to
-            return 'ws088tms.eniture.com';
+            return 'ws078.eniture.com';
         }
     }
 
