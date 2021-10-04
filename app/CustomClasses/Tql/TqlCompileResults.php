@@ -144,7 +144,7 @@ class TqlCompileResults extends Tql
             }
             $this->priceDetails = [];
             $responsePrice = $ratesResponse->customerRate ?? 0;
-            $serviceLevel = $ratesResponse->serviceLevel;
+            $serviceLevel = $this->getServiceLevelString($ratesResponse->serviceLevel);
             $this->priceDetails['total_price'] = $this->addHandlingFee((str_replace(',', '', $responsePrice)),
                 $this->quoteSettings['handling_fee'] ?? 0);
             if ($this->lfgAsOptionEnable) {
@@ -313,7 +313,7 @@ class TqlCompileResults extends Tql
 
         $serviceArr = [];
         foreach ($ratesResp as $serviceLevel => $rates) {
-            $serviceLevel = strtolower($serviceLevel);
+            $serviceLevel = $this->getServiceLevelString($serviceLevel);
             $normalArr = collect(array_column($rates, 'normal'));
             $cheapestNormalService = $normalArr->where('total_price', $normalArr->min('total_price'))->first();
             //Setting the service name for displaying on checkout
@@ -428,7 +428,7 @@ class TqlCompileResults extends Tql
         $serviceArr = [];
         $numberOfOptions = $this->quoteSettings['number_of_options'] ?? 2;
         foreach ($ratesResp as $serviceLevel => $rates) {
-            $serviceLevel = strtolower($serviceLevel);
+            $serviceLevel = $this->getServiceLevelString($serviceLevel);
             $normalArr = collect(array_column($rates, 'normal'));
             $label = $this->quoteSettings['label_as_' . $serviceLevel] ?? "Freight " . ucfirst($serviceLevel);
 
@@ -553,6 +553,11 @@ class TqlCompileResults extends Tql
         }
 
 
+    }
+
+    public function getServiceLevelString($serviceLevel)
+    {
+        return Str::contains($serviceLevel, 'Guaranteed') ? 'Guaranteed' : ucfirst($serviceLevel);
     }
 
     public static function groupedCarrierArr($arr)

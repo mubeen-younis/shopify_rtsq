@@ -5,6 +5,7 @@ namespace App\CustomClasses\Tql;
 
 use App\Http\Traits\OrderWidgetHelperTrait;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class TqlCompileOrderWidget
 {
@@ -67,6 +68,38 @@ class TqlCompileOrderWidget
 
         Log::info('No shipments found in order_widget_details');
         return [];
+    }
+
+    /**
+     * Format Rating method to string
+     *
+     * @param $items
+     *
+     * @return string
+     */
+    public function formatRatingMethod($shipment)
+    {
+        $ratingStr = '';
+        $ratingMethod = $shipment['rating_method'] ?? '';
+        if (isset($ratingMethod)) {
+            $ratingStr .= $this->displayRatingMethodServices($ratingMethod);
+        }
+        return $ratingStr;
+    }
+
+    // This method will be used to display rating method services if they are present in the array . Mostly it will be displayed in case of average rating method
+    public function displayRatingMethodServices($ratingMethod)
+    {
+
+        $ratingServStr = '';
+        $ratingMethod['services'] = $ratingMethod['services'] ?? '';
+        if (is_array($ratingMethod['services'])) {
+            foreach ($ratingMethod['services'] as $service) {
+                $ratingServ = $service['quote_id'];
+                $ratingServStr .= Str::start($ratingServ, ' | ');
+            }
+        }
+        return $ratingServStr;
     }
 
 
