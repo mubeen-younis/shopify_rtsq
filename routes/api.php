@@ -125,4 +125,20 @@ Route::get('/test_hit', [LocationsController::class, 'testHit']);
 Route::get('/run_commands', [\App\Http\Controllers\CommandsController::class, 'runCommand']);
 
 
+///////////////////////////////////////////////////////////////////////////--FDO  ROUTES-////////////////////////////////////
+
+Route::group(['prefix' => 'fdo', 'middleware' => \App\Http\Middleware\FdoVerification::class], function () {
+    Route::get('/locations.json', [\App\Http\Controllers\Fdo\LocationsController::class, 'getLocations']);
+    Route::get('/boxes.json', [\App\Http\Controllers\Fdo\SbsController::class, 'getBoxes']);
+    Route::get('/product/{pro_id}/{variant_id}.json', [\App\Http\Controllers\Fdo\ProductsController::class, 'getProductDetail']);
+
+});
+
+////////////////////////////////////////////////////////////////////////////
+
+
+
+
+
+
 
