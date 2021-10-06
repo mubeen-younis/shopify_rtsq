@@ -317,7 +317,7 @@ class TqlCompileResults extends Tql
             $normalArr = collect(array_column($rates, 'normal'));
             $cheapestNormalService = $normalArr->where('total_price', $normalArr->min('total_price'))->first();
             //Setting the service name for displaying on checkout
-            $serviceLevelLabel = $this->quoteSettings['label_as_' . $serviceLevel] ?? "Freight " . ucfirst($serviceLevel);
+            $serviceLevelLabel = $this->quoteSettings['label_as_' . strtolower($serviceLevel)] ?? "Freight " . ucfirst($serviceLevel);
             $checkoutLabel = $serviceLevelLabel . $cheapestNormalService['transit'];
             $cheapestNormalService['service_name'] = $checkoutLabel;
             $serviceArr['normal'][] = $cheapestNormalService;
@@ -430,7 +430,7 @@ class TqlCompileResults extends Tql
         foreach ($ratesResp as $serviceLevel => $rates) {
             $serviceLevel = $this->getServiceLevelString($serviceLevel);
             $normalArr = collect(array_column($rates, 'normal'));
-            $label = $this->quoteSettings['label_as_' . $serviceLevel] ?? "Freight " . ucfirst($serviceLevel);
+            $label = $this->quoteSettings['label_as_' . strtolower($serviceLevel)] ?? "Freight " . ucfirst($serviceLevel);
 
             $sorted = $normalArr->sortBy('total_price');
             $optionsTaken = $sorted->take($numberOfOptions);
