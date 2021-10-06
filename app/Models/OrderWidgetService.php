@@ -17,6 +17,11 @@ class OrderWidgetService extends Model
         return optional(self::where('uuid', $uuidCode)->first())->toArray();
     }
 
+    public static function getOrderWidgetDataForFdo($orderId)
+    {
+        return optional(self::where('order_id', $orderId)->first())->toArray();
+    }
+
     public static function updateOrderId($id, $orderId)
     {
         self::where('id', $id)->update(['order_id' => $orderId]);

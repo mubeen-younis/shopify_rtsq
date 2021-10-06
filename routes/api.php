@@ -131,6 +131,7 @@ Route::group(['prefix' => 'fdo', 'middleware' => \App\Http\Middleware\FdoVerific
     Route::get('/locations.json', [\App\Http\Controllers\Fdo\LocationsController::class, 'getLocations']);
     Route::get('/boxes.json', [\App\Http\Controllers\Fdo\SbsController::class, 'getBoxes']);
     Route::get('/product/{pro_id}/{variant_id}.json', [\App\Http\Controllers\Fdo\ProductsController::class, 'getProductDetail']);
+    Route::get('/order/{order_id}.json', [\App\Http\Controllers\Fdo\OrderDetailController::class, 'getOrderDetail']);
 
 });
 
