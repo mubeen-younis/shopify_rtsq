@@ -153,7 +153,7 @@ class TqlCompileResults extends Tql
                 // If there is no liftgate option enabled then actual price is without liftgate price
                 $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'];
             }
-            $deliveryEstimates = !empty($this->quoteSettings['show_delivery_estimate']) ? $ratesResponse->transit_days : 0;
+            $deliveryEstimates = !empty($this->quoteSettings['show_delivery_estimate']) ? (!empty($ratesResponse->transitDays) ? $ratesResponse->transitDays : 0) : 0;
             $transit = ($deliveryEstimates > 0) ? " (Estimated transit time of " . $deliveryEstimates . " business days.)" : "";
             $label = $ratesResponse->carrier ? $ratesResponse->carrier . ' ' . $ratesResponse->serviceLevel : 'Freight ';
             $serviceArr['normal'] = $this->getServiceArray($label, $transit, $this->priceDetails['total_price_without_liftgate'], $serviceLevel);
