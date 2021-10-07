@@ -143,8 +143,8 @@ class InstalledProviders extends Model
 
     public static function getProviderDetailsForFdo($id)
     {
-        $insProvDetail = self::join('providers', 'providers.id', 'installed_providers.provider_id')
-            ->where('installed_providers.id', $id)->first();
+        $insProvDetail = optional(self::join('providers', 'providers.id', 'installed_providers.provider_id')
+                ->where('installed_providers.id', $id)->first())->toArray() ?? [];
         return $insProvDetail;
     }
 
