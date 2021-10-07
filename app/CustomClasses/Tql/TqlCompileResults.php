@@ -296,8 +296,7 @@ class TqlCompileResults extends Tql
         data_set($cheapestNormalService, 'order_widget_details.*.service.service_name', $cheapestNormalService['service_name']);
         // This if for order widget to show quote id for tql
         $ratingMethodServiceNormal[] = Arr::except($cheapestNormalService, 'order_widget_details');
-        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', $ratingMethodServiceNormal);
-
+        data_fill($cheapestNormalService, 'order_widget_details.*.rating_method.services', $ratingMethodServiceNormal);
         $serviceArr['normal'][] = $cheapestNormalService;
 
         if ($this->lfgAsOptionEnable) {
@@ -309,14 +308,13 @@ class TqlCompileResults extends Tql
             // Changing Label of service name in order widget details
             data_set($cheapestLfgService, 'order_widget_details.*.service.service_name', $cheapestLfgService['service_name']);
             $ratingMethodServiceLiftgate[] = Arr::except($cheapestLfgService, 'order_widget_details');
-            data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', $ratingMethodServiceLiftgate);
+            data_fill($cheapestLfgService, 'order_widget_details.*.rating_method.services', $ratingMethodServiceLiftgate);
 
             $serviceArr['liftgate'][] = $cheapestLfgService;
         }
 
         // Adding rating_method in order widget details
         data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Cheapest');
-        //dd($serviceArr);
         return $serviceArr;
     }
 
@@ -336,7 +334,7 @@ class TqlCompileResults extends Tql
             // Changing Label of service name in order widget details
             data_set($cheapestNormalService, 'order_widget_details.*.service.service_name', $cheapestNormalService['service_name']);
             $ratingMethodServiceNormal[0] = Arr::except($cheapestNormalService, 'order_widget_details');
-            data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', $ratingMethodServiceNormal);
+            data_fill($cheapestNormalService, 'order_widget_details.*.rating_method.services', $ratingMethodServiceNormal);
 
             $serviceArr['normal'][] = $cheapestNormalService;
 
@@ -350,7 +348,7 @@ class TqlCompileResults extends Tql
                 // Changing Label of service name in order widget details
                 data_set($cheapestLfgService, 'order_widget_details.*.service.service_name', $cheapestLfgService['service_name']);
                 $ratingMethodServiceLiftgate[0] = Arr::except($cheapestLfgService, 'order_widget_details');
-                data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', $ratingMethodServiceLiftgate);
+                data_fill($cheapestLfgService, 'order_widget_details.*.rating_method.services', $ratingMethodServiceLiftgate);
 
                 $serviceArr['liftgate'][] = $cheapestLfgService;
             }
