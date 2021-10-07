@@ -291,6 +291,10 @@ class TqlCompileResults extends Tql
         //Setting the service name for displaying on checkout
         $checkoutLabel = $this->quoteSettings['label_as'] . $cheapestNormalService['transit'];
         $cheapestNormalService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestNormalService['service_name'];
+
+        // Changing Label of service name in order widget details
+        data_set($cheapestNormalService, 'order_widget_details.*.service.service_name', $cheapestNormalService['service_name']);
+
         $serviceArr['normal'][] = $cheapestNormalService;
 
         if ($this->lfgAsOptionEnable) {
@@ -298,6 +302,9 @@ class TqlCompileResults extends Tql
             $cheapestLfgService = $liftgateArr->where('total_price', $liftgateArr->min('total_price'))->first();
             $checkoutLabel = $this->quoteSettings['label_as'] . $cheapestLfgService['transit'];
             $cheapestLfgService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestLfgService['service_name'];
+            // Changing Label of service name in order widget details
+            data_set($cheapestLfgService, 'order_widget_details.*.service.service_name', $cheapestLfgService['service_name']);
+
             $serviceArr['liftgate'][] = $cheapestLfgService;
         }
 
@@ -320,6 +327,9 @@ class TqlCompileResults extends Tql
             $serviceLevelLabel = $this->quoteSettings['label_as_' . strtolower($serviceLevel)] ?? "Freight " . ucfirst($serviceLevel);
             $checkoutLabel = $serviceLevelLabel . $cheapestNormalService['transit'];
             $cheapestNormalService['service_name'] = $checkoutLabel;
+            // Changing Label of service name in order widget details
+            data_set($cheapestNormalService, 'order_widget_details.*.service.service_name', $cheapestNormalService['service_name']);
+
             $serviceArr['normal'][] = $cheapestNormalService;
 
             if ($this->lfgAsOptionEnable) {
@@ -328,6 +338,9 @@ class TqlCompileResults extends Tql
                 $checkoutLabel = $serviceLevelLabel . $cheapestLfgService['transit'];
                 //$cheapestLfgService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestLfgService['service_name'];
                 $cheapestLfgService['service_name'] = $checkoutLabel;
+
+                // Changing Label of service name in order widget details
+                data_set($cheapestLfgService, 'order_widget_details.*.service.service_name', $cheapestLfgService['service_name']);
 
                 $serviceArr['liftgate'][] = $cheapestLfgService;
             }
