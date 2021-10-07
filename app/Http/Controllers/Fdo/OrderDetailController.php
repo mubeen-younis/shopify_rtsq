@@ -114,7 +114,12 @@ class OrderDetailController extends Controller
             $data['carrier_type'] = $providerDetails['type'] == 1 ? 'small' : 'ltl';
             $data['handling_unit_weight'] = null;
             $data['max_weight_per_handling_unit'] = null;
-            $data['handling_unit_details'] = $this->getHandlingUnitDetails($locId, $providerDetails, $shipment);
+
+            // Type 2 is for ltl carriers
+            if ($providerDetails['type'] == 2) {
+                $data['handling_unit_details'] = $this->getHandlingUnitDetails($locId, $providerDetails, $shipment);
+
+            }
             $formattedData[$locId] = $data;
 
         }
