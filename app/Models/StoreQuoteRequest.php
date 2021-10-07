@@ -33,4 +33,15 @@ class StoreQuoteRequest extends Model
             Log::info('Error on updating Quote Response ' . $exception->getMessage());
         }
     }
+
+
+    public static function getQuotesResponse($id)
+    {
+
+        $resp = optional(self::where('id', $id)->first())->quote_response;
+        if (blank($resp)) {
+            return [];
+        }
+        return jsonDecode($resp, true);
+    }
 }
