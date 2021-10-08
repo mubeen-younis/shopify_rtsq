@@ -225,7 +225,7 @@ trait OrderWidgetHelperTrait
         $priceString = '';
         if (isset($value['total_price'])) {
             #changed to following
-            $priceString .= $value['total_price'] == 0 ? '$00' : '$' . number_format($value['total_price'], 2);
+            $priceString .= $value['total_price'] == 0 ? '$00' : '$' . numberFormat($value['total_price']);
         }
         return $priceString;
     }
