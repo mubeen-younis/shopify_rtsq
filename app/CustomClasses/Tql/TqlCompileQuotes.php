@@ -84,12 +84,6 @@ class TqlCompileQuotes extends Tql
             'unique_key' => md5(time()),
             'requestKey' => md5(time()),
             'serverName' => self::$shop,
-            // TODO : Will set when we add cut off time in tql
-            'modifyShipmentDateTime' => '1',
-            'OrderCutoffTime' => '20:30',
-            'shipmentOffsetDays' => '1',
-            'storeDateTime' => date('Y-m-d H:i:s'), // '2019-10-18 14:00:00',
-            'shipmentWeekDays' => array('1','2','3','4','5'),
         ];
 
 

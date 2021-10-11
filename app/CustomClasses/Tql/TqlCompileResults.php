@@ -328,7 +328,8 @@ class TqlCompileResults extends Tql
             $normalArr = collect(array_column($rates, 'normal'));
             $cheapestNormalService = $normalArr->where('total_price', $normalArr->min('total_price'))->first();
             //Setting the service name for displaying on checkout
-            $serviceLevelLabel = $this->quoteSettings['label_as_' . strtolower($serviceLevel)] ?? "Freight " . ucfirst($serviceLevel);
+            $serviceLabelValue = $this->quoteSettings['label_as_' . strtolower($serviceLevel)] ?? "";
+            $serviceLevelLabel = !empty($serviceLabelValue) ? $serviceLabelValue : "Freight " . ucfirst($serviceLevel);
             $checkoutLabel = $serviceLevelLabel . $cheapestNormalService['transit'];
             $cheapestNormalService['service_name'] = $checkoutLabel;
             // Changing Label of service name in order widget details
