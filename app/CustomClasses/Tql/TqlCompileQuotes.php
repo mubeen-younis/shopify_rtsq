@@ -50,18 +50,16 @@ class TqlCompileQuotes extends Tql
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
-        $endPoint = self::$protocol . Endpoints::getTmsLogEndpoint();
+        $endPoint = self::$protocol . Endpoints::getTqlEndpoint();
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
         $quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
-        $enabledCarriers = !empty($settings['installed_carriers']) ? jsonDecode($settings['installed_carriers'], true) : [];
         self::$isLiftgateEnabled = !empty($quoteSettings) &&
         ($quoteSettings['always_quote_lift_gate_delivery'] || $quoteSettings['offer_lift_gate_delivery'] || self::$isAutoResidential && $quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
         $data = [
             'platform' => 'shopify',
             'dont_auth' => '1',
             'carrierName' => 'tql',
-            'carrier_mode' => 'pro', // test, pro, getCarriers
-            // ------------------------- Logistically TMS Api required parameters ----------------
+            'carrier_mode' => 'pro',
             'clientId' => $connectionSettings['client_id'] ?? '',
             'clientSecret' => $connectionSettings['client_secret'] ?? '',
             'traxUsername' => $connectionSettings['username'] ?? '',
@@ -81,13 +79,13 @@ class TqlCompileQuotes extends Tql
             'commdityDetails' => self::getCommodityDetails($itemsArr),
             'hazmatMaterial' => self::$isHazardous, // Y / N ,
             'residentialDelivery' => self::$isResidential ? 'Y' : 'N',  // Y or N
-            // TODO : Need TO set
-            /*    'handlingUnitWeight' => '40',
-                'maxWeightPerHandlingUnit' => '50',*/
+            'handlingUnitWeight' => isset($quoteSettings['weight_of_handling_unit']) && !blank($quoteSettings['weight_of_handling_unit']) ? $quoteSettings['weight_of_handling_unit'] : '',
+            'maxWeightPerHandlingUnit' => isset($quoteSettings['max_weight_per_handling_unit']) && !blank($quoteSettings['max_weight_per_handling_unit']) ? $quoteSettings['max_weight_per_handling_unit'] : '',
             'unique_key' => md5(time()),
             'requestKey' => md5(time()),
             'serverName' => self::$shop,
         ];
+
 
         return CarrierProviders::getRequestArray($endPoint, $data, []);
 

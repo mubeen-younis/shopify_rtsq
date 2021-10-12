@@ -181,7 +181,6 @@ trait OrderWidgetHelperTrait
         $shipWidgetHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Origin & Services';
         $notes[$shipWidgetHeading] = $textString;
         $packing = $this->getShipmentBoxes($locId, $packagingDetail);
-        dd(234, $packing, $shipment);
         if (blank($packing)) {
             $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
             $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
@@ -225,7 +224,7 @@ trait OrderWidgetHelperTrait
         $priceString = '';
         if (isset($value['total_price'])) {
             #changed to following
-            $priceString .= $value['total_price'] == 0 ? '$00' : '$' . number_format($value['total_price'], 2);
+            $priceString .= $value['total_price'] == 0 ? '$00' : '$' . numberFormat($value['total_price']);
         }
         return $priceString;
     }
