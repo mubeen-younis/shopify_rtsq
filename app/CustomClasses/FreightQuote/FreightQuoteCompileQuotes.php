@@ -50,7 +50,7 @@ class FreightQuoteCompileQuotes extends FreightQuote
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
-        $endPoint = self::$protocol . Endpoints::getTmsLogEndpoint();
+        $endPoint = self::$protocol . Endpoints::getFreightQuoteEndpoint();
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
         $quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         $enabledCarriers = !empty($settings['installed_carriers']) ? jsonDecode($settings['installed_carriers'], true) : [];
@@ -59,14 +59,11 @@ class FreightQuoteCompileQuotes extends FreightQuote
         $data = [
             'platform' => 'shopify',
             'dont_auth' => '1',
-            'carrierName' => 'tql',
-            'carrier_mode' => 'pro', // test, pro, getCarriers
-            // ------------------------- Logistically TMS Api required parameters ----------------
-            'clientId' => $connectionSettings['client_id'] ?? '',
-            'clientSecret' => $connectionSettings['client_secret'] ?? '',
-            'traxUsername' => $connectionSettings['username'] ?? '',
-            'traxPassword' => $connectionSettings['password'] ?? '',
-            'subscriptionKey' => $connectionSettings['subscription_key'] ?? '',
+            'carrierName' => 'b2b',
+            'carrier_mode' => 'pro', // test, pro
+            'name' => $connectionSettings['username'] ?? '',
+            'password' => $connectionSettings['password'] ?? '',
+
 
             //------------------------------------------------
             'senderCity' => $locationInfo['city'] ?? '',
@@ -79,11 +76,9 @@ class FreightQuoteCompileQuotes extends FreightQuote
             'receiverCountryCode' => self::getCountryCode(self::$destination['country'] ?? ''),
             'accessorial' => self::getAccessorialArray(),
             'commdityDetails' => self::getCommodityDetails($itemsArr),
-            'hazmatMaterial' => self::$isHazardous, // Y / N ,
-            'residentialDelivery' => self::$isResidential ? 'Y' : 'N',  // Y or N
-            // TODO : Need TO set
-            /*    'handlingUnitWeight' => '40',
-                'maxWeightPerHandlingUnit' => '50',*/
+            'hazmat' => self::$isHazardous, // Y / N ,
+            'handlingUnitWeight' => isset($quoteSettings['weight_of_handling_unit']) && !blank($quoteSettings['weight_of_handling_unit']) ? $quoteSettings['weight_of_handling_unit'] : '',
+            'maxWeightPerHandlingUnit' => isset($quoteSettings['max_weight_per_handling_unit']) && !blank($quoteSettings['max_weight_per_handling_unit']) ? $quoteSettings['max_weight_per_handling_unit'] : '',
             'unique_key' => md5(time()),
             'requestKey' => md5(time()),
             'serverName' => self::$shop,
@@ -99,7 +94,10 @@ class FreightQuoteCompileQuotes extends FreightQuote
     {
         $accsArr = [];
         if (self::$isLiftgateEnabled) {
-            $accsArr['LGDEL'] = 'LGDEL';
+            $accsArr['LIFTGAT'] = 'LIFTGAT';
+        }
+        if (self::$isResidential) {
+            $accsArr['RESDEL'] = 'RESDEL';
         }
         if (!blank($accsArr)) {
             return array_values($accsArr);
@@ -121,7 +119,6 @@ class FreightQuoteCompileQuotes extends FreightQuote
             $lineItems[$key]['lineItemHeight'] = $item['height'] ?? '';
             $lineItems[$key]['lineItemLength'] = $item['length'] ?? '';
             $lineItems[$key]['lineItemNMFC'] = $item['nmfc'] ?? '';
-            $lineItems[$key]['lineItemPackageCode'] = 'PLT';
             if ($item['hazardous_enabled'] && $item['hazardous_enabled'] == 1) {
                 self::$isHazardous = 'Y';
             }
@@ -135,8 +132,7 @@ class FreightQuoteCompileQuotes extends FreightQuote
         $country = strtolower($country);
         switch ($country) {
             case 'usa':
-            case 'us':
-                $countryCode = 'USA';
+                $countryCode = 'US';
                 break;
             case 'can':
                 $countryCode = 'CA';

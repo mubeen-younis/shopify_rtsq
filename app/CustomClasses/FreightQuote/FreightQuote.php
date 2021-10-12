@@ -25,6 +25,11 @@ class FreightQuote extends CarrierProviders
         $toRemoveKeys = removeCommonKeys();
         $connectionSettings = removeKeyValues($toRemoveKeys, (array)$request);
         $response = $instResponse = InstalledProviders::addOrUpdateProviderAndConSett($request, $connectionSettings);
+        // For Getting Carriers On Saving Connection Settings
+        // $instResponse['data']['save'] == 1 means first time adding provider
+        if ($instResponse['error'] == false && (isset($instResponse['data']['save']) && $instResponse['data']['save'] == 1)) {
+            QuoteSettings::addOrUpdateQuoteSettings($instResponse['data']['installed_provider_uuid'], self::defaultQuoteSettings());
+        }
         return responseContent($response);
     }
 
