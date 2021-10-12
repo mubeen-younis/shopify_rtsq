@@ -49,14 +49,10 @@ class FreightQuoteTestConnection
         $data = array(
             'platform' => 'shopify',
             'server_name' => $params['store_url'] ?? '',
-            'carrierName' => 'tql',
+            'carrierName' => 'b2b',
             'carrier_mode' => 'test',
-            // -------------------------TQL Api required parameters----------------
-            'clientId' => $params['client_id'] ?? '',
-            'clientSecret' => $params['client_secret'] ?? '',
-            'traxUsername' => $params['username'] ?? '',
-            'traxPassword' => $params['password'] ?? '',
-            'subscriptionKey' => $params['subscription_key'] ?? '',
+            'name' => $params['username'] ?? '',
+            'password' => $params['password'] ?? '',
             //------------------------------------------------
             'receiverCity' => 'Fayetteville',
             'receiverState' => 'GA',
@@ -66,25 +62,10 @@ class FreightQuoteTestConnection
             'senderState' => 'IL',
             'senderZip' => '60701',
             'senderCountryCode' => 'US',
-            'accessorial' =>
-                array(
-                    'LGDEL',
-                ),
+            'accessorial' => [],
             'commdityDetails' =>
                 self::getLineItems(),
-            'hazmatMaterial' => 'Y', // Y / N ,
-            'dont_auth' => '1',
-            'residentialDelivery' => 'Y',  // Y or N
-            'modifyShipmentDateTime' => '0',
-            'OrderCutoffTime' => '10:30',
-            'shipmentOffsetDays' => '4',
-//  'storeDateTime' => '2020-03-20 15:43:04', // '2019-10-18 14:00:00',
-            'storeDateTime' => date('Y-m-d h:i:s'), // '2019-10-18 14:00:00',
-            'shipmentWeekDays' => array('1', '2', '3', '4', '5'),
-            'requestKey' => 'f20d32fa0cb09a207d570188',
-            'serverName' => 'wc.eniture-dev.com',
-            'handlingUnitWeight' => '40',
-            'maxWeightPerHandlingUnit' => '50',
+            'dont_auth' => '1'
         );
 
 // convert array to build query
