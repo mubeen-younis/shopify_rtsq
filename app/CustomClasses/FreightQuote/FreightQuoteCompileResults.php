@@ -139,9 +139,9 @@ class FreightQuoteCompileResults extends FreightQuote
     {
         $servicesWithLevel = [];
         foreach ($freightQuoteRatesResponse as $ratesResponse) {
-            /*   if ($this->skipService($ratesResponse)) {
-                   continue;
-               }*/
+            if ($this->skipService($ratesResponse)) {
+                continue;
+            }
             $this->priceDetails = [];
             $responsePrice = $ratesResponse->totalNetCharge ?? 0;
             $serviceLevel = "Standard";
