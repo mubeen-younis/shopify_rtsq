@@ -114,6 +114,10 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         Route::post('/delete_box', [\App\Http\Controllers\SbsController::class, 'deleteBox']);
         Route::post('/update_box_status', [\App\Http\Controllers\SbsController::class, 'updateBoxStatus']);
 
+        // FDO COnnection Routes
+        Route::post('/connect_fdo', [\App\Http\Controllers\Fdo\FdoConnectionController::class, 'connectFdo']);
+
+
     });
 });
 Route::post('/export_products', [\App\Http\Controllers\CsvController::class, 'exportProductsShopify']);
