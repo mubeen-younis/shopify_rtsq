@@ -56,7 +56,7 @@ class FdoConnectionController extends Controller
 
     public function buildFdoExternalUrl($companyId, $storeUrl)
     {
-        $apiKey = config('app.SHOPIFY_CLIENT_ID');;
+        $apiKey = config('app.SHOPIFY_CLIENT_ID');
         $request = ['company' => $companyId,
             'shopify_store_url' => $storeUrl,
             'api_key' => $apiKey,
@@ -66,5 +66,19 @@ class FdoConnectionController extends Controller
         return $externalUrl;
     }
 
-    
+    public function checkFdoConnectivity(Request $request)
+    {
+        $fdoConnection = FdoStore::checkFdoConnectivity($request->store_id);
+        if (blank($fdoConnection)) {
+            return responseContent(arrayOfResponse(true, 'Not connected to Fdo'));
+        }
+        if ($fdoConnection['status'] == false) {
+            return responseContent(arrayOfResponse(true, 'Previously connected to Fdo'));
+        }
+        return responseContent(arrayOfResponse(false, '', ['fdo' => $fdoConnection]));
+
+
+    }
+
+
 }

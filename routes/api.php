@@ -116,6 +116,7 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
 
         // FDO COnnection Routes
         Route::post('/connect_fdo', [\App\Http\Controllers\Fdo\FdoConnectionController::class, 'connectFdo']);
+        Route::get('/check_fdo_connectivity_status', [\App\Http\Controllers\Fdo\FdoConnectionController::class, 'checkFdoConnectivity']);
 
 
     });
