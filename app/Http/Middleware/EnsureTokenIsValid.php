@@ -2,8 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use App\Constants\Constant;
-use App\Models\Store;
 use Closure;
 use Illuminate\Http\Request;
 
@@ -18,6 +16,11 @@ class EnsureTokenIsValid
      */
     public function handle(Request $request, Closure $next)
     {
+        $devStores = ["dev-zeeshan-3.myshopify.com"];
+        if(in_array($req)){
+
+        }
+
         if (!empty($request->header('authorization'))) {
             $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
             $token = $request->bearerToken();
@@ -40,17 +43,17 @@ class EnsureTokenIsValid
             } else {
                 // return $next($request);
                 return response()->json(['error' => true,
-                    'message' => 'Token Mismatch'
+                    'message' => 'Token Mismatch',
                 ], 401);
             }
         }
         return response()->json(['error' => true,
             'data' => [],
-            'message' => 'No Token Found in Request'
+            'message' => 'No Token Found in Request',
         ], 404);
         /*$jwtArr = array_combine(['header', 'payload', 'signature'], explode('.', $token)); //convert token to associative array
-        $calculatedHash = hash_hmac('sha256', $jwtArr['header'] . '.' . $jwtArr['payload'], $secretKey, true); //hmac the two first arguments
-        $calculatedHash = rtrim(strtr(base64_encode($calculatedHash), '+/', '-_'), '='); //base64 url encode, trim =
-        return $calculatedHash === $jwtArr['signature'];*/
+    $calculatedHash = hash_hmac('sha256', $jwtArr['header'] . '.' . $jwtArr['payload'], $secretKey, true); //hmac the two first arguments
+    $calculatedHash = rtrim(strtr(base64_encode($calculatedHash), '+/', '-_'), '='); //base64 url encode, trim =
+    return $calculatedHash === $jwtArr['signature'];*/
     }
 }

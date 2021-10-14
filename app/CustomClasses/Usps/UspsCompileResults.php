@@ -1,6 +1,5 @@
 <?php
 
-
 namespace App\CustomClasses\Usps;
 
 use App\Http\Traits\ProvidersHelperTrait;
@@ -79,7 +78,10 @@ class UspsCompileResults extends Usps
             $this->isShipmentHazardous = data_get($allOriginAndItems, $locId . '.location_info.is_hazardous', false);
             $activeServices = $this->getActiveDomesticOrInternationalServices($originAndItems);
             $servicesArr = [];
+
+            dd($types);
             foreach ($types as $type => $servicesResponse) {
+
                 Log::info('Fedex SMall Response By Type : ' . $type . ' :' . $servicesResponse);
                 $servicesResponse = jsonDecode($servicesResponse);
                 if (self::isErrorExists($servicesResponse)) {
@@ -90,9 +92,11 @@ class UspsCompileResults extends Usps
                     $servicesArr = array_merge($servicesArr, $serviceTypeArr);
                 }
             }
+
             if (blank($servicesArr)) {
                 continue;
             }
+
             $this->setCheapestFromShipment($servicesArr, $locId);
             $groups[$locId] = $servicesArr;
         }
@@ -124,11 +128,10 @@ class UspsCompileResults extends Usps
         return array_values($multiResp);
     }
 
-
     public function getServicesRates($ratesResponse, $serviceType, $activeServices, $locId, $originAndItems)
     {
         $isError = (isset($ratesResponse->HighestSeverity) && !isset($ratesResponse->RateReplyDetails)) ||
-            (!isset($ratesResponse->q)) || isset($ratesResponse->Error) || isset($ratesResponse->q->Error);
+        (!isset($ratesResponse->q)) || isset($ratesResponse->Error) || isset($ratesResponse->q->Error);
 
         if ($isError) {
             return '';
@@ -146,18 +149,21 @@ class UspsCompileResults extends Usps
 
         if (isset($services->ServiceType)) {
             $rate = $this->setServiceRates($services, $activeServices, $ratesResponse, $requestParams);
-            if (!blank($rate))
+            if (!blank($rate)) {
                 $shipmentRates[] = $rate;
+            }
+
         } else {
             foreach ($services as $service) {
                 $rate = $this->setServiceRates($service, $activeServices, $ratesResponse, $requestParams);
-                if (!blank($rate))
+                if (!blank($rate)) {
                     $shipmentRates[] = $rate;
+                }
+
             }
         }
         return $shipmentRates;
     }
-
 
     public function setServiceRates($serviceDetail, $activeServices, $ratesResponse, $params = array())
     {
@@ -167,8 +173,8 @@ class UspsCompileResults extends Usps
         $service = $this->ratedShipmentDetails($service);
         $service = reset($service);
         $monetaryValue = (isset($service->ShipmentRateDetail->TotalNetCharge->Amount)) ?
-            $service->ShipmentRateDetail->TotalNetCharge->Amount :
-            ((isset($service->RatedPackages->PackageRateDetail->NetCharge->Amount)) ? $service->RatedPackages->PackageRateDetail->NetCharge->Amount : array('error' => 'error'));
+        $service->ShipmentRateDetail->TotalNetCharge->Amount :
+        ((isset($service->RatedPackages->PackageRateDetail->NetCharge->Amount)) ? $service->RatedPackages->PackageRateDetail->NetCharge->Amount : array('error' => 'error'));
         if (
             isset($this->currency) &&
             isset($service->ShipmentRateDetail->TotalBaseCharge->Currency) &&
@@ -208,17 +214,17 @@ class UspsCompileResults extends Usps
                 }
 
                 /*     $isAirService = in_array($serviceDetail->ServiceType, $this->airServices);
-                     $this->rates[] = array(
-                         'service_name' => $serviceName,
-                         'service_code' => ($params['req_type'] == 'one_rate') ? $serviceCode . '_onerate' :
-                             ($isAirService ? $serviceCode . '_air' : $serviceCode . '_normal'),
-                         'total_price' => $price,
-                         'req_type' => $isAirService == 1 && $params['req_type'] == 'normal' ? 'air' : ($params['req_type'] == 'one_rate' ? 'onerate' : $params['req_type']),
-                         'currency' => $this->currency,
-                         'description' => (isset($description)) ? $description : '',
-                         's_type' => $this->isAutoResidential ? 'r' : null,
-                         'scac_code' => $serviceDetail->ServiceType
-                     );*/
+                $this->rates[] = array(
+                'service_name' => $serviceName,
+                'service_code' => ($params['req_type'] == 'one_rate') ? $serviceCode . '_onerate' :
+                ($isAirService ? $serviceCode . '_air' : $serviceCode . '_normal'),
+                'total_price' => $price,
+                'req_type' => $isAirService == 1 && $params['req_type'] == 'normal' ? 'air' : ($params['req_type'] == 'one_rate' ? 'onerate' : $params['req_type']),
+                'currency' => $this->currency,
+                'description' => (isset($description)) ? $description : '',
+                's_type' => $this->isAutoResidential ? 'r' : null,
+                'scac_code' => $serviceDetail->ServiceType
+                );*/
                 $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
                 $serviceArr['description'] = $description;
                 $serviceArr['accessorials'] = $this->isAutoResidential ? ['R'] : [];
@@ -233,7 +239,6 @@ class UspsCompileResults extends Usps
         }
         return [];
     }
-
 
     /**
      * Checks Customer wants negotiated or non negotiated rates
@@ -250,7 +255,6 @@ class UspsCompileResults extends Usps
         return $selectedRates;
     }
 
-
     /**
      * checks if we need this skip this service for any reason
      *
@@ -266,9 +270,9 @@ class UspsCompileResults extends Usps
             'FEDEX_GROUND',
             'GROUND_HOME_DELIVERY',
             // Premium Services Ticket#186818001
-//            'HOME_DELIVERY_DATE_CERTAIN',
-//            'HOME_DELIVERY_EVENING',
-//            'HOME_DELIVERY_APPOINTMENT',
+            //            'HOME_DELIVERY_DATE_CERTAIN',
+            //            'HOME_DELIVERY_EVENING',
+            //            'HOME_DELIVERY_APPOINTMENT',
         );
         if (!empty($this->quoteSettings['number_of_transit_days']) && in_array($service->ServiceType, $groundServices)) {
             $transitDays = ($this->quoteSettings['ground_transit_time_restriction'] == 2) ? (isset($service->CalenderDaysInTransit) ? $service->CalenderDaysInTransit : 0) : (isset($service->TransitTimeInDays) ? $service->TransitTimeInDays : 0);
@@ -294,7 +298,6 @@ class UspsCompileResults extends Usps
         return ProvidersHelperTrait::getEnabledServices($activeServices);
     }
 
-
     public function addCarrierServiceMarkupVal($monetaryValue, $serviceType)
     {
         $markupVal = $this->getCarrierServiceMarkupVal($serviceType, $this->quoteSettings['markups']);
@@ -306,7 +309,6 @@ class UspsCompileResults extends Usps
         return $price;
     }
 
-
     public function getCarrierServiceMarkupVal($code, $markup)
     {
         $type = $this->isShipmentInternational ? '_INT_mark' : '_mark';
@@ -315,13 +317,11 @@ class UspsCompileResults extends Usps
         return $markupFee;
     }
 
-
     public function getOneRateServices()
     {
         return ProvidersHelperTrait::getEnabledServices($this->quoteSettings['services']['one_rate'] ?? []);
 
     }
-
 
     /**
      * Check whether the service is enable on the quote settings
@@ -354,7 +354,7 @@ class UspsCompileResults extends Usps
                 'service_name' => $label . $transit,
                 'service_code' => Str::orderedUuid()->toString(),
                 'total_price' => $servicePrice,
-                'currency' => $this->currency
+                'currency' => $this->currency,
             ];
         } catch (\Exception $exception) {
             Log::info('Exception on Getting Service');
@@ -362,7 +362,6 @@ class UspsCompileResults extends Usps
         }
 
     }
-
 
     public static function isErrorExists($ratesResponse)
     {
@@ -373,7 +372,6 @@ class UspsCompileResults extends Usps
         return false;
     }
 
-
     public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
         try {
@@ -383,9 +381,7 @@ class UspsCompileResults extends Usps
             // dd(2, $array, $column, $toSumColumn);
         }
 
-
     }
-
 
     public function getDeliveryEstimates($serviceDetail)
     {
@@ -414,12 +410,12 @@ class UspsCompileResults extends Usps
         // If origin country code is not equal to destination country code, it means international delivery.
         if ($this->isShipmentInternational) {
             $descriptionLine = !blank($this->quoteSettings['international_service_description']) ?
-                $this->quoteSettings['international_service_description'] : $descriptionLine;
+            $this->quoteSettings['international_service_description'] : $descriptionLine;
         }
         return $descriptionLine;
     }
 
-    function fedexSmallServiceNames($rawService, $params = array())
+    public function fedexSmallServiceNames($rawService, $params = array())
     {
         switch ($rawService) {
             case 'FIRST_OVERNIGHT':

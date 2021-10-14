@@ -43,6 +43,17 @@ class Endpoints
         }
     }
 
+    public static function getUspsEndpoint()
+    {
+        if (App::environment('local')) {
+            return self::$wsDevEndpoint;
+        } elseif (App::environment('staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'ws060.eniture.com';
+        }
+    }
+
     public static function getFedexSmallEndpoint($test = 0)
     {
         if ($test == 1) {
@@ -50,7 +61,6 @@ class Endpoints
         }
         return 'ws025.eniture.com/s/fedex/fedex_shipment_rates.php';
     }
-
 
     public static function getCdnLogEndpoint()
     {
@@ -62,7 +72,6 @@ class Endpoints
             return 'eniture.com/ws/index.php';
         }
     }
-
 
     public static function getTmsLogEndpoint()
     {
@@ -101,7 +110,6 @@ class Endpoints
     {
         return 'https://maps.googleapis.com/maps/api/geocode/json';
     }
-
 
     public static function carrierServiceUrl()
     {
