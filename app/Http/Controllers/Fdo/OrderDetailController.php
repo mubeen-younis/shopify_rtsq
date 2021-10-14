@@ -140,6 +140,7 @@ class OrderDetailController extends Controller
         $shipDetails['ship_type'] = preg_replace('/[0-9]+/', '', trim($locId)) == 'd' ? 'Dropship' : 'Warehouse';
         $shipDetails['app_id'] = $providerDetails['id'] ?? null;
         $shipDetails['app_name'] = $providerDetails['name'] ?? null;
+        $shipDetails['carrier_name'] = $providerDetails['name'] ?? null;
         $shipDetails['address'] = $this->getOriginDetails($shipment['origin']);
         $shipDetails['accessorials'] = $this->getAccesorials($shipment['service']['accessorials']);
         $shipDetails['service_name'] = $this->checkoutServiceDetails['service_name'] ?? null;
@@ -158,7 +159,8 @@ class OrderDetailController extends Controller
      */
     public function getOriginDetails($origin)
     {
-
+        $origin['postal_code'] = $origin['zip_code'];
+        unset($origin['zip_code']);
         return $origin;
     }
 
@@ -169,7 +171,7 @@ class OrderDetailController extends Controller
      */
     public function getAccesorials($accessorials)
     {
-        return $accessorials;
+        return jsonEncode($accessorials);
     }
 
 
@@ -180,7 +182,19 @@ class OrderDetailController extends Controller
      */
     public function getItemDetails($providerDetails, $shipment)
     {
-        return $shipment['items'];
+        $formattedItems = [];
+        foreach ($shipment['items'] as $item) {
+            $item['product_widht'] = $item['weight'];
+            $item['product_height'] = $item['height'];
+            $item['product_length'] = $item['length'];
+            $item['product_weight'] = $item['weight'];
+            $item['ship_as_own_package'] = $item['item_ship_as'];
+            $item['allow_v_rotate'] = $item['allow_vertically'];
+            $filtered = Arr::except($item, ['price', 'weight', 'height', 'length', 'weight', 'item_ship_as', 'allow_vertically']);
+            $formattedItems[] = $filtered;
+        }
+        return $formattedItems;
+
     }
 
 

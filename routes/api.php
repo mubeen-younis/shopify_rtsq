@@ -132,6 +132,8 @@ Route::get('/run_commands', [\App\Http\Controllers\CommandsController::class, 'r
 ///////////////////////////////////////////////////////////////////////////--FDO  ROUTES-////////////////////////////////////
 
 Route::group(['prefix' => 'fdo', 'middleware' => \App\Http\Middleware\FdoVerification::class], function () {
+    Route::post('check_rtsq_connection', [\App\Http\Controllers\Fdo\FdoConnectionController::class, 'checkConnection'])->withoutMiddleware([\App\Http\Middleware\FdoVerification::class]);
+    Route::post('it', [\App\Http\Controllers\Fdo\FdoConnectionController::class, 'updateFdoStoreConnection'])->withoutMiddleware([\App\Http\Middleware\FdoVerification::class]);
     Route::get('/locations.json', [\App\Http\Controllers\Fdo\LocationsController::class, 'getLocations']);
     Route::get('/boxes.json', [\App\Http\Controllers\Fdo\SbsController::class, 'getBoxes']);
     Route::get('/product/{pro_id}/{variant_id}.json', [\App\Http\Controllers\Fdo\ProductsController::class, 'getProductDetail']);
