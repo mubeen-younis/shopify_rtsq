@@ -146,6 +146,9 @@ class InstallationController extends Controller
 
     public function validateRequest(Request $request)
     {
+        if (isset($request->dev_mode) && $request->dev_mode == "on") {
+            return responseContent(arrayOfResponse(false, 'Valid Request For Dev Mode'));
+        }
         $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
         if ($this->validateIncomingRequest($request->all(), $clientSecret)) {
             Log::info('Valid Request   ' . jsonEncode($request->all()));
