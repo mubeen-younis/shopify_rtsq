@@ -24,4 +24,9 @@ class FdoStore extends Model
     {
         return optional(self::where('store_id', $storeId)->first())->toArray() ?? [];
     }
+
+    public static function updateFdoStore($storeId, $status)
+    {
+        self::where('store_id', $storeId)->update(['status' => $status]);
+    }
 }

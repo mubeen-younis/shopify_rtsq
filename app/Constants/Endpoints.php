@@ -154,4 +154,15 @@ class Endpoints
         }
 
     }
+
+
+    public static function fdoDisconnectUrl()
+    {
+        if (App::environment('production')) {
+            return "https://freightdesk.online/disconnect-shopify-connection";
+        } else {
+            return "https://freightdesk.eniture-qa.com/disconnect-shopify-connection";
+        }
+
+    }
 }

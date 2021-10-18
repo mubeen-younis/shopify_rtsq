@@ -19,6 +19,7 @@ class OrderDetailController extends Controller
     protected $orderWidgetData;
     protected $checkoutServiceDetails;
     protected $quotesResponse;
+    protected $packagingId;
 
 
     public function __construct()
@@ -26,6 +27,7 @@ class OrderDetailController extends Controller
         $this->orderWidgetData = [];
         $this->checkoutServiceDetails = [];
         $this->quotesResponse = [];
+        $this->packagingId = null;
     }
 
 
@@ -55,7 +57,7 @@ class OrderDetailController extends Controller
      */
     public function formatOrderData($orderWidgetDataDb)
     {
-        $packagingId = $orderWidgetDataDb['packaging_id'] ?? null;
+        $this->packagingId = $orderWidgetDataDb['packaging_id'] ?? null;
         $installedProviderId = $orderWidgetDataDb['installed_provider_id'] ?? null;
         $quoteRequestId = $orderWidgetDataDb['store_quote_request_id'] ?? null;
         $this->setQuotesResponse($quoteRequestId);
@@ -149,6 +151,9 @@ class OrderDetailController extends Controller
         $shipDetails['hold_at_terminal_info'] = [];
         $shipDetails['product_level_markup'] = null;
         $shipDetails['loc_code'] = $locId;
+        if ($providerDetails['type'] == 1) {
+            $shipDetails['packing_detail'] = FdoPackaging::getPackagingDetail($locId,$this->packagingId);
+        }
         return $shipDetails;
     }
 

@@ -19,6 +19,14 @@ class Store extends Model
         return optional($store)->access_token;
     }
 
+    public static function isStoreAnRtsqUser($shop)
+    {
+        $store = self::where('store_url', $shop)
+            ->where('status', 1)
+            ->select('id')->exists();
+        return $store;
+    }
+
     public static function getStoreIdFromShop($shop)
     {
 
