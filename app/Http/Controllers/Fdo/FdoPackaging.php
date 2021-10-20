@@ -33,7 +33,7 @@ class FdoPackaging
         if (blank($allBoxes)) {
             return [];
         }
-        return ['boxes' => $allBoxes];
+        return ['all_boxes_rtsq' => $allBoxes];
     }
 
 
