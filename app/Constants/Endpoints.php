@@ -86,6 +86,17 @@ class Endpoints
         }
     }
 
+    public static function getFreightQuoteEndpoint()
+    {
+        if (App::environment('local')) {
+            return self::$wsDevEndpoint;
+        } elseif (App::environment('staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'ws054.eniture.com';
+        }
+    }
+
     public static function smartyEndpoint()
     {
         return 'https://api.smartystreets.com/street-address';
