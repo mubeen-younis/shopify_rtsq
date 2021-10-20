@@ -145,4 +145,35 @@ class Endpoints
         return "https://eu.api.3dbinpacking.com/packer/packIntoMany";
 
     }
+
+    public static function fdoValidateCompanyUrl()
+    {
+        if (App::environment('production')) {
+            return "https://freightdesk.online/validate-company";
+        } else {
+            return "https://freightdesk.eniture-qa.com/validate-company";
+        }
+
+    }
+
+    public static function fdoShopifyConUrl()
+    {
+        if (App::environment('production')) {
+            return "https://freightdesk.online/fdo-connectivity-to-shopify";
+        } else {
+            return "https://freightdesk.eniture-qa.com/fdo-connectivity-to-shopify";
+        }
+
+    }
+
+
+    public static function fdoDisconnectUrl()
+    {
+        if (App::environment('production')) {
+            return "https://freightdesk.online/disconnect-shopify-connection";
+        } else {
+            return "https://freightdesk.eniture-qa.com/disconnect-shopify-connection";
+        }
+
+    }
 }
