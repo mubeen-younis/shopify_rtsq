@@ -181,6 +181,15 @@ if (!function_exists('getUuid')) {
     }
 }
 
+if (!function_exists('nestedLowercase')) {
+    function nestedLowercase($value)
+    {
+        if (is_array($value)) {
+            return array_map('nestedLowercase', $value);
+        }
+        return strtolower($value);
+    }
+}
 
 
 
