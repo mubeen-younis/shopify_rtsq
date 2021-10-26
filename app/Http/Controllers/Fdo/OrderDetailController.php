@@ -144,7 +144,7 @@ class OrderDetailController extends Controller
         $shipDetails['app_name'] = $providerDetails['name'] ?? null;
         $shipDetails['carrier_name'] = $providerDetails['name'] ?? null;
         $shipDetails['address'] = $this->getOriginDetails($shipment['origin']);
-        $shipDetails['accessorials'] = $this->getAccesorials($shipment['service']['accessorials']);
+        $shipDetails['accessorials'] = $this->getAccesorials($shipment['origin'], $shipment['service']['accessorials']);
         $shipDetails['service_name'] = $this->checkoutServiceDetails['service_name'] ?? null;
         $shipDetails['quote_id'] = "";
         $shipDetails['account_number'] = null;
@@ -152,7 +152,7 @@ class OrderDetailController extends Controller
         $shipDetails['product_level_markup'] = null;
         $shipDetails['loc_code'] = $locId;
         if ($providerDetails['type'] == 1) {
-            $shipDetails['packing_detail'] = FdoPackaging::getPackagingDetail($locId,$this->packagingId);
+            $shipDetails['packing_detail'] = FdoPackaging::getPackagingDetail($locId, $this->packagingId);
         }
         return $shipDetails;
     }
@@ -174,9 +174,13 @@ class OrderDetailController extends Controller
      * @param $accessorials
      * @return mixed
      */
-    public function getAccesorials($accessorials)
+    public function getAccesorials($originDetails, $accessorials)
     {
-        return jsonEncode($accessorials);
+        $accs = [];
+        $accs['residential'] = in_array('R', $accessorials);
+        $accs['liftgate'] = in_array('L', $accessorials);
+        $accs['hazmat'] = $originDetails['is_hazardous'] == 0 ? false : true;
+        return jsonEncode($accs);
     }
 
 
