@@ -85,7 +85,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
             }
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $serviceArr = [];
-            $tmsCarrierRates = collect($tmsCarrierRates)->except(['residentialStatus', 'liftGateStatus']);
+            $tmsCarrierRates = collect($tmsCarrierRates)->except(['residentialStatus', 'liftGateStatus', 'debug']);
             foreach ($tmsCarrierRates as $carrierId => $ratesResponse) {
                 if (self::isErrorExists($ratesResponse) || blank($ratesResponse)) {
                     continue;
