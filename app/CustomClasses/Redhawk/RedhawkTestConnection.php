@@ -29,11 +29,10 @@ class RedhawkTestConnection
     public function getTestConResponse($params)
     {
         $request = self::getRequest($params);
-        Log::info('FreightQuote Test Connection Request- ' . jsonEncode($request));
-        Log::info('FreightQuote Test Connection Endpoint- ' . $request['endpoint']);
+        Log::info('Redhawk Test Connection Request- ' . jsonEncode($request));
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
-        Log::info('FreightQuote Test Connection Response- ' . jsonEncode($providerResp));
+        Log::info('Redhawk Test Connection Response- ' . jsonEncode($providerResp));
         $providerResp = jsonDecode($providerResp['response'], true);
         if ((isset($providerResp['severity']) && $providerResp['severity'] == "ERROR") || blank($providerResp)) {
             $message = /*$providerResp['Message'] ??*/
@@ -45,27 +44,43 @@ class RedhawkTestConnection
 
     public static function getRequest($params)
     {
-        $endPoint = self::$protocol . Endpoints::getFreightQuoteEndpoint();
+        $endPoint = self::$protocol . Endpoints::getRedhawkEndpoint();
         $data = array(
             'platform' => 'shopify',
             'server_name' => $params['store_url'] ?? '',
-            'carrierName' => 'b2b',
+            'carrierName' => 'redhawk',
             'carrier_mode' => 'test',
-            'name' => $params['username'] ?? '',
+            'customerId' =>$params['customer_id'] ?? '' ,
+            'username' => $params['username'] ?? '',
             'password' => $params['password'] ?? '',
-            //------------------------------------------------
-            'receiverCity' => 'Fayetteville',
-            'receiverState' => 'GA',
-            'receiverZip' => '30215',
+            'addressLine' => '',
+            'receiverCity' => 'Forest Hill',
+            'receiverState' => 'TX',
+            'receiverZip' => '76140',
             'receiverCountryCode' => 'US',
-            'senderCity' => 'Chicago',
-            'senderState' => 'IL',
-            'senderZip' => '60701',
+            'senderCity' => 'Denver',
+            'senderState' => 'PA',
+            'senderZip' => '17517',
             'senderCountryCode' => 'US',
-            'accessorial' => [],
+            'accessorial' =>
+                array (
+                    'delv_liftgate' => 'Liftgate Delivery',
+                ),
             'commdityDetails' =>
                 self::getLineItems(),
-            'dont_auth' => '1'
+            'hazmatMaterial' => 'Y', // Y / N ,
+            'dont_auth' => '1',
+            'residentialDelivery' => 'Y',  // Y or N
+            'modifyShipmentDateTime' => '1',
+            'OrderCutoffTime' => '13:00',
+            'shipmentOffsetDays' => '4',
+//  'storeDateTime' => '2020-03-20 15:43:04', // '2019-10-18 14:00:00',
+            'storeDateTime' => date('Y-m-d h:i:s'), // '2019-10-18 14:00:00',
+            'shipmentWeekDays' => array('1','2','3','4','5'),
+            'requestKey' => 'f20d32fa0cb09a207d570188',
+            'handlingUnitWeight' => '40',
+            'maxWeightPerHandlingUnit' => '50',
+
         );
 
 // convert array to build query
