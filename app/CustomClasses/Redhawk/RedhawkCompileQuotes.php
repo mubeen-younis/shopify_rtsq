@@ -50,18 +50,18 @@ class RedhawkCompileQuotes extends Redhawk
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
-        $endPoint = self::$protocol . Endpoints::getFreightQuoteEndpoint();
+        $endPoint = self::$protocol . Endpoints::getRedhawkEndpoint();
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
         $quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
-        $enabledCarriers = !empty($settings['installed_carriers']) ? jsonDecode($settings['installed_carriers'], true) : [];
         self::$isLiftgateEnabled = !empty($quoteSettings) &&
         ($quoteSettings['always_quote_lift_gate_delivery'] || $quoteSettings['offer_lift_gate_delivery'] || self::$isAutoResidential && $quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
         $data = [
             'platform' => 'shopify',
             'dont_auth' => '1',
-            'carrierName' => 'b2b',
+            'carrierName' => 'redhawk',
             'carrier_mode' => 'pro', // test, pro
-            'name' => $connectionSettings['username'] ?? '',
+            'customerId' =>$connectionSettings['customer_id'] ?? '' ,
+            'username' => $connectionSettings['username'] ?? '',
             'password' => $connectionSettings['password'] ?? '',
 
 
@@ -75,6 +75,7 @@ class RedhawkCompileQuotes extends Redhawk
             'receiverZip' => self::$destination['postal_code'] ?? '',
             'receiverCountryCode' => self::getCountryCode(self::$destination['country'] ?? ''),
             'accessorial' => self::getAccessorialArray(),
+            'residentialDelivery' => self::$isResidential ? 'Y' : 'N',  // Y or N
             'commdityDetails' => self::getCommodityDetails($itemsArr),
             'hazmat' => self::$isHazardous, // Y / N ,
             'handlingUnitWeight' => isset($quoteSettings['weight_of_handling_unit']) && !blank($quoteSettings['weight_of_handling_unit']) ? $quoteSettings['weight_of_handling_unit'] : '',
@@ -94,10 +95,7 @@ class RedhawkCompileQuotes extends Redhawk
     {
         $accsArr = [];
         if (self::$isLiftgateEnabled) {
-            $accsArr['LIFTGAT'] = 'LIFTGAT';
-        }
-        if (self::$isResidential) {
-            $accsArr['RESDEL'] = 'RESDEL';
+            $accsArr['delv_liftgate'] = 'Liftgate Delivery';
         }
         if (!blank($accsArr)) {
             return array_values($accsArr);

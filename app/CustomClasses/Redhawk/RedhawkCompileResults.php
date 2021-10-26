@@ -62,6 +62,7 @@ class RedhawkCompileResults extends Redhawk
 
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
+        dd($originsRatesresponse);
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
@@ -84,16 +85,15 @@ class RedhawkCompileResults extends Redhawk
         if (count($originsRatesresponse) > 1) {
             $this->isMultiShipment = true;
         }
-        foreach ($originsRatesresponse as $locId => $fqCarrierRates) {
-
-            $fqCarrierRates = jsonDecode($fqCarrierRates);
-            Log::info('FreightQuote Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($fqCarrierRates));
-            if (self::isErrorExists($fqCarrierRates)) {
+        foreach ($originsRatesresponse as $locId => $rhCarrierRates) {
+            $rhCarrierRates = jsonDecode($rhCarrierRates);
+            Log::info('FreightQuote Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($rhCarrierRates));
+            if (self::isErrorExists($rhCarrierRates)) {
                 return [];
             }
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $serviceArr = [];
-            $ratesResponse = optional($fqCarrierRates)->q ?? null;
+            $ratesResponse = optional($rhCarrierRates)->q ?? null;
             if (blank($ratesResponse)) {
                 return [];
             }
