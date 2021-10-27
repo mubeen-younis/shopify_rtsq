@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Constants\Constant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class Locations extends Model
@@ -37,6 +38,24 @@ class Locations extends Model
             return responseContent(arrayOfResponse(true, 'No Locations Available'));
         }
         return responseContent(arrayOfResponse(false, '', ['locations' => $locations]));
+    }
+
+
+    /**
+     * @param $storeId
+     * @param $type
+     * @return array
+     */
+    public static function getLocationsForFdo($storeId, $type)
+    {
+        $typeSelect = DB::raw("(CASE WHEN type='1' THEN 'w' WHEN type='2' THEN 'd' ELSE '' END) as type");
+        $locations = self::select($typeSelect, 'id', 'city', 'zip_code as zip', 'country as country_code', 'state as province_code', 'nickname as name')
+            ->where('store_id', $storeId);
+        if (!blank($type)) {
+            $locations = $locations->where('type', $type);
+        }
+        return optional($locations->get())->toArray() ?? [];
+
     }
 
     public static function locations($warehouseWhere)

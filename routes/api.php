@@ -114,6 +114,12 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         Route::post('/delete_box', [\App\Http\Controllers\SbsController::class, 'deleteBox']);
         Route::post('/update_box_status', [\App\Http\Controllers\SbsController::class, 'updateBoxStatus']);
 
+        // FDO COnnection Routes
+        Route::post('/connect_fdo', [\App\Http\Controllers\Fdo\FdoConnectionController::class, 'connectFdo']);
+        Route::get('/check_fdo_connectivity_status', [\App\Http\Controllers\Fdo\FdoConnectionController::class, 'checkFdoConnectivity']);
+        Route::post('/disconnect_fdo', [\App\Http\Controllers\Fdo\FdoConnectionController::class, 'disconnectFdo']);
+
+
     });
 });
 Route::post('/export_products', [\App\Http\Controllers\CsvController::class, 'exportProductsShopify']);
@@ -123,6 +129,25 @@ Route::get('/test_hit', [LocationsController::class, 'testHit']);
 
 //Route::get('/import_customer_data', [\App\Http\Controllers\QuoteController::class, 'importCustomerData']);
 Route::get('/run_commands', [\App\Http\Controllers\CommandsController::class, 'runCommand']);
+
+
+///////////////////////////////////////////////////////////////////////////--FDO  ROUTES-////////////////////////////////////
+
+Route::group(['prefix' => 'fdo', 'middleware' => \App\Http\Middleware\FdoVerification::class], function () {
+    Route::post('check_rtsq_connection', [\App\Http\Controllers\Fdo\FdoConnectionController::class, 'checkStoreIsRtsqUser'])->withoutMiddleware([\App\Http\Middleware\FdoVerification::class]);
+    Route::post('update_fdo_store_connection', [\App\Http\Controllers\Fdo\FdoConnectionController::class, 'updateFdoStoreConnection'])->withoutMiddleware([\App\Http\Middleware\FdoVerification::class]);
+    Route::get('/locations.json', [\App\Http\Controllers\Fdo\LocationsController::class, 'getLocations']);
+    Route::get('/boxes.json', [\App\Http\Controllers\Fdo\SbsController::class, 'getBoxes']);
+    Route::get('/product/{pro_id}/{variant_id}.json', [\App\Http\Controllers\Fdo\ProductsController::class, 'getProductDetail']);
+    Route::get('/order/{order_id}.json', [\App\Http\Controllers\Fdo\OrderDetailController::class, 'getOrderDetail']);
+
+});
+
+////////////////////////////////////////////////////////////////////////////
+
+
+
+
 
 
 

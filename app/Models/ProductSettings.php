@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class ProductSettings extends Model
@@ -23,6 +24,18 @@ class ProductSettings extends Model
             return $product;
         }
         return [];
+    }
+
+    public static function getProductVariantForFdo($productId, $variantId)
+    {
+        $product = self::where(['source_product_id' => $productId, 'variant_id' => $variantId])
+            ->select('id as _id', 'source_product_id as product_id', 'variant_id', 'quote_as_ltl as freight_enable', 'quote_as_parcel as small_enable',
+                'freight_class as product_freight_class',
+                'weight as product_weight', 'width as product_widht', 'height as product_height',
+                'length as product_length', 'hazardous_enabled as hazardous_enable', 'dropship_enabled as dropship_enable', 'nmfc',
+                'dropship_location', 'sku as product_sku', DB::raw('null as hazmat_details'), DB::raw('null as handle'), DB::raw('null as hazmat_class'))
+            ->first();
+        return $product;
     }
 
 
