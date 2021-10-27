@@ -62,7 +62,6 @@ class RedhawkCompileResults extends Redhawk
 
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
-        dd($originsRatesresponse);
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
@@ -132,31 +131,31 @@ class RedhawkCompileResults extends Redhawk
         $enabledCarriersId = collect(jsonDecode($enabledCarriersJson, true))->pluck('id')->toArray();
         $enabledCarrierDetail = MultiCarrierProvider::getCarrierDetails($enabledCarriersId);
         $enabledCarriersScac = collect($enabledCarrierDetail)->pluck('scac')->toArray();
-        return array_flip($enabledCarriersScac);
+        return array_change_key_case(array_flip($enabledCarriersScac),CASE_LOWER);
     }
 
-    public function getRatesServiceArray($freightQuoteRatesResponse, $locId, $originAndItems)
+    public function getRatesServiceArray($redhawkRatesResponse, $locId, $originAndItems)
     {
         $servicesWithLevel = [];
-        foreach ($freightQuoteRatesResponse as $ratesResponse) {
+        foreach ($redhawkRatesResponse as $ratesResponse) {
             if ($this->skipService($ratesResponse)) {
                 continue;
             }
+
             $this->priceDetails = [];
             $responsePrice = $ratesResponse->totalNetCharge ?? 0;
             $serviceLevel = "Standard";
             $this->priceDetails['total_price'] = $this->addHandlingFee((str_replace(',', '', $responsePrice)),
                 $this->quoteSettings['handling_fee'] ?? 0);
             if ($this->lfgAsOptionEnable) {
-
-                $this->getLiftgatePrice($ratesResponse->surcharges);
+                $this->getLiftgatePrice($ratesResponse->accessorialCharges);
             } else {
                 // If there is no liftgate option enabled then actual price is without liftgate price
                 $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'];
             }
             $deliveryEstimates = !empty($this->quoteSettings['show_delivery_estimate']) ? (!empty($ratesResponse->transitDays) ? $ratesResponse->transitDays : 0) : 0;
             $transit = ($deliveryEstimates > 0) ? " (Estimated transit time of " . $deliveryEstimates . " business days.)" : "";
-            $label = $ratesResponse->serviceDesc ? $ratesResponse->serviceDesc : 'Freight ';
+            $label = $ratesResponse->carrierName ?? 'Freight ';
             $serviceArr['normal'] = $this->getServiceArray($label, $transit, $this->priceDetails['total_price_without_liftgate'], $serviceLevel);
             $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
             $serviceArr['normal']['service_name'] = $this->isAutoResidential ?
@@ -165,8 +164,8 @@ class RedhawkCompileResults extends Redhawk
             $serviceArr['normal']['description'] = $this->isAutoResidential ?
                 $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
             $serviceArr['normal']['accessorials'] = $this->getAccessorials();
-            $serviceArr['normal']['scac'] = strtolower($ratesResponse->serviceType);
-            $serviceArr['normal']['quote_id'] = $ratesResponse->carrierOptionId;
+            $serviceArr['normal']['scac'] = strtolower($ratesResponse->carrierName);
+            $serviceArr['normal']['quote_id'] = $ratesResponse->quoteId;
             $serviceArr['normal']['transit'] = $this->isAutoResidential ? $transit . $suffix : $transit;
             // For Order Widget
             $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
@@ -178,8 +177,8 @@ class RedhawkCompileResults extends Redhawk
                 $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'] . ' (R|L)' : $serviceArr['liftgate']['service_name'] . ' (L)';
                 $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
                 $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
-                $serviceArr['liftgate']['scac'] = strtolower($ratesResponse->serviceType);
-                $serviceArr['liftgate']['quote_id'] = $ratesResponse->carrierOptionId;
+                $serviceArr['liftgate']['scac'] = strtolower($ratesResponse->carrierName);
+                $serviceArr['liftgate']['quote_id'] = $ratesResponse->quoteId;
                 $serviceArr['liftgate']['transit'] = $this->isAutoResidential ? $transit . ' (R|L)' : $transit . ' (L)';
 
                 // For Order Widget
@@ -196,7 +195,7 @@ class RedhawkCompileResults extends Redhawk
 
     public function skipService($service)
     {
-        if (!isset($this->enabledCarriers[strtolower($service->serviceType)])) {
+        if (!isset($this->enabledCarriers[strtolower(str_replace(' ', '_', $service->carrierName))])) {
             return true;
         }
         return false;
@@ -218,12 +217,14 @@ class RedhawkCompileResults extends Redhawk
 
     public function getLiftgatePrice($surchargeDetail)
     {
-        foreach ($surchargeDetail as $accessorType => $accessorValue) {
-            if ($accessorType == 'liftgateFee' && !empty($accessorValue)) {
-                $this->priceDetails['liftgate'] = $accessorValue;
-                $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $this->priceDetails['liftgate'];
-            }
+        if (isset($surchargeDetail->liftgateFee)) {
+            $this->priceDetails['liftgate'] = $surchargeDetail->liftgateFee;
+            $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $this->priceDetails['liftgate'];
+        } else {
+            $this->priceDetails['liftgate'] = 0;
+            $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $this->priceDetails['liftgate'];
         }
+
     }
 
 

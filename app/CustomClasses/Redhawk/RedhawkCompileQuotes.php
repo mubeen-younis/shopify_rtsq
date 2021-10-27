@@ -60,7 +60,7 @@ class RedhawkCompileQuotes extends Redhawk
             'dont_auth' => '1',
             'carrierName' => 'redhawk',
             'carrier_mode' => 'pro', // test, pro
-            'customerId' =>$connectionSettings['customer_id'] ?? '' ,
+            'customerId' => $connectionSettings['customer_id'] ?? '',
             'username' => $connectionSettings['username'] ?? '',
             'password' => $connectionSettings['password'] ?? '',
 
@@ -84,7 +84,6 @@ class RedhawkCompileQuotes extends Redhawk
             'requestKey' => md5(time()),
             'serverName' => self::$shop,
         ];
-
         return CarrierProviders::getRequestArray($endPoint, $data, []);
 
 
@@ -96,9 +95,6 @@ class RedhawkCompileQuotes extends Redhawk
         $accsArr = [];
         if (self::$isLiftgateEnabled) {
             $accsArr['delv_liftgate'] = 'Liftgate Delivery';
-        }
-        if (!blank($accsArr)) {
-            return array_values($accsArr);
         }
         return $accsArr;
 
