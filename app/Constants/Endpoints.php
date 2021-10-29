@@ -98,6 +98,17 @@ class Endpoints
         } elseif (App::environment('staging')) {
             return self::$wsQaEndpoint;
         } else {
+            return 'ws077.eniture.com';
+        }
+    }
+
+    public static function getFreightQuoteEndpoint()
+    {
+        if (App::environment('local')) {
+            return self::$wsDevEndpoint;
+        } elseif (App::environment('staging')) {
+            return self::$wsQaEndpoint;
+        } else {
             return 'ws054.eniture.com';
         }
     }
