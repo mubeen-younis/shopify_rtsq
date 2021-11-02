@@ -102,6 +102,18 @@ class Endpoints
         }
     }
 
+    public static function getEchoEndpoint()
+    {
+        if (App::environment('local')) {
+            return self::$wsDevEndpoint;
+        } elseif (App::environment('staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            // TODO: Need to add
+            return 'ws077.eniture.com';
+        }
+    }
+
     public static function getFreightQuoteEndpoint()
     {
         if (App::environment('local')) {
