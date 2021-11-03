@@ -23,7 +23,7 @@ class EchoCompileQuotes extends EchoLogistics
      */
     protected static $isAutoResidential = false;
 
-    protected static $isHazardous = 'N';
+    protected static $isHazardous = false;
 
     public static function getQuotesRequest($settings, $objectData)
     {
@@ -74,8 +74,7 @@ class EchoCompileQuotes extends EchoLogistics
             'receiverState' => self::$destination['province'] ?? '',
             'receiverZip' => self::$destination['postal_code'] ?? '',
             'receiverCountryCode' => self::getCountryCode(self::$destination['country'] ?? ''),
-            'accessorial' => self::getAccessorialArray(),
-            'residentialDelivery' => self::$isResidential ? 'Y' : 'N',  // Y or N
+            'accessorials' => self::getAccessorialArray(),
             'commdityDetails' => self::getCommodityDetails($itemsArr),
             'handlingUnitWeight' => isset($quoteSettings['weight_of_handling_unit']) && !blank($quoteSettings['weight_of_handling_unit']) ? $quoteSettings['weight_of_handling_unit'] : '',
             'maxWeightPerHandlingUnit' => isset($quoteSettings['max_weight_per_handling_unit']) && !blank($quoteSettings['max_weight_per_handling_unit']) ? $quoteSettings['max_weight_per_handling_unit'] : '',
@@ -93,7 +92,13 @@ class EchoCompileQuotes extends EchoLogistics
     {
         $accsArr = [];
         if (self::$isLiftgateEnabled) {
-            $accsArr['delv_liftgate'] = 'Liftgate Delivery';
+            $accsArr[] = 'LIFTGATEREQUIRED';
+        }
+        if (self::$isResidential) {
+            $accsArr[] = 'RESIDENTIALDELIVERY';
+        }
+        if (self::$isHazardous) {
+            $accsArr[] = 'HAZARDOUSMATERIALS';
         }
         return $accsArr;
 
@@ -113,7 +118,7 @@ class EchoCompileQuotes extends EchoLogistics
             $lineItems[$key]['lineItemLength'] = $item['length'] ?? '';
             $lineItems[$key]['lineItemNMFC'] = $item['nmfc'] ?? '';
             if ($item['hazardous_enabled'] && $item['hazardous_enabled'] == 1) {
-                self::$isHazardous = 'Y';
+                self::$isHazardous = true;
             }
 
         }

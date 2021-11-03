@@ -84,7 +84,6 @@ class EchoCompileResults extends EchoLogistics
             $this->isMultiShipment = true;
         }
         foreach ($originsRatesresponse as $locId => $echoCarrierRates) {
-
             $echoCarrierRates = jsonDecode($echoCarrierRates);
             Log::info('Echo Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($echoCarrierRates));
             if (self::isErrorExists($echoCarrierRates)) {
@@ -131,16 +130,16 @@ class EchoCompileResults extends EchoLogistics
         $enabledCarriersId = collect(jsonDecode($enabledCarriersJson, true))->pluck('id')->toArray();
         $enabledCarrierDetail = MultiCarrierProvider::getCarrierDetails($enabledCarriersId);
         $enabledCarriersScac = collect($enabledCarrierDetail)->pluck('scac')->toArray();
-        return array_change_key_case(array_flip($enabledCarriersScac),CASE_LOWER);
+        return array_change_key_case(array_flip($enabledCarriersScac), CASE_LOWER);
     }
 
     public function getRatesServiceArray($redhawkRatesResponse, $locId, $originAndItems)
     {
         $servicesWithLevel = [];
         foreach ($redhawkRatesResponse as $ratesResponse) {
-        /*    if ($this->skipService($ratesResponse)) {
-                continue;
-            }*/
+            /*    if ($this->skipService($ratesResponse)) {
+                    continue;
+                }*/
 
             $this->priceDetails = [];
             $responsePrice = $ratesResponse->TotalCharge ?? 0;
@@ -148,14 +147,14 @@ class EchoCompileResults extends EchoLogistics
             $this->priceDetails['total_price'] = $this->addHandlingFee((str_replace(',', '', $responsePrice)),
                 $this->quoteSettings['handling_fee'] ?? 0);
             if ($this->lfgAsOptionEnable) {
-                $this->getLiftgatePrice($ratesResponse->accessorialCharges);
+                $this->getLiftgatePrice($ratesResponse->Accessorials);
             } else {
                 // If there is no liftgate option enabled then actual price is without liftgate price
                 $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'];
             }
             $deliveryEstimates = !empty($this->quoteSettings['show_delivery_estimate']) ? (!empty($ratesResponse->CarrierTransitDays) ? $ratesResponse->CarrierTransitDays : 0) : 0;
             $transit = ($deliveryEstimates > 0) ? " (Estimated transit time of " . $deliveryEstimates . " business days.)" : "";
-            $label = $ratesResponse->carrierName ?? 'Freight ';
+            $label = $ratesResponse->CarrierName ?? 'Freight ';
             $serviceArr['normal'] = $this->getServiceArray($label, $transit, $this->priceDetails['total_price_without_liftgate'], $serviceLevel);
             $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
             $serviceArr['normal']['service_name'] = $this->isAutoResidential ?
@@ -164,7 +163,7 @@ class EchoCompileResults extends EchoLogistics
             $serviceArr['normal']['description'] = $this->isAutoResidential ?
                 $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
             $serviceArr['normal']['accessorials'] = $this->getAccessorials();
-            $serviceArr['normal']['scac'] = strtolower($ratesResponse->CarrierName);
+            $serviceArr['normal']['scac'] = strtolower($ratesResponse->CarrierSCAC);
             $serviceArr['normal']['transit'] = $this->isAutoResidential ? $transit . $suffix : $transit;
             // For Order Widget
             $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
@@ -176,7 +175,7 @@ class EchoCompileResults extends EchoLogistics
                 $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'] . ' (R|L)' : $serviceArr['liftgate']['service_name'] . ' (L)';
                 $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
                 $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
-                $serviceArr['liftgate']['scac'] = strtolower($ratesResponse->carrierName);
+                $serviceArr['liftgate']['scac'] = strtolower($ratesResponse->CarrierSCAC);
                 $serviceArr['liftgate']['transit'] = $this->isAutoResidential ? $transit . ' (R|L)' : $transit . ' (L)';
 
                 // For Order Widget
@@ -215,12 +214,14 @@ class EchoCompileResults extends EchoLogistics
 
     public function getLiftgatePrice($surchargeDetail)
     {
-        if (isset($surchargeDetail->liftgateFee)) {
-            $this->priceDetails['liftgate'] = $surchargeDetail->liftgateFee;
-            $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $this->priceDetails['liftgate'];
-        } else {
-            $this->priceDetails['liftgate'] = 0;
-            $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $this->priceDetails['liftgate'];
+        foreach ($surchargeDetail as $accessor) {
+            if ($accessor->Type == 'LIFTGATEDELIVERYREQUIRED' && !empty($accessor->Charge)) {
+                $this->priceDetails['liftgate'] = $accessor->Charge;
+                $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $this->priceDetails['liftgate'];
+            }else{
+                $this->priceDetails['liftgate'] = 0;
+                $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $this->priceDetails['liftgate'];
+            }
         }
 
     }
