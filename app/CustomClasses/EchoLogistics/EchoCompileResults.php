@@ -144,8 +144,9 @@ class EchoCompileResults extends EchoLogistics
             $this->priceDetails = [];
             $responsePrice = $ratesResponse->TotalCharge ?? 0;
             $serviceLevel = "Standard";
-            $this->priceDetails['total_price'] = $this->addHandlingFee((str_replace(',', '', $responsePrice)),
-                $this->quoteSettings['handling_fee'] ?? 0);
+            /*$this->priceDetails['total_price'] = $this->addHandlingFee((str_replace(',', '', $responsePrice)),
+                $this->quoteSettings['handling_fee'] ?? 0);*/
+            $this->priceDetails['total_price'] = $responsePrice;
             if ($this->lfgAsOptionEnable) {
                 $this->getLiftgatePrice($ratesResponse->Accessorials);
             } else {
@@ -218,7 +219,7 @@ class EchoCompileResults extends EchoLogistics
             if ($accessor->Type == 'LIFTGATEDELIVERYREQUIRED' && !empty($accessor->Charge)) {
                 $this->priceDetails['liftgate'] = $accessor->Charge;
                 $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $this->priceDetails['liftgate'];
-            }else{
+            } else {
                 $this->priceDetails['liftgate'] = 0;
                 $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $this->priceDetails['liftgate'];
             }
@@ -269,6 +270,7 @@ class EchoCompileResults extends EchoLogistics
                 $applRatMethRates = $this->getAverage($rates);
                 break;
         }
+        $applRatMethRates = $this->addHandlingAmount3pl($applRatMethRates, $this->quoteSettings['handling_fee'] ?? 0);
         return $applRatMethRates;
     }
 
