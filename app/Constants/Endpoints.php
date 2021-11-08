@@ -86,6 +86,32 @@ class Endpoints
         }
     }
 
+
+    public static function getRedhawkEndpoint()
+    {
+        if (App::environment('local')) {
+            return self::$wsDevEndpoint;
+        } elseif (App::environment('staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'ws077.eniture.com';
+        }
+    }
+
+
+    public static function getEchoEndpoint()
+    {
+        if (App::environment('local')) {
+            return self::$wsDevEndpoint;
+        } elseif (App::environment('staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            // TODO: Need to add
+            return 'eniture.com/ws/index.php';
+        }
+    }
+
+
     public static function getFreightQuoteEndpoint()
     {
         if (App::environment('local')) {
