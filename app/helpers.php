@@ -72,12 +72,31 @@ if (!function_exists('arrayOfResponse')) {
     }
 }
 
-// TODO: Will get From DB
-if (!function_exists('WsEndpoint')) {
-    function WsEndpoint()
+if (!function_exists('fdoError')) {
+    /**
+     * @param $message
+     * @param $status
+     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     */
+    function fdoError($message, $status)
     {
-        // $url=Configuration::getKeyValue('ws_endpoint');
-        return "https://eniture-dev3.com/ws/index.php";
+        return response(['errors' => $message], $status)
+            ->header('Content-Type', 'application/json; charset=utf-8');
+    }
+}
+
+if (!function_exists('fdoSuccess')) {
+    /**
+     * Return the success response
+     *
+     * @param $content
+     * @param int $status
+     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     */
+    function fdoSuccess($content, $status = 200)
+    {
+        return response($content, $status)
+            ->header('Content-Type', 'application/json; charset=utf-8');
     }
 }
 
@@ -162,6 +181,15 @@ if (!function_exists('getUuid')) {
     }
 }
 
+if (!function_exists('nestedLowercase')) {
+    function nestedLowercase($value)
+    {
+        if (is_array($value)) {
+            return array_map('nestedLowercase', $value);
+        }
+        return strtolower($value);
+    }
+}
 
 
 

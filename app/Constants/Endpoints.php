@@ -86,6 +86,17 @@ class Endpoints
         }
     }
 
+    public static function getFreightQuoteEndpoint()
+    {
+        if (App::environment('local')) {
+            return self::$wsDevEndpoint;
+        } elseif (App::environment('staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'ws054.eniture.com';
+        }
+    }
+
     public static function smartyEndpoint()
     {
         return 'https://api.smartystreets.com/street-address';
@@ -132,6 +143,37 @@ class Endpoints
     public static function binPackagingUrl()
     {
         return "https://eu.api.3dbinpacking.com/packer/packIntoMany";
+
+    }
+
+    public static function fdoValidateCompanyUrl()
+    {
+        if (App::environment('production')) {
+            return "https://freightdesk.online/validate-company";
+        } else {
+            return "https://freightdesk.eniture-qa.com/validate-company";
+        }
+
+    }
+
+    public static function fdoShopifyConUrl()
+    {
+        if (App::environment('production')) {
+            return "https://freightdesk.online/fdo-connectivity-to-shopify";
+        } else {
+            return "https://freightdesk.eniture-qa.com/fdo-connectivity-to-shopify";
+        }
+
+    }
+
+
+    public static function fdoDisconnectUrl()
+    {
+        if (App::environment('production')) {
+            return "https://freightdesk.online/disconnect-shopify-connection";
+        } else {
+            return "https://freightdesk.eniture-qa.com/disconnect-shopify-connection";
+        }
 
     }
 }
