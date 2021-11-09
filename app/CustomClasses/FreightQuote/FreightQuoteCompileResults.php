@@ -145,8 +145,7 @@ class FreightQuoteCompileResults extends FreightQuote
             $this->priceDetails = [];
             $responsePrice = $ratesResponse->totalNetCharge ?? 0;
             $serviceLevel = "Standard";
-            $this->priceDetails['total_price'] = $this->addHandlingFee((str_replace(',', '', $responsePrice)),
-                $this->quoteSettings['handling_fee'] ?? 0);
+            $this->priceDetails['total_price'] = $responsePrice;
             if ($this->lfgAsOptionEnable) {
 
                 $this->getLiftgatePrice($ratesResponse->surcharges);
@@ -255,21 +254,21 @@ class FreightQuoteCompileResults extends FreightQuote
 
     public function applyRatingMethods($rates)
     {
-        $applRatMethRates = [];
+        $applyRatMethRates = [];
         $ratingMethod = $this->quoteSettings['rating_method'] ?? 1;
         // 1 fpr cheapest, 2 for cheapest options , 3 for average
         switch ($ratingMethod) {
             case 1:
-                $applRatMethRates = $this->getCheapest($rates);
+                $applyRatMethRates = $this->getCheapest($rates);
                 break;
             case 2:
-                $applRatMethRates = $this->getCheapestOptions($rates);
+                $applyRatMethRates = $this->getCheapestOptions($rates);
                 break;
             case 3:
-                $applRatMethRates = $this->getAverage($rates);
+                $applyRatMethRates = $this->getAverage($rates);
                 break;
         }
-        return $applRatMethRates;
+        return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0);
     }
 
 

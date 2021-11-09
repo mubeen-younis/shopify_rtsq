@@ -145,8 +145,7 @@ class RedhawkCompileResults extends Redhawk
             $this->priceDetails = [];
             $responsePrice = $ratesResponse->totalNetCharge ?? 0;
             $serviceLevel = "Standard";
-            $this->priceDetails['total_price'] = $this->addHandlingFee((str_replace(',', '', $responsePrice)),
-                $this->quoteSettings['handling_fee'] ?? 0);
+            $this->priceDetails['total_price'] = $responsePrice;
             if ($this->lfgAsOptionEnable) {
                 $this->getLiftgatePrice($ratesResponse->accessorialCharges);
             } else {
@@ -270,7 +269,7 @@ class RedhawkCompileResults extends Redhawk
                 $applRatMethRates = $this->getAverage($rates);
                 break;
         }
-        return $applRatMethRates;
+        return $this->addHandlingAmount3pl($applRatMethRates, $this->quoteSettings['handling_fee'] ?? 0);
     }
 
 

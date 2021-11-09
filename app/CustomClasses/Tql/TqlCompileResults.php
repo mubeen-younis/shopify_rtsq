@@ -145,8 +145,7 @@ class TqlCompileResults extends Tql
             $this->priceDetails = [];
             $responsePrice = $ratesResponse->customerRate ?? 0;
             $serviceLevel = $this->getServiceLevelString($ratesResponse->serviceLevel);
-            $this->priceDetails['total_price'] = $this->addHandlingFee((str_replace(',', '', $responsePrice)),
-                $this->quoteSettings['handling_fee'] ?? 0);
+            $this->priceDetails['total_price'] = $responsePrice;
             if ($this->lfgAsOptionEnable) {
                 $this->getLiftgatePrice($ratesResponse->priceCharges);
             } else {
@@ -279,7 +278,7 @@ class TqlCompileResults extends Tql
                 $applRatMethRates = $this->getAverageFromEachServiceLevel($rates);
                 break;
         }
-        return $applRatMethRates;
+        return $this->addHandlingAmount3pl($applRatMethRates, $this->quoteSettings['handling_fee'] ?? 0);
     }
 
     public function getCheapest($rates)
