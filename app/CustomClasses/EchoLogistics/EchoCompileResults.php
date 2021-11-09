@@ -57,7 +57,12 @@ class EchoCompileResults extends EchoLogistics
 
     public static function getRatesResponse($response, $providerId, $objectData)
     {
-        return (new self())->getCompiledRates($response, $providerId, $objectData);
+        try {
+            return (new self())->getCompiledRates($response, $providerId, $objectData);
+        } catch (\Exception $exception) {
+            Log::info('Exception on compiling Echo Rates ' . jsonEncode($exception->getTrace()));
+            return [];
+        }
     }
 
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
@@ -256,22 +261,21 @@ class EchoCompileResults extends EchoLogistics
 
     public function applyRatingMethods($rates)
     {
-        $applRatMethRates = [];
+        $applyRatMethRates = [];
         $ratingMethod = $this->quoteSettings['rating_method'] ?? 1;
         // 1 fpr cheapest, 2 for cheapest options , 3 for average
         switch ($ratingMethod) {
             case 1:
-                $applRatMethRates = $this->getCheapest($rates);
+                $applyRatMethRates = $this->getCheapest($rates);
                 break;
             case 2:
-                $applRatMethRates = $this->getCheapestOptions($rates);
+                $applyRatMethRates = $this->getCheapestOptions($rates);
                 break;
             case 3:
-                $applRatMethRates = $this->getAverage($rates);
+                $applyRatMethRates = $this->getAverage($rates);
                 break;
         }
-        $applRatMethRates = $this->addHandlingAmount3pl($applRatMethRates, $this->quoteSettings['handling_fee'] ?? 0);
-        return $applRatMethRates;
+        return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0);
     }
 
 
