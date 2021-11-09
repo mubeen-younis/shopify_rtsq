@@ -199,7 +199,8 @@ class OrderDetailController extends Controller
             $item['product_weight'] = $item['weight'];
             $item['ship_as_own_package'] = $item['item_ship_as'];
             $item['allow_v_rotate'] = $item['allow_vertically'];
-            $filtered = Arr::except($item, ['price', 'weight', 'height', 'length', 'weight', 'item_ship_as', 'allow_vertically']);
+            $filtered = Arr::except($item, ['weight', 'height', 'length', 'weight', 'item_ship_as', 'allow_vertically']);
+            $filtered['price'] = $item['price_dols'] ?? 0;
             $formattedItems[] = $filtered;
         }
         return $formattedItems;
