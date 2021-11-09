@@ -17,6 +17,7 @@ class MultiCarrierProvider extends Model
         return self::join('three_pl_carriers', 'three_pl_carriers.id', 'multi_carrier_providers.three_pl_carrier_id')
             ->where('multi_carrier_providers.provider_id', $providerId)
             ->select('multi_carrier_providers.id', 'three_pl_carriers.carrier_name', 'three_pl_carriers.scac', 'three_pl_carriers.value', 'three_pl_carriers.image_src')
+            ->orderBy('three_pl_carriers.carrier_name', 'asc')
             ->get();
     }
 

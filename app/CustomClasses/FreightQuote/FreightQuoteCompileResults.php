@@ -132,7 +132,9 @@ class FreightQuoteCompileResults extends FreightQuote
         $enabledCarriersId = collect(jsonDecode($enabledCarriersJson, true))->pluck('id')->toArray();
         $enabledCarrierDetail = MultiCarrierProvider::getCarrierDetails($enabledCarriersId);
         $enabledCarriersScac = collect($enabledCarrierDetail)->pluck('scac')->toArray();
+        $enabledCarriersScac = array_map('nestedLowercase', $enabledCarriersScac);
         return array_flip($enabledCarriersScac);
+
     }
 
     public function getRatesServiceArray($freightQuoteRatesResponse, $locId, $originAndItems)
@@ -218,7 +220,7 @@ class FreightQuoteCompileResults extends FreightQuote
     public function getLiftgatePrice($surchargeDetail)
     {
         foreach ($surchargeDetail as $accessorType => $accessorValue) {
-            if ($accessorType == 'liftgateFee' && !empty($accessorValue)) {
+            if ($accessorType == 'liftgateFee') {
                 $this->priceDetails['liftgate'] = $accessorValue;
                 $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $this->priceDetails['liftgate'];
             }
