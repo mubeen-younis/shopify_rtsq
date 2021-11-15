@@ -193,7 +193,7 @@ class EchoCompileResults extends EchoLogistics
 
     public function skipService($service)
     {
-        if (!isset($this->enabledCarriers[strtolower(str_replace(' ', '_', $service->carrierName))])) {
+        if (!isset($this->enabledCarriers[strtolower(str_replace(' ', '_', $service->CarrierSCAC))])) {
             return true;
         }
         return false;
