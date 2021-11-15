@@ -142,9 +142,9 @@ class EchoCompileResults extends EchoLogistics
     {
         $servicesWithLevel = [];
         foreach ($redhawkRatesResponse as $ratesResponse) {
-                if ($this->skipService($ratesResponse)) {
-                    continue;
-                }
+            if ($this->skipService($ratesResponse)) {
+                continue;
+            }
 
             $this->priceDetails = [];
             $responsePrice = $ratesResponse->TotalCharge ?? 0;
@@ -196,8 +196,16 @@ class EchoCompileResults extends EchoLogistics
         return $servicesWithLevel;
     }
 
+
+    /**
+     * @param $service
+     * @return bool
+     */
     public function skipService($service)
     {
+        if ($service->CarrierGuarantee != "GN") {
+            return true;
+        }
         if (!isset($this->enabledCarriers[strtolower(str_replace(' ', '_', $service->CarrierSCAC))])) {
             return true;
         }
