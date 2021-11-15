@@ -131,9 +131,7 @@ class TrinetCompileResults extends Trinet
 
     public function getServicesRates($ratesResponse, $serviceType, $activeServices, $locId, $originAndItems)
     {
-
         $shipmentRates = [];
-
         foreach ($ratesResponse as $type => $servicesResponse) {
             $requestParams = ['req_type' => $type, 'locId' => $locId, 'originAndItems' => $originAndItems];
 
@@ -153,6 +151,7 @@ class TrinetCompileResults extends Trinet
 
     public function setServiceRates($serviceDetail, $activeServices, $ratesResponse, $params = array())
     {
+
         $locId = $params['locId'];
         $originAndItems = $params['originAndItems'];
 
