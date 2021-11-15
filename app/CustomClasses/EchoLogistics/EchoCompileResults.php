@@ -137,9 +137,9 @@ class EchoCompileResults extends EchoLogistics
     {
         $servicesWithLevel = [];
         foreach ($redhawkRatesResponse as $ratesResponse) {
-            /*    if ($this->skipService($ratesResponse)) {
+                if ($this->skipService($ratesResponse)) {
                     continue;
-                }*/
+                }
 
             $this->priceDetails = [];
             $responsePrice = $ratesResponse->TotalCharge ?? 0;
