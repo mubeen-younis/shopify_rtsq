@@ -33,7 +33,7 @@ class TrinetTestConnection
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
         $providerResp = jsonDecode($providerResp['response'], true);
-        Log::info('Fedex Small Test Response ' . jsonEncode($providerResp));
+        Log::info('Trinet Express Test Response ' . jsonEncode($providerResp));
         if (isset($providerResp['error']) || isset($providerResp['HighestSeverity']) || blank($providerResp)) {
             $message = /*$providerResp['Message'] ??*/
             'Invalid Credentials';
@@ -48,83 +48,60 @@ class TrinetTestConnection
      */
     public static function getRequest($params)
     {
-        $endPoint = self::$protocol . Endpoints::getFedexSmallEndpoint(1);
+        $endPoint = self::$protocol . Endpoints::getTrinetEndpoint();
         $data = [
             // -------------Carrier Credentials------------- //
-            /* '         key' => $params['authentication_key'] ?? '',
+            'username' => $params['username'] ?? '',
             'password' => $params['password'] ?? '',
-            'AccountNumber' => $params['account_number'] ?? '',
-            'MeterNumber' => $params['meter_number'] ?? '',*/
-
-            'fedex_user_id' => $params['authentication_key'] ?? '',
-            'fedex_password' => $params['password'] ?? '',
-            'fedex_account_number' => $params['account_number'] ?? '',
-            'fedex_meter_number' => $params['meter_number'] ?? '',
+            'accountNo' => $params['account_number'] ?? '',
+            'carrierType' => 'small',
             'requestKey' => md5(time()),
-//            'licence_key' => 'TDVB9ONC-M7QJRPRQ-5EDIH32D-DE73Y57I',
-            //            'sever_name' => 'https://wwesmallpackages.eniture.com/', // $_SERVER['SERVER_NAME'];
-            // -------------Receiver Address------------- //
-            //            'receiverPersonName' => 'Receiver Name',
-            //            'receiverCompanyName' => 'Receiver Company',
-            //            'receiverPhoneNumber' => '1234567820',
-            //            'receiverStreetLines' => array('receiver Address Line 1'),
-            //            'receiverCity' => 'San Francisco',
-            //            'receiverState' => 'CA',
-            //            'receiverZip' => '94107',
-            //            'receiverCountry' => 'US',
-            //            'Residential' => 'on',
-            // -------------Sender Address------------- //
-            //            'senderPersonName' => 'Sender Name',
-            //            'senderCompanyName' => 'sender Company',
-            //            'senderPhoneNumber' => '1234567820',
-            //            'senderStreetLines' => array('sender Address Line 1'),
-            //            'senderCity' => 'Salt Lake City',
-            //            'senderState' => 'UT',
-            //            'senderZip' => '84103',
-            //            'senderCountry' => 'US',
+            'requestVersion' => '2.0',
+            'receiverCity' => 'Delray Beach',
+            'receiverState' => 'FL',
+            'receiverZip' => '33445', //(Required)Postal Code, must be 5 digits
+            // The destination address country two character code. Must be US or CA
+            'receiverCountryCode' => 'US', //(required) string
+            // bit for residential delivery
+            'residentialDelivery' => '1',
+            // The destination accessorial services. Can be any of
+            //'accessorials' => array(),
+            'commdityDetails' => self::getLineItems(),
+            'originAddress' => array(
+                // for test connection only add senderCity, state without index, one dimentional array
+                '10001' => array(
+                    // 'senderName' => 'Good Incorporation',
+                    'senderAddressLine' => '15500 E 590 ROAD',
+                    'senderCity' => 'New York',
+                    'senderState' => 'NY',
+                    'senderZip' => '10001',
+                    'senderCountryCode' => 'US',
+                ),
+                '60701' => array(
+                    'senderAddressLine' => '15500 E 590 ROAD',
+                    'senderCity' => 'Chicago',
+                    'senderState' => 'IL',
+                    'senderZip' => '60701',
+                    'senderCountryCode' => 'US',
+                ),
+                '55' => array(
+                    'senderAddressLine' => '15500 E 590 ROAD',
+                    'senderCity' => 'Carrollton',
+                    'senderState' => 'TX',
+                    'senderZip' => '75006',
+                    'senderCountryCode' => 'US',
+                ),
+            ),
             // -------------API INFO------------- //
-            'carrierName' => 'fedex',
-            'carrier_mode' => 'test',
+            'carrierName' => 'trinetExpress',
+            'carrierMode' => 'test',
             'platform' => 'shopify',
-//            'AccountNumber' => '510087402',
-            //            'MeterNumber' => '118713416',
-            //            'password' => 'LPJ3BoRqNfDqfhZ5x2NfLIb1n',
-            //            'key' => 'TzKhvuHFEI0n6kzQ',
             'dont_auth' => '1',
-            'sever_name' => 'dev-ats-1.myshopify.com', //'https://wwesmallpackages.eniture.com/', // $_SERVER['SERVER_NAME'];
-            //            'pkg_type' => 00,
-            ////            'pkg_type' => Array(
-            ////                //00 > Customer Packaging
-            ////                //01 > UPS Letter
-            ////                //03 > UPS Tube
-            ////                //04 > UPS PAKE
-            ////                //S > UPS Express Box - Small
-            ////                //M > UPS Express Box - Medium
-            ////                //L > UPS Express Box - Large
-            ////
-            ////                '0' => 00,
-            ////            ),
-            //            'weight' => Array(
-            //                '0' => 5.0
-            //            ),
-            //            'height' => Array(
-            //                '0' => 5.5
-            //            ),
-            //            'width' => Array(
-            //                '0' => 5.5
-            //            ),
-            //            'length' => Array(
-            //                '0' => 5.5
-            //            ),
-            //            'count' => Array(
-            //                '0' => 1
-            //            ),
-            //            'insured_val' => Array(
-            //                '0' => 1.00
-            //            ),
+            'sever_name' => 'dev-ats-1.myshopify.com', //'https://wwesmallpackages.eniture.com/',
         ];
-        Log::info('Fedex Small Test Request ' . jsonEncode($data));
-// convert array to build query
+
+        Log::info('Trinet Express Test Request ' . jsonEncode($data));
+        // convert array to build query
         $requestData = http_build_query($data);
 
         return ['endpoint' => $endPoint,
@@ -132,6 +109,45 @@ class TrinetTestConnection
             'method' => 'POST',
             'headers' => [],
         ];
+    }
 
+    public static function getLineItems()
+    {
+        $lineItem = array(
+            '10001' => array(
+                '0' => array(
+                    'lineItemHeight' => '12',
+                    'lineItemLength' => '15',
+                    'lineItemWidth' => '12',
+                    // The item weight measured in pounds or kilograms. Must be a positive integer.
+                    'lineItemWeight' => '6', //(required) int
+                    'piecesOfLineItem' => '2',
+                    'shipAsOwnPackage' => '0',
+                ),
+                '1' => array(
+                    // The item national motor freight standard freight classification code
+                    'lineItemHeight' => '18',
+                    'lineItemLength' => '22',
+                    'lineItemWidth' => '18',
+                    // The item weight measured in pounds or kilograms. Must be a positive integer.
+                    'lineItemWeight' => '4', //(required) int
+                    'piecesOfLineItem' => '1',
+                    'shipAsOwnPackage' => '0',
+                ),
+            ),
+            '55' => array(
+                '0' => array(
+                    'lineItemHeight' => '2',
+                    'lineItemLength' => '2',
+                    'lineItemWidth' => '2',
+                    // The item weight measured in pounds or kilograms. Must be a positive integer.
+                    'lineItemWeight' => '0', //(required) int
+                    'piecesOfLineItem' => '5',
+                    'shipAsOwnPackage' => '0',
+                ),
+            ),
+        );
+
+        return $lineItem;
     }
 }

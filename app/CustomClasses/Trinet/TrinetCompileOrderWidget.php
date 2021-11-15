@@ -35,10 +35,12 @@ class TrinetCompileOrderWidget
         if (!empty($shipments)) {
             foreach ($shipments as $locId => $shipment) {
                 $shipmentCount = isset($extraParams['shipment_count']) ? $extraParams['shipment_count'] - 1 : (int) array_search($locId, array_keys($shipments));
+
                 $textString = $this->getNormalCarrierString($locId, $shipment);
                 $notes = array_merge($notes, $this->finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail));
             }
         }
+
         return $notes;
     }
 
@@ -108,6 +110,7 @@ class TrinetCompileOrderWidget
         $serviceType = $shipment['service']['service_type'] ?? '';
         $shipWidgetHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Origin & Services';
         $notes[$shipWidgetHeading] = $textString;
+
         $packing = $this->getShipmentBoxes($locId, $packagingDetail, $serviceType);
         if (blank($packing)) {
             $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
