@@ -3,12 +3,9 @@
 namespace App\CustomClasses\Trinet;
 
 use App\Constants\Endpoints;
-use App\CustomClasses\CurlRequest;
-use App\CustomClasses\ShopifyFunctions;
+use App\CustomClasses\CarrierProviders;
 use App\Http\Traits\ProvidersHelperTrait;
-use App\Models\BoxesType;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Log;
 
 class TrinetCompileQuotes
 {
@@ -103,24 +100,26 @@ class TrinetCompileQuotes
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
+
         self::setHazardousFlag($locationInfo);
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
-        self::setIsEligibleForOneRate();
-        $endPoint = self::$protocol . Endpoints::getFedexSmallEndpoint();
+        $endPoint = self::$protocol . Endpoints::getTrinetEndpoint();
         $requestData = array(
             // -------------Carrier type and Status------------- //
+            /*  carrierName is mendatory to get quotes for specific Carrier. */
+            'carrierName' => 'trinetExpress', // purolator
+            'carrierMode' => 'pro', // use test / pro
+            'carrierType' => 'small',
 
             // -------------Carrier Credentials------------- //
-            'key' => $connectionSettings['authentication_key'] ?? '',
+            'username' => $connectionSettings['username'] ?? '',
             'password' => $connectionSettings['password'] ?? '',
-            'AccountNumber' => $connectionSettings['account_number'] ?? '',
-            'MeterNumber' => $connectionSettings['meter_number'] ?? '',
-            /*  carrierName is mendatory to get quotes for specific Carrier. */
+            'accountNo' => $connectionSettings['account_number'] ?? '',
 
-            'carrierName' => 'fedex', // purolator
-            'carrier_mode' => 'pro', // use test / pro
-            'server_name' => self::$shop, // use test / pro
+            'requestVersion' => 2.0,
+            'requestKey' => '1146df11344633ss34d22',
+            'serverName' => self::$shop, // use test / pro
 
             /*
             comment "dont_auth" if you want Authentication.
@@ -130,81 +129,33 @@ class TrinetCompileQuotes
             'platform' => 'shopify', //$connectionSettings->pluginLicenseKey,
 
             // -------------Sender Address------------- //
-            'senderPersonName' => 'Sender Name',
-            'senderCompanyName' => 'sender Company',
-            'senderPhoneNumber' => '1234567820',
-            'senderStreetLines' => $locationInfo['address'] ?? array('sender Address Line 1'),
-            'senderCity' => $locationInfo['city'] ?? '',
-            'senderState' => $locationInfo['state'] ?? '',
-            'senderZip' => $locationInfo['zip_code'] ?? '',
-            'senderCountry' => $locationInfo['country'] ?? null,
+            'originAddress' => array(
+                $locId => array(
+                    'senderAddressLine' => $locationInfo['address'] ?? 'sender Address Line 1',
+                    'senderCity' => $locationInfo['city'] ?? '',
+                    'senderState' => $locationInfo['state'] ?? '',
+                    'senderZip' => $locationInfo['zip_code'] ?? '',
+                    'senderCountryCode' => $locationInfo['country'] ?? null,
+                ),
+            ),
+            'commdityDetails' => self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId),
 
             // -------------Receiver Address------------- //
-            'receiverPersonName' => 'Receiver Name',
-            'receiverCompanyName' => 'Receiver Company', //company_name
-            'receiverPhoneNumber' => '1234567820',
-            'receiverStreetLines' => self::$destination['address1'] ?? '',
             'receiverCity' => self::$destination['city'] ?? '',
             'receiverState' => self::getStateCode(self::$destination['province']),
             'receiverZip' => self::$destination['postal_code'] ?? '',
-            'receiverCountry' => self::$destination['country'] ?? '',
-            // ===================Start Dangerous Goods / Hasmat=========================
+            'receiverCountryCode' => self::$destination['country'] ?? '',
+
+            // ------------- Address Lines --------------- //
+            'addressLine' => self::$destination['address1'] ?? '',
+            'addressLine2' => self::$destination['address2'] ?? '',
 
             // ========== Residential Delivery ==========
-            'residential_delivery' => self::$isResidential == true ? 'on' : 'off',
-
-            'pkg_type' => 00,
-            'insured_val' => '00',
+            'residentialDelivery' => 0,
+            'unique_key' => '0d531ef20ad4d47642efc27f338cd4a7',
         );
-        $lineItems = self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId);
-        $requestData = array_merge($requestData, $lineItems);
-        $requestData['product_insurance_active'] = self::$insuranceEnabled ?? false;
-        if (self::$insuranceEnabled) {
-            $requestData['includeInsuranceValue'] = 1;
-            $requestData['prefferedCurrency'] = self::$currency; //'USD';
-            $requestData['includeDeclaredValue'] = 1;
-        }
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $requestData['shipmentWeekDays'] = self::$shipDays;
-        }
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        $requestData = array_merge($requestData, $cutOffDetails);
-        /*
-         * For Smart post Request*/
-        $selectedServcies = self::getServicesArray(array('origin_country' => $requestData['senderCountry'], 'destination_country' => $requestData['receiverCountry']));
-        if ($requestData['senderCountry'] == 'US' && !empty($connectionSettings['hub_id']) && self::$shipmentWeight <= 70 && self::$girth <= 130 && isset($selectedServcies['SMART_POST'])) {
-            if (!empty($connectionSettings['hub_id'])) {
-                $requestData['smartPOST'] = array(
-                    'hubId' => $connectionSettings['hub_id'], // Required
-                    'ancillaryEndorsement' => 'CARRIER_LEAVE_IF_NO_RESPONSE', //  Optional.
-                    'indicia' => 'PARCEL_SELECT', // Required
-                );
-            }
-        }
-        if (self::$isEligibleForOneRate && self::isPackagingExist($locId) && !empty(self::$itemsPackaging[$locId]['fedex_one_rate']['boxes']) && !isset(self::$itemsPackaging[$locId]['fedex_one_rate']['unpacked'])) {
-            $requestData['rate_type']['one_rate_pricing'] = 1;
-            $packagesAndType = self::getFedexOneRatePackages($items, self::$itemsPackaging[$locId]['fedex_one_rate']);
-            $requestData['one_rate_packages'] = $packagesAndType['packages'];
-            $requestData['one_rate_package_type'] = $packagesAndType['type'];
-        }
-        $requestData = self::getRequestByTypes($requestData, $endPoint);
-        return $requestData;
 
-    }
-
-    public static function whatDaysStoreShipOrder()
-    {
-
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            }
-            self::$shipAllDays = true;
-        }
+        return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
 
     public static function getLineItemsAndSetInsuranceDetails($items, $locId)
@@ -212,38 +163,30 @@ class TrinetCompileQuotes
         if (self::isPackagingExist($locId)) {
             return self::packagedItemsFrom3dBin($locId, $items);
         }
+
         $lineItems = [];
         self::$girth = 0;
         self::$shipmentWeight = 0;
         self::$insuredItems = [];
+
         foreach ($items as $key => $item) {
             $length = $item['length'] ?? 0;
             $width = $item['width'] ?? 0;
             $height = $item['height'] ?? 0;
             $weight = $item['weight'] ?? 0;
-            $lineItems['ship_item_alone'][] = 0;
-            $lineItems['height'][] = strval($height);
-            $lineItems['width'][] = strval($width);
-            $lineItems['length'][] = strval($length);
-            $prodWeight = $weight * strval($item['quantity']);
-            $lineItems['weight'][] = $weight;
-            $lineItems['count'][] = strval($item['quantity']);
-            $prodgrith = ($length + $width) * 2 + $height * 2 * $item['quantity'];
-            self::$shipmentWeight += $prodWeight;
-            self::$girth += $prodgrith;
-            $lineItems['price'][] = $item['price'] > 0 ? $item['price'] / 100 : 0;
-            // Insurance Filter
-            if ($item['insurance'] == 1) {
-                self::$insuranceEnabled = true;
-                self::$insuredItems['is_insurance_active'][] = 1;
-                self::$insuredItems['insured_price'][] = strval($item['price']) / 100;
-            } else {
-                self::$insuredItems['is_insurance_active'][] = 0;
-                self::$insuredItems['insured_price'][] = 0;
-            }
-        }
-        return $lineItems;
+            $quantity = $item['quantity'] ?? 0;
 
+            $lineItems = [];
+
+            $lineItems[$locId][$key]['shipAsOwnPackage'] = 0;
+            $lineItems[$locId][$key]['lineItemHeight'] = strval($height);
+            $lineItems[$locId][$key]['lineItemWidth'] = strval($width);
+            $lineItems[$locId][$key]['lineItemLength'] = strval($length);
+            $lineItems[$locId][$key]['lineItemWeight'] = $weight;
+            $lineItems[$locId][$key]['piecesOfLineItem'] = 1;
+        }
+
+        return $lineItems;
     }
 
     public static function isPackagingExist($locId)
@@ -257,48 +200,27 @@ class TrinetCompileQuotes
     public static function packagedItemsFrom3dBin($locId, $items)
     {
         $packedItemsInBoxes = [];
-        foreach (self::$itemsPackaging[$locId]['boxes'] as $box) {
+        foreach (self::$itemsPackaging[$locId]['boxes'] as $key => $box) {
             self::$insuranceEnabled = false;
             $boxDetail = $box['bin_data'];
-            $packedItemsInBoxes['ship_item_alone'][] = 1;
-            $packedItemsInBoxes['height'][] = $boxDetail['h'] ?? '';
-            $packedItemsInBoxes['width'][] = $boxDetail['w'] ?? '';
-            $packedItemsInBoxes['length'][] = $boxDetail['d'] ?? '';
-            $packedItemsInBoxes['weight'][] = $boxDetail['comulative_weight'] ?? '';
-            $packedItemsInBoxes['count'][] = 1;
-            $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
-            $packedItemsInBoxes['price'][] = $totalLineItemPriceInBox;
-            if (self::$insuranceEnabled) {
-                self::$insuredItems['is_insurance_active'][] = 1;
-                self::$insuredItems['insured_price'][] = $totalLineItemPriceInBox > 0 ? $totalLineItemPriceInBox / 100 : 0;
-            } else {
-                self::$insuredItems['is_insurance_active'][] = 0;
-                self::$insuredItems['insured_price'][] = 0;
-            }
+            $packedItemsInBoxes[$locId][$key]['ship_item_alone'] = 1;
+            $packedItemsInBoxes[$locId][$key]['lineItemHeight'] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes[$locId][$key]['lineItemWidth'] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes[$locId][$key]['lineItemLength'] = $boxDetail['d'] ?? '';
+            $packedItemsInBoxes[$locId][$key]['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
+            $packedItemsInBoxes[$locId][$key]['piecesOfLineItem'] = 1;
+            // $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+            // $packedItemsInBoxes['price'][] = $totalLineItemPriceInBox;
+            // if (self::$insuranceEnabled) {
+            //     self::$insuredItems['is_insurance_active'][] = 1;
+            //     self::$insuredItems['insured_price'][] = $totalLineItemPriceInBox > 0 ? $totalLineItemPriceInBox / 100 : 0;
+            // } else {
+            //     self::$insuredItems['is_insurance_active'][] = 0;
+            //     self::$insuredItems['insured_price'][] = 0;
+            // }
 
         }
         return $packedItemsInBoxes;
-    }
-
-    public static function getFedexOneRatePackages($items, $boxes)
-    {
-        $packedItemsInBoxes = [];
-        $boxCode = "";
-        foreach ($boxes['boxes'] as $box) {
-            $boxDetail = $box['bin_data'];
-            $boxCode = BoxesType::getBoxCode($boxDetail['id']);
-            $packedItemsInBoxes[$boxDetail['id']] = array(
-                'ship_item_alone' => '1',
-                'height' => $boxDetail['h'] ?? '',
-                'width' => $boxDetail['w'] ?? '',
-                'length' => $boxDetail['d'] ?? '',
-                'weight' => $boxDetail['comulative_weight'] ?? '',
-                'count' => '1',
-            );
-        }
-        $packageAndType['packages'] = $packedItemsInBoxes;
-        $packageAndType['type'] = $boxCode;
-        return $packageAndType;
     }
 
     public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
@@ -393,57 +315,6 @@ class TrinetCompileQuotes
         return $requestData;
     }
 
-    public static function getShipDateTime($settings)
-    {
-        /**
-         * Get the details of the shop from Shopify.
-         */
-        try {
-            $shopDetails = (new ShopifyFunctions())->getShopDetails(self::$shop);
-            $shopDetails = (new CurlRequest())->enSingleCurlRequest($shopDetails['endpoint'],
-                $shopDetails['request'], $shopDetails['headers'], $shopDetails['method'], false);
-            $shopDetails = jsonDecode($shopDetails['response'], true);
-            /**
-             * System's date (Our server's date)
-             */
-            $systemTime = date('Y-m-d H:i:s');
-
-            $datetime = new \DateTime($systemTime);
-
-            /**
-             * Shop timezone and time
-             */
-            $shopTimezone = $shopDetails['shop']['timezone'];
-            $shopTime = new \DateTimeZone($shopTimezone);
-
-            /**
-             * Set our system timezone to shop's timezone.
-             */
-            $datetime->setTimezone($shopTime);
-
-            // Convert time to date format
-
-            $cutOffTime = !empty($settings['order_cut_off_time']) ? $settings['order_cut_off_time'] : '';
-            $shipDateTimeInfo = [
-                'modifyShipmentDateTime' => !empty($settings['fulfillment_offset_days']) ? 1 : (!empty($cutOffTime) ? 1 : 0),
-                'OrderCutoffTime' => $cutOffTime,
-                'shipmentOffsetDays' => $settings['fulfillment_offset_days'],
-                'storeDateTime' => $datetime->format('Y-m-d H:i:s'),
-            ];
-            Log::info('Shipment cut off and offset details ' . jsonEncode($shipDateTimeInfo));
-        } catch (\Exception $exception) {
-            $shipDateTimeInfo = [
-                // When standard plan activated.
-                'modifyShipmentDateTime' => 0,
-                'OrderCutoffTime' => '',
-                'shipmentOffsetDays' => '',
-                'storeDateTime' => '',
-            ];
-        }
-        return $shipDateTimeInfo;
-
-    }
-
     public static function getCountryCode($country)
     {
         $countryCode = $country;
@@ -517,23 +388,4 @@ class TrinetCompileQuotes
         }
         self::$isHazardous = false;
     }
-
-    public static function setIsEligibleForOneRate()
-    {
-        $oneRateServices = self::$quoteSettings['services']['one_rate'] ?? [];
-        if (blank($oneRateServices)) {
-            self::$isEligibleForOneRate = false;
-            return null;
-        }
-        $oneRateActiveServices = Arr::where($oneRateServices, function ($value, $key) {
-            return $value == true;
-        });
-        $oneRateActiveServices = array_keys($oneRateActiveServices);
-        if (!blank($oneRateActiveServices)) {
-            self::$isEligibleForOneRate = true;
-        } else {
-            self::$isEligibleForOneRate = false;
-        }
-    }
-
 }
