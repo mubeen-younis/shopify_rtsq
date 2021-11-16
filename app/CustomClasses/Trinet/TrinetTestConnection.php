@@ -77,27 +77,13 @@ class TrinetTestConnection
                     'senderZip' => '10001',
                     'senderCountryCode' => 'US',
                 ),
-                '60701' => array(
-                    'senderAddressLine' => '15500 E 590 ROAD',
-                    'senderCity' => 'Chicago',
-                    'senderState' => 'IL',
-                    'senderZip' => '60701',
-                    'senderCountryCode' => 'US',
-                ),
-                '55' => array(
-                    'senderAddressLine' => '15500 E 590 ROAD',
-                    'senderCity' => 'Carrollton',
-                    'senderState' => 'TX',
-                    'senderZip' => '75006',
-                    'senderCountryCode' => 'US',
-                ),
             ),
             // -------------API INFO------------- //
             'carrierName' => 'trinetExpress',
             'carrierMode' => 'test',
             'platform' => 'shopify',
             'dont_auth' => '1',
-            'sever_name' => 'dev-ats-1.myshopify.com', //'https://wwesmallpackages.eniture.com/',
+            'sever_name' => $params['store_url'] ?? '', //'https://wwesmallpackages.eniture.com/',
         ];
 
         Log::info('Trinet Express Test Request ' . jsonEncode($data));

@@ -150,7 +150,7 @@ class TrinetCompileQuotes
             'addressLine2' => self::$destination['address2'] ?? '',
 
             // ========== Residential Delivery ==========
-            'residentialDelivery' => 0,
+            'residentialDelivery' => self::$isResidential == true ? 1 : 0,
             'unique_key' => '0d531ef20ad4d47642efc27f338cd4a7',
         );
 
@@ -182,7 +182,7 @@ class TrinetCompileQuotes
             $lineItems[$locId][$key]['lineItemWidth'] = strval($width);
             $lineItems[$locId][$key]['lineItemLength'] = strval($length);
             $lineItems[$locId][$key]['lineItemWeight'] = $weight;
-            $lineItems[$locId][$key]['piecesOfLineItem'] = 1;
+            $lineItems[$locId][$key]['piecesOfLineItem'] = $quantity;
         }
 
         return $lineItems;
