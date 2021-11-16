@@ -127,6 +127,11 @@ class Endpoints
         }
     }
 
+    public static function getUpsSmallEndpoint()
+    {
+        return 'ws015.eniture.com/s/ups/ups_quotes.php';
+    }
+
 
     public static function smartyEndpoint()
     {
