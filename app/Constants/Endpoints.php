@@ -132,6 +132,11 @@ class Endpoints
         return 'ws015.eniture.com/s/ups/ups_quotes.php';
     }
 
+    public static function getUpsSmallTestEndpoint(){
+
+        return 'eniture.com/ws/s/ups/auth.php';
+    }
+
 
     public static function smartyEndpoint()
     {
