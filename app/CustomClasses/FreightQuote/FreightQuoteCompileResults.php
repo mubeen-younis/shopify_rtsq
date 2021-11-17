@@ -84,18 +84,18 @@ class FreightQuoteCompileResults extends FreightQuote
         if (count($originsRatesresponse) > 1) {
             $this->isMultiShipment = true;
         }
-        foreach ($originsRatesresponse as $locId => $tqlCarrierRates) {
+        foreach ($originsRatesresponse as $locId => $fqCarrierRates) {
 
-            $tqlCarrierRates = jsonDecode($tqlCarrierRates);
-            Log::info('FreightQuote Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($tqlCarrierRates));
-            if (self::isErrorExists($tqlCarrierRates)) {
+            $fqCarrierRates = jsonDecode($fqCarrierRates);
+            Log::info('FreightQuote Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($fqCarrierRates));
+            if (self::isErrorExists($fqCarrierRates)) {
                 return [];
             }
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $serviceArr = [];
-            $ratesResponse = optional($tqlCarrierRates)->q ?? null;
+            $ratesResponse = optional($fqCarrierRates)->q ?? null;
             if (blank($ratesResponse)) {
-                continue;
+                return [];
             }
             $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
             if (!blank($serviceArr)) {
@@ -282,12 +282,6 @@ class FreightQuoteCompileResults extends FreightQuote
         //Setting the service name for displaying on checkout
         $checkoutLabel = $this->quoteSettings['label_as'] . $cheapestNormalService['transit'];
         $cheapestNormalService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestNormalService['service_name'];
-
-        // Changing Label of service name in order widget details
-        data_set($cheapestNormalService, 'order_widget_details.*.service.service_name', $cheapestNormalService['service_name']);
-        // This if for order widget to show quote id for tql
-        $ratingMethodServiceNormal[] = Arr::except($cheapestNormalService, 'order_widget_details');
-        data_fill($cheapestNormalService, 'order_widget_details.*.rating_method.services', $ratingMethodServiceNormal);
         $serviceArr['normal'][] = $cheapestNormalService;
 
         if ($this->lfgAsOptionEnable) {
@@ -295,12 +289,6 @@ class FreightQuoteCompileResults extends FreightQuote
             $cheapestLfgService = $liftgateArr->where('total_price', $liftgateArr->min('total_price'))->first();
             $checkoutLabel = $this->quoteSettings['label_as'] . $cheapestLfgService['transit'];
             $cheapestLfgService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestLfgService['service_name'];
-
-            // Changing Label of service name in order widget details
-            data_set($cheapestLfgService, 'order_widget_details.*.service.service_name', $cheapestLfgService['service_name']);
-            $ratingMethodServiceLiftgate[] = Arr::except($cheapestLfgService, 'order_widget_details');
-            data_fill($cheapestLfgService, 'order_widget_details.*.rating_method.services', $ratingMethodServiceLiftgate);
-
             $serviceArr['liftgate'][] = $cheapestLfgService;
         }
 
@@ -317,38 +305,14 @@ class FreightQuoteCompileResults extends FreightQuote
         $rates = collect($rates)->flatten(1)->toArray();
         $normalArr = collect(array_column($rates, 'normal'));
         $sorted = $normalArr->sortBy('total_price');
-        $optionsTaken = $sorted->take($numberOfOptions)->all();
-
-        // For Order WIdget
-        // Adding rating_method in order widget details
-        $servicesWithRatingMethodDetNormal = [];
-        foreach ($optionsTaken as $serviceDetail) {
-            $detailWithoutOrderWidget[0] = Arr::except($serviceDetail, 'order_widget_details');
-            data_fill($serviceDetail, 'order_widget_details.*.rating_method.name', 'Cheapest Options');
-            data_fill($serviceDetail, 'order_widget_details.*.rating_method.services', $detailWithoutOrderWidget);
-            $servicesWithRatingMethodDetNormal[] = $serviceDetail;
-        }
-        /////
-
-        $serviceArr['normal'] = $servicesWithRatingMethodDetNormal;
-
+        $serviceArr['normal'] = $sorted->take($numberOfOptions)->all();
         if ($this->lfgAsOptionEnable) {
             $liftgateArr = collect(array_column($rates, 'liftgate'));
             $sorted = $liftgateArr->sortBy('total_price');
-            $optionsTaken = $sorted->take($numberOfOptions)->all();
-            // For Order WIdget
-            // Adding rating_method in order widget details
-            $servicesWithRatingMethodDetLiftgate = [];
-            foreach ($optionsTaken as $serviceDetail) {
-                $detailWithoutOrderWidget[0] = Arr::except($serviceDetail, 'order_widget_details');
-                data_fill($serviceDetail, 'order_widget_details.*.rating_method.name', 'Cheapest Options');
-                data_fill($serviceDetail, 'order_widget_details.*.rating_method.services', $detailWithoutOrderWidget);
-                $servicesWithRatingMethodDetLiftgate[] = $serviceDetail;
-            }
-            /////
-            $serviceArr['liftgate'] = $servicesWithRatingMethodDetLiftgate;
+            $serviceArr['liftgate'] = $sorted->take($numberOfOptions)->all();
         }
-
+        // Adding rating_method in order widget details
+        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Cheapest Options');
         return $serviceArr;
     }
 

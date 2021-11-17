@@ -39,6 +39,16 @@ trait ProvidersHelperTrait
         return $groupedResponse;
     }
 
+    public function addHandlingAmount3pl($rates, $handlingFee)
+    {
+        foreach ($rates as $rateType => $serviceRates) {
+            foreach ($serviceRates as $key => $rate) {
+                $rates[$rateType][$key]['total_price'] = $this->addHandlingFee($rate['total_price'], $handlingFee);
+            }
+        }
+        return $rates;
+    }
+
     public function addHandlingFee($price, $handlingFee)
     {
         if ($handlingFee != '' && $handlingFee != 0) {
