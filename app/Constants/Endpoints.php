@@ -133,8 +133,7 @@ class Endpoints
         } elseif (App::environment('staging')) {
             return 'eniture-qa.com/ws/trinet-express/quotes.php';
         } else {
-            // Todo: need to change url for prod
-            return 'ws021';
+            return 'ws073.eniture.com';
         }
     }
 
