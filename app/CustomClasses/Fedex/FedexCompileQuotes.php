@@ -19,10 +19,23 @@ class FedexCompileQuotes
     protected static $isLiftgateEnabled = false;
     protected static $isResidential = false;
     protected static $isHazardous = false;
+    protected static $quoteSettings = [];
     /**
      * @var false
      */
     protected static $isAutoResidential = false;
+
+    /**
+     * Check whether all days are selected
+     * @var bool
+     */
+    protected static $shipAllDays;
+
+    /**
+     * Days on which store ship orders
+     * @var array
+     */
+    protected static $shipDays;
 
     public static function getQuotesRequest($settings, $objectData)
     {
@@ -52,9 +65,9 @@ class FedexCompileQuotes
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
-        $quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
-        self::$isLiftgateEnabled = !empty($quoteSettings) &&
-        ($quoteSettings['always_quote_lift_gate_delivery'] || $quoteSettings['offer_lift_gate_delivery'] || self::$isAutoResidential && $quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
+        self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
+        self::$isLiftgateEnabled = !empty(self::$quoteSettings) &&
+        (self::$quoteSettings['always_quote_lift_gate_delivery'] || self::$quoteSettings['offer_lift_gate_delivery'] || self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
         $endPoint = self::$protocol . Endpoints::getFedexEndpoint();
         $billingCountry = $connectionSettings['billing_address']['country'] ?? null;
         //$billingCountry = strtoupper($billingCountry) == "US" ? "USA" : (strtoupper($billingCountry) == "CA" ? "CAN" : $billingCountry);
@@ -101,19 +114,23 @@ class FedexCompileQuotes
             'RESIDENTIAL_DELIVERY' => self::$isResidential == true ? 'Y' : 'N', // 'Y' or 'N'
             'unique_key' => md5(time()),
             'serverName' => self::$shop,
-            'holdAtTerminal' => $quoteSettings['hold_at_terminal'] ?? false
+            'holdAtTerminal' => self::$quoteSettings['hold_at_terminal'] ?? false
         );
-        $cutOffDetails = self::getShipDateTime($quoteSettings);
-        $data = array_merge($data, $cutOffDetails);
-        if (isset($quoteSettings['weight_of_handling_unit']) && !blank($quoteSettings['weight_of_handling_unit'])) {
-            $data['handlingUnitWeight'] = $quoteSettings['weight_of_handling_unit'];
+        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        self::whatDaysStoreShipOrder();
+        if (self::$shipAllDays === false) {
+            $data['shipmentWeekDays'] = self::$shipDays;
         }
-        if (isset($quoteSettings['max_weight_per_handling_unit']) && !blank($quoteSettings['max_weight_per_handling_unit'])) {
-            $data['maxWeightPerHandlingUnit'] = $quoteSettings['max_weight_per_handling_unit'];
+        $data = array_merge($data, $cutOffDetails);
+        if (isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit'])) {
+            $data['handlingUnitWeight'] = self::$quoteSettings['weight_of_handling_unit'];
+        }
+        if (isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit'])) {
+            $data['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
         }
 
-        $discountEnable = (isset($quoteSettings['account_discount']) && $quoteSettings['account_discount'] == 2) ? 1 : 0;
-        $percentDiscount = isset($quoteSettings['incentive_discount_percentage']) ? $quoteSettings['incentive_discount_percentage'] : '';
+        $discountEnable = (isset(self::$quoteSettings['account_discount']) && self::$quoteSettings['account_discount'] == 2) ? 1 : 0;
+        $percentDiscount = isset(self::$quoteSettings['incentive_discount_percentage']) ? self::$quoteSettings['incentive_discount_percentage'] : '';
         if ($discountEnable == 1 && !blank($percentDiscount)) {
             $data['percentDiscount'] = $percentDiscount;
         }
@@ -237,5 +254,20 @@ class FedexCompileQuotes
         }
         return $shipDateTimeInfo;
 
+    }
+
+
+    public static function whatDaysStoreShipOrder()
+    {
+        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
+            self::$shipAllDays = true;
+        } else {
+            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
+            if (!blank(self::$shipDays)) {
+                self::$shipAllDays = false;
+            } else {
+                self::$shipAllDays = true;
+            }
+        }
     }
 }

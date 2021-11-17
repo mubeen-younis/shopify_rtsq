@@ -49,7 +49,12 @@ class TmsLogisticsCompileResults extends TmsLogistics
 
     public static function getRatesResponse($response, $providerId, $objectData)
     {
-        return (new self())->getCompiledRates($response, $providerId, $objectData);
+        try {
+            return (new self())->getCompiledRates($response, $providerId, $objectData);
+        } catch (\Exception $exception) {
+            Log::info('Exception on compiling Gc Rates ' . jsonEncode($exception->getTrace()));
+            return [];
+        }
     }
 
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
@@ -85,7 +90,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
             }
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $serviceArr = [];
-            $tmsCarrierRates = collect($tmsCarrierRates)->except(['residentialStatus', 'liftGateStatus']);
+            $tmsCarrierRates = collect($tmsCarrierRates)->except(['residentialStatus', 'liftGateStatus', 'debug']);
             foreach ($tmsCarrierRates as $carrierId => $ratesResponse) {
                 if (self::isErrorExists($ratesResponse) || blank($ratesResponse)) {
                     continue;
@@ -120,8 +125,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
         $this->priceDetails = [];
         $serviceArr = [];
         $responsePrice = $ratesResponse->total_cost;
-        $this->priceDetails['total_price'] = $this->addHandlingFee((str_replace(',', '', $responsePrice)),
-            $this->quoteSettings['handling_fee'] ?? 0);
+        $this->priceDetails['total_price'] = $responsePrice;
         if ($this->lfgAsOptionEnable) {
             $this->getLiftgatePrice($ratesResponse->accessorials);
         } else {
@@ -213,20 +217,20 @@ class TmsLogisticsCompileResults extends TmsLogistics
 
     public function applyRatingMethods($rates)
     {
-        $applRatMethRates = [];
+        $applyRatMethRates = [];
         // 1 fpr cheapest, 2 for cheapest options , 3 for average
         switch ($this->quoteSettings['rating_method']) {
             case 1:
-                $applRatMethRates = $this->getCheapest($rates);
+                $applyRatMethRates = $this->getCheapest($rates);
                 break;
             case 2:
-                $applRatMethRates = $this->getCheapestOptions($rates);
+                $applyRatMethRates = $this->getCheapestOptions($rates);
                 break;
             case 3:
-                $applRatMethRates = $this->getAverage($rates);
+                $applyRatMethRates = $this->getAverage($rates);
                 break;
         }
-        return $applRatMethRates;
+        return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0);
     }
 
     public function getCheapest($rates)
@@ -295,7 +299,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
         // Creating Normal Service Array
         $serviceArr['normal'][] = $this->getShopifyServiceArr($label, '', $normalAvgPrice, '', $locId, $originAndItems, 'normal');
         //Adding the services used to calculate the average rate for odw
-        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', $filteredNormalOdwServices->all());
+        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', array_values($filteredNormalOdwServices->all()));
         // Creating Liftgate Service Array
         if ($this->lfgAsOptionEnable) {
             $liftgateArr = collect(array_column($rates, 'liftgate'));
@@ -307,7 +311,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
                 return Arr::except($item, 'order_widget_details');
             });
             $serviceArr['liftgate'][] = $this->getShopifyServiceArr($label, '', $liftgateAvgPrice, '', $locId, $originAndItems, 'liftgate');
-            data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', $filteredLfgOdwServices->all());
+            data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', array_values($filteredLfgOdwServices->all()));
         }
         // Adding rating_method in order widget details
         data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Average Rate');

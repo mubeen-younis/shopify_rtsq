@@ -4,6 +4,7 @@ namespace App\Constants;
 
 class Constant
 {
+    // constants
     const WAREHOUSE = 1;
     const DROPSHIP = 2;
     const TEST_TYPE = 1;

@@ -81,7 +81,7 @@ class CdnLogTestConnection
                         ),
                 ),
             'unique_key' => md5(time()),
-            'serverName' => 'gfiwebmaster.myshopify.com',
+            'serverName' => $params['store_url'] ?? '',
         );
 
 

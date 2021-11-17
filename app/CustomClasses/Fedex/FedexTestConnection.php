@@ -59,7 +59,7 @@ class FedexTestConnection
         $data = array(
             'requestKey' => md5(time()),
             'carrierName' => 'fedex',
-            'carrier_mode' => 'pro',
+            'carrier_mode' => 'test',
             'dont_auth' => '1',
             'platform' => 'shopify',
             'key' => $params['authentication_key'] ?? '',
@@ -124,7 +124,7 @@ class FedexTestConnection
                         ),
                 ),
             'unique_key' => md5(time()),
-            'serverName' => 'harold-snow.myshopify.com',
+            'serverName' => $params['store_url'] ?? '',
         );
         Log::info('Fedex Test Request ' . jsonEncode($data));
 // convert array to build query

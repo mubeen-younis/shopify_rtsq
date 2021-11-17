@@ -94,7 +94,7 @@ class FedexSmallTestConnection
 //            'password' => 'LPJ3BoRqNfDqfhZ5x2NfLIb1n',
 //            'key' => 'TzKhvuHFEI0n6kzQ',
             'dont_auth' => '1',
-            'sever_name' => 'dev-ats-1.myshopify.com',//'https://wwesmallpackages.eniture.com/', // $_SERVER['SERVER_NAME'];
+            'sever_name' => $params['store_url'] ?? '',//'https://wwesmallpackages.eniture.com/', // $_SERVER['SERVER_NAME'];
 //            'pkg_type' => 00,
 ////            'pkg_type' => Array(
 ////                //00 > Customer Packaging

@@ -39,6 +39,12 @@ trait ProvidersHelperTrait
         return $groupedResponse;
     }
 
+
+    /**
+     * @param $rates
+     * @param $handlingFee
+     * @return array
+     */
     public function addHandlingAmount3pl($rates, $handlingFee)
     {
         foreach ($rates as $rateType => $serviceRates) {
@@ -48,6 +54,7 @@ trait ProvidersHelperTrait
         }
         return $rates;
     }
+
 
     public function addHandlingFee($price, $handlingFee)
     {

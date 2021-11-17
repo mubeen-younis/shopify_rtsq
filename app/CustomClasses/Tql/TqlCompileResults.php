@@ -57,7 +57,12 @@ class TqlCompileResults extends Tql
 
     public static function getRatesResponse($response, $providerId, $objectData)
     {
-        return (new self())->getCompiledRates($response, $providerId, $objectData);
+        try {
+            return (new self())->getCompiledRates($response, $providerId, $objectData);
+        } catch (\Exception $exception) {
+            Log::info('Exception on compiling Tql Rates ' . jsonEncode($exception->getTrace()));
+            return [];
+        }
     }
 
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
@@ -145,8 +150,7 @@ class TqlCompileResults extends Tql
             $this->priceDetails = [];
             $responsePrice = $ratesResponse->customerRate ?? 0;
             $serviceLevel = $this->getServiceLevelString($ratesResponse->serviceLevel);
-            $this->priceDetails['total_price'] = $this->addHandlingFee((str_replace(',', '', $responsePrice)),
-                $this->quoteSettings['handling_fee'] ?? 0);
+            $this->priceDetails['total_price'] = $responsePrice;
             if ($this->lfgAsOptionEnable) {
                 $this->getLiftgatePrice($ratesResponse->priceCharges);
             } else {
@@ -257,29 +261,29 @@ class TqlCompileResults extends Tql
 
     public function applyRatingMethods($rates)
     {
-        $applRatMethRates = [];
+        $applyRatMethRates = [];
         // 1 fpr cheapest, 2 for cheapest options , 3 for average
         switch ($this->quoteSettings['rating_method']) {
             case 1:
-                $applRatMethRates = $this->getCheapest($rates);
+                $applyRatMethRates = $this->getCheapest($rates);
                 break;
             case 2:
-                $applRatMethRates = $this->getCheapestFromEachServiceLevel($rates);
+                $applyRatMethRates = $this->getCheapestFromEachServiceLevel($rates);
                 break;
             case 3:
-                $applRatMethRates = $this->getCheapestOptions($rates);
+                $applyRatMethRates = $this->getCheapestOptions($rates);
                 break;
             case 4:
-                $applRatMethRates = $this->getCheapestOptionsFromEachServiceLevel($rates);
+                $applyRatMethRates = $this->getCheapestOptionsFromEachServiceLevel($rates);
                 break;
             case 5:
-                $applRatMethRates = $this->getAverage($rates);
+                $applyRatMethRates = $this->getAverage($rates);
                 break;
             case 6:
-                $applRatMethRates = $this->getAverageFromEachServiceLevel($rates);
+                $applyRatMethRates = $this->getAverageFromEachServiceLevel($rates);
                 break;
         }
-        return $applRatMethRates;
+        return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0);
     }
 
     public function getCheapest($rates)
@@ -474,7 +478,7 @@ class TqlCompileResults extends Tql
         // Creating Normal Service Array
         $serviceArr['normal'][] = $this->getShopifyServiceArr($label, '', $normalAvgPrice, '', $locId, $originAndItems, 'normal');
         //Adding the services used to calculate the average rate for odw
-        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', $filteredNormalOdwServices->all());
+        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', array_values($filteredNormalOdwServices->all()));
         // Creating Liftgate Service Array
         if ($this->lfgAsOptionEnable) {
             $liftgateArr = collect(array_column($rates, 'liftgate'));
@@ -485,7 +489,7 @@ class TqlCompileResults extends Tql
                 return Arr::except($item, 'order_widget_details');
             });
             $serviceArr['liftgate'][] = $this->getShopifyServiceArr($label, '', $liftgateAvgPrice, '', $locId, $originAndItems, 'liftgate');
-            data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', $filteredLfgOdwServices->all());
+            data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', array_values($filteredLfgOdwServices->all()));
         }
         // Adding rating_method in order widget details
         data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Average Rate');
@@ -516,7 +520,7 @@ class TqlCompileResults extends Tql
             // Creating Normal Service Array
             $serviceArr['normal'][] = $this->getShopifyServiceArr($label, '', $normalAvgPrice, '', $locId, $originAndItems, 'normal');
             //Adding the services used to calculate the average rate for odw
-            data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', $filteredNormalOdwServices->all());
+            data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', array_values($filteredNormalOdwServices->all()));
             // Creating Liftgate Service Array
             if ($this->lfgAsOptionEnable) {
                 $liftgateArr = collect(array_column($rates, 'liftgate'));
@@ -527,7 +531,7 @@ class TqlCompileResults extends Tql
                     return Arr::except($item, 'order_widget_details');
                 });
                 $serviceArr['liftgate'][] = $this->getShopifyServiceArr($label, '', $liftgateAvgPrice, '', $locId, $originAndItems, 'liftgate');
-                data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', $filteredLfgOdwServices->all());
+                data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', array_values($filteredLfgOdwServices->all()));
             }
             // Adding rating_method in order widget details
             data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Average Rate From Each Service Level');

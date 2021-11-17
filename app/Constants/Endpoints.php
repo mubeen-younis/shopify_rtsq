@@ -100,6 +100,7 @@ class Endpoints
         }
     }
 
+
     public static function getEchoEndpoint()
     {
         if (App::environment('local')) {
@@ -108,9 +109,10 @@ class Endpoints
             return self::$wsQaEndpoint;
         } else {
             // TODO: Need to add
-            return 'ws077.eniture.com';
+            return 'eniture.com/ws/index.php';
         }
     }
+
 
     public static function getFreightQuoteEndpoint()
     {
