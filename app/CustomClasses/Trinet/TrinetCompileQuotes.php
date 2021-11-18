@@ -118,7 +118,7 @@ class TrinetCompileQuotes
 
             'requestVersion' => 2.0,
             'requestKey' => '1146df11344633ss34d22',
-            'serverName' => self::$shop, // use test / pro
+            'serverName' => self::$shop,
 
             /*
             comment "dont_auth" if you want Authentication.

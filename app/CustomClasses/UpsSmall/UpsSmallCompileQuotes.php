@@ -4,6 +4,7 @@
 namespace App\CustomClasses\UpsSmall;
 
 use App\Constants\Endpoints;
+use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
 use App\Http\Traits\ProvidersHelperTrait;
@@ -105,26 +106,24 @@ class UpsSmallCompileQuotes
      */
     public static function getRequest($settings, $items, $locId)
     {
+
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
         self::setHazardousFlag($locationInfo);
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
-        self::setIsEligibleForOneRate();
-        $endPoint = self::$protocol . Endpoints::getFedexSmallEndpoint();
+        $endPoint = self::$protocol . Endpoints::getUpsSmallEndpoint();
         $requestData = array(
             // -------------Carrier type and Status------------- //
 
             // -------------Carrier Credentials------------- //
-            'key' => $connectionSettings['authentication_key'] ?? '',
-            'password' => $connectionSettings['password'] ?? '',
-            'AccountNumber' => $connectionSettings['account_number'] ?? '',
-            'MeterNumber' => $connectionSettings['meter_number'] ?? '',
-            /*  carrierName is mendatory to get quotes for specific Carrier. */
-
-            'carrierName' => 'fedex', // purolator
+            'ups_small_pkg_username'        => $connectionSettings['username'] ?? '',
+            'ups_small_pkg_password'        => $connectionSettings['password'] ?? '',
+            'ups_small_pkg_authentication_key' 	  => $connectionSettings['api_access_key'] ?? '',
+            'ups_small_pkg_account_number'  => $connectionSettings['account_number'] ?? '',
+            'carrierName' => 'UPS Small',
             'carrier_mode' => 'pro', // use test / pro
-            'server_name' => self::$shop, // use test / pro
+            'ups_small_pkg_domain_name' => self::$shop, // use test / pro
 
             /*
               comment "dont_auth" if you want Authentication.
@@ -134,31 +133,26 @@ class UpsSmallCompileQuotes
             'platform' => 'shopify',     //$connectionSettings->pluginLicenseKey,
 
             // -------------Sender Address------------- //
-            'senderPersonName' => 'Sender Name',
-            'senderCompanyName' => 'sender Company',
-            'senderPhoneNumber' => '1234567820',
-            'senderStreetLines' => $locationInfo['address'] ?? array('sender Address Line 1'),
-            'senderCity' => $locationInfo['city'] ?? '',
-            'senderState' => $locationInfo['state'] ?? '',
-            'senderZip' => $locationInfo['zip_code'] ?? '',
-            'senderCountry' => $locationInfo['country'] ?? null,
+            'ups_small_pkg_senderCity' => $locationInfo['city'] ?? '',
+            'ups_small_pkg_senderState' => $locationInfo['state'] ?? '',
+            'ups_small_pkg_senderZip' => $locationInfo['zip_code'] ?? '',
+            'ups_small_pkg_senderCountryCode' => $locationInfo['country'] ?? null,
 
             // -------------Receiver Address------------- //
-            'receiverPersonName' => 'Receiver Name',
-            'receiverCompanyName' => 'Receiver Company',//company_name
-            'receiverPhoneNumber' => '1234567820',
-            'receiverStreetLines' => self::$destination['address1'] ?? '',
-            'receiverCity' => self::$destination['city'] ?? '',
-            'receiverState' => self::getStateCode(self::$destination['province']),
-            'receiverZip' => self::$destination['postal_code'] ?? '',
-            'receiverCountry' => self::$destination['country'] ?? '',
+            'ups_small_pkg_reciver_city' => self::$destination['city'] ?? '',
+            'ups_small_pkg_receiver_state' => self::getStateCode(self::$destination['province']),
+            'ups_small_pkg_receiver_zip_code' => self::$destination['postal_code'] ?? '',
+            'ups_small_pkg_receiver_countryCode' => self::$destination['country'] ?? '',
             // ===================Start Dangerous Goods / Hasmat=========================
 
             // ========== Residential Delivery ==========
-            'residential_delivery' => self::$isResidential == true ? 'on' : 'off',
-
-            'pkg_type' => 00,
-            'insured_val' => '00',
+            'ups_small_pkg_resid_delivery' => self::$isResidential == true ? 'yes' : 'no',
+            'ups_small_pkg_aditional_handling' => 'N',
+            'unique_key' => md5(time()),
+            'requestKey' => md5(time()),
+            // indexes for declared value
+//    'includeDeclaredValue' => '1',
+//    'declaredValueCurrencyCode' => 'USD',
         );
         $lineItems = self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId);
         $requestData = array_merge($requestData, $lineItems);
@@ -168,33 +162,21 @@ class UpsSmallCompileQuotes
             $requestData['prefferedCurrency'] = self::$currency; //'USD';
             $requestData['includeDeclaredValue'] = 1;
         }
+
+
         self::whatDaysStoreShipOrder();
         if (self::$shipAllDays === false) {
             $requestData['shipmentWeekDays'] = self::$shipDays;
         }
+
+
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
         $requestData = array_merge($requestData, $cutOffDetails);
-        /*
-         * For Smart post Request*/
-        $selectedServcies = self::getServicesArray(array('origin_country' => $requestData['senderCountry'], 'destination_country' => $requestData['receiverCountry']));
-        if ($requestData['senderCountry'] == 'US' && !empty($connectionSettings['hub_id']) && self::$shipmentWeight <= 70 && self::$girth <= 130 && isset($selectedServcies['SMART_POST'])) {
-            if (!empty($connectionSettings['hub_id'])) {
-                $requestData['smartPOST'] = array(
-                    'hubId' => $connectionSettings['hub_id'], // Required
-                    'ancillaryEndorsement' => 'CARRIER_LEAVE_IF_NO_RESPONSE', //  Optional.
-                    'indicia' => 'PARCEL_SELECT'  // Required
-                );
-            }
-        }
-        if (self::$isEligibleForOneRate && self::isPackagingExist($locId) && !empty(self::$itemsPackaging[$locId]['fedex_one_rate']['boxes']) && !isset(self::$itemsPackaging[$locId]['fedex_one_rate']['unpacked'])) {
-            $requestData['rate_type']['one_rate_pricing'] = 1;
-            $packagesAndType = self::getFedexOneRatePackages($items, self::$itemsPackaging[$locId]['fedex_one_rate']);
-            $requestData['one_rate_packages'] = $packagesAndType['packages'];
-            $requestData['one_rate_package_type'] = $packagesAndType['type'];
-        }
-        $requestData = self::getRequestByTypes($requestData, $endPoint);
-        return $requestData;
 
+        // TODO: Need to dynamic
+        $activeServices = self::getActiveServices();
+        $requestData = array_merge($requestData, $activeServices);
+        return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
     }
 
@@ -215,6 +197,24 @@ class UpsSmallCompileQuotes
     }
 
 
+    public static function getActiveServices()
+    {
+        return ['ups_small_pkg_3_Day_Select' => 'yes',
+            'ups_small_pkg_Ground' => 'yes',
+            'ups_small_pkg_2nd_Day_Air' => 'yes',
+            'ups_small_pkg_2nd_Day_Air_AM' => 'yes',
+            //-----------surepost services--------------------
+            "ups_small_surepost_less_than_1LB" => "yes", // yes or no
+            "ups_small_surepost_1LB_or_greater" => "yes", // yes or no
+            "ups_small_surepost_bpm" => "yes", // yes or no + bpm => Bound Printed Matter
+            "ups_small_surepost_media_mail" => "yes", // yes or no
+            //----------------------------------------------
+            'ups_small_pkg_Next_Day_Air' => 'yes',
+            'ups_small_pkg_Next_Day_Air_Saver' => 'yes',
+            'ups_small_pkg_Next_Day_Air_Early_AM' => 'yes'];
+    }
+
+
     public static function getLineItemsAndSetInsuranceDetails($items, $locId)
     {
         if (self::isPackagingExist($locId)) {
@@ -230,16 +230,15 @@ class UpsSmallCompileQuotes
             $height = $item['height'] ?? 0;
             $weight = $item['weight'] ?? 0;
             $lineItems['ship_item_alone'][] = 0;
-            $lineItems['height'][] = strval($height);
-            $lineItems['width'][] = strval($width);
-            $lineItems['length'][] = strval($length);
+            $lineItems['ups_small_pkg_product_height'][] = strval($height);
+            $lineItems['ups_small_pkg_product_width'][] = strval($width);
+            $lineItems['ups_small_pkg_product_length'][] = strval($length);
             $prodWeight = $weight * strval($item['quantity']);
-            $lineItems['weight'][] = $weight;
-            $lineItems['count'][] = strval($item['quantity']);
-            $prodgrith = ($length + $width) * 2 + $height * 2 * $item['quantity'];
-            self::$shipmentWeight += $prodWeight;
-            self::$girth += $prodgrith;
-            $lineItems['price'][] = $item['price'] > 0 ? $item['price'] / 100 : 0;
+            $lineItems['ups_small_pkg_product_weight'][] = $weight;
+            $lineItems['ups_small_pkg_product_quantity'][] = strval($item['quantity']);
+            //TODO:
+            $lineItems['ups_small_pkg_post_title'][] = '';
+
             // Insurance Filter
             if ($item['insurance'] == 1) {
                 self::$insuranceEnabled = true;
@@ -271,11 +270,12 @@ class UpsSmallCompileQuotes
             self::$insuranceEnabled = false;
             $boxDetail = $box['bin_data'];
             $packedItemsInBoxes['ship_item_alone'][] = 1;
-            $packedItemsInBoxes['height'][] = $boxDetail['h'] ?? '';
-            $packedItemsInBoxes['width'][] = $boxDetail['w'] ?? '';
-            $packedItemsInBoxes['length'][] = $boxDetail['d'] ?? '';
-            $packedItemsInBoxes['weight'][] = $boxDetail['comulative_weight'] ?? '';
-            $packedItemsInBoxes['count'][] = 1;
+            $packedItemsInBoxes['ups_small_pkg_product_height'][] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes['ups_small_pkg_product_width'][] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes['ups_small_pkg_product_length'][] = $boxDetail['d'] ?? '';
+            $packedItemsInBoxes['ups_small_pkg_product_weight'][] = $boxDetail['comulative_weight'] ?? '';
+            $packedItemsInBoxes['ups_small_pkg_product_quantity'][] = 1;
+            $packedItemsInBoxes['ups_small_pkg_post_title'][] = '';
             $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
             $packedItemsInBoxes['price'][] = $totalLineItemPriceInBox;
             if (self::$insuranceEnabled) {
@@ -290,27 +290,6 @@ class UpsSmallCompileQuotes
         return $packedItemsInBoxes;
     }
 
-
-    public static function getFedexOneRatePackages($items, $boxes)
-    {
-        $packedItemsInBoxes = [];
-        $boxCode = "";
-        foreach ($boxes['boxes'] as $box) {
-            $boxDetail = $box['bin_data'];
-            $boxCode = BoxesType::getBoxCode($boxDetail['id']);
-            $packedItemsInBoxes[$boxDetail['id']] = array(
-                'ship_item_alone' => '1',
-                'height' => $boxDetail['h'] ?? '',
-                'width' => $boxDetail['w'] ?? '',
-                'length' => $boxDetail['d'] ?? '',
-                'weight' => $boxDetail['comulative_weight'] ?? '',
-                'count' => '1',
-            );
-        }
-        $packageAndType['packages'] = $packedItemsInBoxes;
-        $packageAndType['type'] = $boxCode;
-        return $packageAndType;
-    }
 
     public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
     {
@@ -350,62 +329,6 @@ class UpsSmallCompileQuotes
         /* 'accessorials' => array(
              'LIFTGATE_DELIVERY',
          ),*/
-    }
-
-
-    public static function getRequestByTypes($request, $endPoint)
-    {
-        $requests = [];
-        if (self::isStandardServiceEnabled()) {
-            $requests['normal'] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestBytype($request, 'normal'), []);
-        }
-
-        // Build the one rate request
-        if (!empty($request['rate_type']['one_rate_pricing'])) {
-            $requests['one_rate'] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestBytype($request, 'one_rate'), []);
-        }
-
-        $residential = self::$isResidential == true ? 'Y' : (self::$isAutoResidential == true ? 'Y' : 'N');
-        if ($residential == 'Y') {
-            $premiumHDServices = ['date_certain' => 'HOME_DELIVERY_DATE_CERTAIN', 'evening' => 'HOME_DELIVERY_EVENING', 'appointment' => 'HOME_DELIVERY_APPOINTMENT'];
-            foreach ($premiumHDServices as $type => $premiumHDService) {
-                if (isset(self::$quoteSettings['services']['domestic'][$premiumHDService]) && self::$quoteSettings['services']['domestic'][$premiumHDService] == true) {
-                    $requests[$type] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestBytype($request, $type), []);
-                }
-            }
-        }
-
-        // If smart post is enabled than create a new request for other domestic services
-        if (isset(self::$quoteSettings['services']['domestic']['SMART_POST']) && self::$quoteSettings['services']['domestic']['SMART_POST'] == true) {
-            $requests['smart_post'] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestBytype($request, 'smart_post'), []);
-        }
-        return $requests;
-    }
-
-
-    public static function getFilteredRequestBytype($requestData, $type)
-    {
-        switch ($type) {
-            case 'normal':
-                $requestData = Arr::except($requestData, ['rate_type', 'one_rate_packages', 'one_rate_package_type', 'smartPOST']);
-                break;
-            case 'one_rate':
-                unset($requestData['rate_type']['weight_based_pricing']);
-                unset($requestData['smartPOST']);
-                break;
-            case 'smart_post':
-                $requestData = Arr::except($requestData, ['rate_type', 'one_rate_packages', 'one_rate_package_type']);
-                break;
-            default:
-                // for home delivery special services − Premium services
-                $requestData = Arr::except($requestData, ['rate_type', 'one_rate_packages', 'one_rate_package_type', 'smartPOST']);
-                $requestData['isHomeDeliveryPremiumService'] = 1;
-                $requestData['homeDeliveryPremiumType'] = strtoupper($type); // We need to pass it in upper case
-                /*$requestData['recipientPhoneNumber'] = !empty($this->postData->rate->destination->phone) ?
-                    $this->postData->rate->destination->phone : '985574564';*/
-                break;
-        }
-        return $requestData;
     }
 
 
@@ -510,50 +433,12 @@ class UpsSmallCompileQuotes
     }
 
 
-    public static function isStandardServiceEnabled()
-    {
-        $isEnabled = false;
-        $serviceArray = self::$quoteSettings['services'] ?? [];
-        if (!empty($serviceArray)) {
-            $specialServices = ['HOME_DELIVERY_DATE_CERTAIN', 'HOME_DELIVERY_EVENING', 'HOME_DELIVERY_APPOINTMENT', 'SMART_POST'];
-            $activeDomServices = ProvidersHelperTrait::getEnabledServices($serviceArray['domestic']);
-            if (count(array_diff($activeDomServices, $specialServices)) > 0) {
-                $isEnabled = true;
-            }
-            if (count($serviceArray['international']) > 0) {
-                $isEnabled = true;
-            }
-        }
-
-        return $isEnabled;
-    }
-
-
     public static function setHazardousFlag($locationInfo)
     {
         if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == 1) {
             self::$isHazardous = true;
         }
         self::$isHazardous = false;
-    }
-
-
-    public static function setIsEligibleForOneRate()
-    {
-        $oneRateServices = self::$quoteSettings['services']['one_rate'] ?? [];
-        if (blank($oneRateServices)) {
-            self::$isEligibleForOneRate = false;
-            return null;
-        }
-        $oneRateActiveServices = Arr::where($oneRateServices, function ($value, $key) {
-            return $value == true;
-        });
-        $oneRateActiveServices = array_keys($oneRateActiveServices);
-        if (!blank($oneRateActiveServices)) {
-            self::$isEligibleForOneRate = true;
-        } else {
-            self::$isEligibleForOneRate = false;
-        }
     }
 
 }

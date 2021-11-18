@@ -62,6 +62,7 @@ class UpsSmallCompileResults extends UpsSmall
 
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
+        dd(34, $originsRatesresponse);
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->packagingEnabled = $objectData['packagingEnabled'] ?? false;
@@ -425,98 +426,128 @@ class UpsSmallCompileResults extends UpsSmall
         return $descriptionLine;
     }
 
-    function fedexSmallServiceNames($rawService, $params = array())
+    function upsServiceNameByCode($code)
     {
-        switch ($rawService) {
-            case 'FIRST_OVERNIGHT':
-                $newName = 'FedEx First Overnight';
+
+        $service_name = '';
+        switch ($code) {
+            case '14':
+                $service_name = 'UPS Next Day Air Early';
                 break;
-            case 'PRIORITY_OVERNIGHT':
-                $newName = 'FedEx Priority Overnight';
+            case '01':
+                $service_name = 'UPS Next Day Air';
                 break;
-            case 'STANDARD_OVERNIGHT':
-                $newName = 'FedEx Standard Overnight';
+            case '13':
+                $service_name = 'UPS Next Day Air Saver';
                 break;
-            case 'FEDEX_2_DAY_AM':
-                $newName = 'FedEx 2 Day AM';
+            case '59':
+                $service_name = 'UPS 2nd Day Air A.M.';
                 break;
-            case 'FEDEX_2_DAY':
-                $newName = 'FedEx 2 Day';
+            case '02':
+                $service_name = 'UPS 2nd Day Air';
                 break;
-            case 'FEDEX_EXPRESS_SAVER':
-                $newName = 'FedEx Express Saver';
+
+            case '12':
+                $service_name = 'UPS 3 Day Select';
                 break;
-            case 'FEDEX_GROUND':
-                $newName = ($this->isShipmentInternational) ? 'FedEx International Ground' : 'FedEx Ground';
+            case '03':
+                $service_name = 'UPS Ground';
                 break;
-            case 'GROUND_HOME_DELIVERY':
-                $newName = $this->getHomeDeliveryServiceLabel($params['type']);
+            case '11':
+                $service_name = 'UPS Standard';
                 break;
-            case 'INTERNATIONAL_DISTRIBUTION_FREIGHT':
-                $newName = 'FedEx International Distribution Freight';
+            case '08':
+                $service_name = 'UPS Worldwide Expedited';
                 break;
-            case 'INTERNATIONAL_ECONOMY':
-                $newName = 'FedEx International Economy';
+            case '65':
+                $service_name = 'UPS Worldwide Saver';
                 break;
-            case 'INTERNATIONAL_ECONOMY_DISTRIBUTION':
-                $newName = 'FedEx International Economy Distribution';
+            case '07':
+                $service_name = 'UPS Worldwide Express';
                 break;
-            case 'INTERNATIONAL_ECONOMY_FREIGHT':
-                $newName = 'FedEx International Economy Freight';
+            case '54':
+                $service_name = 'UPS Worldwide Express Plus';
                 break;
-            case 'INTERNATIONAL_FIRST':
-                $newName = 'FedEx International First';
+            case '92':
+                $service_name = 'UPS SurePost Less than 1LB';
                 break;
-            case 'INTERNATIONAL_PRIORITY':
-                $newName = 'FedEx International Priority';
+            case '93':
+                $service_name = 'UPS SurePost 1LB or greater';
                 break;
-            case 'INTERNATIONAL_PRIORITY_DISTRIBUTION':
-                $newName = 'FedEx International Priority Distribution';
+            case '94':
+                $service_name = 'UPS SurePost BPM';
                 break;
-            case 'INTERNATIONAL_PRIORITY_FREIGHT':
-                $newName = 'FedEx International Priority Freight';
-                break;
-            case 'SMART_POST':
-                $newName = 'FedEx SmartPost';
-                break;
-            default:
-                $newName = preg_replace('/([A-Z])/', ' $1', $rawService);
+            case '95':
+                $service_name = 'UPS SurePost Media Mail';
                 break;
         }
-        if (!empty($params['replace'])) {
-            foreach ($params['replace'] as $search => $replace) {
-                $newName = str_replace($search, $replace, $newName);
-            }
-        }
-        return $newName;
+
+        return $service_name;
     }
 
     /**
-     * There are multiple types for home delivery services,
-     * so we need to get the label based on the service type.
-     *
-     * @param $type
-     *
-     * @return string
-     */
-    public function getHomeDeliveryServiceLabel($type)
+     * Service markup (Azeem)
+     * */
+    function upsCarrierServiceMarkupVal($code, $markup)
     {
-        switch ($type) {
-            case 'date_certain':
-                $name = 'FedEx Date Certain Home Delivery'; // Home deliver premium service
+
+        $markupFee = 0;
+        switch ($code) {
+            case '14':
+                $markupFee = $markup['shopify_UPS_Next_Day_Early_AM_mark'];
                 break;
-            case 'evening':
-                $name = 'FedEx Evening Home Delivery'; // Home deliver premium service
+            case '01':
+                $markupFee = $markup['shopify_UPS_Next_Day_Air_mark'];
                 break;
-            case 'appointment':
-                $name = 'FedEx Appointment Home Delivery'; // Home deliver premium service
+            case '13':
+                $markupFee = $markup['shopify_UPS_Next_Day_Air_Saver_mark'];
                 break;
-            default:
-                $name = 'FedEx Home Delivery'; // Home deliver standard service
+            case '59':
+                $markupFee = $markup['shopify_UPS_2nd_Day_AM_mark'];
+                break;
+            case '02':
+                $markupFee = $markup['shopify_UPS_2nd_Day_PM_mark'];
+                break;
+
+            case '12':
+                $markupFee = $markup['shopify_UPS_3_Day_Select_mark'];
+                break;
+            case '03':
+                $markupFee = $markup['shopify_UPS_Ground_mark'];
+                break;
+            case '11':
+                $markupFee = $markup['ups_standard_to_canada_mark'];
+                break;
+            case '08':
+                $markupFee = $markup['ups_worldwide_expedited_mark'];
+                break;
+            case '65':
+                $markupFee = $markup['ups_worldwide_saver_mark'];
+                break;
+            case '07':
+                $markupFee = $markup['ups_worldwide_express_mark'];
+                break;
+            case '54':
+                $markupFee = $markup['ups_worldwide_express_plus_mark'];
+                break;
+            case '92':
+                $markupFee = $markup['shopify_UPS_SurePost_LT_1LB_mark'];
+                break;
+            case '93':
+                $markupFee = $markup['shopify_UPS_SurePost_EG_1LB_mark'];
+                break;
+            case '94':
+                $markupFee = $markup['shopify_UPS_SurePost_Bound_Printed_Matter_mark'];
+                break;
+            case '95':
+                $markupFee = $markup['shopify_UPS_SurePost_Media_mark'];
+                break;
+            case 'GFP':
+                $markupFee = $markup['shopify_UPS_Ground_with_Freight_Pricing_mark'];
                 break;
         }
 
-        return $name;
+        return $markupFee;
     }
 
     public function checkPrice($price)

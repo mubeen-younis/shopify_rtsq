@@ -58,12 +58,12 @@ class UpsSmallTestConnection
             'sever_name' => $params['store_url'] ?? '',
             'ups_username'        => $params['username'] ?? '',
             'ups_password'        => $params['password'] ?? '',
-            'ups_license_key' 	  => $params['license_key'] ?? '',
-            'ups_account_number'  => $params['api_access_key'] ?? '',
+            'ups_license_key' 	  => $params['api_access_key'] ?? '',
+            'ups_account_number'  => $params['account_number'] ?? '',
             'dont_auth' => '1',
             'platform' => 'shopify',
         ];
-        Log::info('Ups Small Test Request ' . jsonEncode($data));
+        Log::info('Ups Small Test Request : Parmas : '.jsonEncode($params) .'Request'. jsonEncode($data));
 //
         $requestData = http_build_query($data);
 
