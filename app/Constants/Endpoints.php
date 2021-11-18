@@ -10,6 +10,7 @@ class Endpoints
     protected static $wsQaEndpoint = 'eniture-qa.com/ws/index.php';
     protected static $wsDevEndpoint = 'eniture-dev3.com/ws/index.php';
 
+
     public static function getFedexEndpoint()
     {
         if (App::environment('local')) {
@@ -20,6 +21,7 @@ class Endpoints
             return 'ws021.eniture.com';
         }
     }
+
 
     public static function getSaiaEndpoint()
     {
@@ -32,6 +34,7 @@ class Endpoints
         }
     }
 
+
     public static function getDaylightEndpoint()
     {
         if (App::environment('local')) {
@@ -42,6 +45,7 @@ class Endpoints
             return 'ws090.eniture.com';
         }
     }
+
 
     public static function getFedexSmallEndpoint($test = 0)
     {
@@ -84,6 +88,32 @@ class Endpoints
         }
     }
 
+
+    public static function getRedhawkEndpoint()
+    {
+        if (App::environment('local')) {
+            return self::$wsDevEndpoint;
+        } elseif (App::environment('staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'ws077.eniture.com';
+        }
+    }
+
+
+    public static function getEchoEndpoint()
+    {
+        if (App::environment('local')) {
+            return self::$wsQaEndpoint;
+        } elseif (App::environment('staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            // TODO: Need to add
+            return 'eniture.com/ws/index.php';
+        }
+    }
+
+
     public static function getFreightQuoteEndpoint()
     {
         if (App::environment('local')) {
@@ -95,6 +125,7 @@ class Endpoints
         }
     }
 
+
     public static function getTrinetEndpoint()
     {
         if (App::environment('local')) {
@@ -102,8 +133,7 @@ class Endpoints
         } elseif (App::environment('staging')) {
             return 'eniture-qa.com/ws/trinet-express/quotes.php';
         } else {
-            // Todo: need to change url for prod
-            return 'ws021';
+            return 'ws073.eniture.com';
         }
     }
 
@@ -112,10 +142,12 @@ class Endpoints
         return 'https://api.smartystreets.com/street-address';
     }
 
+
     public static function distanceMatrixUrl()
     {
         return 'https://maps.googleapis.com/maps/api/distancematrix/json?units=imperial&';
     }
+
 
     public static function locationFromZip()
     {
@@ -126,6 +158,7 @@ class Endpoints
     {
         return removeHttp(URL::to('/api/get_quote'));
     }
+
 
     public static function chargeRedirectUrl()
     {
@@ -140,6 +173,7 @@ class Endpoints
         }
     }
 
+
     public static function hubspotUrl()
     {
         if (App::environment('production')) {
@@ -148,6 +182,7 @@ class Endpoints
             return 'https://eniture-qa.com/ws/eniture/hubspot/hubspot.php';
         }
     }
+
 
     public static function binPackagingUrl()
     {
@@ -171,6 +206,17 @@ class Endpoints
             return "https://freightdesk.online/fdo-connectivity-to-shopify";
         } else {
             return "https://freightdesk.eniture-qa.com/fdo-connectivity-to-shopify";
+        }
+
+    }
+
+
+    public static function fdoDisconnectUrl()
+    {
+        if (App::environment('production')) {
+            return "https://freightdesk.online/disconnect-shopify-connection";
+        } else {
+            return "https://freightdesk.eniture-qa.com/disconnect-shopify-connection";
         }
 
     }

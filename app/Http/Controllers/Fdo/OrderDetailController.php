@@ -19,6 +19,7 @@ class OrderDetailController extends Controller
     protected $orderWidgetData;
     protected $checkoutServiceDetails;
     protected $quotesResponse;
+    protected $packagingId;
 
 
     public function __construct()
@@ -26,6 +27,7 @@ class OrderDetailController extends Controller
         $this->orderWidgetData = [];
         $this->checkoutServiceDetails = [];
         $this->quotesResponse = [];
+        $this->packagingId = null;
     }
 
 
@@ -55,7 +57,7 @@ class OrderDetailController extends Controller
      */
     public function formatOrderData($orderWidgetDataDb)
     {
-        $packagingId = $orderWidgetDataDb['packaging_id'] ?? null;
+        $this->packagingId = $orderWidgetDataDb['packaging_id'] ?? null;
         $installedProviderId = $orderWidgetDataDb['installed_provider_id'] ?? null;
         $quoteRequestId = $orderWidgetDataDb['store_quote_request_id'] ?? null;
         $this->setQuotesResponse($quoteRequestId);
@@ -142,13 +144,16 @@ class OrderDetailController extends Controller
         $shipDetails['app_name'] = $providerDetails['name'] ?? null;
         $shipDetails['carrier_name'] = $providerDetails['name'] ?? null;
         $shipDetails['address'] = $this->getOriginDetails($shipment['origin']);
-        $shipDetails['accessorials'] = $this->getAccesorials($shipment['service']['accessorials']);
+        $shipDetails['accessorials'] = $this->getAccesorials($shipment['origin'], $shipment['service']['accessorials']);
         $shipDetails['service_name'] = $this->checkoutServiceDetails['service_name'] ?? null;
         $shipDetails['quote_id'] = "";
         $shipDetails['account_number'] = null;
         $shipDetails['hold_at_terminal_info'] = [];
         $shipDetails['product_level_markup'] = null;
         $shipDetails['loc_code'] = $locId;
+        if ($providerDetails['type'] == 1) {
+            $shipDetails['packing_detail'] = FdoPackaging::getPackagingDetail($locId, $this->packagingId);
+        }
         return $shipDetails;
     }
 
@@ -169,9 +174,13 @@ class OrderDetailController extends Controller
      * @param $accessorials
      * @return mixed
      */
-    public function getAccesorials($accessorials)
+    public function getAccesorials($originDetails, $accessorials)
     {
-        return jsonEncode($accessorials);
+        $accs = [];
+        $accs['residential'] = in_array('R', $accessorials);
+        $accs['liftgate'] = in_array('L', $accessorials);
+        $accs['hazmat'] = $originDetails['is_hazardous'] == 0 ? false : true;
+        return jsonEncode($accs);
     }
 
 
@@ -190,7 +199,8 @@ class OrderDetailController extends Controller
             $item['product_weight'] = $item['weight'];
             $item['ship_as_own_package'] = $item['item_ship_as'];
             $item['allow_v_rotate'] = $item['allow_vertically'];
-            $filtered = Arr::except($item, ['price', 'weight', 'height', 'length', 'weight', 'item_ship_as', 'allow_vertically']);
+            $filtered = Arr::except($item, ['weight', 'height', 'length', 'weight', 'item_ship_as', 'allow_vertically']);
+            $filtered['price'] = $item['price_dols'] ?? 0;
             $formattedItems[] = $filtered;
         }
         return $formattedItems;

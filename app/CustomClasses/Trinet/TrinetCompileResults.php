@@ -49,7 +49,12 @@ class TrinetCompileResults extends Trinet
 
     public static function getRatesResponse($response, $providerId, $objectData)
     {
-        return (new self())->getCompiledRates($response, $providerId, $objectData);
+        try {
+            return (new self())->getCompiledRates($response, $providerId, $objectData);
+        } catch (\Exception $exception) {
+            Log::info('Exception on compiling Trinet SMall Rates ' . jsonEncode($exception->getTrace()));
+            return [];
+        }
     }
 
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
@@ -78,12 +83,10 @@ class TrinetCompileResults extends Trinet
             $this->isShipmentHazardous = data_get($allOriginAndItems, $locId . '.location_info.is_hazardous', false);
             $activeServices = $this->getActiveFedexOrPurolatorServices();
             $servicesArr = [];
-
             $types = jsonDecode($types);
             $ratesResponse = optional($types->$locId)->q;
-
             if (empty($ratesResponse)) {
-                return '';
+                return [];
             }
 
             $serviceTypeArr = $this->getServicesRates($ratesResponse, '', $activeServices, $locId, $originAndItems);
@@ -156,7 +159,7 @@ class TrinetCompileResults extends Trinet
         $originAndItems = $params['originAndItems'];
 
         $monetaryValue = (isset($serviceDetail->cust_total_net_charge)) ?
-        $serviceDetail->cust_total_net_charge : array('error' => 'error');
+            $serviceDetail->cust_total_net_charge : array('error' => 'error');
 
         if (
             isset($this->currency) &&

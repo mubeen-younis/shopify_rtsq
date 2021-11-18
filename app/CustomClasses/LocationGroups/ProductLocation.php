@@ -32,7 +32,8 @@ class ProductLocation
             if (blank($productSettings)) {
                 continue;
             }
-            $item = array_merge($item, $productSettings);
+            $item = array_merge($productSettings, $item);
+            $item['price_dols'] = !empty($item['price']) && $item['price'] != 0 ? $item['price'] / 100 : $item['price'];
             // if items weight greater then 150 will be treat as ltl
             if ($item['quote_as_parcel']) {
                 $item['quote_as_ltl'] = ($item['weight'] * $item['quantity']) > 150 ? true : false;

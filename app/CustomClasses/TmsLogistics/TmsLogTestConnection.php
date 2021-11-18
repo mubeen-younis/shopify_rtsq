@@ -116,7 +116,7 @@ class TmsLogTestConnection
                 ),
 //  'residentialDelivery' => 'Y',  // Y or N
             'requestKey' => md5(time()),
-            'serverName' => 'wc.eniture-dev.com',
+            'serverName' => $params['store_url'] ?? '',
 //  'handlingUnitWeight' => '40',
 //  'maxWeightPerHandlingUnit' => '50',
         ];
