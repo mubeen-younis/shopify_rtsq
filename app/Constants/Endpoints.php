@@ -55,7 +55,6 @@ class Endpoints
         return 'ws025.eniture.com/s/fedex/fedex_shipment_rates.php';
     }
 
-
     public static function getCdnLogEndpoint()
     {
         if (App::environment('local')) {
@@ -66,7 +65,6 @@ class Endpoints
             return 'eniture.com/ws/index.php';
         }
     }
-
 
     public static function getTmsLogEndpoint()
     {
@@ -138,6 +136,17 @@ class Endpoints
     }
 
 
+    public static function getTrinetEndpoint()
+    {
+        if (App::environment('local')) {
+            return 'eniture-dev3.com/ws/trinet-express/quotes.php';
+        } elseif (App::environment('staging')) {
+            return 'eniture-qa.com/ws/trinet-express/quotes.php';
+        } else {
+            return 'ws073.eniture.com';
+        }
+    }
+
     public static function smartyEndpoint()
     {
         return 'https://api.smartystreets.com/street-address';
@@ -154,7 +163,6 @@ class Endpoints
     {
         return 'https://maps.googleapis.com/maps/api/geocode/json';
     }
-
 
     public static function carrierServiceUrl()
     {
