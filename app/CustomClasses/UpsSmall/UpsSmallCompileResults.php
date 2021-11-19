@@ -54,7 +54,8 @@ class UpsSmallCompileResults extends UpsSmall
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception $exception) {
-            Log::info('Exception on compiling Fedex Small Rates ' . jsonEncode($exception->getTrace()));
+            Log::info('Exception on compiling Ups Small Rates ' . jsonEncode($exception->getTrace()));
+            dd($exception);
             return [];
         }
     }
@@ -62,7 +63,6 @@ class UpsSmallCompileResults extends UpsSmall
 
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
-        dd(34, $originsRatesresponse);
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->packagingEnabled = $objectData['packagingEnabled'] ?? false;
@@ -81,24 +81,24 @@ class UpsSmallCompileResults extends UpsSmall
             $this->isMultiShipment = true;
         }
 
-        foreach ($originsRatesresponse as $locId => $types) {
+        foreach ($originsRatesresponse as $locId => $upsRates) {
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $this->isShipmentHazardous = data_get($allOriginAndItems, $locId . '.location_info.is_hazardous', false);
-            $activeServices = $this->getActiveDomesticOrInternationalServices($originAndItems);
+            $activeServices = $this->getActiveServices();
+            $ratesResponse = jsonDecode($upsRates);
+            $upsRates = optional($ratesResponse)->ups_rate ?? [];
             $servicesArr = [];
-            foreach ($types as $type => $servicesResponse) {
-                Log::info('Fedex SMall Response By Type : ' . $type . ' :' . $servicesResponse);
-                $servicesResponse = jsonDecode($servicesResponse);
-                if (self::isErrorExists($servicesResponse)) {
+            foreach ($upsRates as $serviceCode => $serviceResponse) {
+                if (self::isErrorExists($serviceResponse)) {
                     continue;
                 }
-                $serviceTypeArr = $this->getServicesRates($servicesResponse, $type, $activeServices, $locId, $originAndItems);
+                $serviceTypeArr = $this->getServiceDetail($serviceResponse, $serviceCode, $ratesResponse, $activeServices, $locId, $originAndItems);
                 if (!blank($serviceTypeArr)) {
                     $servicesArr = array_merge($servicesArr, $serviceTypeArr);
                 }
             }
             if (blank($servicesArr)) {
-                continue;
+                return [];
             }
             $this->setCheapestFromShipment($servicesArr, $locId);
             $groups[$locId] = $servicesArr;
@@ -132,130 +132,122 @@ class UpsSmallCompileResults extends UpsSmall
     }
 
 
-    public function getServicesRates($ratesResponse, $serviceType, $activeServices, $locId, $originAndItems)
+    public function getServiceDetail($serviceDetail, $serviceCode, $ratesResponse, $activeServices, $locId, $originAndItems)
     {
-        $isError = (isset($ratesResponse->HighestSeverity) && !isset($ratesResponse->RateReplyDetails)) ||
-            (!isset($ratesResponse->q)) || isset($ratesResponse->Error) || isset($ratesResponse->q->Error);
 
-        if ($isError) {
-            return '';
-        }
-        $shipmentRates = [];
-        $requestParams = ['req_type' => $serviceType, 'locId' => $locId, 'originAndItems' => $originAndItems];
+        $requestParams = ['code' => $serviceCode,
+            'locId' => $locId,
+            'originAndItems' => $originAndItems,
+            'ratesResponse' => $ratesResponse
+        ];
 
-        if (isset($ratesResponse->q)) {
-            $services = $ratesResponse->q;
-        } elseif (isset($ratesResponse->ServiceType)) {
-            $services = $ratesResponse;
-        } else {
-            $services = $ratesResponse->RateReplyDetails;
-        }
+        return $this->setServiceRates($serviceDetail, $activeServices, $requestParams);
 
-        if (isset($services->ServiceType)) {
-            $rate = $this->setServiceRates($services, $activeServices, $ratesResponse, $requestParams);
-            if (!blank($rate))
-                $shipmentRates[] = $rate;
-        } else {
-            foreach ($services as $service) {
-                $rate = $this->setServiceRates($service, $activeServices, $ratesResponse, $requestParams);
-                if (!blank($rate))
-                    $shipmentRates[] = $rate;
-            }
-        }
-        return $shipmentRates;
     }
 
 
-    public function setServiceRates($serviceDetail, $activeServices, $ratesResponse, $params = array())
+    public function setServiceRates($serviceDetail, $activeServices, $params = array())
     {
         $locId = $params['locId'];
         $originAndItems = $params['originAndItems'];
-        $service = isset($serviceDetail->RatedShipmentDetails) ? $serviceDetail->RatedShipmentDetails : array('error' => 'error');
-        $service = $this->ratedShipmentDetails($service);
-        $service = reset($service);
-        $monetaryValue = (isset($service->ShipmentRateDetail->TotalNetCharge->Amount)) ?
-            $service->ShipmentRateDetail->TotalNetCharge->Amount :
-            ((isset($service->RatedPackages->PackageRateDetail->NetCharge->Amount)) ? $service->RatedPackages->PackageRateDetail->NetCharge->Amount : array('error' => 'error'));
-        if (
-            isset($this->currency) &&
-            isset($service->ShipmentRateDetail->TotalBaseCharge->Currency) &&
-            $this->currency != $service->ShipmentRateDetail->TotalBaseCharge->Currency) {
-            $this->currency = $service->ShipmentRateDetail->TotalBaseCharge->Currency;
-        }
+        $ratesResponse = $params['ratesResponse'];
+        $serviceCode = $params['code'];
+        //TODO :
+        $rateSource = $params['rate_source'] ?? 1;
+        dd(33,$this->quoteSettings, $serviceDetail);
 
-        //  $skipService = false then we dont need to skip this service
-        //  if there is no any error and we dont need to skip this service
-        $skipService = $this->skipService($serviceDetail);
-        if ($params['req_type'] == 'one_rate') {
-            $activeServices = $this->getOneRateServices();
-        }
+        $skipService = $this->skipService($serviceDetail);//we dont need to skip this service
+        if ($serviceCode != 'GFP') {
+            $price = (
+                ($rateSource != 2 && isset($serviceDetail->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->MonetaryValue))
+                &&
+                (
+                    (!isset($this->quoteSettings['negotiate_ups_small']))
+                    ||
+                    (isset($this->quoteSettings['negotiate_ups_small']) && $this->quoteSettings['negotiate_ups_small'] == 1)
+                )
+            ) ? $serviceDetail->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->MonetaryValue : $serviceDetail->RatedShipment->TotalCharges->MonetaryValue;
+            $currencyCode = (
+                ($rateSource != 2 && isset($serviceDetail->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->CurrencyCode))
+                &&
+                (
+                    (!isset($this->quoteSettings['negotiate_ups_small']))
+                    ||
+                    (isset($this->quoteSettings['negotiate_ups_small']) && $this->quoteSettings['negotiate_ups_small'] == 1)
+                )
 
-        if (!isset($monetaryValue['error']) && isset($serviceDetail->ServiceType) && !blank($activeServices) && !$skipService) {
-            $markuppedPrice = $this->addCarrierServiceMarkupVal($monetaryValue, $serviceDetail->ServiceType);
-            $price = $this->addHandlingFee($markuppedPrice, $this->quoteSettings['handling_fee'] ?? 0);
-            $price = $this->addHazardousFee($serviceDetail->ServiceType, $price, $this->isShipmentHazardous, $this->quoteSettings);
-//            if (array_key_exists($serviceDetail->ServiceType, $activeServices)) {
-            if ($this->isServiceEnabled($serviceDetail->ServiceType, $activeServices, $params['req_type'])) {
-                $nameCond = array();
-                if ($params['req_type'] == 'one_rate') {
-                    $nameCond['replace'] = array('FedEx ' => $this->oneRateLabel);
-                }
-                $nameCond['type'] = $params['req_type'];
-                $serviceName = $this->fedexSmallServiceNames($serviceDetail->ServiceType, $nameCond);
-                //$price = $this->checkPrice($price);
-                $transitDate = $this->getDeliveryEstimates($serviceDetail);
-                /**
-                 * Set the description line for the international services
-                 */
-                $description = $this->getIntServiceDescLine();
-                // if the service description is note set then
-                // check for the autodetect residential.
-                if (empty($description)) {
-                    $description = $this->isAutoResidential ? 'with residential delivery' : null;
-                }
 
-                /*     $isAirService = in_array($serviceDetail->ServiceType, $this->airServices);
-                     $this->rates[] = array(
-                         'service_name' => $serviceName,
-                         'service_code' => ($params['req_type'] == 'one_rate') ? $serviceCode . '_onerate' :
-                             ($isAirService ? $serviceCode . '_air' : $serviceCode . '_normal'),
-                         'total_price' => $price,
-                         'req_type' => $isAirService == 1 && $params['req_type'] == 'normal' ? 'air' : ($params['req_type'] == 'one_rate' ? 'onerate' : $params['req_type']),
-                         'currency' => $this->currency,
-                         'description' => (isset($description)) ? $description : '',
-                         's_type' => $this->isAutoResidential ? 'r' : null,
-                         'scac_code' => $serviceDetail->ServiceType
-                     );*/
-                $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
-                $serviceArr['description'] = $description;
-                $serviceArr['accessorials'] = $this->isAutoResidential ? ['R'] : [];
-                $serviceArr['service_type'] = $params['req_type'] ?? '';
-                // For Order Widget
-                $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
-                $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr;
-                $serviceArr['order_widget_details'] = $normOrdWidDet['order_widget_details'];
-                return $serviceArr;
+            ) ? $serviceDetail->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->CurrencyCode : $serviceDetail->RatedShipment->TotalCharges->CurrencyCode;
 
+        } elseif ($serviceCode == 'GFP') {
+            /* UPS Ground with Freight Pricing */
+            if (isset($serviceDetail->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges)) {
+                $price = $serviceDetail->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges->rateMonetaryValue;
+                $currencyCode = $serviceDetail->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges->rateCurrencyCode;
             }
         }
-        return [];
+
+
+        $markuppedPrice = $this->addCarrierServiceMarkupVal($price, $serviceCode);
+        $price = $this->addHandlingFee($markuppedPrice, $this->quoteSettings['handling_fee'] ?? 0);
+        if ($serviceCode != 'GFP') {
+            $price = $this->addHazardousFee($serviceDetail->ServiceType, $price, $this->isShipmentHazardous, $this->quoteSettings);
+        }
+
+
+        if ($price > 0 && !$skipService && in_array($serviceCode, $activeServices)) {
+            /*   if ($serviceCode != 'GFP') {
+                   $code = $serviceDetail->RatedShipment->Service->Code;
+               } elseif ($serviceCode == 'GFP') {
+                   $code = 'GFP';
+               }*/
+
+
+            $serviceName = '';
+
+            /* Assign service name */
+            if ($serviceCode != 'GFP') {
+                $serviceName = $this->upsServiceNameByCode($serviceCode);
+            } elseif ($serviceCode == 'GFP') {
+                $serviceName = 'UPS Ground with Freight Pricing';
+            }
+
+//                    $price = $this->set_price($price);
+            $price = $this->checkPrice($price);
+            if ($serviceCode != 'GFP') {
+                $price = $rateSource != 2 ? $price : $this->getDiscountForRateSource($price, $serviceDetail->RatedShipment->Service);
+            }
+
+            $serviceName = $this->upsServiceNameByCode($serviceDetail->ServiceType);
+            //$price = $this->checkPrice($price);
+            $transitDate = $this->getDeliveryEstimates($serviceDetail);
+
+            $description = $this->isAutoResidential ? 'with residential delivery' : null;
+
+            $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
+            $serviceArr['description'] = $description;
+            $serviceArr['accessorials'] = $this->isAutoResidential ? ['R'] : [];
+            $serviceArr['service_code'] = $serviceCode;
+            // For Order Widget
+            $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
+            $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr;
+            $serviceArr['order_widget_details'] = $normOrdWidDet['order_widget_details'];
+            return $serviceArr;
+        }
+
     }
 
 
-    /**
-     * Checks Customer wants negotiated or non negotiated rates
-     * @param $service
-     * @return array
-     */
-    public function ratedShipmentDetails($service)
+    function getDiscountForRateSource($price, $carRatedShipmentService)
     {
-        $ratesOption = isset($this->quoteSettings['negotiate_fedex_small']) ? $this->quoteSettings['negotiate_fedex_small'] : 0;
-        $searchword = ($ratesOption == 1) ? 'PAYOR_ACCOUNT' : 'PAYOR_LIST';
-        $selectedRates = array_filter($service, function ($var) use ($searchword) {
-            return preg_match("/^$searchword/", $var->ShipmentRateDetail->RateType);
-        });
-        return $selectedRates;
+        $minPrice = (isset($this->otherSettings['service_discounts']['domastic'][$carRatedShipmentService->Code . '_c'])) ? $this->otherSettings['service_discounts']['domastic'][$carRatedShipmentService->Code . '_c'] : $this->otherSettings['service_discounts']['international'][$carRatedShipmentService->Code . '_c'];
+        if (isset($minPrice) && $minPrice != '') {
+            $price = ($price >= $minPrice * 100) ? $price : $minPrice * 100;
+        }
+        return $price;
     }
+
+
 
 
     /**
@@ -265,68 +257,35 @@ class UpsSmallCompileResults extends UpsSmall
      *
      * @return boolean true if we need to skip service
      */
-    public function skipService($service)
+    public
+    function skipService($service,$serviceCode)
     {
         $skip = false;
         //if we need to skip service on the basis of max transit days
         $groundServices = array(
-            'FEDEX_GROUND',
-            'GROUND_HOME_DELIVERY',
-            // Premium Services Ticket#186818001
-//            'HOME_DELIVERY_DATE_CERTAIN',
-//            'HOME_DELIVERY_EVENING',
-//            'HOME_DELIVERY_APPOINTMENT',
+            '03'
         );
-        if (!empty($this->quoteSettings['number_of_transit_days']) && in_array($service->ServiceType, $groundServices)) {
+
+        if (!empty($this->quoteSettings['number_of_transit_days']) && in_array($serviceCode, $groundServices)) {
             $transitDays = ($this->quoteSettings['ground_transit_time_restriction'] == 2) ? (isset($service->CalenderDaysInTransit) ? $service->CalenderDaysInTransit : 0) : (isset($service->TransitTimeInDays) ? $service->TransitTimeInDays : 0);
             if (!empty($this->quoteSettings['number_of_transit_days']) && in_array($service->ServiceType, $groundServices) && $transitDays > 0 && $transitDays > $this->quoteSettings['number_of_transit_days']) {
                 $skip = true;
             }
         }
         return $skip;
-    }
 
-    public function getActiveDomesticOrInternationalServices($originAndItems)
-    {
-        $activeServices = array();
-        /**
-         * Check service selection whether it is from domestic or international
-         * */
-        if ($originAndItems['origin']['country'] != $this->destination['country']) {
-            $this->isShipmentInternational = true;
-        } else {
-            $this->isShipmentInternational = false;
-        }
-        $activeServices = $this->isShipmentInternational ? (!empty($this->quoteSettings['services']['international']) ? $this->quoteSettings['services']['international'] : array()) : (!empty($this->quoteSettings['services']['domestic']) ? $this->quoteSettings['services']['domestic'] : array());
-        return ProvidersHelperTrait::getEnabledServices($activeServices);
     }
 
 
     public function addCarrierServiceMarkupVal($monetaryValue, $serviceType)
     {
-        $markupVal = $this->getCarrierServiceMarkupVal($serviceType, $this->quoteSettings['markups']);
+        $markupVal = $this->upsCarrierServiceMarkupVal($serviceType, $this->quoteSettings['markups']);
         if (isset($markupVal) && $markupVal != null) {
             $price = $this->addMarkUpFee($monetaryValue, $markupVal);
         } else {
             $price = $monetaryValue;
         }
         return $price;
-    }
-
-
-    public function getCarrierServiceMarkupVal($code, $markup)
-    {
-        $type = $this->isShipmentInternational ? '_INT_mark' : '_mark';
-        $index = $code . $type;
-        $markupFee = $markup[$index] ?? 0;
-        return $markupFee;
-    }
-
-
-    public function getOneRateServices()
-    {
-        return ProvidersHelperTrait::getEnabledServices($this->quoteSettings['services']['one_rate'] ?? []);
-
     }
 
 
@@ -339,22 +298,16 @@ class UpsSmallCompileResults extends UpsSmall
      *
      * @return bool
      */
-    public function isServiceEnabled($serviceType, $activeServices, $reqType)
+    public
+    function isServiceEnabled($serviceType, $activeServices)
     {
-        $premiumHDServices = ['date_certain' => 'HOME_DELIVERY_DATE_CERTAIN', 'evening' => 'HOME_DELIVERY_EVENING', 'appointment' => 'HOME_DELIVERY_APPOINTMENT'];
-        // If there request type is available in the above array that mean the service is enabled on the quote settings.
-        // the request only be fired when the service is enabled on the quote settings.
-        $premiumIndex = $premiumHDServices[$reqType] ?? "";
-        //if (isset($activeServices[$premiumIndex]) && !empty($activeServices[$premiumIndex])) {
-        if (in_array($premiumIndex, $activeServices)) {
-            $isEnabled = true;
-        } else {
-            $isEnabled = in_array($serviceType, $activeServices);
-        }
-        return $isEnabled;
+
+        return in_array($serviceType, $activeServices);
+
     }
 
-    public function getServiceArray($label, $transit, $servicePrice)
+    public
+    function getServiceArray($label, $transit, $servicePrice)
     {
         try {
             return [
@@ -371,17 +324,19 @@ class UpsSmallCompileResults extends UpsSmall
     }
 
 
-    public static function isErrorExists($ratesResponse)
+    public
+    static function isErrorExists($ratesResponse)
     {
-        if (isset($ratesResponse->severity) || isset($ratesResponse->error) || blank($ratesResponse)) {
-            Log::info('Fedex Small Rates Error ' . jsonEncode($ratesResponse));
+        if (isset($ratesResponse->Response->Error)) {
+            Log::info('Ups Small Rates Error ' . jsonEncode($ratesResponse));
             return true;
         }
         return false;
     }
 
 
-    public static function sumQuoteTypes($array, $column, $toSumColumn)
+    public
+    static function sumQuoteTypes($array, $column, $toSumColumn)
     {
         try {
             $sum = collect(array_column($array, $column));
@@ -394,7 +349,8 @@ class UpsSmallCompileResults extends UpsSmall
     }
 
 
-    public function getDeliveryEstimates($serviceDetail)
+    public
+    function getDeliveryEstimates($serviceDetail)
     {
         /**
          * Delivery estimation changed to date from days count
@@ -415,142 +371,203 @@ class UpsSmallCompileResults extends UpsSmall
         return $deliveryEstimates;
     }
 
-    public function getIntServiceDescLine()
-    {
-        $descriptionLine = '';
-        // If origin country code is not equal to destination country code, it means international delivery.
-        if ($this->isShipmentInternational) {
-            $descriptionLine = !blank($this->quoteSettings['international_service_description']) ?
-                $this->quoteSettings['international_service_description'] : $descriptionLine;
-        }
-        return $descriptionLine;
-    }
 
+    public
     function upsServiceNameByCode($code)
     {
 
-        $service_name = '';
+        $serviceName = '';
         switch ($code) {
             case '14':
-                $service_name = 'UPS Next Day Air Early';
+                $serviceName = 'UPS Next Day Air Early';
                 break;
             case '01':
-                $service_name = 'UPS Next Day Air';
+                $serviceName = 'UPS Next Day Air';
                 break;
             case '13':
-                $service_name = 'UPS Next Day Air Saver';
+                $serviceName = 'UPS Next Day Air Saver';
                 break;
             case '59':
-                $service_name = 'UPS 2nd Day Air A.M.';
+                $serviceName = 'UPS 2nd Day Air A.M.';
                 break;
             case '02':
-                $service_name = 'UPS 2nd Day Air';
+                $serviceName = 'UPS 2nd Day Air';
                 break;
 
             case '12':
-                $service_name = 'UPS 3 Day Select';
+                $serviceName = 'UPS 3 Day Select';
                 break;
             case '03':
-                $service_name = 'UPS Ground';
+                $serviceName = 'UPS Ground';
                 break;
             case '11':
-                $service_name = 'UPS Standard';
+                $serviceName = 'UPS Standard';
                 break;
             case '08':
-                $service_name = 'UPS Worldwide Expedited';
+                $serviceName = 'UPS Worldwide Expedited';
                 break;
             case '65':
-                $service_name = 'UPS Worldwide Saver';
+                $serviceName = 'UPS Worldwide Saver';
                 break;
             case '07':
-                $service_name = 'UPS Worldwide Express';
+                $serviceName = 'UPS Worldwide Express';
                 break;
             case '54':
-                $service_name = 'UPS Worldwide Express Plus';
+                $serviceName = 'UPS Worldwide Express Plus';
                 break;
             case '92':
-                $service_name = 'UPS SurePost Less than 1LB';
+                $serviceName = 'UPS SurePost Less than 1LB';
                 break;
             case '93':
-                $service_name = 'UPS SurePost 1LB or greater';
+                $serviceName = 'UPS SurePost 1LB or greater';
                 break;
             case '94':
-                $service_name = 'UPS SurePost BPM';
+                $serviceName = 'UPS SurePost BPM';
                 break;
             case '95':
-                $service_name = 'UPS SurePost Media Mail';
+                $serviceName = 'UPS SurePost Media Mail';
                 break;
         }
 
-        return $service_name;
+        return $serviceName;
     }
 
     /**
-     * Service markup (Azeem)
+     * Service markup
      * */
+    public
     function upsCarrierServiceMarkupVal($code, $markup)
     {
 
         $markupFee = 0;
         switch ($code) {
             case '14':
-                $markupFee = $markup['shopify_UPS_Next_Day_Early_AM_mark'];
+                $markupFee = $markup['shopify_UPS_Next_Day_Early_AM_mark'] ?? 0;
                 break;
             case '01':
-                $markupFee = $markup['shopify_UPS_Next_Day_Air_mark'];
+                $markupFee = $markup['shopify_UPS_Next_Day_Air_mark'] ?? 0;
                 break;
             case '13':
-                $markupFee = $markup['shopify_UPS_Next_Day_Air_Saver_mark'];
+                $markupFee = $markup['shopify_UPS_Next_Day_Air_Saver_mark'] ?? 0;
                 break;
             case '59':
-                $markupFee = $markup['shopify_UPS_2nd_Day_AM_mark'];
+                $markupFee = $markup['shopify_UPS_2nd_Day_AM_mark'] ?? 0;
                 break;
             case '02':
-                $markupFee = $markup['shopify_UPS_2nd_Day_PM_mark'];
+                $markupFee = $markup['shopify_UPS_2nd_Day_PM_mark'] ?? 0;
                 break;
 
             case '12':
-                $markupFee = $markup['shopify_UPS_3_Day_Select_mark'];
+                $markupFee = $markup['shopify_UPS_3_Day_Select_mark'] ?? 0;
                 break;
             case '03':
-                $markupFee = $markup['shopify_UPS_Ground_mark'];
+                $markupFee = $markup['shopify_UPS_Ground_mark'] ?? 0;
                 break;
             case '11':
-                $markupFee = $markup['ups_standard_to_canada_mark'];
+                $markupFee = $markup['ups_standard_to_canada_mark'] ?? 0;
                 break;
             case '08':
-                $markupFee = $markup['ups_worldwide_expedited_mark'];
+                $markupFee = $markup['ups_worldwide_expedited_mark'] ?? 0;
                 break;
             case '65':
-                $markupFee = $markup['ups_worldwide_saver_mark'];
+                $markupFee = $markup['ups_worldwide_saver_mark'] ?? 0;
                 break;
             case '07':
-                $markupFee = $markup['ups_worldwide_express_mark'];
+                $markupFee = $markup['ups_worldwide_express_mark'] ?? 0;
                 break;
             case '54':
-                $markupFee = $markup['ups_worldwide_express_plus_mark'];
+                $markupFee = $markup['ups_worldwide_express_plus_mark'] ?? 0;
                 break;
             case '92':
-                $markupFee = $markup['shopify_UPS_SurePost_LT_1LB_mark'];
+                $markupFee = $markup['shopify_UPS_SurePost_LT_1LB_mark'] ?? 0;
                 break;
             case '93':
-                $markupFee = $markup['shopify_UPS_SurePost_EG_1LB_mark'];
+                $markupFee = $markup['shopify_UPS_SurePost_EG_1LB_mark'] ?? 0;
                 break;
             case '94':
-                $markupFee = $markup['shopify_UPS_SurePost_Bound_Printed_Matter_mark'];
+                $markupFee = $markup['shopify_UPS_SurePost_Bound_Printed_Matter_mark'] ?? 0;
                 break;
             case '95':
-                $markupFee = $markup['shopify_UPS_SurePost_Media_mark'];
+                $markupFee = $markup['shopify_UPS_SurePost_Media_mark'] ?? 0;
                 break;
             case 'GFP':
-                $markupFee = $markup['shopify_UPS_Ground_with_Freight_Pricing_mark'];
+                $markupFee = $markup['shopify_UPS_Ground_with_Freight_Pricing_mark'] ?? 0;
                 break;
         }
 
         return $markupFee;
     }
 
-    public function checkPrice($price)
+
+    public
+    function getActiveServices()
+    {
+        $activeServices = [];
+        $allServices = $this->getAllServices();
+        if (isset($allServices['shopify_UPS_Ground_with_Freight_Pricing'])) {
+            $activeServices[] = 'GFP';
+        }
+        if (isset($allServices['shopify_UPS_Next_Day_Early_AM'])) {
+            $activeServices[] = '14';
+        }
+        if (isset($allServices['shopify_UPS_Next_Day_Air'])) {
+            $activeServices[] = '01';
+        }
+        if (isset($allServices['shopify_UPS_Next_Day_Air_Saver'])) {
+            $activeServices[] = '13';
+        }
+        if (isset($allServices['shopify_UPS_2nd_Day_AM'])) {
+            $activeServices[] = '59';
+        }
+        if (isset($allServices['shopify_UPS_2nd_Day_PM'])) {
+            $activeServices[] = '02';
+        }
+        if (isset($allServices['shopify_UPS_3_Day_Select'])) {
+            $activeServices[] = '12';
+        }
+        if (isset($allServices['shopify_UPS_Ground'])) {
+            $activeServices[] = '03';
+        }
+        if (isset($allServices['ups_standard_to_canada'])) {
+            $activeServices[] = '11';
+        }
+        if (isset($allServices['ups_worldwide_expedited'])) {
+            $activeServices[] = '08';
+        }
+        if (isset($allServices['ups_worldwide_saver'])) {
+            $activeServices[] = '65';
+        }
+        if (isset($allServices['ups_worldwide_express'])) {
+            $activeServices[] = '07';
+        }
+        if (isset($allServices['ups_worldwide_express_plus'])) {
+            $activeServices[] = '54';
+        }
+        if (isset($allServices['shopify_UPS_SurePost_LT_1LB'])) {
+            $activeServices[] = '92';
+        }
+        if (isset($allServices['shopify_UPS_SurePost_EG_1LB'])) {
+            $activeServices[] = '93';
+        }
+        if (isset($allServices['shopify_UPS_SurePost_Bound_Printed_Matter'])) {
+            $activeServices[] = '94';
+        }
+        if (isset($allServices['shopify_UPS_SurePost_Media'])) {
+            $activeServices[] = '95';
+        }
+
+        return $activeServices;
+    }
+
+    public
+    function getAllServices()
+    {
+// TODO:
+        return [];
+    }
+
+    public
+    function checkPrice($price)
     {
         $type = gettype($price);
         switch ($type) {
@@ -567,7 +584,8 @@ class UpsSmallCompileResults extends UpsSmall
         return $price;
     }
 
-    public function setCheapestFromShipment($shipmentRates, $locId)
+    public
+    function setCheapestFromShipment($shipmentRates, $locId)
     {
         $rates = collect($shipmentRates);
         $minRate = $rates->where('total_price', $rates->min('total_price'))->first();

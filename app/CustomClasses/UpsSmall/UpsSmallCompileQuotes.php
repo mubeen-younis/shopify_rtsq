@@ -117,10 +117,10 @@ class UpsSmallCompileQuotes
             // -------------Carrier type and Status------------- //
 
             // -------------Carrier Credentials------------- //
-            'ups_small_pkg_username'        => $connectionSettings['username'] ?? '',
-            'ups_small_pkg_password'        => $connectionSettings['password'] ?? '',
-            'ups_small_pkg_authentication_key' 	  => $connectionSettings['api_access_key'] ?? '',
-            'ups_small_pkg_account_number'  => $connectionSettings['account_number'] ?? '',
+            'ups_small_pkg_username' => $connectionSettings['username'] ?? '',
+            'ups_small_pkg_password' => $connectionSettings['password'] ?? '',
+            'ups_small_pkg_authentication_key' => $connectionSettings['api_access_key'] ?? '',
+            'ups_small_pkg_account_number' => $connectionSettings['account_number'] ?? '',
             'carrierName' => 'UPS Small',
             'carrier_mode' => 'pro', // use test / pro
             'ups_small_pkg_domain_name' => self::$shop, // use test / pro
@@ -174,7 +174,7 @@ class UpsSmallCompileQuotes
         $requestData = array_merge($requestData, $cutOffDetails);
 
         // TODO: Need to dynamic
-        $activeServices = self::getActiveServices();
+        $activeServices = self::getActiveServices($connectionSettings);
         $requestData = array_merge($requestData, $activeServices);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
@@ -197,7 +197,7 @@ class UpsSmallCompileQuotes
     }
 
 
-    public static function getActiveServices()
+    public static function getActiveServices($connectionSettings)
     {
         return ['ups_small_pkg_3_Day_Select' => 'yes',
             'ups_small_pkg_Ground' => 'yes',
@@ -211,7 +211,9 @@ class UpsSmallCompileQuotes
             //----------------------------------------------
             'ups_small_pkg_Next_Day_Air' => 'yes',
             'ups_small_pkg_Next_Day_Air_Saver' => 'yes',
-            'ups_small_pkg_Next_Day_Air_Early_AM' => 'yes'];
+            'ups_small_pkg_Next_Day_Air_Early_AM' => 'yes',
+            'ups_tnt'=>self::getTntDetails($connectionSettings)
+        ];
     }
 
 
@@ -306,6 +308,29 @@ class UpsSmallCompileQuotes
             }
         }
         return $sum;
+    }
+
+
+    public static function getTntDetails()
+    {
+        return
+            [
+                'access_key' => $connectionSettings['api_access_key'] ?? '',
+                'user_id' => $connectionSettings['username'] ?? '',
+                'password' => $connectionSettings['password'] ?? '',
+                // todo
+                'weihgt' =>
+                    array(
+                        0 => '20',
+                    ),
+                'weihgt_code' => 'LBS',
+                'pickup_date' => '20191108',
+                // todo
+                'total_packages_in_shipment' => '1',
+                'currency_code' => 'USD',
+                'monetary_value' => '10',
+                'maximum_list_size' => '1',
+                'saturday_delivery_info_request_indicator' => '1'];
     }
 
 
