@@ -55,6 +55,7 @@ class UspsCompileResults extends Usps
 
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
+        // dd('line 58', $originsRatesresponse);
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->packagingEnabled = $objectData['packagingEnabled'] ?? false;
@@ -79,8 +80,21 @@ class UspsCompileResults extends Usps
             $activeServices = $this->getActiveDomesticOrInternationalServices($originAndItems);
             $servicesArr = [];
 
-            dd($types);
+            $types = jsonDecode($types);
+            // dd($types);
+            $ratesResponse = optional($types)->q;
+            // dd('line 78', $ratesResponse);
+
+            if (empty($ratesResponse)) {
+                return [];
+            }
+
             foreach ($types as $type => $servicesResponse) {
+                $serviceTypeArr = $this->getServicesRates($ratesResponse, '', $activeServices, $locId, $originAndItems);
+
+                if (!blank($serviceTypeArr)) {
+                    $servicesArr = array_merge($servicesArr, $serviceTypeArr);
+                }
 
                 Log::info('Fedex SMall Response By Type : ' . $type . ' :' . $servicesResponse);
                 $servicesResponse = jsonDecode($servicesResponse);
@@ -200,7 +214,7 @@ class UspsCompileResults extends Usps
                     $nameCond['replace'] = array('FedEx ' => $this->oneRateLabel);
                 }
                 $nameCond['type'] = $params['req_type'];
-                $serviceName = $this->fedexSmallServiceNames($serviceDetail->ServiceType, $nameCond);
+                $serviceName = $this->UspsSmallServiceNames($serviceDetail->ServiceType, $nameCond);
                 //$price = $this->checkPrice($price);
                 $transitDate = $this->getDeliveryEstimates($serviceDetail);
                 /**
@@ -356,7 +370,7 @@ class UspsCompileResults extends Usps
                 'total_price' => $servicePrice,
                 'currency' => $this->currency,
             ];
-        } catch (\Exception $exception) {
+        } catch (\Exception$exception) {
             Log::info('Exception on Getting Service');
             // dd($servicePrice, $exception);
         }
@@ -377,7 +391,7 @@ class UspsCompileResults extends Usps
         try {
             $sum = collect(array_column($array, $column));
             return $sum->sum($toSumColumn);
-        } catch (\Exception $exception) {
+        } catch (\Exception$exception) {
             // dd(2, $array, $column, $toSumColumn);
         }
 
@@ -415,7 +429,7 @@ class UspsCompileResults extends Usps
         return $descriptionLine;
     }
 
-    public function fedexSmallServiceNames($rawService, $params = array())
+    public function UspsSmallServiceNames($rawService, $params = array())
     {
         switch ($rawService) {
             case 'FIRST_OVERNIGHT':

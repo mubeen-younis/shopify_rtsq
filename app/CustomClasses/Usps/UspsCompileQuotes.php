@@ -137,13 +137,13 @@ class UspsCompileQuotes
             'receiverState' => self::getStateCode(self::$destination['province']),
             'receiverZip' => self::$destination['postal_code'] ?? '',
             'receiverCountry' => self::$destination['country'] ?? '',
+            'commdityDetails' => self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId),
             'sbsPackaging' => 0,
             // Todo: Packaging will be added later
         );
 
-        $lineItems = self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId);
         self::setActiveServicesArray(array('origin_country' => $requestData['senderCountry'], 'destination_country' => $requestData['receiverCountry']));
-        $requestData = array_merge($requestData, array('commdityDetails' => $lineItems, 'activeServices' => self::toObject((self::$enabledServiceByTypes))));
+        $requestData = array_merge($requestData, array('activeServices' => self::toObject((self::$enabledServiceByTypes))));
 
         // dd($requestData);
         // dd(CarrierProviders::getRequestArray($endPoint, $requestData, []));
@@ -203,14 +203,14 @@ class UspsCompileQuotes
         foreach (self::$itemsPackaging[$locId]['boxes'] as $box) {
             self::$insuranceEnabled = false;
             $boxDetail = $box['bin_data'];
-            $packedItemsInBoxes['ship_item_alone'][] = 1;
-            $packedItemsInBoxes['height'][] = $boxDetail['h'] ?? '';
-            $packedItemsInBoxes['width'][] = $boxDetail['w'] ?? '';
-            $packedItemsInBoxes['length'][] = $boxDetail['d'] ?? '';
-            $packedItemsInBoxes['weight'][] = $boxDetail['comulative_weight'] ?? '';
-            $packedItemsInBoxes['count'][] = 1;
+            $packedItemsInBoxes['ship_item_alone'] = 1;
+            $packedItemsInBoxes['lineItemHeight'] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes['lineItemWidth'] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes['lineItemLength'] = $boxDetail['d'] ?? '';
+            $packedItemsInBoxes['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
+            $packedItemsInBoxes['lineItemCount'] = 1;
             $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
-            $packedItemsInBoxes['price'][] = $totalLineItemPriceInBox;
+            $packedItemsInBoxes['lineItemPrice'] = $totalLineItemPriceInBox;
             if (self::$insuranceEnabled) {
                 self::$insuredItems['is_insurance_active'][] = 1;
                 self::$insuredItems['insured_price'][] = $totalLineItemPriceInBox > 0 ? $totalLineItemPriceInBox / 100 : 0;
