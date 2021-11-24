@@ -18,21 +18,22 @@ class UpsSmallCompileQuotes
     protected static $shop;
     protected static $destination;
     protected static $provRequestArray;
-    protected static $protocol = "https://";
-    protected static $isLiftgateEnabled = false;
-    protected static $isResidential = false;
-    protected static $isHazardous = false;
-    protected static $quoteSettings = [];
-    protected static $insuranceEnabled = false;
-    protected static $insuredItems = [];
+    protected static $protocol;
+    protected static $isLiftgateEnabled;
+    protected static $isResidential;
+    protected static $isHazardous;
+    protected static $quoteSettings;
+    protected static $connectionSettings;
+    protected static $insuranceEnabled;
+    protected static $insuredItems;
     /**
      * @var false
      */
-    protected static $isAutoResidential = false;
+    protected static $isAutoResidential;
 
-    protected static $girth = 0;
-    protected static $shipmentWeight = 0;
-    protected static $currency = '';
+    protected static $girth;
+    protected static $shipmentWeight;
+    protected static $currency;
     /**
      * Check whether all days are selected
      * @var bool
@@ -58,6 +59,7 @@ class UpsSmallCompileQuotes
         self::$isResidential = false;
         self::$isHazardous = false;
         self::$quoteSettings = [];
+        self::$connectionSettings = [];
         self::$insuranceEnabled = false;
         self::$insuredItems = [];
         self::$isAutoResidential = false;
@@ -110,17 +112,12 @@ class UpsSmallCompileQuotes
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
         self::setHazardousFlag($locationInfo);
-        $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
+        self::$connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
         $endPoint = self::$protocol . Endpoints::getUpsSmallEndpoint();
         $requestData = array(
             // -------------Carrier type and Status------------- //
 
-            // -------------Carrier Credentials------------- //
-            'ups_small_pkg_username' => $connectionSettings['username'] ?? '',
-            'ups_small_pkg_password' => $connectionSettings['password'] ?? '',
-            'ups_small_pkg_authentication_key' => $connectionSettings['api_access_key'] ?? '',
-            'ups_small_pkg_account_number' => $connectionSettings['account_number'] ?? '',
             'carrierName' => 'UPS Small',
             'carrier_mode' => 'pro', // use test / pro
             'ups_small_pkg_domain_name' => self::$shop, // use test / pro
@@ -154,6 +151,7 @@ class UpsSmallCompileQuotes
 //    'includeDeclaredValue' => '1',
 //    'declaredValueCurrencyCode' => 'USD',
         );
+        $requestData = array_merge($requestData, self::getCredentialDetails());
         $lineItems = self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId);
         $requestData = array_merge($requestData, $lineItems);
         $requestData['product_insurance_active'] = self::$insuranceEnabled ?? false;
@@ -172,12 +170,29 @@ class UpsSmallCompileQuotes
 
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
         $requestData = array_merge($requestData, $cutOffDetails);
-
-        // TODO: Need to dynamic
-        $activeServices = self::getActiveServices($connectionSettings);
+        $activeServices = self::getActiveServices($requestData);
         $requestData = array_merge($requestData, $activeServices);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
+    }
+
+    public static function getCredentialDetails()
+    {
+        $cred = [];
+        if (self::$connectionSettings['rate_source'] == 2) {
+            $cred['ups_small_pkg_username'] = 'pbirkhead';
+            $cred['ups_small_pkg_password'] = '3n1Tur3#1';
+            $cred['ups_small_pkg_authentication_key'] = 'FD01386C3AEBAFB5';
+            $cred['ups_small_pkg_account_number'] = 'Y26R65';
+        } else {
+
+            // -------------Carrier Credentials------------- //
+            $cred['ups_small_pkg_username'] = self::$connectionSettings['username'] ?? '';
+            $cred['ups_small_pkg_password'] = self::$connectionSettings['password'] ?? '';
+            $cred['ups_small_pkg_authentication_key'] = self::$connectionSettings['api_access_key'] ?? '';
+            $cred['ups_small_pkg_account_number'] = self::$connectionSettings['account_number'] ?? '';
+        }
+        return $cred;
     }
 
 
@@ -197,23 +212,36 @@ class UpsSmallCompileQuotes
     }
 
 
-    public static function getActiveServices($connectionSettings)
+    public static function getActiveServices($requestData)
     {
-        return ['ups_small_pkg_3_Day_Select' => 'yes',
-            'ups_small_pkg_Ground' => 'yes',
-            'ups_small_pkg_2nd_Day_Air' => 'yes',
-            'ups_small_pkg_2nd_Day_Air_AM' => 'yes',
+        $originCountry = $requestData['ups_small_pkg_senderCountryCode'];
+        $destinationCountry = $requestData['ups_small_pkg_receiver_countryCode'];
+        $services = [
             //-----------surepost services--------------------
-            "ups_small_surepost_less_than_1LB" => "yes", // yes or no
-            "ups_small_surepost_1LB_or_greater" => "yes", // yes or no
-            "ups_small_surepost_bpm" => "yes", // yes or no + bpm => Bound Printed Matter
-            "ups_small_surepost_media_mail" => "yes", // yes or no
-            //----------------------------------------------
-            'ups_small_pkg_Next_Day_Air' => 'yes',
-            'ups_small_pkg_Next_Day_Air_Saver' => 'yes',
-            'ups_small_pkg_Next_Day_Air_Early_AM' => 'yes',
-            'ups_tnt'=>self::getTntDetails($connectionSettings)
+            'ups_small_surepost_less_than_1LB' => self::$quoteSettings['services']['contract']['shopify_UPS_SurePost_LT_1LB'] ? 'yes' : 'no',
+            'ups_small_surepost_1LB_or_greater' => self::$quoteSettings['services']['contract']['shopify_UPS_SurePost_EG_1LB'] ? 'yes' : 'no',
+            'ups_small_surepost_bpm' => self::$quoteSettings['services']['contract']['shopify_UPS_SurePost_Bound_Printed_Matter'] ? 'yes' : 'no',
+            'ups_small_surepost_media_mail' => self::$quoteSettings['services']['contract']['shopify_UPS_SurePost_Media'] ? 'yes' : 'no',
+            'ups_small_pkg_Ground_Freight_Pricing' => self::$quoteSettings['services']['contract']['shopify_UPS_Ground_with_Freight_Pricing'] ? 'yes' : 'no'
         ];
+        if ($originCountry == 'US' && $destinationCountry == 'US') {
+            $services['ups_small_pkg_3_Day_Select'] = self::$quoteSettings['services']['domestic']['shopify_UPS_3_Day_Select'] ? 'yes' : 'no';
+            $services['ups_small_pkg_Ground'] = self::$quoteSettings['services']['domestic']['shopify_UPS_Ground'] ? 'yes' : 'no';
+            $services['ups_small_pkg_2nd_Day_Air'] = self::$quoteSettings['services']['domestic']['shopify_UPS_2nd_Day_PM'] ? 'yes' : 'no';
+            $services['ups_small_pkg_2nd_Day_Air_AM'] = self::$quoteSettings['services']['domestic']['shopify_UPS_2nd_Day_AM'] ? 'yes' : 'no';
+            $services['ups_small_pkg_Next_Day_Air'] = self::$quoteSettings['services']['domestic']['shopify_UPS_Next_Day_Air'] ? 'yes' : 'no';
+            $services['ups_small_pkg_Next_Day_Air_Saver'] = self::$quoteSettings['services']['domestic']['shopify_UPS_Next_Day_Air_Saver'] ? 'yes' : 'no';
+            $services['ups_small_pkg_Next_Day_Air_Early_AM'] = self::$quoteSettings['services']['domestic']['shopify_UPS_Next_Day_Early_AM'] ? 'yes' : 'no';
+        } else {
+            $services['ups_small_pkg_Standard'] = self::$quoteSettings['services']['international']['ups_standard_to_canada'] ? 'yes' : 'no';
+            $services['ups_small_pkg_Worldwide_Express'] = self::$quoteSettings['services']['international']['ups_worldwide_express'] ? 'yes' : 'no';
+            $services['ups_small_pkg_Worldwide_Express_Plus'] = self::$quoteSettings['services']['international']['ups_worldwide_express_plus'] ? 'yes' : 'no';
+            $services['ups_small_pkg_Worldwide_Expedited'] = self::$quoteSettings['services']['international']['ups_worldwide_expedited'] ? 'yes' : 'no';
+            $services['ups_small_pkg_Saver'] = self::$quoteSettings['services']['international']['ups_worldwide_saver'] ? 'yes' : 'no';
+        }
+        $services['ups_tnt'] = self::getTntDetails();
+        return $services;
+
     }
 
 
@@ -236,6 +264,7 @@ class UpsSmallCompileQuotes
             $lineItems['ups_small_pkg_product_width'][] = strval($width);
             $lineItems['ups_small_pkg_product_length'][] = strval($length);
             $prodWeight = $weight * strval($item['quantity']);
+            self::$shipmentWeight += $prodWeight;
             $lineItems['ups_small_pkg_product_weight'][] = $weight;
             $lineItems['ups_small_pkg_product_quantity'][] = strval($item['quantity']);
             //TODO:
@@ -315,13 +344,12 @@ class UpsSmallCompileQuotes
     {
         return
             [
-                'access_key' => $connectionSettings['api_access_key'] ?? '',
-                'user_id' => $connectionSettings['username'] ?? '',
-                'password' => $connectionSettings['password'] ?? '',
-                // todo
+                'access_key' => self::$connectionSettings['api_access_key'] ?? '',
+                'user_id' => self::$connectionSettings['username'] ?? '',
+                'password' => self::$connectionSettings['password'] ?? '',
                 'weihgt' =>
                     array(
-                        0 => '20',
+                        0 => self::$shipmentWeight,
                     ),
                 'weihgt_code' => 'LBS',
                 'pickup_date' => '20191108',
