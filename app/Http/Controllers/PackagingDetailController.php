@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Constants\Constant;
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
+use App\Models\BoxSizes;
 use App\Models\PackagingDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -115,6 +116,8 @@ class PackagingDetailController extends Controller
     {
         $data = [];
         foreach ($packedData as $packed) {
+            $boxName = BoxSizes::getBoxNickname($packed['bin_data']['id']);
+            $packed['box_name'] = $boxName;
             $data[] = $packed;
         }
         return $data;
