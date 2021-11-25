@@ -25,7 +25,7 @@ class FedexSmallCompileOrderWidget
         return (new self())->makeOrderWidgetNotes($shipments, $extraParams);
     }
 
-    
+
     /**
      * @param $shipments
      * @param $extraParams
@@ -167,11 +167,15 @@ class FedexSmallCompileOrderWidget
             (isset($packagingDetail[$locId]['error']) && $packagingDetail[$locId]['error'] == Constant::SEVERE_BOXING_ERROR)) {
             return [];
         }
+        //dd($packagingDetail[$locId]);
         /*For One Rate Order Widget Packaging Detail*/
         if ($serviceType == Constant::ONE_RATE) {
-            return $packagingDetail[$locId]['fedex_one_rate']['boxes'] ?? [];
+            return $this->getGroupedItemsOfBoxes($packagingDetail[$locId]['fedex_one_rate'] ?? []);
+            // return $packagingDetail[$locId]['fedex_one_rate']['boxes'] ?? [];
         } else {
-            return $packagingDetail[$locId]['boxes'] ?? [];
+            return $this->getGroupedItemsOfBoxes($packagingDetail[$locId] ?? []);
+
+            // return $packagingDetail[$locId]['boxes'] ?? [];
         }
 
     }

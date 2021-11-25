@@ -162,12 +162,7 @@ class TrinetCompileOrderWidget
             (isset($packagingDetail[$locId]['error']) && $packagingDetail[$locId]['error'] == Constant::SEVERE_BOXING_ERROR)) {
             return [];
         }
-        /*For One Rate Order Widget Packaging Detail*/
-        if ($serviceType == Constant::ONE_RATE) {
-            return $packagingDetail[$locId]['fedex_one_rate']['boxes'] ?? [];
-        } else {
-            return $packagingDetail[$locId]['boxes'] ?? [];
-        }
+        return $this->getGroupedItemsOfBoxes($packagingDetail[$locId] ?? []);
 
     }
 
