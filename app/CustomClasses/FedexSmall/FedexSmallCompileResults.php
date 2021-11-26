@@ -79,14 +79,13 @@ class FedexSmallCompileResults extends FedexSmall
         if (count($originsRatesresponse) > 1) {
             $this->isMultiShipment = true;
         }
-
+        Log::info('Fedex Small Rates Response : ' . jsonEncode($originsRatesresponse));
         foreach ($originsRatesresponse as $locId => $types) {
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $this->isShipmentHazardous = data_get($allOriginAndItems, $locId . '.location_info.is_hazardous', false);
             $activeServices = $this->getActiveDomesticOrInternationalServices($originAndItems);
             $servicesArr = [];
             foreach ($types as $type => $servicesResponse) {
-                Log::info('Fedex SMall Response By Type : ' . $type . ' :' . $servicesResponse);
                 $servicesResponse = jsonDecode($servicesResponse);
                 if (self::isErrorExists($servicesResponse)) {
                     continue;
