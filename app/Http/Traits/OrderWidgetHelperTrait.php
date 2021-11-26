@@ -197,7 +197,7 @@ trait OrderWidgetHelperTrait
 
     }
 
-
+    
     public function getShipmentBoxes($locId, $packagingDetail)
     {
         if (blank($packagingDetail)) {
@@ -207,7 +207,7 @@ trait OrderWidgetHelperTrait
             (isset($packagingDetail[$locId]['error']) && $packagingDetail[$locId]['error'] == Constant::SEVERE_BOXING_ERROR)) {
             return [];
         }
-        return $packagingDetail[$locId]['boxes'] ?? [];
+        return $this->getGroupedItemsOfBoxes($packagingDetail[$locId] ?? []);
 
     }
 
