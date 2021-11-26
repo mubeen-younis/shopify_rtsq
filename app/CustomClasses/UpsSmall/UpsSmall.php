@@ -105,21 +105,21 @@ class UpsSmall extends CarrierProviders
                         ),
                     'domestic' =>
                         array (
-                            'shopify_UPS_Ground' => false,
-                            'shopify_UPS_2nd_Day_AM' => false,
-                            'shopify_UPS_2nd_Day_PM' => false,
-                            'shopify_UPS_3_Day_Select' => false,
-                            'shopify_UPS_Next_Day_Air' => false,
-                            'shopify_UPS_Next_Day_Early_AM' => false,
-                            'shopify_UPS_Next_Day_Air_Saver' => false,
+                            'shopify_UPS_Ground' => true,
+                            'shopify_UPS_2nd_Day_AM' => true,
+                            'shopify_UPS_2nd_Day_PM' => true,
+                            'shopify_UPS_3_Day_Select' => true,
+                            'shopify_UPS_Next_Day_Air' => true,
+                            'shopify_UPS_Next_Day_Early_AM' => true,
+                            'shopify_UPS_Next_Day_Air_Saver' => true,
                         ),
                     'international' =>
                         array (
-                            'ups_worldwide_saver' => false,
-                            'ups_worldwide_express' => false,
-                            'ups_standard_to_canada' => false,
-                            'ups_worldwide_expedited' => false,
-                            'ups_worldwide_express_plus' => false,
+                            'ups_worldwide_saver' => true,
+                            'ups_worldwide_express' => true,
+                            'ups_standard_to_canada' => true,
+                            'ups_worldwide_expedited' => true,
+                            'ups_worldwide_express_plus' => true,
                         ),
                 ),
             'week_days' =>
