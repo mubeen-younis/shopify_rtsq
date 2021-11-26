@@ -79,14 +79,13 @@ class FedexSmallCompileResults extends FedexSmall
         if (count($originsRatesresponse) > 1) {
             $this->isMultiShipment = true;
         }
-
+        Log::info('Fedex Small Rates Response : ' . jsonEncode($originsRatesresponse));
         foreach ($originsRatesresponse as $locId => $types) {
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $this->isShipmentHazardous = data_get($allOriginAndItems, $locId . '.location_info.is_hazardous', false);
             $activeServices = $this->getActiveDomesticOrInternationalServices($originAndItems);
             $servicesArr = [];
             foreach ($types as $type => $servicesResponse) {
-                Log::info('Fedex SMall Response By Type : ' . $type . ' :' . $servicesResponse);
                 $servicesResponse = jsonDecode($servicesResponse);
                 if (self::isErrorExists($servicesResponse)) {
                     continue;
@@ -276,9 +275,13 @@ class FedexSmallCompileResults extends FedexSmall
 //            'HOME_DELIVERY_EVENING',
 //            'HOME_DELIVERY_APPOINTMENT',
         );
+
+        if ($this->isShipmentHazardous && $this->quoteSettings['only_quote_ground_hazardous'] && !in_array($service->ServiceType, $groundServices)) {
+            return true;
+        }
         if (!empty($this->quoteSettings['number_of_transit_days']) && in_array($service->ServiceType, $groundServices)) {
             $transitDays = ($this->quoteSettings['ground_transit_time_restriction'] == 2) ? (isset($service->CalenderDaysInTransit) ? $service->CalenderDaysInTransit : 0) : (isset($service->TransitTimeInDays) ? $service->TransitTimeInDays : 0);
-            if (!empty($this->quoteSettings['number_of_transit_days']) && in_array($service->ServiceType, $groundServices) && $transitDays > 0 && $transitDays > $this->quoteSettings['number_of_transit_days']) {
+            if ($transitDays > 0 && $transitDays > $this->quoteSettings['number_of_transit_days']) {
                 $skip = true;
             }
         }
