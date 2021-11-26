@@ -267,8 +267,7 @@ class UpsSmallCompileQuotes
             self::$shipmentWeight += $prodWeight;
             $lineItems['ups_small_pkg_product_weight'][] = $weight;
             $lineItems['ups_small_pkg_product_quantity'][] = strval($item['quantity']);
-            //TODO:
-            $lineItems['ups_small_pkg_post_title'][] = '';
+            $lineItems['ups_small_pkg_post_title'][] = $item['name'] ?? null;
 
             // Insurance Filter
             if ($item['insurance'] == 1) {
@@ -296,6 +295,7 @@ class UpsSmallCompileQuotes
 
     public static function packagedItemsFrom3dBin($locId, $items)
     {
+        self::$shipmentWeight = 0;
         $packedItemsInBoxes = [];
         foreach (self::$itemsPackaging[$locId]['boxes'] as $box) {
             self::$insuranceEnabled = false;
@@ -305,6 +305,7 @@ class UpsSmallCompileQuotes
             $packedItemsInBoxes['ups_small_pkg_product_width'][] = $boxDetail['w'] ?? '';
             $packedItemsInBoxes['ups_small_pkg_product_length'][] = $boxDetail['d'] ?? '';
             $packedItemsInBoxes['ups_small_pkg_product_weight'][] = $boxDetail['comulative_weight'] ?? '';
+            self::$shipmentWeight += $boxDetail['comulative_weight'];
             $packedItemsInBoxes['ups_small_pkg_product_quantity'][] = 1;
             $packedItemsInBoxes['ups_small_pkg_post_title'][] = '';
             $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);

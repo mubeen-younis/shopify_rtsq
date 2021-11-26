@@ -57,8 +57,6 @@ class UpsSmallCompileResults extends UpsSmall
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception $exception) {
             Log::info('Exception on compiling Ups Small Rates ' . jsonEncode($exception->getTrace()));
-            // TODO :
-            dd($exception);
             return [];
         }
     }
@@ -170,7 +168,10 @@ class UpsSmallCompileResults extends UpsSmall
         if ($price > 0 /*&& in_array($serviceCode, $activeServices)*/) {
             $serviceName = $this->getServiceName($serviceCode);
             // $price = $this->convertToCents($price);
-            $price = $serviceCode != 'GFP' && $rateSource != 2 ? $price : $this->getDiscountForShopifyShipping($price, $serviceDetail->RatedShipment->Service->Code);
+            if ($serviceCode != 'GFP') {
+                $price = $rateSource != 2 ? $price : $this->getDiscountForShopifyShipping($price, $serviceDetail->RatedShipment->Service->Code);
+            }
+
             $transitDate = $this->getDeliveryEstimates($serviceDetail);
             $description = $this->isAutoResidential ? 'with residential delivery' : null;
 
