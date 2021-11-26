@@ -134,7 +134,7 @@ class UpsSmall extends CarrierProviders
             'quote_details' => 1,
             'negotiated_rates' => 1,
             'order_cut_off_time' => NULL,
-            'contract_select_all' => true,
+            'contract_select_all' => false,
             'domestic_select_all' => true,
             'all_week_days_select' => true,
             'number_of_transit_days' => NULL,
