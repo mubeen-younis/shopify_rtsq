@@ -82,7 +82,7 @@ class UpsSmallCompileResults extends UpsSmall
         if (count($originsRatesresponse) > 1) {
             $this->isMultiShipment = true;
         }
-
+        Log::info('Ups Small Rates Response ' . jsonEncode($originsRatesresponse));
         foreach ($originsRatesresponse as $locId => $upsRates) {
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $this->isShipmentHazardous = data_get($allOriginAndItems, $locId . '.location_info.is_hazardous', false);
@@ -578,15 +578,18 @@ class UpsSmallCompileResults extends UpsSmall
         if (isset($allServices['shopify_UPS_SurePost_Media'])) {
             $activeServices[] = '95';
         }
-
         return $activeServices;
     }
 
     public
     function getAllServices()
     {
-// TODO:
-        return [];
+        $services = [];
+        foreach ($this->quoteSettings['services'] as $service) {
+            $services = array_merge($services, $service);
+        }
+        $activeServices = ProvidersHelperTrait::getEnabledServices($services);
+        return array_flip($activeServices);
     }
 
     public
