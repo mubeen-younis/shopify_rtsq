@@ -56,7 +56,7 @@ class UpsSmallCompileResults extends UpsSmall
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception $exception) {
-            Log::info('Exception on compiling Ups Small Rates ' . jsonEncode($exception->getTrace()));
+            Log::info('Exception on compiling Ups Small Rates ' . jsonEncode($exception->getTraceAsString()));
             return [];
         }
     }
@@ -384,14 +384,15 @@ class UpsSmallCompileResults extends UpsSmall
          * delivery_estimate_options == 3 means Display estimated delivery date.
          */
         $deliveryEstimates = "";
-        if (isset($serviceDetail->DeliveryTimestamp) || isset($serviceDetail->totalTransitTimeInDays)) {
+        if (isset($serviceDetail->deliveryDate) || isset($serviceDetail->totalTransitTimeInDays)) {
             if (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 2) {
                 $deliveryEstimates = " (Estimated number of days until delivery is " . $serviceDetail->totalTransitTimeInDays . ")";
             } elseif (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 3) {
-                $deliveryEstimates = " (Estimated delivery date is " . date('m-d-Y \b\y h:i A', strtotime($serviceDetail->DeliveryTimestamp)) . ")";
+                $deliveryEstimates = " (Estimated delivery date is " . date('m-d-Y \b\y h:i A', strtotime($serviceDetail->deliveryDate)) . ")";
             }
         }
         return $deliveryEstimates;
+
     }
 
 
