@@ -143,7 +143,7 @@ class Endpoints
         } elseif (App::environment('staging')) {
             return 'eniture-qa.com/ws/trinet-express/quotes.php';
         } else {
-            return 'ws073.eniture.com';
+            return 'ws073.eniture.com/trinet-express/quotes.php';
         }
     }
 
