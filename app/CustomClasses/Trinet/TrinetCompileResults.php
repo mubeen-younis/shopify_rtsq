@@ -51,7 +51,7 @@ class TrinetCompileResults extends Trinet
     {
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
-        } catch (\Exception $exception) {
+        } catch (\Exception$exception) {
             Log::info('Exception on compiling Trinet SMall Rates ' . jsonEncode($exception->getTrace()));
             return [];
         }
@@ -268,7 +268,7 @@ class TrinetCompileResults extends Trinet
                 'total_price' => $servicePrice,
                 'currency' => $this->currency,
             ];
-        } catch (\Exception $exception) {
+        } catch (\Exception$exception) {
             Log::info('Exception on Getting Service');
         }
     }
@@ -282,17 +282,6 @@ class TrinetCompileResults extends Trinet
         return false;
     }
 
-    public static function sumQuoteTypes($array, $column, $toSumColumn)
-    {
-        try {
-            $sum = collect(array_column($array, $column));
-            return $sum->sum($toSumColumn);
-        } catch (\Exception $exception) {
-            // dd(2, $array, $column, $toSumColumn);
-        }
-
-    }
-
     public function getDeliveryEstimates($serviceDetail)
     {
         /**
@@ -300,7 +289,7 @@ class TrinetCompileResults extends Trinet
          */
         $deliveryEstimates = "";
 
-        if (isset($serviceDetail->transitDays)) {
+        if (isset($serviceDetail->transitDays) && $this->quoteSettings['show_delivery_estimate']) {
             $deliveryEstimates = " (Estimated transit time of " . $serviceDetail->transitDays . " business days.)";
         }
 
@@ -358,51 +347,6 @@ class TrinetCompileResults extends Trinet
         }
 
         return $newName;
-    }
-
-    /**
-     * There are multiple types for home delivery services,
-     * so we need to get the label based on the service type.
-     *
-     * @param $type
-     *
-     * @return string
-     */
-    public function getHomeDeliveryServiceLabel($type)
-    {
-        switch ($type) {
-            case 'date_certain':
-                $name = 'FedEx Date Certain Home Delivery'; // Home deliver premium service
-                break;
-            case 'evening':
-                $name = 'FedEx Evening Home Delivery'; // Home deliver premium service
-                break;
-            case 'appointment':
-                $name = 'FedEx Appointment Home Delivery'; // Home deliver premium service
-                break;
-            default:
-                $name = 'FedEx Home Delivery'; // Home deliver standard service
-                break;
-        }
-
-        return $name;
-    }
-
-    public function checkPrice($price)
-    {
-        $type = gettype($price);
-        switch ($type) {
-            case 'integer':
-                $price = $price;
-                break;
-            case 'double':
-                $price = $price * 100;
-                break;
-            case 'float':
-                $price = $price * 100;
-                break;
-        }
-        return $price;
     }
 
     public function setCheapestFromShipment($shipmentRates, $locId)
