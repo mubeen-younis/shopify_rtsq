@@ -197,7 +197,7 @@ trait OrderWidgetHelperTrait
 
     }
 
-
+    
     public function getShipmentBoxes($locId, $packagingDetail)
     {
         if (blank($packagingDetail)) {
@@ -207,7 +207,7 @@ trait OrderWidgetHelperTrait
             (isset($packagingDetail[$locId]['error']) && $packagingDetail[$locId]['error'] == Constant::SEVERE_BOXING_ERROR)) {
             return [];
         }
-        return $packagingDetail[$locId]['boxes'] ?? [];
+        return $this->getGroupedItemsOfBoxes($packagingDetail[$locId] ?? []);
 
     }
 
@@ -308,7 +308,7 @@ trait OrderWidgetHelperTrait
         $boxString .= 'Size: ' . $box['d'] . ' x ' . $box['w'] . ' x ' . $box['h'];
         foreach ($packedItems as $packedItem) {
             $itemName = $this->getItemName($items, $packedItem['id']);
-            $itemQuantity = $packedItem['q'] ?? 1;
+            $itemQuantity = $packedItem['quantity'] ?? 1;
             $itemsStr .= ' | ' . $itemQuantity . ' x ' . $itemName;
         }
         $boxString .= $itemsStr;
@@ -326,6 +326,36 @@ trait OrderWidgetHelperTrait
         return $boxName ?? 'Box';
     }
 
+
+    public function getGroupedItemsOfBoxes($packagingDetail)
+    {
+        unset($packagingDetail['boxes']);
+        foreach ($packagingDetail as $key => $binData) {
+            if ($key == "packed") {
+                foreach ($binData as $boxKey => $boxDetail) {
+                    $items = $this->groupedItems($boxDetail['items']);
+                    $packagingDetail['packed'][$boxKey]['items'] = $items;
+                }
+            }
+        }
+        $flattedArr = collect($packagingDetail)->flatten(1)->toArray();
+        data_set($flattedArr, '*.items.*.quantity', 1, $overwrite = false);
+        return $flattedArr;
+    }
+
+
+    public function groupedItems($items)
+    {
+        $itemsAfterGrouping = [];
+        $groupedItems = collect($items)->groupBy('id')->all();
+        foreach ($groupedItems as $item) {
+            $itemDetail = $item[0];
+            $quantity = count($item);
+            $itemDetail['quantity'] = $quantity;
+            $itemsAfterGrouping[] = $itemDetail;
+        }
+        return $itemsAfterGrouping;
+    }
 
     public function getItemName($items, $packedItemId)
     {
