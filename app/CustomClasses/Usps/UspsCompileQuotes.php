@@ -139,7 +139,7 @@ class UspsCompileQuotes
             'receiverCountry' => self::$destination['country'] ?? '',
             'commdityDetails' => self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId),
             'sbsPackaging' => 0,
-            // Todo: Packaging will be added later
+            // TODO: Packaging will be added later
         );
 
         self::setActiveServicesArray(array('origin_country' => $requestData['senderCountry'], 'destination_country' => $requestData['receiverCountry']));

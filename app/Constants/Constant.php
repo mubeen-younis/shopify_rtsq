@@ -31,6 +31,7 @@ class Constant
     const SBS_USERNAME = 'paul.birkhead@eniture.com';
     const SBS_PASSWORD = 'f0b88cbd8a7c62db802e160ca9ef6efb';
     const FEDEX_SMALL_NAME = 'FedexSmall';
+    const USPS_SMALL_NAME = 'Usps';
     const NORMAL_PACKAGING = 'normal_packaging';
     const ONE_RATE = 'one_rate';
     const DEF_CAPPED_AMOUNT = 60;

@@ -82,6 +82,19 @@ class BoxSizes extends Model
                 , 'boxes_type.box_code')->get();
     }
 
+    
+    public static function getUspsSmallAvailableBoxes($storeId)
+    {
+        return self::join('boxes_type', 'boxes_type.id', 'box_sizes.box_type_id')
+            ->join('providers', 'providers.id', 'boxes_type.provider_id')
+            ->where(['store_id' => $storeId,
+                'product_id' => null, 'available' => 1,
+                'providers.route' => Constant::USPS_SMALL_NAME])
+            ->select('box_sizes.id', 'box_sizes.name', 'box_sizes.length', 'box_sizes.width', 'box_sizes.height',
+                'box_sizes.max_weight', 'box_sizes.box_weight', 'box_sizes.box_type_id'
+                , 'boxes_type.box_code')->get();
+    }
+
 
     public static function getBoxNickname($boxId)
     {

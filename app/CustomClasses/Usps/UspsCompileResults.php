@@ -4,7 +4,6 @@ namespace App\CustomClasses\Usps;
 
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\QuoteSettings;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -83,28 +82,16 @@ class UspsCompileResults extends Usps
             $types = jsonDecode($types);
             // dd($types);
             $ratesResponse = optional($types)->q;
-            // dd('line 78', $ratesResponse);
+            // dd('line 86', $ratesResponse);
 
-            if (empty($ratesResponse)) {
+            if (empty($ratesResponse) || blank($ratesResponse)) {
                 return [];
             }
 
-            foreach ($types as $type => $servicesResponse) {
-                $serviceTypeArr = $this->getServicesRates($ratesResponse, '', $activeServices, $locId, $originAndItems);
+            $serviceTypeArr = $this->getServicesRates($ratesResponse, $activeServices, $locId, $originAndItems);
 
-                if (!blank($serviceTypeArr)) {
-                    $servicesArr = array_merge($servicesArr, $serviceTypeArr);
-                }
-
-                Log::info('Fedex SMall Response By Type : ' . $type . ' :' . $servicesResponse);
-                $servicesResponse = jsonDecode($servicesResponse);
-                if (self::isErrorExists($servicesResponse)) {
-                    continue;
-                }
-                $serviceTypeArr = $this->getServicesRates($servicesResponse, $type, $activeServices, $locId, $originAndItems);
-                if (!blank($serviceTypeArr)) {
-                    $servicesArr = array_merge($servicesArr, $serviceTypeArr);
-                }
+            if (!blank($serviceTypeArr)) {
+                $servicesArr = array_merge($servicesArr, $serviceTypeArr);
             }
 
             if (blank($servicesArr)) {
@@ -114,6 +101,7 @@ class UspsCompileResults extends Usps
             $this->setCheapestFromShipment($servicesArr, $locId);
             $groups[$locId] = $servicesArr;
         }
+
         $this->isMultiShipment = true;
         // Checking if responses and groups are greater then 1 then treating as multi shipment
         if ($this->isMultiShipment && count($groups) > 1) {
@@ -142,103 +130,71 @@ class UspsCompileResults extends Usps
         return array_values($multiResp);
     }
 
-    public function getServicesRates($ratesResponse, $serviceType, $activeServices, $locId, $originAndItems)
+    public function getServicesRates($ratesResponse, $activeServices, $locId, $originAndItems)
     {
-        $isError = (isset($ratesResponse->HighestSeverity) && !isset($ratesResponse->RateReplyDetails)) ||
-        (!isset($ratesResponse->q)) || isset($ratesResponse->Error) || isset($ratesResponse->q->Error);
-
-        if ($isError) {
-            return '';
-        }
         $shipmentRates = [];
-        $requestParams = ['req_type' => $serviceType, 'locId' => $locId, 'originAndItems' => $originAndItems];
 
-        if (isset($ratesResponse->q)) {
-            $services = $ratesResponse->q;
-        } elseif (isset($ratesResponse->ServiceType)) {
-            $services = $ratesResponse;
-        } else {
-            $services = $ratesResponse->RateReplyDetails;
-        }
+        foreach ($ratesResponse as $type => $servicesResponse) {
+            $requestParams = ['req_type' => $type, 'locId' => $locId, 'originAndItems' => $originAndItems];
+            Log::info('Usps Express Response By Type : ' . $type . ' :' . jsonEncode($servicesResponse));
 
-        if (isset($services->ServiceType)) {
-            $rate = $this->setServiceRates($services, $activeServices, $ratesResponse, $requestParams);
+            if (self::isErrorExists($servicesResponse)) {
+                continue;
+            }
+
+            $rate = $this->setServiceRates($servicesResponse, $activeServices, $requestParams);
+
             if (!blank($rate)) {
                 $shipmentRates[] = $rate;
             }
-
-        } else {
-            foreach ($services as $service) {
-                $rate = $this->setServiceRates($service, $activeServices, $ratesResponse, $requestParams);
-                if (!blank($rate)) {
-                    $shipmentRates[] = $rate;
-                }
-
-            }
         }
+
         return $shipmentRates;
     }
 
-    public function setServiceRates($serviceDetail, $activeServices, $ratesResponse, $params = array())
+    public function setServiceRates($serviceDetail, $activeServices, $params = array())
     {
         $locId = $params['locId'];
         $originAndItems = $params['originAndItems'];
-        $service = isset($serviceDetail->RatedShipmentDetails) ? $serviceDetail->RatedShipmentDetails : array('error' => 'error');
-        $service = $this->ratedShipmentDetails($service);
-        $service = reset($service);
-        $monetaryValue = (isset($service->ShipmentRateDetail->TotalNetCharge->Amount)) ?
-        $service->ShipmentRateDetail->TotalNetCharge->Amount :
-        ((isset($service->RatedPackages->PackageRateDetail->NetCharge->Amount)) ? $service->RatedPackages->PackageRateDetail->NetCharge->Amount : array('error' => 'error'));
+
+        $monetaryValue = (isset($serviceDetail->totalNetCharge)) ?
+        $serviceDetail->totalNetCharge : array('error' => 'error');
+
         if (
             isset($this->currency) &&
-            isset($service->ShipmentRateDetail->TotalBaseCharge->Currency) &&
-            $this->currency != $service->ShipmentRateDetail->TotalBaseCharge->Currency) {
-            $this->currency = $service->ShipmentRateDetail->TotalBaseCharge->Currency;
+            isset($serviceDetail->currency) &&
+            $this->currency != $serviceDetail->currency) {
+            $this->currency = $serviceDetail->currency;
         }
 
         //  $skipService = false then we dont need to skip this service
         //  if there is no any error and we dont need to skip this service
         $skipService = $this->skipService($serviceDetail);
-        if ($params['req_type'] == 'one_rate') {
-            $activeServices = $this->getOneRateServices();
-        }
 
-        if (!isset($monetaryValue['error']) && isset($serviceDetail->ServiceType) && !blank($activeServices) && !$skipService) {
-            $markuppedPrice = $this->addCarrierServiceMarkupVal($monetaryValue, $serviceDetail->ServiceType);
+        // dd('line 175', $monetaryValue, $skipService, $activeServices);
+        // dd('line 176', $serviceDetail);
+
+        if (!isset($monetaryValue['error']) && isset($serviceDetail->serviceId)
+            && !blank($activeServices) && !$skipService) {
+            $markuppedPrice = $this->addCarrierServiceMarkupVal($monetaryValue, $serviceDetail->serviceId);
             $price = $this->addHandlingFee($markuppedPrice, $this->quoteSettings['handling_fee'] ?? 0);
-            $price = $this->addHazardousFee($serviceDetail->ServiceType, $price, $this->isShipmentHazardous, $this->quoteSettings);
-//            if (array_key_exists($serviceDetail->ServiceType, $activeServices)) {
-            if ($this->isServiceEnabled($serviceDetail->ServiceType, $activeServices, $params['req_type'])) {
+            $price = $this->addHazardousFee($serviceDetail->serviceId, $price, $this->isShipmentHazardous, $this->quoteSettings);
+
+            // dd('line 183', $this->isServiceEnabled($serviceDetail->serviceId, $activeServices));
+
+            if ($this->isServiceEnabled($serviceDetail->serviceId, $activeServices)) {
                 $nameCond = array();
-                if ($params['req_type'] == 'one_rate') {
-                    $nameCond['replace'] = array('FedEx ' => $this->oneRateLabel);
-                }
+
                 $nameCond['type'] = $params['req_type'];
-                $serviceName = $this->UspsSmallServiceNames($serviceDetail->ServiceType, $nameCond);
-                //$price = $this->checkPrice($price);
-                $transitDate = $this->getDeliveryEstimates($serviceDetail);
-                /**
-                 * Set the description line for the international services
-                 */
-                $description = $this->getIntServiceDescLine();
+                $serviceName = $this->UspsSmallServiceNames($serviceDetail->serviceId, $nameCond);
+                // $transitDate = $this->getDeliveryEstimates($serviceDetail);
+                $transitDate = '';
                 // if the service description is note set then
                 // check for the autodetect residential.
                 if (empty($description)) {
                     $description = $this->isAutoResidential ? 'with residential delivery' : null;
                 }
 
-                /*     $isAirService = in_array($serviceDetail->ServiceType, $this->airServices);
-                $this->rates[] = array(
-                'service_name' => $serviceName,
-                'service_code' => ($params['req_type'] == 'one_rate') ? $serviceCode . '_onerate' :
-                ($isAirService ? $serviceCode . '_air' : $serviceCode . '_normal'),
-                'total_price' => $price,
-                'req_type' => $isAirService == 1 && $params['req_type'] == 'normal' ? 'air' : ($params['req_type'] == 'one_rate' ? 'onerate' : $params['req_type']),
-                'currency' => $this->currency,
-                'description' => (isset($description)) ? $description : '',
-                's_type' => $this->isAutoResidential ? 'r' : null,
-                'scac_code' => $serviceDetail->ServiceType
-                );*/
                 $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
                 $serviceArr['description'] = $description;
                 $serviceArr['accessorials'] = $this->isAutoResidential ? ['R'] : [];
@@ -247,26 +203,11 @@ class UspsCompileResults extends Usps
                 $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
                 $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr;
                 $serviceArr['order_widget_details'] = $normOrdWidDet['order_widget_details'];
-                return $serviceArr;
 
+                return $serviceArr;
             }
         }
         return [];
-    }
-
-    /**
-     * Checks Customer wants negotiated or non negotiated rates
-     * @param $service
-     * @return array
-     */
-    public function ratedShipmentDetails($service)
-    {
-        $ratesOption = isset($this->quoteSettings['negotiate_fedex_small']) ? $this->quoteSettings['negotiate_fedex_small'] : 0;
-        $searchword = ($ratesOption == 1) ? 'PAYOR_ACCOUNT' : 'PAYOR_LIST';
-        $selectedRates = array_filter($service, function ($var) use ($searchword) {
-            return preg_match("/^$searchword/", $var->ShipmentRateDetail->RateType);
-        });
-        return $selectedRates;
     }
 
     /**
@@ -281,19 +222,15 @@ class UspsCompileResults extends Usps
         $skip = false;
         //if we need to skip service on the basis of max transit days
         $groundServices = array(
-            'FEDEX_GROUND',
-            'GROUND_HOME_DELIVERY',
-            // Premium Services Ticket#186818001
-            //            'HOME_DELIVERY_DATE_CERTAIN',
-            //            'HOME_DELIVERY_EVENING',
-            //            'HOME_DELIVERY_APPOINTMENT',
+            'RETAIL_GROUND',
         );
-        if (!empty($this->quoteSettings['number_of_transit_days']) && in_array($service->ServiceType, $groundServices)) {
-            $transitDays = ($this->quoteSettings['ground_transit_time_restriction'] == 2) ? (isset($service->CalenderDaysInTransit) ? $service->CalenderDaysInTransit : 0) : (isset($service->TransitTimeInDays) ? $service->TransitTimeInDays : 0);
-            if (!empty($this->quoteSettings['number_of_transit_days']) && in_array($service->ServiceType, $groundServices) && $transitDays > 0 && $transitDays > $this->quoteSettings['number_of_transit_days']) {
-                $skip = true;
-            }
-        }
+
+        // if (!empty($this->quoteSettings['number_of_transit_days']) && in_array($service->ServiceType, $groundServices)) {
+        //     $transitDays = ($this->quoteSettings['ground_transit_time_restriction'] == 2) ? (isset($service->CalenderDaysInTransit) ? $service->CalenderDaysInTransit : 0) : (isset($service->TransitTimeInDays) ? $service->TransitTimeInDays : 0);
+        //     if (!empty($this->quoteSettings['number_of_transit_days']) && in_array($service->ServiceType, $groundServices) && $transitDays > 0 && $transitDays > $this->quoteSettings['number_of_transit_days']) {
+        //         $skip = true;
+        //     }
+        // }
         return $skip;
     }
 
@@ -303,11 +240,8 @@ class UspsCompileResults extends Usps
         /**
          * Check service selection whether it is from domestic or international
          * */
-        if ($originAndItems['origin']['country'] != $this->destination['country']) {
-            $this->isShipmentInternational = true;
-        } else {
-            $this->isShipmentInternational = false;
-        }
+        $this->isShipmentInternational = $originAndItems['origin']['country'] != $this->destination['country'];
+
         $activeServices = $this->isShipmentInternational ? (!empty($this->quoteSettings['services']['international']) ? $this->quoteSettings['services']['international'] : array()) : (!empty($this->quoteSettings['services']['domestic']) ? $this->quoteSettings['services']['domestic'] : array());
         return ProvidersHelperTrait::getEnabledServices($activeServices);
     }
@@ -325,16 +259,12 @@ class UspsCompileResults extends Usps
 
     public function getCarrierServiceMarkupVal($code, $markup)
     {
+        $code = str_replace(" ", "_", $code);
         $type = $this->isShipmentInternational ? '_INT_mark' : '_mark';
         $index = $code . $type;
         $markupFee = $markup[$index] ?? 0;
+
         return $markupFee;
-    }
-
-    public function getOneRateServices()
-    {
-        return ProvidersHelperTrait::getEnabledServices($this->quoteSettings['services']['one_rate'] ?? []);
-
     }
 
     /**
@@ -346,19 +276,10 @@ class UspsCompileResults extends Usps
      *
      * @return bool
      */
-    public function isServiceEnabled($serviceType, $activeServices, $reqType)
+    public function isServiceEnabled($serviceType, $activeServices)
     {
-        $premiumHDServices = ['date_certain' => 'HOME_DELIVERY_DATE_CERTAIN', 'evening' => 'HOME_DELIVERY_EVENING', 'appointment' => 'HOME_DELIVERY_APPOINTMENT'];
-        // If there request type is available in the above array that mean the service is enabled on the quote settings.
-        // the request only be fired when the service is enabled on the quote settings.
-        $premiumIndex = $premiumHDServices[$reqType] ?? "";
-        //if (isset($activeServices[$premiumIndex]) && !empty($activeServices[$premiumIndex])) {
-        if (in_array($premiumIndex, $activeServices)) {
-            $isEnabled = true;
-        } else {
-            $isEnabled = in_array($serviceType, $activeServices);
-        }
-        return $isEnabled;
+        $serviceType = str_replace(" ", "_", $serviceType);
+        return in_array($serviceType, $activeServices);
     }
 
     public function getServiceArray($label, $transit, $servicePrice)
@@ -370,7 +291,7 @@ class UspsCompileResults extends Usps
                 'total_price' => $servicePrice,
                 'currency' => $this->currency,
             ];
-        } catch (\Exception$exception) {
+        } catch (\Exception $exception) {
             Log::info('Exception on Getting Service');
             // dd($servicePrice, $exception);
         }
@@ -380,108 +301,57 @@ class UspsCompileResults extends Usps
     public static function isErrorExists($ratesResponse)
     {
         if (isset($ratesResponse->severity) || isset($ratesResponse->error) || blank($ratesResponse)) {
-            Log::info('Fedex Small Rates Error ' . jsonEncode($ratesResponse));
+            Log::info('Usps Small Rates Error ' . jsonEncode($ratesResponse));
             return true;
         }
         return false;
-    }
-
-    public static function sumQuoteTypes($array, $column, $toSumColumn)
-    {
-        try {
-            $sum = collect(array_column($array, $column));
-            return $sum->sum($toSumColumn);
-        } catch (\Exception$exception) {
-            // dd(2, $array, $column, $toSumColumn);
-        }
-
     }
 
     public function getDeliveryEstimates($serviceDetail)
     {
         /**
          * Delivery estimation changed to date from days count
-         *
-         *
-         * delivery_estimate_options == 1 means Don't display delivery estimates.
-         * delivery_estimate_options == 2 means Display estimated number of days.
-         * delivery_estimate_options == 3 means Display estimated delivery date.
          */
         $deliveryEstimates = "";
-        if (isset($serviceDetail->DeliveryTimestamp) || isset($serviceDetail->totalTransitTimeInDays)) {
-            if (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 2) {
-                $deliveryEstimates = " (Estimated number of days until delivery is " . $serviceDetail->totalTransitTimeInDays . ")";
-            } elseif (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 3) {
-                $deliveryEstimates = " (Estimated delivery date is " . date('m-d-Y \b\y h:i A', strtotime($serviceDetail->DeliveryTimestamp)) . ")";
-            }
-        }
-        return $deliveryEstimates;
-    }
 
-    public function getIntServiceDescLine()
-    {
-        $descriptionLine = '';
-        // If origin country code is not equal to destination country code, it means international delivery.
-        if ($this->isShipmentInternational) {
-            $descriptionLine = !blank($this->quoteSettings['international_service_description']) ?
-            $this->quoteSettings['international_service_description'] : $descriptionLine;
+        if (isset($serviceDetail->transitDays)) {
+            $transitDays = (int) filter_var($serviceDetail->transitDays, FILTER_SANITIZE_NUMBER_INT);
+            $deliveryEstimates = " (Estimated transit time of " . $transitDays . " business days.)";
         }
-        return $descriptionLine;
+
+        return $deliveryEstimates;
     }
 
     public function UspsSmallServiceNames($rawService, $params = array())
     {
         switch ($rawService) {
-            case 'FIRST_OVERNIGHT':
-                $newName = 'FedEx First Overnight';
+            case 'First Class Mail':
+                $newName = 'Usps First Class Mail';
                 break;
-            case 'PRIORITY_OVERNIGHT':
-                $newName = 'FedEx Priority Overnight';
+            case 'Priority Mail Express':
+                $newName = 'Usps Priority Mail Express';
                 break;
-            case 'STANDARD_OVERNIGHT':
-                $newName = 'FedEx Standard Overnight';
+            case 'Priority Mail':
+                $newName = 'Usps Priority Mail';
                 break;
-            case 'FEDEX_2_DAY_AM':
-                $newName = 'FedEx 2 Day AM';
+            case 'Priority Mail Flat Rate':
+                $newName = 'Usps Priority Mail Flat Rate';
                 break;
-            case 'FEDEX_2_DAY':
-                $newName = 'FedEx 2 Day';
+            case 'Retail Ground':
+                $newName = 'Usps Retail Ground';
                 break;
-            case 'FEDEX_EXPRESS_SAVER':
-                $newName = 'FedEx Express Saver';
+            case 'Priority Mail International Express':
+                $newName = 'Usps Priority Mail International Express';
                 break;
-            case 'FEDEX_GROUND':
-                $newName = ($this->isShipmentInternational) ? 'FedEx International Ground' : 'FedEx Ground';
+            case 'Priority Mail International':
+                $newName = 'Usps Priority Mail International';
                 break;
-            case 'GROUND_HOME_DELIVERY':
-                $newName = $this->getHomeDeliveryServiceLabel($params['type']);
+            case 'Priority Mail International Flat Rate Box':
+                $newName = 'Usps Priority Mail International Flat Rate Box';
                 break;
-            case 'INTERNATIONAL_DISTRIBUTION_FREIGHT':
-                $newName = 'FedEx International Distribution Freight';
-                break;
-            case 'INTERNATIONAL_ECONOMY':
-                $newName = 'FedEx International Economy';
-                break;
-            case 'INTERNATIONAL_ECONOMY_DISTRIBUTION':
-                $newName = 'FedEx International Economy Distribution';
-                break;
-            case 'INTERNATIONAL_ECONOMY_FREIGHT':
-                $newName = 'FedEx International Economy Freight';
-                break;
-            case 'INTERNATIONAL_FIRST':
-                $newName = 'FedEx International First';
-                break;
-            case 'INTERNATIONAL_PRIORITY':
-                $newName = 'FedEx International Priority';
-                break;
-            case 'INTERNATIONAL_PRIORITY_DISTRIBUTION':
-                $newName = 'FedEx International Priority Distribution';
-                break;
-            case 'INTERNATIONAL_PRIORITY_FREIGHT':
-                $newName = 'FedEx International Priority Freight';
-                break;
-            case 'SMART_POST':
-                $newName = 'FedEx SmartPost';
+            case 'First-Class Package International Service':
+            case 'First Class Package International Service':
+                $newName = 'Usps First-Class Package International Service';
                 break;
             default:
                 $newName = preg_replace('/([A-Z])/', ' $1', $rawService);
@@ -493,51 +363,6 @@ class UspsCompileResults extends Usps
             }
         }
         return $newName;
-    }
-
-    /**
-     * There are multiple types for home delivery services,
-     * so we need to get the label based on the service type.
-     *
-     * @param $type
-     *
-     * @return string
-     */
-    public function getHomeDeliveryServiceLabel($type)
-    {
-        switch ($type) {
-            case 'date_certain':
-                $name = 'FedEx Date Certain Home Delivery'; // Home deliver premium service
-                break;
-            case 'evening':
-                $name = 'FedEx Evening Home Delivery'; // Home deliver premium service
-                break;
-            case 'appointment':
-                $name = 'FedEx Appointment Home Delivery'; // Home deliver premium service
-                break;
-            default:
-                $name = 'FedEx Home Delivery'; // Home deliver standard service
-                break;
-        }
-
-        return $name;
-    }
-
-    public function checkPrice($price)
-    {
-        $type = gettype($price);
-        switch ($type) {
-            case 'integer':
-                $price = $price;
-                break;
-            case 'double':
-                $price = $price * 100;
-                break;
-            case 'float':
-                $price = $price * 100;
-                break;
-        }
-        return $price;
     }
 
     public function setCheapestFromShipment($shipmentRates, $locId)

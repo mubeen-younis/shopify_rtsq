@@ -35,7 +35,8 @@ class Boxing
         $this->perTransactionCharge = '';
         $this->oneRatePackagingEligible = false;
         $this->fedexBoxes = [];
-
+        $this->uspsPackagingEligible = false;
+        $this->uspsBoxes = [];
     }
 
 
@@ -55,6 +56,7 @@ class Boxing
         }
 
         $this->setOneRateEligAndFedexBoxes();
+        $this->setUspsPckgEligAndUspsBoxes();
         $this->setPackagingRequest();
 
         /* if (empty($this->packagingRequest)) {
@@ -62,7 +64,7 @@ class Boxing
          }*/
 
         $this->getAndSet3dBinResponse();
-
+        dd(67, $this->finalBoxesForWs, $this->packagingRequest);
         return $this->finalBoxesForWs;
     }
 
@@ -91,6 +93,24 @@ class Boxing
     }
 
 
+    public function setUspsPckgEligAndUspsBoxes()
+    {
+        $uspsBoxes = optional(BoxSizes::getUspsSmallAvailableBoxes($this->shopId))->toArray() ?? [];
+        if (blank($uspsBoxes)) {
+            return null;
+        }
+
+        $this->uspsBoxes = $uspsBoxes;
+        $uspsProviders = optional(InstalledProviders::getUspsSmallActiveProviders($this->shopId))->toArray() ?? [];
+
+        if (blank($uspsProviders)) {
+            return null;
+        }
+        // TODO: separate request for more than two boxes of same type?
+        $this->uspsPackagingEligible = true;
+    }
+
+
     public function setPackagingRequest()
     {
         foreach ($this->originWithItems as $locId => $itemsDetail) {
@@ -108,7 +128,25 @@ class Boxing
                         $this->packagingRequest[$locId . '-fedex_one_rate'] = $requestParams;
                     }
                 }
+                /*
+                 * This is for usps small packaging request
+                 * */
+                if ($this->uspsPackagingEligible) {
+                    $this->setUspsPackagingRequest($itemsDetail, $locId);
+                }
+            }
+        }
+    }
 
+
+    public function setUspsPackagingRequest($itemsDetail, $locId){
+        foreach ($this->uspsBoxes as $box) {
+            $boxArr[0] = $box;
+            $requestParams = $this->get3dBinRequest($itemsDetail, $locId, $boxArr, Constant::USPS_SMALL_NAME);
+            // dd(146, $requestParams);
+
+            if (!blank($requestParams)) {
+                $this->packagingRequest[$locId . '-'. $box['box_code']] = $requestParams;
             }
         }
     }
@@ -259,6 +297,9 @@ class Boxing
             case "FedexSmall":
                 $items = $this->getOneRateItems($itemsDetail);
                 break;
+            case "Usps":
+                $items = $this->getUspsItems($itemsDetail);
+                break;
         }
         return $items;
     }
@@ -269,6 +310,29 @@ class Boxing
      * @return array
      */
     public function getOneRateItems($itemsDetail)
+    {
+        $items = [];
+        foreach ($itemsDetail as $item) {
+            /*Not ELigible FOr ONe Rate*/
+            if ($item['item_ship_as'] == 1 || $item['item_ship_as'] == 2) {
+                return [];
+            }
+            /*
+             * If item ship as ==0
+             * Means ON product settings customer havent selected item
+             * as ship own package or ship as multi pacakage*/
+            if ($item['item_ship_as'] == 0) {
+                $productSettingsId = $item['id'];
+                $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
+
+            }
+
+        }
+        return $items;
+    }
+
+
+    public function getUspsItems($itemsDetail)
     {
         $items = [];
         foreach ($itemsDetail as $item) {
