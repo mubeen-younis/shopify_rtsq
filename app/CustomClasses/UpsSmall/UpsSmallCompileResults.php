@@ -165,7 +165,7 @@ class UpsSmallCompileResults extends UpsSmall
         $price = $this->addHandlingFee($markupPrice, $this->quoteSettings['handling_fee'] ?? 0);
         $price = $serviceCode != 'GFP' ? $this->addHazardousFee($serviceCode, $price, $this->isShipmentHazardous, $this->quoteSettings) : $price;
 
-        if ($price > 0 /*&& in_array($serviceCode, $activeServices)*/) {
+        if ($price > 0 && in_array($serviceCode, $activeServices)) {
             $serviceName = $this->getServiceName($serviceCode);
             // $price = $this->convertToCents($price);
             if ($serviceCode != 'GFP') {
