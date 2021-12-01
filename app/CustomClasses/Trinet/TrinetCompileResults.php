@@ -51,7 +51,7 @@ class TrinetCompileResults extends Trinet
     {
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
-        } catch (\Exception$exception) {
+        } catch (\Exception $exception) {
             Log::info('Exception on compiling Trinet SMall Rates ' . jsonEncode($exception->getTrace()));
             return [];
         }
@@ -268,7 +268,7 @@ class TrinetCompileResults extends Trinet
                 'total_price' => $servicePrice,
                 'currency' => $this->currency,
             ];
-        } catch (\Exception$exception) {
+        } catch (\Exception $exception) {
             Log::info('Exception on Getting Service');
         }
     }
