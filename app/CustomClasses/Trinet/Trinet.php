@@ -61,26 +61,26 @@ class Trinet extends CarrierProviders
     public static function defaultQuoteSettings()
     {
         return array(
-            'show_delivery_estimate' => true,
+            'show_delivery_estimate' => false,
             'handling_fee' => null,
             'quote_details' => 1,
             'services' => array(
                 'fedex' => array(
-                    'fedex_ground' => false,
-                    'fedex_ground_home_delivery' => false,
-                    'fedex_priority_night' => false,
-                    'fedex_standard_overnight' => false,
-                    'fedex_2_day_am' => false,
-                    'fedex_2_day' => false,
-                    'fedex_express_saver' => false,
-                    'fedex_international_priority' => false,
-                    'fedex_international_economy' => false,
+                    'FEDEX_GROUND' => true,
+                    'FEDEX_GROUND_HOME_DELIVERY' => true,
+                    'PRIORITY_OVERNIGHT' => true,
+                    'STANDARD_OVERNIGHT' => true,
+                    'FEDEX_2_DAY_AM' => true,
+                    'FEDEX_2_DAY' => true,
+                    'FEDEX_EXPRESS_SAVER' => true,
+                    'INTERNATIONAL_PRIORITY' => true,
+                    'INTERNATIONAL_ECONOMY' => true,
                 ),
                 'purolator' => array(
-                    'purolator_express_9_am' => false,
-                    'puralator_express_10_30_am' => false,
-                    'purolator_express' => false,
-                    'purolator_ground' => false,
+                    'purolator_express_9_am' => true,
+                    'puralator_express_10_30_am' => true,
+                    'purolator_express' => true,
+                    'purolator_ground' => true,
                 ),
             ),
             'number_of_transit_days' => null,
@@ -89,8 +89,8 @@ class Trinet extends CarrierProviders
             'ground_hazardous_material_fee' => null,
             'air_hazardous_material_fee' => null,
             'hazardous_enabled' => false,
-            'fedex_select_all' => false,
-            'purolator_select_all' => false,
+            'fedex_select_all' => true,
+            'purolator_select_all' => true,
         );
     }
 
