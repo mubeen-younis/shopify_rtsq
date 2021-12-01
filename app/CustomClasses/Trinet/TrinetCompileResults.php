@@ -215,7 +215,7 @@ class TrinetCompileResults extends Trinet
         //if we need to skip service on the basis of max transit days
         $groundServices = array(
             'FEDEX_GROUND',
-            'FEDEX_GROUND_HOME_DELIVERY',
+            'GROUND_HOME_DELIVERY',
             'PUROLATOR_GROUND',
         );
 
@@ -317,7 +317,7 @@ class TrinetCompileResults extends Trinet
             case 'FEDEX_GROUND':
                 $newName = 'Fedex Ground';
                 break;
-            case 'FEDEX_GROUND_HOME_DELIVERY':
+            case 'GROUND_HOME_DELIVERY':
                 $newName = 'Fedex Ground Home Delivery';
                 break;
             case 'INTERNATIONAL_ECONOMY':
