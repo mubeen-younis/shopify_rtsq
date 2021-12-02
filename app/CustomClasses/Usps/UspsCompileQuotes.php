@@ -138,8 +138,9 @@ class UspsCompileQuotes
             'receiverZip' => self::$destination['postal_code'] ?? '',
             'receiverCountry' => self::$destination['country'] ?? '',
             'commdityDetails' => self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId),
-            'sbsPackaging' => 0,
+            'sbsPackaging' => 1,
             // TODO: Packaging will be added later
+            'binResponse' => self::getSbsBoxes($locId),
         );
 
         self::setActiveServicesArray(array('origin_country' => $requestData['senderCountry'], 'destination_country' => $requestData['receiverCountry']));
@@ -221,6 +222,27 @@ class UspsCompileQuotes
 
         }
         return $packedItemsInBoxes;
+    }
+
+    public static function getSbsBoxes($locId)
+    {
+        $boxLocId = self::$itemsPackaging[$locId];
+        $binResponse = array('customBoxes' => array());
+
+        if (isset($boxLocId['UPMB']) && self::isPackagingExist($locId) && !empty($boxLocId['boxes']) && !isset($boxLocId['UPMB']['unpacked'])) {
+            $binResponse['UPMB'] = json_decode(json_encode($boxLocId['UPMB']['packed']));
+        }
+
+        if (isset($boxLocId['UMEB']) && self::isPackagingExist($locId) && !empty($boxLocId['boxes']) && !isset($boxLocId['UMEB']['unpacked'])) {
+            $binResponse['UMEB'] = json_decode(json_encode($boxLocId['UMEB']['packed']));
+        }
+
+        if (isset($boxLocId['UFLAT']) && self::isPackagingExist($locId) && !empty($boxLocId['boxes']) && !isset($boxLocId['UFLAT']['unpacked'])) {
+            $binResponse['UFLAT'] = json_decode(json_encode($boxLocId['UFLAT']['packed']));
+        }
+
+        // dd($binResponse);
+        return $binResponse;
     }
 
     public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)

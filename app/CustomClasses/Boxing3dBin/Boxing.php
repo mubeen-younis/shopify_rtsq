@@ -64,7 +64,7 @@ class Boxing
          }*/
 
         $this->getAndSet3dBinResponse();
-        dd(67, $this->finalBoxesForWs, $this->packagingRequest);
+        // dd(67,$this->packagingRequest, $this->finalBoxesForWs);
         return $this->finalBoxesForWs;
     }
 
