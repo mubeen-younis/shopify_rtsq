@@ -198,7 +198,9 @@ class UspsCompileResults extends Usps
                 $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
                 $serviceArr['description'] = $description;
                 $serviceArr['accessorials'] = $this->isAutoResidential ? ['R'] : [];
+                // TODO: add box_type in service_type
                 $serviceArr['service_type'] = $params['req_type'] ?? '';
+
                 // For Order Widget
                 $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
                 $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr;
@@ -291,7 +293,7 @@ class UspsCompileResults extends Usps
                 'total_price' => $servicePrice,
                 'currency' => $this->currency,
             ];
-        } catch (\Exception $exception) {
+        } catch (\Exception$exception) {
             Log::info('Exception on Getting Service');
             // dd($servicePrice, $exception);
         }

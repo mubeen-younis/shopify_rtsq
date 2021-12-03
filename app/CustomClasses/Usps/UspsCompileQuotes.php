@@ -4,7 +4,6 @@ namespace App\CustomClasses\Usps;
 
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
-use App\Http\Traits\ProvidersHelperTrait;
 use Illuminate\Support\Arr;
 
 class UspsCompileQuotes
@@ -138,17 +137,15 @@ class UspsCompileQuotes
             'receiverZip' => self::$destination['postal_code'] ?? '',
             'receiverCountry' => self::$destination['country'] ?? '',
             'commdityDetails' => self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId),
-            'sbsPackaging' => 1,
-            // TODO: Packaging will be added later
+            'sbsPackaging' => '1',
             'binResponse' => self::getSbsBoxes($locId),
         );
 
         self::setActiveServicesArray(array('origin_country' => $requestData['senderCountry'], 'destination_country' => $requestData['receiverCountry']));
-        $requestData = array_merge($requestData, array('activeServices' => self::toObject((self::$enabledServiceByTypes))));
+        $requestData = array_merge($requestData, array('activeServices' => self::$enabledServiceByTypes));
 
-        // dd($requestData);
+        dd(148, $requestData);
         // dd(CarrierProviders::getRequestArray($endPoint, $requestData, []));
-
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
 
@@ -226,19 +223,21 @@ class UspsCompileQuotes
 
     public static function getSbsBoxes($locId)
     {
+        // dd(229, self::$itemsPackaging);
+
         $boxLocId = self::$itemsPackaging[$locId];
         $binResponse = array('customBoxes' => array());
 
         if (isset($boxLocId['UPMB']) && self::isPackagingExist($locId) && !empty($boxLocId['boxes']) && !isset($boxLocId['UPMB']['unpacked'])) {
-            $binResponse['UPMB'] = json_decode(json_encode($boxLocId['UPMB']['packed']));
+            $binResponse['UPMB'] = json_encode($boxLocId['UPMB']['packed']);
         }
 
         if (isset($boxLocId['UMEB']) && self::isPackagingExist($locId) && !empty($boxLocId['boxes']) && !isset($boxLocId['UMEB']['unpacked'])) {
-            $binResponse['UMEB'] = json_decode(json_encode($boxLocId['UMEB']['packed']));
+            $binResponse['UMEB'] = json_encode($boxLocId['UMEB']['packed']);
         }
 
         if (isset($boxLocId['UFLAT']) && self::isPackagingExist($locId) && !empty($boxLocId['boxes']) && !isset($boxLocId['UFLAT']['unpacked'])) {
-            $binResponse['UFLAT'] = json_decode(json_encode($boxLocId['UFLAT']['packed']));
+            $binResponse['UFLAT'] = json_encode($boxLocId['UFLAT']['packed']);
         }
 
         // dd($binResponse);
@@ -282,7 +281,7 @@ class UspsCompileQuotes
             }
 
             $service = $allUSPSServices[$key];
-            self::$enabledServiceByTypes[$serviceType][$key] = $service['title'];
+            self::$enabledServiceByTypes[$serviceType][] = $service['title'];
         }
     }
 
@@ -297,26 +296,6 @@ class UspsCompileQuotes
         /* 'accessorials' => array(
     'LIFTGATE_DELIVERY',
     ),*/
-    }
-
-    public static function getRequestByTypes($request, $endPoint)
-    {
-        $requests = [];
-        if (self::isStandardServiceEnabled()) {
-            $requests['normal'] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestBytype($request, 'normal'), []);
-        }
-
-        $residential = self::$isResidential == true ? 'Y' : (self::$isAutoResidential == true ? 'Y' : 'N');
-        if ($residential == 'Y') {
-            $premiumHDServices = ['date_certain' => 'HOME_DELIVERY_DATE_CERTAIN', 'evening' => 'HOME_DELIVERY_EVENING', 'appointment' => 'HOME_DELIVERY_APPOINTMENT'];
-            foreach ($premiumHDServices as $type => $premiumHDService) {
-                if (isset(self::$quoteSettings['services']['domestic'][$premiumHDService]) && self::$quoteSettings['services']['domestic'][$premiumHDService] == true) {
-                    $requests[$type] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestBytype($request, $type), []);
-                }
-            }
-        }
-
-        return $requests;
     }
 
     public static function getFilteredRequestBytype($requestData, $type)
