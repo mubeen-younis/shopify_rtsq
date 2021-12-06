@@ -67,7 +67,7 @@ class Trinet extends CarrierProviders
             'services' => array(
                 'fedex' => array(
                     'FEDEX_GROUND' => true,
-                    'FEDEX_GROUND_HOME_DELIVERY' => true,
+                    'GROUND_HOME_DELIVERY' => true,
                     'PRIORITY_OVERNIGHT' => true,
                     'STANDARD_OVERNIGHT' => true,
                     'FEDEX_2_DAY_AM' => true,
@@ -77,10 +77,10 @@ class Trinet extends CarrierProviders
                     'INTERNATIONAL_ECONOMY' => true,
                 ),
                 'purolator' => array(
-                    'purolator_express_9_am' => true,
-                    'puralator_express_10_30_am' => true,
-                    'purolator_express' => true,
-                    'purolator_ground' => true,
+                    'PUR_PurolatorExpress9AM' => true,
+                    'PUR_PurolatorExpress10:30AM' => true,
+                    'PUR_PurolatorExpress' => true,
+                    'PUR_Ground' => true,
                 ),
             ),
             'number_of_transit_days' => null,
