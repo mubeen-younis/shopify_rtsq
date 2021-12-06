@@ -30,7 +30,6 @@ class TqlTestConnection
     {
         $request = self::getRequest($params);
         Log::info('Tql Test Connection Request- ' . jsonEncode($request));
-        Log::info('Tql Test Connection Endpoint- ' . $request['endpoint']);
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
         Log::info('Tql Test Connection Response- ' . jsonEncode($providerResp));
@@ -75,19 +74,16 @@ class TqlTestConnection
             'hazmatMaterial' => 'Y', // Y / N ,
             'dont_auth' => '1',
             'residentialDelivery' => 'Y',  // Y or N
-            'modifyShipmentDateTime' => '0',
-            'OrderCutoffTime' => '10:30',
-            'shipmentOffsetDays' => '4',
-//  'storeDateTime' => '2020-03-20 15:43:04', // '2019-10-18 14:00:00',
-            'storeDateTime' => date('Y-m-d h:i:s'), // '2019-10-18 14:00:00',
+            'modifyShipmentDateTime' => '1',
+            'OrderCutoffTime' => '20:30',
+            'shipmentOffsetDays' => '1',
+            'storeDateTime' => date('Y-m-d H:i:s'), // '2019-10-18 14:00:00',
             'shipmentWeekDays' => array('1', '2', '3', '4', '5'),
-            'requestKey' => 'f20d32fa0cb09a207d570188',
-            'serverName' => 'wc.eniture-dev.com',
+            'requestKey' => 'f20d32fa0cb09a207d5701885',
             'handlingUnitWeight' => '40',
             'maxWeightPerHandlingUnit' => '50',
         );
 
-// convert array to build query
         $requestData = http_build_query($data);
 
         return ['endpoint' => $endPoint,

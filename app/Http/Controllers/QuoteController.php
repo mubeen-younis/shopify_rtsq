@@ -112,6 +112,8 @@ class QuoteController extends Controller
         $this->setProvidersRequest();
         // Getting All Carrieir Request Response From WS
         $this->getQuotesFromWs();
+
+        $this->logQuotesResponse();
         // Applying Quote Settings and getting responses
         $this->setFinalRatesResponse();
         return response()->json($this->finalRatesResponse);
@@ -303,6 +305,12 @@ class QuoteController extends Controller
     }
 
 
+    public function logQuotesResponse()
+    {
+        StoreQuoteRequest::updateQuotesResponse($this->storeRequestId, $this->quotesResponse);
+    }
+
+
     /**
      * Will Send responses of respective providers to there classes and will get compiled rates responses
      */
@@ -433,6 +441,7 @@ class QuoteController extends Controller
     {
         return ProvidersHelperTrait::testRatesResponse();
     }
+
 
 
 }

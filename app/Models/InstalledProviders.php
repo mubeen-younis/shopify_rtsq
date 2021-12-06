@@ -141,6 +141,15 @@ class InstalledProviders extends Model
         return $insProv->route;
     }
 
+    public static function getProviderDetailsForFdo($id)
+    {
+        $insProvDetail = optional(self::join('providers', 'providers.id', 'installed_providers.provider_id')
+                ->where('installed_providers.id', $id)
+                ->select('providers.*', 'installed_providers.id as installed_provider_id')
+                ->first())->toArray() ?? [];
+        return $insProvDetail;
+    }
+
     public static function countOfStoreActiveProviders($storeId)
     {
         return self::where(['store_id' => $storeId, 'status' => Constant::ACTIVE_PROVIDER_FLAG])->count();

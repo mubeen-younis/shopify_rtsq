@@ -208,8 +208,9 @@ class FedexSmallCompileQuotes
             self::$shipDays = self::$quoteSettings['week_days'] ?? [];
             if (!blank(self::$shipDays)) {
                 self::$shipAllDays = false;
+            } else {
+                self::$shipAllDays = true;
             }
-            self::$shipAllDays = true;
         }
     }
 

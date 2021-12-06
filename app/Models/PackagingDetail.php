@@ -24,7 +24,7 @@ class PackagingDetail extends Model
     {
         return optional(self::where('id', $id)
             ->select('packaging_details.packaging_detail')
-            ->first())->toArray();
+            ->first())->toArray() ?? [];
     }
 
 

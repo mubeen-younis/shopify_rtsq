@@ -39,6 +39,23 @@ trait ProvidersHelperTrait
         return $groupedResponse;
     }
 
+
+    /**
+     * @param $rates
+     * @param $handlingFee
+     * @return array
+     */
+    public function addHandlingAmount3pl($rates, $handlingFee)
+    {
+        foreach ($rates as $rateType => $serviceRates) {
+            foreach ($serviceRates as $key => $rate) {
+                $rates[$rateType][$key]['total_price'] = $this->addHandlingFee($rate['total_price'], $handlingFee);
+            }
+        }
+        return $rates;
+    }
+
+
     public function addHandlingFee($price, $handlingFee)
     {
         if ($handlingFee != '' && $handlingFee != 0) {
@@ -96,9 +113,9 @@ trait ProvidersHelperTrait
             'PurolatorExpressU.S.9AM', 'PurolatorExpressU.S.10:30AM',
             'PurolatorExpress10:30AM', 'PurolatorExpress9AM', 'PuroloatorExpressU.S.9AM', 'PurolatorExpressInternational', 'PurolatorExpressInternational12:00'));
         $onlyQuoteGroundHazardous = $quoteSettings['hazardous_enabled'] ?? 0;
-        $airHazardousFee = $quoteSettings['air_hazardous_material_fee'];
+        $airHazardousFee = $quoteSettings['air_hazardous_material_fee'] ?? 0;
         $price = floatval($price);
-        $groundHazardousFee = $quoteSettings['ground_hazardous_material_fee'];
+        $groundHazardousFee = $quoteSettings['ground_hazardous_material_fee'] ?? 0;
         /*
          * If Hazardous is enabled
          * */
@@ -107,7 +124,7 @@ trait ProvidersHelperTrait
              * If It is ground Service and customer defined hazardous fee
              * WIll add hazardous fee to service price
              * */
-            if (!in_array($code, $shortCodes['air']) && $groundHazardousFee != '' && $groundHazardousFee != 0) {
+            if (!in_array($code, $shortCodes['air']) && $groundHazardousFee != 0) {
                 $price = $price + $groundHazardousFee;
             }
             /*
@@ -225,6 +242,13 @@ trait ProvidersHelperTrait
         });
         return array_keys($services);
 
+    }
+
+
+    public static function getProviderConnectionSettings($installedProvId, $installedProviders)
+    {
+        $installedProvider = collect($installedProviders)->where('installed_provider_id', $installedProvId)->first();
+        return jsonDecode($installedProvider['connection_settings'], true);
     }
 
     public static function providersCurl($provRequestArray)

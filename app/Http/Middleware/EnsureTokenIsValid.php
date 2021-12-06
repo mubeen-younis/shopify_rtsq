@@ -16,11 +16,11 @@ class EnsureTokenIsValid
      */
     public function handle(Request $request, Closure $next)
     {
-        $devStores = ["dev-zeeshan-3.myshopify.com"];
-        if(in_array($req)){
 
+        $frontEndDevStores = ["dev-zeeshan-1.myshopify.com", "dev-kabir-3.myshopify.com"];
+        if (in_array($request->store_url, $frontEndDevStores) || empty($request->store_url)) {
+            return $next($request);
         }
-
         if (!empty($request->header('authorization'))) {
             $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
             $token = $request->bearerToken();

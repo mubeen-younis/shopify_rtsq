@@ -4,12 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Log;
 
 class StoreQuoteRequest extends Model
 {
     use HasFactory;
 
     protected $table = "store_quote_request";
+
+    protected $fillable = ['quote_response', 'details_hash'];
 
     public static function saveRequestPayload($requestPayload, $storeId)
     {
@@ -19,5 +22,26 @@ class StoreQuoteRequest extends Model
         $save->store_id = $storeId;
         $save->save();
         return $save->id;
+    }
+
+
+    public static function updateQuotesResponse($quoteId, $response)
+    {
+        try {
+            self::where('id', $quoteId)->update(['quote_response' => jsonEncode($response)]);
+        } catch (\Exception $exception) {
+            Log::info('Error on updating Quote Response ' . $exception->getMessage());
+        }
+    }
+
+
+    public static function getQuotesResponse($id)
+    {
+
+        $resp = optional(self::where('id', $id)->first())->quote_response;
+        if (blank($resp)) {
+            return [];
+        }
+        return jsonDecode($resp, true);
     }
 }

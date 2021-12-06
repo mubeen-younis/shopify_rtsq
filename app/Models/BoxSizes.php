@@ -27,6 +27,31 @@ class BoxSizes extends Model
         return optional(self::where('store_id', $storeId)->where('product_id', null)->get()->makeHidden(['id']))->toArray() ?? [];
     }
 
+    /**
+     * @param $storeId
+     * @return array
+     */
+    public static function getBoxesForFdo($storeId, $type)
+    {
+        $boxes = self::where('store_id', $storeId)
+            ->where('product_id', null);
+        $boxes->select('box_sizes.id', 'box_sizes.name as nickname', 'box_sizes.length', 'box_sizes.width', 'box_sizes.height',
+            'box_sizes.max_weight', 'box_sizes.box_weight', 'box_sizes.fee as box_fee ', 'box_sizes.available');
+        switch ($type) {
+            case "fedex":
+                $boxes->join('boxes_type', 'boxes_type.id', 'box_sizes.box_type_id')
+                    ->join('providers', 'providers.id', 'boxes_type.provider_id')
+                    ->where('providers.route', 'FedexSmall');
+                // ->addSelect('providers.route');
+                break;
+            case "custom":
+                $boxes->where('box_sizes.box_type_id', null);
+                break;
+        }
+        return optional($boxes->get())->toArray() ?? [];
+
+    }
+
 
     public static function getAvailableBoxesOfStore($storeId)
     {

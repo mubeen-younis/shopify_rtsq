@@ -10,6 +10,7 @@ class Endpoints
     protected static $wsQaEndpoint = 'eniture-qa.com/ws/index.php';
     protected static $wsDevEndpoint = 'eniture-dev3.com/ws/index.php';
 
+
     public static function getFedexEndpoint()
     {
         if (App::environment('local')) {
@@ -21,6 +22,7 @@ class Endpoints
         }
     }
 
+
     public static function getSaiaEndpoint()
     {
         if (App::environment('local')) {
@@ -31,6 +33,7 @@ class Endpoints
             return 'ws080.eniture.com';
         }
     }
+
 
     public static function getDaylightEndpoint()
     {
@@ -53,6 +56,7 @@ class Endpoints
             return 'ws060.eniture.com';
         }
     }
+
 
     public static function getFedexSmallEndpoint($test = 0)
     {
@@ -91,8 +95,66 @@ class Endpoints
         } elseif (App::environment('staging')) {
             return self::$wsQaEndpoint;
         } else {
-            //TODO : Need to
-            return 'ws088tms.eniture.com';
+            return 'ws078.eniture.com';
+        }
+    }
+
+
+    public static function getRedhawkEndpoint()
+    {
+        if (App::environment('local')) {
+            return self::$wsDevEndpoint;
+        } elseif (App::environment('staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'ws077.eniture.com';
+        }
+    }
+
+
+    public static function getEchoEndpoint()
+    {
+        if (App::environment('local')) {
+            return self::$wsQaEndpoint;
+        } elseif (App::environment('staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            // TODO: Need to add
+            return 'eniture.com/ws/index.php';
+        }
+    }
+
+
+    public static function getFreightQuoteEndpoint()
+    {
+        if (App::environment('local')) {
+            return self::$wsDevEndpoint;
+        } elseif (App::environment('staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'ws054.eniture.com';
+        }
+    }
+
+    public static function getUpsSmallEndpoint()
+    {
+        return 'ws015.eniture.com/s/ups/ups_quotes.php';
+    }
+
+    public static function getUpsSmallTestEndpoint(){
+
+        return 'eniture.com/ws/s/ups/auth.php';
+    }
+
+
+    public static function getTrinetEndpoint()
+    {
+        if (App::environment('local')) {
+            return 'eniture-dev3.com/ws/trinet-express/quotes.php';
+        } elseif (App::environment('staging')) {
+            return 'eniture-qa.com/ws/trinet-express/quotes.php';
+        } else {
+            return 'ws073.eniture.com';
         }
     }
 
@@ -101,10 +163,12 @@ class Endpoints
         return 'https://api.smartystreets.com/street-address';
     }
 
+
     public static function distanceMatrixUrl()
     {
         return 'https://maps.googleapis.com/maps/api/distancematrix/json?units=imperial&';
     }
+
 
     public static function locationFromZip()
     {
@@ -115,6 +179,7 @@ class Endpoints
     {
         return removeHttp(URL::to('/api/get_quote'));
     }
+
 
     public static function chargeRedirectUrl()
     {
@@ -129,6 +194,7 @@ class Endpoints
         }
     }
 
+
     public static function hubspotUrl()
     {
         if (App::environment('production')) {
@@ -138,9 +204,41 @@ class Endpoints
         }
     }
 
+
     public static function binPackagingUrl()
     {
         return "https://eu.api.3dbinpacking.com/packer/packIntoMany";
+
+    }
+
+    public static function fdoValidateCompanyUrl()
+    {
+        if (App::environment('production')) {
+            return "https://freightdesk.online/validate-company";
+        } else {
+            return "https://freightdesk.eniture-qa.com/validate-company";
+        }
+
+    }
+
+    public static function fdoShopifyConUrl()
+    {
+        if (App::environment('production')) {
+            return "https://freightdesk.online/fdo-connectivity-to-shopify";
+        } else {
+            return "https://freightdesk.eniture-qa.com/fdo-connectivity-to-shopify";
+        }
+
+    }
+
+
+    public static function fdoDisconnectUrl()
+    {
+        if (App::environment('production')) {
+            return "https://freightdesk.online/disconnect-shopify-connection";
+        } else {
+            return "https://freightdesk.eniture-qa.com/disconnect-shopify-connection";
+        }
 
     }
 }
