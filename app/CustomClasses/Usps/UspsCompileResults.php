@@ -54,7 +54,6 @@ class UspsCompileResults extends Usps
 
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
-        // dd('line 58', $originsRatesresponse);
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->packagingEnabled = $objectData['packagingEnabled'] ?? false;
@@ -82,7 +81,6 @@ class UspsCompileResults extends Usps
             $types = jsonDecode($types);
             // dd($types);
             $ratesResponse = optional($types)->q;
-            // dd('line 86', $ratesResponse);
 
             if (empty($ratesResponse) || blank($ratesResponse)) {
                 return [];
@@ -132,11 +130,11 @@ class UspsCompileResults extends Usps
 
     public function getServicesRates($ratesResponse, $activeServices, $locId, $originAndItems)
     {
-        $shipmentRates = [];
+        Log::info('Usps Express Response  : ' . jsonEncode($ratesResponse));
 
+        $shipmentRates = [];
         foreach ($ratesResponse as $type => $servicesResponse) {
             $requestParams = ['req_type' => $type, 'locId' => $locId, 'originAndItems' => $originAndItems];
-            Log::info('Usps Express Response By Type : ' . $type . ' :' . jsonEncode($servicesResponse));
 
             if (self::isErrorExists($servicesResponse)) {
                 continue;
@@ -158,7 +156,7 @@ class UspsCompileResults extends Usps
         $originAndItems = $params['originAndItems'];
 
         $monetaryValue = (isset($serviceDetail->totalNetCharge)) ?
-        $serviceDetail->totalNetCharge : array('error' => 'error');
+            $serviceDetail->totalNetCharge : array('error' => 'error');
 
         if (
             isset($this->currency) &&
@@ -317,7 +315,7 @@ class UspsCompileResults extends Usps
         $deliveryEstimates = "";
 
         if (isset($serviceDetail->transitDays)) {
-            $transitDays = (int) filter_var($serviceDetail->transitDays, FILTER_SANITIZE_NUMBER_INT);
+            $transitDays = (int)filter_var($serviceDetail->transitDays, FILTER_SANITIZE_NUMBER_INT);
             $deliveryEstimates = " (Estimated transit time of " . $transitDays . " business days.)";
         }
 

@@ -73,8 +73,6 @@ class UspsCompileQuotes
 
     public function getQuotesRequestArray($settings, $objectData)
     {
-        // dd($settings, $objectData);
-
         self::$shop = $objectData['shop'];
         self::$currency = $objectData['currency'];
         self::$destination = $objectData['destination'];
@@ -137,6 +135,7 @@ class UspsCompileQuotes
             'receiverZip' => self::$destination['postal_code'] ?? '',
             'receiverCountry' => self::$destination['country'] ?? '',
             'commdityDetails' => self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId),
+            //TODO:
             'sbsPackaging' => '1',
             'binResponse' => self::getSbsBoxes($locId),
         );
@@ -144,8 +143,6 @@ class UspsCompileQuotes
         self::setActiveServicesArray(array('origin_country' => $requestData['senderCountry'], 'destination_country' => $requestData['receiverCountry']));
         $requestData = array_merge($requestData, array('activeServices' => self::$enabledServiceByTypes));
 
-        dd(148, $requestData);
-        // dd(CarrierProviders::getRequestArray($endPoint, $requestData, []));
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
 
@@ -223,21 +220,23 @@ class UspsCompileQuotes
 
     public static function getSbsBoxes($locId)
     {
-        // dd(229, self::$itemsPackaging);
+        $binResponse = [];
+        $boxLocId = self::$itemsPackaging[$locId] ?? null;
+        if (blank($boxLocId)) {
+            return [];
+        }
+        //$binResponse = array('customBoxes' => array());
 
-        $boxLocId = self::$itemsPackaging[$locId];
-        $binResponse = array('customBoxes' => array());
-
-        if (isset($boxLocId['UPMB']) && self::isPackagingExist($locId) && !empty($boxLocId['boxes']) && !isset($boxLocId['UPMB']['unpacked'])) {
-            $binResponse['UPMB'] = json_encode($boxLocId['UPMB']['packed']);
+        if (isset($boxLocId['UPMB']) && self::isPackagingExist($locId) && !empty($boxLocId['UPMB']['boxes']) && !isset($boxLocId['UPMB']['unpacked'])) {
+            $binResponse['UPMB'] = jsonEncode($boxLocId['UPMB']['packed']);
         }
 
-        if (isset($boxLocId['UMEB']) && self::isPackagingExist($locId) && !empty($boxLocId['boxes']) && !isset($boxLocId['UMEB']['unpacked'])) {
-            $binResponse['UMEB'] = json_encode($boxLocId['UMEB']['packed']);
+        if (isset($boxLocId['UMEB']) && self::isPackagingExist($locId) && !empty($boxLocId['UMEB']['boxes']) && !isset($boxLocId['UMEB']['unpacked'])) {
+            $binResponse['UMEB'] = jsonEncode($boxLocId['UMEB']['packed']);
         }
 
-        if (isset($boxLocId['UFLAT']) && self::isPackagingExist($locId) && !empty($boxLocId['boxes']) && !isset($boxLocId['UFLAT']['unpacked'])) {
-            $binResponse['UFLAT'] = json_encode($boxLocId['UFLAT']['packed']);
+        if (isset($boxLocId['UFLAT']) && self::isPackagingExist($locId) && !empty($boxLocId['UFLAT']['boxes']) && !isset($boxLocId['UFLAT']['unpacked'])) {
+            $binResponse['UFLAT'] = jsonEncode($boxLocId['UFLAT']['packed']);
         }
 
         // dd($binResponse);
