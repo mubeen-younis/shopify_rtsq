@@ -151,30 +151,4 @@ class UpsSmallCompileOrderWidget
     }
 
 
-    /**
-     * Overiding Order WIdget Helper Trait method
-     * @param $locId
-     * @param $packagingDetail
-     * @param $serviceType
-     * @return array|mixed
-     */
-    public function getShipmentBoxes($locId, $packagingDetail, $serviceType)
-    {
-        if (blank($packagingDetail)) {
-            return [];
-        }
-        if ((isset($packagingDetail['error']) && $packagingDetail['error'] == Constant::SEVERE_BOXING_ERROR) ||
-            (isset($packagingDetail[$locId]['error']) && $packagingDetail[$locId]['error'] == Constant::SEVERE_BOXING_ERROR)) {
-            return [];
-        }
-        /*For One Rate Order Widget Packaging Detail*/
-        if ($serviceType == Constant::ONE_RATE) {
-            return $packagingDetail[$locId]['fedex_one_rate']['boxes'] ?? [];
-        } else {
-            return $packagingDetail[$locId]['boxes'] ?? [];
-        }
-
-    }
-
-
 }

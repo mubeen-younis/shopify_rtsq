@@ -18,6 +18,7 @@ class UpsSmallCompileResults extends UpsSmall
     public $isMultiShipment;
     public $priceDetails;
     public $quoteSettings;
+    public $connectionSettings;
     public $isResidential;
     public $currency;
     public $orderWidgetDetails;
@@ -41,6 +42,7 @@ class UpsSmallCompileResults extends UpsSmall
         $this->isMultiShipment = false;
         $this->priceDetails = [];
         $this->quoteSettings = [];
+        $this->connectionSettings = [];
         $this->orderWidgetDetails = [];
         $this->isShipmentInternational = false;
         $this->destination = [];
@@ -54,8 +56,7 @@ class UpsSmallCompileResults extends UpsSmall
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception $exception) {
-            Log::info('Exception on compiling Ups Small Rates ' . jsonEncode($exception->getTrace()));
-            dd($exception);
+            Log::info('Exception on compiling Ups Small Rates ' . jsonEncode($exception->getTraceAsString()));
             return [];
         }
     }
@@ -73,6 +74,7 @@ class UpsSmallCompileResults extends UpsSmall
             return [];
         }
         $this->quoteSettings = jsonDecode($quoteSettings['settings'], true);
+        $this->connectionSettings = ProvidersHelperTrait::getProviderConnectionSettings($providerId, $objectData['installedProviders']);
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
 
@@ -80,7 +82,7 @@ class UpsSmallCompileResults extends UpsSmall
         if (count($originsRatesresponse) > 1) {
             $this->isMultiShipment = true;
         }
-
+        Log::info('Ups Small Rates Response ' . jsonEncode($originsRatesresponse));
         foreach ($originsRatesresponse as $locId => $upsRates) {
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $this->isShipmentHazardous = data_get($allOriginAndItems, $locId . '.location_info.is_hazardous', false);
@@ -94,7 +96,7 @@ class UpsSmallCompileResults extends UpsSmall
                 }
                 $serviceTypeArr = $this->getServiceDetail($serviceResponse, $serviceCode, $ratesResponse, $activeServices, $locId, $originAndItems);
                 if (!blank($serviceTypeArr)) {
-                    $servicesArr = array_merge($servicesArr, $serviceTypeArr);
+                    $servicesArr[] = $serviceTypeArr;
                 }
             }
             if (blank($servicesArr)) {
@@ -150,104 +152,119 @@ class UpsSmallCompileResults extends UpsSmall
     {
         $locId = $params['locId'];
         $originAndItems = $params['originAndItems'];
-        $ratesResponse = $params['ratesResponse'];
         $serviceCode = $params['code'];
-        //TODO :
-        $rateSource = $params['rate_source'] ?? 1;
-        dd(33,$this->quoteSettings, $serviceDetail);
+        $rateSource = $this->connectionSettings['rate_source'] ?? 1;
 
-        $skipService = $this->skipService($serviceDetail);//we dont need to skip this service
-        if ($serviceCode != 'GFP') {
-            $price = (
-                ($rateSource != 2 && isset($serviceDetail->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->MonetaryValue))
-                &&
-                (
-                    (!isset($this->quoteSettings['negotiate_ups_small']))
-                    ||
-                    (isset($this->quoteSettings['negotiate_ups_small']) && $this->quoteSettings['negotiate_ups_small'] == 1)
-                )
-            ) ? $serviceDetail->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->MonetaryValue : $serviceDetail->RatedShipment->TotalCharges->MonetaryValue;
-            $currencyCode = (
-                ($rateSource != 2 && isset($serviceDetail->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->CurrencyCode))
-                &&
-                (
-                    (!isset($this->quoteSettings['negotiate_ups_small']))
-                    ||
-                    (isset($this->quoteSettings['negotiate_ups_small']) && $this->quoteSettings['negotiate_ups_small'] == 1)
-                )
-
-
-            ) ? $serviceDetail->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->CurrencyCode : $serviceDetail->RatedShipment->TotalCharges->CurrencyCode;
-
-        } elseif ($serviceCode == 'GFP') {
-            /* UPS Ground with Freight Pricing */
-            if (isset($serviceDetail->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges)) {
-                $price = $serviceDetail->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges->rateMonetaryValue;
-                $currencyCode = $serviceDetail->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges->rateCurrencyCode;
-            }
+        $skipService = $this->skipService($serviceDetail, $serviceCode, $this->isShipmentHazardous);//we dont need to skip this service
+        if ($skipService) {
+            return [];
         }
+        $price = $this->getPrice($serviceCode, $rateSource, $serviceDetail);
+        $currencyCode = $this->getCurrencyCode($serviceCode, $rateSource, $serviceDetail);
+        $markupPrice = $this->addCarrierServiceMarkupVal($price, $serviceCode);
+        $price = $this->addHandlingFee($markupPrice, $this->quoteSettings['handling_fee'] ?? 0);
+        $price = $serviceCode != 'GFP' ? $this->addHazardousFee($serviceCode, $price, $this->isShipmentHazardous, $this->quoteSettings) : $price;
 
-
-        $markuppedPrice = $this->addCarrierServiceMarkupVal($price, $serviceCode);
-        $price = $this->addHandlingFee($markuppedPrice, $this->quoteSettings['handling_fee'] ?? 0);
-        if ($serviceCode != 'GFP') {
-            $price = $this->addHazardousFee($serviceDetail->ServiceType, $price, $this->isShipmentHazardous, $this->quoteSettings);
-        }
-
-
-        if ($price > 0 && !$skipService && in_array($serviceCode, $activeServices)) {
-            /*   if ($serviceCode != 'GFP') {
-                   $code = $serviceDetail->RatedShipment->Service->Code;
-               } elseif ($serviceCode == 'GFP') {
-                   $code = 'GFP';
-               }*/
-
-
-            $serviceName = '';
-
-            /* Assign service name */
+        if ($price > 0 && in_array($serviceCode, $activeServices)) {
+            $serviceName = $this->getServiceName($serviceCode);
+            // $price = $this->convertToCents($price);
             if ($serviceCode != 'GFP') {
-                $serviceName = $this->upsServiceNameByCode($serviceCode);
-            } elseif ($serviceCode == 'GFP') {
-                $serviceName = 'UPS Ground with Freight Pricing';
+                $price = $rateSource != 2 ? $price : $this->getDiscountForShopifyShipping($price, $serviceDetail->RatedShipment->Service->Code);
             }
 
-//                    $price = $this->set_price($price);
-            $price = $this->checkPrice($price);
-            if ($serviceCode != 'GFP') {
-                $price = $rateSource != 2 ? $price : $this->getDiscountForRateSource($price, $serviceDetail->RatedShipment->Service);
-            }
-
-            $serviceName = $this->upsServiceNameByCode($serviceDetail->ServiceType);
-            //$price = $this->checkPrice($price);
             $transitDate = $this->getDeliveryEstimates($serviceDetail);
-
             $description = $this->isAutoResidential ? 'with residential delivery' : null;
 
             $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
             $serviceArr['description'] = $description;
             $serviceArr['accessorials'] = $this->isAutoResidential ? ['R'] : [];
-            $serviceArr['service_code'] = $serviceCode;
+            $serviceArr['ups_service_code'] = $serviceCode;
+            $serviceArr['currency'] = $currencyCode;
             // For Order Widget
             $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
             $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr;
             $serviceArr['order_widget_details'] = $normOrdWidDet['order_widget_details'];
             return $serviceArr;
         }
+        return [];
 
     }
 
 
-    function getDiscountForRateSource($price, $carRatedShipmentService)
+    public function getPrice($serviceCode, $rateSource, $serviceDetail)
     {
-        $minPrice = (isset($this->otherSettings['service_discounts']['domastic'][$carRatedShipmentService->Code . '_c'])) ? $this->otherSettings['service_discounts']['domastic'][$carRatedShipmentService->Code . '_c'] : $this->otherSettings['service_discounts']['international'][$carRatedShipmentService->Code . '_c'];
-        if (isset($minPrice) && $minPrice != '') {
-            $price = ($price >= $minPrice * 100) ? $price : $minPrice * 100;
+        $price = 0;
+        if ($serviceCode != 'GFP') {
+            $price = (
+                ($rateSource != 2 && isset($serviceDetail->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->MonetaryValue))
+                &&
+                (
+                    (!isset($this->quoteSettings['negotiated_rates']))
+                    ||
+                    (isset($this->quoteSettings['negotiated_rates']) && $this->quoteSettings['negotiated_rates'] == 1)
+                )
+            ) ? optional($serviceDetail)->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->MonetaryValue ?? 0 : ($serviceDetail->RatedShipment->TotalCharges->MonetaryValue ?? 0);
+
+        } elseif ($serviceCode == 'GFP') {
+            /* UPS Ground with Freight Pricing */
+            if (isset($serviceDetail->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges)) {
+                $price = optional($serviceDetail)->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges->rateMonetaryValue ?? 0;
+            }
         }
         return $price;
     }
 
 
+    public function getCurrencyCode($serviceCode, $rateSource, $serviceDetail)
+    {
+        $currencyCode = "USD";
+        if ($serviceCode != 'GFP') {
+            $currencyCode = (
+                ($rateSource != 2 && isset($serviceDetail->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->CurrencyCode))
+                &&
+                (
+                    (!isset($this->quoteSettings['negotiated_rates']))
+                    ||
+                    (isset($this->quoteSettings['negotiated_rates']) && $this->quoteSettings['negotiated_rates'] == 1)
+                )
+
+
+            ) ? $serviceDetail->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->CurrencyCode :
+                ($serviceDetail->RatedShipment->TotalCharges->CurrencyCode ?? $currencyCode);
+
+        } elseif ($serviceCode == 'GFP') {
+            /* UPS Ground with Freight Pricing */
+            if (isset($serviceDetail->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges)) {
+                $currencyCode = optional($serviceDetail)->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges->rateCurrencyCode ?? $currencyCode;
+            }
+        }
+        return $currencyCode;
+    }
+
+    public function getServiceName($serviceCode)
+    {
+        $serviceName = '';
+        /* Assign service name */
+        if ($serviceCode != 'GFP') {
+            $serviceName = $this->upsServiceNameByCode($serviceCode);
+        } elseif ($serviceCode == 'GFP') {
+            $serviceName = 'UPS Ground with Freight Pricing';
+        }
+        return $serviceName;
+    }
+
+
+    function getDiscountForShopifyShipping($price, $carRatedShipmentServiceCode)
+    {
+        $minimumPrice = (isset($this->connectionSettings['discounts']['domestic_services'][$carRatedShipmentServiceCode . '_c'])) ?
+            $this->connectionSettings['discounts']['domestic_services'][$carRatedShipmentServiceCode . '_c']
+            : ($this->connectionSettings['discounts']['international_services'][$carRatedShipmentServiceCode . '_c'] ?? null
+            );
+        if (!blank($minimumPrice)) {
+            $price = ($price >= $minimumPrice) ? $price : $minimumPrice;
+        }
+        return $price;
+    }
 
 
     /**
@@ -258,17 +275,22 @@ class UpsSmallCompileResults extends UpsSmall
      * @return boolean true if we need to skip service
      */
     public
-    function skipService($service,$serviceCode)
+    function skipService($service, $serviceCode, $isHazardous)
     {
         $skip = false;
         //if we need to skip service on the basis of max transit days
         $groundServices = array(
             '03'
         );
+        // If only quote ground service if shipment is hazardous enabled
+
+        if ($isHazardous && $this->quoteSettings['only_quote_ground_hazardous'] && !in_array($serviceCode, $groundServices)) {
+            return true;
+        }
 
         if (!empty($this->quoteSettings['number_of_transit_days']) && in_array($serviceCode, $groundServices)) {
             $transitDays = ($this->quoteSettings['ground_transit_time_restriction'] == 2) ? (isset($service->CalenderDaysInTransit) ? $service->CalenderDaysInTransit : 0) : (isset($service->TransitTimeInDays) ? $service->TransitTimeInDays : 0);
-            if (!empty($this->quoteSettings['number_of_transit_days']) && in_array($service->ServiceType, $groundServices) && $transitDays > 0 && $transitDays > $this->quoteSettings['number_of_transit_days']) {
+            if ($transitDays > 0 && $transitDays > $this->quoteSettings['number_of_transit_days']) {
                 $skip = true;
             }
         }
@@ -277,9 +299,10 @@ class UpsSmallCompileResults extends UpsSmall
     }
 
 
-    public function addCarrierServiceMarkupVal($monetaryValue, $serviceType)
+    public function addCarrierServiceMarkupVal($monetaryValue, $serviceCode)
     {
-        $markupVal = $this->upsCarrierServiceMarkupVal($serviceType, $this->quoteSettings['markups']);
+
+        $markupVal = $this->upsCarrierServiceMarkupVal($serviceCode, $this->quoteSettings['markups']);
         if (isset($markupVal) && $markupVal != null) {
             $price = $this->addMarkUpFee($monetaryValue, $markupVal);
         } else {
@@ -361,14 +384,15 @@ class UpsSmallCompileResults extends UpsSmall
          * delivery_estimate_options == 3 means Display estimated delivery date.
          */
         $deliveryEstimates = "";
-        if (isset($serviceDetail->DeliveryTimestamp) || isset($serviceDetail->totalTransitTimeInDays)) {
+        if (isset($serviceDetail->deliveryDate) || isset($serviceDetail->totalTransitTimeInDays)) {
             if (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 2) {
                 $deliveryEstimates = " (Estimated number of days until delivery is " . $serviceDetail->totalTransitTimeInDays . ")";
             } elseif (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 3) {
-                $deliveryEstimates = " (Estimated delivery date is " . date('m-d-Y \b\y h:i A', strtotime($serviceDetail->DeliveryTimestamp)) . ")";
+                $deliveryEstimates = " (Estimated delivery date is " . date('m-d-Y \b\y h:i A', strtotime($serviceDetail->deliveryDate)) . ")";
             }
         }
         return $deliveryEstimates;
+
     }
 
 
@@ -555,33 +579,24 @@ class UpsSmallCompileResults extends UpsSmall
         if (isset($allServices['shopify_UPS_SurePost_Media'])) {
             $activeServices[] = '95';
         }
-
         return $activeServices;
     }
 
     public
     function getAllServices()
     {
-// TODO:
-        return [];
+        $services = [];
+        foreach ($this->quoteSettings['services'] as $service) {
+            $services = array_merge($services, $service);
+        }
+        $activeServices = ProvidersHelperTrait::getEnabledServices($services);
+        return array_flip($activeServices);
     }
 
     public
-    function checkPrice($price)
+    function convertToCents($price)
     {
-        $type = gettype($price);
-        switch ($type) {
-            case 'integer':
-                $price = $price;
-                break;
-            case 'double':
-                $price = $price * 100;
-                break;
-            case 'float':
-                $price = $price * 100;
-                break;
-        }
-        return $price;
+        return $price * 100;
     }
 
     public

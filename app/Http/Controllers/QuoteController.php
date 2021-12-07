@@ -443,6 +443,5 @@ class QuoteController extends Controller
     }
 
 
-
 }
 

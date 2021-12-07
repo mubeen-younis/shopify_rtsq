@@ -159,7 +159,7 @@ class TrinetCompileResults extends Trinet
         $originAndItems = $params['originAndItems'];
 
         $monetaryValue = (isset($serviceDetail->cust_total_net_charge)) ?
-            $serviceDetail->cust_total_net_charge : array('error' => 'error');
+        $serviceDetail->cust_total_net_charge : array('error' => 'error');
 
         if (
             isset($this->currency) &&
@@ -219,6 +219,10 @@ class TrinetCompileResults extends Trinet
             'PUROLATOR_GROUND',
         );
 
+        if ($this->isShipmentHazardous && $this->quoteSettings['only_quote_ground_hazardous'] && !in_array($service->shipping_service, $groundServices)) {
+            return true;
+        }
+
         if (!empty($this->quoteSettings['number_of_transit_days']) && in_array($service->shipping_service, $groundServices)) {
             $transitDays = ($this->quoteSettings['ground_transit_time_restriction'] == 2) ? (isset($service->CalenderDaysInTransit) ? $service->CalenderDaysInTransit : 0) : (isset($service->transitDays) ? $service->transitDays : 0);
 
@@ -264,7 +268,7 @@ class TrinetCompileResults extends Trinet
                 'total_price' => $servicePrice,
                 'currency' => $this->currency,
             ];
-        } catch (\Exception$exception) {
+        } catch (\Exception $exception) {
             Log::info('Exception on Getting Service');
         }
     }
@@ -283,7 +287,7 @@ class TrinetCompileResults extends Trinet
         try {
             $sum = collect(array_column($array, $column));
             return $sum->sum($toSumColumn);
-        } catch (\Exception$exception) {
+        } catch (\Exception $exception) {
             // dd(2, $array, $column, $toSumColumn);
         }
 
@@ -323,6 +327,24 @@ class TrinetCompileResults extends Trinet
                 break;
             case 'FEDEX_GROUND':
                 $newName = 'Fedex Ground';
+                break;
+            case 'FEDEX_GROUND_HOME_DELIVERY':
+                $newName = 'Fedex Ground Home Delivery';
+                break;
+            case 'INTERNATIONAL_ECONOMY':
+                $newName = 'Fedex International Economy';
+                break;
+            case 'INTERNATIONAL_PRIORITY':
+                $newName = 'Fedex International Priority';
+                break;
+            case 'PUR_PurolatorExpress9AM':
+                $newName = 'Purolator Express 9AM';
+                break;
+            case 'PUR_PurolatorExpress10:30AM':
+                $newName = 'Purolator Express 10:30AM';
+                break;
+            case 'PUR_PurolatorExpress':
+                $newName = 'Purolator Express';
                 break;
             default:
                 $newName = preg_replace('/([A-Z])/', ' $1', $rawService);
