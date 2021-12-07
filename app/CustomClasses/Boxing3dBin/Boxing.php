@@ -315,17 +315,19 @@ class Boxing
      */
     public function setOwnPackagedItem($item, $locId)
     {
-        $boxDetail['length'] = $item['length'] ?? '';
-        $boxDetail['width'] = $item['width'] ?? '';
-        $boxDetail['height'] = $item['height'] ?? '';
-        $boxDetail['weight'] = $item['weight'] ?? '';
-        $boxDetail['id'] = 'own_package';
+        for ($i = 0; $i < $item['quantity']; $i++) {
+            $boxDetail['length'] = $item['length'] ?? '';
+            $boxDetail['width'] = $item['width'] ?? '';
+            $boxDetail['height'] = $item['height'] ?? '';
+            $boxDetail['weight'] = $item['weight'] ?? '';
+            $boxDetail['id'] = 'own_package';
 
-        $itemDetail = $boxDetail;
-        $itemDetail['id'] = $item['id'] ?? '';
-        $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
-        $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
-        $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
+            $itemDetail = $boxDetail;
+            $itemDetail['id'] = $item['id'] ?? '';
+            $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
+            $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
+            $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
+        }
 
 
     }
