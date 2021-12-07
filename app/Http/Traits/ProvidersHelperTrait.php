@@ -3,6 +3,7 @@
 namespace App\Http\Traits;
 
 use App\Http\Controllers\SettingsController;
+use App\Models\BoxSizes;
 use App\Models\InstalledProviders;
 use App\Models\Locations;
 use Illuminate\Http\Request;
@@ -332,6 +333,33 @@ trait ProvidersHelperTrait
         curl_multi_close($mh);
 
         return $responses;
+    }
+
+
+    public static function getGroupedUSPSBoxes($shopId): array
+    {
+        $uspsBoxes = optional(BoxSizes::getUspsSmallAvailableBoxes($shopId))->toArray() ?? [];
+        if (blank($uspsBoxes)) {
+            return [];
+        }
+        return self::groupUspsBoxesByTypes($uspsBoxes);
+
+    }
+
+
+    public static function groupUspsBoxesByTypes($uspsBoxes)
+    {
+        $uspsGroupedBoxes = [];
+        foreach ($uspsBoxes as $uspsBox) {
+            $boxCode = $uspsBox['box_code'];
+            $boxId = $uspsBox['id'];
+            if ($boxCode == "UPMB" || $boxCode == "UMEB" || $boxCode == "UFLAT") {
+                $uspsGroupedBoxes[$uspsBox['box_code']][$boxId] = $uspsBox;
+            } else {
+                $uspsGroupedBoxes['customBoxes'][$boxId] = $uspsBox;
+            }
+        }
+        return $uspsGroupedBoxes;
     }
 
     public function importCustomerData(Request $request)

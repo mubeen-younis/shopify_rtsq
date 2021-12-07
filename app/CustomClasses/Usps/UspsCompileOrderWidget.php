@@ -34,7 +34,7 @@ class UspsCompileOrderWidget
         $packagingDetail = $this->getPackagingDetail($extraParams);
         if (!empty($shipments)) {
             foreach ($shipments as $locId => $shipment) {
-                $shipmentCount = isset($extraParams['shipment_count']) ? $extraParams['shipment_count'] - 1 : (int) array_search($locId, array_keys($shipments));
+                $shipmentCount = isset($extraParams['shipment_count']) ? $extraParams['shipment_count'] - 1 : (int)array_search($locId, array_keys($shipments));
                 $textString = $this->getNormalCarrierString($locId, $shipment);
                 $notes = array_merge($notes, $this->finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail));
             }
@@ -159,12 +159,28 @@ class UspsCompileOrderWidget
             (isset($packagingDetail[$locId]['error']) && $packagingDetail[$locId]['error'] == Constant::SEVERE_BOXING_ERROR)) {
             return [];
         }
-        /*For One Rate Order Widget Packaging Detail*/
-        if ($serviceType == Constant::ONE_RATE) {
-            return $packagingDetail[$locId]['fedex_one_rate']['boxes'] ?? [];
-        } else {
-            return $packagingDetail[$locId]['boxes'] ?? [];
+        if ($serviceType == "UFLAT") {
+            return $this->getGroupedItemsOfBoxes($packagingDetail[$locId]['UFLAT'] ?? []);
         }
+        if ($serviceType == "UMEB") {
+            if (isset($packagingDetail[$locId]['UMEB'])) {
+                return $this->getGroupedItemsOfBoxes($packagingDetail[$locId]['UMEB'] ?? []);
+            } elseif ($serviceType == "customBoxes") {
+                return $this->getGroupedItemsOfBoxes($packagingDetail[$locId]['customBoxes'] ?? []);
+            }
+        }
+        if ($serviceType == "UPMB") {
+            if (isset($packagingDetail[$locId]['UMEB'])) {
+                return $this->getGroupedItemsOfBoxes($packagingDetail[$locId]['UPMB'] ?? []);
+            } elseif ($serviceType == "customBoxes") {
+                return $this->getGroupedItemsOfBoxes($packagingDetail[$locId]['customBoxes'] ?? []);
+            }
+
+        }
+        if ($serviceType == "customBoxes") {
+            return $this->getGroupedItemsOfBoxes($packagingDetail[$locId]['customBoxes'] ?? []);
+        }
+        return [];
 
     }
 

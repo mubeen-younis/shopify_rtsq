@@ -4,11 +4,13 @@ namespace App\CustomClasses\Usps;
 
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
+use App\Http\Traits\ProvidersHelperTrait;
 use Illuminate\Support\Arr;
 
 class UspsCompileQuotes
 {
     protected static $shop;
+    protected static $shopId;
     protected static $destination;
     protected static $provRequestArray;
     protected static $protocol = "https://";
@@ -46,6 +48,7 @@ class UspsCompileQuotes
     public function __construct()
     {
         self::$shop = '';
+        self::$shopId = '';
         self::$destination = [];
         self::$provRequestArray = [];
         self::$protocol = "https://";
@@ -74,6 +77,7 @@ class UspsCompileQuotes
     public function getQuotesRequestArray($settings, $objectData)
     {
         self::$shop = $objectData['shop'];
+        self::$shopId = $objectData['shopId'];
         self::$currency = $objectData['currency'];
         self::$destination = $objectData['destination'];
         self::$isResidential = $objectData['isDestResidential'];
@@ -114,7 +118,7 @@ class UspsCompileQuotes
             'carrierName' => 'usps', // purolator
             'carrier_mode' => 'pro', // use test / pro
             'server_name' => self::$shop, // use test / pro
-            'requestKey' => '1254612341434',
+            'requestKey' => md5(time()),
             /*
             comment "dont_auth" if you want Authentication.
             Uncomment "dont_auth" and set 1 if you don't want Authentication for license key and domain name etc.
@@ -135,23 +139,18 @@ class UspsCompileQuotes
             'receiverZip' => self::$destination['postal_code'] ?? '',
             'receiverCountry' => self::$destination['country'] ?? '',
             'commdityDetails' => self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId),
-            //TODO:
-            'sbsPackaging' => '1',
-            'binResponse' => self::getSbsBoxes($locId),
+            'sbsPackaging' => self::isPackagingExist($locId) ? '1' : '0',
         );
 
-        self::setActiveServicesArray(array('origin_country' => $requestData['senderCountry'], 'destination_country' => $requestData['receiverCountry']));
-        $requestData = array_merge($requestData, array('activeServices' => self::$enabledServiceByTypes));
-
+        self::setActiveServicesArray(['origin_country' => $requestData['senderCountry'], 'destination_country' => $requestData['receiverCountry']]);
+        $requestData = array_merge($requestData, ['activeServices' => self::$enabledServiceByTypes]);
+        $requestData['binResponse'] = self::getSbsPackedBoxes($locId);
+        $requestData['binsReqArr'] = ProvidersHelperTrait::getGroupedUSPSBoxes(self::$shopId);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
 
     public static function getLineItemsAndSetInsuranceDetails($items, $locId)
     {
-        if (self::isPackagingExist($locId)) {
-            return self::packagedItemsFrom3dBin($locId, $items);
-        }
-
         $lineItems = [];
         self::$girth = 0;
         self::$shipmentWeight = 0;
@@ -163,6 +162,7 @@ class UspsCompileQuotes
             $height = $item['height'] ?? 0;
             $weight = $item['weight'] ?? 0;
             $quantity = $item['quantity'] ?? 0;
+            $price = $item['price'] ?? 0;
 
             $WslineItems['ship_item_alone'] = 0;
             $WslineItems['piecesOfLineItem'] = strval($quantity);
@@ -170,6 +170,7 @@ class UspsCompileQuotes
             $WslineItems['lineItemWidth'] = strval($width);
             $WslineItems['lineItemLength'] = strval($length);
             $prodWeight = $weight * strval($item['quantity']);
+            $WslineItems['lineItemPrice'] = $price > 0 ? $price / 100 : 0;
             $WslineItems['lineItemWeight'] = $weight;
             $WslineItems['lineItemCount'] = strval($item['quantity']);
             // 'insurance_enable' => 'no',
@@ -177,10 +178,8 @@ class UspsCompileQuotes
             // $prodgrith = ($length + $width) * 2 + $height * 2 * $item['quantity'];
             // self::$shipmentWeight += $prodWeight;
             // self::$girth += $prodgrith;
-            $WslineItems['lineItemPrice'] = $item['price'] > 0 ? $item['price'] / 100 : 0;
-            $lineItems[] = $WslineItems;
+            $lineItems[$item['id']] = $WslineItems;
         }
-
         return $lineItems;
     }
 
@@ -192,55 +191,38 @@ class UspsCompileQuotes
         return false;
     }
 
-    public static function packagedItemsFrom3dBin($locId, $items)
-    {
-        $packedItemsInBoxes = [];
-        foreach (self::$itemsPackaging[$locId]['boxes'] as $box) {
-            self::$insuranceEnabled = false;
-            $boxDetail = $box['bin_data'];
-            $packedItemsInBoxes['ship_item_alone'] = 1;
-            $packedItemsInBoxes['lineItemHeight'] = $boxDetail['h'] ?? '';
-            $packedItemsInBoxes['lineItemWidth'] = $boxDetail['w'] ?? '';
-            $packedItemsInBoxes['lineItemLength'] = $boxDetail['d'] ?? '';
-            $packedItemsInBoxes['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
-            $packedItemsInBoxes['lineItemCount'] = 1;
-            $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
-            $packedItemsInBoxes['lineItemPrice'] = $totalLineItemPriceInBox;
-            if (self::$insuranceEnabled) {
-                self::$insuredItems['is_insurance_active'][] = 1;
-                self::$insuredItems['insured_price'][] = $totalLineItemPriceInBox > 0 ? $totalLineItemPriceInBox / 100 : 0;
-            } else {
-                self::$insuredItems['is_insurance_active'][] = 0;
-                self::$insuredItems['insured_price'][] = 0;
-            }
 
-        }
-        return $packedItemsInBoxes;
-    }
-
-    public static function getSbsBoxes($locId)
+    public static function getSbsPackedBoxes($locId)
     {
         $binResponse = [];
         $boxLocId = self::$itemsPackaging[$locId] ?? null;
         if (blank($boxLocId)) {
             return [];
         }
-        //$binResponse = array('customBoxes' => array());
 
+        if (isset($boxLocId['customBoxes']) && self::isPackagingExist($locId) && !empty($boxLocId['customBoxes']['boxes']) && !isset($boxLocId['customBoxes']['unpacked'])) {
+            $binResponse['customBoxes'] = $boxLocId['customBoxes']['packed'];
+        }
+        // USPS Priority MAIL
         if (isset($boxLocId['UPMB']) && self::isPackagingExist($locId) && !empty($boxLocId['UPMB']['boxes']) && !isset($boxLocId['UPMB']['unpacked'])) {
-            $binResponse['UPMB'] = jsonEncode($boxLocId['UPMB']['packed']);
+            $binResponse['UPMB'] = $boxLocId['UPMB']['packed'];
         }
 
+        // Usps Priority Mail Express
         if (isset($boxLocId['UMEB']) && self::isPackagingExist($locId) && !empty($boxLocId['UMEB']['boxes']) && !isset($boxLocId['UMEB']['unpacked'])) {
-            $binResponse['UMEB'] = jsonEncode($boxLocId['UMEB']['packed']);
+            $binResponse['UMEB'] = $boxLocId['UMEB']['packed'];
         }
-
+        //Usps Priority Mail Flat Rate*
         if (isset($boxLocId['UFLAT']) && self::isPackagingExist($locId) && !empty($boxLocId['UFLAT']['boxes']) && !isset($boxLocId['UFLAT']['unpacked'])) {
-            $binResponse['UFLAT'] = jsonEncode($boxLocId['UFLAT']['packed']);
+            $binResponse['UFLAT'] = $boxLocId['UFLAT']['packed'];
         }
-
-        // dd($binResponse);
         return $binResponse;
+    }
+
+
+    public static function getCustomerUSPSBoxes(): array
+    {
+        return [];
     }
 
     public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)

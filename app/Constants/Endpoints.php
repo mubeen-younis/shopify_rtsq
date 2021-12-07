@@ -49,7 +49,7 @@ class Endpoints
     public static function getUspsEndpoint()
     {
         if (App::environment('local')) {
-            return self::$wsDevEndpoint;
+            return self::$wsQaEndpoint;
         } elseif (App::environment('staging')) {
             return self::$wsQaEndpoint;
         } else {

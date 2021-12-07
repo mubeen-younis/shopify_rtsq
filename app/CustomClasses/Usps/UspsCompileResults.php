@@ -54,6 +54,7 @@ class UspsCompileResults extends Usps
 
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
+        Log::info('USPS Response : ' . jsonEncode($originsRatesresponse));
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->packagingEnabled = $objectData['packagingEnabled'] ?? false;
@@ -131,7 +132,6 @@ class UspsCompileResults extends Usps
     public function getServicesRates($ratesResponse, $activeServices, $locId, $originAndItems)
     {
         Log::info('Usps Express Response  : ' . jsonEncode($ratesResponse));
-
         $shipmentRates = [];
         foreach ($ratesResponse as $type => $servicesResponse) {
             $requestParams = ['req_type' => $type, 'locId' => $locId, 'originAndItems' => $originAndItems];
@@ -146,7 +146,6 @@ class UspsCompileResults extends Usps
                 $shipmentRates[] = $rate;
             }
         }
-
         return $shipmentRates;
     }
 
@@ -196,8 +195,7 @@ class UspsCompileResults extends Usps
                 $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
                 $serviceArr['description'] = $description;
                 $serviceArr['accessorials'] = $this->isAutoResidential ? ['R'] : [];
-                // TODO: add box_type in service_type
-                $serviceArr['service_type'] = $params['req_type'] ?? '';
+                $serviceArr['service_type'] = $this->getBoxCodeFromService($params['req_type']) ?? null;
 
                 // For Order Widget
                 $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
@@ -363,6 +361,33 @@ class UspsCompileResults extends Usps
             }
         }
         return $newName;
+    }
+
+    public function getBoxCodeFromService($rawService)
+    {
+        switch ($rawService) {
+            case 'Retail Ground':
+            case 'First Class Package International Service':
+            case 'First Class Mail':
+                $boxCode = 'customBoxes';
+                break;
+            case 'Priority Mail International Express':
+            case 'Priority Mail Express':
+                $boxCode = 'UMEB';
+                break;
+            case 'Priority Mail International':
+            case 'Priority Mail':
+                $boxCode = 'UPMB';
+                break;
+            case 'Priority Mail International Flat Rate Box':
+            case 'Priority Mail Flat Rate':
+                $boxCode = 'UFLAT';
+                break;
+            default:
+                $boxCode = 'customBoxes';
+                break;
+        }
+        return $boxCode;
     }
 
     public function setCheapestFromShipment($shipmentRates, $locId)

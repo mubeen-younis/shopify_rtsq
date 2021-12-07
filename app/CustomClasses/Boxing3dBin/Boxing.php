@@ -5,6 +5,7 @@ namespace App\CustomClasses\Boxing3dBin;
 use App\Constants\Constant;
 use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
+use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\AddonTransactions;
 use App\Models\BoxSizes;
 use App\Models\InstalledProviders;
@@ -95,18 +96,16 @@ class Boxing
 
     public function setUspsPckgEligAndUspsBoxes()
     {
-        $uspsBoxes = optional(BoxSizes::getUspsSmallAvailableBoxes($this->shopId))->toArray() ?? [];
+        $uspsBoxes = ProvidersHelperTrait::getGroupedUSPSBoxes($this->shopId) ?? [];
         if (blank($uspsBoxes)) {
             return null;
         }
-
         $this->uspsBoxes = $uspsBoxes;
         $uspsProviders = optional(InstalledProviders::getUspsSmallActiveProviders($this->shopId))->toArray() ?? [];
 
         if (blank($uspsProviders)) {
             return null;
         }
-        // TODO: separate request for more than two boxes of same type?
         $this->uspsPackagingEligible = true;
     }
 
@@ -139,14 +138,13 @@ class Boxing
     }
 
 
-    public function setUspsPackagingRequest($itemsDetail, $locId){
-        foreach ($this->uspsBoxes as $box) {
-            $boxArr[0] = $box;
-            $requestParams = $this->get3dBinRequest($itemsDetail, $locId, $boxArr, Constant::USPS_SMALL_NAME);
-            // dd(146, $requestParams);
+    public function setUspsPackagingRequest($itemsDetail, $locId)
+    {
 
+        foreach ($this->uspsBoxes as $boxCode => $box) {
+            $requestParams = $this->get3dBinRequest($itemsDetail, $locId, $box, Constant::USPS_SMALL_NAME);
             if (!blank($requestParams)) {
-                $this->packagingRequest[$locId . '-'. $box['box_code']] = $requestParams;
+                $this->packagingRequest[$locId . '-' . $boxCode] = $requestParams;
             }
         }
     }
