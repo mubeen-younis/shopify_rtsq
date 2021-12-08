@@ -329,6 +329,9 @@ trait OrderWidgetHelperTrait
 
     public function getGroupedItemsOfBoxes($packagingDetail)
     {
+        if (blank($packagingDetail)) {
+            return [];
+        }
         unset($packagingDetail['boxes']);
         foreach ($packagingDetail as $key => $binData) {
             if ($key == "packed") {
