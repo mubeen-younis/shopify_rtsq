@@ -115,15 +115,15 @@ class Boxing
 
 
     public function setUspsActiveServices($uspsProviders)
-    {   
+    {
         $allServices = [];
 
         foreach($uspsProviders as $provider){
             $quoteSettings = jsonDecode($provider['settings'], true) ?? [];
-            
+
             if(!blank($quoteSettings)){
                 $allServices = array_merge($allServices, $quoteSettings['services']['domestic'] ?? [], $quoteSettings['services']['international'] ?? []) ?? [];
-             
+
                 if(!blank($allServices)){
                     foreach($allServices as $key => $service){
                         if(isset($allServices[$key]) && $service){
@@ -134,14 +134,14 @@ class Boxing
             }
         }
     }
-    
+
 
     public function setUspsServiceBoxType($type)
     {
         if($type == 'First_Class_Mail' || $type == 'Retail_Ground' || $type == 'First_Class_Package_International_Service'){
             $this->uspsActiveServices[] = 'customBoxes';
-        }                                            
-        
+        }
+
         if($type == 'Priority_Mail_Express' || $type == 'Priority_Mail_International_Express'){
             $this->uspsActiveServices[] = 'UMEB';
         }
@@ -324,8 +324,8 @@ class Boxing
             } elseif ($item['item_ship_as'] == 1) {
                 $this->setOwnPackagedItem($item, $locId);
                 /*
-           * If item ship as ==3
-           * Means ON product settings customer have selected item as own package
+           * If item ship as ==2
+           * Means ON product settings customer have selected item as multi package
                */
             } elseif ($item['item_ship_as'] == 2) {
                 $this->setMultiPackagedItem($item, $locId);
@@ -424,17 +424,19 @@ class Boxing
      */
     public function setOwnPackagedItem($item, $locId)
     {
-        $boxDetail['length'] = $item['length'] ?? '';
-        $boxDetail['width'] = $item['width'] ?? '';
-        $boxDetail['height'] = $item['height'] ?? '';
-        $boxDetail['weight'] = $item['weight'] ?? '';
-        $boxDetail['id'] = 'own_package';
+        for ($i = 0; $i < $item['quantity']; $i++) {
+            $boxDetail['length'] = $item['length'] ?? '';
+            $boxDetail['width'] = $item['width'] ?? '';
+            $boxDetail['height'] = $item['height'] ?? '';
+            $boxDetail['weight'] = $item['weight'] ?? '';
+            $boxDetail['id'] = 'own_package';
 
-        $itemDetail = $boxDetail;
-        $itemDetail['id'] = $item['id'] ?? '';
-        $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
-        $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
-        $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
+            $itemDetail = $boxDetail;
+            $itemDetail['id'] = $item['id'] ?? '';
+            $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
+            $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
+            $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
+        }
 
 
     }

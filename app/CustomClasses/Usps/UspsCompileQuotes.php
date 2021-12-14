@@ -97,6 +97,9 @@ class UspsCompileQuotes
             if (!$itemDetails['is_shipment_parcel'] || !blank($isItemMultiPacked)) {
                 continue;
             }
+            if (self::multiBoxItemExist($itemDetails)) {
+                continue;
+            }
 
             self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
         }
@@ -155,6 +158,22 @@ class UspsCompileQuotes
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
 
+
+    /**
+     * if any item in USPS is multi packed then we dont have to send request to WS
+     * @param $itemDetails
+     */
+    public static function multiBoxItemExist($itemDetails)
+    {
+        return collect($itemDetails['items'])->where('item_ship_as', 2)->count() > 0;
+    }
+
+
+    /**
+     * @param $items
+     * @param $locId
+     * @return array
+     */
     public static function getLineItemsAndSetInsuranceDetails($items, $locId)
     {
         $lineItems = [];

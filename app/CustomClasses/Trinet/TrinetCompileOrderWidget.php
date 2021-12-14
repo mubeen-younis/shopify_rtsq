@@ -4,6 +4,7 @@ namespace App\CustomClasses\Trinet;
 
 use App\Constants\Constant;
 use App\Http\Traits\OrderWidgetHelperTrait;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -34,7 +35,7 @@ class TrinetCompileOrderWidget
         $packagingDetail = $this->getPackagingDetail($extraParams);
         if (!empty($shipments)) {
             foreach ($shipments as $locId => $shipment) {
-                $shipmentCount = isset($extraParams['shipment_count']) ? $extraParams['shipment_count'] - 1 : (int) array_search($locId, array_keys($shipments));
+                $shipmentCount = isset($extraParams['shipment_count']) ? $extraParams['shipment_count'] - 1 : (int)array_search($locId, array_keys($shipments));
 
                 $textString = $this->getNormalCarrierString($locId, $shipment);
                 $notes = array_merge($notes, $this->finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail));
@@ -143,6 +144,26 @@ class TrinetCompileOrderWidget
         }
         $items = $this->formatBoxes($shipment['items'], $packaging);
         return $items;
+
+    }
+
+    /**
+     *    * Overiding Order WIdget Helper Trait method
+     * @param $locId
+     * @param $packagingDetail
+     * @return array
+     */
+    public function getShipmentBoxes($locId, $packagingDetail)
+    {
+        if (blank($packagingDetail)) {
+            return [];
+        }
+        if ((isset($packagingDetail['error']) && $packagingDetail['error'] == Constant::SEVERE_BOXING_ERROR) ||
+            (isset($packagingDetail[$locId]['error']) && $packagingDetail[$locId]['error'] == Constant::SEVERE_BOXING_ERROR)) {
+            return [];
+        }
+        $packagingDetail = Arr::only($packagingDetail[$locId], ['boxes', 'packed', 'unpacked']);
+        return $this->getGroupedItemsOfBoxes($packagingDetail);
 
     }
 

@@ -6,6 +6,7 @@ namespace App\CustomClasses\FedexSmall;
 
 use App\Constants\Constant;
 use App\Http\Traits\OrderWidgetHelperTrait;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -173,8 +174,8 @@ class FedexSmallCompileOrderWidget
             return $this->getGroupedItemsOfBoxes($packagingDetail[$locId]['fedex_one_rate'] ?? []);
             // return $packagingDetail[$locId]['fedex_one_rate']['boxes'] ?? [];
         } else {
-            return $this->getGroupedItemsOfBoxes($packagingDetail[$locId] ?? []);
-
+            $packagingDetail = Arr::only($packagingDetail[$locId], ['boxes', 'packed', 'unpacked']);
+            return $this->getGroupedItemsOfBoxes($packagingDetail);
             // return $packagingDetail[$locId]['boxes'] ?? [];
         }
 
