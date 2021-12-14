@@ -88,8 +88,13 @@ class UspsCompileQuotes
         self::$provRequestArray = [];
 
         foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is ltl then setting request
-            if (!$itemDetails['is_shipment_parcel']) {
+            // Checking if shipment is ltl and items are not in multi-packaging then setting request
+            $isItemMultiPacked = collect($itemDetails['items'])->filter(function ($item) {
+                return data_get($item, 'item_ship_as') == 2;
+
+            });
+
+            if (!$itemDetails['is_shipment_parcel'] || !blank($isItemMultiPacked)) {
                 continue;
             }
 
@@ -146,6 +151,7 @@ class UspsCompileQuotes
         $requestData = array_merge($requestData, ['activeServices' => self::$enabledServiceByTypes]);
         $requestData['binResponse'] = self::getSbsPackedBoxes($locId);
         $requestData['binsReqArr'] = ProvidersHelperTrait::getGroupedUSPSBoxes(self::$shopId);
+
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
 
@@ -191,7 +197,6 @@ class UspsCompileQuotes
         return false;
     }
 
-
     public static function getSbsPackedBoxes($locId)
     {
         $binResponse = [];
@@ -218,7 +223,6 @@ class UspsCompileQuotes
         }
         return $binResponse;
     }
-
 
     public static function getCustomerUSPSBoxes(): array
     {
