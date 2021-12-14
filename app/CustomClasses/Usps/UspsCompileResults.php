@@ -80,7 +80,6 @@ class UspsCompileResults extends Usps
             $servicesArr = [];
 
             $types = jsonDecode($types);
-            // dd($types);
             $ratesResponse = optional($types)->q;
 
             if (empty($ratesResponse) || blank($ratesResponse)) {
@@ -168,16 +167,11 @@ class UspsCompileResults extends Usps
         //  if there is no any error and we dont need to skip this service
         $skipService = $this->skipService($serviceDetail);
 
-        // dd('line 175', $monetaryValue, $skipService, $activeServices);
-        // dd('line 176', $serviceDetail);
-
         if (!isset($monetaryValue['error']) && isset($serviceDetail->serviceId)
             && !blank($activeServices) && !$skipService) {
             $markuppedPrice = $this->addCarrierServiceMarkupVal($monetaryValue, $serviceDetail->serviceId);
             $price = $this->addHandlingFee($markuppedPrice, $this->quoteSettings['handling_fee'] ?? 0);
             $price = $this->addHazardousFee($serviceDetail->serviceId, $price, $this->isShipmentHazardous, $this->quoteSettings);
-
-            // dd('line 183', $this->isServiceEnabled($serviceDetail->serviceId, $activeServices));
 
             if ($this->isServiceEnabled($serviceDetail->serviceId, $activeServices)) {
                 $nameCond = array();
@@ -291,7 +285,6 @@ class UspsCompileResults extends Usps
             ];
         } catch (\Exception$exception) {
             Log::info('Exception on Getting Service');
-            // dd($servicePrice, $exception);
         }
 
     }
@@ -324,32 +317,32 @@ class UspsCompileResults extends Usps
     {
         switch ($rawService) {
             case 'First Class Mail':
-                $newName = 'Usps First Class Mail';
+                $newName = 'USPS First Class Mail';
                 break;
             case 'Priority Mail Express':
-                $newName = 'Usps Priority Mail Express';
+                $newName = 'USPS Priority Mail Express';
                 break;
             case 'Priority Mail':
-                $newName = 'Usps Priority Mail';
+                $newName = 'USPS Priority Mail';
                 break;
             case 'Priority Mail Flat Rate':
-                $newName = 'Usps Priority Mail Flat Rate';
+                $newName = 'USPS Priority Mail Flat Rate';
                 break;
             case 'Retail Ground':
-                $newName = 'Usps Retail Ground';
+                $newName = 'USPS Retail Ground';
                 break;
             case 'Priority Mail International Express':
-                $newName = 'Usps Priority Mail International Express';
+                $newName = 'USPS Priority Mail International Express';
                 break;
             case 'Priority Mail International':
-                $newName = 'Usps Priority Mail International';
+                $newName = 'USPS Priority Mail International';
                 break;
             case 'Priority Mail International Flat Rate Box':
-                $newName = 'Usps Priority Mail International Flat Rate Box';
+                $newName = 'USPS Priority Mail International Flat Rate Box';
                 break;
             case 'First-Class Package International Service':
             case 'First Class Package International Service':
-                $newName = 'Usps First-Class Package International Service';
+                $newName = 'USPS First-Class Package International Service';
                 break;
             default:
                 $newName = preg_replace('/([A-Z])/', ' $1', $rawService);

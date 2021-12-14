@@ -180,6 +180,7 @@ class UspsCompileOrderWidget
         if ($serviceType == "customBoxes") {
             return $this->getGroupedItemsOfBoxes($packagingDetail[$locId]['customBoxes'] ?? []);
         }
+
         return [];
 
     }

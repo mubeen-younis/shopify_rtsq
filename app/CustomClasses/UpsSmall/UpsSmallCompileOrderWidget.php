@@ -6,6 +6,7 @@ namespace App\CustomClasses\UpsSmall;
 
 use App\Constants\Constant;
 use App\Http\Traits\OrderWidgetHelperTrait;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -147,6 +148,26 @@ class UpsSmallCompileOrderWidget
         }
         $items = $this->formatBoxes($shipment['items'], $packaging);
         return $items;
+
+    }
+
+    /**
+     *    * Overiding Order WIdget Helper Trait method
+     * @param $locId
+     * @param $packagingDetail
+     * @return array
+     */
+    public function getShipmentBoxes($locId, $packagingDetail)
+    {
+        if (blank($packagingDetail)) {
+            return [];
+        }
+        if ((isset($packagingDetail['error']) && $packagingDetail['error'] == Constant::SEVERE_BOXING_ERROR) ||
+            (isset($packagingDetail[$locId]['error']) && $packagingDetail[$locId]['error'] == Constant::SEVERE_BOXING_ERROR)) {
+            return [];
+        }
+        $packagingDetail = Arr::only($packagingDetail[$locId], ['boxes', 'packed', 'unpacked']);
+        return $this->getGroupedItemsOfBoxes($packagingDetail);
 
     }
 
