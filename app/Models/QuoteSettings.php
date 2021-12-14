@@ -52,7 +52,6 @@ class QuoteSettings extends Model
             return responseContent(arrayOfResponse(false, '', ['quote_settings' => jsonDecode($quoteSettings->settings)]));
         }
         return responseContent(arrayOfResponse(true, 'Quote Settings Not Found'));
-
     }
 
     public static function getQuoteSettingsByInsId($insProvId)

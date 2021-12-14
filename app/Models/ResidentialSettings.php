@@ -6,7 +6,6 @@ use App\CustomClasses\Smarty\CheckAddress;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 
 class ResidentialSettings extends Model
 {
@@ -47,11 +46,11 @@ class ResidentialSettings extends Model
             $residentialAddress = self::checkAddressStatusFromSmarty($residentialSettings, $destination);
 
             /*if ($residentialAddress == true) {
-                $accessorials['residential_delivery_auto_detect'] = 1;
-            }
-            if ($residentialSettings['lift_gate_delivery_auto_detect'] == 1 && $residentialAddress == true) {
-                $accessorials['lift_gate_delivery_auto_detect'] = 1;
-            }*/
+        $accessorials['residential_delivery_auto_detect'] = 1;
+        }
+        if ($residentialSettings['lift_gate_delivery_auto_detect'] == 1 && $residentialAddress == true) {
+        $accessorials['lift_gate_delivery_auto_detect'] = 1;
+        }*/
         }
 
         return $residentialAddress;
@@ -71,14 +70,14 @@ class ResidentialSettings extends Model
     {
         $arrangedAddress = '';
         $isAddressResidential = false;
-        $destination = (object)$destination;
+        $destination = (object) $destination;
         $smartStreetObj = new CheckAddress();
         if ((isset($residentialSettings['always_quote_residential_delivery']) && $residentialSettings['always_quote_residential_delivery'] == 1) || (isset($residentialSettings['residential_delivery_auto_detect']) && $residentialSettings['residential_delivery_auto_detect'] == 1)) {
             $arrangedAddress = $smartStreetObj->setAddress($destination->address1, $destination->city, $destination->province, $destination->postal_code);
 
             //Return '' if found any error
             if ($arrangedAddress != '') {
-                $type = $smartStreetObj->validateAddress($arrangedAddress);// Returns 'r' if address is residential.
+                $type = $smartStreetObj->validateAddress($arrangedAddress); // Returns 'r' if address is residential.
                 $isAddressResidential = ($type == 'r') ? true : false;
             }
 

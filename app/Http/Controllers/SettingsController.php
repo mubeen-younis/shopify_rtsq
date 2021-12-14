@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Constants\Constant;
 use App\Http\Traits\PlansTrait;
 use App\Models\InstalledProviderCarrier;
 use App\Models\InstalledProviders;
@@ -21,10 +20,10 @@ class SettingsController extends Controller
     {
         $storeId = $request->store_id;
         $action = $request->action;
-        $editProvider = $action =='edit_provider';
+        $editProvider = $action == 'edit_provider';
 
-       // if (!isset($request['installed_provider_id']) && !isset($request['testType'])) {
-        if(!$editProvider){
+        // if (!isset($request['installed_provider_id']) && !isset($request['testType'])) {
+        if (!$editProvider) {
             if (!isset($request['testType'])) {
                 if ($this->isPlanLimitReached($storeId)) {
                     return responseContent(arrayOfResponse(true, 'Plan limit reached ! You are not allowed to add more providers, deactivate an installed provider Or upgrade your plan'));
@@ -67,10 +66,8 @@ class SettingsController extends Controller
             return $providerClass::getQuoteSettings($request->all());
         } else {
             return responseContent(arrayOfResponse(true, 'Class Not Found'));
-
         }
     }
-
 
     /**
      * @param Request $request

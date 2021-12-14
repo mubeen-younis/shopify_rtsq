@@ -34,7 +34,7 @@ class TrinetTestConnection
             $request['request'], $request['headers'], $request['method'], false);
         $providerResp = jsonDecode($providerResp['response'], true);
         Log::info('Trinet Express Test Response ' . jsonEncode($providerResp));
-        if (isset($providerResp['severity']) || blank($providerResp)) {
+        if ((isset($providerResp['severity']) && $providerResp['severity'] == "ERROR") || blank($providerResp)) {
             $message = 'Invalid Credentials';
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
         }

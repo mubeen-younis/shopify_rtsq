@@ -165,4 +165,15 @@ class InstalledProviders extends Model
             ->select('providers.route', 'installed_providers.id', 'installed_providers.connection_settings', 'quote_settings.settings')->get();
         return $fedexSMallProviders;
     }
+
+    public static function getUspsSmallActiveProviders($storeId)
+    {
+        $UspsSMallProviders = self::join('providers', 'providers.id', 'installed_providers.provider_id')
+            ->join('quote_settings', 'installed_providers.id', 'quote_settings.installed_provider_id')
+            ->where('installed_providers.store_id', $storeId)
+            ->where('providers.route', Constant::USPS_SMALL_NAME)
+            ->where('installed_providers.status', Constant::ACTIVE_PROVIDER_FLAG)
+            ->select('providers.route', 'installed_providers.id', 'installed_providers.connection_settings', 'quote_settings.settings')->get();
+        return $UspsSMallProviders;
+    }
 }

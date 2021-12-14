@@ -178,7 +178,7 @@ class UpsSmallCompileResults extends UpsSmall
             $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
             $serviceArr['description'] = $description;
             $serviceArr['accessorials'] = $this->isAutoResidential ? ['R'] : [];
-            $serviceArr['service_code'] = $serviceCode;
+            $serviceArr['ups_service_code'] = $serviceCode;
             $serviceArr['currency'] = $currencyCode;
             // For Order Widget
             $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;

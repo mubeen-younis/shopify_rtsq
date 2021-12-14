@@ -197,7 +197,7 @@ trait OrderWidgetHelperTrait
 
     }
 
-    
+
     public function getShipmentBoxes($locId, $packagingDetail)
     {
         if (blank($packagingDetail)) {
@@ -308,7 +308,7 @@ trait OrderWidgetHelperTrait
         $boxString .= 'Size: ' . $box['d'] . ' x ' . $box['w'] . ' x ' . $box['h'];
         foreach ($packedItems as $packedItem) {
             $itemName = $this->getItemName($items, $packedItem['id']);
-            $itemQuantity = $packedItem['quantity'] ?? 1;
+            $itemQuantity = isset($packedItem['quantity']) ? $packedItem['quantity'] : (isset($packedItem['q']) ? $packedItem['q'] : 1);
             $itemsStr .= ' | ' . $itemQuantity . ' x ' . $itemName;
         }
         $boxString .= $itemsStr;
@@ -329,6 +329,9 @@ trait OrderWidgetHelperTrait
 
     public function getGroupedItemsOfBoxes($packagingDetail)
     {
+        if (blank($packagingDetail)) {
+            return [];
+        }
         unset($packagingDetail['boxes']);
         foreach ($packagingDetail as $key => $binData) {
             if ($key == "packed") {
