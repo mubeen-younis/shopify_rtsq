@@ -34,7 +34,7 @@ class CdnLogistics extends CarrierProviders
 
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
-        return CdnLogisticsCompileQuotes::getQuotesRequest($provSett, $objectData);
+        return (new CdnLogisticsCompileQuotes())->getQuotesRequest($provSett, $objectData);
     }
 
     public static function getProviderRatesResponse($response, $providerId, $objectData)

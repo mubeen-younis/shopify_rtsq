@@ -13,7 +13,7 @@ class Provider extends Model
     {
         return self::leftJoin('provider_components', 'providers.id', 'provider_components.provider_id')
             ->select('providers.*', 'slug')
-            ->where('status', 1)->orderBy('sort', 'ASC')->get();
+            ->where('status', 1)->orderBy('name', 'ASC')->get();
     }
 
 
