@@ -170,7 +170,7 @@ class UspsCompileOrderWidget
             }
         }
         if ($serviceType == "UPMB") {
-            if (isset($packagingDetail[$locId]['UMEB'])) {
+            if (isset($packagingDetail[$locId]['UPMB'])) {
                 return $this->getGroupedItemsOfBoxes($packagingDetail[$locId]['UPMB'] ?? []);
             } elseif ($serviceType == "customBoxes") {
                 return $this->getGroupedItemsOfBoxes($packagingDetail[$locId]['customBoxes'] ?? []);
