@@ -87,24 +87,7 @@ class PackagingDetailController extends Controller
             if (isset($data['error']) && $data['error'] == Constant::SEVERE_BOXING_ERROR) {
                 return $formattedData['error'] = $data['message'] ? $data['message'] : Constant::BOXING_MSG;
             }
-            /*Condition is for One Rate
-            If the service selected on checkout if of one rate
-            Need to display one rate packaging on packaging detail
-            */
-            /*         if ($serviceType == Constant::ONE_RATE) {
-                         $packedData = $data['fedex_one_rate']['packed'] ?? [];
-                         if (!blank($packedData)) {
-                             $formattedData['packed'] = $this->getPackedData($packedData);
-                         }
-                     } else {
-                         if (isset($data['packed']) && !blank($data['packed'])) {
-                             $formattedData['packed'] = $this->getPackedData($data['packed']);
-                         }
-                         if (isset($data['unpacked']) && !blank($data['unpacked'])) {
-                             $formattedData['unpacked'] = $this->getUnPackedData($data['unpacked']);
-                         }
-                     }*/
-            $formattedData = $this->getPackagingDataFromServiceType($serviceType, $locId, $data);
+            $formattedData = $this->getPackagingDataFromServiceType($serviceType, $data);
             $this->formattedPackagingData[] = $formattedData;
         }
 
@@ -112,46 +95,48 @@ class PackagingDetailController extends Controller
     }
 
 
-    public function getPackagingDataFromServiceType($serviceType, $locId, $data)
+    public function getPackagingDataFromServiceType($serviceType, $data)
     {
+
         $formattedData = [];
-        
+
+        /*Conditios are for USPS Box type packagings
+           */
         if ($serviceType == "UFLAT") {
             $packedData = $data['UFLAT']['packed'] ?? [];
             if (!blank($packedData)) {
                 $formattedData['packed'] = $this->getPackedData($packedData);
             }
             return $formattedData;
-
         }
 
         if ($serviceType == "UMEB") {
-            if (isset($packagingDetail[$locId]['UMEB'])) {
-                $packedData = $data['UMEB']['packed'] ?? [];
-                if (!blank($packedData)) {
-                    $formattedData['packed'] = $this->getPackedData($packedData);
-                }
-            } elseif ($serviceType == "customBoxes") {
-                $packedData = $data['customBoxes']['packed'] ?? [];
-                if (!blank($packedData)) {
-                    $formattedData['packed'] = $this->getPackedData($packedData);
-                }
+            $packedData = $data['UMEB']['packed'] ?? [];
+            if (!blank($packedData)) {
+                $formattedData['packed'] = $this->getPackedData($packedData);
             }
+        } elseif ($serviceType == "customBoxes") {
+            $packedData = $data['customBoxes']['packed'] ?? [];
+            if (!blank($packedData)) {
+                $formattedData['packed'] = $this->getPackedData($packedData);
+            }
+        }
+        if (!blank($formattedData)) {
             return $formattedData;
         }
 
         if ($serviceType == "UPMB") {
-            if (isset($packagingDetail[$locId]['UPMB'])) {
-                $packedData = $data['UPMB']['packed'] ?? [];
-                if (!blank($packedData)) {
-                    $formattedData['packed'] = $this->getPackedData($packedData);
-                }
-            } elseif ($serviceType == "customBoxes") {
-                $packedData = $data['customBoxes']['packed'] ?? [];
-                if (!blank($packedData)) {
-                    $formattedData['packed'] = $this->getPackedData($packedData);
-                }
+            $packedData = $data['UPMB']['packed'] ?? [];
+            if (!blank($packedData)) {
+                $formattedData['packed'] = $this->getPackedData($packedData);
             }
+        } elseif ($serviceType == "customBoxes") {
+            $packedData = $data['customBoxes']['packed'] ?? [];
+            if (!blank($packedData)) {
+                $formattedData['packed'] = $this->getPackedData($packedData);
+            }
+        }
+        if (!blank($formattedData)) {
             return $formattedData;
         }
 
@@ -162,6 +147,13 @@ class PackagingDetailController extends Controller
             }
             return $formattedData;
         }
+
+        /////////////////////
+
+        /*Condition is for One Rate
+           If the service selected on checkout if of one rate
+           Need to display one rate packaging on packaging detail
+           */
 
         if ($serviceType == Constant::ONE_RATE) {
             $packedData = $data['fedex_one_rate']['packed'] ?? [];
