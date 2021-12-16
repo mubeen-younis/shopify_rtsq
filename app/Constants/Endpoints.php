@@ -69,7 +69,7 @@ class Endpoints
     public static function getCdnLogEndpoint()
     {
         if (App::environment('local')) {
-            return self::$wsDevEndpoint;
+            return 'eniture.com/ws/index.php';
         } elseif (App::environment('staging')) {
             return self::$wsQaEndpoint;
         } else {
@@ -80,7 +80,7 @@ class Endpoints
     public static function getTmsLogEndpoint()
     {
         if (App::environment('local')) {
-            return self::$wsDevEndpoint;
+            return self::$wsQaEndpoint;
         } elseif (App::environment('staging')) {
             return self::$wsQaEndpoint;
         } else {
@@ -141,7 +141,8 @@ class Endpoints
         return 'ws015.eniture.com/s/ups/ups_quotes.php';
     }
 
-    public static function getUpsSmallTestEndpoint(){
+    public static function getUpsSmallTestEndpoint()
+    {
 
         return 'eniture.com/ws/s/ups/auth.php';
     }
@@ -154,7 +155,7 @@ class Endpoints
         } elseif (App::environment('staging')) {
             return 'eniture-qa.com/ws/trinet-express/quotes.php';
         } else {
-            return 'ws073.eniture.com';
+            return 'ws073.eniture.com/trinet-express/quotes.php';
         }
     }
 

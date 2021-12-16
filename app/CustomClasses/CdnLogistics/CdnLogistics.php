@@ -34,7 +34,7 @@ class CdnLogistics extends CarrierProviders
 
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
-        return CdnLogisticsCompileQuotes::getQuotesRequest($provSett, $objectData);
+        return (new CdnLogisticsCompileQuotes())->getQuotesRequest($provSett, $objectData);
     }
 
     public static function getProviderRatesResponse($response, $providerId, $objectData)
@@ -57,7 +57,11 @@ class CdnLogistics extends CarrierProviders
     {
         return array(
             'label_as' => 'Cdn Logistics',
-            'show_delivery_estimate' => true,
+            'delivery_estimate_options' => 2,
+            'order_cut_off_time' => '',
+            'fulfillment_offset_days' => '',
+            'all_week_days_select' => true,
+            'week_days' => [1, 2, 3, 4, 5],
             'always_quote_lift_gate_delivery' => false,
             'offer_lift_gate_delivery' => false,
             'auto_detected_residential_addresses_Lfg' => false,

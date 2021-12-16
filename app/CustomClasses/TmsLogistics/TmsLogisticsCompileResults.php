@@ -132,8 +132,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
             // If there is no liftgate option enabled then actual price is without liftgate price
             $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'];
         }
-        $deliveryEstimates = !empty($this->quoteSettings['show_delivery_estimate']) ? $ratesResponse->transit_days : 0;
-        $transit = ($deliveryEstimates > 0) ? " (Estimated transit time of " . $deliveryEstimates . " business days.)" : "";
+        $transit = $this->getDeliveryEstimates($ratesResponse);
         $label = $ratesResponse->carrier_name ? $ratesResponse->carrier_name . ' ' : 'Freight ';
         $serviceArr['normal'] = $this->getServiceArray($label, $transit, $this->priceDetails['total_price_without_liftgate'], 1, 'nrm');
         $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
@@ -377,12 +376,14 @@ class TmsLogisticsCompileResults extends TmsLogistics
         return array_values($multiResp);
     }
 
+
     public function singleShipmentRates($rates)
     {
         $collection = collect($rates);
         $services = $collection->flatten(1);
         return $services->values()->all();
     }
+
 
     public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
@@ -393,6 +394,15 @@ class TmsLogisticsCompileResults extends TmsLogistics
             // dd(2, $array, $column, $toSumColumn);
         }
 
+
+    }
+
+
+    public function getDeliveryEstimates($serviceDetail)
+    {
+        $date = $serviceDetail->delivery_date ?? null;
+        $days = $serviceDetail->totalTransitTimeInDays ?? null;
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
 
     }
 

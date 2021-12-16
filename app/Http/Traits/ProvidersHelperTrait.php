@@ -188,12 +188,42 @@ trait ProvidersHelperTrait
         return ['origin' => $origin, 'items' => $items];
     }
 
-    public static function getPacakgingDetailFromLocId($locId, $packaging, $isEnabled)
+    public static function getDeliveryEstimateString($quoteSettings, $date, $days)
     {
-        $items = $packaging[$locId]['items'];
-        $origin = collect($origin)->only(['city', 'state', 'zip_code', 'country', 'is_hazardous'])->toArray();
-        return ['origin' => $origin, 'items' => $items];
+        /**
+         * Delivery estimation changed to date from days count
+         *
+         *
+         * delivery_estimate_options == 1 means Don't display delivery estimates.
+         * delivery_estimate_options == 2 means Display estimated number of days.
+         * delivery_estimate_options == 3 means Display estimated delivery date.
+         */
+        $deliveryEstimates = "";
+        if (isset($quoteSettings['delivery_estimate_options']) && $quoteSettings['delivery_estimate_options'] == 2) {
+            $deliveryEstimates = !blank($days) ? " (Estimated number of days until delivery is " . $days . ")" : "";
+        } elseif (isset($quoteSettings['delivery_estimate_options']) && $quoteSettings['delivery_estimate_options'] == 3) {
+            $deliveryEstimates = !blank($date) ? " (Estimated delivery date is " . date('m-d-Y \b\y h:i A', strtotime($date)) . ")" : "";
+        }
+
+        return $deliveryEstimates;
     }
+
+
+    public static function getShipDateTime($settings, $storeDateTime)
+    {
+        $cutOffTime = !empty($settings['order_cut_off_time']) ? $settings['order_cut_off_time'] : '';
+        $fulfillmentOffsetDays = $settings['fulfillment_offset_days'] ?? null;
+        $modifyShipmentDateTime = !empty($fulfillmentOffsetDays) ? 1 : (!empty($cutOffTime) ? 1 : 0);
+        $shipDateTimeInfo = [
+            'modifyShipmentDateTime' => $modifyShipmentDateTime,
+            'OrderCutoffTime' => $cutOffTime,
+            'shipmentOffsetDays' => $fulfillmentOffsetDays,
+            'storeDateTime' => $storeDateTime
+        ];
+        return $shipDateTimeInfo;
+
+    }
+
 
     public static function removeUnwantedIndexFromRates($ratesResponse)
     {

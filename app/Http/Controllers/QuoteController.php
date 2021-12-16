@@ -16,6 +16,7 @@ use App\Models\ResidentialSettings;
 use App\Models\Store;
 use App\Models\StoreAddons;
 use App\Models\StoreQuoteRequest;
+use App\StoreDateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -52,6 +53,7 @@ class QuoteController extends Controller
     public $packagingEnabled = false;
     public $isBothLtlAndSmallShipment = false;
     public $storeRequestId = null;
+    public $storeDateTime = null;
 
     /**
      * @param Request $request
@@ -71,8 +73,10 @@ class QuoteController extends Controller
         // Getting Destination from payload
         $this->destination = $this->requestPayload['rate']['destination'] ?? [];
         $this->items = $this->requestPayload['rate']['items'] ?? [];
-
+        // Settings Store Request Id From DB
         $this->setStoreRequestId();
+        // Setting Store Date and Time for cutoff and shipment offset days functionality
+        $this->setStoreDateTime();
         // Getting Installed Providers and there Quote Settings and Connection Settings
         $this->installedProviders = optional(InstalledProviders::getStoreInstalledProvidersById($this->shopId))->toArray();
         // If No Provider Found
@@ -370,6 +374,11 @@ class QuoteController extends Controller
     public function setStoreRequestId()
     {
         $this->storeRequestId = StoreQuoteRequest::saveRequestPayload($this->requestPayload, $this->shopId);
+    }
+
+    public function setStoreDateTime()
+    {
+        $this->storeDateTime = StoreDateTime::getStoreDateTime($this->shop);
     }
 
 

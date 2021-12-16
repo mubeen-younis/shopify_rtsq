@@ -17,20 +17,20 @@ class FedexSmallCompileQuotes
     protected static $shop;
     protected static $destination;
     protected static $provRequestArray;
-    protected static $protocol = "https://";
-    protected static $isLiftgateEnabled = false;
-    protected static $isResidential = false;
-    protected static $isHazardous = false;
-    protected static $quoteSettings = [];
-    protected static $insuranceEnabled = false;
-    protected static $insuredItems = [];
+    protected static $protocol;
+    protected static $isLiftgateEnabled;
+    protected static $isResidential;
+    protected static $isHazardous;
+    protected static $quoteSettings;
+    protected static $insuranceEnabled;
+    protected static $insuredItems;
     /**
      * @var false
      */
-    protected static $isAutoResidential = false;
+    protected static $isAutoResidential;
 
-    protected static $girth = 0;
-    protected static $shipmentWeight = 0;
+    protected static $girth;
+    protected static $shipmentWeight;
     protected static $currency = '';
     /**
      * Check whether all days are selected
