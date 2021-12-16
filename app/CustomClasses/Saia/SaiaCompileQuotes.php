@@ -6,24 +6,55 @@ namespace App\CustomClasses\Saia;
 
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
+use App\Http\Traits\ProvidersHelperTrait;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
  */
-class SaiaCompileQuotes extends Saia
+class SaiaCompileQuotes
 {
     protected static $shop;
     protected static $destination;
-    protected static $provRequestArray = [];
-    protected static $protocol = "https://";
-    protected static $isLiftgateEnabled = false;
-    protected static $isResidential = false;
-    protected static $isAutoResidential = false;
+    protected static $provRequestArray;
+    protected static $protocol;
+    protected static $isLiftgateEnabled;
+    protected static $isResidential;
+    protected static $isAutoResidential;
+    protected static $storeDateTime;
 
-    public static function getQuotesRequest($settings, $objectData)
+    protected static $quoteSettings;
+    /**
+     * Check whether all days are selected
+     * @var bool
+     */
+    protected static $shipAllDays;
+
+    /**
+     * Days on which store ship orders
+     * @var array
+     */
+    protected static $shipDays;
+
+    public function __construct()
+    {
+        self::$shop = null;
+        self::$destination = null;
+        self::$provRequestArray = [];
+        self::$protocol = "https://";
+        self::$isLiftgateEnabled = false;
+        self::$isResidential = false;
+        self::$isAutoResidential = false;
+        self::$storeDateTime = null;
+        self::$quoteSettings = [];
+        self::$shipAllDays = true;
+        self::$shipDays = [];
+    }
+
+    public function getQuotesRequest($settings, $objectData)
     {
 
         self::$shop = $objectData['shop'];
+        self::$storeDateTime = $objectData['storeDateTime'];
         self::$destination = $objectData['destination'];
         self::$isResidential = $objectData['isDestResidential'];
         $originWithItems = $objectData['originWithItems'] ?? [];
@@ -46,11 +77,11 @@ class SaiaCompileQuotes extends Saia
         $locationInfo = $items['location_info'] ?? '';
         $endPoint = self::$protocol . Endpoints::getCdnLogEndpoint();
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
-        $quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
-        self::$isLiftgateEnabled = !empty($quoteSettings) &&
-        ($quoteSettings['always_quote_lift_gate_delivery'] || $quoteSettings['offer_lift_gate_delivery'] || self::$isAutoResidential && $quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
+        self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
+        self::$isLiftgateEnabled = !empty(self::$quoteSettings) &&
+        (self::$quoteSettings['always_quote_lift_gate_delivery'] || self::$quoteSettings['offer_lift_gate_delivery'] || self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
         $appType = !empty($connectionSettings['third_party_account_number']) ? 'ThirdParty' : 'Outbound';
-        $data = array(
+        $requestData = array(
             'requestKey' => md5(time()),
             'carrierName' => 'saia',
             'carrier_mode' => 'pro',
@@ -73,7 +104,14 @@ class SaiaCompileQuotes extends Saia
             'unique_key' => md5(time()),
             'serverName' => self::$shop,
         );
-        return CarrierProviders::getRequestArray($endPoint, $data, []);
+        self::whatDaysStoreShipOrder();
+        if (self::$shipAllDays === false) {
+            $requestData['shipmentWeekDays'] = self::$shipDays;
+        }
+        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        $requestData = array_merge($requestData, $cutOffDetails);
+
+        return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
     }
 
@@ -110,6 +148,28 @@ class SaiaCompileQuotes extends Saia
             $lineItems[$key]['handlingUnitLengthCode'] = 'IN';
         }
         return $lineItems;
+
+    }
+
+    public static function whatDaysStoreShipOrder()
+    {
+
+        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
+            self::$shipAllDays = true;
+        } else {
+            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
+            if (!blank(self::$shipDays)) {
+                self::$shipAllDays = false;
+            } else {
+                self::$shipAllDays = true;
+            }
+        }
+    }
+
+
+    public static function getShipDateTime($settings)
+    {
+        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
 
     }
 }
