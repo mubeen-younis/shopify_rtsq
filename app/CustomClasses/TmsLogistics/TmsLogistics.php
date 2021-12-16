@@ -52,7 +52,8 @@ class TmsLogistics extends CarrierProviders
      */
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
-        return TmsLogisticsCompileQuotes::getQuotesRequest($provSett, $objectData);
+        return (new TmsLogisticsCompileQuotes())->getQuotesRequest($provSett, $objectData);
+
     }
 
     /**

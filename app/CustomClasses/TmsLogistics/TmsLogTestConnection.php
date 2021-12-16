@@ -30,7 +30,6 @@ class TmsLogTestConnection
     {
         $request = self::getRequest($params);
         Log::info('TMS Test Connection Request- ' . jsonEncode($request));
-        Log::info('TMS Test Connection Endpoint- ' . $request['endpoint']);
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
         Log::info('TMS Test Connection Response- ' . jsonEncode($providerResp));
