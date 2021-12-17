@@ -58,7 +58,7 @@ class DaylightCompileResults extends Daylight
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception $exception) {
-            Log::info('Exception on compiling Daylight Rates ' . jsonEncode($exception->getTrace()));
+            Log::info('Exception on compiling Daylight Rates ' . jsonEncode($exception->getTraceAsString()));
             return [];
         }
     }
@@ -113,8 +113,7 @@ class DaylightCompileResults extends Daylight
                 // If there is no liftgate option enabled then actual price is without liftgate price
                 $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'];
             }
-            $deliveryEstimates = $this->quoteSettings['show_delivery_estimate'] ? $ratesResponse->transitDays : '0';
-            $transit = ($deliveryEstimates > 0) ? " (Estimated transit time of " . $deliveryEstimates . " business days.)" : "";
+            $transit = $this->getDeliveryEstimates($ratesResponse);
             $label = ($this->quoteSettings['label_as'] == '') ? 'Freight ' : $this->quoteSettings['label_as'] . ' ';
             $normalPrice = $this->isAlwaysLfg ? $this->priceDetails['total_price'] : ($this->isLfgResidential ? $this->priceDetails['total_price'] : $this->priceDetails['total_price_without_liftgate']);
             $serviceArr['normal'] = $this->getServiceArray($label, $transit, $normalPrice, 1, 'nrm');
@@ -232,6 +231,14 @@ class DaylightCompileResults extends Daylight
         return array_values($multiResp);
     }
 
+    public function getDeliveryEstimates($serviceDetail)
+    {
+        $date = $serviceDetail->deliveryTimestamp ?? null;
+        $days = $serviceDetail->transitDays ?? null;
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
+
+    }
+
     public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
         try {
@@ -243,31 +250,6 @@ class DaylightCompileResults extends Daylight
 
 
     }
-
-    /* public function singleShipmentDetail($services)
-     {
-         foreach ($services as $acsType => $service) {
-             switch ($acsType) {
-                 case "normal":
-                     $services[$acsType]['service_name'] = $this->isResidential ? $services[$acsType]['service_name'] . ' (R)' : $services[$acsType]['service_name'];
-                     $services[$acsType]['description'] = $this->isResidential ? ' with residential delivery' : '';
-                     $services[$acsType]['accessorials'] = $this->isResidential ? ['R'] : [];
-                     break;
-                 case "liftgate";
-                     $services[$acsType]['service_name'] = $this->isResidential ? $services[$acsType]['service_name'] . ' (R|L)' : $services[$acsType]['service_name'] . ' (L)';
-                     $services[$acsType]['description'] = $this->isResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
-                     $services[$acsType]['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
-                     break;
-             }
-         }
-         $services = array_values($services);
-         foreach ($services as $key => $rate) {
-             // $locationId = key($this->orderWidgetDetails);
-             $services[$key]['origin_with_items'] = $this->orderWidgetDetails;
-             $services[$key]['origin_with_items']
-             ['service_detail'] = $rate;
-         }
-     }*/
 
 
 }
