@@ -137,7 +137,7 @@ class RedhawkCompileResults extends Redhawk
         $enabledCarriersId = collect(jsonDecode($enabledCarriersJson, true))->pluck('id')->toArray();
         $enabledCarrierDetail = MultiCarrierProvider::getCarrierDetails($enabledCarriersId);
         $enabledCarriersScac = collect($enabledCarrierDetail)->pluck('scac')->toArray();
-        return array_change_key_case(array_flip($enabledCarriersScac),CASE_LOWER);
+        return array_change_key_case(array_flip($enabledCarriersScac), CASE_LOWER);
     }
 
     public function getRatesServiceArray($redhawkRatesResponse, $locId, $originAndItems)
@@ -158,8 +158,8 @@ class RedhawkCompileResults extends Redhawk
                 // If there is no liftgate option enabled then actual price is without liftgate price
                 $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'];
             }
-            $deliveryEstimates = !empty($this->quoteSettings['show_delivery_estimate']) ? (!empty($ratesResponse->transitDays) ? $ratesResponse->transitDays : 0) : 0;
-            $transit = ($deliveryEstimates > 0) ? " (Estimated transit time of " . $deliveryEstimates . " business days.)" : "";
+
+            $transit = $this->getDeliveryEstimates($ratesResponse);
             $label = $ratesResponse->carrierName ?? 'Freight ';
             $serviceArr['normal'] = $this->getServiceArray($label, $transit, $this->priceDetails['total_price_without_liftgate'], $serviceLevel);
             $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
@@ -438,6 +438,15 @@ class RedhawkCompileResults extends Redhawk
         $collection = collect($rates);
         $services = $collection->flatten(1);
         return $services->values()->all();
+    }
+
+
+    public function getDeliveryEstimates($serviceDetail)
+    {
+        $date = $serviceDetail->deliveryTimestamp ?? null;
+        $days = $serviceDetail->totalCalenderDaysInTransit ?? null;
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
+
     }
 
     public static function sumQuoteTypes($array, $column, $toSumColumn)

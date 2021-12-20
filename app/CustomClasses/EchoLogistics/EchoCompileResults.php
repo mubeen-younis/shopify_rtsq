@@ -158,8 +158,7 @@ class EchoCompileResults extends EchoLogistics
                 // If there is no liftgate option enabled then actual price is without liftgate price
                 $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'];
             }
-            $deliveryEstimates = !empty($this->quoteSettings['show_delivery_estimate']) ? (!empty($ratesResponse->CarrierTransitDays) ? $ratesResponse->CarrierTransitDays : 0) : 0;
-            $transit = ($deliveryEstimates > 0) ? " (Estimated transit time of " . $deliveryEstimates . " business days.)" : "";
+            $transit = $this->getDeliveryEstimates($ratesResponse);
             $label = $ratesResponse->CarrierName ?? 'Freight ';
             $serviceArr['normal'] = $this->getServiceArray($label, $transit, $this->priceDetails['total_price_without_liftgate'], $serviceLevel);
             $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
@@ -447,6 +446,16 @@ class EchoCompileResults extends EchoLogistics
         $services = $collection->flatten(1);
         return $services->values()->all();
     }
+
+
+    public function getDeliveryEstimates($serviceDetail)
+    {
+        $date = $serviceDetail->deliveryDate ?? null;
+        $days = $serviceDetail->totalTransitTimeInDays ?? null;
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
+
+    }
+
 
     public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
