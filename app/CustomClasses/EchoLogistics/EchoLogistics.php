@@ -41,7 +41,7 @@ class EchoLogistics extends CarrierProviders
      */
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
-        return EchoCompileQuotes::getQuotesRequest($provSett, $objectData);
+        return (new EchoCompileQuotes())->getQuotesRequest($provSett, $objectData);
     }
 
 
@@ -87,7 +87,11 @@ class EchoLogistics extends CarrierProviders
     {
         return array(
             'label_as' => 'EchoLogistics',
-            'show_delivery_estimate' => true,
+            'delivery_estimate_options' => 2,
+            'order_cut_off_time' => '',
+            'fulfillment_offset_days' => '',
+            'all_week_days_select' => true,
+            'week_days' => [1, 2, 3, 4, 5],
             'always_quote_lift_gate_delivery' => false,
             'offer_lift_gate_delivery' => false,
             'auto_detected_residential_addresses_Lfg' => false,
