@@ -30,13 +30,4 @@ class Plan extends Model
         return $plans->toArray();
     }
 
-    public static function getPlansWithActivePlan($shop)
-    {
-        $plans = self::leftJoin('billings', 'plans.id', 'billings.plan_id')
-            ->leftJoin('stores', 'billings.store_id', 'stores.id')
-            ->select('plans.*', 'billings.status')
-            // ->where('stores.store_url', $shop)
-            ->get()->toArray();
-        dd($plans);
-    }
 }

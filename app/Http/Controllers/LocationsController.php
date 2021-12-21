@@ -267,7 +267,6 @@ class LocationsController extends Controller
         $state = "";
         $country = "";
         if (count($mapResult['results']) > 0) {
-            //dd($mapResult['results']);
             $arrComponents = $mapResult['results'][0]['address_components'] ?? [];
             if (isset($mapResult['results'][0]['postcode_localities'])) {
                 foreach ($mapResult['results'][0]['postcode_localities'] as $index => $component) {

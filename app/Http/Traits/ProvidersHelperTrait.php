@@ -324,7 +324,6 @@ trait ProvidersHelperTrait
                     $requestData = $request['request'];
                     $header = $request['headers'];
                     $hittingUrl = $request['endpoint'];
-                    // dd($requestData, $header, $hittingUrl);
                     // init individual curl handle
                     $chs[$requestKey] = curl_init();
                     // set url

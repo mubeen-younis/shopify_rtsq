@@ -74,3 +74,4 @@ yarn-error.log
 /laravel-worker.conf
 /laravel-worker.conf
 /.htaccess
+/storage

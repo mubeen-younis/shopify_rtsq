@@ -358,17 +358,13 @@ class FedexSmallCompileResults extends FedexSmall
 
     public function getServiceArray($label, $transit, $servicePrice)
     {
-        try {
-            return [
-                'service_name' => $label . $transit,
-                'service_code' => Str::orderedUuid()->toString(),
-                'total_price' => $servicePrice,
-                'currency' => $this->currency
-            ];
-        } catch (\Exception $exception) {
-            Log::info('Exception on Getting Service');
-            // dd($servicePrice, $exception);
-        }
+        return [
+            'service_name' => $label . $transit,
+            'service_code' => Str::orderedUuid()->toString(),
+            'total_price' => $servicePrice,
+            'currency' => $this->currency
+        ];
+
 
     }
 
@@ -385,14 +381,9 @@ class FedexSmallCompileResults extends FedexSmall
 
     public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
-        try {
-            $sum = collect(array_column($array, $column));
-            return $sum->sum($toSumColumn);
-        } catch (\Exception $exception) {
-            // dd(2, $array, $column, $toSumColumn);
-        }
 
-
+        $sum = collect(array_column($array, $column));
+        return $sum->sum($toSumColumn);
     }
 
 

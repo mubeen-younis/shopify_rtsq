@@ -187,7 +187,7 @@ class SaiaCompileResults extends Saia
                 'currency' => $this->currency
             ];
         } catch (\Exception $exception) {
-            // dd($servicePrice, $exception);
+            Log::info('Exception on creating service Arr Saia');
         }
 
     }
@@ -207,7 +207,6 @@ class SaiaCompileResults extends Saia
 
         $normalArr = array_column($groups, 'normal');
         $normalOrderWidgetDet = call_user_func_array('array_merge', array_column($normalArr, 'order_widget_details'));
-        // dd(2, $normalArr, $normalOrderWidgetDet);
         if ($this->lfgAsOptionEnable) {
             $liftgateArr = array_column($groups, 'liftgate');
             $liftgateOrderWidgetDet = call_user_func_array('array_merge', array_column($liftgateArr, 'order_widget_details'));
@@ -244,14 +243,8 @@ class SaiaCompileResults extends Saia
 
     public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
-        try {
-            $sum = collect(array_column($array, $column));
-            return $sum->sum($toSumColumn);
-        } catch (\Exception $exception) {
-            // dd(2, $array, $column, $toSumColumn);
-        }
-
-
+        $sum = collect(array_column($array, $column));
+        return $sum->sum($toSumColumn);
     }
 
 

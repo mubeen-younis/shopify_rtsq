@@ -199,7 +199,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
                 'currency' => $this->currency
             ];
         } catch (\Exception $exception) {
-            // dd($servicePrice, $exception);
+
         }
 
     }
@@ -253,7 +253,6 @@ class TmsLogisticsCompileResults extends TmsLogistics
         // Adding rating_method in order widget details
         data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Cheapest');
 
-        //dd($serviceArr);
         return $serviceArr;
     }
 
@@ -387,14 +386,10 @@ class TmsLogisticsCompileResults extends TmsLogistics
 
     public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
-        try {
-            $sum = collect(array_column($array, $column));
-            return $sum->sum($toSumColumn);
-        } catch (\Exception $exception) {
-            // dd(2, $array, $column, $toSumColumn);
-        }
 
-
+        $sum = collect(array_column($array, $column));
+        return $sum->sum($toSumColumn);
+        
     }
 
 

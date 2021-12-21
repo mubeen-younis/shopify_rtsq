@@ -60,7 +60,6 @@ class ProductSettingsController extends Controller
         $shopifyResponse = (new CurlRequest())->enSingleCurlRequest($shopifyProductDetails['endpoint'],
             $shopifyProductDetails['request'], $shopifyProductDetails['headers'], $shopifyProductDetails['method'], false);
         $shopifyResponse = jsonDecode($shopifyResponse['response'], true);
-        //dd($shopifyResponse);
         if (isset($shopifyResponse['errors'])) {
             Log::info('Shopify Error ' . jsonEncode($shopifyResponse));
             return arrayOfResponse(true, 'Product Not Found');

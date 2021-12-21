@@ -39,11 +39,6 @@ class Fedex extends CarrierProviders
         }
         return responseContent($response);
     }
-// You Can Override if you want to do customization in quote settings
-    /*  public static function saveQuoteSettings($params)
-      {
-          dd(29);
-      }*/
 
     public static function getProviderQuoteRequest($provSett, $objectData)
     {

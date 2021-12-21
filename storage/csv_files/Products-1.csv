@@ -1,6 +1,0 @@
-name,VariantID,ProductID,SKU,NMFC,Length,Width,Height,Weight,"Quote Method",Freight_class,"Dropship Nickname","Dropship City","Dropship State","Dropship ZIP","Dropship Country",Hazardous,Insurance
-green,V40116067926187,P6753868218539,,22,33,33,33,119,L,,"New DS",Gardena,CA,90247,US,1,1
-black,V40116067958955,P6753868218539,,22,33,33,33,119,S,,"New DS",Gardena,CA,90247,US,1,1
-"dropship lfq",V40163961110699,P6770558271659,,,,,,,,,,,,,,0,0
-T-Shirt,V40131545759915,P6727149977771,,123,44,44,44,44,L,65,"New DS",Gardena,CA,90247,US,1,0
-"WH Product",V40221015376043,P6787987964075,,1234,22,22,22,70,L,60,,,,,,0,0

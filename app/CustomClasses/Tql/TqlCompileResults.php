@@ -234,17 +234,15 @@ class TqlCompileResults extends Tql
 
     public function getServiceArray($label, $transit, $servicePrice, $serviceLevel = null)
     {
-        try {
-            return [
-                'service_name' => $label . $transit,
-                'service_code' => Str::orderedUuid()->toString(),
-                'service_level' => $serviceLevel,
-                'total_price' => numberFormat($servicePrice),
-                'currency' => $this->currency
-            ];
-        } catch (\Exception $exception) {
-            // dd($servicePrice, $exception);
-        }
+
+        return [
+            'service_name' => $label . $transit,
+            'service_code' => Str::orderedUuid()->toString(),
+            'service_level' => $serviceLevel,
+            'total_price' => numberFormat($servicePrice),
+            'currency' => $this->currency
+        ];
+
 
     }
 
@@ -360,7 +358,6 @@ class TqlCompileResults extends Tql
             // Adding rating_method in order widget details
             data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Cheapest From Each Service Level');
         }
-        //dd($serviceArr);
         return $serviceArr;
     }
 
@@ -575,7 +572,6 @@ class TqlCompileResults extends Tql
                 $this->cheapestRateFromShipment[$locId][$serviceAccsType] = $minRate;
             }
         }
-        //  dd(123, $this->cheapestRateFromShipment);
     }
 
 
@@ -628,12 +624,10 @@ class TqlCompileResults extends Tql
 
     public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
-        try {
+
             $sum = collect(array_column($array, $column));
             return $sum->sum($toSumColumn);
-        } catch (\Exception $exception) {
-            // dd(2, $array, $column, $toSumColumn);
-        }
+
 
 
     }

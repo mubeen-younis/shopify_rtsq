@@ -177,16 +177,14 @@ class DaylightCompileResults extends Daylight
 
     public function getServiceArray($label, $transit, $servicePrice, $serviceCount, $type)
     {
-        try {
-            return [
-                'service_name' => $label . $transit,
-                'service_code' => Str::orderedUuid()->toString(),
-                'total_price' => $servicePrice,
-                'currency' => $this->currency
-            ];
-        } catch (\Exception $exception) {
-            // dd($servicePrice, $exception);
-        }
+
+        return [
+            'service_name' => $label . $transit,
+            'service_code' => Str::orderedUuid()->toString(),
+            'total_price' => $servicePrice,
+            'currency' => $this->currency
+        ];
+
 
     }
 
@@ -205,7 +203,6 @@ class DaylightCompileResults extends Daylight
 
         $normalArr = array_column($groups, 'normal');
         $normalOrderWidgetDet = call_user_func_array('array_merge', array_column($normalArr, 'order_widget_details'));
-        // dd(2, $normalArr, $normalOrderWidgetDet);
         if ($this->lfgAsOptionEnable) {
             $liftgateArr = array_column($groups, 'liftgate');
             $liftgateOrderWidgetDet = call_user_func_array('array_merge', array_column($liftgateArr, 'order_widget_details'));
@@ -241,13 +238,9 @@ class DaylightCompileResults extends Daylight
 
     public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
-        try {
-            $sum = collect(array_column($array, $column));
-            return $sum->sum($toSumColumn);
-        } catch (\Exception $exception) {
-            // dd(2, $array, $column, $toSumColumn);
-        }
 
+        $sum = collect(array_column($array, $column));
+        return $sum->sum($toSumColumn);
 
     }
 

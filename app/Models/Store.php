@@ -35,20 +35,9 @@ class Store extends Model
         return optional($store)->id;
     }
 
-    public function testFunc()
-    {
-        dd(4, $this->shop);
-    }
 
     public static function addOrUpdateStore($shop, $accessToken)
     {
-        /*$storeData = [
-         'store_url' => $shop,
-         'access_token' => $accessToken,
-         'updated_at'=>now()
-     ];
-     $storeWhere = ["store_url" => $shop];
-     Store::updateOrCreate($storeWhere, $storeData);*/
         $storeWhere = ["store_url" => $shop];
         $store = Store::firstOrNew($storeWhere);
         $store->store_url = $shop;
@@ -57,7 +46,5 @@ class Store extends Model
         $store->updated_at = now();
         $store->save();
         return $store->id;
-        // Inserting Data in Database
-        // Store::insert($storeData);
     }
 }

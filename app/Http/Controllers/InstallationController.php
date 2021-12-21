@@ -139,10 +139,6 @@ class InstallationController extends Controller
         return false;
     }
 
-    public function testToken()
-    {
-        dd('ok');
-    }
 
     public function validateRequest(Request $request)
     {

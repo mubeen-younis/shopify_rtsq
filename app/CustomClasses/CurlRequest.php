@@ -83,7 +83,6 @@ class CurlRequest
             $requestData = $request['request'];
             $header = $request['headers'];
             $hittingUrl = $request['endpoint'];
-            // dd($requestData, $header, $hittingUrl);
             // init individual curl handle
             $chs[$key] = curl_init();
             // set url
@@ -121,7 +120,6 @@ class CurlRequest
         // close multi handle
         curl_multi_close($mh);
 
-        // dd($responses);
         return $responses;
     }
 
@@ -154,9 +152,8 @@ class CurlRequest
 //        curl_setopt($soap_do, CURLOPT_TIMEOUT, 5);
 
 
-       // curl_setopt($soap_do, CURLOPT_FAILONERROR, true);
+        // curl_setopt($soap_do, CURLOPT_FAILONERROR, true);
         $result = curl_exec($soap_do);
-        //dd($result);
         if (curl_errno($soap_do)) {
             $error_msg = curl_error($soap_do);
             $this->curlResponse['status'] = false;

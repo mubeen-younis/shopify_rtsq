@@ -235,17 +235,14 @@ class RedhawkCompileResults extends Redhawk
 
     public function getServiceArray($label, $transit, $servicePrice, $serviceLevel = null)
     {
-        try {
-            return [
-                'service_name' => $label . $transit,
-                'service_code' => Str::orderedUuid()->toString(),
-                'service_level' => $serviceLevel,
-                'total_price' => numberFormat($servicePrice),
-                'currency' => $this->currency
-            ];
-        } catch (\Exception $exception) {
-            // dd($servicePrice, $exception);
-        }
+        return [
+            'service_name' => $label . $transit,
+            'service_code' => Str::orderedUuid()->toString(),
+            'service_level' => $serviceLevel,
+            'total_price' => numberFormat($servicePrice),
+            'currency' => $this->currency
+        ];
+
 
     }
 
@@ -399,7 +396,6 @@ class RedhawkCompileResults extends Redhawk
                 $this->cheapestRateFromShipment[$locId][$serviceAccsType] = $minRate;
             }
         }
-        //  dd(123, $this->cheapestRateFromShipment);
     }
 
 
@@ -451,13 +447,8 @@ class RedhawkCompileResults extends Redhawk
 
     public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
-        try {
-            $sum = collect(array_column($array, $column));
-            return $sum->sum($toSumColumn);
-        } catch (\Exception $exception) {
-            // dd(2, $array, $column, $toSumColumn);
-        }
-
+        $sum = collect(array_column($array, $column));
+        return $sum->sum($toSumColumn);
 
     }
 

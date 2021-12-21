@@ -39,11 +39,6 @@ class UpsSmall extends CarrierProviders
         return responseContent($response);
     }
 
-// You Can Override if you want to do customization in quote settings
-    /*  public static function saveQuoteSettings($params)
-      {
-          dd(29);
-      }*/
 
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
@@ -71,9 +66,9 @@ class UpsSmall extends CarrierProviders
 
     public static function defaultQuoteSettings()
     {
-        return array (
+        return array(
             'markups' =>
-                array (
+                array(
                     'shopify_UPS_Ground_mark' => NULL,
                     'shopify_UPS_2nd_Day_AM_mark' => NULL,
                     'shopify_UPS_2nd_Day_PM_mark' => NULL,
@@ -94,9 +89,9 @@ class UpsSmall extends CarrierProviders
                 ),
             'label_as' => NULL,
             'services' =>
-                array (
+                array(
                     'contract' =>
-                        array (
+                        array(
                             'shopify_UPS_SurePost_Media' => false,
                             'shopify_UPS_SurePost_EG_1LB' => false,
                             'shopify_UPS_SurePost_LT_1LB' => false,
@@ -104,7 +99,7 @@ class UpsSmall extends CarrierProviders
                             'shopify_UPS_SurePost_Bound_Printed_Matter' => false,
                         ),
                     'domestic' =>
-                        array (
+                        array(
                             'shopify_UPS_Ground' => true,
                             'shopify_UPS_2nd_Day_AM' => true,
                             'shopify_UPS_2nd_Day_PM' => true,
@@ -114,7 +109,7 @@ class UpsSmall extends CarrierProviders
                             'shopify_UPS_Next_Day_Air_Saver' => true,
                         ),
                     'international' =>
-                        array (
+                        array(
                             'ups_worldwide_saver' => true,
                             'ups_worldwide_express' => true,
                             'ups_standard_to_canada' => true,
@@ -123,7 +118,7 @@ class UpsSmall extends CarrierProviders
                         ),
                 ),
             'week_days' =>
-                array (
+                array(
                     0 => 1,
                     1 => 2,
                     2 => 3,

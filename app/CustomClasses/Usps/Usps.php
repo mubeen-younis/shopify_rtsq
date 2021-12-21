@@ -28,19 +28,13 @@ class Usps extends CarrierProviders
         }
         // Removing Extra data from request
         $toRemoveKeys = removeCommonKeys();
-        $connectionSettings = removeKeyValues($toRemoveKeys, (array) $request);
+        $connectionSettings = removeKeyValues($toRemoveKeys, (array)$request);
         $response = InstalledProviders::addOrUpdateProviderAndConSett($request, $connectionSettings);
         if (isset($response['data']['save']) && $response['data']['save'] == 1) {
             QuoteSettings::addOrUpdateQuoteSettings($response['data']['installed_provider_uuid'], self::defaultQuoteSettings());
         }
         return responseContent($response);
     }
-
-// You Can Override if you want to do customization in quote settings
-    /*  public static function saveQuoteSettings($params)
-    {
-    dd(29);
-    }*/
 
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
