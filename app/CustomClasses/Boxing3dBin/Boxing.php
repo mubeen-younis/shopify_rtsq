@@ -62,12 +62,11 @@ class Boxing
         $this->setUspsPckgEligAndUspsBoxes();
         $this->setPackagingRequest();
 
-        /* if (empty($this->packagingRequest)) {
-             return ['error' => 'Packaging Request is Empty ' . $this->shopId];
-         }*/
+        if (empty($this->packagingRequest)) {
+            return ['error' => 'Packaging Request is Empty ' . $this->shopId];
+        }
 
         $this->getAndSet3dBinResponse();
-        // dd(67,$this->packagingRequest, $this->finalBoxesForWs);
         return $this->finalBoxesForWs;
     }
 
@@ -118,15 +117,15 @@ class Boxing
     {
         $allServices = [];
 
-        foreach($uspsProviders as $provider){
+        foreach ($uspsProviders as $provider) {
             $quoteSettings = jsonDecode($provider['settings'], true) ?? [];
 
-            if(!blank($quoteSettings)){
+            if (!blank($quoteSettings)) {
                 $allServices = array_merge($allServices, $quoteSettings['services']['domestic'] ?? [], $quoteSettings['services']['international'] ?? []) ?? [];
 
-                if(!blank($allServices)){
-                    foreach($allServices as $key => $service){
-                        if(isset($allServices[$key]) && $service){
+                if (!blank($allServices)) {
+                    foreach ($allServices as $key => $service) {
+                        if (isset($allServices[$key]) && $service) {
                             $this->setUspsServiceBoxType($key);
                         }
                     }
@@ -138,19 +137,19 @@ class Boxing
 
     public function setUspsServiceBoxType($type)
     {
-        if($type == 'First_Class_Mail' || $type == 'Retail_Ground' || $type == 'First_Class_Package_International_Service'){
+        if ($type == 'First_Class_Mail' || $type == 'Retail_Ground' || $type == 'First_Class_Package_International_Service') {
             $this->uspsActiveServices[] = 'customBoxes';
         }
 
-        if($type == 'Priority_Mail_Express' || $type == 'Priority_Mail_International_Express'){
+        if ($type == 'Priority_Mail_Express' || $type == 'Priority_Mail_International_Express') {
             $this->uspsActiveServices[] = 'UMEB';
         }
 
-        if($type == 'Priority_Mail' || $type == 'Priority_Mail_International'){
+        if ($type == 'Priority_Mail' || $type == 'Priority_Mail_International') {
             $this->uspsActiveServices[] = 'UPMB';
         }
 
-        if($type == 'Priority_Mail_Flat_Rate' || $type == 'Priority_Mail_International_Flat_Rate_Box'){
+        if ($type == 'Priority_Mail_Flat_Rate' || $type == 'Priority_Mail_International_Flat_Rate_Box') {
             $this->uspsActiveServices[] = 'UFLAT';
         }
     }
@@ -187,7 +186,7 @@ class Boxing
     public function setUspsPackagingRequest($itemsDetail, $locId)
     {
         foreach ($this->uspsBoxes as $boxCode => $box) {
-            if(in_array($boxCode, $this->uspsActiveServices)){
+            if (in_array($boxCode, $this->uspsActiveServices)) {
                 $requestParams = $this->get3dBinRequest($itemsDetail, $locId, $box, Constant::USPS_SMALL_NAME);
                 if (!blank($requestParams)) {
                     $this->packagingRequest[$locId . '-' . $boxCode] = $requestParams;
@@ -663,7 +662,6 @@ class Boxing
             $requestData = $request['request'];
             $header = $request['headers'];
             $hittingUrl = $request['endpoint'];
-            // dd($requestData, $header, $hittingUrl);
             // init individual curl handle
             $chs[$requestKey] = curl_init();
             // set url
