@@ -7,6 +7,7 @@ namespace App\CustomClasses\Tql;
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\Http\Traits\ProvidersHelperTrait;
+use Illuminate\Support\Facades\Log;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -126,6 +127,7 @@ class TqlCompileQuotes
         }
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
         $requestData = array_merge($requestData, $cutOffDetails);
+        Log::info('Tql Quote Request '.jsonEncode($requestData));
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
 

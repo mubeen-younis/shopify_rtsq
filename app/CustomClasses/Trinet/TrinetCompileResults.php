@@ -159,7 +159,7 @@ class TrinetCompileResults extends Trinet
         $originAndItems = $params['originAndItems'];
 
         $monetaryValue = (isset($serviceDetail->cust_total_net_charge)) ?
-        $serviceDetail->cust_total_net_charge : array('error' => 'error');
+            $serviceDetail->cust_total_net_charge : array('error' => 'error');
 
         if (
             isset($this->currency) &&
@@ -284,17 +284,11 @@ class TrinetCompileResults extends Trinet
 
     public function getDeliveryEstimates($serviceDetail)
     {
-        /**
-         * Delivery estimation changed to date from days count
-         */
-        $deliveryEstimates = "";
-
-        if (isset($serviceDetail->transitDays) && $this->quoteSettings['show_delivery_estimate']) {
-            $deliveryEstimates = " (Estimated transit time of " . $serviceDetail->transitDays . " business days.)";
-        }
-
-        return $deliveryEstimates;
+        $date = $serviceDetail->calenderDate ?? null;
+        $days = $serviceDetail->CalenderDaysInTransit ?? null;
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
     }
+
 
     public function trinetServiceNames($rawService, $params = array())
     {

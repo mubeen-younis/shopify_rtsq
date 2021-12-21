@@ -150,13 +150,7 @@ class Endpoints
 
     public static function getTrinetEndpoint()
     {
-        if (App::environment('local')) {
-            return 'eniture-dev3.com/ws/trinet-express/quotes.php';
-        } elseif (App::environment('staging')) {
-            return 'eniture-qa.com/ws/trinet-express/quotes.php';
-        } else {
-            return 'ws073.eniture.com/trinet-express/quotes.php';
-        }
+        return 'ws073.eniture.com/trinet-express/quotes.php';
     }
 
     public static function smartyEndpoint()

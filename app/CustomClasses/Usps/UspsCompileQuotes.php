@@ -38,6 +38,12 @@ class UspsCompileQuotes
      * @var array
      */
     protected static $shipDays;
+    /**
+     * Check whether all days are selected
+     * @var bool
+     */
+    protected static $shipAllDays;
+    protected static $storeDateTime;
     protected static $packagingEnabled;
     protected static $itemsPackaging;
     protected static $allUSPSServices;
@@ -62,6 +68,8 @@ class UspsCompileQuotes
         self::$shipmentWeight = 0;
         self::$currency = '';
         self::$packagingEnabled = false;
+        self::$storeDateTime = null;
+        self::$shipAllDays = true;
         self::$itemsPackaging = [];
         self::$allUSPSServices = self::setUspsServices();
         self::$uspsServicesWithBoxType = self::setUspsServicesWithBoxType();
@@ -77,6 +85,7 @@ class UspsCompileQuotes
     public function getQuotesRequestArray($settings, $objectData)
     {
         self::$shop = $objectData['shop'];
+        self::$storeDateTime = $objectData['storeDateTime'];
         self::$shopId = $objectData['shopId'];
         self::$currency = $objectData['currency'];
         self::$destination = $objectData['destination'];
@@ -149,12 +158,17 @@ class UspsCompileQuotes
             'commdityDetails' => self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId),
             'sbsPackaging' => self::isPackagingExist($locId) ? '1' : '0',
         );
+        self::whatDaysStoreShipOrder();
+        if (self::$shipAllDays === false) {
+            $requestData['shipmentWeekDays'] = self::$shipDays;
+        }
+        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        $requestData = array_merge($requestData, $cutOffDetails);
 
         self::setActiveServicesArray(['origin_country' => $requestData['senderCountry'], 'destination_country' => $requestData['receiverCountry']]);
         $requestData = array_merge($requestData, ['activeServices' => self::$enabledServiceByTypes]);
         $requestData['binResponse'] = self::getSbsPackedBoxes($locId);
         $requestData['binsReqArr'] = ProvidersHelperTrait::getGroupedUSPSBoxes(self::$shopId);
-
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
 
@@ -433,19 +447,26 @@ class UspsCompileQuotes
         return ['FCM' => 'First Class Mail', 'PM' => 'Priority Mail', 'PME' => 'Priority Mail Express', 'PMI' => 'Priority Mail International', 'PMIE' => 'Priority Mail International Express'];
     }
 
-    public static function toObject($Array)
+    public static function whatDaysStoreShipOrder()
     {
-        // Create new stdClass object
-        $object = new \stdClass();
 
-        // Use loop to convert array into
-        // stdClass object
-        foreach ($Array as $key => $value) {
-            if (is_array($value)) {
-                $value = self::toObject($value);
+        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
+            self::$shipAllDays = true;
+        } else {
+            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
+            if (!blank(self::$shipDays)) {
+                self::$shipAllDays = false;
+            } else {
+                self::$shipAllDays = true;
             }
-            $object->$key = $value;
         }
-        return $object;
     }
+
+
+    public static function getShipDateTime($settings)
+    {
+        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
+
+    }
+
 }
