@@ -115,8 +115,7 @@ class SaiaCompileResults extends Saia
                 // If there is no liftgate option enabled then actual price is without liftgate price
                 $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'];
             }
-            $deliveryEstimates = $this->quoteSettings['show_delivery_estimate'] ? $ratesResponse->transitDays : '0';
-            $transit = ($deliveryEstimates > 0) ? " (Estimated transit time of " . $deliveryEstimates . " business days.)" : "";
+            $transit = $this->getDeliveryEstimates($ratesResponse);
             $label = ($this->quoteSettings['label_as'] == '') ? 'Freight ' : $this->quoteSettings['label_as'] . ' ';
             $normalPrice = $this->isAlwaysLfg ? $this->priceDetails['total_price'] : ($this->isLfgResidential ? $this->priceDetails['total_price'] : $this->priceDetails['total_price_without_liftgate']);
             $serviceArr['normal'] = $this->getServiceArray($label, $transit, $normalPrice, 1, 'nrm');
@@ -234,6 +233,14 @@ class SaiaCompileResults extends Saia
         return array_values($multiResp);
     }
 
+    public function getDeliveryEstimates($serviceDetail)
+    {
+        $date = $serviceDetail->deliveryTimestamp ?? null;
+        $days = $serviceDetail->totalTransitTimeInDays ?? null;
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
+
+    }
+
 
     public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
@@ -246,7 +253,6 @@ class SaiaCompileResults extends Saia
 
 
     }
-
 
 
 }

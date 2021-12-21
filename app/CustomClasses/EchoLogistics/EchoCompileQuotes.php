@@ -6,29 +6,62 @@ namespace App\CustomClasses\EchoLogistics;
 
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
+use App\Http\Traits\ProvidersHelperTrait;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
  */
-class EchoCompileQuotes extends EchoLogistics
+class EchoCompileQuotes
 {
     protected static $shop;
     protected static $destination;
     protected static $provRequestArray;
-    protected static $protocol = "https://";
-    protected static $isLiftgateEnabled = false;
-    protected static $isResidential = false;
+    protected static $protocol;
+    protected static $isLiftgateEnabled;
+    protected static $isResidential;
     /**
      * @var false
      */
-    protected static $isAutoResidential = false;
+    protected static $isAutoResidential;
 
-    protected static $isHazardous = false;
+    protected static $isHazardous;
 
-    public static function getQuotesRequest($settings, $objectData)
+    protected static $storeDateTime;
+
+    protected static $quoteSettings;
+    /**
+     * Check whether all days are selected
+     * @var bool
+     */
+    protected static $shipAllDays;
+
+    /**
+     * Days on which store ship orders
+     * @var array
+     */
+    protected static $shipDays;
+
+    public function __construct()
+    {
+        self::$shop = null;
+        self::$destination = null;
+        self::$provRequestArray = [];
+        self::$protocol = "https://";
+        self::$isLiftgateEnabled = false;
+        self::$isResidential = false;
+        self::$isHazardous = 'N';
+        self::$isAutoResidential = false;
+        self::$storeDateTime = null;
+        self::$quoteSettings = [];
+        self::$shipAllDays = true;
+        self::$shipDays = [];
+    }
+
+    public function getQuotesRequest($settings, $objectData)
     {
 
         self::$shop = $objectData['shop'];
+        self::$storeDateTime = $objectData['storeDateTime'];
         self::$destination = $objectData['destination'];
         self::$isResidential = $objectData['isDestResidential'];
         self::$isAutoResidential = $objectData['autoResidential'] ?? false;
@@ -52,16 +85,16 @@ class EchoCompileQuotes extends EchoLogistics
         $locationInfo = $items['location_info'] ?? '';
         $endPoint = self::$protocol . Endpoints::getEchoEndpoint();
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
-        $quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
-        self::$isLiftgateEnabled = !empty($quoteSettings) &&
-        ($quoteSettings['always_quote_lift_gate_delivery'] || $quoteSettings['offer_lift_gate_delivery'] || self::$isAutoResidential && $quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
-        $data = [
+        self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
+        self::$isLiftgateEnabled = !empty(self::$quoteSettings) &&
+        (self::$quoteSettings['always_quote_lift_gate_delivery'] || self::$quoteSettings['offer_lift_gate_delivery'] || self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
+        $requestData = [
             'platform' => 'shopify',
             'dont_auth' => '1',
             'carrierType' => 'LTL',
             'carrierName' => 'echoLogistics',
             'carrier_mode' => 'pro', // use test / pro
-            'apiKey' =>$connectionSettings['api_key'] ?? '' ,
+            'apiKey' => $connectionSettings['api_key'] ?? '',
             'accountNumber' => $connectionSettings['account_number'] ?? '',
 
 
@@ -76,13 +109,19 @@ class EchoCompileQuotes extends EchoLogistics
             'receiverCountryCode' => self::getCountryCode(self::$destination['country'] ?? ''),
             'accessorials' => self::getAccessorialArray(),
             'commdityDetails' => self::getCommodityDetails($itemsArr),
-            'handlingUnitWeight' => isset($quoteSettings['weight_of_handling_unit']) && !blank($quoteSettings['weight_of_handling_unit']) ? $quoteSettings['weight_of_handling_unit'] : '',
-            'maxWeightPerHandlingUnit' => isset($quoteSettings['max_weight_per_handling_unit']) && !blank($quoteSettings['max_weight_per_handling_unit']) ? $quoteSettings['max_weight_per_handling_unit'] : '',
+            'handlingUnitWeight' => isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit']) ? self::$quoteSettings['weight_of_handling_unit'] : '',
+            'maxWeightPerHandlingUnit' => isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit']) ? self::$quoteSettings['max_weight_per_handling_unit'] : '',
             'unique_key' => md5(time()),
             'requestKey' => md5(time()),
             'serverName' => self::$shop,
         ];
-        return CarrierProviders::getRequestArray($endPoint, $data, []);
+        self::whatDaysStoreShipOrder();
+        if (self::$shipAllDays === false) {
+            $requestData['shipmentWeekDays'] = self::$shipDays;
+        }
+        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        $requestData = array_merge($requestData, $cutOffDetails);
+        return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
 
     }
@@ -144,5 +183,27 @@ class EchoCompileQuotes extends EchoLogistics
                 break;
         }
         return $countryCode;
+    }
+
+    public static function whatDaysStoreShipOrder()
+    {
+
+        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
+            self::$shipAllDays = true;
+        } else {
+            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
+            if (!blank(self::$shipDays)) {
+                self::$shipAllDays = false;
+            } else {
+                self::$shipAllDays = true;
+            }
+        }
+    }
+
+
+    public static function getShipDateTime($settings)
+    {
+        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
+
     }
 }

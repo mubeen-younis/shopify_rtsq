@@ -88,8 +88,16 @@ class UspsCompileQuotes
         self::$provRequestArray = [];
 
         foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is ltl then setting request
-            if (!$itemDetails['is_shipment_parcel']) {
+            // Checking if shipment is ltl and items are not in multi-packaging then setting request
+            $isItemMultiPacked = collect($itemDetails['items'])->filter(function ($item) {
+                return data_get($item, 'item_ship_as') == 2;
+
+            });
+
+            if (!$itemDetails['is_shipment_parcel'] || !blank($isItemMultiPacked)) {
+                continue;
+            }
+            if (self::multiBoxItemExist($itemDetails)) {
                 continue;
             }
 
@@ -146,9 +154,26 @@ class UspsCompileQuotes
         $requestData = array_merge($requestData, ['activeServices' => self::$enabledServiceByTypes]);
         $requestData['binResponse'] = self::getSbsPackedBoxes($locId);
         $requestData['binsReqArr'] = ProvidersHelperTrait::getGroupedUSPSBoxes(self::$shopId);
+
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
 
+
+    /**
+     * if any item in USPS is multi packed then we dont have to send request to WS
+     * @param $itemDetails
+     */
+    public static function multiBoxItemExist($itemDetails)
+    {
+        return collect($itemDetails['items'])->where('item_ship_as', 2)->count() > 0;
+    }
+
+
+    /**
+     * @param $items
+     * @param $locId
+     * @return array
+     */
     public static function getLineItemsAndSetInsuranceDetails($items, $locId)
     {
         $lineItems = [];
@@ -191,7 +216,6 @@ class UspsCompileQuotes
         return false;
     }
 
-
     public static function getSbsPackedBoxes($locId)
     {
         $binResponse = [];
@@ -218,7 +242,6 @@ class UspsCompileQuotes
         }
         return $binResponse;
     }
-
 
     public static function getCustomerUSPSBoxes(): array
     {

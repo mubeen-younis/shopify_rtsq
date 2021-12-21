@@ -68,7 +68,6 @@ class CdnLogisticsCompileResults extends CdnLogistics
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
         $groups = [];
-
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
         $quoteSettings = optional(QuoteSettings::getQuoteSettingsByInsId($providerId))->toArray();
@@ -103,7 +102,10 @@ class CdnLogisticsCompileResults extends CdnLogistics
             }
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $this->orderWidgetDetails[$locId] = $originAndItems;
-            $ratesResponse = $ratesResponse->q;
+            $ratesResponse = optional($ratesResponse)->q ?? [];
+            if (blank($ratesResponse)) {
+                return [];
+            }
 
             $responsePrice = $ratesResponse->quotetotal;
             // Adding Handling fee
@@ -115,8 +117,7 @@ class CdnLogisticsCompileResults extends CdnLogistics
                 // If there is no liftgate option enabled then actual price is without liftgate price
                 $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'];
             }
-            $deliveryEstimates = $this->quoteSettings['show_delivery_estimate'] ? $ratesResponse->busdays : '0';
-            $transit = ($deliveryEstimates > 0) ? " (Estimated transit time of " . $deliveryEstimates . " business days.)" : "";
+            $transit = $this->getDeliveryEstimates($ratesResponse);
             $label = ($this->quoteSettings['label_as'] == '') ? 'Freight ' : $this->quoteSettings['label_as'] . ' ';
             $normalPrice = $this->isAlwaysLfg ? $this->priceDetails['total_price'] : ($this->isLfgResidential ? $this->priceDetails['total_price'] : $this->priceDetails['total_price_without_liftgate']);
             $serviceArr['normal'] = $this->getServiceArray($label, $transit, $normalPrice, 1, 'nrm');
@@ -198,8 +199,8 @@ class CdnLogisticsCompileResults extends CdnLogistics
 
     public static function isErrorExists($ratesResponse)
     {
-        if (isset($ratesResponse->error) && $ratesResponse->error == 1) {
-            Log::info('Cdn Rates Error ' . jsonEncode($ratesResponse->error_desc));
+        if (isset($ratesResponse->error)) {
+            Log::info('Cdn Rates Error ' . jsonEncode($ratesResponse));
             return true;
         }
         return false;
@@ -248,30 +249,14 @@ class CdnLogisticsCompileResults extends CdnLogistics
 
     }
 
-    /* public function singleShipmentDetail($services)
-     {
-         foreach ($services as $acsType => $service) {
-             switch ($acsType) {
-                 case "normal":
-                     $services[$acsType]['service_name'] = $this->isResidential ? $services[$acsType]['service_name'] . ' (R)' : $services[$acsType]['service_name'];
-                     $services[$acsType]['description'] = $this->isResidential ? ' with residential delivery' : '';
-                     $services[$acsType]['accessorials'] = $this->isResidential ? ['R'] : [];
-                     break;
-                 case "liftgate";
-                     $services[$acsType]['service_name'] = $this->isResidential ? $services[$acsType]['service_name'] . ' (R|L)' : $services[$acsType]['service_name'] . ' (L)';
-                     $services[$acsType]['description'] = $this->isResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
-                     $services[$acsType]['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
-                     break;
-             }
-         }
-         $services = array_values($services);
-         foreach ($services as $key => $rate) {
-             // $locationId = key($this->orderWidgetDetails);
-             $services[$key]['origin_with_items'] = $this->orderWidgetDetails;
-             $services[$key]['origin_with_items']
-             ['service_detail'] = $rate;
-         }
-     }*/
+
+    public function getDeliveryEstimates($serviceDetail)
+    {
+        $date = $serviceDetail->deliveryDate ?? null;
+        $days = $serviceDetail->totalTransitTimeInDays ?? null;
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
+
+    }
 
 
 }
