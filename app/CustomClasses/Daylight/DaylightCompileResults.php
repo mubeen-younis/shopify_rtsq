@@ -178,12 +178,7 @@ class DaylightCompileResults extends Daylight
     public function getServiceArray($label, $transit, $servicePrice, $serviceCount, $type)
     {
 
-        return [
-            'service_name' => $label . $transit,
-            'service_code' => Str::orderedUuid()->toString(),
-            'total_price' => $servicePrice,
-            'currency' => $this->currency
-        ];
+        return shopifyServicesArray($label . $transit, $servicePrice, $this->currency, '', false);
 
 
     }
@@ -239,8 +234,7 @@ class DaylightCompileResults extends Daylight
     public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
 
-        $sum = collect(array_column($array, $column));
-        return $sum->sum($toSumColumn);
+        return sumQuoteTypesResults($array, $column, $toSumColumn);
 
     }
 

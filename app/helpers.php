@@ -129,6 +129,14 @@ if (!function_exists('shopifyServicesArray')) {
         ];
     }
 }
+if (!function_exists('sumQuoteTypesResults')) {
+    function sumQuoteTypesResults($array, $column, $toSumColumn)
+    {
+        $sum = collect(array_column($array, $column));
+        return $sum->sum($toSumColumn);
+
+    }
+}
 if (!function_exists('convertDolsToCents')) {
     function convertDolsToCents($amountInDols)
     {

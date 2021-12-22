@@ -181,19 +181,6 @@ class CdnLogisticsCompileResults extends CdnLogistics
         }
     }
 
-    public function getServiceArray($label, $transit, $servicePrice, $serviceCount, $type)
-    {
-
-        return [
-            'service_name' => $label . $transit,
-            'service_code' => Str::orderedUuid()->toString(),
-            'total_price' => $servicePrice,
-            'currency' => $this->currency
-        ];
-
-
-    }
-
 
     public static function isErrorExists($ratesResponse)
     {
@@ -234,12 +221,15 @@ class CdnLogisticsCompileResults extends CdnLogistics
         return array_values($multiResp);
     }
 
+    public function getServiceArray($label, $transit, $servicePrice, $serviceCount, $type)
+    {
+        return shopifyServicesArray($label . $transit, $servicePrice, $this->currency, '', false);
+
+    }
+
     public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
-
-        $sum = collect(array_column($array, $column));
-        return $sum->sum($toSumColumn);
-
+        return sumQuoteTypesResults($array, $column, $toSumColumn);
 
     }
 

@@ -191,16 +191,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
 
     public function getServiceArray($label, $transit, $servicePrice, $serviceCount = null, $type = null)
     {
-        try {
-            return [
-                'service_name' => $label . $transit,
-                'service_code' => Str::orderedUuid()->toString(),
-                'total_price' => numberFormat($servicePrice),
-                'currency' => $this->currency
-            ];
-        } catch (\Exception $exception) {
-
-        }
+        return shopifyServicesArray($label . $transit, $servicePrice, $this->currency, '', false);
 
     }
 
@@ -386,10 +377,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
 
     public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
-
-        $sum = collect(array_column($array, $column));
-        return $sum->sum($toSumColumn);
-        
+        return sumQuoteTypesResults($array, $column, $toSumColumn);
     }
 
 
