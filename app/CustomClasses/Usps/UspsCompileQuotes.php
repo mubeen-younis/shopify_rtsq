@@ -38,6 +38,12 @@ class UspsCompileQuotes
      * @var array
      */
     protected static $shipDays;
+    /**
+     * Check whether all days are selected
+     * @var bool
+     */
+    protected static $shipAllDays;
+    protected static $storeDateTime;
     protected static $packagingEnabled;
     protected static $itemsPackaging;
     protected static $allUSPSServices;
@@ -62,6 +68,8 @@ class UspsCompileQuotes
         self::$shipmentWeight = 0;
         self::$currency = '';
         self::$packagingEnabled = false;
+        self::$storeDateTime = null;
+        self::$shipAllDays = true;
         self::$itemsPackaging = [];
         self::$allUSPSServices = self::setUspsServices();
         self::$uspsServicesWithBoxType = self::setUspsServicesWithBoxType();
@@ -77,6 +85,7 @@ class UspsCompileQuotes
     public function getQuotesRequestArray($settings, $objectData)
     {
         self::$shop = $objectData['shop'];
+        self::$storeDateTime = $objectData['storeDateTime'];
         self::$shopId = $objectData['shopId'];
         self::$currency = $objectData['currency'];
         self::$destination = $objectData['destination'];
@@ -116,9 +125,7 @@ class UspsCompileQuotes
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
-
         $endPoint = self::$protocol . Endpoints::getUspsEndpoint();
-
         $requestData = array(
             // -------------Carrier type and Status------------- //
 
@@ -127,6 +134,8 @@ class UspsCompileQuotes
             'carrier_mode' => 'pro', // use test / pro
             'server_name' => self::$shop, // use test / pro
             'requestKey' => md5(time()),
+
+            'rateTier' => self::$quoteSettings['pricing_level'] ?? 'retail', //retail, commercialBase, commercialPlus
             /*
             comment "dont_auth" if you want Authentication.
             Uncomment "dont_auth" and set 1 if you don't want Authentication for license key and domain name etc.
@@ -154,7 +163,6 @@ class UspsCompileQuotes
         $requestData = array_merge($requestData, ['activeServices' => self::$enabledServiceByTypes]);
         $requestData['binResponse'] = self::getSbsPackedBoxes($locId);
         $requestData['binsReqArr'] = ProvidersHelperTrait::getGroupedUSPSBoxes(self::$shopId);
-
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
 
@@ -198,11 +206,6 @@ class UspsCompileQuotes
             $WslineItems['lineItemPrice'] = $price > 0 ? $price / 100 : 0;
             $WslineItems['lineItemWeight'] = $weight;
             $WslineItems['lineItemCount'] = strval($item['quantity']);
-            // 'insurance_enable' => 'no',
-
-            // $prodgrith = ($length + $width) * 2 + $height * 2 * $item['quantity'];
-            // self::$shipmentWeight += $prodWeight;
-            // self::$girth += $prodgrith;
             $lineItems[$item['id']] = $WslineItems;
         }
         return $lineItems;
@@ -243,27 +246,6 @@ class UspsCompileQuotes
         return $binResponse;
     }
 
-    public static function getCustomerUSPSBoxes(): array
-    {
-        return [];
-    }
-
-    public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
-    {
-        $sum = 0;
-        $items = collect($items);
-        $packedItems = $box['items'];
-        foreach ($packedItems as $packedItem) {
-            $itemDetail = $items->where('id', $packedItem['id'])->first();
-            if (isset($itemDetail['price'])) {
-                $sum += $itemDetail['price'];
-            }
-            if (isset($itemDetail['insurance']) && $itemDetail['insurance'] == 1) {
-                self::$insuranceEnabled = true;
-            }
-        }
-        return $sum;
-    }
 
     public static function setActiveServicesArray($originDestination)
     {
@@ -300,52 +282,6 @@ class UspsCompileQuotes
         /* 'accessorials' => array(
     'LIFTGATE_DELIVERY',
     ),*/
-    }
-
-    public static function getFilteredRequestBytype($requestData, $type)
-    {
-        switch ($type) {
-            case 'normal':
-                $requestData = Arr::except($requestData, ['rate_type', 'one_rate_packages', 'one_rate_package_type', 'smartPOST']);
-                break;
-            case 'one_rate':
-                unset($requestData['rate_type']['weight_based_pricing']);
-                unset($requestData['smartPOST']);
-                break;
-            case 'smart_post':
-                $requestData = Arr::except($requestData, ['rate_type', 'one_rate_packages', 'one_rate_package_type']);
-                break;
-            default:
-                // for home delivery special services − Premium services
-                $requestData = Arr::except($requestData, ['rate_type', 'one_rate_packages', 'one_rate_package_type', 'smartPOST']);
-                $requestData['isHomeDeliveryPremiumService'] = 1;
-                $requestData['homeDeliveryPremiumType'] = strtoupper($type); // We need to pass it in upper case
-                /*$requestData['recipientPhoneNumber'] = !empty($this->postData->rate->destination->phone) ?
-                $this->postData->rate->destination->phone : '985574564';*/
-                break;
-        }
-        return $requestData;
-    }
-
-    public static function getCountryCode($country)
-    {
-        $countryCode = $country;
-        $country = strtolower($country);
-        switch ($country) {
-            case 'usa':
-                $countryCode = 'US';
-                break;
-            case 'can':
-                $countryCode = 'CA';
-                break;
-            case 'canada':
-                $countryCode = 'CA';
-                break;
-            default:
-                $countryCode = strtoupper($country);
-                break;
-        }
-        return $countryCode;
     }
 
     public static function getStateCode($state)
@@ -433,19 +369,5 @@ class UspsCompileQuotes
         return ['FCM' => 'First Class Mail', 'PM' => 'Priority Mail', 'PME' => 'Priority Mail Express', 'PMI' => 'Priority Mail International', 'PMIE' => 'Priority Mail International Express'];
     }
 
-    public static function toObject($Array)
-    {
-        // Create new stdClass object
-        $object = new \stdClass();
 
-        // Use loop to convert array into
-        // stdClass object
-        foreach ($Array as $key => $value) {
-            if (is_array($value)) {
-                $value = self::toObject($value);
-            }
-            $object->$key = $value;
-        }
-        return $object;
-    }
 }

@@ -61,7 +61,11 @@ class Trinet extends CarrierProviders
     public static function defaultQuoteSettings()
     {
         return array(
-            'show_delivery_estimate' => false,
+            'delivery_estimate_options' => 2,
+            'order_cut_off_time' => '',
+            'fulfillment_offset_days' => '',
+            'all_week_days_select' => true,
+            'week_days' => [1, 2, 3, 4, 5],
             'handling_fee' => null,
             'quote_details' => 1,
             'services' => array(

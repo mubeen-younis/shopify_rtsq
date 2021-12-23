@@ -4,6 +4,7 @@ namespace App\CustomClasses\Trinet;
 
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
+use App\Http\Traits\ProvidersHelperTrait;
 use Illuminate\Support\Arr;
 
 class TrinetCompileQuotes
@@ -40,6 +41,7 @@ class TrinetCompileQuotes
     protected static $packagingEnabled;
     protected static $itemsPackaging;
     protected static $isEligibleForOneRate;
+    protected static $storeDateTime;
 
     public function __construct()
     {
@@ -62,6 +64,7 @@ class TrinetCompileQuotes
         self::$packagingEnabled = false;
         self::$itemsPackaging = [];
         self::$isEligibleForOneRate = false;
+        self::$storeDateTime = null;
     }
 
     public static function getQuotesRequest($settings, $objectData)
@@ -73,6 +76,7 @@ class TrinetCompileQuotes
     public function getQuotesRequestArray($settings, $objectData)
     {
         self::$shop = $objectData['shop'];
+        self::$storeDateTime = $objectData['storeDateTime'];
         self::$currency = $objectData['currency'];
         self::$destination = $objectData['destination'];
         self::$isResidential = $objectData['isDestResidential'];
@@ -154,6 +158,12 @@ class TrinetCompileQuotes
             'unique_key' => '0d531ef20ad4d47642efc27f338cd4a7',
         );
 
+        self::whatDaysStoreShipOrder();
+        if (self::$shipAllDays === false) {
+            $requestData['shipmentWeekDays'] = self::$shipDays;
+        }
+        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        $requestData = array_merge($requestData, $cutOffDetails);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
 
@@ -244,6 +254,30 @@ class TrinetCompileQuotes
         }
         return $stateCode;
     }
+
+
+    public static function whatDaysStoreShipOrder()
+    {
+
+        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
+            self::$shipAllDays = true;
+        } else {
+            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
+            if (!blank(self::$shipDays)) {
+                self::$shipAllDays = false;
+            } else {
+                self::$shipAllDays = true;
+            }
+        }
+    }
+
+
+    public static function getShipDateTime($settings)
+    {
+        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
+
+    }
+
 
     public static function setHazardousFlag($locationInfo)
     {

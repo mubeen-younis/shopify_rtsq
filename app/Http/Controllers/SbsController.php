@@ -101,6 +101,7 @@ class SbsController extends Controller
             $productIndex = $index + 1;
             $name = blank($prodSettings['name']) ? 'spq' . $productIndex : $prodSettings['name'];
             $multiBoxProductsArr[$index]['name'] = $name;
+            $multiBoxProductsArr[$index]['sku'] = $prodSettings['sku'];
             $multiBoxProductsArr[$index]['product_id'] = $prodSettings['id'];
             $multiBoxProductsArr[$index]['boxes'] = BoxSizes::getBoxesFromProductSettingsId($prodSettings['id']);
         }
@@ -128,7 +129,7 @@ class SbsController extends Controller
         $requestedCappedAmount = $request->capped_amount ?? 0;
         $addonResponse = StoreAddons::addOrUpdateSbsAddon($request->all());
         $billingDetails = Billing::getStoreBillingDetails($request->store_id);
-        
+
         /*
          * Added For Stores from which we haven't got permission for capped amounts
          * */
