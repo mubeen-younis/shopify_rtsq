@@ -125,9 +125,7 @@ class UspsCompileQuotes
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
-
         $endPoint = self::$protocol . Endpoints::getUspsEndpoint();
-
         $requestData = array(
             // -------------Carrier type and Status------------- //
 
@@ -136,14 +134,8 @@ class UspsCompileQuotes
             'carrier_mode' => 'pro', // use test / pro
             'server_name' => self::$shop, // use test / pro
             'requestKey' => md5(time()),
-            /*
-     * Rate tier
-        Retail (Default)
-        Commercial Base
-        Commercial Plus
-     */
-            //TODO :
-            'rateTier' => 'commercialBase', //retail, commercialBase, commercialPlus
+
+            'rateTier' => self::$quoteSettings['pricing_level'] ?? 'retail', //retail, commercialBase, commercialPlus
             /*
             comment "dont_auth" if you want Authentication.
             Uncomment "dont_auth" and set 1 if you don't want Authentication for license key and domain name etc.
@@ -291,6 +283,7 @@ class UspsCompileQuotes
     'LIFTGATE_DELIVERY',
     ),*/
     }
+
     public static function getStateCode($state)
     {
         $stateCode = $state;
