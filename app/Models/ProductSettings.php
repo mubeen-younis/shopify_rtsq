@@ -79,6 +79,6 @@ class ProductSettings extends Model
 
     public static function getMultiBoxProducts($storeId)
     {
-        return optional(self::where(['store_id' => $storeId, 'item_ship_as' => 2])->select('id', 'name')->get())->toArray() ?? [];
+        return optional(self::where(['store_id' => $storeId, 'item_ship_as' => 2])->select('id', 'name','sku')->get())->toArray() ?? [];
     }
 }

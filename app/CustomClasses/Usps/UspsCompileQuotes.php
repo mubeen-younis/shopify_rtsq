@@ -137,6 +137,14 @@ class UspsCompileQuotes
             'server_name' => self::$shop, // use test / pro
             'requestKey' => md5(time()),
             /*
+     * Rate tier
+        Retail (Default)
+        Commercial Base
+        Commercial Plus
+     */
+            //TODO :
+            'rateTier' => 'commercialBase', //retail, commercialBase, commercialPlus
+            /*
             comment "dont_auth" if you want Authentication.
             Uncomment "dont_auth" and set 1 if you don't want Authentication for license key and domain name etc.
              */
@@ -158,12 +166,6 @@ class UspsCompileQuotes
             'commdityDetails' => self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId),
             'sbsPackaging' => self::isPackagingExist($locId) ? '1' : '0',
         );
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $requestData['shipmentWeekDays'] = self::$shipDays;
-        }
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        $requestData = array_merge($requestData, $cutOffDetails);
 
         self::setActiveServicesArray(['origin_country' => $requestData['senderCountry'], 'destination_country' => $requestData['receiverCountry']]);
         $requestData = array_merge($requestData, ['activeServices' => self::$enabledServiceByTypes]);
@@ -212,11 +214,6 @@ class UspsCompileQuotes
             $WslineItems['lineItemPrice'] = $price > 0 ? $price / 100 : 0;
             $WslineItems['lineItemWeight'] = $weight;
             $WslineItems['lineItemCount'] = strval($item['quantity']);
-            // 'insurance_enable' => 'no',
-
-            // $prodgrith = ($length + $width) * 2 + $height * 2 * $item['quantity'];
-            // self::$shipmentWeight += $prodWeight;
-            // self::$girth += $prodgrith;
             $lineItems[$item['id']] = $WslineItems;
         }
         return $lineItems;
@@ -257,27 +254,6 @@ class UspsCompileQuotes
         return $binResponse;
     }
 
-    public static function getCustomerUSPSBoxes(): array
-    {
-        return [];
-    }
-
-    public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
-    {
-        $sum = 0;
-        $items = collect($items);
-        $packedItems = $box['items'];
-        foreach ($packedItems as $packedItem) {
-            $itemDetail = $items->where('id', $packedItem['id'])->first();
-            if (isset($itemDetail['price'])) {
-                $sum += $itemDetail['price'];
-            }
-            if (isset($itemDetail['insurance']) && $itemDetail['insurance'] == 1) {
-                self::$insuranceEnabled = true;
-            }
-        }
-        return $sum;
-    }
 
     public static function setActiveServicesArray($originDestination)
     {
@@ -315,53 +291,6 @@ class UspsCompileQuotes
     'LIFTGATE_DELIVERY',
     ),*/
     }
-
-    public static function getFilteredRequestBytype($requestData, $type)
-    {
-        switch ($type) {
-            case 'normal':
-                $requestData = Arr::except($requestData, ['rate_type', 'one_rate_packages', 'one_rate_package_type', 'smartPOST']);
-                break;
-            case 'one_rate':
-                unset($requestData['rate_type']['weight_based_pricing']);
-                unset($requestData['smartPOST']);
-                break;
-            case 'smart_post':
-                $requestData = Arr::except($requestData, ['rate_type', 'one_rate_packages', 'one_rate_package_type']);
-                break;
-            default:
-                // for home delivery special services − Premium services
-                $requestData = Arr::except($requestData, ['rate_type', 'one_rate_packages', 'one_rate_package_type', 'smartPOST']);
-                $requestData['isHomeDeliveryPremiumService'] = 1;
-                $requestData['homeDeliveryPremiumType'] = strtoupper($type); // We need to pass it in upper case
-                /*$requestData['recipientPhoneNumber'] = !empty($this->postData->rate->destination->phone) ?
-                $this->postData->rate->destination->phone : '985574564';*/
-                break;
-        }
-        return $requestData;
-    }
-
-    public static function getCountryCode($country)
-    {
-        $countryCode = $country;
-        $country = strtolower($country);
-        switch ($country) {
-            case 'usa':
-                $countryCode = 'US';
-                break;
-            case 'can':
-                $countryCode = 'CA';
-                break;
-            case 'canada':
-                $countryCode = 'CA';
-                break;
-            default:
-                $countryCode = strtoupper($country);
-                break;
-        }
-        return $countryCode;
-    }
-
     public static function getStateCode($state)
     {
         $stateCode = $state;
@@ -447,26 +376,5 @@ class UspsCompileQuotes
         return ['FCM' => 'First Class Mail', 'PM' => 'Priority Mail', 'PME' => 'Priority Mail Express', 'PMI' => 'Priority Mail International', 'PMIE' => 'Priority Mail International Express'];
     }
 
-    public static function whatDaysStoreShipOrder()
-    {
-
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
-    }
-
-
-    public static function getShipDateTime($settings)
-    {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
-    }
 
 }
