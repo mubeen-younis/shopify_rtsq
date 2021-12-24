@@ -10,7 +10,7 @@ use Illuminate\Support\Arr;
 
 class UspsCompileQuotes extends SmallCompileQuotes
 {
-    protected static $activeServices = [];
+    protected static $activeServices;
     protected static $allUSPSServices;
     protected static $enabledServiceByTypes;
     protected static $uspsServicesWithBoxType;
@@ -19,6 +19,8 @@ class UspsCompileQuotes extends SmallCompileQuotes
     public function __construct()
     {
         parent::__construct();
+        self::$activeServices = [];
+        self::$enabledServiceByTypes = [];
         self::$allUSPSServices = self::setUspsServices();
         self::$uspsServicesWithBoxType = self::setUspsServicesWithBoxType();
         self::$servicesThatCanBeWeightBased = self::setServicesThatCanBeWeightBased();
