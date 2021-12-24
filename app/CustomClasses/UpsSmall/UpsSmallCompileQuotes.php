@@ -34,6 +34,7 @@ class UpsSmallCompileQuotes
     protected static $girth;
     protected static $shipmentWeight;
     protected static $currency;
+    protected static $storeDateTime;
     /**
      * Check whether all days are selected
      * @var bool
@@ -49,9 +50,11 @@ class UpsSmallCompileQuotes
     protected static $itemsPackaging;
     protected static $isEligibleForOneRate;
 
+
     public function __construct()
     {
         self::$shop = '';
+        self::$storeDateTime = null;
         self::$destination = [];
         self::$provRequestArray = [];
         self::$protocol = "https://";
@@ -84,6 +87,7 @@ class UpsSmallCompileQuotes
     public function getQuotesRequestArray($settings, $objectData)
     {
         self::$shop = $objectData['shop'];
+        self::$storeDateTime = $objectData['storeDateTime'];
         self::$currency = $objectData['currency'];
         self::$destination = $objectData['destination'];
         self::$isResidential = $objectData['isDestResidential'];
@@ -388,76 +392,10 @@ class UpsSmallCompileQuotes
 
     public static function getShipDateTime($settings)
     {
-        /**
-         * Get the details of the shop from Shopify.
-         */
-        try {
-            $shopDetails = (new ShopifyFunctions())->getShopDetails(self::$shop);
-            $shopDetails = (new CurlRequest())->enSingleCurlRequest($shopDetails['endpoint'],
-                $shopDetails['request'], $shopDetails['headers'], $shopDetails['method'], false);
-            $shopDetails = jsonDecode($shopDetails['response'], true);
-            /**
-             * System's date (Our server's date)
-             */
-            $systemTime = date('Y-m-d H:i:s');
-
-            $datetime = new \DateTime($systemTime);
-
-            /**
-             * Shop timezone and time
-             */
-            $shopTimezone = $shopDetails['shop']['timezone'];
-            $shopTime = new \DateTimeZone($shopTimezone);
-
-            /**
-             * Set our system timezone to shop's timezone.
-             */
-            $datetime->setTimezone($shopTime);
-
-            // Convert time to date format
-
-            $cutOffTime = !empty($settings['order_cut_off_time']) ? $settings['order_cut_off_time'] : '';
-            $shipDateTimeInfo = [
-                'modifyShipmentDateTime' => !empty($settings['fulfillment_offset_days']) ? 1 : (!empty($cutOffTime) ? 1 : 0),
-                'OrderCutoffTime' => $cutOffTime,
-                'shipmentOffsetDays' => $settings['fulfillment_offset_days'],
-                'storeDateTime' => $datetime->format('Y-m-d H:i:s')
-            ];
-            Log::info('Shipment cut off and offset details ' . jsonEncode($shipDateTimeInfo));
-        } catch (\Exception $exception) {
-            $shipDateTimeInfo = [
-                // When standard plan activated.
-                'modifyShipmentDateTime' => 0,
-                'OrderCutoffTime' => '',
-                'shipmentOffsetDays' => '',
-                'storeDateTime' => ''
-            ];
-        }
-        return $shipDateTimeInfo;
+        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
 
     }
 
-
-    public static function getCountryCode($country)
-    {
-        $countryCode = $country;
-        $country = strtolower($country);
-        switch ($country) {
-            case 'usa':
-                $countryCode = 'US';
-                break;
-            case 'can':
-                $countryCode = 'CA';
-                break;
-            case 'canada':
-                $countryCode = 'CA';
-                break;
-            default:
-                $countryCode = strtoupper($country);
-                break;
-        }
-        return $countryCode;
-    }
 
     public static function getStateCode($state)
     {

@@ -4,47 +4,31 @@
 namespace App\CustomClasses\Fedex;
 
 use App\Constants\Endpoints;
+use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\CurlRequest;
+use App\CustomClasses\LtlCompileQuotes;
 use App\CustomClasses\ShopifyFunctions;
+use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\InstalledProviders;
 use Illuminate\Support\Facades\Log;
 use function Symfony\Component\Translation\t;
 
-class FedexCompileQuotes
+class FedexCompileQuotes extends LtlCompileQuotes
 {
-    protected static $shop;
-    protected static $destination;
-    protected static $provRequestArray;
-    protected static $protocol = "https://";
-    protected static $isLiftgateEnabled = false;
-    protected static $isResidential = false;
-    protected static $isHazardous = false;
-    protected static $quoteSettings = [];
-    /**
-     * @var false
-     */
-    protected static $isAutoResidential = false;
-
-    /**
-     * Check whether all days are selected
-     * @var bool
-     */
-    protected static $shipAllDays;
-
-    /**
-     * Days on which store ship orders
-     * @var array
-     */
-    protected static $shipDays;
-
-    public static function getQuotesRequest($settings, $objectData)
+    public function __construct()
     {
-        self::$shop = $objectData['shop'];
-        self::$destination = $objectData['destination'];
-        self::$isResidential = $objectData['isDestResidential'];
-        self::$isAutoResidential = $objectData['autoResidential'] ?? false;
+        parent::__construct();
+    }
+
+    /**
+     * @param $settings
+     * @param $objectData
+     * @return array
+     */
+    public function getQuotesRequest($settings, $objectData)
+    {
+        $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
-        self::$provRequestArray = [];
         foreach ($originWithItems as $locId => $itemDetails) {
             // Checking if shipment is ltl then setting request
             if (!$itemDetails['is_ltl']) {
@@ -134,13 +118,7 @@ class FedexCompileQuotes
         if ($discountEnable == 1 && !blank($percentDiscount)) {
             $data['percentDiscount'] = $percentDiscount;
         }
-// convert array to build query
-        $requestData = http_build_query($data);
-        return ['endpoint' => $endPoint,
-            'request' => $requestData,
-            'method' => 'POST',
-            'headers' => []
-        ];
+        return CarrierProviders::getRequestArray($endPoint, $data, []);
 
 
     }
@@ -205,54 +183,10 @@ class FedexCompileQuotes
         return false;
     }
 
+
     public static function getShipDateTime($settings)
     {
-        /**
-         * Get the details of the shop from Shopify.
-         */
-        try {
-            $shopDetails = (new ShopifyFunctions())->getShopDetails(self::$shop);
-            $shopDetails = (new CurlRequest())->enSingleCurlRequest($shopDetails['endpoint'],
-                $shopDetails['request'], $shopDetails['headers'], $shopDetails['method'], false);
-            $shopDetails = jsonDecode($shopDetails['response'], true);
-            /**
-             * System's date (Our server's date)
-             */
-            $systemTime = date('Y-m-d H:i:s');
-
-            $datetime = new \DateTime($systemTime);
-
-            /**
-             * Shop timezone and time
-             */
-            $shopTimezone = $shopDetails['shop']['timezone'];
-            $shopTime = new \DateTimeZone($shopTimezone);
-
-            /**
-             * Set our system timezone to shop's timezone.
-             */
-            $datetime->setTimezone($shopTime);
-
-            // Convert time to date format
-
-            $cutOffTime = !empty($settings['order_cut_off_time']) ? $settings['order_cut_off_time'] : '';
-            $shipDateTimeInfo = [
-                'modifyShipmentDateTime' => !empty($settings['fulfillment_offset_days']) ? 1 : (!empty($cutOffTime) ? 1 : 0),
-                'OrderCutoffTime' => $cutOffTime,
-                'shipmentOffsetDays' => $settings['fulfillment_offset_days'],
-                'storeDateTime' => $datetime->format('Y-m-d H:i:s')
-            ];
-            Log::info('Shipment cut off and offset details ' . jsonEncode($shipDateTimeInfo));
-        } catch (\Exception $exception) {
-            $shipDateTimeInfo = [
-                // When standard plan activated.
-                'modifyShipmentDateTime' => 0,
-                'OrderCutoffTime' => '',
-                'shipmentOffsetDays' => '',
-                'storeDateTime' => ''
-            ];
-        }
-        return $shipDateTimeInfo;
+        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
 
     }
 
