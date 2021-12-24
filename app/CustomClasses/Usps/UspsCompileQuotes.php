@@ -4,48 +4,13 @@ namespace App\CustomClasses\Usps;
 
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
+use App\CustomClasses\SmallCompileQuotes;
 use App\Http\Traits\ProvidersHelperTrait;
 use Illuminate\Support\Arr;
 
-class UspsCompileQuotes
+class UspsCompileQuotes extends SmallCompileQuotes
 {
-    protected static $shop;
-    protected static $shopId;
-    protected static $destination;
-    protected static $provRequestArray;
-    protected static $protocol = "https://";
-    protected static $isLiftgateEnabled = false;
-    protected static $isResidential = false;
-    protected static $quoteSettings = [];
-    protected static $insuranceEnabled = false;
-    protected static $insuredItems = [];
     protected static $activeServices = [];
-    /**
-     * @var false
-     */
-    protected static $isAutoResidential = false;
-
-    protected static $girth = 0;
-    protected static $shipmentWeight = 0;
-    protected static $currency = '';
-    /**
-     * Check whether all days are selected
-     * @var bool
-     */
-
-    /**
-     * Days on which store ship orders
-     * @var array
-     */
-    protected static $shipDays;
-    /**
-     * Check whether all days are selected
-     * @var bool
-     */
-    protected static $shipAllDays;
-    protected static $storeDateTime;
-    protected static $packagingEnabled;
-    protected static $itemsPackaging;
     protected static $allUSPSServices;
     protected static $enabledServiceByTypes;
     protected static $uspsServicesWithBoxType;
@@ -53,24 +18,7 @@ class UspsCompileQuotes
 
     public function __construct()
     {
-        self::$shop = '';
-        self::$shopId = '';
-        self::$destination = [];
-        self::$provRequestArray = [];
-        self::$protocol = "https://";
-        self::$isLiftgateEnabled = false;
-        self::$isResidential = false;
-        self::$quoteSettings = [];
-        self::$insuranceEnabled = false;
-        self::$insuredItems = [];
-        self::$isAutoResidential = false;
-        self::$girth = 0;
-        self::$shipmentWeight = 0;
-        self::$currency = '';
-        self::$packagingEnabled = false;
-        self::$storeDateTime = null;
-        self::$shipAllDays = true;
-        self::$itemsPackaging = [];
+        parent::__construct();
         self::$allUSPSServices = self::setUspsServices();
         self::$uspsServicesWithBoxType = self::setUspsServicesWithBoxType();
         self::$servicesThatCanBeWeightBased = self::setServicesThatCanBeWeightBased();
@@ -84,18 +32,8 @@ class UspsCompileQuotes
 
     public function getQuotesRequestArray($settings, $objectData)
     {
-        self::$shop = $objectData['shop'];
-        self::$storeDateTime = $objectData['storeDateTime'];
-        self::$shopId = $objectData['shopId'];
-        self::$currency = $objectData['currency'];
-        self::$destination = $objectData['destination'];
-        self::$isResidential = $objectData['isDestResidential'];
-        self::$isAutoResidential = $objectData['autoResidential'] ?? false;
-        self::$packagingEnabled = $objectData['packagingEnabled'] ?? false;
-        self::$itemsPackaging = $objectData['itemsPackaging'] ?? [];
+        $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
-        self::$provRequestArray = [];
-
         foreach ($originWithItems as $locId => $itemDetails) {
             // Checking if shipment is ltl and items are not in multi-packaging then setting request
             $isItemMultiPacked = collect($itemDetails['items'])->filter(function ($item) {
