@@ -7,75 +7,20 @@ use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
+use App\CustomClasses\SmallCompileQuotes;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\BoxesType;
 use App\Models\BoxSizes;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
-class UpsSmallCompileQuotes
+class UpsSmallCompileQuotes extends SmallCompileQuotes
 {
-    protected static $shop;
-    protected static $destination;
-    protected static $provRequestArray;
-    protected static $protocol;
-    protected static $isLiftgateEnabled;
-    protected static $isResidential;
-    protected static $isHazardous;
-    protected static $quoteSettings;
-    protected static $connectionSettings;
-    protected static $insuranceEnabled;
-    protected static $insuredItems;
-    /**
-     * @var false
-     */
-    protected static $isAutoResidential;
-
-    protected static $girth;
-    protected static $shipmentWeight;
-    protected static $currency;
-    protected static $storeDateTime;
-    /**
-     * Check whether all days are selected
-     * @var bool
-     */
-    protected static $shipAllDays;
-
-    /**
-     * Days on which store ship orders
-     * @var array
-     */
-    protected static $shipDays;
-    protected static $packagingEnabled;
-    protected static $itemsPackaging;
-    protected static $isEligibleForOneRate;
-
 
     public function __construct()
     {
-        self::$shop = '';
-        self::$storeDateTime = null;
-        self::$destination = [];
-        self::$provRequestArray = [];
-        self::$protocol = "https://";
-        self::$isLiftgateEnabled = false;
-        self::$isResidential = false;
-        self::$isHazardous = false;
-        self::$quoteSettings = [];
-        self::$connectionSettings = [];
-        self::$insuranceEnabled = false;
-        self::$insuredItems = [];
-        self::$isAutoResidential = false;
-        self::$girth = 0;
-        self::$shipmentWeight = 0;
-        self::$currency = '';
-        self::$shipAllDays = true;
-        self::$shipDays = [];
-        self::$packagingEnabled = false;
-        self::$itemsPackaging = [];
-        self::$isEligibleForOneRate = false;
+        parent::__construct();
     }
-
 
     public static function getQuotesRequest($settings, $objectData)
     {
@@ -86,16 +31,8 @@ class UpsSmallCompileQuotes
 
     public function getQuotesRequestArray($settings, $objectData)
     {
-        self::$shop = $objectData['shop'];
-        self::$storeDateTime = $objectData['storeDateTime'];
-        self::$currency = $objectData['currency'];
-        self::$destination = $objectData['destination'];
-        self::$isResidential = $objectData['isDestResidential'];
-        self::$isAutoResidential = $objectData['autoResidential'] ?? false;
-        self::$packagingEnabled = $objectData['packagingEnabled'] ?? false;
-        self::$itemsPackaging = $objectData['itemsPackaging'] ?? [];
+        $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
-        self::$provRequestArray = [];
         foreach ($originWithItems as $locId => $itemDetails) {
             // Checking if shipment is ltl then setting request
             if (!$itemDetails['is_shipment_parcel']) {

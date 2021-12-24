@@ -4,68 +4,18 @@ namespace App\CustomClasses\Trinet;
 
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
+use App\CustomClasses\SmallCompileQuotes;
 use App\Http\Traits\ProvidersHelperTrait;
 use Illuminate\Support\Arr;
 
-class TrinetCompileQuotes
+class TrinetCompileQuotes extends SmallCompileQuotes
 {
-    protected static $shop;
-    protected static $destination;
-    protected static $provRequestArray;
-    protected static $protocol = "https://";
-    protected static $isLiftgateEnabled = false;
-    protected static $isResidential = false;
-    protected static $isHazardous = false;
-    protected static $quoteSettings = [];
-    protected static $insuranceEnabled = false;
-    protected static $insuredItems = [];
-    /**
-     * @var false
-     */
-    protected static $isAutoResidential = false;
-
-    protected static $girth = 0;
-    protected static $shipmentWeight = 0;
-    protected static $currency = '';
-    /**
-     * Check whether all days are selected
-     * @var bool
-     */
-    protected static $shipAllDays;
-
-    /**
-     * Days on which store ship orders
-     * @var array
-     */
-    protected static $shipDays;
-    protected static $packagingEnabled;
-    protected static $itemsPackaging;
-    protected static $isEligibleForOneRate;
-    protected static $storeDateTime;
 
     public function __construct()
     {
-        self::$shop = '';
-        self::$destination = [];
-        self::$provRequestArray = [];
-        self::$protocol = "https://";
-        self::$isLiftgateEnabled = false;
-        self::$isResidential = false;
-        self::$isHazardous = false;
-        self::$quoteSettings = [];
-        self::$insuranceEnabled = false;
-        self::$insuredItems = [];
-        self::$isAutoResidential = false;
-        self::$girth = 0;
-        self::$shipmentWeight = 0;
-        self::$currency = '';
-        self::$shipAllDays = true;
-        self::$shipDays = [];
-        self::$packagingEnabled = false;
-        self::$itemsPackaging = [];
-        self::$isEligibleForOneRate = false;
-        self::$storeDateTime = null;
+        parent::__construct();
     }
+
 
     public static function getQuotesRequest($settings, $objectData)
     {
@@ -75,16 +25,8 @@ class TrinetCompileQuotes
 
     public function getQuotesRequestArray($settings, $objectData)
     {
-        self::$shop = $objectData['shop'];
-        self::$storeDateTime = $objectData['storeDateTime'];
-        self::$currency = $objectData['currency'];
-        self::$destination = $objectData['destination'];
-        self::$isResidential = $objectData['isDestResidential'];
-        self::$isAutoResidential = $objectData['autoResidential'] ?? false;
-        self::$packagingEnabled = $objectData['packagingEnabled'] ?? false;
-        self::$itemsPackaging = $objectData['itemsPackaging'] ?? [];
+        $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
-        self::$provRequestArray = [];
         foreach ($originWithItems as $locId => $itemDetails) {
             // Checking if shipment is ltl then setting request
             if (!$itemDetails['is_shipment_parcel']) {
