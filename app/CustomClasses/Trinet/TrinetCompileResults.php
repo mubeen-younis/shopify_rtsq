@@ -52,13 +52,14 @@ class TrinetCompileResults extends Trinet
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception $exception) {
-            Log::info('Exception on compiling Trinet SMall Rates ' . jsonEncode($exception->getTrace()));
+            Log::info('Exception on compiling Trinet SMall Rates ' . jsonEncode($exception->getTraceAsString()));
             return [];
         }
     }
 
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
+        Log::info('Trinet origin rates response ' . json_encode($originsRatesresponse));
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->packagingEnabled = $objectData['packagingEnabled'] ?? false;
