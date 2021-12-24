@@ -6,62 +6,27 @@ namespace App\CustomClasses\TmsLogistics;
 
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
+use App\CustomClasses\LtlCompileQuotes;
 use App\Http\Traits\ProvidersHelperTrait;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
  */
-class TmsLogisticsCompileQuotes
+class TmsLogisticsCompileQuotes extends LtlCompileQuotes
 {
-    protected static $shop;
-    protected static $destination;
-    protected static $provRequestArray;
-    protected static $protocol;
-    protected static $isLiftgateEnabled;
-    protected static $isResidential;
-    protected static $isAutoResidential;
-    protected static $quoteSettings;
-    /**
-     * Check whether all days are selected
-     * @var bool
-     */
-    protected static $shipAllDays;
-
-    /**
-     * Days on which store ship orders
-     * @var array
-     */
-    protected static $shipDays;
-    /**
-     * @var null
-     */
-    protected static $storeDateTime;
-
     public function __construct()
     {
-        self::$shop = null;
-        self::$destination = null;
-        self::$provRequestArray = [];
-        self::$protocol = "https://";
-        self::$isLiftgateEnabled = false;
-        self::$isResidential = false;
-        /**
-         * @var false
-         */
-        self::$isAutoResidential = false;
-        self::$storeDateTime = null;
-        self::$quoteSettings = [];
-        self::$shipAllDays = true;
-        self::$shipDays = [];
+        parent::__construct();
     }
 
+    /**
+     * @param $settings
+     * @param $objectData
+     * @return array
+     */
     public function getQuotesRequest($settings, $objectData)
     {
-        self::$shop = $objectData['shop'];
-        self::$storeDateTime = $objectData['storeDateTime'];
-        self::$destination = $objectData['destination'];
-        self::$isResidential = $objectData['isDestResidential'];
-        self::$isAutoResidential = $objectData['autoResidential'] ?? false;
+        $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
         self::$provRequestArray = [];
         foreach ($originWithItems as $locId => $itemDetails) {

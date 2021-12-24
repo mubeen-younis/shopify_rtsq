@@ -6,66 +6,29 @@ namespace App\CustomClasses\Tql;
 
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
+use App\CustomClasses\LtlCompileQuotes;
 use App\Http\Traits\ProvidersHelperTrait;
 use Illuminate\Support\Facades\Log;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
  */
-class TqlCompileQuotes
+class TqlCompileQuotes extends LtlCompileQuotes
 {
-    protected static $shop;
-    protected static $destination;
-    protected static $provRequestArray;
-    protected static $protocol;
-    protected static $isLiftgateEnabled;
-    protected static $isResidential;
-    /**
-     * @var false
-     */
-    protected static $isAutoResidential;
-
-    protected static $isHazardous;
-
-    protected static $storeDateTime;
-
-    protected static $quoteSettings;
-    /**
-     * Check whether all days are selected
-     * @var bool
-     */
-    protected static $shipAllDays;
-
-    /**
-     * Days on which store ship orders
-     * @var array
-     */
-    protected static $shipDays;
-
     public function __construct()
     {
-        self::$shop = null;
-        self::$destination = null;
-        self::$provRequestArray = [];
-        self::$protocol = "https://";
-        self::$isLiftgateEnabled = false;
-        self::$isResidential = false;
+        parent::__construct();
         self::$isHazardous = 'N';
-        self::$isAutoResidential = false;
-        self::$storeDateTime = null;
-        self::$quoteSettings = [];
-        self::$shipAllDays = true;
-        self::$shipDays = [];
     }
 
+    /**
+     * @param $settings
+     * @param $objectData
+     * @return array
+     */
     public function getQuotesRequest($settings, $objectData)
     {
-
-        self::$shop = $objectData['shop'];
-        self::$storeDateTime = $objectData['storeDateTime'];
-        self::$destination = $objectData['destination'];
-        self::$isResidential = $objectData['isDestResidential'];
-        self::$isAutoResidential = $objectData['autoResidential'] ?? false;
+        $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
         self::$provRequestArray = [];
         foreach ($originWithItems as $locId => $itemDetails) {
@@ -127,7 +90,7 @@ class TqlCompileQuotes
         }
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
         $requestData = array_merge($requestData, $cutOffDetails);
-        Log::info('Tql Quote Request '.jsonEncode($requestData));
+        Log::info('Tql Quote Request ' . jsonEncode($requestData));
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
 

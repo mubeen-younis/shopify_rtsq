@@ -47,7 +47,7 @@ class Fedex extends CarrierProviders
 
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
-        return FedexCompileQuotes::getQuotesRequest($provSett, $objectData);
+        return (new FedexCompileQuotes())->getQuotesRequest($provSett, $objectData);
     }
 
     public static function getProviderRatesResponse($response, $providerId, $objectData)
