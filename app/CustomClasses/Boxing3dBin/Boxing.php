@@ -437,7 +437,6 @@ class Boxing
             $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
         }
 
-
     }
 
 
@@ -551,26 +550,28 @@ class Boxing
     public function setUnPackedItems3dBinResponse($unPackedItems, $locId, $type = null)
     {
         foreach ($unPackedItems as $item) {
+            for ($i = 0; $i < $item['q']; $i++) {
+                $boxDetail['length'] = $item['d'] ?? '';
+                $boxDetail['width'] = $item['w'] ?? '';
+                $boxDetail['height'] = $item['h'] ?? '';
+                $boxDetail['weight'] = $item['wg'] ?? '';
+                $boxDetail['id'] = 'own_package';
 
-            $boxDetail['length'] = $item['d'] ?? '';
-            $boxDetail['width'] = $item['w'] ?? '';
-            $boxDetail['height'] = $item['h'] ?? '';
-            $boxDetail['weight'] = $item['wg'] ?? '';
-            $boxDetail['id'] = 'own_package';
+                $itemDetail = $boxDetail;
+                $itemDetail['id'] = $item['id'] ?? '';
+                // $itemDetail['q'] = $item['q'] ?? '';
+                $itemDetail['q'] = 1;
 
-            $itemDetail = $boxDetail;
-            $itemDetail['id'] = $item['id'] ?? '';
-            $itemDetail['q'] = $item['q'] ?? '';
-            $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
-            /*$this->finalBoxesForWs[$locId]['boxes'][] = $detail;
-            $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;*/
-            if ($type == Constant::NORMAL_PACKAGING || blank($type)) {
-                $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
-                $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
-            } else {
-                $this->finalBoxesForWs[$locId][$type]['boxes'][] = $detail;
-                $this->finalBoxesForWs[$locId][$type]['unpacked'][] = $detail;
+                $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
+                if ($type == Constant::NORMAL_PACKAGING || blank($type)) {
+                    $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
+                    $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
+                } else {
+                    $this->finalBoxesForWs[$locId][$type]['boxes'][] = $detail;
+                    $this->finalBoxesForWs[$locId][$type]['unpacked'][] = $detail;
+                }
             }
+
         }
     }
 
