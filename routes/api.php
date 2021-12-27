@@ -114,6 +114,10 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         Route::post('/delete_box', [\App\Http\Controllers\SbsController::class, 'deleteBox']);
         Route::post('/update_box_status', [\App\Http\Controllers\SbsController::class, 'updateBoxStatus']);
 
+        // SHopify Sync Routes
+        Route::post('/sync_products', [\App\Http\Controllers\ProductSyncController::class, 'syncProducts']);
+
+
         // FDO COnnection Routes
         Route::post('/connect_fdo', [\App\Http\Controllers\Fdo\FdoConnectionController::class, 'connectFdo']);
         Route::get('/check_fdo_connectivity_status', [\App\Http\Controllers\Fdo\FdoConnectionController::class, 'checkFdoConnectivity']);
