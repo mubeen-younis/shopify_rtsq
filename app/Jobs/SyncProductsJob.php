@@ -18,17 +18,17 @@ class SyncProductsJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public $store;
+    public $storeId;
     public $emailAddress;
-
-    // public $timeout = Constant::JOB_TIMEOUT;
 
     /**
      * Create a new job instance.
      *
      * @return void
      */
-    public function __construct($store, $emailAddress)
+    public function __construct($storeId, $store, $emailAddress)
     {
+        $this->storeId = $storeId;
         $this->store = $store;
         $this->emailAddress = $emailAddress;
     }
@@ -41,6 +41,6 @@ class SyncProductsJob implements ShouldQueue
     public function handle()
     {
         Log::info('Started Syncing Process ' . $this->store);
-        (new ProductSyncController())->syncShopifyProducts($this->store, $this->emailAddress);
+        (new ProductSyncController())->syncShopifyProducts($this->storeId,$this->store, $this->emailAddress);
     }
 }

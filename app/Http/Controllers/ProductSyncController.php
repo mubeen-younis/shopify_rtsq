@@ -3,22 +3,26 @@
 namespace App\Http\Controllers;
 
 use App\Jobs\SyncProductsJob;
+use App\Mail\SyncProductsConfirmationMail;
 use App\Models\Locations;
 use App\Models\SyncProduct;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class ProductSyncController extends Controller
 {
     protected $dropships;
     protected $storeId;
+    protected $receiverEmail;
 
     public function __construct()
     {
         $this->dropships = [];
         $this->storeId = null;
+        $this->receiverEmail = null;
     }
 
     /**
@@ -27,25 +31,27 @@ class ProductSyncController extends Controller
      */
     public function syncProducts(Request $request)
     {
-        $this->storeId = $request['store_id'];
-        $shop =/* $request['store_url']*/
-            'eniture.myshopify.com';
+        $storeId = $request['store_id'];
+        $shop = $request['store_url'];
         $recieverEmail = $request['reciever_email'];
-        $this->updateSyncStatus(true);
-        $this->syncShopifyProducts($shop, $recieverEmail);
-        //SyncProductsJob::dispatch($shop, $recieverEmail);
+        $this->updateSyncStatusDb(true);
+        $this->syncShopifyProducts($storeId, $shop, $recieverEmail);
+        //SyncProductsJob::dispatch($storeId,$shop, $recieverEmail);
         $message = 'Syncing process started! Will notify you when the syncing process is completed';
         return responseContent(arrayOfResponse(false, $message));
     }
 
 
     /**
+     * Will be called from inside a job queue
      * @param $storeUrl
      * @param $emailAddress
      */
-    public function syncShopifyProducts($storeUrl, $emailAddress)
+    public function syncShopifyProducts($storeId, $storeUrl, $receiverEmail)
     {
         try {
+            $this->storeId = $storeId;
+            $this->receiverEmail = $receiverEmail;
             $this->addStoreDropships($storeUrl);
             $this->setDropships();
             DB::connection('mysql2')->table('product_settings')->select('*')->where('user_id', $storeUrl)
@@ -53,10 +59,11 @@ class ProductSyncController extends Controller
                 ->chunk(500, function ($productsChunk) {
                     $this->saveOrUpdateProductsChunk($productsChunk);
                 });
-            $this->updateSyncStatus(false);
+            $this->updateSyncStatusDb(false);
+            $this->sendConfirmationMail();
         } catch (\Exception $exception) {
             Log::info('Exception on syncing Product : Store : ' . $storeUrl . 'Issue : ' . $exception->getTraceAsString());
-            $this->updateSyncStatus(false);
+            $this->updateSyncStatusDb(false);
         }
 
     }
@@ -88,7 +95,7 @@ class ProductSyncController extends Controller
             $filtArr['settings'] = jsonEncode([]);
             $productVariants[] = $filtArr;
         }
-        // $noOfRowsAffected = DB::table('product_settings')->upsert($productVariants, 'variant_id');
+        DB::connection('mysql')->table('product_settings')->upsert($productVariants, 'variant_id');
     }
 
 
@@ -141,9 +148,24 @@ class ProductSyncController extends Controller
 
     }
 
-    public function updateSyncStatus($status)
+
+    public function updateSyncStatusDb($status)
     {
         SyncProduct::addOrUpdateStatus($this->storeId, $status);
+    }
+
+
+    public function sendConfirmationMail()
+    {
+        Mail::to($this->receiverEmail)->send(new SyncProductsConfirmationMail());
+    }
+
+    public function getSyncStatus(Request $request)
+    {
+        $storeId = $request['store_id'];
+        $status = SyncProduct::getStatus($storeId);
+        return responseContent(arrayOfResponse($status, ''));
+
     }
 }
 

@@ -117,7 +117,7 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         // SHopify Sync Routes
         Route::post('/sync_products', [\App\Http\Controllers\ProductSyncController::class, 'syncProducts']);
         Route::get('/is_eniture_app_installed', [\App\Http\Controllers\InstallationController::class, 'isEnitureAppInstalled']);
-
+        Route::get('/sync_status', [\App\Http\Controllers\ProductSyncController::class, 'getSyncStatus']);
 
 
         // FDO COnnection Routes
