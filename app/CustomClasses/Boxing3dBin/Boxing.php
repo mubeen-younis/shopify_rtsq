@@ -559,7 +559,6 @@ class Boxing
 
                 $itemDetail = $boxDetail;
                 $itemDetail['id'] = $item['id'] ?? '';
-                // $itemDetail['q'] = $item['q'] ?? '';
                 $itemDetail['q'] = 1;
 
                 $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
