@@ -37,8 +37,7 @@ class ProductSyncController extends Controller
         $shop = $request['store_url'];
         $receiverEmail = $request['reciever_email'];
         $this->updateSyncStatusDb(true);
-       // $this->syncShopifyProducts($storeId, $shop, $receiverEmail);
-        SyncProductsJob::dispatch($storeId,$shop, $receiverEmail);
+        SyncProductsJob::dispatch($storeId, $shop, $receiverEmail);
         $message = 'Syncing process started! Will notify you when the syncing process is completed';
         return responseContent(arrayOfResponse(false, $message));
     }
