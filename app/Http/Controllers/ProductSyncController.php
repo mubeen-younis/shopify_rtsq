@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\CustomClasses\CurlRequest;
+use App\CustomClasses\ShopifyFunctions;
 use App\Jobs\SyncProductsJob;
 use App\Mail\SyncProductsConfirmationMail;
 use App\Models\Locations;
@@ -31,12 +33,12 @@ class ProductSyncController extends Controller
      */
     public function syncProducts(Request $request)
     {
-        $storeId = $request['store_id'];
+        $this->storeId = $storeId = $request['store_id'];
         $shop = $request['store_url'];
-        $recieverEmail = $request['reciever_email'];
+        $receiverEmail = $request['reciever_email'];
         $this->updateSyncStatusDb(true);
-        $this->syncShopifyProducts($storeId, $shop, $recieverEmail);
-        //SyncProductsJob::dispatch($storeId,$shop, $recieverEmail);
+       // $this->syncShopifyProducts($storeId, $shop, $receiverEmail);
+        SyncProductsJob::dispatch($storeId,$shop, $receiverEmail);
         $message = 'Syncing process started! Will notify you when the syncing process is completed';
         return responseContent(arrayOfResponse(false, $message));
     }
@@ -61,6 +63,8 @@ class ProductSyncController extends Controller
                 });
             $this->updateSyncStatusDb(false);
             $this->sendConfirmationMail();
+            Log::info('Successfully executed syncing : Store : ' . $storeUrl);
+
         } catch (\Exception $exception) {
             Log::info('Exception on syncing Product : Store : ' . $storeUrl . 'Issue : ' . $exception->getTraceAsString());
             $this->updateSyncStatusDb(false);
@@ -160,11 +164,22 @@ class ProductSyncController extends Controller
         Mail::to($this->receiverEmail)->send(new SyncProductsConfirmationMail());
     }
 
+
+    /**
+     * @param Request $request
+     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     */
     public function getSyncStatus(Request $request)
     {
         $storeId = $request['store_id'];
+        $shop = $request['store_url'];
+        $shopDetails = (new ShopifyFunctions())->getShopDetails($shop);
+        $shopDetails = (new CurlRequest())->enSingleCurlRequest($shopDetails['endpoint'],
+            $shopDetails['request'], $shopDetails['headers'], $shopDetails['method'], false);
+        $shopDetails = jsonDecode($shopDetails['response'], true);
+        $shopEmail = $shopDetails['shop']['email'] ?? null;
         $status = SyncProduct::getStatus($storeId);
-        return responseContent(arrayOfResponse($status, ''));
+        return responseContent(arrayOfResponse(false, '', ['email' => $shopEmail, 'status' => $status]));
 
     }
 }

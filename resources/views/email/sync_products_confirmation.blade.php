@@ -1,5 +1,5 @@
 <div>
-    Your products shipping parameter syncing process has been completed.
+    Syncing process of your products shipping parameters has been completed.
     <br/>
     <p>Sincerely,<br/>
         Customer Support<br/>
