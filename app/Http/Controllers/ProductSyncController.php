@@ -1,0 +1,185 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\CustomClasses\CurlRequest;
+use App\CustomClasses\ShopifyFunctions;
+use App\Jobs\SyncProductsJob;
+use App\Mail\SyncProductsConfirmationMail;
+use App\Models\Locations;
+use App\Models\SyncProduct;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+
+class ProductSyncController extends Controller
+{
+    protected $dropships;
+    protected $storeId;
+    protected $receiverEmail;
+
+    public function __construct()
+    {
+        $this->dropships = [];
+        $this->storeId = null;
+        $this->receiverEmail = null;
+    }
+
+    /**
+     * @param Request $request
+     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     */
+    public function syncProducts(Request $request)
+    {
+        $this->storeId = $storeId = $request['store_id'];
+        $shop = $request['store_url'];
+        $receiverEmail = $request['reciever_email'];
+        $this->updateSyncStatusDb(true);
+        SyncProductsJob::dispatch($storeId, $shop, $receiverEmail);
+        $message = 'Syncing process started! Will notify you when the syncing process is completed';
+        return responseContent(arrayOfResponse(false, $message));
+    }
+
+
+    /**
+     * Will be called from inside a job queue
+     * @param $storeUrl
+     * @param $emailAddress
+     */
+    public function syncShopifyProducts($storeId, $storeUrl, $receiverEmail)
+    {
+        try {
+            $this->storeId = $storeId;
+            $this->receiverEmail = $receiverEmail;
+            $this->addStoreDropships($storeUrl);
+            $this->setDropships();
+            DB::connection('mysql2')->table('product_settings')->select('*')->where('user_id', $storeUrl)
+                ->orderBy('id')
+                ->chunk(500, function ($productsChunk) {
+                    $this->saveOrUpdateProductsChunk($productsChunk);
+                });
+            $this->updateSyncStatusDb(false);
+            $this->sendConfirmationMail();
+            Log::info('Successfully executed syncing : Store : ' . $storeUrl);
+
+        } catch (\Exception $exception) {
+            Log::info('Exception on syncing Product : Store : ' . $storeUrl . 'Issue : ' . $exception->getTraceAsString());
+            $this->updateSyncStatusDb(false);
+        }
+
+    }
+
+    /**
+     * @param $productsChunk
+     */
+    public function saveOrUpdateProductsChunk($productsChunk)
+    {
+        $productVariants = [];
+        foreach ($productsChunk as $product) {
+            $filtArr['name'] = "";
+            $filtArr['variant_id'] = $product->variant_id;
+            $filtArr['source_product_id'] = $product->product_id;
+            $filtArr['sku'] = $product->product_sku ?? null;
+            $filtArr['nmfc'] = $product->nmfc ?? null;
+            $filtArr['length'] = $product->product_length ?? null;
+            $filtArr['width'] = $product->product_widht ?? null;
+            $filtArr['height'] = $product->product_height ?? null;
+            $filtArr['weight'] = $product->product_weight ?? null;
+            $filtArr['quote_as_ltl'] = $product->freight_enable ?? 0;
+            $filtArr['quote_as_parcel'] = $product->small_enable ?? 0;
+            $filtArr['freight_class'] = $product->product_freight_class ?? null;
+            $filtArr['dropship_enabled'] = $product->dropship_enable ?? 0;
+            $filtArr['dropship_location'] = $this->getRtsqDropshipId($product->dropship_location ?? null) ?? null;
+            $filtArr['hazardous_enabled'] = $product->hazardous_enable ?? 0;
+            $filtArr['insurance'] = 0;
+            $filtArr['store_id'] = $this->storeId;
+            $filtArr['settings'] = jsonEncode([]);
+            $productVariants[] = $filtArr;
+        }
+        DB::connection('mysql')->table('product_settings')->upsert($productVariants, 'variant_id');
+    }
+
+
+    /**
+     * @param $storeUrl
+     */
+    public function addStoreDropships($storeUrl)
+    {
+        $dropships = DB::connection('mysql2')->table('dropship_location')->select('*')->where('user', $storeUrl)
+            ->orderBy('id')->get();
+        foreach ($dropships as $dropship) {
+            $this->saveOrUpdateDropship($dropship);
+        }
+    }
+
+
+    /**
+     * @param $dropship
+     */
+    public function saveOrUpdateDropship($dropship)
+    {
+        Locations::saveEnitureStoreDropship($this->storeId, (array)$dropship);
+    }
+
+
+    public function setDropships()
+    {
+        $this->dropships = optional(Locations::getStoreDropships($this->storeId))->toArray() ?? [];
+        $this->dropships = collect($this->dropships);
+    }
+
+
+    /**
+     * @param $enitureDropshipId
+     * @return mixed|null
+     */
+    public function getRtsqDropshipId($enitureDropshipId)
+    {
+        if (blank($enitureDropshipId) || $enitureDropshipId == 0) {
+            return null;
+        }
+        if (!$this->dropships instanceof Collection) {
+            return null;
+        }
+        $dropship = $this->dropships->where('eniture_dropship_id', $enitureDropshipId)->first();
+        if (blank($dropship)) {
+            return null;
+        }
+        return $dropship['id'];
+
+    }
+
+
+    public function updateSyncStatusDb($status)
+    {
+        SyncProduct::addOrUpdateStatus($this->storeId, $status);
+    }
+
+
+    public function sendConfirmationMail()
+    {
+        Mail::to($this->receiverEmail)->send(new SyncProductsConfirmationMail());
+    }
+
+
+    /**
+     * @param Request $request
+     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     */
+    public function getSyncStatus(Request $request)
+    {
+        $storeId = $request['store_id'];
+        $shop = $request['store_url'];
+        $shopDetails = (new ShopifyFunctions())->getShopDetails($shop);
+        $shopDetails = (new CurlRequest())->enSingleCurlRequest($shopDetails['endpoint'],
+            $shopDetails['request'], $shopDetails['headers'], $shopDetails['method'], false);
+        $shopDetails = jsonDecode($shopDetails['response'], true);
+        $shopEmail = $shopDetails['shop']['email'] ?? null;
+        $status = SyncProduct::getStatus($storeId);
+        return responseContent(arrayOfResponse(false, '', ['email' => $shopEmail, 'status' => $status]));
+
+    }
+}
+

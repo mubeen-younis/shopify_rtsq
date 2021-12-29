@@ -107,7 +107,48 @@ class Locations extends Model
 
     public static function saveDropshipFromImportProducts($details)
     {
-        $additionals['nickname'] = $details['nickname'] ?? null;
+        $location = new self();
+        $location->uuid = Str::orderedUuid()->toString();
+        $location->nickname = $details['nickname'];
+        $location->store_id = $details['store_id'];
+        $location->type = Constant::DROPSHIP;
+        $location->zip_code = $details['zip_code'];
+        $location->city = $details['city'];
+        $location->state = $details['state'];
+        $location->country = $details['country'];
+        $location->additionals = jsonEncode(self::getAdditionals($details['nickname'] ?? null));
+        $location->save();
+        return $location;
+    }
+
+    public static function saveEnitureStoreDropship($storeId, $details)
+    {
+        $location = self::where(['store_id' => $storeId,
+            'type' => Constant::DROPSHIP,
+            'zip_code' => $details['zip'],
+            'city' => $details['city'],
+            'state' => $details['state'],
+        ])->first();
+        if ($location === null) {
+            $location = new self();
+            $location->uuid = Str::orderedUuid()->toString();
+            $location->additionals = jsonEncode(self::getAdditionals($details['nick_name'] ?? null));
+        }
+        $location->eniture_dropship_id = $details['id'];
+        $location->nickname = $details['nick_name'];
+        $location->store_id = $storeId;
+        $location->type = Constant::DROPSHIP;
+        $location->zip_code = $details['zip'];
+        $location->city = $details['city'];
+        $location->state = $details['state'];
+        $location->country = $details['country'];
+        $location->save();
+        return $location;
+    }
+
+    public static function getAdditionals($nickname)
+    {
+        $additionals['nickname'] = $nickname;
         $additionals['instore_pickup'] = false;
         $additionals['local_delivery'] = false;
         $additionals['suppress_rates'] = false;
@@ -118,18 +159,7 @@ class Locations extends Model
         $additionals['local_delivery_data']['postalCodes'] = null;
         $additionals['local_delivery_data']['local_delivery_fee'] = null;
         $additionals['local_delivery_data']['checkout_description'] = null;
-        $location = new self();
-        $location->uuid = Str::orderedUuid()->toString();
-        $location->nickname = $details['nickname'];
-        $location->store_id = $details['store_id'];
-        $location->type = Constant::DROPSHIP;
-        $location->zip_code = $details['zip_code'];
-        $location->city = $details['city'];
-        $location->state = $details['state'];
-        $location->country = $details['country'];
-        $location->additionals = jsonEncode($additionals);
-        $location->save();
-        return $location;
+        return $additionals;
     }
 
 
