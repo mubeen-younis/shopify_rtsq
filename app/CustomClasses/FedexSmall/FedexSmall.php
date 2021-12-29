@@ -166,7 +166,7 @@ class FedexSmall extends CarrierProviders
             'fedex_select_all' => false,
             'hazardous_enabled' => false,
             'number_of_options' => '1',
-            'domestic_select_all' => false,
+            'domestic_select_all' => true,
             'one_rate_select_all' => false,
             'hold_at_terminal_price' => NULL,
             'always_lift_gate_pickup' => false,
