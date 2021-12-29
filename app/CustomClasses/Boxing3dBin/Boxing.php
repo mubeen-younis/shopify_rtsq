@@ -62,10 +62,6 @@ class Boxing
         $this->setUspsPckgEligAndUspsBoxes();
         $this->setPackagingRequest();
 
-        if (empty($this->packagingRequest)) {
-            return ['error' => 'Packaging Request is Empty ' . $this->shopId];
-        }
-
         $this->getAndSet3dBinResponse();
         return $this->finalBoxesForWs;
     }
