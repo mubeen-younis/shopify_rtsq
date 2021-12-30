@@ -66,7 +66,7 @@ class UpsSmall extends CarrierProviders
 
     public static function defaultQuoteSettings()
     {
-        return array(
+        return array_merge(self::getProvidersCommonQuoteSettings(), array(
             'markups' =>
                 array(
                     'shopify_UPS_Ground_mark' => NULL,
@@ -125,11 +125,6 @@ class UpsSmall extends CarrierProviders
             'international_select_all' => true,
             'number_of_transit_days' => NULL,
             'show_delivery_estimate' => false,
-            'delivery_estimate_options' => 2,
-            'order_cut_off_time' => '',
-            'fulfillment_offset_days' => '',
-            'all_week_days_select' => true,
-            'week_days' => [1, 2, 3, 4, 5],
             'weight_of_handling_unit' => NULL,
             'offer_lift_gate_delivery' => false,
             'air_hazardous_material_fee' => NULL,
@@ -138,7 +133,8 @@ class UpsSmall extends CarrierProviders
             'ground_hazardous_material_fee' => NULL,
             'always_quote_lift_gate_delivery' => false,
             'ground_transit_time_restriction' => 1,
-        );
+        )
+            );
     }
 
 

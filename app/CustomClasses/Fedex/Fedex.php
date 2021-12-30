@@ -63,29 +63,27 @@ class Fedex extends CarrierProviders
 
     public static function defaultQuoteSettings()
     {
-        return array(
-            'label_as' => 'Fedex',
-            'show_delivery_estimate' => true,
-            'fedex_select_all' => false,
-            'fedex_freight_economy' => true,
-            'fedex_freight_priority' => false,
-            'delivery_estimate_options' => 2,
-            'order_cut_off_time' => '',
-            'fulfillment_offset_days' => '',
-            'all_week_days_select' => true,
-            'week_days' => [1, 2, 3, 4, 5],
-            'always_quote_lift_gate_delivery' => false,
-            'offer_lift_gate_delivery' => false,
-            'auto_detected_residential_addresses_Lfg' => false,
-            'hold_at_terminal' => false,
-            'hold_at_terminal_price' => '',
-            'weight_of_handling_unit' => '',
-            'max_weight_per_handling_unit' => '',
-            'handling_fee' => '',
-            'account_discount' => 1,
-            'incentive_discount_percentage' => '',
-            'quote_details' => 1
+        return array_merge(self::getProvidersCommonQuoteSettings(),
+            array(
+                'label_as' => 'Fedex',
+                'show_delivery_estimate' => true,
+                'fedex_select_all' => false,
+                'fedex_freight_economy' => true,
+                'fedex_freight_priority' => false,
+                'always_quote_lift_gate_delivery' => false,
+                'offer_lift_gate_delivery' => false,
+                'auto_detected_residential_addresses_Lfg' => false,
+                'hold_at_terminal' => false,
+                'hold_at_terminal_price' => '',
+                'weight_of_handling_unit' => '',
+                'max_weight_per_handling_unit' => '',
+                'handling_fee' => '',
+                'account_discount' => 1,
+                'incentive_discount_percentage' => '',
+                'quote_details' => 1,
+            )
         );
+
     }
 
 
