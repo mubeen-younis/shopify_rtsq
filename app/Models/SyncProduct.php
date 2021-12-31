@@ -20,7 +20,7 @@ class SyncProduct extends Model
         $sync->save();
     }
 
-    public function getStatus($storeId)
+    public static function getStatus($storeId)
     {
         return optional(self::where('store_id', $storeId)->first())->queue_status ?? false;
     }

@@ -39,7 +39,7 @@ class ProductSyncController extends Controller
         $this->updateSyncStatusDb(true);
         SyncProductsJob::dispatch($storeId, $shop, $receiverEmail);
         $message = 'Syncing process started! Will notify you when the syncing process is completed';
-        return responseContent(arrayOfResponse(false, $message));
+        return responseContent(arrayOfResponse(false, $message, ['status' => 1]));
     }
 
 
