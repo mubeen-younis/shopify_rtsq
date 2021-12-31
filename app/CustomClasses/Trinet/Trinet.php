@@ -60,12 +60,9 @@ class Trinet extends CarrierProviders
 
     public static function defaultQuoteSettings()
     {
-        return array(
-            'delivery_estimate_options' => 2,
-            'order_cut_off_time' => '',
-            'fulfillment_offset_days' => '',
-            'all_week_days_select' => true,
-            'week_days' => [1, 2, 3, 4, 5],
+        return array_merge(
+            self::getProvidersCommonQuoteSettings(),
+            array(
             'handling_fee' => null,
             'quote_details' => 1,
             'services' => array(
@@ -95,6 +92,7 @@ class Trinet extends CarrierProviders
             'hazardous_enabled' => false,
             'fedex_select_all' => true,
             'purolator_select_all' => true,
+            )
         );
     }
 

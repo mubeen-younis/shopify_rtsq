@@ -66,7 +66,7 @@ class FedexSmall extends CarrierProviders
 
     public static function defaultQuoteSettings()
     {
-        return array(
+        return array_merge(self::getProvidersCommonQuoteSettings(), array(
             'show_delivery_estimate' => true,
             'handling_fee' => NULL,
             'quote_details' => 1,
@@ -140,18 +140,6 @@ class FedexSmall extends CarrierProviders
                     'HOME_DELIVERY_DATE_CERTAIN' => NULL,
                 ),
             'international_service_description' => NULL,
-            'delivery_estimate_options' => 2,
-            'order_cut_off_time' => NULL,
-            'fulfillment_offset_days' => NULL,
-            'all_week_days_select' => true,
-            'week_days' =>
-                array(
-                    0 => 1,
-                    1 => 2,
-                    2 => 3,
-                    3 => 4,
-                    4 => 5,
-                ),
             'number_of_transit_days' => NULL,
             'ground_transit_time_restriction' => 1,
             'only_quote_ground_hazardous' => false,
@@ -166,13 +154,13 @@ class FedexSmall extends CarrierProviders
             'fedex_select_all' => false,
             'hazardous_enabled' => false,
             'number_of_options' => '1',
-            'domestic_select_all' => false,
+            'domestic_select_all' => true,
             'one_rate_select_all' => false,
             'hold_at_terminal_price' => NULL,
             'always_lift_gate_pickup' => false,
             'international_select_all' => false,
             'incentive_discount_percentage' => NULL,
-
+        )
         );
     }
 

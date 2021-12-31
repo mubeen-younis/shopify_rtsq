@@ -60,22 +60,22 @@ class Usps extends CarrierProviders
     public static function defaultQuoteSettings()
     {
         return array(
-            'domestic_select_all' => false,
-            'international_select_all' => false,
+            'domestic_select_all' => true,
+            'international_select_all' => true,
             'services' => array(
                 'domestic' => array(
-                    'FCM' => false,
-                    'PME' => false,
-                    'PM' => false,
-                    'PMFR' => false,
-                    'RG' => false,
+                    'FCM' => true,
+                    'PME' => true,
+                    'PM' => true,
+                    'PMFR' => true,
+                    'RG' => true,
                 ),
 
                 'international' => array(
-                    'PMIE' => false,
-                    'PMI' => false,
-                    'PMIFRB' => false,
-                    'FCPIS' => false,
+                    'PMIE' => true,
+                    'PMI' => true,
+                    'PMIFRB' => true,
+                    'FCPIS' => true,
                 ),
             ),
             'markups' => array(
