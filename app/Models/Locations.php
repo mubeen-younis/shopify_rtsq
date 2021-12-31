@@ -134,8 +134,13 @@ class Locations extends Model
             $location->uuid = Str::orderedUuid()->toString();
             $location->additionals = jsonEncode(self::getAdditionals($details['nick_name'] ?? null));
         }
+        if (empty($details['nick_name'])) {
+            $nickname = $details['zip'] . '_' . $details['city'] . '_' . $details['state'];
+        } else {
+            $nickname = $details['nick_name'];
+        }
         $location->eniture_dropship_id = $details['id'];
-        $location->nickname = $details['nick_name'];
+        $location->nickname = $nickname;
         $location->store_id = $storeId;
         $location->type = Constant::DROPSHIP;
         $location->zip_code = $details['zip'];

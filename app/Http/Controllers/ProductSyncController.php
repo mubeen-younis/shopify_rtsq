@@ -93,7 +93,10 @@ class ProductSyncController extends Controller
             $filtArr['dropship_enabled'] = $product->dropship_enable ?? 0;
             $filtArr['dropship_location'] = $this->getRtsqDropshipId($product->dropship_location ?? null) ?? null;
             $filtArr['hazardous_enabled'] = $product->hazardous_enable ?? 0;
-            $filtArr['insurance'] = 0;
+            $additionalSettings = $this->getAdditionalSettings($product->additional_settings);
+            $filtArr['insurance'] = $additionalSettings['insurance'] ?? 0;
+            $filtArr['item_ship_as'] = $additionalSettings['item_ship_type'] ?? 0;
+            $filtArr['allow_vertically'] = $additionalSettings['allow_v'] ?? 0;
             $filtArr['store_id'] = $this->storeId;
             $filtArr['settings'] = jsonEncode([]);
             $productVariants[] = $filtArr;
@@ -155,6 +158,24 @@ class ProductSyncController extends Controller
     public function updateSyncStatusDb($status)
     {
         SyncProduct::addOrUpdateStatus($this->storeId, $status);
+    }
+
+    public function getAdditionalSettings($settings)
+    {
+        if (blank($settings)) {
+            return [];
+        }
+        $formattedSettings = [];
+        $addSettings = jsonDecode($settings, true);
+        if (blank($addSettings)) {
+            return [];
+        }
+
+        $formattedSettings['insurance'] = isset($addSettings['insurance_enable']) ? (int)$addSettings['insurance_enable'] : 0;
+        $formattedSettings['allow_v'] = isset($addSettings['boxing']['allow_v_rotate']) ? (int)$addSettings['boxing']['allow_v_rotate'] : 0;
+        $formattedSettings['item_ship_type'] = isset($addSettings['boxing']['own_ship_package']) && $addSettings['boxing']['own_ship_package'] == 1 ?
+            1 : (isset($addSettings['boxing']['multi_ship_package']) && $addSettings['boxing']['multi_ship_package'] == 1 ? 2 : 0);
+        return $formattedSettings;
     }
 
 
