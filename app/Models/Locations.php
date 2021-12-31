@@ -129,16 +129,17 @@ class Locations extends Model
             'city' => $details['city'],
             'state' => $details['state'],
         ])->first();
-        if ($location === null) {
-            $location = new self();
-            $location->uuid = Str::orderedUuid()->toString();
-            $location->additionals = jsonEncode(self::getAdditionals($details['nick_name'] ?? null));
-        }
         if (empty($details['nick_name'])) {
             $nickname = $details['zip'] . '_' . $details['city'] . '_' . $details['state'];
         } else {
             $nickname = $details['nick_name'];
         }
+        if ($location === null) {
+            $location = new self();
+            $location->uuid = Str::orderedUuid()->toString();
+            $location->additionals = jsonEncode(self::getAdditionals($nickname));
+        }
+
         $location->eniture_dropship_id = $details['id'];
         $location->nickname = $nickname;
         $location->store_id = $storeId;
