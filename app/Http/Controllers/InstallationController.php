@@ -161,8 +161,9 @@ class InstallationController extends Controller
         try {
             $storeUrl = $request->store_url;
             $enitureUrl = Endpoints::getEnitureAppCheckUrl();
-            $response = (new CurlRequest())->enSingleCurlRequest($enitureUrl, jsonEncode(['shop'=>$storeUrl]),
+            $response = (new CurlRequest())->enSingleCurlRequest($enitureUrl, jsonEncode(['shop' => $storeUrl]),
                 [], 'POST', false);
+            Log::info('Is App installed on Store ' . $storeUrl . '  Response' . jsonEncode($response));
             $response = jsonDecode($response['response'], true);
             if (blank($response)) {
                 return responseContent(arrayOfResponse(true, 'No response in request'));
