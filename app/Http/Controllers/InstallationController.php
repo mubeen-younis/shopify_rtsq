@@ -162,7 +162,7 @@ class InstallationController extends Controller
             $storeUrl = $request->store_url;
             $enitureUrl = Endpoints::getEnitureAppCheckUrl() . $storeUrl;
             $response = (new CurlRequest())->enSingleCurlRequest($enitureUrl, [],
-                [], 'GET', false);
+                [], 'POST', false);
             $response = jsonDecode($response['response'], true);
             if (blank($response)) {
                 return responseContent(arrayOfResponse(true, 'No response in request'));
