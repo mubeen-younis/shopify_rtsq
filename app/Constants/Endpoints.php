@@ -244,7 +244,7 @@ class Endpoints
         } elseif (App::environment('staging')) {
             return "https://sws.eniture-qa.com/api/checkAppInstalled";
         } else {
-            return '"https://sws.eniture.com/api/checkAppInstalled"';
+            return "https://sws.eniture.com/api/checkAppInstalled";
         }
     }
 }
