@@ -159,14 +159,12 @@ class InstallationController extends Controller
     public function isEnitureAppInstalled(Request $request)
     {
         try {
+
             $storeUrl = $request->store_url;
             $enitureUrl = Endpoints::getEnitureAppCheckUrl();
-            $headers = array(
-                "Content-Type: application/json",
-            );
-            $response = (new CurlRequest())->enSingleCurlRequest($enitureUrl, jsonEncode(['shop' => $storeUrl]),
-                $headers, 'POST', false);
-            Log::info('Is Eniture App installed on Store ' . $storeUrl . '  Response' . jsonEncode($response));
+            $response = (new CurlRequest())->enSingleCurlRequest($enitureUrl, ['shop' => $storeUrl],
+                [], 'POST', false);
+            Log::info('Is Enitures App installed on Store ' . $storeUrl . '  Response' . jsonEncode($response));
             $response = jsonDecode($response['response'], true);
             if (blank($response)) {
                 return responseContent(arrayOfResponse(true, 'No response in request'));
