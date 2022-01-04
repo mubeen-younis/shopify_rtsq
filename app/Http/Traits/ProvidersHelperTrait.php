@@ -424,4 +424,15 @@ trait ProvidersHelperTrait
         $noOfRowsAffected = DB::table('product_settings')->upsert($productVariants, 'variant_id');
         dd(123, $noOfRowsAffected);
     }
+
+    public static function getProvidersCommonQuoteSettings()
+    {
+        return array(
+            'delivery_estimate_options' => 2,
+            'order_cut_off_time' => '',
+            'fulfillment_offset_days' => '',
+            'all_week_days_select' => true,
+            'week_days' => [1, 2, 3, 4, 5],
+        );        
+    }
 }

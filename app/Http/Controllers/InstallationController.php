@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Constants\Constant;
+use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
 use App\CustomClasses\Webhooks\CarrierService;
@@ -152,6 +153,31 @@ class InstallationController extends Controller
         } else {
             Log::info(' Not Valid Request   ' . jsonEncode($request->all()));
             return responseContent(arrayOfResponse(true, 'Not Valid Request'));
+        }
+    }
+
+    public function isEnitureAppInstalled(Request $request)
+    {
+        try {
+
+            $storeUrl = $request->store_url;
+            $enitureUrl = Endpoints::getEnitureAppCheckUrl();
+            $response = (new CurlRequest())->enSingleCurlRequest($enitureUrl, ['shop' => $storeUrl],
+                [], 'POST', false);
+            Log::info('Is Enitures App installed on Store ' . $storeUrl . '  Response' . jsonEncode($response));
+            $response = jsonDecode($response['response'], true);
+            if (blank($response)) {
+                return responseContent(arrayOfResponse(true, 'No response in request'));
+            }
+            if (isset($response['is_installed']) && $response['is_installed'] == 1) {
+                return responseContent(arrayOfResponse(false, 'Eniture App installed'));
+            }
+            return responseContent(arrayOfResponse(true, 'Eniture App not installed'));
+
+        } catch (\Exception $exception) {
+            Log::info(' Exception on getting eniture app check   ' . jsonEncode($exception->getTraceAsString()));
+            return responseContent(arrayOfResponse(true, 'Something went wrong'));
+
         }
     }
 
