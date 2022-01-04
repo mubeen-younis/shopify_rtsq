@@ -160,8 +160,8 @@ class InstallationController extends Controller
     {
         try {
             $storeUrl = $request->store_url;
-            $enitureUrl = Endpoints::getEnitureAppCheckUrl() . $storeUrl;
-            $response = (new CurlRequest())->enSingleCurlRequest($enitureUrl, [],
+            $enitureUrl = Endpoints::getEnitureAppCheckUrl();
+            $response = (new CurlRequest())->enSingleCurlRequest($enitureUrl, jsonEncode(['shop'=>$storeUrl]),
                 [], 'POST', false);
             $response = jsonDecode($response['response'], true);
             if (blank($response)) {

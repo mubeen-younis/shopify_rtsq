@@ -240,11 +240,11 @@ class Endpoints
     public static function getEnitureAppCheckUrl()
     {
         if (App::environment('local')) {
-            return "https://sws.eniture-dev3.com/api/checkAppInstalled?shop=";
+            return "https://sws.eniture-dev3.com/api/checkAppInstalled";
         } elseif (App::environment('staging')) {
-            return "https://sws.eniture-qa.com/api/checkAppInstalled?shop=";
+            return "https://sws.eniture-qa.com/api/checkAppInstalled";
         } else {
-            return '"https://sws.eniture.com/api/checkAppInstalled?shop="';
+            return '"https://sws.eniture.com/api/checkAppInstalled"';
         }
     }
 }
