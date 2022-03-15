@@ -76,9 +76,10 @@ class InstallationController extends Controller
     public function installAppFromShopify(Request $request)
     {
         $shop = $request->shop;
-        $shop = $request->shop;
         $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
+        Log::info('Installation request from shopify ' . json_encode($request->all()));
         if ($this->validateIncomingRequest($request->all(), $clientSecret)) {
+            Log::info('Installation request from shopify approved');
             $storeWhere = ['store_url' => $shop, 'status' => 1];
             if (Store::where($storeWhere)->exists()) {
                 Log::info('Store exist');
@@ -91,10 +92,10 @@ class InstallationController extends Controller
                 Log::info('Store does not exist in DB');
                 return (arrayOfResponse(true, 'Shop does not exist', []));
             }
-        }/*else{
+        } else {
+            Log::info('Installation request from shopify declined');
             return (arrayOfResponse(true, 'Not validated shopify request', []));
-
-        }*/
+        }
 
     }
 
