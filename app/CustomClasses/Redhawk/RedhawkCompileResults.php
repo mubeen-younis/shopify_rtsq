@@ -92,7 +92,7 @@ class RedhawkCompileResults extends Redhawk
         }
         foreach ($originsRatesresponse as $locId => $rhCarrierRates) {
             $rhCarrierRates = jsonDecode($rhCarrierRates);
-            Log::info('FreightQuote Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($rhCarrierRates));
+            Log::info('Redhawk Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($rhCarrierRates));
             if (self::isErrorExists($rhCarrierRates)) {
                 return [];
             }
@@ -250,7 +250,7 @@ class RedhawkCompileResults extends Redhawk
     public static function isErrorExists($ratesResponse)
     {
         if (isset($ratesResponse->severity) && $ratesResponse->severity == "ERROR") {
-            Log::info('FreightQuote Rates Error ' . jsonEncode($ratesResponse->Message));
+            Log::info('Redhawk Rates Error ' . jsonEncode($ratesResponse->Message));
             return true;
         }
         return false;

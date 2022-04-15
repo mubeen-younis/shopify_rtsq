@@ -303,6 +303,7 @@ class Boxing
      */
     public function getItems($itemsDetail, $locId, $provider = null)
     {
+        // TODO : Need to cater weight based packaging
         $items = [];
         foreach ($itemsDetail as $item) {
             /*
@@ -332,6 +333,7 @@ class Boxing
 
     public function getProviderItems($itemsDetail, $locId, $provider = null)
     {
+        // TODO: Need to skip packaging if weight based
         $items = [];
         switch ($provider) {
             case "FedexSmall":

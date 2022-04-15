@@ -32,6 +32,8 @@ class QuoteController extends Controller
 
     public $destination = [];
     public $originWithItems = [];
+    public $isDestinationPoBox = false;
+    public $noRatesIfAdrPoBOx = false;
     public $installedAddons = [];
     public $requestPayload;
     public $installedProviders;
@@ -61,6 +63,7 @@ class QuoteController extends Controller
      */
     public function getQuote(Request $request)
     {
+
         Log::info('Quote Request Payload' . jsonEncode($request->all()));
         $this->requestPayload = $request->all();
         $this->shop = $this->requestPayload['shop'];
@@ -86,6 +89,12 @@ class QuoteController extends Controller
         }
         // Setting address residential flafg and residential settings
         $this->setAddressResidentialSettingsAndResFlag();
+        $this->isDestinationPoBox = $this->destinationIsPOBox();
+
+        if ($this->noRatesIfAdrPoBOx && $this->isDestinationPoBox) {
+            Log::info('No rates on post box office address: ' . $this->shopId);
+            return [];
+        }
         // Setting Location Groups and Hazardous shipment
         $this->setItemsLocationGroupsAndHazFlag();
         if (blank($this->originWithItems)) {
@@ -394,13 +403,27 @@ class QuoteController extends Controller
         }
         // Setting Residential Settings
         $this->residentialSettings = jsonDecode($residentialSettings['settings'], true);
+        if ($this->residentialSettings['return_rates_if_post_office_address']) {
+            $this->noRatesIfAdrPoBOx = true;
+        }
 
         if ($this->residentialSettings['always_quote_residential_delivery']) {
             $this->isDestResidential = true;
             return true;
         }
+
         // Setting Residential Flag
         $this->isDestResidential = $this->autoResidential = ResidentialSettings::autoDetectResidential($this->residentialSettings, $this->destination, $this->shop);
+    }
+
+    public function destinationIsPOBox()
+    {
+        return strpos(strtolower($this->destination['address1']), 'po box') !== false
+            || strpos(strtolower($this->destination['address1']), 'post office box') !== false
+            || strpos(strtolower($this->destination['address1']), 'p.o. box') !== false
+            || strpos(strtolower($this->destination['address2']), 'po box') !== false
+            || strpos(strtolower($this->destination['address2']), 'post office box') !== false
+            || strpos(strtolower($this->destination['address2']), 'po box') !== false;
     }
 
 
