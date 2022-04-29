@@ -403,11 +403,11 @@ class QuoteController extends Controller
         }
         // Setting Residential Settings
         $this->residentialSettings = jsonDecode($residentialSettings['settings'], true);
-        if ($this->residentialSettings['return_rates_if_post_office_address']) {
+        if (isset($this->residentialSettings['return_rates_if_post_office_address']) && $this->residentialSettings['return_rates_if_post_office_address']) {
             $this->noRatesIfAdrPoBOx = true;
         }
 
-        if ($this->residentialSettings['always_quote_residential_delivery']) {
+        if (isset($this->residentialSettings['always_quote_residential_delivery']) && $this->residentialSettings['always_quote_residential_delivery']) {
             $this->isDestResidential = true;
             return true;
         }
