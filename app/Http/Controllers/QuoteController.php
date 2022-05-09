@@ -33,7 +33,7 @@ class QuoteController extends Controller
     public $destination = [];
     public $originWithItems = [];
     public $isDestinationPoBox = false;
-    public $noRatesIfAdrPoBOx = false;
+    public $noRatesIfAdrPoBox = false;
     public $installedAddons = [];
     public $requestPayload;
     public $installedProviders;
@@ -90,11 +90,6 @@ class QuoteController extends Controller
         // Setting address residential flafg and residential settings
         $this->setAddressResidentialSettingsAndResFlag();
         $this->isDestinationPoBox = $this->destinationIsPOBox();
-
-        if ($this->noRatesIfAdrPoBOx && $this->isDestinationPoBox) {
-            Log::info('No rates on post box office address: ' . $this->shopId);
-            return [];
-        }
         // Setting Location Groups and Hazardous shipment
         $this->setItemsLocationGroupsAndHazFlag();
         if (blank($this->originWithItems)) {
@@ -298,6 +293,11 @@ class QuoteController extends Controller
                 Log::info('Class Not Found Providers Request' . $providerClass);
                 continue;
             }
+            /*Added this condition to exclude USPS from no rates on po box address*/
+            // Ticket#
+            if (($this->noRatesIfAdrPoBox && $this->isDestinationPoBox) && $providerName != "Usps") {
+                continue;
+            }
             //Fedex-1[32550]
             //Fedex-1[32555]
             $providerRequestArr = $providerClass::getProviderQuoteRequest($provider, getObjectData($this, []));
@@ -404,7 +404,7 @@ class QuoteController extends Controller
         // Setting Residential Settings
         $this->residentialSettings = jsonDecode($residentialSettings['settings'], true);
         if (isset($this->residentialSettings['return_rates_if_post_office_address']) && $this->residentialSettings['return_rates_if_post_office_address']) {
-            $this->noRatesIfAdrPoBOx = true;
+            $this->noRatesIfAdrPoBox = true;
         }
 
         if (isset($this->residentialSettings['always_quote_residential_delivery']) && $this->residentialSettings['always_quote_residential_delivery']) {
