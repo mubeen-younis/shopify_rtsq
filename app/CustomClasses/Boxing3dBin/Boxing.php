@@ -267,6 +267,7 @@ class Boxing
             $bins[$boxId]['id'] = $boxId;
             $maxWeight = !empty($box['max_weight']) ? (!empty($box['box_weight']) ? $box['max_weight'] - $box['box_weight'] : $box['max_weight']) : '';
             $bins[$boxId]['max_wg'] = $maxWeight;
+            $bins[$boxId]['box_fee'] = $box['fee'] ?? '';
             // $bins[$boxId]['box_weight'] = $box['box_weight'] ?? '';
         }
         return $bins;
@@ -289,6 +290,7 @@ class Boxing
             $bins[$boxId]['id'] = $boxId;
             $maxWeight = !empty($box['max_weight']) ? (!empty($box['box_weight']) ? $box['max_weight'] - $box['box_weight'] : $box['max_weight']) : '';
             $bins[$boxId]['max_wg'] = $maxWeight;
+            $bins[$boxId]['box_fee'] = $box['fee'] ?? '';
             // $bins[$boxId]['box_weight'] = $box['box_weight'] ?? '';
         }
         return $bins;

@@ -31,9 +31,9 @@ class UpsSmallCompileResults extends UpsSmall
     public $isShipmentInternational;
     public $destination;
     public $isShipmentHazardous;
-    public $oneRateLabel = "FedEx One Rate ";
     public $cheapestRateFromShipment;
     public $packagingEnabled;
+    public $itemsPackaging;
 
     public function __construct()
     {
@@ -48,6 +48,7 @@ class UpsSmallCompileResults extends UpsSmall
         $this->destination = [];
         $this->cheapestRateFromShipment = [];
         $this->packagingEnabled = false;
+        $this->itemsPackaging = [];
 
     }
 
@@ -67,6 +68,7 @@ class UpsSmallCompileResults extends UpsSmall
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->packagingEnabled = $objectData['packagingEnabled'] ?? false;
+        $this->itemsPackaging= $objectData['itemsPackaging'] ?? [];
         $this->destination = $objectData['destination'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
         $quoteSettings = optional(QuoteSettings::getQuoteSettingsByInsId($providerId))->toArray();
