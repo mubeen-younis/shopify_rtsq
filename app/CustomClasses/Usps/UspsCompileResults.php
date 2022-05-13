@@ -3,6 +3,7 @@
 namespace App\CustomClasses\Usps;
 
 use App\Http\Traits\ProvidersHelperTrait;
+use App\Models\BoxSizes;
 use App\Models\QuoteSettings;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -28,9 +29,9 @@ class UspsCompileResults extends Usps
     public $isShipmentInternational;
     public $destination;
     public $isShipmentHazardous;
-    public $oneRateLabel = "FedEx One Rate ";
     public $cheapestRateFromShipment;
     public $packagingEnabled;
+    public $itemsPackaging;
 
     public function __construct()
     {
@@ -44,6 +45,7 @@ class UspsCompileResults extends Usps
         $this->destination = [];
         $this->cheapestRateFromShipment = [];
         $this->packagingEnabled = false;
+        $this->itemsPackaging = [];
 
     }
 
@@ -63,6 +65,7 @@ class UspsCompileResults extends Usps
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->packagingEnabled = $objectData['packagingEnabled'] ?? false;
+        $this->itemsPackaging = $objectData['itemsPackaging'] ?? [];
         $this->destination = $objectData['destination'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
         $quoteSettings = optional(QuoteSettings::getQuoteSettingsByInsId($providerId))->toArray();
@@ -137,8 +140,13 @@ class UspsCompileResults extends Usps
     {
         Log::info('Usps Express Response  : ' . jsonEncode($ratesResponse));
         $shipmentRates = [];
+        $boxesFee = $this->getBoxesFeeFromPackaging($locId);
         foreach ($ratesResponse as $type => $servicesResponse) {
-            $requestParams = ['req_type' => $type, 'locId' => $locId, 'originAndItems' => $originAndItems];
+            $requestParams = ['req_type' => $type,
+                'locId' => $locId,
+                'originAndItems' => $originAndItems,
+                'boxesFee' => $boxesFee
+            ];
 
             if (self::isErrorExists($servicesResponse)) {
                 continue;
@@ -177,7 +185,8 @@ class UspsCompileResults extends Usps
             $markuppedPrice = $this->addCarrierServiceMarkupVal($monetaryValue, $serviceDetail->serviceId);
             $price = $this->addHandlingFee($markuppedPrice, $this->quoteSettings['handling_fee'] ?? 0);
             $price = $this->addHazardousFee($serviceDetail->serviceId, $price, $this->isShipmentHazardous, $this->quoteSettings);
-
+            $boxType = $this->getBoxCodeFromService($params['req_type']) ?? null;
+            $price = $this->addBoxFeeinQuotes($price, $boxType, $params['boxesFee']);
             if ($this->isServiceEnabled($serviceDetail->serviceId, $activeServices)) {
                 $nameCond = array();
 
@@ -386,6 +395,98 @@ class UspsCompileResults extends Usps
                 break;
         }
         return $boxCode;
+    }
+
+    public function getBoxesFeeFromPackaging($locId)
+    {
+        $boxesFeeArr = [];
+        $shipmentPackaging = $this->itemsPackaging[$locId] ?? [];
+        $customBoxes = $shipmentPackaging['customBoxes']['boxes'] ?? [];
+        $uFlatBoxes = $shipmentPackaging['UFLAT']['boxes'] ?? [];
+        $umebBoxes = $shipmentPackaging['UMEB']['boxes'] ?? [];
+        $upmbBoxes = $shipmentPackaging['UPMB']['boxes'] ?? [];
+
+        // For Custom Boxes
+        if (!blank($customBoxes)) {
+            $customBoxesFee = 0;
+            foreach ($customBoxes as $box) {
+                $boxId = $box['bin_data']['id'] ?? null;
+                if (!blank($boxId)) {
+                    $customBoxesFee += BoxSizes::getBoxFee($boxId);
+                }
+            }
+            $boxesFeeArr['customBoxes'] = $customBoxesFee;
+        }
+
+        // For UFLAT Boxes
+        if (!blank($uFlatBoxes)) {
+            $uFlatBoxesFee = 0;
+            foreach ($uFlatBoxes as $box) {
+                $boxId = $box['bin_data']['id'] ?? null;
+                if (!blank($boxId)) {
+                    $uFlatBoxesFee += BoxSizes::getBoxFee($boxId);
+                }
+            }
+            $boxesFeeArr['UFLAT'] = $uFlatBoxesFee;
+        }
+
+        // For UMEB Boxes
+        if (!blank($umebBoxes)) {
+            $umebBoxesFee = 0;
+            foreach ($umebBoxes as $box) {
+                $boxId = $box['bin_data']['id'] ?? null;
+                if (!blank($boxId)) {
+                    $umebBoxesFee += BoxSizes::getBoxFee($boxId);
+                }
+            }
+            $boxesFeeArr['UMEB'] = $umebBoxesFee;
+        }
+
+        // For UPMB Boxes
+        if (!blank($upmbBoxes)) {
+            $upmbBoxesFee = 0;
+            foreach ($upmbBoxes as $box) {
+                $boxId = $box['bin_data']['id'] ?? null;
+                if (!blank($boxId)) {
+                    $upmbBoxesFee += BoxSizes::getBoxFee($boxId);
+                }
+            }
+            $boxesFeeArr['UPMB'] = $upmbBoxesFee;
+        }
+        return $boxesFeeArr;
+    }
+
+    public function addBoxFeeinQuotes($price, $boxType, $boxesFee)
+    {
+
+        if ($boxType == "UFLAT") {
+            if (isset($boxesFee['UFLAT'])) {
+                return $price + $boxesFee['UFLAT'];
+            }
+        }
+
+        if ($boxType == "UPMB") {
+            if (isset($boxesFee['UPMB'])) {
+                return $price + $boxesFee['UPMB'];
+            } elseif (isset($boxesFee['customBoxes'])) {
+                return $price + $boxesFee['customBoxes'];
+            }
+        }
+
+        if ($boxType == "UMEB") {
+            if (isset($boxesFee['UMEB'])) {
+                return $price + $boxesFee['UMEB'];
+            } elseif (isset($boxesFee['customBoxes'])) {
+                return $price + $boxesFee['customBoxes'];
+            }
+        }
+
+        if ($boxType == "customBoxes") {
+            if (isset($boxesFee['customBoxes'])) {
+                return $price + $boxesFee['customBoxes'];
+            }
+        }
+        return $price;
     }
 
     public function setCheapestFromShipment($shipmentRates, $locId)

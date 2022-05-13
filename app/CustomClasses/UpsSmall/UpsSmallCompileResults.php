@@ -4,6 +4,7 @@
 namespace App\CustomClasses\UpsSmall;
 
 use App\Http\Traits\ProvidersHelperTrait;
+use App\Models\BoxSizes;
 use App\Models\QuoteSettings;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
@@ -68,7 +69,7 @@ class UpsSmallCompileResults extends UpsSmall
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->packagingEnabled = $objectData['packagingEnabled'] ?? false;
-        $this->itemsPackaging= $objectData['itemsPackaging'] ?? [];
+        $this->itemsPackaging = $objectData['itemsPackaging'] ?? [];
         $this->destination = $objectData['destination'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
         $quoteSettings = optional(QuoteSettings::getQuoteSettingsByInsId($providerId))->toArray();
@@ -92,11 +93,12 @@ class UpsSmallCompileResults extends UpsSmall
             $ratesResponse = jsonDecode($upsRates);
             $upsRates = optional($ratesResponse)->ups_rate ?? [];
             $servicesArr = [];
+            $boxesFee = $this->getBoxesFeeFromPackaging($locId, $servicesArr);
             foreach ($upsRates as $serviceCode => $serviceResponse) {
                 if (self::isErrorExists($serviceResponse)) {
                     continue;
                 }
-                $serviceTypeArr = $this->getServiceDetail($serviceResponse, $serviceCode, $ratesResponse, $activeServices, $locId, $originAndItems);
+                $serviceTypeArr = $this->getServiceDetail($serviceResponse, $serviceCode, $ratesResponse, $activeServices, $locId, $originAndItems, $boxesFee);
                 if (!blank($serviceTypeArr)) {
                     $servicesArr[] = $serviceTypeArr;
                 }
@@ -136,13 +138,14 @@ class UpsSmallCompileResults extends UpsSmall
     }
 
 
-    public function getServiceDetail($serviceDetail, $serviceCode, $ratesResponse, $activeServices, $locId, $originAndItems)
+    public function getServiceDetail($serviceDetail, $serviceCode, $ratesResponse, $activeServices, $locId, $originAndItems, $boxesFee)
     {
 
         $requestParams = ['code' => $serviceCode,
             'locId' => $locId,
             'originAndItems' => $originAndItems,
-            'ratesResponse' => $ratesResponse
+            'ratesResponse' => $ratesResponse,
+            'boxesFee' => $boxesFee
         ];
 
         return $this->setServiceRates($serviceDetail, $activeServices, $requestParams);
@@ -155,6 +158,7 @@ class UpsSmallCompileResults extends UpsSmall
         $locId = $params['locId'];
         $originAndItems = $params['originAndItems'];
         $serviceCode = $params['code'];
+        $boxesFee = $params['boxesFee'] ?? 0;
         $rateSource = $this->connectionSettings['rate_source'] ?? 1;
 
         $skipService = $this->skipService($serviceDetail, $serviceCode, $this->isShipmentHazardous);//we dont need to skip this service
@@ -165,6 +169,8 @@ class UpsSmallCompileResults extends UpsSmall
         $currencyCode = $this->getCurrencyCode($serviceCode, $rateSource, $serviceDetail);
         $markupPrice = $this->addCarrierServiceMarkupVal($price, $serviceCode);
         $price = $this->addHandlingFee($markupPrice, $this->quoteSettings['handling_fee'] ?? 0);
+        /*Adding boxes fee in quotes*/
+        $price = $price + $boxesFee;
         $price = $serviceCode != 'GFP' ? $this->addHazardousFee($serviceCode, $price, $this->isShipmentHazardous, $this->quoteSettings) : $price;
 
         if ($price > 0 && in_array($serviceCode, $activeServices)) {
@@ -587,6 +593,21 @@ class UpsSmallCompileResults extends UpsSmall
     function convertToCents($price)
     {
         return $price * 100;
+    }
+
+    public function getBoxesFeeFromPackaging($locId)
+    {
+        $boxesFee = 0;
+        $shipmentPackaging = $this->itemsPackaging[$locId] ?? [];
+        if (isset($shipmentPackaging['boxes']) && !blank($shipmentPackaging['boxes'])) {
+            foreach ($shipmentPackaging['boxes'] as $box) {
+                $boxId = $box['bin_data']['id'] ?? null;
+                if (!blank($boxId)) {
+                    $boxesFee += BoxSizes::getBoxFee($boxId);
+                }
+            }
+        }
+        return $boxesFee;
     }
 
     public

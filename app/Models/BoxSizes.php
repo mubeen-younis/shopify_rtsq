@@ -125,6 +125,11 @@ class BoxSizes extends Model
         return optional(self::where(['id' => $boxId])->first())->name ?? null;
     }
 
+    public static function getBoxFee($boxId)
+    {
+        return optional(self::where(['id' => $boxId])->first())->fee ?? 0;
+    }
+
 
     public static function getBoxesFromProductSettingsId($prodSettingsId)
     {
