@@ -173,6 +173,7 @@ class FedexSmallCompileResults extends FedexSmall
     {
         $locId = $params['locId'];
         $originAndItems = $params['originAndItems'];
+        $boxesFee = $params['boxesFee'] ?? [];
         $service = isset($serviceDetail->RatedShipmentDetails) ? $serviceDetail->RatedShipmentDetails : array('error' => 'error');
         $service = $this->ratedShipmentDetails($service);
         $service = reset($service);
@@ -197,6 +198,7 @@ class FedexSmallCompileResults extends FedexSmall
             $markuppedPrice = $this->addCarrierServiceMarkupVal($monetaryValue, $serviceDetail->ServiceType);
             $price = $this->addHandlingFee($markuppedPrice, $this->quoteSettings['handling_fee'] ?? 0);
             $price = $this->addHazardousFee($serviceDetail->ServiceType, $price, $this->isShipmentHazardous, $this->quoteSettings);
+            $price = $this->addBoxFeeinQuotes($price, $params['req_type'], $boxesFee);
 //            if (array_key_exists($serviceDetail->ServiceType, $activeServices)) {
             if ($this->isServiceEnabled($serviceDetail->ServiceType, $activeServices, $params['req_type'])) {
                 $nameCond = array();
@@ -567,6 +569,23 @@ class FedexSmallCompileResults extends FedexSmall
         }
 
         return $boxesFeeArr;
+    }
+
+
+    public function addBoxFeeinQuotes($price, $boxType, $boxesFee)
+    {
+
+        if ($boxType == Constant::ONE_RATE) {
+            if (isset($boxesFee['one_rate'])) {
+                return $price + $boxesFee['one_rate'];
+            }
+        }
+
+        if (isset($boxesFee['simple'])) {
+            return $price + $boxesFee['simple'];
+        }
+
+        return $price;
     }
 
     public function setCheapestFromShipment($shipmentRates, $locId)

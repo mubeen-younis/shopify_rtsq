@@ -308,28 +308,37 @@ class Boxing
         // TODO : Need to cater weight based packaging
         $items = [];
         foreach ($itemsDetail as $item) {
-            /*
-             * If item ship as ==0
-             * Means ON product settings customer havent selected item
-             * as ship own package or ship as multi pacakage*/
-            if ($item['item_ship_as'] == 0) {
-                $productSettingsId = $item['id'];
-                $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
-                /*
-            * If item ship as ==1
-            * Means ON product settings customer have selected item as own package
-                */
-            } elseif ($item['item_ship_as'] == 1) {
-                $this->setOwnPackagedItem($item, $locId);
-                /*
-           * If item ship as ==2
-           * Means ON product settings customer have selected item as multi package
-               */
-            } elseif ($item['item_ship_as'] == 2) {
-                $this->setMultiPackagedItem($item, $locId);
-            }
 
+            if (($item['length'] == null || $item['length'] == 0) ||
+                ($item['width'] == null || $item['width'] == 0) ||
+                ($item['height'] == null || $item['height'] == 0)
+            ) {
+                $this->setOwnPackagedItem($item, $locId, 'weight_based');
+            } else {
+                /*
+                 * If item ship as ==0
+                 * Means ON product settings customer havent selected item
+                 * as ship own package or ship as multi pacakage*/
+                if ($item['item_ship_as'] == 0) {
+                    $productSettingsId = $item['id'];
+                    $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
+                    /*
+                * If item ship as ==1
+                * Means ON product settings customer have selected item as own package
+                    */
+                } elseif ($item['item_ship_as'] == 1) {
+                    $this->setOwnPackagedItem($item, $locId);
+                    /*
+               * If item ship as ==2
+               * Means ON product settings customer have selected item as multi package
+                   */
+                } elseif ($item['item_ship_as'] == 2) {
+                    $this->setMultiPackagedItem($item, $locId);
+                }
+
+            }
         }
+
         return $items;
     }
 
@@ -420,15 +429,23 @@ class Boxing
     /**
      * @param $item
      * @param $locId
+     * * @param $type
      */
-    public function setOwnPackagedItem($item, $locId)
+    public function setOwnPackagedItem($item, $locId, $type = null)
     {
         for ($i = 0; $i < $item['quantity']; $i++) {
-            $boxDetail['length'] = $item['length'] ?? '';
-            $boxDetail['width'] = $item['width'] ?? '';
-            $boxDetail['height'] = $item['height'] ?? '';
+            if ($type == 'weight_based') {
+                $boxDetail['length'] = 0;
+                $boxDetail['width'] = 0;
+                $boxDetail['height'] = 0;
+            } else {
+                $boxDetail['length'] = $item['length'] ?? '';
+                $boxDetail['width'] = $item['width'] ?? '';
+                $boxDetail['height'] = $item['height'] ?? '';
+            }
+
             $boxDetail['weight'] = $item['weight'] ?? '';
-            $boxDetail['id'] = 'own_package';
+            $boxDetail['id'] = $type == null ? 'own_package' : 'weight_based';
 
             $itemDetail = $boxDetail;
             $itemDetail['id'] = $item['id'] ?? '';

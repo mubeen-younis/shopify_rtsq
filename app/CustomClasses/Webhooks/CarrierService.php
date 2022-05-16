@@ -19,7 +19,7 @@ class CarrierService
         $details = (new ShopifyFunctions())->registerCarrierServiceDetails($shop);
         $response = (new CurlRequest())->enSingleCurlRequest($details['endpoint'], $details['request'],
             $details['headers'], 'POST', false);
-        Log::info('Registering Carrier Service : Shop : ' . $shop . ' Response : ' . jsonEncode($response));
+        Log::info('Registering  Carrier Service : Shop : ' . $shop . ' Response : ' . jsonEncode($response));
     }
 
 
