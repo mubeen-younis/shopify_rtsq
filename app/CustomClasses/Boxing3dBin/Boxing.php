@@ -433,31 +433,24 @@ class Boxing
      */
     public function setOwnPackagedItem($item, $locId, $type = null)
     {
-        for ($i = 0; $i < $item['quantity']; $i++) {
-            if ($type == 'weight_based') {
-                $boxDetail['length'] = 0;
-                $boxDetail['width'] = 0;
-                $boxDetail['height'] = 0;
-            } else {
-                $boxDetail['length'] = $item['length'] ?? '';
-                $boxDetail['width'] = $item['width'] ?? '';
-                $boxDetail['height'] = $item['height'] ?? '';
-            }
 
-            $boxDetail['weight'] = $item['weight'] ?? '';
-            $boxDetail['id'] = $type == null ? 'own_package' : 'weight_based';
+        $boxDetail['length'] = $item['length'] ?? '';
+        $boxDetail['width'] = $item['width'] ?? '';
+        $boxDetail['height'] = $item['height'] ?? '';
 
-            $itemDetail = $boxDetail;
-            $itemDetail['id'] = $item['id'] ?? '';
-            $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
-            $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
-            $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
-        }
+        $boxDetail['weight'] = $item['weight'] ?? '';
+        $boxDetail['id'] = $type == null ? 'own_package' : 'weight_based';
 
+        $itemDetail = $boxDetail;
+        $itemDetail['id'] = $item['id'] ?? '';
+        $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
+        $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
+        $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
     }
 
 
-    public function setMultiPackagedItem($item, $locId)
+    public
+    function setMultiPackagedItem($item, $locId)
     {
         $productBoxes = BoxSizes::getBoxesOfProductWithId($item['id']);
         if (blank($productBoxes)) {
@@ -485,7 +478,8 @@ class Boxing
     }
 
 
-    public function getAndSet3dBinResponse()
+    public
+    function getAndSet3dBinResponse()
     {
         if (empty($this->packagingRequest)) {
             return null;
@@ -498,7 +492,8 @@ class Boxing
     }
 
 
-    public function formatResponse($curlResponse)
+    public
+    function formatResponse($curlResponse)
     {
         foreach ($curlResponse as $locIdWithType => $response) {
             $locIdWithType = explode('-', $locIdWithType);
@@ -514,7 +509,8 @@ class Boxing
     }
 
 
-    public function setPackagingResponse($response, $locId, $type = null)
+    public
+    function setPackagingResponse($response, $locId, $type = null)
     {
         //if ($type == "normal_packaging") {
         if (isset($response['bins_packed']) && !blank($response['bins_packed'])) {
@@ -538,7 +534,8 @@ class Boxing
         }*/
 
 
-    public function setPackedItems3dBinResponse($bins, $locId, $type = null)
+    public
+    function setPackedItems3dBinResponse($bins, $locId, $type = null)
     {
         $bins = $this->addBoxWeightInPackedBinsWeight($bins);
         if ($type == Constant::NORMAL_PACKAGING || blank($type)) {
@@ -551,7 +548,8 @@ class Boxing
 
     }
 
-    public function addBoxWeightInPackedBinsWeight($bins)
+    public
+    function addBoxWeightInPackedBinsWeight($bins)
     {
         $formattedBins = [];
         $collectionOfBoxes = collect($this->storeBoxes);
@@ -564,7 +562,8 @@ class Boxing
     }
 
 
-    public function setUnPackedItems3dBinResponse($unPackedItems, $locId, $type = null)
+    public
+    function setUnPackedItems3dBinResponse($unPackedItems, $locId, $type = null)
     {
         foreach ($unPackedItems as $item) {
             for ($i = 0; $i < $item['q']; $i++) {
@@ -592,14 +591,16 @@ class Boxing
     }
 
 
-    public function demo3dBInResp()
+    public
+    function demo3dBInResp()
     {
         $resp['w52'] = '{"response":{"id":"1628935677_c132b82d90d6eccf0e8c7df1b8a177ed","total_cost":0,"total_utilization":2.3324,"bins_packed":[{"bin_data":{"w":7,"h":7,"d":7,"id":1,"used_space":2.3324,"weight":5,"gross_weight":5,"used_weight":25,"stack_height":2,"order_id":"unknown"},"image_complete":"https:\/\/eu.api.3dbinpacking.com\/images\/d549b90ece00d180c5b69a51b6354842\/20210814\/edb5f27df7aa3236772eecb41b6cb8b4\/1628935677-3081-5175069.png","images_generation_time":0.00252,"packing_time":0.00327,"items":[{"id":22,"w":2,"h":2,"d":2,"wg":5,"image_separated":"https:\/\/eu.api.3dbinpacking.com\/images\/d549b90ece00d180c5b69a51b6354842\/20210814\/edb5f27df7aa3236772eecb41b6cb8b4\/1628935677-3063-4099527.png","image_sbs":"https:\/\/eu.api.3dbinpacking.com\/images\/d549b90ece00d180c5b69a51b6354842\/20210814\/edb5f27df7aa3236772eecb41b6cb8b4\/1628935677-3073-7699429.png","coordinates":{"x1":0,"y1":0,"z1":0,"x2":2,"y2":2,"z2":2}}]}],"errors":[],"status":1,"not_packed_items":[],"response_time":0.02973}}';
         return $resp;
     }
 
 
-    public function arrayFormatOf3dBinResponse($boxDetail = [], $itemDetail = [])
+    public
+    function arrayFormatOf3dBinResponse($boxDetail = [], $itemDetail = [])
     {
         $arr = array(
             "bin_data" => array(
@@ -644,7 +645,8 @@ class Boxing
     }
 
 
-    public function saveTransactionOfSbs($response)
+    public
+    function saveTransactionOfSbs($response)
     {
         AddonTransactions::saveTransaction($this->storeAddonId, $this->perTransactionCharge);
     }
@@ -655,7 +657,8 @@ class Boxing
      * @param $remainingBalance
      * @return bool
      */
-    public static function canGetPackagingFrom3dBin($usagePerChage, $remainingBalance): bool
+    public
+    static function canGetPackagingFrom3dBin($usagePerChage, $remainingBalance): bool
     {
         if ($remainingBalance > $usagePerChage) {
             return true;
@@ -664,7 +667,8 @@ class Boxing
     }
 
 
-    public function boxingMultiCurl($boxingRequestArr)
+    public
+    function boxingMultiCurl($boxingRequestArr)
     {
         $chs = [];
         // create array for responses
