@@ -93,7 +93,7 @@ class UpsSmallCompileResults extends UpsSmall
             $ratesResponse = jsonDecode($upsRates);
             $upsRates = optional($ratesResponse)->ups_rate ?? [];
             $servicesArr = [];
-            $boxesFee = $this->getBoxesFeeFromPackaging($locId, $servicesArr);
+            $boxesFee = $this->getBoxesFeeFromPackaging($locId);
             foreach ($upsRates as $serviceCode => $serviceResponse) {
                 if (self::isErrorExists($serviceResponse)) {
                     continue;
@@ -589,8 +589,7 @@ class UpsSmallCompileResults extends UpsSmall
         return array_flip($activeServices);
     }
 
-    public
-    function convertToCents($price)
+    public function convertToCents($price)
     {
         return $price * 100;
     }
