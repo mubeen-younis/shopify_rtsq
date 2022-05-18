@@ -309,6 +309,6 @@ class ExportProducts
 
     public function sendAttachmentLinkMail($link)
     {
-        Mail::to($this->recieverEmail)->send(new CsvAttachmentlinkMail($link));
+        Mail::to($this->recieverEmail)->send(new CsvAttachmentlinkMail($link, $this->storeName));
     }
 }
