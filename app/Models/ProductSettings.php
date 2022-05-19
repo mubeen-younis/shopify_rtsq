@@ -45,7 +45,7 @@ class ProductSettings extends Model
             Log::info('Product INfo :' . $productId . ' ' . jsonEncode($variant));
             $productWhere = ['source_product_id' => $productId, 'variant_id' => $variantId];
             $product = ProductSettings::firstOrNew($productWhere);
-            $product->name = $variant['name'] ?? null;
+            //$product->name = $variant['name'] ?? null;
             $product->variant_id = $variantId;
             $product->source_product_id = $productId;
             $product->image_src = $variant['img_src'] ?? null;
