@@ -219,9 +219,7 @@ class ShopifyFunctions
     public function getStoreProducts($shop, $queryString)
     {
         $endPoint = $this->protocol . $shop . $this->apiVersion . '/products.json?' . $queryString;
-        $requestArr = $this->getRequestArray($endPoint, [], 'GET', $shop);
-        Log::info('Req to get product details '. jsonEncode($requestArr));
-        return $requestArr;
+        return $this->getRequestArray($endPoint, [], 'GET', $shop);
     }
 
 
@@ -231,7 +229,6 @@ class ShopifyFunctions
      */
     public function getAccessToken($shop)
     {
-        Log::info('accees token '.$shop);
         return Store::getAccessToken($shop);
     }
 
