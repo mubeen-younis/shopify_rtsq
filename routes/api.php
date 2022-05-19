@@ -49,6 +49,9 @@ Route::middleware([EnsureWebhookIsValid::class])->group(function () {
     Route::any('/webhooks/draft_orders', [\App\Http\Controllers\WebhookController::class, 'draftOrdersWebhook']);
     Route::any('/webhooks/checkouts', [\App\Http\Controllers\WebhookController::class, 'checkoutsWebhook']);
     Route::any('/webhooks/app/uninstall', [\App\Http\Controllers\WebhookController::class, 'uninstallAppWebhook']);
+    // Mandatory webhook of shopify
+    Route::any('/webhooks/mandatory_gdpr', [\App\Http\Controllers\WebhookController::class, 'mandatoryGDPR']);
+
 });
 
 

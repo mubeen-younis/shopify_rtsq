@@ -117,6 +117,12 @@ class WebhookController extends Controller
 
     }
 
+    public function mandatoryGDPR()
+    {
+        Log::info('GDPR Webhook ' . jsonEncode($this->requestParams));
+        return response(true, 200);
+    }
+
     /**
      * @param $orderWidgetData
      * @return string
