@@ -53,6 +53,7 @@ class InstallationController extends Controller
             $endPoint = "https://" . $shop . "/admin/oauth/access_token";
             $curlResponse = $this->curlRequest->enSingleCurlRequest($endPoint, http_build_query($postRequest), [], 'POST', true);
             $accessToken = jsonDecode($curlResponse['response'], true);
+            Log::info('Shopify Access Token Response' . jsonEncode($accessToken));
             //If shopify returned response with Access Token
             if (isset($accessToken['access_token'])) {
                 $this->addOrUpdateStore($shop, $accessToken['access_token']);

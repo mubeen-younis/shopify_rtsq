@@ -4,6 +4,7 @@
 namespace App\CustomClasses\FedexSmall;
 
 use App\Http\Traits\ProvidersHelperTrait;
+use App\Models\BoxSizes;
 use App\Models\QuoteSettings;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
@@ -33,6 +34,7 @@ class FedexSmallCompileResults extends FedexSmall
     public $oneRateLabel = "FedEx One Rate ";
     public $cheapestRateFromShipment;
     public $packagingEnabled;
+    public $itemsPackaging;
 
     public function __construct()
     {
@@ -46,6 +48,7 @@ class FedexSmallCompileResults extends FedexSmall
         $this->destination = [];
         $this->cheapestRateFromShipment = [];
         $this->packagingEnabled = false;
+        $this->itemsPackaging = [];
 
     }
 
@@ -65,6 +68,7 @@ class FedexSmallCompileResults extends FedexSmall
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->packagingEnabled = $objectData['packagingEnabled'] ?? false;
+        $this->itemsPackaging = $objectData['itemsPackaging'] ?? [];
         $this->destination = $objectData['destination'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
         $quoteSettings = optional(QuoteSettings::getQuoteSettingsByInsId($providerId))->toArray();
@@ -85,12 +89,13 @@ class FedexSmallCompileResults extends FedexSmall
             $this->isShipmentHazardous = data_get($allOriginAndItems, $locId . '.location_info.is_hazardous', false);
             $activeServices = $this->getActiveDomesticOrInternationalServices($originAndItems);
             $servicesArr = [];
+            $boxesFee = $this->getBoxesFeeFromPackaging($locId);
             foreach ($types as $type => $servicesResponse) {
                 $servicesResponse = jsonDecode($servicesResponse);
                 if (self::isErrorExists($servicesResponse)) {
                     continue;
                 }
-                $serviceTypeArr = $this->getServicesRates($servicesResponse, $type, $activeServices, $locId, $originAndItems);
+                $serviceTypeArr = $this->getServicesRates($servicesResponse, $type, $activeServices, $locId, $originAndItems, $boxesFee);
                 if (!blank($serviceTypeArr)) {
                     $servicesArr = array_merge($servicesArr, $serviceTypeArr);
                 }
@@ -130,7 +135,7 @@ class FedexSmallCompileResults extends FedexSmall
     }
 
 
-    public function getServicesRates($ratesResponse, $serviceType, $activeServices, $locId, $originAndItems)
+    public function getServicesRates($ratesResponse, $serviceType, $activeServices, $locId, $originAndItems, $boxesFee = [])
     {
         $isError = (isset($ratesResponse->HighestSeverity) && !isset($ratesResponse->RateReplyDetails)) ||
             (!isset($ratesResponse->q)) || isset($ratesResponse->Error) || isset($ratesResponse->q->Error);
@@ -139,7 +144,7 @@ class FedexSmallCompileResults extends FedexSmall
             return '';
         }
         $shipmentRates = [];
-        $requestParams = ['req_type' => $serviceType, 'locId' => $locId, 'originAndItems' => $originAndItems];
+        $requestParams = ['req_type' => $serviceType, 'locId' => $locId, 'originAndItems' => $originAndItems, 'boxesFee' => $boxesFee];
 
         if (isset($ratesResponse->q)) {
             $services = $ratesResponse->q;
@@ -168,6 +173,7 @@ class FedexSmallCompileResults extends FedexSmall
     {
         $locId = $params['locId'];
         $originAndItems = $params['originAndItems'];
+        $boxesFee = $params['boxesFee'] ?? [];
         $service = isset($serviceDetail->RatedShipmentDetails) ? $serviceDetail->RatedShipmentDetails : array('error' => 'error');
         $service = $this->ratedShipmentDetails($service);
         $service = reset($service);
@@ -192,6 +198,7 @@ class FedexSmallCompileResults extends FedexSmall
             $markuppedPrice = $this->addCarrierServiceMarkupVal($monetaryValue, $serviceDetail->ServiceType);
             $price = $this->addHandlingFee($markuppedPrice, $this->quoteSettings['handling_fee'] ?? 0);
             $price = $this->addHazardousFee($serviceDetail->ServiceType, $price, $this->isShipmentHazardous, $this->quoteSettings);
+            $price = $this->addBoxFeeinQuotes($price, $params['req_type'], $boxesFee);
 //            if (array_key_exists($serviceDetail->ServiceType, $activeServices)) {
             if ($this->isServiceEnabled($serviceDetail->ServiceType, $activeServices, $params['req_type'])) {
                 $nameCond = array();
@@ -527,6 +534,57 @@ class FedexSmallCompileResults extends FedexSmall
                 $price = $price * 100;
                 break;
         }
+        return $price;
+    }
+
+    public function getBoxesFeeFromPackaging($locId)
+    {
+        $boxesFeeArr = [];
+        $shipmentPackaging = $this->itemsPackaging[$locId] ?? [];
+        $packaging = $shipmentPackaging['boxes'] ?? [];
+        $oneRatePackaging = $shipmentPackaging['fedex_one_rate']['boxes'] ?? [];
+
+        // For Custom Boxes
+        if (!blank($packaging)) {
+            $packagingFee = 0;
+            foreach ($packaging as $box) {
+                $boxId = $box['bin_data']['id'] ?? null;
+                if (!blank($boxId)) {
+                    $packagingFee += BoxSizes::getBoxFee($boxId);
+                }
+            }
+            $boxesFeeArr['simple'] = $packagingFee;
+        }
+
+        // For One Rate Boxes
+        if (!blank($oneRatePackaging)) {
+            $oneRatePackagingFee = 0;
+            foreach ($oneRatePackaging as $box) {
+                $boxId = $box['bin_data']['id'] ?? null;
+                if (!blank($boxId)) {
+                    $oneRatePackagingFee += BoxSizes::getBoxFee($boxId);
+                }
+            }
+            $boxesFeeArr['one_rate'] = $oneRatePackagingFee;
+        }
+
+        return $boxesFeeArr;
+    }
+
+
+    public function addBoxFeeinQuotes($price, $boxType, $boxesFee)
+    {
+
+        if ($boxType == Constant::ONE_RATE) {
+            if (isset($boxesFee['one_rate'])) {
+                return $price + $boxesFee['one_rate'];
+            }
+        }
+
+        if (isset($boxesFee['simple'])) {
+            return $price + $boxesFee['simple'];
+        }
+
         return $price;
     }
 

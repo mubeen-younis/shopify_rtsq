@@ -102,7 +102,7 @@ class BoxSizes extends Model
             ->where(['store_id' => $storeId,
                 'product_id' => null, 'available' => 1,
                 'providers.route' => Constant::FEDEX_SMALL_NAME])
-            ->select('box_sizes.id', 'box_sizes.name', 'box_sizes.length', 'box_sizes.width', 'box_sizes.height',
+            ->select('box_sizes.id', 'box_sizes.fee', 'box_sizes.name', 'box_sizes.length', 'box_sizes.width', 'box_sizes.height',
                 'box_sizes.max_weight', 'box_sizes.box_weight', 'box_sizes.box_type_id'
                 , 'boxes_type.box_code')->get();
     }
@@ -114,15 +114,20 @@ class BoxSizes extends Model
             ->leftjoin('providers', 'providers.id', 'boxes_type.provider_id')
             ->where(['store_id' => $storeId,
                 'product_id' => null, 'available' => 1])
-            ->select('box_sizes.id', 'box_sizes.name as nickname', 'box_sizes.length', 'box_sizes.width', 'box_sizes.height',
+            ->select('box_sizes.id', 'box_sizes.fee', 'box_sizes.name as nickname', 'box_sizes.length', 'box_sizes.width', 'box_sizes.height',
                 'box_sizes.max_weight', 'box_sizes.box_weight', 'box_sizes.box_type_id'
-                , 'boxes_type.box_code','boxes_type.name as box_type')->get();
+                , 'boxes_type.box_code', 'boxes_type.name as box_type')->get();
     }
 
 
     public static function getBoxNickname($boxId)
     {
         return optional(self::where(['id' => $boxId])->first())->name ?? null;
+    }
+
+    public static function getBoxFee($boxId)
+    {
+        return optional(self::where(['id' => $boxId])->first())->fee ?? 0;
     }
 
 

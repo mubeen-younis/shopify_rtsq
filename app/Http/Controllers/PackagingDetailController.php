@@ -165,7 +165,13 @@ class PackagingDetailController extends Controller
                 $formattedData['packed'] = $this->getPackedData($data['packed']);
             }
             if (isset($data['unpacked']) && !blank($data['unpacked'])) {
-                $formattedData['unpacked'] = $this->getUnPackedData($data['unpacked']);
+                $unPackedAndWeightBasedData = $this->getUnPackedAndWeightbasedData($data['unpacked']);
+                if (isset($unPackedAndWeightBasedData['unpacked']) && !blank($unPackedAndWeightBasedData['unpacked'])) {
+                    $formattedData['unpacked'] = $unPackedAndWeightBasedData['unpacked'];
+                }
+                if (isset($unPackedAndWeightBasedData['weight_based']) && !blank($unPackedAndWeightBasedData['weight_based'])) {
+                    $formattedData['weight_based'] = $unPackedAndWeightBasedData['weight_based'];
+                }
             }
         }
         return $formattedData;
@@ -184,11 +190,15 @@ class PackagingDetailController extends Controller
         return $data;
     }
 
-    public function getUnPackedData($unPackedData)
+    public function getUnPackedAndWeightbasedData($unPackedData): array
     {
         $data = [];
         foreach ($unPackedData as $unPacked) {
-            $data[] = $unPacked;
+            if ($unPacked['bin_data']['id'] == "weight_based") {
+                $data['weight_based'][] = $unPacked;
+            } else {
+                $data['unpacked'][] = $unPacked;
+            }
         }
         return $data;
     }
