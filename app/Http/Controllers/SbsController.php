@@ -28,6 +28,7 @@ class SbsController extends Controller
      */
     public function getBoxesAndSbsDetails(Request $request)
     {
+        Log::info('Sbs request '.jsonEncode($request->all()));
         $this->storeId = $request->store_id;
         $shop = $request->shop;
         $sbsDetails = $this->getSbsDetails();
