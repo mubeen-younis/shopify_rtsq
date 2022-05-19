@@ -220,7 +220,7 @@ class ShopifyFunctions
     {
         $endPoint = $this->protocol . $shop . $this->apiVersion . '/products.json?' . $queryString;
         $requestArr = $this->getRequestArray($endPoint, [], 'GET', $shop);
-        Log::info('Req to get product details ', $requestArr);
+        Log::info('Req to get product details ', jsonEncode($requestArr));
         return $requestArr;
     }
 
