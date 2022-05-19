@@ -3,6 +3,7 @@
 
 namespace App\CustomClasses\FedexSmall;
 
+use App\Constants\Constant;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\BoxSizes;
 use App\Models\QuoteSettings;
