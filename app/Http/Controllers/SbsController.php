@@ -107,12 +107,21 @@ class SbsController extends Controller
             $details['headers'], $details['method'], false);
         $shopifyResponse = jsonDecode($shopifyResponse['response'], true);
         $shopifyProductsResponse = collect($shopifyResponse['products'] ?? []);
+        Log::info('Shopify Products Response on Multi Package Product ' . jsonEncode($shopifyResponse));
         foreach ($multiBoxProducts as $index => $prodSettings) {
             $sourceProductId = $prodSettings['source_product_id'];
             $variantIdDb = $prodSettings['variant_id'];
             $product = $shopifyProductsResponse->where('id', $sourceProductId)->first();
-            $variantDetail = collect($product['variants'])->where('id', $variantIdDb)->first();
-            $name = blank($variantDetail['title']) || $variantDetail['title'] == "Default Title" ? $product['title'] : $variantDetail['title'];
+            if (!blank($product)) {
+                $variantDetail = collect($product['variants'])->where('id', $variantIdDb)->first();
+                if (!blank($variantDetail)) {
+                    $name = blank($variantDetail['title']) || $variantDetail['title'] == "Default Title" ? $product['title'] : $variantDetail['title'];
+
+                }
+            } else {
+                $name = 'spq' . $index + 1;
+            }
+
             $multiBoxProductsArr[$index]['name'] = $name;
             $multiBoxProductsArr[$index]['sku'] = $prodSettings['sku'];
             $multiBoxProductsArr[$index]['product_id'] = $prodSettings['id'];
