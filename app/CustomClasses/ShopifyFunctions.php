@@ -9,6 +9,7 @@ use App\Constants\Endpoints;
 use App\Models\DevelopmentStore;
 use App\Models\Store;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 
 /**
@@ -218,11 +219,10 @@ class ShopifyFunctions
     public function getStoreProducts($shop, $queryString)
     {
         $endPoint = $this->protocol . $shop . $this->apiVersion . '/products.json?' . $queryString;
-        return $this->getRequestArray($endPoint, [], 'GET', $shop);
+        $requestArr = $this->getRequestArray($endPoint, [], 'GET', $shop);
+        Log::info('Req to get product details ', $requestArr);
+        return $requestArr;
     }
-
-
-
 
 
     /**
@@ -231,6 +231,7 @@ class ShopifyFunctions
      */
     public function getAccessToken($shop)
     {
+        Log::info('accees toekn');
         return Store::getAccessToken($shop);
     }
 
