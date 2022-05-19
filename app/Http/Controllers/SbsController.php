@@ -11,6 +11,7 @@ use App\Models\BoxSizes;
 use App\Models\ProductSettings;
 use App\Models\StoreAddons;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -28,9 +29,10 @@ class SbsController extends Controller
     public function getBoxesAndSbsDetails(Request $request)
     {
         $this->storeId = $request->store_id;
+        $shop = $request->shop;
         $sbsDetails = $this->getSbsDetails();
         $boxes = $this->getBoxesDetail();
-        $productBoxes = $this->getProductBoxesDetail();
+        $productBoxes = $this->getProductBoxesDetail($shop);
         $boxTypes = $this->getBoxTypes();
         return responseContent(arrayOfResponse(false, '', ['sbs_details' => $sbsDetails,
             'boxes' => $boxes, 'productBoxes' => $productBoxes, 'boxes_type' => $boxTypes]));
@@ -90,16 +92,27 @@ class SbsController extends Controller
     /**
      * @return array
      */
-    public function getProductBoxesDetail()
+    public function getProductBoxesDetail($shop)
     {
         $multiBoxProductsArr = [];
         $multiBoxProducts = ProductSettings::getMultiBoxProducts($this->storeId);
         if (blank($multiBoxProducts)) {
             return [];
         }
+        $multiBoxProductIds = Arr::pluck($multiBoxProducts, 'source_product_id');
+        $multiBoxProductIds = implode(',', $multiBoxProductIds);
+        $queryString = 'limit=250&fields=id,title,variants&ids=' . $multiBoxProductIds;
+        $details = (new ShopifyFunctions())->getStoreProducts($shop, $queryString);
+        $shopifyResponse = (new CurlRequest())->enSingleCurlRequest($details['endpoint'], $details['request'],
+            $details['headers'], $details['method'], false);
+        $shopifyResponse = jsonDecode($shopifyResponse['response'], true);
+        $shopifyProductsResponse = collect($shopifyResponse['products'] ?? []);
         foreach ($multiBoxProducts as $index => $prodSettings) {
-            $productIndex = $index + 1;
-            $name = blank($prodSettings['name']) ? 'spq' . $productIndex : $prodSettings['name'];
+            $sourceProductId = $prodSettings['source_product_id'];
+            $variantIdDb = $prodSettings['variant_id'];
+            $product = $shopifyProductsResponse->where('id', $sourceProductId)->first();
+            $variantDetail = collect($product['variants'])->where('id', $variantIdDb)->first();
+            $name = blank($variantDetail['title']) || $variantDetail['title'] == "Default Title" ? $product['title'] : $variantDetail['title'];
             $multiBoxProductsArr[$index]['name'] = $name;
             $multiBoxProductsArr[$index]['sku'] = $prodSettings['sku'];
             $multiBoxProductsArr[$index]['product_id'] = $prodSettings['id'];
