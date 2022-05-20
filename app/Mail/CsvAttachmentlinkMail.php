@@ -34,7 +34,7 @@ class CsvAttachmentlinkMail extends Mailable
     public function build()
     {
         return $this->from(Constant::SUPPORT_MAIL, Constant::SUPPORT_MAIL_NAME)
-            ->subject('Here is the link to the CSV File you requested')
+            ->subject('Here is the link to the CSV file you requested')
             ->view('email.csv_attachment_link');
     }
 }

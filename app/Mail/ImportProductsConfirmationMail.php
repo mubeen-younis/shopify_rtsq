@@ -29,7 +29,7 @@ class ImportProductsConfirmationMail extends Mailable
      */
     public function build()
     {
-        return $this->from(Constant::SUPPORT_MAIL)
+        return $this->from(Constant::SUPPORT_MAIL,Constant::SUPPORT_MAIL_NAME)
             ->subject('Import products confirmation mail')
             ->view('email.import_products_confirmation');
     }
