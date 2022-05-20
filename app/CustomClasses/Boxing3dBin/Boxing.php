@@ -433,19 +433,20 @@ class Boxing
      */
     public function setOwnPackagedItem($item, $locId, $type = null)
     {
+        for ($i = 0; $i < $item['quantity']; $i++) {
+            $boxDetail['length'] = $item['length'] ?? '';
+            $boxDetail['width'] = $item['width'] ?? '';
+            $boxDetail['height'] = $item['height'] ?? '';
 
-        $boxDetail['length'] = $item['length'] ?? '';
-        $boxDetail['width'] = $item['width'] ?? '';
-        $boxDetail['height'] = $item['height'] ?? '';
+            $boxDetail['weight'] = $item['weight'] ?? '';
+            $boxDetail['id'] = $type == null ? 'own_package' : 'weight_based';
 
-        $boxDetail['weight'] = $item['weight'] ?? '';
-        $boxDetail['id'] = $type == null ? 'own_package' : 'weight_based';
-
-        $itemDetail = $boxDetail;
-        $itemDetail['id'] = $item['id'] ?? '';
-        $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
-        $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
-        $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
+            $itemDetail = $boxDetail;
+            $itemDetail['id'] = $item['id'] ?? '';
+            $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
+            $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
+            $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
+        }
     }
 
 
