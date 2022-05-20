@@ -149,7 +149,8 @@ class BoxSizes extends Model
                 $save = 0;
             } else {
                 if (self::where('name', trim($params['name']))
-                    ->where('store_id', $params['store_id'])->exists()) {
+                    ->where('store_id', $params['store_id'])
+                    ->where('product_id', null)->exists()) {
                     return arrayOfResponse(true, 'Box nickname already exists');
                 }
                 $box = new self();
