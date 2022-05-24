@@ -130,9 +130,9 @@ class UspsCompileQuotes extends SmallCompileQuotes
         self::$insuredItems = [];
 
         foreach ($items as $key => $item) {
-            $length = $item['length'] ?? 0;
-            $width = $item['width'] ?? 0;
-            $height = $item['height'] ?? 0;
+            $length = $item['length'] ?? null;
+            $width = $item['width'] ?? null;
+            $height = $item['height'] ?? null;
             $weight = $item['weight'] ?? 0;
             $quantity = $item['quantity'] ?? 0;
             $price = $item['price'] ?? 0;
