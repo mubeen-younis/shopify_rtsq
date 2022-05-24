@@ -3,6 +3,7 @@
 namespace App\CustomClasses\Trinet;
 
 use App\Http\Traits\ProvidersHelperTrait;
+use App\Models\BoxSizes;
 use App\Models\QuoteSettings;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -28,9 +29,9 @@ class TrinetCompileResults extends Trinet
     public $isShipmentInternational;
     public $destination;
     public $isShipmentHazardous;
-    public $oneRateLabel = "FedEx One Rate ";
     public $cheapestRateFromShipment;
     public $packagingEnabled;
+    public $itemsPackaging;
 
     public function __construct()
     {
@@ -44,6 +45,7 @@ class TrinetCompileResults extends Trinet
         $this->destination = [];
         $this->cheapestRateFromShipment = [];
         $this->packagingEnabled = false;
+        $this->itemsPackaging = [];
 
     }
 
@@ -63,6 +65,7 @@ class TrinetCompileResults extends Trinet
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->packagingEnabled = $objectData['packagingEnabled'] ?? false;
+        $this->itemsPackaging = $objectData['itemsPackaging'] ?? [];
         $this->destination = $objectData['destination'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
         $quoteSettings = optional(QuoteSettings::getQuoteSettingsByInsId($providerId))->toArray();
@@ -89,8 +92,9 @@ class TrinetCompileResults extends Trinet
             if (empty($ratesResponse)) {
                 return [];
             }
+            $boxesFee = $this->getBoxesFeeFromPackaging($locId);
 
-            $serviceTypeArr = $this->getServicesRates($ratesResponse, '', $activeServices, $locId, $originAndItems);
+            $serviceTypeArr = $this->getServicesRates($ratesResponse, '', $activeServices, $locId, $originAndItems, $boxesFee);
 
             if (!blank($serviceTypeArr)) {
                 $servicesArr = array_merge($servicesArr, $serviceTypeArr);
@@ -133,11 +137,11 @@ class TrinetCompileResults extends Trinet
         return array_values($multiResp);
     }
 
-    public function getServicesRates($ratesResponse, $serviceType, $activeServices, $locId, $originAndItems)
+    public function getServicesRates($ratesResponse, $serviceType, $activeServices, $locId, $originAndItems, $boxesFee)
     {
         $shipmentRates = [];
         foreach ($ratesResponse as $type => $servicesResponse) {
-            $requestParams = ['req_type' => $type, 'locId' => $locId, 'originAndItems' => $originAndItems];
+            $requestParams = ['req_type' => $type, 'locId' => $locId, 'originAndItems' => $originAndItems, 'boxesFee' => $boxesFee];
 
             Log::info('Trinet Express Response By Type : ' . $type . ' :' . jsonEncode($servicesResponse));
             if (self::isErrorExists($servicesResponse)) {
@@ -158,6 +162,7 @@ class TrinetCompileResults extends Trinet
 
         $locId = $params['locId'];
         $originAndItems = $params['originAndItems'];
+        $boxesFee = $params['boxesFee'] ?? 0;
 
         $monetaryValue = (isset($serviceDetail->cust_total_net_charge)) ?
             $serviceDetail->cust_total_net_charge : array('error' => 'error');
@@ -176,6 +181,7 @@ class TrinetCompileResults extends Trinet
         if (!isset($monetaryValue['error']) && isset($serviceDetail->shipping_service) && !blank($activeServices) && !$skipService) {
             $price = $this->addHandlingFee($monetaryValue, $this->quoteSettings['handling_fee'] ?? 0);
             $price = $this->addHazardousFee($serviceDetail->shipping_service, $price, $this->isShipmentHazardous, $this->quoteSettings);
+            $price = $price + $boxesFee;
             if ($this->isServiceEnabled($serviceDetail->shipping_service, $activeServices)) {
                 $nameCond = array();
 
@@ -342,6 +348,21 @@ class TrinetCompileResults extends Trinet
         }
 
         return $newName;
+    }
+
+    public function getBoxesFeeFromPackaging($locId)
+    {
+        $boxesFee = 0;
+        $shipmentPackaging = $this->itemsPackaging[$locId] ?? [];
+        if (isset($shipmentPackaging['boxes']) && !blank($shipmentPackaging['boxes'])) {
+            foreach ($shipmentPackaging['boxes'] as $box) {
+                $boxId = $box['bin_data']['id'] ?? null;
+                if (!blank($boxId)) {
+                    $boxesFee += BoxSizes::getBoxFee($boxId);
+                }
+            }
+        }
+        return $boxesFee;
     }
 
     public function setCheapestFromShipment($shipmentRates, $locId)

@@ -45,7 +45,7 @@ class ProductSettings extends Model
             Log::info('Product INfo :' . $productId . ' ' . jsonEncode($variant));
             $productWhere = ['source_product_id' => $productId, 'variant_id' => $variantId];
             $product = ProductSettings::firstOrNew($productWhere);
-            $product->name = $variant['name'] ?? null;
+            //$product->name = $variant['name'] ?? null;
             $product->variant_id = $variantId;
             $product->source_product_id = $productId;
             $product->image_src = $variant['img_src'] ?? null;
@@ -79,6 +79,6 @@ class ProductSettings extends Model
 
     public static function getMultiBoxProducts($storeId)
     {
-        return optional(self::where(['store_id' => $storeId, 'item_ship_as' => 2])->select('id', 'name','sku')->get())->toArray() ?? [];
+        return optional(self::where(['store_id' => $storeId, 'item_ship_as' => 2])->select('id', 'name', 'sku', 'variant_id', 'source_product_id')->get())->toArray() ?? [];
     }
 }

@@ -8,6 +8,8 @@ use App\Constants\Constant;
 use App\Constants\Endpoints;
 use App\Models\DevelopmentStore;
 use App\Models\Store;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 
 /**
@@ -153,7 +155,7 @@ class ShopifyFunctions
     {
         $endPoint = $this->protocol . $shop . $this->apiVersion . '/carrier_services.json';
         $requestParams['carrier_service'] = [
-            'name' => Constant::APP_NAME,
+            'name' => App::environment('local') ? 'Real Time Shipping Quotes (Loc)' : Constant::APP_NAME,
             'callback_url' => $this->protocol . Endpoints::carrierServiceUrl() . '?shop=' . $shop,
             'service_discovery' => true
         ];

@@ -13,15 +13,17 @@ class CsvAttachmentlinkMail extends Mailable
     use Queueable, SerializesModels;
 
     public $link;
+    public $storeUrl;
 
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct($link)
+    public function __construct($link, $storeUrl)
     {
         $this->link = $link;
+        $this->storeUrl = $storeUrl;
     }
 
     /**
@@ -31,8 +33,8 @@ class CsvAttachmentlinkMail extends Mailable
      */
     public function build()
     {
-        return $this->from(Constant::SUPPORT_MAIL)
-            ->subject('Csv attachment link mail')
+        return $this->from(Constant::SUPPORT_MAIL, Constant::SUPPORT_MAIL_NAME)
+            ->subject('Here is the link to the CSV file you requested')
             ->view('email.csv_attachment_link');
     }
 }

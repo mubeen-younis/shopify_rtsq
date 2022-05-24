@@ -57,6 +57,12 @@ trait ProvidersHelperTrait
     }
 
 
+    public static function addBoxFeeInQuote($quoteResp, $packaging, $locId, $rateType)
+    {
+        return $quoteResp;
+    }
+
+
     public function addHandlingFee($price, $handlingFee)
     {
         if ($handlingFee != '' && $handlingFee != 0) {
@@ -391,6 +397,7 @@ trait ProvidersHelperTrait
         return $uspsGroupedBoxes;
     }
 
+
     public function importCustomerData(Request $request)
     {
         $productVariants = [];
@@ -433,6 +440,6 @@ trait ProvidersHelperTrait
             'fulfillment_offset_days' => '',
             'all_week_days_select' => true,
             'week_days' => [1, 2, 3, 4, 5],
-        );        
+        );
     }
 }

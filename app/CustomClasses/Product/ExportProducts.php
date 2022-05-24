@@ -37,9 +37,9 @@ class ExportProducts
     public $shopifyQueryString;
     public $fileLimit = 2500;
     public $csvHeader = [
-        "name",
-        "VariantID",
-        "ProductID",
+        "Name",
+        "Variant ID",
+        "Product ID",
         "SKU",
         "NMFC",
         "Length",
@@ -309,6 +309,6 @@ class ExportProducts
 
     public function sendAttachmentLinkMail($link)
     {
-        Mail::to($this->recieverEmail)->send(new CsvAttachmentlinkMail($link));
+        Mail::to($this->recieverEmail)->send(new CsvAttachmentlinkMail($link, $this->storeName));
     }
 }
