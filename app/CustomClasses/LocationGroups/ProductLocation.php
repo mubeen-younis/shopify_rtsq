@@ -8,6 +8,7 @@ use App\Constants\Constant;
 use App\Models\Locations;
 use App\Models\ProductSettings;
 use App\CustomClasses\LocationGroups\GetDistance;
+use Illuminate\Support\Facades\Log;
 
 
 class ProductLocation
@@ -36,7 +37,9 @@ class ProductLocation
             $item['price_dols'] = !empty($item['price']) && $item['price'] != 0 ? $item['price'] / 100 : $item['price'];
             // if items weight greater then 150 will be treat as ltl
             if ($item['quote_as_parcel']) {
-                $item['quote_as_ltl'] = ($item['weight'] * $item['quantity']) > 150 ? true : false;
+                // $item['quote_as_ltl'] = ($item['weight'] * $item['quantity']) > 150 ? true : false;
+                $item['quote_as_ltl'] = ($item['weight']) > 150 ? true : false;
+
             }
 
             $item['total_weight'] = self::calculateTotalWeight($item);
@@ -155,7 +158,12 @@ class ProductLocation
                 ];
             }
 
-            $distances = GetDistance::findDistance($origins, $destination);
+            try {
+                $distances = GetDistance::findDistance($origins, $destination);
+            } catch (\Exception $exception) {
+                Log::info('Exception on getting nearest address ' . jsonEncode($exception->getTraceAsString()));
+                $distances = null;
+            }
             if (!blank($distances)) {
                 $distances = collect($distances);
                 $minDistanceOrigin = $distances->where('distance_m', $distances->min('distance_m'))->first();

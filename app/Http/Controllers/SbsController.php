@@ -119,7 +119,7 @@ class SbsController extends Controller
 
                 }
             } else {
-                $name = 'spq' . $index + 1;
+                $name = 'spq' . ($index + 1);
             }
 
             $multiBoxProductsArr[$index]['name'] = $name;

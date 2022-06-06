@@ -73,6 +73,7 @@ class QuoteController extends Controller
             Log::info('No Shop Found');
             return [];
         }
+
         // Getting Destination from payload
         $this->destination = $this->requestPayload['rate']['destination'] ?? [];
         $this->items = $this->requestPayload['rate']['items'] ?? [];

@@ -61,4 +61,18 @@ class LtlCompileQuotes
         self::$isAutoResidential = $objectData['autoResidential'] ?? false;
     }
 
+
+    public function isSmallEligibleForLtl($shipmentDetails, $weightThreshold = 150)
+    {
+        foreach ($shipmentDetails['items'] as $item) {
+            /* if ($item['weight'] > $weightThreshold){
+                 return true;
+             }*/
+            if ($item['weight'] * $item['quantity'] > $weightThreshold) {
+                return true;
+            }
+        }
+        return false;
+    }
+
 }

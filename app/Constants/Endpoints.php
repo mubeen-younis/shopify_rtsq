@@ -69,7 +69,8 @@ class Endpoints
     public static function getCdnLogEndpoint()
     {
         if (App::environment('local')) {
-            return 'eniture-qa.com/ws/index.php';
+           // return 'eniture-qa.com/ws/index.php';
+            return 'eniture.com/ws/index.php';
         } elseif (App::environment('staging')) {
             return self::$wsQaEndpoint;
         } else {
