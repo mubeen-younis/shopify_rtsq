@@ -63,10 +63,15 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
     // Providers
     Route::get('/get_providers', [\App\Http\Controllers\ProvidersController::class, 'getProviders']);
 
+
     //Installed Providers
     Route::get('/get_store_providers', [\App\Http\Controllers\InstalledProviderController::class, 'getStoreInstalledProviders']);
     Route::get('/get_provider_conn_sett', [\App\Http\Controllers\InstalledProviderController::class, 'getProviderConnSettings']);
     Route::middleware([\App\Http\Middleware\EnsureStoreIsValid::class])->group(function () {
+
+        Route::get('/is_carrier_service_registered', [\App\Http\Controllers\InstallationController::class, 'isCarrierServiceRegistered']);
+        Route::post('/register_carrier_service', [\App\Http\Controllers\InstallationController::class, 'registerCarrierService']);
+
         Route::post('/charge_plan', [\App\Http\Controllers\PlansController::class, 'chargePlan']);
         Route::post('/update_ins_prov_status', [\App\Http\Controllers\InstalledProviderController::class, 'updateInstalledProviderStatus']);
 
