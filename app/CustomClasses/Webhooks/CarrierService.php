@@ -27,7 +27,7 @@ class CarrierService
             return responseContent(arrayOfResponse(true,'Carrier Service not registered! Please contact Real-Time Shipping Quotes App support team.'));
         }else{
             Store::updateCarrierServiceStatus($shop, true);
-            return responseContent(arrayOfResponse(true,'Carrier Service registered successfully.'));
+            return responseContent(arrayOfResponse(false,'Carrier Service registered successfully.'));
         }
     }
 
