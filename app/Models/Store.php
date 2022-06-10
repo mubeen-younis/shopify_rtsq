@@ -10,7 +10,7 @@ class Store extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['store_url', 'access_token', 'status'];
+    protected $fillable = ['store_url', 'access_token', 'status', 'is_car_serv_reg'];
 
     public static function getAccessToken($shop)
     {
@@ -46,5 +46,17 @@ class Store extends Model
         $store->updated_at = now();
         $store->save();
         return $store->id;
+    }
+
+    public static function updateCarrierServiceStatus($shop, $status)
+    {
+        self::where('store_url', $shop)
+            ->update(['is_car_serv_reg' => $status]);
+    }
+
+    public static function isCarrierServiceRegistered($shop)
+    {
+        return optional(self::where('store_url', $shop)
+                ->first())->is_car_serv_reg ?? false;
     }
 }
