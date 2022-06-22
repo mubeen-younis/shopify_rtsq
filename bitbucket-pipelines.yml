@@ -28,10 +28,10 @@ pipelines:
           script:
             - pipe: atlassian/ssh-run:0.2.2
               variables:
-                SSH_USER: 'eniture'
-                SERVER: '3.213.234.241'
+                SSH_USER: 'apx-sp-01'
+                SERVER: '54.165.5.4'
                 MODE: 'command'
-                COMMAND: '/home/eniture/public_html/real-time-shipping-quotes-api/remote-script.sh'
+                COMMAND: '/home/apx-sp-01/html/real-time-shipping-quotes-api/remote-script.sh'
 
     master:
       - step:
