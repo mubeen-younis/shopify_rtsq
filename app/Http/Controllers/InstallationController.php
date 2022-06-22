@@ -183,4 +183,18 @@ class InstallationController extends Controller
         }
     }
 
+    public function isCarrierServiceRegistered(Request $request)
+    {
+        $shop = $request->store_url;
+        $response = Store::isCarrierServiceRegistered($shop);
+        return responseContent(arrayOfResponse($response, ''));
+    }
+
+    public function registerCarrierService(Request $request)
+    {
+        $shop = $request->store_url;
+        return CarrierService::registerCarrierService($shop);
+
+    }
+
 }
