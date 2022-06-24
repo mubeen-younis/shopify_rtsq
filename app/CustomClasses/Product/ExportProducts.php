@@ -30,6 +30,7 @@ class ExportProducts
     public $paginationLink = false;
     public $linkExists = false;
     public $shopifyBucketSize = "40/40";
+    public $customSleep = 4;
     public $callLimit = "";
     public $products = [];
     public $next = 'next';
@@ -68,6 +69,7 @@ class ExportProducts
     public $storeId;
     public $recieverEmail;
     public $dropships;
+    public $filePaths;
 
 
     /**
@@ -77,9 +79,11 @@ class ExportProducts
     {
         $this->dirPath = storage_path('csv_files/');
         $this->dropships = [];
+        $this->products = [];
         $this->curlRequest = new CurlRequest();
         $this->shopifyFuncs = new ShopifyFunctions();
         $this->productsLimitPerPage = 250;
+        $this->filePaths = [];
         $this->setShopifyQueryString();
     }
 
@@ -113,7 +117,7 @@ class ExportProducts
                 $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($this->paginationLink, $storeDetails['headers']);
                 if (isset($shopifyResponse['headers']['x-shopify-shop-api-call-limit']) && $shopifyResponse['headers']['x-shopify-shop-api-call-limit'][0] == $this->shopifyBucketSize) {
                     Log::info('Sleeped header return foo   ' . $count);
-                    sleep(4);
+                    sleep($this->customSleep);
                     $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($this->paginationLink, $storeDetails['headers']);
                 }
                 $storeProducts = jsonDecode($shopifyResponse['response'], true);
@@ -165,17 +169,16 @@ class ExportProducts
         $filePaths = [];
         $this->setShopPath();
         if (!empty($products)) {
-            $productChunks = collect($products)->chunk($this->fileLimit)->toArray();
-            foreach ($productChunks as $chunkKey => $products) {
-                Log::info('Products Chunks Started ' . $chunkKey);
-                $filePaths[] = $filePath = $this->getFilePath($chunkKey + 1);
-                $openCsvFile = fopen($filePath, 'w+');
-                $this->makeCsv($openCsvFile, $products);
-                fclose($openCsvFile);
+            //$productChunks = collect($products)->chunk($this->fileLimit)->toArray();
+            $productChunks = array_chunk($products, $this->fileLimit);
+            foreach ($productChunks as $chunkKey => $productChunk) {
+                $this->makeCsv($chunkKey, $productChunk);
             }
         }
         Log::info('Added Lines to Csv and now making zip of');
-        $zipFile = $this->makeZipArchive($filePaths);
+        // $zipFile = $this->makeZipArchive($filePaths);
+        $zipFile = $this->makeZipArchive($this->filePaths);
+
         Log::info('Saving File and Getting Link');
         $link = $this->saveFileAndGetLink($zipFile);
         $this->sendAttachmentLinkMail($link);
@@ -205,7 +208,7 @@ class ExportProducts
         if (!file_exists($this->storePath)) {
             mkdir($this->storePath, 0777, true);
         }
-        $filePath = $this->storePath . $fileName;
+        $filePath = $this->storePath . '/' . $fileName;
         if (file_exists($filePath)) {
             unlink($filePath);
         }
@@ -213,31 +216,39 @@ class ExportProducts
     }
 
 
-    public function makeCsv($openCsvFile, $products)
+    public function makeCsv($productChunkKey, $productsChunk)
     {
-        $variantIds = data_get($products, '*.variants.*.id');
-        $variantsDbDetail = ProductSettings::whereIn('variant_id', $variantIds)->get()/*->toArray()*/
-        ;
-        unset($variantIds);
-        $productKey = 0;
-        foreach ($products as $product) {
-            if (isset($productKey)) {
+        $productsChunkVariants = array_column($productsChunk, 'variants');
+        $productsChunkVariants = collect($productsChunkVariants)->flatten(1)->toArray();
+        $productsChunkVariants = array_chunk($productsChunkVariants, $this->fileLimit);
+        $productsChunk = data_set($productsChunk, '*.variants', []);
+        foreach ($productsChunkVariants as $chunkKey => $variants) {
+            $toConChunkKey = $chunkKey + 1;
+            $fileSuffex = $productChunkKey . '-' . $toConChunkKey;
+            Log::info('Variants Chunk Number ' . $fileSuffex);
+            $variantIds = data_get($variants, '*.id');
+            $variantsDbDetail = ProductSettings::whereIn('variant_id', $variantIds)->get();
+            $filePath = $this->getFilePath($fileSuffex);
+            $this->filePaths[] = $filePath;
+            $openCsvFile = fopen($filePath, 'w+');
+            if ($chunkKey == 0) {
                 fputcsv($openCsvFile, $this->csvHeader);
             }
-            unset($productKey);
-            foreach ($product['variants'] as $variant) {
-                $variantDetail = $this->indexedVariantDetail($variant, $product, $variantsDbDetail);
+            foreach ($variants as $variant) {
+                $variantDetail = $this->indexedVariantDetail($variant, $productsChunk, $variantsDbDetail);
                 fputcsv($openCsvFile, $variantDetail);
             }
+            fclose($openCsvFile);
         }
+
 
     }
 
-    public function indexedVariantDetail($variant, $product, $variantsDbDetail)
+    public function indexedVariantDetail($variant, $productIdsandTitle, $variantsDbDetail)
     {
         $variantDbDetail = $variantsDbDetail->where('variant_id', $variant['id'])
                 ->where('source_product_id', $variant['product_id'])->first() ?? [];
-        $variantDetail['name'] = $variant['title'] == "Default Title" ? $product['title'] : $variant['title'];
+        $variantDetail['name'] = $variant['title'] == "Default Title" ? $this->getTitleIfDefault($variant['product_id'], $productIdsandTitle) : $variant['title'];
         $variantDetail['variant_id'] = 'V' . $variant['id'] ?? null;
         $variantDetail['product_id'] = 'P' . $variant['product_id'] ?? null;
         $variantDetail['sku'] = $variant['sku'] ?? null;
@@ -257,6 +268,12 @@ class ExportProducts
         $variantDetail['hazardous_enabled'] = $variantDbDetail['hazardous_enabled'] ?? 0;
         $variantDetail['insurance'] = $variantDbDetail['insurance'] ?? 0;
         return $variantDetail;
+    }
+
+    public function getTitleIfDefault($productId, $productIdsandTitle)
+    {
+        $foundProduct = collect($productIdsandTitle)->where('id', $productId)->first();
+        return $foundProduct['title'] ?? "";
     }
 
     public function getDropshipDetail($isDropshipEnabled, $dropshipLocation)

@@ -50,7 +50,7 @@ class ExportCsvJob implements ShouldQueue
             $exportProducts = new ExportProducts();
             $exportProducts->exportProductsShopify($this->storeUrl, $this->recieverEmail);
         } catch (\Exception $exception) {
-            Log::info('Exception Occured ' . json_encode($exception));
+            Log::info('CSV Exception Occurred ' . jsonEncode($exception));
         }
 
     }
