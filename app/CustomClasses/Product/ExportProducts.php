@@ -113,7 +113,7 @@ class ExportProducts
                 $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($this->paginationLink, $storeDetails['headers']);
                 if (isset($shopifyResponse['headers']['x-shopify-shop-api-call-limit']) && $shopifyResponse['headers']['x-shopify-shop-api-call-limit'][0] == $this->shopifyBucketSize) {
                     Log::info('Sleeped header return foo   ' . $count);
-                    sleep(1);
+                    sleep(4);
                     $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($this->paginationLink, $storeDetails['headers']);
                 }
                 $storeProducts = jsonDecode($shopifyResponse['response'], true);
