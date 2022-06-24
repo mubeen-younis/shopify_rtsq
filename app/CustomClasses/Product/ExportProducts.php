@@ -166,19 +166,15 @@ class ExportProducts
         $this->storeId = Store::getStoreIdFromShop($this->storeName);
         $this->setDropships();
         $this->storeHash = md5($this->storeName);
-        $filePaths = [];
         $this->setShopPath();
         if (!empty($products)) {
-            //$productChunks = collect($products)->chunk($this->fileLimit)->toArray();
             $productChunks = array_chunk($products, $this->fileLimit);
             foreach ($productChunks as $chunkKey => $productChunk) {
                 $this->makeCsv($chunkKey, $productChunk);
             }
         }
         Log::info('Added Lines to Csv and now making zip of');
-        // $zipFile = $this->makeZipArchive($filePaths);
         $zipFile = $this->makeZipArchive($this->filePaths);
-
         Log::info('Saving File and Getting Link');
         $link = $this->saveFileAndGetLink($zipFile);
         $this->sendAttachmentLinkMail($link);
