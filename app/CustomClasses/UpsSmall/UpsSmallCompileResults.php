@@ -116,7 +116,7 @@ class UpsSmallCompileResults extends UpsSmall
         } else {
             $this->rates = $this->singleShipmentRates($servicesArr);
         }
-        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'small');
+        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'small',$this->isMultiShipment);
         return $this->rates;
 
     }

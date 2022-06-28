@@ -121,7 +121,7 @@ class TqlCompileResults extends Tql
         } else {
             $this->rates = $this->singleShipmentRates($serviceArr);
         }
-        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates);
+        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl', $this->isMultiShipment);
 
         return $this->rates;
 

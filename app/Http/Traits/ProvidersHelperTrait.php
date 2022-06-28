@@ -152,11 +152,12 @@ trait ProvidersHelperTrait
         return str_replace($search, $replace, $priceStr, $count);
     }
 
-    public static function addProviderIndexInServices($providerId, $rates, $shipmentType = 'ltl')
+    public static function addProviderIndexInServices($providerId, $rates, $shipmentType = 'ltl', $multiShipment = false)
     {
         foreach ($rates as $key => $rate) {
             $rates[$key]['provider_id'] = $providerId;
             $rates[$key]['shipment_type'] = $shipmentType;
+            $rates[$key]['is_multi_shipment'] = $multiShipment;
         }
         return $rates;
     }

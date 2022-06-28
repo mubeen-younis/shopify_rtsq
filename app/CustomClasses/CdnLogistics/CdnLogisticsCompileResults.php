@@ -154,7 +154,7 @@ class CdnLogisticsCompileResults extends CdnLogistics
         } else {
             $this->rates = array_values($serviceArr);
         }
-        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates);
+        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl', $this->isMultiShipment);
         return $this->rates;
 
     }
