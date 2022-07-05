@@ -8,6 +8,7 @@ use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
 use App\Models\Store;
 use App\Models\StoreWebhooks;
+use Illuminate\Support\Facades\Log;
 
 class Webhooks
 {
@@ -58,10 +59,11 @@ class Webhooks
     {
         $this->shop = $shop;
         $this->orderWebhooks();
-       // $this->draftOrderWebhooks();
+        // $this->draftOrderWebhooks();
         //$this->checkoutWebhooks();
         $this->appUninstallWebhook();
         $response = $this->curlRequest->enMultiCurl($this->webHookRequests, 'POST');
+        Log::info('Webhook Requests ' . jsonEncode($this->webHookRequests) . ' Webhook Register Response ' . jsonEncode($response));
         StoreWebhooks::saveWebHooksResponse(Store::getStoreIdFromShop($shop), $response);
     }
 
