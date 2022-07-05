@@ -143,7 +143,7 @@ class InstallationController extends Controller
     }
 
 
-    public function validateRequest(Request $request)
+public function validateRequest(Request $request)
     {
         if (isset($request->dev_mode) && $request->dev_mode == "on") {
             return responseContent(arrayOfResponse(false, 'Valid Request For Dev Mode'));
