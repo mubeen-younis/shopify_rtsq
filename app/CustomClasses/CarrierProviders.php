@@ -3,9 +3,11 @@
 namespace App\CustomClasses;
 
 
+use App\Constants\Constant;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Http\Traits\QuoteSettingTrait;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -76,5 +78,43 @@ class CarrierProviders
         return array_values($multiResp);
     }
 
+
+    public static function getSimpleMultiShipmentRates($ratesResponse)
+    {
+        $collectionOfRates = collect($ratesResponse);
+        $freightMultiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
+        $isSmallMultiShipExist = $collectionOfRates->contains('service_name', Constant::SMALL_MULTI_LABEL);
+        $isLtlMultiShipExist = $collectionOfRates->contains('service_name', $freightMultiLabel);
+        if (!$isSmallMultiShipExist && !$isLtlMultiShipExist) {
+            return [];
+        }
+        if ($isSmallMultiShipExist && $isLtlMultiShipExist) {
+            $ratesResponse = $collectionOfRates->where('total_price', $collectionOfRates->min('total_price'))->all();
+        } elseif ($isSmallMultiShipExist) {
+            $ratesResponse = $collectionOfRates->where('service_name', Constant::SMALL_MULTI_LABEL)->all();
+        } elseif ($isLtlMultiShipExist) {
+            $ratesResponse = self::getLtlMultiResp($collectionOfRates, $freightMultiLabel);
+        }
+        return $ratesResponse;
+    }
+
+    public static function getLtlMultiResp($collectionOfRates, $freightMultiLabel): array
+    {
+        $ratesResponse = $collectionOfRates->filter(function ($item) use ($freightMultiLabel) {
+            return Str::contains($item['service_name'], $freightMultiLabel);
+        });
+        if (blank($ratesResponse)) {
+            return [];
+        }
+        return array_values($ratesResponse->toArray());
+    }
+
+    public static function removeMultiPrefix($ratesResponse)
+    {
+        foreach ($ratesResponse as $key => $rate) {
+            $ratesResponse[$key]['service_name'] = str_replace(Constant::MULTI_IDENTIFIER, '', $rate['service_name']);
+        }
+        return $ratesResponse;
+    }
 
 }

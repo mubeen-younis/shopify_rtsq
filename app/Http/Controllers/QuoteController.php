@@ -56,6 +56,7 @@ class QuoteController extends Controller
     public $isBothLtlAndSmallShipment = false;
     public $storeRequestId = null;
     public $storeDateTime = null;
+    public $shippingOriginIdsAndType = [];
 
     /**
      * @param Request $request
@@ -97,6 +98,9 @@ class QuoteController extends Controller
             Log::info('Empty origin and items array: ' . $this->shopId);
             return [];
         }
+
+        $this->shippingOriginIdsAndType = ProvidersHelperTrait::setOriginIdsAndTypes($this->originWithItems);
+
         // Setting Instore And Local Delivery Details
         $this->setInstoreAndLocDelDet();
         if ($this->suppressRates) {
@@ -360,16 +364,21 @@ class QuoteController extends Controller
      */
     public function saveOrdWidPackDetAndFormResp($ratesResponse)
     {
-        if ($this->isBothLtlAndSmallShipment && !empty($ratesResponse)) {
-            $ratesResponse = CarrierProviders::getCheapestFromSMallAndLtlShipment($ratesResponse);
+        // it means both small and ltl type of shipments exists
+        if (count($this->shippingOriginIdsAndType) > 1 && count(array_unique($this->shippingOriginIdsAndType)) > 1) {
+            // TODO: Will Cater small and ltl shipments combo
+        } else if (count($this->shippingOriginIdsAndType) > 1) {
+            $ratesResponse = CarrierProviders::getSimpleMultiShipmentRates($ratesResponse);
         }
+        /*   if ($this->isBothLtlAndSmallShipment && !empty($ratesResponse)) {
+               $ratesResponse = CarrierProviders::getCheapestFromSMallAndLtlShipment($ratesResponse);
+           }*/
         if (!empty($ratesResponse)) {
             $packagingId = null;
+            $ratesResponse = CarrierProviders::removeMultiPrefix($ratesResponse);
             $ratesResponse = ProvidersHelperTrait::convertAmountToCents($ratesResponse);
             if ($this->packagingEnabled && !blank($this->itemsPackaging)) {
-                //if (!$this->isErrorInPackaging()) {
                 $packagingId = PackagingDetail::savePackagingDetails($this->itemsPackaging, $this->shopId, $this->requestPayload);
-                //}
             }
             // Saving all services in db for Order Widget
             OrderWidgetService::saveOrderWidgetServices($ratesResponse, $this->shopId, $this->storeRequestId, $packagingId);

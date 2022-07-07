@@ -3,6 +3,7 @@
 
 namespace App\CustomClasses\UpsSmall;
 
+use App\Constants\Constant;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\BoxSizes;
 use App\Models\QuoteSettings;
@@ -116,7 +117,7 @@ class UpsSmallCompileResults extends UpsSmall
         } else {
             $this->rates = $this->singleShipmentRates($servicesArr);
         }
-        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'small',$this->isMultiShipment);
+        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'small', $this->isMultiShipment);
         return $this->rates;
 
     }
@@ -130,7 +131,7 @@ class UpsSmallCompileResults extends UpsSmall
     {
         $shipmentsSum = collect($this->cheapestRateFromShipment)->sum('total_price');
         $orderWidgetDet = call_user_func_array('array_merge', array_column($this->cheapestRateFromShipment, 'order_widget_details'));
-        $multiResp['multi'] = $this->getServiceArray('Parcel', '', $shipmentsSum);
+        $multiResp['multi'] = $this->getServiceArray(Constant::SMALL_MULTI_LABEL, '', $shipmentsSum);
         $multiResp['multi']['description'] = $this->isAutoResidential ? ' with residential delivery' : '';
         $multiResp['multi']['accessorials'] = $this->isAutoResidential ? ['R'] : [];
         $multiResp['multi']['order_widget_details'] = $orderWidgetDet;

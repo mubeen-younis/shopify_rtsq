@@ -398,6 +398,15 @@ trait ProvidersHelperTrait
         return $uspsGroupedBoxes;
     }
 
+    public static function setOriginIdsAndTypes($originAndTypes): array
+    {
+        $originAndTypesArr = [];
+        foreach ($originAndTypes as $originId => $originAndType) {
+            $originAndTypesArr[$originId] = $originAndType['is_ltl'] ? 'ltl' : 'small';
+        }
+        return $originAndTypesArr;
+    }
+
 
     public function importCustomerData(Request $request)
     {
