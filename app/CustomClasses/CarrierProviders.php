@@ -17,6 +17,10 @@ class CarrierProviders
 {
     use QuoteSettingTrait, ProvidersHelperTrait;
 
+    public function __construct()
+    {
+    }
+
 
     /**
      * Will get Quotes From WS and group response by providers
