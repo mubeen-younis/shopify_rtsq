@@ -366,7 +366,7 @@ class QuoteController extends Controller
     {
         // it means both small and ltl type of shipments exists
         if (count($this->shippingOriginIdsAndType) > 1 && count(array_unique($this->shippingOriginIdsAndType)) > 1) {
-            // TODO: Will Cater small and ltl shipments combo
+            $ratesResponse = CarrierProviders::getSmallAndLtlMultiShip($this->shippingOriginIdsAndType, $ratesResponse);
         } else if (count($this->shippingOriginIdsAndType) > 1) {
             $ratesResponse = CarrierProviders::getSimpleMultiShipmentRates($ratesResponse);
         }

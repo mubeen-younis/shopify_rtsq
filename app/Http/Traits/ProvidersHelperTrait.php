@@ -159,6 +159,7 @@ trait ProvidersHelperTrait
             $rates[$key]['shipment_type'] = $shipmentType;
             $rates[$key]['is_multi_shipment'] = $multiShipment;
         }
+        data_fill($rates, '*.order_widget_details.*.service.provider_id', $providerId);
         return $rates;
     }
 

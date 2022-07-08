@@ -6,6 +6,7 @@ namespace App\CustomClasses;
 use App\Constants\Constant;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Http\Traits\QuoteSettingTrait;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -16,14 +17,6 @@ class CarrierProviders
 {
     use QuoteSettingTrait, ProvidersHelperTrait;
 
-
-    /**
-     * CarrierProviders constructor.
-     */
-    public function __construct()
-    {
-
-    }
 
     /**
      * Will get Quotes From WS and group response by providers
@@ -37,41 +30,58 @@ class CarrierProviders
         return $groupedResp;
     }
 
+
     /**
-     * Will Sum up small and ltl shipment rates
-     * @param $provRequestArray
+     * @param $shippingOriginIdsAndType
+     * @param $ratesResponse
      * @return array
      */
-    public static function getCheapestFromSMallAndLtlShipment($ratesResponse)
+    public static function getSmallAndLtlMultiShip($shippingOriginIdsAndType, $ratesResponse): array
     {
-        $combinedRates = [];
-        $multiInstalledProviderDetails = [];
-        $ratesResponse = collect($ratesResponse);
-        $smallCarriersRatesResponse = $ratesResponse->where('shipment_type', 'small')->values()->all();
-        $ltlCarriersRatesResponse = $ratesResponse->where('shipment_type', 'ltl')->values()->all();
-        if (blank($smallCarriersRatesResponse) || blank($ltlCarriersRatesResponse)) {
-            Log::info('Order is of both ltl and small shipment : but one of shipment type didnt returned results : Small Results' . jsonEncode($smallCarriersRatesResponse) .
-                '   Ltl Results : ' . jsonEncode($ltlCarriersRatesResponse));
-            return [];
+        $sumOfShipments = 0;
+        $orderWidgetDetails = [];
+        $allOrderWidgetDetails = array_column($ratesResponse, 'order_widget_details');
+        foreach ($shippingOriginIdsAndType as $locKey => $shipmentType) {
+            $locRates = data_get($allOrderWidgetDetails, '*.' . $locKey);
+            $filteredLocRates = Arr::whereNotNull($locRates);
+            if (blank($filteredLocRates)) {
+                return [];
+            }
+            $cheapestRateDetails = self::getCheapestShipmentRate($filteredLocRates, $locKey);
+            $sumOfShipments += $cheapestRateDetails['rate'];
+            $orderWidgetDetails[$locKey] = $cheapestRateDetails;
         }
-        $smallCheapestRate = collect($smallCarriersRatesResponse);
-        $smallCheapestRate = $smallCheapestRate->where('total_price', $smallCheapestRate->min('total_price'))->first();
+        return self::multiShipTypeShopifyArr($sumOfShipments, $orderWidgetDetails);
+    }
 
-        // This is for the case of being ltl and small shipment in same order
-        $multiInstalledProviderDetails[$smallCheapestRate['provider_id']] = $smallCheapestRate['order_widget_details'];
-        $combinedRates[] = $smallCheapestRate;
 
-        $ltlCheapestRate = collect($ltlCarriersRatesResponse);
-        $ltlCheapestRate = $ltlCheapestRate->where('total_price', $ltlCheapestRate->min('total_price'))->first();
-        $multiInstalledProviderDetails[$ltlCheapestRate['provider_id']] = $ltlCheapestRate['order_widget_details'];
-        $combinedRates[] = $ltlCheapestRate;
+    /**
+     * @param $filteredLocRates
+     * @param $locKey
+     * @return mixed
+     */
+    public static function getCheapestShipmentRate($filteredLocRates, $locKey)
+    {
+        foreach ($filteredLocRates as $key => $filteredLocRate) {
+            $filteredLocRates[$key]['rate'] = $filteredLocRate['service']['total_price'];
+        }
+        $cheapestRate = collect($filteredLocRates);
+        return $cheapestRate->where('rate', $cheapestRate->min('rate'))->first();
+    }
 
-        $shipmentsSum = collect($combinedRates)->sum('total_price');
-        $currency = $combinedRates[0]['currency'] ?? 'USD';
-        $orderWidgetDet = call_user_func_array('array_merge', array_column($combinedRates, 'order_widget_details'));
+
+    /**
+     * @param $shipmentsSum
+     * @param $orderWidgetDetails
+     * @return array
+     */
+    public static function multiShipTypeShopifyArr($shipmentsSum, $orderWidgetDetails): array
+    {
+        $multiInstalledProviderDetails = self::provSpecOrderWidgetDet($orderWidgetDetails);
+        $currency = 'USD';
         $multiResp['multi'] = shopifyServicesArray('Freight', $shipmentsSum, $currency, '', false);
         $multiResp['multi']['accessorials'] = [];
-        $multiResp['multi']['order_widget_details'] = $orderWidgetDet;
+        $multiResp['multi']['order_widget_details'] = $orderWidgetDetails;
         // This is for the case of being ltl and small shipment in same order
         $multiResp['multi']['order_widget_details']['multi_provider_order_widget'] = $multiInstalledProviderDetails;
         Log::info('Order is of multi type shipment');
@@ -79,6 +89,24 @@ class CarrierProviders
     }
 
 
+    /**
+     * @param $orderWidgetDetails
+     * @return array
+     */
+    public static function provSpecOrderWidgetDet($orderWidgetDetails): array
+    {
+        $multiInstalledProviderDetails = [];
+        foreach ($orderWidgetDetails as $key => $orderWidgetDetail) {
+            $multiInstalledProviderDetails[$orderWidgetDetail['service']['provider_id']][$key] = $orderWidgetDetail;
+        }
+        return $multiInstalledProviderDetails;
+    }
+
+
+    /**
+     * @param $ratesResponse
+     * @return array|mixed
+     */
     public static function getSimpleMultiShipmentRates($ratesResponse)
     {
         $collectionOfRates = collect($ratesResponse);
@@ -98,6 +126,12 @@ class CarrierProviders
         return $ratesResponse;
     }
 
+
+    /**
+     * @param $collectionOfRates
+     * @param $freightMultiLabel
+     * @return array
+     */
     public static function getLtlMultiResp($collectionOfRates, $freightMultiLabel): array
     {
         $ratesResponse = $collectionOfRates->filter(function ($item) use ($freightMultiLabel) {
@@ -109,12 +143,58 @@ class CarrierProviders
         return array_values($ratesResponse->toArray());
     }
 
-    public static function removeMultiPrefix($ratesResponse)
+
+    /**
+     * @param $ratesResponse
+     * @return array
+     */
+    public static function removeMultiPrefix($ratesResponse): array
     {
         foreach ($ratesResponse as $key => $rate) {
             $ratesResponse[$key]['service_name'] = str_replace(Constant::MULTI_IDENTIFIER, '', $rate['service_name']);
         }
         return $ratesResponse;
     }
+
+
+    /**
+     * Will Sum up small and ltl shipment rates
+     * @param $provRequestArray
+     * @return array
+     */
+    /*  public static function getCheapestFromSMallAndLtlShipment($ratesResponse)
+      {
+          $combinedRates = [];
+          $multiInstalledProviderDetails = [];
+          $ratesResponse = collect($ratesResponse);
+          $smallCarriersRatesResponse = $ratesResponse->where('shipment_type', 'small')->values()->all();
+          $ltlCarriersRatesResponse = $ratesResponse->where('shipment_type', 'ltl')->values()->all();
+          if (blank($smallCarriersRatesResponse) || blank($ltlCarriersRatesResponse)) {
+              Log::info('Order is of both ltl and small shipment : but one of shipment type didnt returned results : Small Results' . jsonEncode($smallCarriersRatesResponse) .
+                  '   Ltl Results : ' . jsonEncode($ltlCarriersRatesResponse));
+              return [];
+          }
+          $smallCheapestRate = collect($smallCarriersRatesResponse);
+          $smallCheapestRate = $smallCheapestRate->where('total_price', $smallCheapestRate->min('total_price'))->first();
+          // This is for the case of being ltl and small shipment in same order
+          $multiInstalledProviderDetails[$smallCheapestRate['provider_id']] = $smallCheapestRate['order_widget_details'];
+          $combinedRates[] = $smallCheapestRate;
+
+          $ltlCheapestRate = collect($ltlCarriersRatesResponse);
+          $ltlCheapestRate = $ltlCheapestRate->where('total_price', $ltlCheapestRate->min('total_price'))->first();
+          $multiInstalledProviderDetails[$ltlCheapestRate['provider_id']] = $ltlCheapestRate['order_widget_details'];
+          $combinedRates[] = $ltlCheapestRate;
+
+          $shipmentsSum = collect($combinedRates)->sum('total_price');
+          $currency = $combinedRates[0]['currency'] ?? 'USD';
+          $orderWidgetDet = call_user_func_array('array_merge', array_column($combinedRates, 'order_widget_details'));
+          $multiResp['multi'] = shopifyServicesArray('Freight', $shipmentsSum, $currency, '', false);
+          $multiResp['multi']['accessorials'] = [];
+          $multiResp['multi']['order_widget_details'] = $orderWidgetDet;
+          // This is for the case of being ltl and small shipment in same order
+          $multiResp['multi']['order_widget_details']['multi_provider_order_widget'] = $multiInstalledProviderDetails;
+          Log::info('Order is of multi type shipment');
+          return array_values($multiResp);
+      }*/
 
 }
