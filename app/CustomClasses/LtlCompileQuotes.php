@@ -66,7 +66,7 @@ class LtlCompileQuotes
     {
         $shipmentWeight = 0;
         foreach ($shipmentDetails['items'] as $item) {
-            $shipmentWeight = $item['weight'] * $item['quantity'];
+            $shipmentWeight += $item['weight'] * $item['quantity'];
         }
         if ($shipmentWeight > $weightThreshold) {
             return true;
