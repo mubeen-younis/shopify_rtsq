@@ -62,15 +62,14 @@ class LtlCompileQuotes
     }
 
 
-    public function isSmallEligibleForLtl($shipmentDetails, $weightThreshold = 150)
+    public function isSmallEligibleForLtl($shipmentDetails, $weightThreshold = 150): bool
     {
+        $shipmentWeight = 0;
         foreach ($shipmentDetails['items'] as $item) {
-            /* if ($item['weight'] > $weightThreshold){
-                 return true;
-             }*/
-            if ($item['weight'] * $item['quantity'] > $weightThreshold) {
-                return true;
-            }
+            $shipmentWeight = $item['weight'] * $item['quantity'];
+        }
+        if ($shipmentWeight > $weightThreshold) {
+            return true;
         }
         return false;
     }
