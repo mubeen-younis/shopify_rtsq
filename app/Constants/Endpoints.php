@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\URL;
 
 class Endpoints
 {
-    protected static $wsQaEndpoint = 'eniture-qa.com/ws/index.php';
+    protected static $wsQaEndpoint = 'eniture-dev3.com/ws/index.php';
     protected static $wsDevEndpoint = 'eniture-dev3.com/ws/index.php';
 
 
@@ -196,7 +196,7 @@ class Endpoints
         if (App::environment('production')) {
             return 'https://eniture.com/ws/eniture/hubspot/hubspot.php';
         } else {
-            return 'https://eniture-qa.com/ws/eniture/hubspot/hubspot.php';
+            return 'https://eniture-dev3.com/ws/eniture/hubspot/hubspot.php';
         }
     }
 

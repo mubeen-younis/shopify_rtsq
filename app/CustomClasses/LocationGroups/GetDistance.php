@@ -95,7 +95,7 @@ class GetDistance
             Log::info('Google api Distance Object :' . $distanceObj);
             $detail = jsonDecode($distanceObj);
         } else {
-            Log::info('Error From Google api :' );
+            Log::info('Error From Google api :');
             $googleApiError = true;
         }
 
@@ -105,6 +105,7 @@ class GetDistance
         // Details contains the response from the Google API, So if that is set then we insert these records to database
         // for future use.
         // $enabledCombinations are the zips combs that are not exists in database.
+        Log::info('Lookup Details ' . jsonEncode($detail) . 'Lookup combinations' . jsonEncode($enabledCombinations));
         if (isset($detail) && !empty($enabledCombinations)) {
             // insert distance data to database (distance_lookup)
             $finalDistance = DistanceLookup::insertDistanceData($detail, $enabledCombinations);
@@ -161,6 +162,7 @@ class GetDistance
         $respInfo = curl_getinfo($ch);
         curl_close($ch);
 //            error_log('$response:' . json_encode($response));
+        Log::info('Lookup Response ' . jsonEncode($response) . ' Resp Info' . jsonEncode($respInfo));
 
         if ($respInfo['http_code'] == 200) {
             return $response;

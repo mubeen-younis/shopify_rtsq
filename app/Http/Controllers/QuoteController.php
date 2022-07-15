@@ -103,7 +103,7 @@ class QuoteController extends Controller
 
         // Setting Instore And Local Delivery Details
         $this->setInstoreAndLocDelDet();
-        if ($this->suppressRates) {
+        if ($this->suppressRates && !empty($this->locDelRates)) {
             Log::info('Suppressed Rates : ' . $this->shopId);
             return $this->suppressedRates();
         }
