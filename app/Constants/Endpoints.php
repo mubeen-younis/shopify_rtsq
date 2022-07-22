@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\URL;
 
 class Endpoints
 {
-    protected static $wsQaEndpoint = 'ws001.eniture-qa.com';
+    protected static $wsQaEndpoint = 'ws001.eniture-qa.com/index.php';
     protected static $wsDevEndpoint = 'eniture-dev3.com/ws/index.php';
 
 
