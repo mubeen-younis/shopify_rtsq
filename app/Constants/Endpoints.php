@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\URL;
 
 class Endpoints
 {
-    protected static $wsQaEndpoint = 'eniture-dev3.com/ws/index.php';
+    protected static $wsQaEndpoint = 'ws001.eniture-qa.com';
     protected static $wsDevEndpoint = 'eniture-dev3.com/ws/index.php';
 
 
@@ -16,7 +16,7 @@ class Endpoints
         if (App::environment('local')) {
             return self::$wsDevEndpoint;
         } elseif (App::environment('staging')) {
-            return self::$wsDevEndpoint;
+            return self::$wsQaEndpoint;
         } else {
             return 'ws021.eniture.com';
         }
@@ -51,7 +51,7 @@ class Endpoints
         if (App::environment('local')) {
             return self::$wsQaEndpoint;
         } elseif (App::environment('staging')) {
-            return self::$wsDevEndpoint;
+            return self::$wsQaEndpoint;
         } else {
             return 'ws060.eniture.com';
         }
