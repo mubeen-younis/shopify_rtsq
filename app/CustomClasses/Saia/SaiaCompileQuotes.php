@@ -31,7 +31,7 @@ class SaiaCompileQuotes extends LtlCompileQuotes
         self::$provRequestArray = [];
         foreach ($originWithItems as $locId => $itemDetails) {
             // Checking if shipment is ltl then setting request
-            if (!$itemDetails['is_ltl']) {
+            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails)) {
                 continue;
             }
             self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails);
