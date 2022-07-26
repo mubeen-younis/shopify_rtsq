@@ -6,70 +6,29 @@ namespace App\CustomClasses\EchoLogistics;
 
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
+use App\CustomClasses\LtlCompileQuotes;
 use App\Http\Traits\ProvidersHelperTrait;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
  */
-class EchoCompileQuotes
+class EchoCompileQuotes extends LtlCompileQuotes
 {
-    protected static $shop;
-    protected static $destination;
-    protected static $provRequestArray;
-    protected static $protocol;
-    protected static $isLiftgateEnabled;
-    protected static $isResidential;
-    /**
-     * @var false
-     */
-    protected static $isAutoResidential;
 
-    protected static $isHazardous;
-
-    protected static $storeDateTime;
-
-    protected static $quoteSettings;
-    /**
-     * Check whether all days are selected
-     * @var bool
-     */
-    protected static $shipAllDays;
-
-    /**
-     * Days on which store ship orders
-     * @var array
-     */
-    protected static $shipDays;
 
     public function __construct()
     {
-        self::$shop = null;
-        self::$destination = null;
-        self::$provRequestArray = [];
-        self::$protocol = "https://";
-        self::$isLiftgateEnabled = false;
-        self::$isResidential = false;
-        self::$isHazardous = 'N';
-        self::$isAutoResidential = false;
-        self::$storeDateTime = null;
-        self::$quoteSettings = [];
-        self::$shipAllDays = true;
-        self::$shipDays = [];
+        parent::__construct();
     }
 
     public function getQuotesRequest($settings, $objectData)
     {
-
-        self::$shop = $objectData['shop'];
-        self::$storeDateTime = $objectData['storeDateTime'];
-        self::$destination = $objectData['destination'];
-        self::$isResidential = $objectData['isDestResidential'];
-        self::$isAutoResidential = $objectData['autoResidential'] ?? false;
+        $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
         self::$provRequestArray = [];
         foreach ($originWithItems as $locId => $itemDetails) {
             // Checking if shipment is ltl then setting request
-            if (!$itemDetails['is_ltl']) {
+            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails)) {
                 continue;
             }
             self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails);
