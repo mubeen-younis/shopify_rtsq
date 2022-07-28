@@ -25,7 +25,7 @@ use App\Http\Middleware\EnsureWebhookIsValid;
 
 
 Route::any('/validate_incoming_request', [InstallationController::class, 'validateRequest']);
-Route::get('/app_logs', [\App\Http\Controllers\LogToDbController::class, 'getLogs']);
+Route::get('/api_logs', [\App\Http\Controllers\LogToDbController::class, 'getLogs']);
 
 
 
