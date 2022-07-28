@@ -48,16 +48,15 @@ class ExportProducts
         "Height",
         "Weight",
         "Quote Method",
-        /*  "Quote_as_parcel",*/
-        "Freight_class",
-        /* "Dropship",
-         "Dropship_location",*/
+        "Freight Class",
         "Dropship Nickname",
         "Dropship City",
         "Dropship State",
         "Dropship ZIP",
         "Dropship Country",
         "Hazardous",
+        "Ships Alone",
+        "Vertical Rotation",
         "Insurance"
     ];
     public $dirPath = '';
@@ -262,6 +261,8 @@ class ExportProducts
         $variantDetail['dropship_zip'] = $dropshipDetail['zip_code'] ?? null;
         $variantDetail['dropship_country'] = $dropshipDetail['country'] ?? null;
         $variantDetail['hazardous_enabled'] = $variantDbDetail['hazardous_enabled'] ?? 0;
+        $variantDetail['ships_alone'] = $variantDbDetail['item_ship_as'] ?? 0;
+        $variantDetail['allow_vertically'] = $variantDbDetail['allow_vertically'] ?? 0;
         $variantDetail['insurance'] = $variantDbDetail['insurance'] ?? 0;
         return $variantDetail;
     }
