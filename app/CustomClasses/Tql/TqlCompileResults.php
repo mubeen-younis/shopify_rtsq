@@ -228,8 +228,11 @@ class TqlCompileResults extends Tql
             if ($accessor->description == 'Lift Gate' && !empty($accessor->amount)) {
                 $this->priceDetails['liftgate'] = $accessor->amount;
                 $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $this->priceDetails['liftgate'];
+                return null;
             }
         }
+        $this->priceDetails['liftgate'] = 0;
+        $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'];
     }
 
     public function getServiceArray($label, $transit, $servicePrice, $serviceLevel = null)
