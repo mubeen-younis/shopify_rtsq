@@ -28,7 +28,7 @@ class Endpoints
         if (App::environment('local')) {
             return self::$wsDevEndpoint;
         } elseif (App::environment('staging')) {
-            return self::$wsQaEndpoint;
+            return 'ws080.eniture.com';
         } else {
             return 'ws080.eniture.com';
         }
@@ -83,7 +83,7 @@ class Endpoints
         if (App::environment('local')) {
             return self::$wsQaEndpoint;
         } elseif (App::environment('staging')) {
-            return self::$wsQaEndpoint;
+            return 'ws088tms.eniture.com';
         } else {
             return 'ws088tms.eniture.com';
         }
@@ -106,7 +106,7 @@ class Endpoints
         if (App::environment('local')) {
             return self::$wsDevEndpoint;
         } elseif (App::environment('staging')) {
-            return self::$wsQaEndpoint;
+            return 'ws077.eniture.com';
         } else {
             return 'ws077.eniture.com';
         }
