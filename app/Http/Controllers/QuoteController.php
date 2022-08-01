@@ -350,9 +350,12 @@ class QuoteController extends Controller
             ));
 
         }
+        Log::info('Before Ord Widget' . jsonEncode($ratesResponse));
         /*Saving Order detail Widget , Packaging ANd Formatting Response
           */
         $ratesResponse = $this->saveOrdWidPackDetAndFormResp($ratesResponse);
+        Log::info('After Ord Widget' . jsonEncode($ratesResponse));
+
 
         $this->finalRatesResponse['rates'] = array_merge($this->locDelRates, $this->inStoreRates, $ratesResponse);
     }
