@@ -3,6 +3,7 @@
 
 namespace App\CustomClasses\Fedex;
 
+use App\Constants\Constant;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\QuoteSettings;
 use Illuminate\Support\Facades\Log;
@@ -325,6 +326,7 @@ class FedexCompileResults extends Fedex
         $normalPrioritySum = 0;
         $liftgatePrioritySum = 0;
         $holdAtTermPrioritySum = 0;
+        $this->multiShipLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
         /*
          * Checking if customer enabled fedex priority and fedex priority is there in results
          *
