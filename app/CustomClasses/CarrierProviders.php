@@ -117,6 +117,7 @@ class CarrierProviders
         $freightMultiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
         $isSmallMultiShipExist = $collectionOfRates->contains('service_name', Constant::SMALL_MULTI_LABEL);
         $isLtlMultiShipExist = $collectionOfRates->contains('service_name', $freightMultiLabel);
+        Log::info('Is small multi ship exist :' . $isSmallMultiShipExist . 'Is LTL multi ship exists :' . $isLtlMultiShipExist);
         if (!$isSmallMultiShipExist && !$isLtlMultiShipExist) {
             return [];
         }
