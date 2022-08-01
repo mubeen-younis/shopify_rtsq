@@ -116,7 +116,8 @@ class CarrierProviders
         $collectionOfRates = collect($ratesResponse);
         $freightMultiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
         $isSmallMultiShipExist = $collectionOfRates->contains('service_name', Constant::SMALL_MULTI_LABEL);
-        $isLtlMultiShipExist = $collectionOfRates->contains('service_name', $freightMultiLabel);
+        $ltlRatesResp = self::getLtlMultiResp($collectionOfRates, $freightMultiLabel);
+        $isLtlMultiShipExist = !blank($ltlRatesResp) ? true : false;
         Log::info('Is small multi ship exist :' . $isSmallMultiShipExist . 'Is LTL multi ship exists :' . $isLtlMultiShipExist);
         if (!$isSmallMultiShipExist && !$isLtlMultiShipExist) {
             return [];
@@ -126,7 +127,7 @@ class CarrierProviders
         } elseif ($isSmallMultiShipExist) {
             $ratesResponse = $collectionOfRates->where('service_name', Constant::SMALL_MULTI_LABEL)->all();
         } elseif ($isLtlMultiShipExist) {
-            $ratesResponse = self::getLtlMultiResp($collectionOfRates, $freightMultiLabel);
+            $ratesResponse = $ltlRatesResp;
         }
         return $ratesResponse;
     }
