@@ -152,12 +152,14 @@ trait ProvidersHelperTrait
         return str_replace($search, $replace, $priceStr, $count);
     }
 
-    public static function addProviderIndexInServices($providerId, $rates, $shipmentType = 'ltl')
+    public static function addProviderIndexInServices($providerId, $rates, $shipmentType = 'ltl', $multiShipment = false)
     {
         foreach ($rates as $key => $rate) {
             $rates[$key]['provider_id'] = $providerId;
             $rates[$key]['shipment_type'] = $shipmentType;
+            $rates[$key]['is_multi_shipment'] = $multiShipment;
         }
+        data_fill($rates, '*.order_widget_details.*.service.provider_id', $providerId);
         return $rates;
     }
 
@@ -395,6 +397,15 @@ trait ProvidersHelperTrait
             }
         }
         return $uspsGroupedBoxes;
+    }
+
+    public static function setOriginIdsAndTypes($originAndTypes): array
+    {
+        $originAndTypesArr = [];
+        foreach ($originAndTypes as $originId => $originAndType) {
+            $originAndTypesArr[$originId] = $originAndType['is_ltl'] ? 'ltl' : 'small';
+        }
+        return $originAndTypesArr;
     }
 
 

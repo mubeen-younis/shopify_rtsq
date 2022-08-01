@@ -3,6 +3,7 @@
 
 namespace App\CustomClasses\Daylight;
 
+use App\Constants\Constant;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\QuoteSettings;
 use Illuminate\Support\Facades\Log;
@@ -150,7 +151,7 @@ class DaylightCompileResults extends Daylight
         } else {
             $this->rates = array_values($serviceArr);
         }
-        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates);
+        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl', $this->isMultiShipment);
         return $this->rates;
 
     }
@@ -204,8 +205,9 @@ class DaylightCompileResults extends Daylight
         }
         $multiResp = [];
         $normalSum = self::sumQuoteTypes($groups, 'normal', 'total_price');
+        $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
         if ($normalSum > 0) {
-            $multiResp['normal'] = $this->getServiceArray('Freight', '', $normalSum, 1, 'ms');
+            $multiResp['normal'] = $this->getServiceArray($multiLabel, '', $normalSum, 1, 'ms');
             $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
             $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'] . $suffix : $multiResp['normal']['service_name'];
             $multiResp['normal']['description'] = $this->isAutoResidential ? $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
@@ -214,7 +216,7 @@ class DaylightCompileResults extends Daylight
         }
         $liftgateSum = self::sumQuoteTypes($groups, 'liftgate', 'total_price');
         if ($liftgateSum > 0 && $this->lfgAsOptionEnable) {
-            $multiResp['liftgate'] = $this->getServiceArray('Freight', '', $liftgateSum, 1, 'ms');
+            $multiResp['liftgate'] = $this->getServiceArray($multiLabel, '', $liftgateSum, 1, 'ms');
             $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'] . ' (R|L)' : $multiResp['liftgate']['service_name'] . ' (L)';
             $multiResp['liftgate']['description'] = $this->isAutoResidential ? 'with residential and liftgate delivery' : 'with liftgate delivery';
             $multiResp['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
