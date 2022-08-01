@@ -327,7 +327,6 @@ class FedexCompileResults extends Fedex
         $liftgatePrioritySum = 0;
         $holdAtTermPrioritySum = 0;
         $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
-        Log::info('Fedex Multi SHip label' .$multiLabel);
         /*
          * Checking if customer enabled fedex priority and fedex priority is there in results
          *
