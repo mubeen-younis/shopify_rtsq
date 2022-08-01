@@ -147,10 +147,13 @@ class ImportProducts
                 $hazardous = trim($this->getMappedValue($line, 'hazardous_enabled'));
                 Log::info('hazardous ' . $hazardous);
                 $filteredArray['hazardous_enabled'] = !empty($hazardous) && $hazardous == 1 ? 1 : 0;
+                $itemShipAs = trim($this->getMappedValue($line, 'item_ship_as'));
+                $filteredArray['item_ship_as'] = !empty($itemShipAs) && $itemShipAs == 1 ? 1 : ($itemShipAs == 2 ? 2 : 0);
+                $allowVertically = trim($this->getMappedValue($line, 'allow_vertically'));
+                $filteredArray['allow_vertically'] = !empty($allowVertically) && $allowVertically == 1 ? 1 : 0;
                 $insurance = trim($this->getMappedValue($line, 'insurance'));
                 $filteredArray['insurance'] = !empty($insurance) && $insurance == 1 ? 1 : 0;
                 $filteredArray['store_id'] = $this->storeId;
-                // $filteredArray['settings'] = '{}';
                 $filteredArray['updated_at'] = now();
                 $filteredArrayVal[] = $filteredArray;
             }
