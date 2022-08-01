@@ -326,7 +326,8 @@ class FedexCompileResults extends Fedex
         $normalPrioritySum = 0;
         $liftgatePrioritySum = 0;
         $holdAtTermPrioritySum = 0;
-        $this->multiShipLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
+        $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
+        Log::info('Fedex Multi SHip label' .$multiLabel);
         /*
          * Checking if customer enabled fedex priority and fedex priority is there in results
          *
@@ -338,7 +339,7 @@ class FedexCompileResults extends Fedex
             if ($normalPrioritySum > 0) {
                 $normalArr = array_column($priorityArray, 'normal');
                 $normalOrderWidgetDet = call_user_func_array('array_merge', array_column($normalArr, 'order_widget_details'));
-                $multiResp['normal'] = $this->getServiceArray($this->multiShipLabel, '', $normalPrioritySum, 1, 'ms');
+                $multiResp['normal'] = $this->getServiceArray($multiLabel, '', $normalPrioritySum, 1, 'ms');
                 $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
                 $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'] . $suffix : $multiResp['normal']['service_name'];
                 $multiResp['normal']['description'] = $this->isAutoResidential ? $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
@@ -349,7 +350,7 @@ class FedexCompileResults extends Fedex
             if ($liftgatePrioritySum > 0 && $this->lfgAsOptionEnable) {
                 $liftgateArr = array_column($priorityArray, 'liftgate');
                 $liftgateOrderWidgetDet = call_user_func_array('array_merge', array_column($liftgateArr, 'order_widget_details'));
-                $multiResp['liftgate'] = $this->getServiceArray($this->multiShipLabel, '', $liftgatePrioritySum, 1, 'ms');
+                $multiResp['liftgate'] = $this->getServiceArray($multiLabel, '', $liftgatePrioritySum, 1, 'ms');
                 $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'] . ' (R|L)' : $multiResp['liftgate']['service_name'] . ' (L)';
                 $multiResp['liftgate']['description'] = $this->isAutoResidential ? 'with residential and liftgate delivery' : 'with liftgate delivery';
                 $multiResp['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
@@ -359,7 +360,7 @@ class FedexCompileResults extends Fedex
             if ($holdAtTermPrioritySum > 0 && $this->holdAtTerminal) {
                 $holdAtTermArr = array_column($priorityArray, 'hold_at_term');
                 $holdAtTermOrderWidgetDet = call_user_func_array('array_merge', array_column($holdAtTermArr, 'order_widget_details'));
-                $multiResp['hold_at_term'] = $this->getServiceArray($this->multiShipLabel, '', $holdAtTermPrioritySum, 1, 'ms');
+                $multiResp['hold_at_term'] = $this->getServiceArray($multiLabel, '', $holdAtTermPrioritySum, 1, 'ms');
                 $multiResp['hold_at_term']['service_name'] = $multiResp['hold_at_term']['service_name'] . ' (T)';
                 $multiResp['hold_at_term']['description'] = '';
                 $multiResp['hold_at_term']['accessorials'] = ['T'];
