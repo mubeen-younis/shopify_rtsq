@@ -119,10 +119,10 @@ class ImportProducts
                 if (blank($variantId) || blank($productId)) {
                     continue;
                 }
-                $name = $this->getMappedValue($line, 'name');
+              /*  $name = $this->getMappedValue($line, 'name');
                 if (!blank($name)) {
                     $filteredArray['name'] = $name;
-                }
+                }*/
                 $filteredArray['variant_id'] = $variantId;
                 $filteredArray['source_product_id'] = $productId;
                 $filteredArray['sku'] = $this->getMappedValue($line, 'sku');
