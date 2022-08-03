@@ -57,9 +57,9 @@ class ExportProducts
         "Width",
         "Height",
         "Dropship Nickname",
+        "Dropship Zipcode",
         "Dropship City",
         "Dropship State",
-        "Dropship ZIP",
         "Dropship Country",
         "Hazmat",
         "Ships Alone",
@@ -274,9 +274,9 @@ class ExportProducts
 
         $dropshipDetail = self::getDropshipDetail($variantDbDetail['dropship_enabled'] ?? 0, $variantDbDetail['dropship_location'] ?? null);
         $variantDetail['dropship_nickname'] = $dropshipDetail['nickname'] ?? null;
+        $variantDetail['dropship_zip'] = $dropshipDetail['zip_code'] ?? null;
         $variantDetail['dropship_city'] = $dropshipDetail['city'] ?? null;
         $variantDetail['dropship_state'] = $dropshipDetail['state'] ?? null;
-        $variantDetail['dropship_zip'] = $dropshipDetail['zip_code'] ?? null;
         $variantDetail['dropship_country'] = $dropshipDetail['country'] ?? null;
         $variantDetail['hazardous_enabled'] = $variantDbDetail['hazardous_enabled'] ?? 0;
         $variantDetail['ships_alone'] = $variantDbDetail['item_ship_as'] ?? 0;
