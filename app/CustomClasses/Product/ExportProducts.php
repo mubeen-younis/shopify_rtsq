@@ -38,23 +38,30 @@ class ExportProducts
     public $shopifyQueryString;
     public $fileLimit = 2500;
     public $csvHeader = [
-        "Name",
-        "Variant ID",
         "Product ID",
-        "SKU",
+        "Variant ID",
+        "Handle",
+        "Title",
+        "Barcode",
+        "Option1 Value",
+        "Option2 Value",
+        "Option3 Value",
+        "Variant SKU",
+        "Variant Grams",
+        "Vendor",
+        "Quote Method",
+        "Freight Class",
         "NMFC",
+        "Weight",
         "Length",
         "Width",
         "Height",
-        "Weight",
-        "Quote Method",
-        "Freight Class",
         "Dropship Nickname",
+        "Dropship Zipcode",
         "Dropship City",
         "Dropship State",
-        "Dropship ZIP",
         "Dropship Country",
-        "Hazardous",
+        "Hazmat",
         "Ships Alone",
         "Vertical Rotation",
         "Insurance"
@@ -89,7 +96,7 @@ class ExportProducts
 
     public function setShopifyQueryString()
     {
-        $this->shopifyQueryString = 'limit=' . $this->productsLimitPerPage . '&fields=id,title,variants';
+        $this->shopifyQueryString = 'limit=' . $this->productsLimitPerPage . '&fields=id,title,vendor,handle,variants';
     }
 
     public function exportProductsShopify($shop, $recieverEmail)
@@ -243,22 +250,33 @@ class ExportProducts
     {
         $variantDbDetail = $variantsDbDetail->where('variant_id', $variant['id'])
                 ->where('source_product_id', $variant['product_id'])->first() ?? [];
-        $variantDetail['name'] = $variant['title'] == "Default Title" ? $this->getTitleIfDefault($variant['product_id'], $productIdsandTitle) : $variant['title'];
-        $variantDetail['variant_id'] = 'V' . $variant['id'] ?? null;
+        $variantProdDet = $this->getTitleIfDefault($variant['product_id'], $productIdsandTitle);
         $variantDetail['product_id'] = 'P' . $variant['product_id'] ?? null;
+        $variantDetail['variant_id'] = 'V' . $variant['id'] ?? null;
+        $variantDetail['handle'] = $variantProdDet['handle'] ?? null;
+        $variantDetail['title'] = $variant['title'] == "Default Title" ? ($variantProdDet['title'] ?? "") : $variant['title'];
+        $variantDetail['barcode'] = $variant['barcode'] ?? null;
+        $variantDetail['option1_value'] = $variant['option1'] ?? null;
+        $variantDetail['option2_value'] = $variant['option2'] ?? null;
+        $variantDetail['option3_value'] = $variant['option3'] ?? null;
         $variantDetail['sku'] = $variant['sku'] ?? null;
+        $variantDetail['variant_grams'] = $variant['grams'] ?? null;
+        $variantDetail['vendor'] = $variantProdDet['vendor'] ?? null;
+
+        $variantDetail['quote_method'] = !empty($variantDbDetail) ? ($variantDbDetail['quote_as_ltl'] == 1 ? 'L' : ($variantDbDetail['quote_as_parcel'] == 1 ? 'S' : null)) : null;
+        $variantDetail['freight_class'] = $variantDbDetail['freight_class'] ?? null;
+
         $variantDetail['nmfc'] = $variantDbDetail['nmfc'] ?? null;
+        $variantDetail['weight'] = $variantDbDetail['weight'] ?? null;
         $variantDetail['length'] = $variantDbDetail['length'] ?? null;
         $variantDetail['width'] = $variantDbDetail['width'] ?? null;
         $variantDetail['height'] = $variantDbDetail['height'] ?? null;
-        $variantDetail['weight'] = $variantDbDetail['weight'] ?? null;
-        $variantDetail['quote_method'] = !empty($variantDbDetail) ? ($variantDbDetail['quote_as_ltl'] == 1 ? 'L' : ($variantDbDetail['quote_as_parcel'] == 1 ? 'S' : null)) : null;
-        $variantDetail['freight_class'] = $variantDbDetail['freight_class'] ?? null;
+
         $dropshipDetail = self::getDropshipDetail($variantDbDetail['dropship_enabled'] ?? 0, $variantDbDetail['dropship_location'] ?? null);
         $variantDetail['dropship_nickname'] = $dropshipDetail['nickname'] ?? null;
+        $variantDetail['dropship_zip'] = $dropshipDetail['zip_code'] ?? null;
         $variantDetail['dropship_city'] = $dropshipDetail['city'] ?? null;
         $variantDetail['dropship_state'] = $dropshipDetail['state'] ?? null;
-        $variantDetail['dropship_zip'] = $dropshipDetail['zip_code'] ?? null;
         $variantDetail['dropship_country'] = $dropshipDetail['country'] ?? null;
         $variantDetail['hazardous_enabled'] = $variantDbDetail['hazardous_enabled'] ?? 0;
         $variantDetail['ships_alone'] = $variantDbDetail['item_ship_as'] ?? 0;
@@ -269,8 +287,7 @@ class ExportProducts
 
     public function getTitleIfDefault($productId, $productIdsandTitle)
     {
-        $foundProduct = collect($productIdsandTitle)->where('id', $productId)->first();
-        return $foundProduct['title'] ?? "";
+        return collect($productIdsandTitle)->where('id', $productId)->first();
     }
 
     public function getDropshipDetail($isDropshipEnabled, $dropshipLocation)
