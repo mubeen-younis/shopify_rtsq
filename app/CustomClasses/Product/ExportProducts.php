@@ -249,12 +249,12 @@ class ExportProducts
     public function indexedVariantDetail($variant, $productIdsandTitle, $variantsDbDetail)
     {
         $variantDbDetail = $variantsDbDetail->where('variant_id', $variant['id'])
-                ->where('source_product_id', $variant['product_id'])->first() ?? [];
+            ->where('source_product_id', $variant['product_id'])->first() ?? [];
         $variantProdDet = $this->getTitleIfDefault($variant['product_id'], $productIdsandTitle);
         $variantDetail['product_id'] = 'P' . $variant['product_id'] ?? null;
         $variantDetail['variant_id'] = 'V' . $variant['id'] ?? null;
         $variantDetail['handle'] = $variantProdDet['handle'] ?? null;
-        $variantDetail['title'] = $variant['title'] == "Default Title" ? ($variantProdDet['title'] ?? "") : $variant['title'];
+        $variantDetail['title'] = $variantProdDet['title'] ?? null;
         $variantDetail['barcode'] = $variant['barcode'] ?? null;
         $variantDetail['option1_value'] = $variant['option1'] ?? null;
         $variantDetail['option2_value'] = $variant['option2'] ?? null;
