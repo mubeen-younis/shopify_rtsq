@@ -254,6 +254,7 @@ class ExportProducts
         $variantDetail['product_id'] = 'P' . $variant['product_id'] ?? null;
         $variantDetail['variant_id'] = 'V' . $variant['id'] ?? null;
         $variantDetail['handle'] = $variantProdDet['handle'] ?? null;
+        // Removes variant title and appending product title in CSV
         $variantDetail['title'] = $variantProdDet['title'] ?? null;
         $variantDetail['barcode'] = $variant['barcode'] ?? null;
         $variantDetail['option1_value'] = $variant['option1'] ?? null;
