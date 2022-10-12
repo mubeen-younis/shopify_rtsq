@@ -28,9 +28,9 @@ class Endpoints
         if (App::environment('local')) {
             return self::$wsDevEndpoint;
         } elseif (App::environment('staging')) {
-            return 'eniture.com/ws/index.php';
+            return 'ws080.eniture.com';
         } else {
-            return 'eniture.com/ws/index.php';
+            return 'ws080.eniture.com';
         }
     }
 
