@@ -25,6 +25,10 @@ use App\Http\Middleware\EnsureWebhookIsValid;
 
 
 Route::any('/validate_incoming_request', [InstallationController::class, 'validateRequest']);
+Route::get('/api_logs', [\App\Http\Controllers\LogToDbController::class, 'getLogs']);
+Route::get('/truncate_logs', [App\Http\Controllers\LogToDbController::class, 'truncateLogs']);
+
+
 
 Route::post('/install_app', [InstallationController::class, 'installApp']);
 Route::post('/install_app_from_shopify', [InstallationController::class, 'installAppFromShopify']);
