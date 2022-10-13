@@ -78,8 +78,7 @@ class ProductSyncController extends Controller
 
         } catch (\Exception $exception) {
             $this->updateSyncStatusDb(false);
-            dd(123, $exception);
-            Log::info('Exception on syncing Product : Store : ' . $storeUrl . 'Issue : ' . $exception->getTraceAsString());
+            Log::info('Exception on syncing Product : Store : ' . $storeUrl . 'Issue : ' . $exception->getMessage());
         }
 
     }
@@ -96,10 +95,10 @@ class ProductSyncController extends Controller
             $filtArr['source_product_id'] = $product->product_id;
             $filtArr['sku'] = $product->product_sku ?? null;
             $filtArr['nmfc'] = $product->nmfc ?? null;
-            $filtArr['length'] = $product->product_length ?? null;
-            $filtArr['width'] = $product->product_widht ?? null;
-            $filtArr['height'] = $product->product_height ?? null;
-            $filtArr['weight'] = $product->product_weight ?? null;
+            $filtArr['length'] = $product->product_length ?? numberFormat($product->product_length) ?? null;
+            $filtArr['width'] = $product->product_widht ?? numberFormat($product->product_widht) ?? null;
+            $filtArr['height'] = $product->product_height ?? numberFormat($product->product_height) ?? null;
+            $filtArr['weight'] = $product->product_weight ?? numberFormat($product->product_weight) ?? null;
             $filtArr['quote_as_ltl'] = $product->freight_enable ?? 0;
             $filtArr['quote_as_parcel'] = $product->small_enable ?? 0;
             $filtArr['freight_class'] = $product->product_freight_class ?? null;
