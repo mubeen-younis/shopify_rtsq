@@ -7,6 +7,7 @@ use App\CustomClasses\ShopifyFunctions;
 use App\Jobs\SyncProductsJob;
 use App\Mail\SyncProductsConfirmationMail;
 use App\Models\Locations;
+use App\Models\Store;
 use App\Models\SyncProduct;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -43,6 +44,16 @@ class ProductSyncController extends Controller
     }
 
 
+    public function testSyncProducts(Request $request)
+    {
+        $this->storeId = $storeId = Store::getStoreIdFromShop($request['store_url']);;
+        $shop = $request['store_url'];
+        $receiverEmail = $request['reciever_email'];
+        $this->updateSyncStatusDb(true);
+        $this->syncShopifyProducts($storeId, $shop, $receiverEmail);
+    }
+
+
     /**
      * Will be called from inside a job queue
      * @param $storeUrl
@@ -53,6 +64,7 @@ class ProductSyncController extends Controller
         try {
             $this->storeId = $storeId;
             $this->receiverEmail = $receiverEmail;
+            Log::info('Started Syncing : Store : ' . $storeUrl);
             $this->addStoreDropships($storeUrl);
             $this->setDropships();
             DB::connection('mysql2')->table('product_settings')->select('*')->where('user_id', $storeUrl)
@@ -65,8 +77,9 @@ class ProductSyncController extends Controller
             Log::info('Successfully executed syncing : Store : ' . $storeUrl);
 
         } catch (\Exception $exception) {
-            Log::info('Exception on syncing Product : Store : ' . $storeUrl . 'Issue : ' . $exception->getTraceAsString());
             $this->updateSyncStatusDb(false);
+            dd(123, $exception);
+            Log::info('Exception on syncing Product : Store : ' . $storeUrl . 'Issue : ' . $exception->getTraceAsString());
         }
 
     }

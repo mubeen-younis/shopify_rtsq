@@ -142,6 +142,7 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
 });
 Route::post('/export_products', [\App\Http\Controllers\CsvController::class, 'exportProductsShopify']);
 Route::get('/testjob', [\App\Http\Controllers\CsvController::class, 'testCsvJob']);
+Route::get('/testsyncstatus', [\App\Http\Controllers\ProductSyncController::class, 'testSyncProducts']);
 Route::get('/test_import', [\App\Http\Controllers\CsvController::class, 'testImport']);
 Route::get('/test_hit', [LocationsController::class, 'testHit']);
 
