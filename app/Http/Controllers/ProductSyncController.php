@@ -77,6 +77,8 @@ class ProductSyncController extends Controller
             Log::info('Successfully executed syncing : Store : ' . $storeUrl);
 
         } catch (\Exception $exception) {
+            // TODO: Need to remove
+            dd(22, $exception);
             $this->updateSyncStatusDb(false);
             Log::info('Exception on syncing Product : Store : ' . $storeUrl . 'Issue : ' . $exception->getMessage());
         }
