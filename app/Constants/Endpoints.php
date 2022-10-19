@@ -69,7 +69,7 @@ class Endpoints
     public static function getCdnLogEndpoint()
     {
         if (App::environment('local')) {
-           // return 'eniture-qa.com/ws/index.php';
+            // return 'eniture-qa.com/ws/index.php';
             return 'eniture.com/ws/index.php';
         } elseif (App::environment('staging')) {
             return self::$wsQaEndpoint;
@@ -101,15 +101,13 @@ class Endpoints
     }
 
 
+    /**
+     * Return Redhawk Endpoint
+     * @return string
+     */
     public static function getRedhawkEndpoint()
     {
-        if (App::environment('local')) {
-            return self::$wsDevEndpoint;
-        } elseif (App::environment('staging')) {
-            return 'ws077.eniture.com';
-        } else {
-            return 'ws077.eniture.com';
-        }
+        return 'ws077.eniture.com';
     }
 
 

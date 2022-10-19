@@ -50,7 +50,7 @@ class RedhawkTestConnection
             'server_name' => $params['store_url'] ?? '',
             'carrierName' => 'redhawk',
             'carrier_mode' => 'test',
-            'customerId' =>$params['customer_id'] ?? '' ,
+            'customerId' => $params['customer_id'] ?? '',
             'username' => $params['username'] ?? '',
             'password' => $params['password'] ?? '',
             'addressLine' => '',
@@ -63,7 +63,7 @@ class RedhawkTestConnection
             'senderZip' => '17517',
             'senderCountryCode' => 'US',
             'accessorial' =>
-                array (
+                array(
                     'delv_liftgate' => 'Liftgate Delivery',
                 ),
             'commdityDetails' =>
@@ -76,7 +76,7 @@ class RedhawkTestConnection
             'shipmentOffsetDays' => '4',
 //  'storeDateTime' => '2020-03-20 15:43:04', // '2019-10-18 14:00:00',
             'storeDateTime' => date('Y-m-d h:i:s'), // '2019-10-18 14:00:00',
-            'shipmentWeekDays' => array('1','2','3','4','5'),
+            'shipmentWeekDays' => array('1', '2', '3', '4', '5'),
             'requestKey' => 'f20d32fa0cb09a207d570188',
             'handlingUnitWeight' => '40',
             'maxWeightPerHandlingUnit' => '50',

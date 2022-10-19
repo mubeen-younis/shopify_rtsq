@@ -145,6 +145,15 @@ if (!function_exists('convertDolsToCents')) {
 
     }
 }
+
+if (!function_exists('convertCentsToDols')) {
+    function convertCentsToDols($amountInCents)
+    {
+        $amountInCents = (float)$amountInCents;
+        return $amountInCents / 100;
+
+    }
+}
 if (!function_exists('numberFormat')) {
     function numberFormat($number)
     {
