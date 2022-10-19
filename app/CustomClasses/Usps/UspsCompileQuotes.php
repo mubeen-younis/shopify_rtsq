@@ -81,7 +81,6 @@ class UspsCompileQuotes extends SmallCompileQuotes
             Uncomment "dont_auth" and set 1 if you don't want Authentication for license key and domain name etc.
              */
             'dont_auth' => '1',
-            'includeDeclaredValue' => '0',
             'platform' => 'shopify', //$connectionSettings->pluginLicenseKey,
 
             // -------------Sender Address------------- //
