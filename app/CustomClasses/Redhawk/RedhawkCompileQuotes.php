@@ -80,6 +80,9 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
             'requestKey' => md5(time()),
             'serverName' => self::$shop,
         ];
+        if (self::$insurance) {
+            $requestData['includeDeclaredValue'] = '1';
+        }
         self::whatDaysStoreShipOrder();
         if (self::$shipAllDays === false) {
             $requestData['shipmentWeekDays'] = self::$shipDays;
@@ -105,7 +108,6 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
     public static function getCommodityDetails($items)
     {
         $lineItems = [];
-
         foreach ($items as $key => $item) {
             $lineItems[$key]['piecesOfLineItem'] = $item['quantity'] ?? '';
             $lineItems[$key]['lineItemDescription'] = $item['name'] ?? '';
@@ -115,13 +117,18 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
             $lineItems[$key]['lineItemHeight'] = $item['height'] ?? '';
             $lineItems[$key]['lineItemLength'] = $item['length'] ?? '';
             $lineItems[$key]['lineItemNMFC'] = $item['nmfc'] ?? '';
+            $lineItems[$key]['lineItemPrice'] = convertCentsToDols($item['price'])  ?? 0;
             if ($item['hazardous_enabled'] && $item['hazardous_enabled'] == 1) {
                 self::$isHazardous = 'Y';
+            }
+            if ($item['insurance'] && $item['insurance'] == 1) {
+                self::$insurance = true;
             }
 
         }
         return $lineItems;
     }
+
 
     public static function getCountryCode($country)
     {

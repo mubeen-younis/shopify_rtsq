@@ -64,7 +64,6 @@ class QuoteController extends Controller
      */
     public function getQuote(Request $request)
     {
-
         Log::info('Quote Request Payload' . jsonEncode($request->all()));
         $this->requestPayload = $request->all();
         $this->shop = $this->requestPayload['shop'];
@@ -82,6 +81,7 @@ class QuoteController extends Controller
         $this->setStoreRequestId();
         // Setting Store Date and Time for cutoff and shipment offset days functionality
         $this->setStoreDateTime();
+
         // Getting Installed Providers and there Quote Settings and Connection Settings
         $this->installedProviders = optional(InstalledProviders::getStoreInstalledProvidersById($this->shopId))->toArray();
         // If No Provider Found

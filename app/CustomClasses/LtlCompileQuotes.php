@@ -25,6 +25,11 @@ class LtlCompileQuotes
      * @var bool
      */
     protected static $shipAllDays;
+    /**
+     * Sets Insurance active or not
+     * @var bool
+     */
+    protected static $insurance;
 
     /**
      * Days on which store ship orders
@@ -46,6 +51,7 @@ class LtlCompileQuotes
         self::$quoteSettings = [];
         self::$shipAllDays = true;
         self::$shipDays = [];
+        self::$insurance = false;
     }
 
 
@@ -72,6 +78,21 @@ class LtlCompileQuotes
             return true;
         }
         return false;
+    }
+
+
+    /**
+     * Sets shipment cart value
+     * @param $items
+     * @return float|int
+     */
+    public static function getCartTotalValue($items)
+    {
+        $amountInCents = 0;
+        foreach ($items as $item) {
+            $amountInCents += $item['quantity'] * $item['price'];
+        }
+        return $amountInCents != 0 ? convertCentsToDols($amountInCents) : 0;
     }
 
 }
