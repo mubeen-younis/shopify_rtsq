@@ -51,8 +51,15 @@ class QuoteController extends Controller
     public $inStoreRates = [];
     public $locDelRates = [];
     public $suppressRates = false;
+    /* For Small package*/
     public $itemsPackaging = [];
     public $packagingEnabled = false;
+
+    /* For LTL Pallets*/
+    public $itemsPalletPackaging = [];
+    public $palletPackagingEnabled = false;
+
+
     public $isBothLtlAndSmallShipment = false;
     public $storeRequestId = null;
     public $storeDateTime = null;
@@ -94,6 +101,7 @@ class QuoteController extends Controller
         $this->isDestinationPoBox = $this->destinationIsPOBox();
         // Setting Location Groups and Hazardous shipment
         $this->setItemsLocationGroupsAndHazFlag();
+
         if (blank($this->originWithItems)) {
             Log::info('Empty origin and items array: ' . $this->shopId);
             return [];
@@ -117,10 +125,10 @@ class QuoteController extends Controller
         */
         $this->setItemsPackaging();
 
-        if ($this->packagingEnabled && ((isset($this->itemsPackaging['error']) && $this->itemsPackaging['error'] == Constant::SEVERE_BOXING_ERROR))) {
-            Log::info('Packaging was enabled and some error occured on packaging ' . jsonEncode($this->itemsPackaging));
+        if ($this->returnOnPackagingError()) {
             return [];
         }
+
         // Setting all carriers request for Ws
         $this->setProvidersRequest();
         // Getting All Carrieir Request Response From WS
@@ -189,6 +197,54 @@ class QuoteController extends Controller
         }
         $this->packagingEnabled = true;
         $this->installedAddons['sbs'] = $sbsDetails;
+    }
+
+    /**
+     * Sets pallet Packaging Flag
+     */
+    public function setPalletPackagingEnabled()
+    {
+        $sbsDetails = StoreAddons::getSbsAddonDetails($this->shopId);
+        if (blank($sbsDetails)) {
+            $this->packagingEnabled = false;
+            return null;
+        }
+        if ($sbsDetails['status'] == 0) {
+            $this->packagingEnabled = false;
+            return null;
+        }
+        $billingDetails = optional(Billing::getStoreBillingDetails($this->shopId))->toArray();
+        if (blank($billingDetails) || !Boxing::canGetPackagingFrom3dBin($sbsDetails['usage_charge'], $billingDetails['capped_amount_balance_remaining'])) {
+            $this->packagingEnabled = false;
+            return null;
+        }
+        $activeSmallCarrier = InstalledProviders::isSmallProviderEnabled($this->shopId);
+        if (blank($activeSmallCarrier)) {
+            $this->packagingEnabled = false;
+            return null;
+        }
+        $orig = collect($this->originWithItems);
+        $smallShipmentExist = $orig->where('is_shipment_parcel', 1)->first();
+        if (blank($smallShipmentExist)) {
+            $this->packagingEnabled = false;
+            return null;
+        }
+        $this->packagingEnabled = true;
+        $this->installedAddons['sbs'] = $sbsDetails;
+    }
+
+
+    /**
+     * Checks for error in packaging
+     * @return bool
+     */
+    public function returnOnPackagingError()
+    {
+        if ($this->packagingEnabled && ((isset($this->itemsPackaging['error']) && $this->itemsPackaging['error'] == Constant::SEVERE_BOXING_ERROR))) {
+            Log::info('Packaging was enabled and some error occured on packaging ' . jsonEncode($this->itemsPackaging));
+            return true;
+        }
+        return false;
     }
 
 
