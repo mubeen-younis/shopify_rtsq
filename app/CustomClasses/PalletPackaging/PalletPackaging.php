@@ -20,7 +20,35 @@ class PalletPackaging
             $detail['pallet_pack_enabled'] = false;
             return $detail;
         }
+        if ($palletPackDetails['status'] == 0) {
+            $detail['pallet_pack_enabled'] = false;
+            return $detail;
+        }
 
+
+        $billingDetails = optional(Billing::getStoreBillingDetails($shopId))->toArray();
+        if (blank($billingDetails) || !Boxing::canGetPackagingFrom3dBin($palletPackDetails['usage_charge'], $billingDetails['capped_amount_balance_remaining'])) {
+            $detail['pallet_pack_enabled'] = false;
+            return $detail;
+        }
+
+
+        $activeSmallCarrier = InstalledProviders::isSmallProviderEnabled($shopId);
+        if (blank($activeSmallCarrier)) {
+            $detail['pallet_pack_enabled'] = false;
+            return $detail;
+        }
+
+
+        $orig = collect($originWithItems);
+        $smallShipmentExist = $orig->where('is_shipment_parcel', 1)->first();
+        if (blank($smallShipmentExist)) {
+            $detail['pallet_pack_enabled'] = false;
+            return $detail;
+        }
+        $detail['pallet_pack_enabled'] = true;
+        $detail['pallet_packaging'] = $palletPackDetails;
+        return $detail;
     }
 }
 

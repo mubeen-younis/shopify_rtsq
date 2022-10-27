@@ -16,16 +16,26 @@ class BoxSizes extends Model
 
     protected $fillable = ['available'];
 
-    /*
-        public function scopeExclude($query, $value = [])
-        {
-            return $query->select(array_diff($this->columns, (array) $value));
-        }*/
-
+    /**
+     * Returns Sbs Boxes
+     * @param $storeId
+     * @return array
+     */
     public static function getStoreBoxSizes($storeId)
     {
-        return optional(self::where('store_id', $storeId)->where('product_id', null)->get()->makeHidden(['id']))->toArray() ?? [];
+        return optional(self::where('store_id', $storeId)->where('product_id', null)->where('is_pallet', false)->get()->makeHidden(['id']))->toArray() ?? [];
     }
+
+    /**
+     * Returns Pallets
+     * @param $storeId
+     * @return array
+     */
+    public static function getStorePallets($storeId)
+    {
+        return optional(self::where('store_id', $storeId)->where('product_id', null)->where('is_pallet', true)->get()->makeHidden(['id']))->toArray() ?? [];
+    }
+
 
     /**
      * @param $storeId
@@ -56,7 +66,7 @@ class BoxSizes extends Model
     public static function getAvailableBoxesOfStore($storeId)
     {
         return optional(self::where(['store_id' => $storeId,
-                'product_id' => null, 'available' => 1])->get())->toArray() ?? [];
+            'product_id' => null, 'available' => 1])->get())->toArray() ?? [];
     }
 
 
@@ -168,6 +178,7 @@ class BoxSizes extends Model
             $box->fee = $params['fee'] ?? null;
             $box->available = $params['available'] ?? 1;
             $box->box_type_id = $params['box_type_id'] ?? null;
+            $box->is_pallet = $params['pallet'] ?? 0;
             $box->product_id = $params['product_id'] ?? null;
             $box->store_id = $params['store_id'] ?? null;
             $box->save();

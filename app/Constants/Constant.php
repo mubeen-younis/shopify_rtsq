@@ -23,6 +23,7 @@ class Constant
     const HUBSPOT_PROPERTY_APP_NAME = 'Shopify Real Time Shipping Quotes';
     const INVALID_CREDS_MSG = 'Invalid credentials';
     const MULTI_BOX_PACKAGING = 'mbp';
+    const PALLET_PACKAGING = 'pallet';
     const SEVERE_BOXING_ERROR = 1;
     const NOTICE_BOXING_ERROR = 2;
     const USAGE_BASE_CHARGE_DESC = "Charging yesterdays's addon transactions of store";

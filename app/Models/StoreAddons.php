@@ -17,11 +17,22 @@ class StoreAddons extends Model
     public static function addOrUpdateSbsAddon($params)
     {
         try {
-            $sbsAddOn = self::join('addons', 'addons.id', 'store_addons.addon_id')
-                ->where(['store_addons.store_id' => $params['store_id'],
-                    'addons.code' => Constant::MULTI_BOX_PACKAGING])
-                ->select('store_addons.id')
-                ->first();
+            if ($params['pallet']) {
+                $sbsAddOn = self::join('addons', 'addons.id', 'store_addons.addon_id')
+                    ->where(['store_addons.store_id' => $params['store_id'],
+                        'addons.code' => Constant::PALLET_PACKAGING])
+                    ->select('store_addons.id')
+                    ->first();
+                $addonId = Addons::getPalletAddonId();
+            } else {
+                $sbsAddOn = self::join('addons', 'addons.id', 'store_addons.addon_id')
+                    ->where(['store_addons.store_id' => $params['store_id'],
+                        'addons.code' => Constant::MULTI_BOX_PACKAGING])
+                    ->select('store_addons.id')
+                    ->first();
+                $addonId = Addons::getSbsAddonId();
+            }
+
             if (blank($sbsAddOn)) {
                 $sbsAddOn = new self();
                 $sbsAddOn->uuid = Str::orderedUuid()->toString();
@@ -31,7 +42,7 @@ class StoreAddons extends Model
             $sbsAddOn->notification_email_address = $params['notification_email_address'] ?? null;
             $sbsAddOn->status = $params['status'] ?? 0;
             $sbsAddOn->store_id = $params['store_id'];
-            $sbsAddOn->addon_id = Addons::getSbsAddonId();
+            $sbsAddOn->addon_id = $addonId;
             $sbsAddOn->save();
             return arrayOfResponse(false, 'Updated Successfully', ['uuid' => $sbsAddOn->uuid]);
         } catch (\Exception $exception) {
@@ -69,9 +80,9 @@ class StoreAddons extends Model
         $sbsAddOn = optional(self::join('addons', 'addons.id', 'store_addons.addon_id')
             ->where(['store_addons.store_id' => $storeId,
                 'addons.code' => Constant::MULTI_BOX_PACKAGING])
-                ->select('store_addons.id','store_addons.notification_email_address','store_addons.status','store_addons.store_id','store_addons.is_notified','addons.name','addons.code','addons.description','addons.usage_charge','addons.usage_charge_desc')  
-                ->first())
-                ->toArray();
+            ->select('store_addons.id', 'store_addons.notification_email_address', 'store_addons.status', 'store_addons.store_id', 'store_addons.is_notified', 'addons.name', 'addons.code', 'addons.description', 'addons.usage_charge', 'addons.usage_charge_desc')
+            ->first())
+            ->toArray();
         if (blank($sbsAddOn)) {
             return [];
         }
