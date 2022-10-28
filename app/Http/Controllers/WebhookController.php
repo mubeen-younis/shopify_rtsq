@@ -60,7 +60,7 @@ class WebhookController extends Controller
             }
 
         } catch (\Exception $exception) {
-            Log::info('Exception Occured on order creating orde widget' . $exception->getTraceAsString());
+            Log::info('Exception Occurred on order creating order widget' . $exception->getTraceAsString());
             return response(true, 200);
         }
         return response(true, 200);

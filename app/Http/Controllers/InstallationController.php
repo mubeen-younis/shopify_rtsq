@@ -38,11 +38,8 @@ class InstallationController extends Controller
 
         $code = $request->code;
         $shop = $request->shop;
-        // CarrierService::registerCarrierService($shop);
         $clientId = config('app.SHOPIFY_CLIENT_ID');
         $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
-        Log::info('Client id' . jsonEncode($clientId));
-        Log::info('Client secret' . jsonEncode($clientSecret));
         $postRequest = [
             'client_id' => $clientId,
             'client_secret' => $clientSecret,
@@ -53,7 +50,6 @@ class InstallationController extends Controller
             $endPoint = "https://" . $shop . "/admin/oauth/access_token";
             $curlResponse = $this->curlRequest->enSingleCurlRequest($endPoint, http_build_query($postRequest), [], 'POST', true);
             $accessToken = jsonDecode($curlResponse['response'], true);
-            Log::info('Shopify Access Token Response' . jsonEncode($accessToken));
             //If shopify returned response with Access Token
             if (isset($accessToken['access_token'])) {
                 $this->addOrUpdateStore($shop, $accessToken['access_token']);

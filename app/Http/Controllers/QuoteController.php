@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Constants\Constant;
 use App\CustomClasses\Boxing3dBin\Boxing;
+use App\CustomClasses\Cache\RequestCache;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LocationGroups\ProductLocation;
+use App\CustomClasses\Webhooks\Webhooks;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\AddonTransactions;
 use App\Models\Billing;
@@ -73,6 +75,11 @@ class QuoteController extends Controller
             Log::info('No Shop Found');
             return [];
         }
+        $getResponseFromCache = RequestCache::cachedResponse($this->requestPayload, $this->shopId);
+        if (!blank($getResponseFromCache)) {
+            Log::info('Returned response from Cache' . jsonEncode($getResponseFromCache));
+            return response()->json($getResponseFromCache);
+        }
 
         // Getting Destination from payload
         $this->destination = $this->requestPayload['rate']['destination'] ?? [];
@@ -125,10 +132,10 @@ class QuoteController extends Controller
         $this->setProvidersRequest();
         // Getting All Carrieir Request Response From WS
         $this->getQuotesFromWs();
-
-        $this->logQuotesResponse();
         // Applying Quote Settings and getting responses
         $this->setFinalRatesResponse();
+        // Logging Response
+        $this->logQuotesResponse();
         return response()->json($this->finalRatesResponse);
     }
 
@@ -325,7 +332,7 @@ class QuoteController extends Controller
 
     public function logQuotesResponse()
     {
-        StoreQuoteRequest::updateQuotesResponse($this->storeRequestId, $this->quotesResponse);
+        StoreQuoteRequest::updateQuotesResponse($this->storeRequestId, $this->quotesResponse, $this->finalRatesResponse);
     }
 
 
