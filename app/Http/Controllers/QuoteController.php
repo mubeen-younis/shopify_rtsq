@@ -357,12 +357,9 @@ class QuoteController extends Controller
             ));
 
         }
-        Log::info('Before Ord Widget' . jsonEncode($ratesResponse));
         /*Saving Order detail Widget , Packaging ANd Formatting Response
           */
         $ratesResponse = $this->saveOrdWidPackDetAndFormResp($ratesResponse);
-        Log::info('After Ord Widget' . jsonEncode($ratesResponse));
-
 
         $this->finalRatesResponse['rates'] = array_merge($this->locDelRates, $this->inStoreRates, $ratesResponse);
     }
@@ -380,9 +377,6 @@ class QuoteController extends Controller
         } else if (count($this->shippingOriginIdsAndType) > 1) {
             $ratesResponse = CarrierProviders::getSimpleMultiShipmentRates($ratesResponse);
         }
-        /*   if ($this->isBothLtlAndSmallShipment && !empty($ratesResponse)) {
-               $ratesResponse = CarrierProviders::getCheapestFromSMallAndLtlShipment($ratesResponse);
-           }*/
         if (!empty($ratesResponse)) {
             $packagingId = null;
             $ratesResponse = CarrierProviders::removeMultiPrefix($ratesResponse);
@@ -400,11 +394,17 @@ class QuoteController extends Controller
     }
 
 
+    /**
+     * @return void
+     */
     public function setStoreRequestId()
     {
         $this->storeRequestId = StoreQuoteRequest::saveRequestPayload($this->requestPayload, $this->shopId);
     }
 
+    /**
+     * @return void
+     */
     public function setStoreDateTime()
     {
         $this->storeDateTime = StoreDateTime::getStoreDateTime($this->shop);
@@ -436,6 +436,10 @@ class QuoteController extends Controller
         $this->isDestResidential = $this->autoResidential = ResidentialSettings::autoDetectResidential($this->residentialSettings, $this->destination, $this->shop);
     }
 
+    /**
+     * Checks for destination is post office
+     * @return bool
+     */
     public function destinationIsPOBox()
     {
         return strpos(strtolower($this->destination['address1']), 'po box') !== false
@@ -447,6 +451,10 @@ class QuoteController extends Controller
     }
 
 
+    /**
+     * Checks both Ltl and small shipment
+     * @return void
+     */
     public function setIsBothLtlAndSmallShipment()
     {
         $originWithItems = collect($this->originWithItems);
@@ -480,6 +488,10 @@ class QuoteController extends Controller
         return response()->json(['rates' => $rates]);
     }
 
+    /**
+     * Process store pending transactions
+     * @return void
+     */
     public function processStorePendingTransactions()
     {
         AddonTransactions::processPendingTransactions($this->shopId, $this->shop);
