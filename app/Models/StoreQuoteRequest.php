@@ -12,23 +12,24 @@ class StoreQuoteRequest extends Model
 
     protected $table = "store_quote_request";
 
-    protected $fillable = ['quote_response', 'details_hash'];
+    protected $fillable = ['quote_response', 'details_hash', 'final_response'];
 
     public static function saveRequestPayload($requestPayload, $storeId)
     {
 
         $save = new self();
         $save->request_payload = base64_encode(jsonEncode($requestPayload));
+        $save->details_hash = md5(jsonEncode($requestPayload));
         $save->store_id = $storeId;
         $save->save();
         return $save->id;
     }
 
 
-    public static function updateQuotesResponse($quoteId, $response)
+    public static function updateQuotesResponse($quoteId, $response, $finalResponse)
     {
         try {
-            self::where('id', $quoteId)->update(['quote_response' => jsonEncode($response)]);
+            self::where('id', $quoteId)->update(['quote_response' => jsonEncode($response), 'final_response' => jsonEncode($finalResponse)]);
         } catch (\Exception $exception) {
             Log::info('Error on updating Quote Response ' . $exception->getMessage());
         }

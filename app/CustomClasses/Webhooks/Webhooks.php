@@ -35,7 +35,7 @@ class Webhooks
         /////////////
         // WebHook Topics
         $this->ordersWebHookTopics = ['orders/create'];
-        $this->draftOrdersWebHookTopics = ['draft_orders/create', 'draft_orders/update', 'draft_orders/delete'];
+        $this->draftOrdersWebHookTopics = ['draft_orders/create', 'draft_orders/update'];
         $this->checkoutsWebHookTopics = ['checkouts/create', 'checkouts/update', 'checkouts/delete'];
         $this->appUninstallWebhookTopic = 'app/uninstalled';
         ////
@@ -59,7 +59,7 @@ class Webhooks
     {
         $this->shop = $shop;
         $this->orderWebhooks();
-        // $this->draftOrderWebhooks();
+        $this->draftOrderWebhooks();
         //$this->checkoutWebhooks();
         $this->appUninstallWebhook();
         $response = $this->curlRequest->enMultiCurl($this->webHookRequests, 'POST');
@@ -68,6 +68,10 @@ class Webhooks
     }
 
 
+    /**
+     * For Order Webhooks
+     * @return void
+     */
     public function orderWebhooks()
     {
         foreach ($this->ordersWebHookTopics as $topic) {
@@ -76,6 +80,10 @@ class Webhooks
     }
 
 
+    /**
+     * For Draft Order Webhooks
+     * @return void
+     */
     public function draftOrderWebhooks()
     {
         foreach ($this->draftOrdersWebHookTopics as $topic) {
@@ -84,6 +92,10 @@ class Webhooks
     }
 
 
+    /**
+     * For Checkout Webhooks
+     * @return void
+     */
     public function checkoutWebhooks()
     {
         foreach ($this->checkoutsWebHookTopics as $topic) {
@@ -92,6 +104,10 @@ class Webhooks
     }
 
 
+    /**
+     * App uninstall webhook
+     * @return void
+     */
     public function appUninstallWebhook()
     {
         $this->webHookRequests[$this->appUninstallWebhookTopic] = $this->shopifyFuncs->getWebhookDetails($this->appUninstallWebhookTopic,
