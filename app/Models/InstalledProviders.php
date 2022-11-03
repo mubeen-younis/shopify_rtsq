@@ -51,6 +51,22 @@ class InstalledProviders extends Model
             ->first();
     }
 
+    /**
+     * Checks LTL provider enabled
+     * @param $shopId
+     * @return mixed
+     */
+    public static function isLtlProviderEnabled($shopId)
+    {
+        return self::join('providers', 'providers.id', 'installed_providers.provider_id')
+            ->join('stores', 'stores.id', 'installed_providers.store_id')
+            ->select('installed_providers.id as installed_provider_id', 'installed_providers.uuid as uuid')
+            ->where('installed_providers.store_id', $shopId)
+            ->where('providers.type', 2)
+            ->where('installed_providers.status', 1)
+            ->first();
+    }
+
     public static function getProviderConnSettings($id)
     {
         $settings = self::where('uuid', $id)->first();
@@ -144,9 +160,9 @@ class InstalledProviders extends Model
     public static function getProviderDetailsForFdo($id)
     {
         $insProvDetail = optional(self::join('providers', 'providers.id', 'installed_providers.provider_id')
-                ->where('installed_providers.id', $id)
-                ->select('providers.*', 'installed_providers.id as installed_provider_id')
-                ->first())->toArray() ?? [];
+            ->where('installed_providers.id', $id)
+            ->select('providers.*', 'installed_providers.id as installed_provider_id')
+            ->first())->toArray() ?? [];
         return $insProvDetail;
     }
 

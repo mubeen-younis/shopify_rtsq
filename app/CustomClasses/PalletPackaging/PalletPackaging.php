@@ -2,20 +2,61 @@
 
 namespace App\CustomClasses\PalletPackaging;
 
+use App\Constants\Constant;
 use App\CustomClasses\Boxing3dBin\Boxing;
 use App\Models\Billing;
+use App\Models\BoxSizes;
 use App\Models\InstalledProviders;
 use App\Models\StoreAddons;
 
 class PalletPackaging
 {
+    public $originWithItems;
+    public $packagingRequest;
+    public $shopId;
+    public $storePallets;
+    public $finalBoxesForWs;
+    public $storeAddonId;
+    public $perTransactionCharge;
+
+    public function __construct()
+    {
+        $this->originWithItems = [];
+        $this->packagingRequest = [];
+        $this->shopId = '';
+        $this->storePallets = [];
+        $this->finalBoxesForWs = [];
+        $this->perTransactionCharge = '';
+    }
+
+
+    public function getItemsPackaging($objectData)
+    {
+        $this->originWithItems = $objectData['originWithItems'];
+        $this->storeAddonId = $objectData['installedAddons']['pallet']['id'];
+        $this->perTransactionCharge = $objectData['installedAddons']['pallet']['usage_charge'];
+        $this->shopId = $objectData['shopId'];
+        $this->setStorePallets();
+        if (blank($this->storePallets)) {
+            return ['error' => Constant::SEVERE_BOXING_ERROR, 'message' => 'No boxes are there for shop ID' . $this->shopId];
+        }
+    }
+
+
+    public function setStorePallets()
+    {
+        $this->storePallets = BoxSizes::getAvailablePalletsOfStore($this->shopId);
+        dd(33, $this->storePallets);
+    }
+
+
     /**
      * Sets pallet Packaging Flag and Details
      */
     public static function setPalletPackStatusAndDetails($shopId, $originWithItems)
     {
         $detail = ['pallet_pack_enabled' => false, 'pallet_packaging' => []];
-        $palletPackDetails = StoreAddons::getSbsAddonDetails($shopId);
+        $palletPackDetails = StoreAddons::getPalletAddonDetails($shopId);
         if (blank($palletPackDetails)) {
             $detail['pallet_pack_enabled'] = false;
             return $detail;
@@ -33,16 +74,16 @@ class PalletPackaging
         }
 
 
-        $activeSmallCarrier = InstalledProviders::isSmallProviderEnabled($shopId);
-        if (blank($activeSmallCarrier)) {
+        $activeLtlCarrier = InstalledProviders::isLtlProviderEnabled($shopId);
+        if (blank($activeLtlCarrier)) {
             $detail['pallet_pack_enabled'] = false;
             return $detail;
         }
 
 
         $orig = collect($originWithItems);
-        $smallShipmentExist = $orig->where('is_shipment_parcel', 1)->first();
-        if (blank($smallShipmentExist)) {
+        $ltlShipmentExist = $orig->where('is_ltl', 1)->first();
+        if (blank($ltlShipmentExist)) {
             $detail['pallet_pack_enabled'] = false;
             return $detail;
         }

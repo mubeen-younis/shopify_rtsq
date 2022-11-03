@@ -7,6 +7,7 @@ use App\CustomClasses\Boxing3dBin\Boxing;
 use App\CustomClasses\Cache\RequestCache;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LocationGroups\ProductLocation;
+use App\CustomClasses\PalletPackaging\PalletPackaging;
 use App\CustomClasses\Webhooks\Webhooks;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\AddonTransactions;
@@ -122,6 +123,7 @@ class QuoteController extends Controller
             Log::info('Suppressed Rates : ' . $this->shopId);
             return $this->suppressedRates();
         }
+
         /*Charge Transactions
           Usage Base Charge From SHopify
           Will Process All Pending transactions of yesterday
@@ -164,9 +166,15 @@ class QuoteController extends Controller
      */
     public function setItemsPackaging()
     {
+        // Checks for sbs packaging enabled
         $this->setPackagingEnabled();
         if ($this->packagingEnabled) {
             $this->itemsPackaging = (new Boxing())->getItemsPackaging(getObjectData($this, []));
+        }
+        // Checks for pallet packaging enabled
+        $this->setPalletPackagingEnabled();
+        if ($this->palletPackagingEnabled) {
+            $this->itemsPalletPackaging = (new PalletPackaging())->getItemsPackaging(getObjectData($this, []));
         }
 
     }
@@ -206,40 +214,17 @@ class QuoteController extends Controller
         $this->installedAddons['sbs'] = $sbsDetails;
     }
 
+
     /**
-     * Sets pallet Packaging Flag
+     * Sets Pallet Packaging and Installed Addons
+     * @return void
      */
     public function setPalletPackagingEnabled()
     {
-        $sbsDetails = StoreAddons::getSbsAddonDetails($this->shopId);
-        if (blank($sbsDetails)) {
-            $this->packagingEnabled = false;
-            return null;
-        }
-        if ($sbsDetails['status'] == 0) {
-            $this->packagingEnabled = false;
-            return null;
-        }
-        $billingDetails = optional(Billing::getStoreBillingDetails($this->shopId))->toArray();
-        if (blank($billingDetails) || !Boxing::canGetPackagingFrom3dBin($sbsDetails['usage_charge'], $billingDetails['capped_amount_balance_remaining'])) {
-            $this->packagingEnabled = false;
-            return null;
-        }
-        $activeSmallCarrier = InstalledProviders::isSmallProviderEnabled($this->shopId);
-        if (blank($activeSmallCarrier)) {
-            $this->packagingEnabled = false;
-            return null;
-        }
-        $orig = collect($this->originWithItems);
-        $smallShipmentExist = $orig->where('is_shipment_parcel', 1)->first();
-        if (blank($smallShipmentExist)) {
-            $this->packagingEnabled = false;
-            return null;
-        }
-        $this->packagingEnabled = true;
-        $this->installedAddons['sbs'] = $sbsDetails;
+        $details = PalletPackaging::setPalletPackStatusAndDetails($this->shopId, $this->originWithItems);
+        $this->palletPackagingEnabled = $details['pallet_pack_enabled'];
+        $this->installedAddons['pallet'] = $details['pallet_packaging'];
     }
-
 
     /**
      * Checks for error in packaging

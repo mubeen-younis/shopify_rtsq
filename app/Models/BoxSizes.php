@@ -66,7 +66,18 @@ class BoxSizes extends Model
     public static function getAvailableBoxesOfStore($storeId)
     {
         return optional(self::where(['store_id' => $storeId,
-            'product_id' => null, 'available' => 1])->get())->toArray() ?? [];
+            'product_id' => null, 'available' => 1, 'is_pallet' => 0])->get())->toArray() ?? [];
+    }
+
+    /**
+     * All available pallets of store
+     * @param $storeId
+     * @return array
+     */
+    public static function getAvailablePalletsOfStore($storeId)
+    {
+        return optional(self::where(['store_id' => $storeId,
+            'product_id' => null, 'available' => 1, 'is_pallet' => 1])->get())->toArray() ?? [];
     }
 
 

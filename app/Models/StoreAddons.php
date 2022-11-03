@@ -92,6 +92,25 @@ class StoreAddons extends Model
 
     /**
      * @param $storeId
+     * @return array
+     */
+    public static function getPalletAddonDetails($storeId)
+    {
+        $sbsAddOn = optional(self::join('addons', 'addons.id', 'store_addons.addon_id')
+            ->where(['store_addons.store_id' => $storeId,
+                'addons.code' => Constant::PALLET_PACKAGING])
+            ->select('store_addons.id', 'store_addons.notification_email_address', 'store_addons.status', 'store_addons.store_id', 'store_addons.is_notified', 'addons.name', 'addons.code', 'addons.description', 'addons.usage_charge', 'addons.usage_charge_desc')
+            ->first())
+            ->toArray();
+        if (blank($sbsAddOn)) {
+            return [];
+        }
+        return $sbsAddOn;
+
+    }
+
+    /**
+     * @param $storeId
      * @return bool
      */
     public static function updateCappedAmountNotification($storeId, $notified)
