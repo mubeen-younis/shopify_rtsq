@@ -25,6 +25,7 @@ class ProductSettingsController extends Controller
         $productId = $request->product_id;
         $storeId = $request->store_id;
         $sbsStatus = StoreAddons::isSbsAddonEnabled($storeId);
+        $palletStatus = StoreAddons::isPalletAddonEnabled($storeId);
         $productVariants = self::getProductVariants($shop, $productId);
         if (isset($productVariants['error'])) {
             return responseContent($productVariants);
@@ -36,7 +37,9 @@ class ProductSettingsController extends Controller
             'title' => self::$productTitle,
             'image' => self::$productImage,
             'dropships' => $dropshipLocations,
-            'is_sbs_enabled' => $sbsStatus]));
+            'is_sbs_enabled' => $sbsStatus,
+            'is_pallet_enabled' => $palletStatus
+        ]));
 
 
     }

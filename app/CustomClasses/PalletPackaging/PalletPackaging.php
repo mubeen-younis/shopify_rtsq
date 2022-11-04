@@ -3,6 +3,7 @@
 namespace App\CustomClasses\PalletPackaging;
 
 use App\Constants\Constant;
+use App\Constants\Endpoints;
 use App\CustomClasses\Boxing3dBin\Boxing;
 use App\Models\Billing;
 use App\Models\BoxSizes;
@@ -38,8 +39,11 @@ class PalletPackaging
         $this->shopId = $objectData['shopId'];
         $this->setStorePallets();
         if (blank($this->storePallets)) {
-            return ['error' => Constant::SEVERE_BOXING_ERROR, 'message' => 'No boxes are there for shop ID' . $this->shopId];
+            return ['error' => Constant::SEVERE_BOXING_ERROR, 'message' => 'No Pallets are there for shop ID' . $this->shopId];
         }
+        $this->setPackagingRequest();
+        $this->getAndSet3dBinResponse();
+        return $this->finalBoxesForWs;
     }
 
 
@@ -47,6 +51,44 @@ class PalletPackaging
     {
         $this->storePallets = BoxSizes::getAvailablePalletsOfStore($this->shopId);
         dd(33, $this->storePallets);
+    }
+
+
+    public function setPackagingRequest()
+    {
+        foreach ($this->originWithItems as $locId => $itemsDetail) {
+            if ($itemsDetail['is_ltl'] == 1) {
+                $requestParams = $this->getPalletPackagingRequest($itemsDetail, $locId);
+                if (!blank($requestParams)) {
+                    $this->packagingRequest[$locId . '-ltl_packaging'] = $requestParams;
+                }
+            }
+        }
+    }
+
+
+    /**
+     * @param $itemsDetail
+     * @param $locId
+     * @param array $specifiedBoxes
+     * @param null $provider
+     * @return array
+     */
+    public function getPalletPackagingRequest($itemsDetail, $locId, $specifiedBoxes = [], $provider = null)
+    {
+        $request = [];
+        $endPoint = Endpoints::binPackagingUrl();
+        $request['username'] = Constant::SBS_USERNAME;
+        $request['api_key'] = Constant::SBS_PASSWORD;
+        $request['params'] = $this->getCommonParmeters();
+        $request['bins'] = $this->getBins($specifiedBoxes);
+        $items = $this->getItems($itemsDetail['items'], $locId);
+        if (empty($items)) {
+            return [];
+        }
+        $request['items'] = $items;
+        return ['endpoint' => $endPoint,
+            'request' => 'query=' . jsonEncode($request), 'headers' => []];
     }
 
 

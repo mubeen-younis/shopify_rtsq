@@ -70,6 +70,25 @@ class StoreAddons extends Model
         return true;
     }
 
+    /**
+     * Checks Pallet Addon enabled against store
+     * @param $storeId
+     * @return bool
+     */
+    public static function isPalletAddonEnabled($storeId)
+    {
+        $sbsAddOn = optional(self::join('addons', 'addons.id', 'store_addons.addon_id')
+            ->where(['store_addons.store_id' => $storeId,
+                'addons.code' => Constant::PALLET_PACKAGING])->first())->toArray();
+        if (blank($sbsAddOn)) {
+            return false;
+        }
+        if ($sbsAddOn['status'] == 0) {
+            return false;
+        }
+        return true;
+    }
+
 
     /**
      * @param $storeId
