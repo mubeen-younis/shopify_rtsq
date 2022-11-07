@@ -479,8 +479,7 @@ class Boxing
     }
 
 
-    public
-    function getAndSet3dBinResponse()
+    public function getAndSet3dBinResponse()
     {
         if (empty($this->packagingRequest)) {
             return null;
@@ -493,8 +492,7 @@ class Boxing
     }
 
 
-    public
-    function formatResponse($curlResponse)
+    public function formatResponse($curlResponse)
     {
         foreach ($curlResponse as $locIdWithType => $response) {
             $locIdWithType = explode('-', $locIdWithType);
