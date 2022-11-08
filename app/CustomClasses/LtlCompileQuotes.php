@@ -36,6 +36,7 @@ class LtlCompileQuotes
      * @var array
      */
     protected static $shipDays;
+    protected static $itemsPalletPackaging;
 
     public function __construct()
     {
@@ -52,6 +53,7 @@ class LtlCompileQuotes
         self::$shipAllDays = true;
         self::$shipDays = [];
         self::$insurance = false;
+        self::$itemsPalletPackaging = [];
     }
 
 
@@ -65,6 +67,7 @@ class LtlCompileQuotes
         self::$destination = $objectData['destination'];
         self::$isResidential = $objectData['isDestResidential'];
         self::$isAutoResidential = $objectData['autoResidential'] ?? false;
+        self::$itemsPalletPackaging = $objectData['itemsPalletPackaging'] ?? [];
     }
 
 
@@ -93,6 +96,19 @@ class LtlCompileQuotes
             $amountInCents += $item['quantity'] * $item['price'];
         }
         return $amountInCents != 0 ? convertCentsToDols($amountInCents) : 0;
+    }
+
+
+    /**
+     * @param $locId
+     * @return bool
+     */
+    public static function isPackagingExist($itemsPackaging, $locId)
+    {
+        if ((isset($itemsPackaging[$locId]['boxes']) && !blank($itemsPackaging[$locId]['boxes']))) {
+            return true;
+        }
+        return false;
     }
 
 }

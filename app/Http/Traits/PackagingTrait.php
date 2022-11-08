@@ -12,7 +12,6 @@ trait PackagingTrait
     public function getCommonParmeters(): array
     {
         return [
-            'optimization_mode' => 'bins_utilization',
             'images_background_color' => '255,255,255',
             'images_bin_border_color' => '59,59,59',
             'images_bin_fill_color' => '230,230,230',
@@ -32,50 +31,6 @@ trait PackagingTrait
         ];
     }
 
-
-    public function arrayFormatOf3dBinResponse($boxDetail = [], $itemDetail = [])
-    {
-        $arr = array(
-            "bin_data" => array(
-                "w" => $boxDetail['width'] ?? '',
-                "h" => $boxDetail['height'] ?? '',
-                "d" => $boxDetail['length'] ?? '',
-                "id" => $boxDetail['id'] ?? '',
-                "used_space" => 100,
-                "weight" => $boxDetail['weight'] ?? '',
-                // Will use that index for Ws Request
-                "comulative_weight" => $boxDetail['weight'] ?? '',
-                "gross_weight" => $boxDetail['weight'] ?? '',
-                "used_weight" => $boxDetail['weight'] ?? '',
-                "stack_height" => 2,
-                "order_id" => "unknown"
-            ),
-            "image_complete" => Constant::UNPACKED_BOX_URL,
-            "images_generation_time" => 0.00252,
-            "packing_time" => 0.00327,
-            "items" => array(
-                array(
-                    "id" => $itemDetail['id'] ?? '',
-                    "w" => $itemDetail['width'] ?? '',
-                    "h" => $itemDetail['height'] ?? '',
-                    "d" => $itemDetail['length'] ?? '',
-                    "wg" => $itemDetail['weight'] ?? '',
-                    "q" => $itemDetail['q'] ?? 1,
-                    "image_separated" => Constant::UNPACKED_BOX_URL,
-                    "image_sbs" => Constant::UNPACKED_BOX_URL,
-                    "coordinates" => array(
-                        "x1" => 0,
-                        "y1" => 0,
-                        "z1" => 0,
-                        "x2" => 2,
-                        "y2" => 2,
-                        "z2" => 2
-                    )
-                )
-            )
-        );
-        return $arr;
-    }
 
     public function boxingMultiCurl($boxingRequestArr)
     {
