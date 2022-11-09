@@ -35,14 +35,14 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
             if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails)) {
                 continue;
             }
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails);
+            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
         }
         return self::$provRequestArray;
 
     }
 
 
-    public static function getRequest($settings, $items)
+    public static function getRequest($settings, $items, $locId)
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
@@ -72,7 +72,7 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
             'receiverCountryCode' => self::getCountryCode(self::$destination['country'] ?? ''),
             'accessorial' => self::getAccessorialArray(),
             'residentialDelivery' => self::$isResidential ? 'Y' : 'N',  // Y or N
-            'commdityDetails' => self::getCommodityDetails($itemsArr),
+            'commdityDetails' => self::getCommodityDetails($itemsArr, $locId),
             'hazmat' => self::$isHazardous, // Y / N ,
             'handlingUnitWeight' => isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit']) ? self::$quoteSettings['weight_of_handling_unit'] : '',
             'maxWeightPerHandlingUnit' => isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit']) ? self::$quoteSettings['max_weight_per_handling_unit'] : '',
@@ -105,8 +105,11 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
 
     }
 
-    public static function getCommodityDetails($items)
+    public static function getCommodityDetails($items, $locId)
     {
+        if (self::isPackagingExist($locId)) {
+
+        }
         $lineItems = [];
         foreach ($items as $key => $item) {
             $lineItems[$key]['piecesOfLineItem'] = $item['quantity'] ?? '';
@@ -117,7 +120,7 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
             $lineItems[$key]['lineItemHeight'] = $item['height'] ?? '';
             $lineItems[$key]['lineItemLength'] = $item['length'] ?? '';
             $lineItems[$key]['lineItemNMFC'] = $item['nmfc'] ?? '';
-            $lineItems[$key]['lineItemPrice'] = convertCentsToDols($item['price'])  ?? 0;
+            $lineItems[$key]['lineItemPrice'] = convertCentsToDols($item['price']) ?? 0;
             if ($item['hazardous_enabled'] && $item['hazardous_enabled'] == 1) {
                 self::$isHazardous = 'Y';
             }
@@ -127,6 +130,34 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
 
         }
         return $lineItems;
+    }
+
+
+    public static function packagedItemsFrom3dBin($locId, $items)
+    {
+        $packedItemsInBoxes = [];
+        foreach ($items as $item) {
+            if ($item['hazardous_enabled'] && $item['hazardous_enabled'] == 1) {
+                self::$isHazardous = 'Y';
+            }
+            if ($item['insurance'] && $item['insurance'] == 1) {
+                self::$insurance = true;
+            }
+        }
+        foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $box) {
+            $boxDetail = $box['pallet_data'];
+            $packedItemsInBoxes['piecesOfLineItem'] = 1;
+            $packedItemsInBoxes['lineItemDescription'] = '';
+            $packedItemsInBoxes['lineItemClass'] = '';
+            $packedItemsInBoxes['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
+            $packedItemsInBoxes['lineItemWidth'] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes['lineItemHeight'] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes['lineItemLength'] = $boxDetail['d'] ?? '';
+            $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+            $packedItemsInBoxes['price'][] = $totalLineItemPriceInBox;
+
+        }
+        return $packedItemsInBoxes;
     }
 
 
