@@ -107,8 +107,8 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
 
     public static function getCommodityDetails($items, $locId)
     {
-        if (self::isPackagingExist($locId)) {
-
+        if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
+            return self::packagedItemsFrom3dBin($locId, $items);
         }
         $lineItems = [];
         foreach ($items as $key => $item) {
@@ -133,17 +133,14 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
     }
 
 
+    /**
+     * @param $locId
+     * @param $items
+     * @return array
+     */
     public static function packagedItemsFrom3dBin($locId, $items)
     {
         $packedItemsInBoxes = [];
-        foreach ($items as $item) {
-            if ($item['hazardous_enabled'] && $item['hazardous_enabled'] == 1) {
-                self::$isHazardous = 'Y';
-            }
-            if ($item['insurance'] && $item['insurance'] == 1) {
-                self::$insurance = true;
-            }
-        }
         foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $box) {
             $boxDetail = $box['pallet_data'];
             $packedItemsInBoxes['piecesOfLineItem'] = 1;
@@ -153,10 +150,13 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
             $packedItemsInBoxes['lineItemWidth'] = $boxDetail['w'] ?? '';
             $packedItemsInBoxes['lineItemHeight'] = $boxDetail['h'] ?? '';
             $packedItemsInBoxes['lineItemLength'] = $boxDetail['d'] ?? '';
-            $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+            [$totalLineItemPriceInBox, $insuranceEnabled, $hazardousEnabled] = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+            self::$insurance = $insuranceEnabled;
+            self::$isHazardous = $hazardousEnabled ? 'Y' : 'N';
             $packedItemsInBoxes['price'][] = $totalLineItemPriceInBox;
 
         }
+        dd(32, $packedItemsInBoxes);
         return $packedItemsInBoxes;
     }
 

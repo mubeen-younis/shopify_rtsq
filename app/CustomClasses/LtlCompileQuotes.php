@@ -103,12 +103,34 @@ class LtlCompileQuotes
      * @param $locId
      * @return bool
      */
-    public static function isPackagingExist($itemsPackaging, $locId)
+    public static function isPackagingExist($itemsPackaging, $locId): bool
     {
         if ((isset($itemsPackaging[$locId]['boxes']) && !blank($itemsPackaging[$locId]['boxes']))) {
             return true;
         }
         return false;
+    }
+
+    public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
+    {
+        $sum = 0;
+        $insuranceEnabled = false;
+        $hazardousEnabled = false;
+        $items = collect($items);
+        $packedItems = $box['items'];
+        foreach ($packedItems as $packedItem) {
+            $itemDetail = $items->where('id', $packedItem['id'])->first();
+            if (isset($itemDetail['price'])) {
+                $sum += $itemDetail['price'];
+            }
+            if (isset($itemDetail['insurance']) && $itemDetail['insurance'] == 1) {
+                $insuranceEnabled = true;
+            }
+            if (isset($itemDetail['hazardous_enabled']) && $itemDetail['hazardous_enabled'] == 1) {
+                $hazardousEnabled = true;
+            }
+        }
+        return [$sum, $insuranceEnabled, $hazardousEnabled];
     }
 
 }
