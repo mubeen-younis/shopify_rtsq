@@ -141,22 +141,25 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
     public static function packagedItemsFrom3dBin($locId, $items)
     {
         $packedItemsInBoxes = [];
-        foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $box) {
+        foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
             $boxDetail = $box['pallet_data'];
-            $packedItemsInBoxes['piecesOfLineItem'] = 1;
-            $packedItemsInBoxes['lineItemDescription'] = '';
-            $packedItemsInBoxes['lineItemClass'] = '';
-            $packedItemsInBoxes['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
-            $packedItemsInBoxes['lineItemWidth'] = $boxDetail['w'] ?? '';
-            $packedItemsInBoxes['lineItemHeight'] = $boxDetail['h'] ?? '';
-            $packedItemsInBoxes['lineItemLength'] = $boxDetail['d'] ?? '';
+            $packedItemsInBoxes[$key]['piecesOfLineItem'] = 1;
+            $packedItemsInBoxes[$key]['lineItemDescription'] = '';
+            $packedItemsInBoxes[$key]['lineItemClass'] = '';
+            $packedItemsInBoxes[$key]['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemWidth'] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemHeight'] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemLength'] = $boxDetail['d'] ?? '';
             [$totalLineItemPriceInBox, $insuranceEnabled, $hazardousEnabled] = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
-            self::$insurance = $insuranceEnabled;
-            self::$isHazardous = $hazardousEnabled ? 'Y' : 'N';
-            $packedItemsInBoxes['price'][] = $totalLineItemPriceInBox;
+            if (!self::$insurance) {
+                self::$insurance = $insuranceEnabled;
+            }
+            if (!self::$isHazardous) {
+                self::$isHazardous = $hazardousEnabled ? 'Y' : 'N';
+            }
+            $packedItemsInBoxes[$key]['price'] = $totalLineItemPriceInBox;
 
         }
-        dd(32, $packedItemsInBoxes);
         return $packedItemsInBoxes;
     }
 

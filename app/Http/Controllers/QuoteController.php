@@ -425,6 +425,9 @@ class QuoteController extends Controller
             if ($this->packagingEnabled && !blank($this->itemsPackaging)) {
                 $packagingId = PackagingDetail::savePackagingDetails($this->itemsPackaging, $this->shopId, $this->requestPayload);
             }
+            if ($this->palletPackagingEnabled && !blank($this->itemsPalletPackaging)) {
+                $packagingId = PackagingDetail::savePalletPackagingDetails($this->itemsPalletPackaging, $this->shopId, $this->requestPayload, $packagingId);
+            }
             // Saving all services in db for Order Widget
             OrderWidgetService::saveOrderWidgetServices($ratesResponse, $this->shopId, $this->storeRequestId, $packagingId);
             // Removing Unwanted indes e.g Order Wdget Data

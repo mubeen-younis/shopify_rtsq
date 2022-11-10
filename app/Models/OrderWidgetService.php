@@ -28,6 +28,15 @@ class OrderWidgetService extends Model
         return responseContent(['error' => false, 'message' => 'Status Updated']);
     }
 
+
+    /**
+     * Save Order Widget Services
+     * @param $services
+     * @param $storeId
+     * @param $requestId
+     * @param $packagingId
+     * @return void
+     */
     public static function saveOrderWidgetServices($services, $storeId, $requestId, $packagingId = null)
     {
         $toInsertData = [];

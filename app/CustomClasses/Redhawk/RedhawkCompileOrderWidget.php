@@ -10,19 +10,20 @@ class RedhawkCompileOrderWidget
 {
     use OrderWidgetHelperTrait;
 
-    public static function formatOrderWidgetNotes($shipments)
+    public static function formatOrderWidgetNotes($shipments, $extraParams = [])
     {
-        return (new self())->makeOrderWidgetNotes($shipments);
+        return (new self())->makeOrderWidgetNotes($shipments, $extraParams);
     }
 
-    public function makeOrderWidgetNotes($shipments)
+    public function makeOrderWidgetNotes($shipments, $extraParams = [])
     {
         $notes = [];
         if (!empty($shipments)) {
+            $packagingDetail = $this->getPalletPackagingDetail($extraParams);
             foreach ($shipments as $key => $shipment) {
                 $shipmentCount = (int)array_search($key, array_keys($shipments));
                 $textString = $this->get3plCarrierString($key, $shipment);
-                $notes = array_merge($notes, $this->finalizeNotes($shipmentCount, $shipment, $textString));
+                $notes = array_merge($notes, $this->finalizeNotes($shipmentCount, $shipment, $textString, $key, $packagingDetail));
             }
         }
         return $notes;

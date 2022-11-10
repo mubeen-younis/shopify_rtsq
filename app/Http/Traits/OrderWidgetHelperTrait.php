@@ -8,6 +8,7 @@ use App\Models\BoxSizes;
 use App\Models\InstalledProviders;
 use App\Models\OrderWidgetService;
 use App\Models\PackagingDetail;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use App\Models\Locations;
@@ -52,14 +53,23 @@ trait OrderWidgetHelperTrait
     }
 
 
-    public function finalizeNotes($shipmentCount, $shipment, $textString)
+    public function finalizeNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail)
     {
         $notes = [];
         $shipWidgetHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Origin & Services';
         $notes[$shipWidgetHeading] = $textString;
-
-        $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
-        $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
+        $packing = $this->getShipmentPallets($locId, $packagingDetail);
+        if (blank($packing)) {
+            $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
+            $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
+            return $notes;
+        }
+        $shipmentCount = $shipmentCount + 1;
+        foreach ($packing as $key => $box) {
+            $boxCount = $key + 1;
+            $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Box ' . ($boxCount);
+            $notes[$boxHeading] = $this->formatBoxString($shipment['items'], $box);
+        }
         return $notes;
     }
 
@@ -197,6 +207,20 @@ trait OrderWidgetHelperTrait
 
     }
 
+    public function getShipmentPallets($locId, $packagingDetail)
+    {
+        if (blank($packagingDetail)) {
+            return [];
+        }
+        if ((isset($packagingDetail['error']) && $packagingDetail['error'] == Constant::SEVERE_BOXING_ERROR) ||
+            (isset($packagingDetail[$locId]['error']) && $packagingDetail[$locId]['error'] == Constant::SEVERE_BOXING_ERROR)) {
+            return [];
+        }
+        $packagingDetail = Arr::only($packagingDetail[$locId], ['boxes', 'packed', 'unpacked']);
+        return $this->getGroupedItemsOfBoxes($packagingDetail[$locId] ?? []);
+
+    }
+
 
     public function getShipmentBoxes($locId, $packagingDetail)
     {
@@ -287,7 +311,7 @@ trait OrderWidgetHelperTrait
             $itemsStr .= $item['quantity'] . ' x ' . addslashes($item['name']) . ' | ';
         }
         $itemsStr = rtrim($itemsStr, ' | ');
-
+        dd(22, $itemsStr);
         return $itemsStr;
     }
 
@@ -417,6 +441,19 @@ trait OrderWidgetHelperTrait
                 return [];
             }
             return jsonDecode($packagingDetail['packaging_detail'], true);
+        }
+        return [];
+    }
+
+
+    public function getPalletPackagingDetail($extraParams)
+    {
+        if (isset($extraParams['packaging_id']) && !blank($extraParams['packaging_id'])) {
+            $packagingDetail = PackagingDetail::getPalletPackagingDataById($extraParams['packaging_id']);
+            if (blank($packagingDetail)) {
+                return [];
+            }
+            return jsonDecode($packagingDetail['pallet_packaging_detail'], true);
         }
         return [];
     }

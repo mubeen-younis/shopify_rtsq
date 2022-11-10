@@ -111,6 +111,11 @@ class LtlCompileQuotes
         return false;
     }
 
+    /**
+     * @param $box
+     * @param $items
+     * @return array
+     */
     public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
     {
         $sum = 0;
