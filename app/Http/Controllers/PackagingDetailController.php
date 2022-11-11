@@ -18,6 +18,7 @@ class PackagingDetailController extends Controller
 {
 
     protected $formattedPackagingData = [];
+    protected $formattedPalletPackagingData = [];
 
 
     /**
@@ -52,12 +53,19 @@ class PackagingDetailController extends Controller
         }
 
         $packagingData = jsonDecode($packagingDataDb['packaging_detail'], true);
+        $palletPackagingData = jsonDecode($packagingDataDb['pallet_packaging_detail'], true);
         $orderWidgetData = jsonDecode($packagingDataDb['order_widget_data'], true);
-        if ($this->errorExistInPackaging($packagingData)) {
-            return responseContent(arrayOfResponse(true, '', ['message' => $packagingData['message']]));
+        if (blank($packagingData) && blank($palletPackagingData)) {
+            return responseContent(arrayOfResponse(true, '', ['message' => 'No packaging data']));
+
+        }
+        if ($this->errorExistInPackaging($packagingData) && $this->errorExistInPackaging($palletPackagingData)) {
+            return responseContent(arrayOfResponse(true, '', ['message' => $packagingData['message'] ?? $palletPackagingData['message'] ?? '']));
         }
         $this->setFormattedPackagingData($packagingData, $orderWidgetData);
-        return responseContent(arrayOfResponse(false, '', ['packaging_data' => $this->formattedPackagingData, 'order_name' => $orderName, 'order_id' => $orderId]));
+        $this->setFormattedPalletPackagingData($palletPackagingData, $orderWidgetData);
+        return responseContent(arrayOfResponse(false, '', ['packaging_data' => $this->formattedPackagingData,
+            'pallet_packaging_data' => $this->formattedPalletPackagingData, 'order_name' => $orderName, 'order_id' => $orderId]));
 
     }
 
@@ -76,6 +84,44 @@ class PackagingDetailController extends Controller
         return $shopifyResponse;
     }
 
+
+    /**
+     * @param $packagingData
+     */
+    public function setFormattedPalletPackagingData($packagingData, $orderWidgetData)
+    {
+        foreach ($packagingData as $locId => $data) {
+            $serviceType = $orderWidgetData['order_widget_details'][$locId]['service']['service_type'] ?? "";
+            $formattedData = $this->getFormattedPalletPackData($serviceType, $data);
+            $this->formattedPalletPackagingData[] = $formattedData;
+        }
+
+
+    }
+
+
+    /**
+     * @param $serviceType
+     * @param $data
+     * @return array
+     */
+    public function getFormattedPalletPackData($serviceType, $data)
+    {
+        $formattedData = [];
+        if (isset($data['packed']) && !blank($data['packed'])) {
+            $formattedData['packed'] = $this->getPalletPackedData($data['packed']);
+        }
+        if (isset($data['unpacked']) && !blank($data['unpacked'])) {
+            $unPackedAndWeightBasedData = $this->getUnPackedAndWeightbasedPalletData($data['unpacked']);
+            if (isset($unPackedAndWeightBasedData['unpacked']) && !blank($unPackedAndWeightBasedData['unpacked'])) {
+                $formattedData['unpacked'] = $unPackedAndWeightBasedData['unpacked'];
+            }
+            if (isset($unPackedAndWeightBasedData['weight_based']) && !blank($unPackedAndWeightBasedData['weight_based'])) {
+                $formattedData['weight_based'] = $unPackedAndWeightBasedData['weight_based'];
+            }
+        }
+        return $formattedData;
+    }
 
     /**
      * @param $packagingData
@@ -195,6 +241,40 @@ class PackagingDetailController extends Controller
         $data = [];
         foreach ($unPackedData as $unPacked) {
             if ($unPacked['bin_data']['id'] == "weight_based") {
+                $data['weight_based'][] = $unPacked;
+            } else {
+                $data['unpacked'][] = $unPacked;
+            }
+        }
+        return $data;
+    }
+
+
+    /**
+     * Pallet Packed Data for pallet packaging
+     * @param $packedData
+     * @return array
+     */
+    public function getPalletPackedData($packedData)
+    {
+        $data = [];
+        foreach ($packedData as $packed) {
+            $boxName = BoxSizes::getBoxNickname($packed['pallet_data']['id']);
+            $packed['box_name'] = $boxName;
+            $data[] = $packed;
+        }
+        return $data;
+    }
+
+    /**
+     * @param $unPackedData
+     * @return array
+     */
+    public function getUnPackedAndWeightbasedPalletData($unPackedData): array
+    {
+        $data = [];
+        foreach ($unPackedData as $unPacked) {
+            if ($unPacked['pallet_data']['id'] == "weight_based") {
                 $data['weight_based'][] = $unPacked;
             } else {
                 $data['unpacked'][] = $unPacked;

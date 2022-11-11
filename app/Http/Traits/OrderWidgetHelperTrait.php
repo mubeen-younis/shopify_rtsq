@@ -58,17 +58,19 @@ trait OrderWidgetHelperTrait
         $notes = [];
         $shipWidgetHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Origin & Services';
         $notes[$shipWidgetHeading] = $textString;
+        /*For Pallet Packaging*/
         $packing = $this->getShipmentPallets($locId, $packagingDetail);
         if (blank($packing)) {
             $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
             $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
             return $notes;
         }
+        ///-----///////
         $shipmentCount = $shipmentCount + 1;
         foreach ($packing as $key => $box) {
             $boxCount = $key + 1;
             $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Box ' . ($boxCount);
-            $notes[$boxHeading] = $this->formatBoxString($shipment['items'], $box);
+            $notes[$boxHeading] = $this->formatPalletString($shipment['items'], $box);
         }
         return $notes;
     }
@@ -217,7 +219,7 @@ trait OrderWidgetHelperTrait
             return [];
         }
         $packagingDetail = Arr::only($packagingDetail[$locId], ['boxes', 'packed', 'unpacked']);
-        return $this->getGroupedItemsOfBoxes($packagingDetail[$locId] ?? []);
+        return $this->getGroupedItemsOfBoxes($packagingDetail ?? []);
 
     }
 
@@ -326,6 +328,35 @@ trait OrderWidgetHelperTrait
         $boxString = '';
         $itemsStr = '';
         $box = $boxAndPackedItems['bin_data'] ?? '';
+        $packedItems = $boxAndPackedItems['items'] ?? '';
+        $nickname = $this->getBoxNickname($box, $packedItems, $items);
+        $boxString .= 'Nickname: ' . $nickname . ' | ';
+        if ((blank($box['d']) || $box['d'] == 0) ||
+            (blank($box['w']) || $box['w'] == 0) ||
+            (blank($box['h']) || $box['h'] == 0)) {
+            $boxString .= 'Weight Based';
+        } else {
+            $boxString .= 'Size: ' . $box['d'] . ' x ' . $box['w'] . ' x ' . $box['h'];
+        }
+        foreach ($packedItems as $packedItem) {
+            $itemName = $this->getItemName($items, $packedItem['id']);
+            $itemQuantity = isset($packedItem['quantity']) ? $packedItem['quantity'] : (isset($packedItem['q']) ? $packedItem['q'] : 1);
+            $itemsStr .= ' | ' . $itemQuantity . ' x ' . $itemName;
+        }
+        $boxString .= $itemsStr;
+        return $boxString;
+    }
+
+    /**
+     * Format Box String
+     * @param $items
+     * @param $box
+     */
+    public function formatPalletString($items, $boxAndPackedItems)
+    {
+        $boxString = '';
+        $itemsStr = '';
+        $box = $boxAndPackedItems['pallet_data'] ?? '';
         $packedItems = $boxAndPackedItems['items'] ?? '';
         $nickname = $this->getBoxNickname($box, $packedItems, $items);
         $boxString .= 'Nickname: ' . $nickname . ' | ';

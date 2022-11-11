@@ -15,6 +15,11 @@ class RedhawkCompileOrderWidget
         return (new self())->makeOrderWidgetNotes($shipments, $extraParams);
     }
 
+    /**
+     * @param $shipments
+     * @param $extraParams
+     * @return array
+     */
     public function makeOrderWidgetNotes($shipments, $extraParams = [])
     {
         $notes = [];
