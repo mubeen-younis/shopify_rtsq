@@ -69,7 +69,7 @@ trait OrderWidgetHelperTrait
         $shipmentCount = $shipmentCount + 1;
         foreach ($packing as $key => $box) {
             $boxCount = $key + 1;
-            $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Box ' . ($boxCount);
+            $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Pallet ' . ($boxCount);
             $notes[$boxHeading] = $this->formatPalletString($shipment['items'], $box);
         }
         return $notes;
