@@ -242,10 +242,6 @@ class PalletPackaging
             $selectedPallet = $this->getSelectedPallet($this->storePallets[$foundPalletKey]);
         }
         return $selectedPallet;
-//        return [
-//            'pallet' => $pallet,
-//            'itemsAlone' => $foundPalletKey == -1 ? $items : [],
-//        ];
     }
 
 
@@ -259,7 +255,7 @@ class PalletPackaging
         return [
             "w" => $pallet['width'],
             "d" => $pallet['length'],
-            "h" => $pallet['height'],
+            "h" => $pallet['max_height'], // This is Max height
             "id" => $pallet['id'],
             "max_wg" => $pallet['max_weight'],
         ];

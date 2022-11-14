@@ -190,6 +190,7 @@ class BoxSizes extends Model
             $box->length = $params['length'];
             $box->width = $params['width'] ?? null;
             $box->height = $params['height'] ?? null;
+            $box->max_height = $params['max_height'] ?? null;
             $box->quantity = $params['quantity'] ?? null;
             $box->max_weight = $params['max_weight'] ?? null;
             $box->box_weight = $params['box_weight'] ?? null;
