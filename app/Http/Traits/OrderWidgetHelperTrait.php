@@ -187,6 +187,40 @@ trait OrderWidgetHelperTrait
     }
 
 
+    public function formatPallets($items, $pallets)
+    {
+        $formattedPallets = [];
+        $palletCount = 0;
+        foreach ($pallets as $pallet) {
+            $palletCount++;
+            $binData = $pallet['pallet_data'];
+            // $formattedPallets[] = 'Box ' . $palletCount . ': ' . $binData['d'] . ' x ' . $binData['w'] . ' x ' . $binData['h'];
+            $formattedPallets[] = $this->formatPalletString($items, $pallet);
+        }
+        return $formattedPallets;
+    }
+
+    /**
+     * Formats Ltl Items After Pallet Packaging Feature
+     * @param $items
+     * @param $locId
+     * @param $packagingDetail
+     * @param $serviceType
+     * @return array
+     */
+    public function formatLtlItems($items, $locId, $packagingDetail = [], $serviceType = null)
+    {
+        $packaging = $this->getShipmentPallets($locId, $packagingDetail);
+        if (blank($packaging)) {
+            $items = $this->formatItems($items);
+            return $items;
+        }
+
+        $items = $this->formatPallets($items, $packaging);
+        return $items;
+    }
+
+
     public function finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail = [])
     {
         $notes = [];
@@ -313,7 +347,6 @@ trait OrderWidgetHelperTrait
             $itemsStr .= $item['quantity'] . ' x ' . addslashes($item['name']) . ' | ';
         }
         $itemsStr = rtrim($itemsStr, ' | ');
-        dd(22, $itemsStr);
         return $itemsStr;
     }
 

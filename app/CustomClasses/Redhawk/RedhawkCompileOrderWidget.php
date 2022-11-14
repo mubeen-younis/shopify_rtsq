@@ -43,9 +43,10 @@ class RedhawkCompileOrderWidget
 
     public function makeOrderDetailArray($shipments, $extraParams)
     {
+        $packagingDetail = $this->getPalletPackagingDetail($extraParams);
         if (!empty($shipments)) {
             $newShipments = collect($shipments);
-            $final = $newShipments->map(function ($shipment, $key) {
+            $final = $newShipments->map(function ($shipment, $key) use ($packagingDetail) {
                 // $shipmentCount = (int)array_search($key, array_keys($shipments));
                 $origin = $shipment['origin'] ?? null;
                 $hazardous = [];
@@ -58,7 +59,7 @@ class RedhawkCompileOrderWidget
                 $serviceName = $service['service_name'] . ' ' . $this->formatPriceString($service);
                 $accessorials = $this->getAccessorials($service);
                 $accessorials = array_merge($accessorials, $hazardous);
-                $items = $this->formatItems($shipment['items']);
+                $items = $this->formatLtlItems($shipment['items'], $key, $packagingDetail);
 
                 $shipment['origin'] = $origin;
                 $shipment['service'] = $serviceName;
