@@ -132,14 +132,14 @@ class PalletPackaging
                  * If item ship as ==0
                  * Means ON product settings customer havent selected item
                  * as ship own package or ship as multi pacakage*/
-                if ($item['item_ship_as'] == 0) {
+                if ($item['pallet_item_ship_as'] == 0) {
                     $productSettingsId = $item['id'];
                     $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
                     /*
                 * If item ship as ==1
                 * Means ON product settings customer have selected item as own package
                     */
-                } elseif ($item['item_ship_as'] == 1) {
+                } elseif ($item['pallet_item_ship_as'] == 1) {
                     $this->setOwnPackagedItem($item, $locId);
                 }
 
@@ -184,7 +184,7 @@ class PalletPackaging
         $sbsItem['d'] = $item['length'] ?? '';
         $sbsItem['w'] = $item['width'] ?? '';
         $sbsItem['q'] = $item['quantity'] ?? '';
-        $sbsItem['vr'] = $item['allow_vertically'] ?? 0;
+        $sbsItem['vr'] = $item['pallet_allow_vertically'] ?? 0;
         return $sbsItem;
 
     }
