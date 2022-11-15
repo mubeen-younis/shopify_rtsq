@@ -255,9 +255,9 @@ class PalletPackaging
         return [
             "w" => $pallet['width'],
             "d" => $pallet['length'],
-            "h" => $pallet['max_height'], // This is Max height
+            "h" => $pallet['max_height'] - $pallet['height'], // This is Max height
             "id" => $pallet['id'],
-            "max_wg" => $pallet['max_weight'],
+            "max_wg" => $pallet['max_weight'] - $pallet['box_weight'],
         ];
     }
 
