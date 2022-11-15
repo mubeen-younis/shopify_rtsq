@@ -34,14 +34,14 @@ class TmsLogisticsCompileQuotes extends LtlCompileQuotes
             if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails)) {
                 continue;
             }
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails);
+            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
         }
         return self::$provRequestArray;
 
     }
 
 
-    public static function getRequest($settings, $items)
+    public static function getRequest($settings, $items, $locId)
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
@@ -76,7 +76,7 @@ class TmsLogisticsCompileQuotes extends LtlCompileQuotes
             'shipmentTerm' => 'third_party', //prepaid, third_party (h0j4l8a7tnu9b3ptk321zo, this account is setup against thirdparty)
 
             'accessorial' => self::getAccessorialArray(),
-            'commdityDetails' => self::getCommodityDetails($itemsArr),
+            'commdityDetails' => self::getCommodityDetails($itemsArr, $locId),
             'unique_key' => md5(time()),
             'requestKey' => md5(time()),
             'serverName' => self::$shop,
@@ -106,28 +106,10 @@ class TmsLogisticsCompileQuotes extends LtlCompileQuotes
             $enabledCarrierArr[$carrier['value']] = $carrier['value'];
         }
         return $enabledCarrierArr;
-        /* return $enabledCarrierArr;
-             return [
-                  //        '9' => 'Old Dominion', // not configured
-                  '20' => 'YRC', // configured
-                  '1' => 'FedEx Freight Priority', // not configured
-                  //        '3772' => 'XPO Logistics', // not configured
-                  '24' => 'TForce Freight', // configured
-                  //        '152302' => 'SAFE TRUCKING LLC', // no carrier found
-                  //        '152560' => 'PRIMELINE LOGISTICS INC', // no carrier found
-                  //'153996' => 'SAFEX TRANSPORT' // no carrier found
-              ];*/
     }
 
     public static function getAccessorialArray()
     {
-        /*       'accessorial' => [
-       //      'delivery_appointment',  // Delivery Appointment
-               'delivery_liftgate_service',  // Delivery Liftgate
-       //      'delivery_notification',  // Delivery Notification
-       //      'delivery_inside',  // Inside Delivery
-               'delivery_residential',  // Residential Delivery
-           ],*/
         $accsArr = [];
         if (self::$isLiftgateEnabled) {
             $accsArr[] = 'delivery_liftgate_service';
@@ -138,10 +120,17 @@ class TmsLogisticsCompileQuotes extends LtlCompileQuotes
         return $accsArr;
     }
 
-    public static function getCommodityDetails($items)
+    /**
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getCommodityDetails($items, $locId)
     {
+        if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
+            return self::packagedItemsFrom3dBin($locId, $items);
+        }
         $lineItems = [];
-
         foreach ($items as $key => $item) {
             $lineItems[$key]['piecesOfLineItem'] = $item['quantity'] ?? '';
             $lineItems[$key]['lineItemDescription'] = $item['name'] ?? '';
@@ -156,6 +145,38 @@ class TmsLogisticsCompileQuotes extends LtlCompileQuotes
             // $lineItems[$key]['handlingUnitLengthCode'] = 'IN';
         }
         return $lineItems;
+    }
+
+    /**
+     * Returns packaged Items From 3dbin Pallet Packaging
+     * @param $locId
+     * @param $items
+     * @return array
+     */
+    public static function packagedItemsFrom3dBin($locId, $items)
+    {
+        $packedItemsInBoxes = [];
+        foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
+            $boxDetail = $box['pallet_data'];
+            $packedItemsInBoxes[$key]['piecesOfLineItem'] = 1;
+            $packedItemsInBoxes[$key]['lineItemDescription'] = '';
+            $packedItemsInBoxes[$key]['lineItemClass'] = '';
+            $packedItemsInBoxes[$key]['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemWidth'] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemHeight'] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemLength'] = $boxDetail['d'] ?? '';
+            [$totalLineItemPriceInBox, $insuranceEnabled, $hazardousEnabled] = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+            if (!self::$insurance) {
+                self::$insurance = $insuranceEnabled;
+            }
+            if (!self::$isHazardous) {
+                self::$isHazardous = $hazardousEnabled ? 'Y' : 'N';
+            }
+            $packedItemsInBoxes[$key]['price'] = $totalLineItemPriceInBox;
+            $packedItemsInBoxes[$key]['isHazmat'] = $hazardousEnabled ? '1' : '0';
+
+        }
+        return $packedItemsInBoxes;
     }
 
     public static function whatDaysStoreShipOrder()

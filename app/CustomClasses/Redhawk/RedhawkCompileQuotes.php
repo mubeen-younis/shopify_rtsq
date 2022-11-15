@@ -134,6 +134,7 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
 
 
     /**
+     * Returns packaged Items From 3dbin Pallet Packaging
      * @param $locId
      * @param $items
      * @return array
