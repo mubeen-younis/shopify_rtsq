@@ -11,6 +11,7 @@ use App\Models\Billing;
 use App\Models\BoxSizes;
 use App\Models\InstalledProviders;
 use App\Models\StoreAddons;
+use Illuminate\Support\Facades\Log;
 
 class PalletPackaging
 {
@@ -267,7 +268,9 @@ class PalletPackaging
         if (empty($this->packagingRequest)) {
             return null;
         }
+        Log::info('Pallet Packaging Request ' . jsonEncode($this->packagingRequest));
         $curlResponse = $this->boxingMultiCurl($this->packagingRequest);
+        Log::info('Pallet Packaging Response ' . jsonEncode($curlResponse));
         $this->formatResponse($curlResponse);
 
     }
