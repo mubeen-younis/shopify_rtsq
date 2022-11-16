@@ -103,17 +103,14 @@ trait OrderWidgetHelperTrait
         $addrString .= preg_replace('/[0-9]+/', '', trim($shipmentId)) == 'd' ? 'Dropship' : 'Warehouse';
         // Adding a separator after shipment type - Warehouse or Dropship
         $addrString .= ' - ';
-        $addrString .= $location['nickname'] ?? '';
-        // Inserting comma after nickname or type of origin
-        $addrString .= ', ';
+        $addrString .= isset($location['nickname']) && !blank($location['nickname']) ? $location['nickname'] . ', ' : ' ';
 
         $addrString .= !empty($address['city']) ? $address['city'] . ' ' : '';
         $addrString .= isset($address['state']) ? $address['state'] . ' ' : '';
         $addrString .= !empty($address['zip_code']) ? $address['zip_code'] : '';//zipcode
         // Inserting comma before country if it is present
-        $addrString .= !empty($address['country']) ? ', ' . $address['country'] : '';//zipcode
+        $addrString .= !empty($address['country']) ? ', ' . $address['country'] . ' ' : '';//country
 
-        $addrString .= ' | ';
 
         return $addrString;
     }
