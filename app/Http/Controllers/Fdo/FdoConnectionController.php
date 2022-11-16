@@ -40,7 +40,6 @@ class FdoConnectionController extends Controller
             if ((isset($response['is_valid']) && $response['is_valid'] == true) && ($response['is_connected'] === 0 || $response['is_connected'] == false)) {
                 $this->saveFdoConnection($companyId, $storeId);
                 $externalUrl = $this->buildFdoExternalUrl($companyId, $storeName);
-                Log::info('FDO External Url: ' . $externalUrl);
                 return responseContent(arrayOfResponse(false, '', ['external_url' => $externalUrl]));
             }
 
