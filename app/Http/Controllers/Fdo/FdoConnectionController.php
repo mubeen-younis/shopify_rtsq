@@ -31,7 +31,7 @@ class FdoConnectionController extends Controller
         $endpoint = Endpoints::fdoValidateCompanyUrl();
         $curlResp = (new CurlRequest())->enSingleCurlRequest($endpoint, $request, [], 'POST', false);
         $response = jsonDecode($curlResp['response'], true);
-        Log::info('FDO Connection Request'.jsonEncode($request).'Endpoint : ' .$endpoint.' : Response '.jsonEncode($response));
+        Log::info('FDO Connection Request' . jsonEncode($request) . 'Endpoint : ' . $endpoint . ' : Response ' . jsonEncode($response));
         if (!blank($response)) {
             if ((isset($response['is_valid']) && $response['is_valid'] == false) || (isset($response['status']) && $response['status'] == "ERROR")) {
                 $message = $response['message'] ?? "Not a valid company Id";

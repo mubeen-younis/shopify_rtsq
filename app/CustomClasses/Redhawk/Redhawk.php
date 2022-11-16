@@ -65,7 +65,7 @@ class Redhawk extends CarrierProviders
      */
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return RedhawkCompileOrderWidget::formatOrderWidgetNotes($orderData);
+        return RedhawkCompileOrderWidget::formatOrderWidgetNotes($orderData,$extraParams);
     }
 
 

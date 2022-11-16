@@ -1,0 +1,461 @@
+<?php
+
+namespace App\CustomClasses\PalletPackaging;
+
+use App\Constants\Constant;
+use App\Constants\Endpoints;
+use App\CustomClasses\Boxing3dBin\Boxing;
+use App\Http\Traits\PackagingTrait;
+use App\Models\AddonTransactions;
+use App\Models\Billing;
+use App\Models\BoxSizes;
+use App\Models\InstalledProviders;
+use App\Models\StoreAddons;
+use Illuminate\Support\Facades\Log;
+
+class PalletPackaging
+{
+    use PackagingTrait;
+
+    public $originWithItems;
+    public $packagingRequest;
+    public $shopId;
+    public $storePallets;
+    public $finalBoxesForWs;
+    public $storeAddonId;
+    public $perTransactionCharge;
+
+    public function __construct()
+    {
+        $this->originWithItems = [];
+        $this->packagingRequest = [];
+        $this->shopId = '';
+        $this->storePallets = [];
+        $this->finalBoxesForWs = [];
+        $this->perTransactionCharge = '';
+    }
+
+
+    /**
+     * Gets and Sets Pallet Packaging Response
+     * @param $objectData
+     * @return array
+     */
+    public function getItemsPackaging($objectData)
+    {
+        $this->originWithItems = $objectData['originWithItems'];
+        $this->storeAddonId = $objectData['installedAddons']['pallet']['id'];
+        $this->perTransactionCharge = $objectData['installedAddons']['pallet']['usage_charge'];
+        $this->shopId = $objectData['shopId'];
+        $this->setStorePallets();
+        // TODO: We may need to change in case own package dependency removes
+        if (blank($this->storePallets)) {
+            return ['error' => Constant::SEVERE_BOXING_ERROR, 'message' => 'No Pallets are there for shop ID' . $this->shopId];
+        }
+        $this->setPackagingRequest();
+        $this->getAndSet3dBinResponse();
+        return $this->finalBoxesForWs;
+    }
+
+
+    /**
+     * Sets Store Pallets
+     * @return void
+     */
+    protected function setStorePallets()
+    {
+        $this->storePallets = BoxSizes::getAvailablePalletsOfStore($this->shopId);
+    }
+
+
+    /**
+     * Sets Pallet Packaging Request
+     * @return void
+     */
+    public function setPackagingRequest()
+    {
+        foreach ($this->originWithItems as $locId => $itemsDetail) {
+            if ($itemsDetail['is_ltl'] == 1) {
+                $requestParams = $this->getPalletPackagingRequest($itemsDetail, $locId);
+                if (!blank($requestParams)) {
+                    $this->packagingRequest[$locId . '-ltl_packaging'] = $requestParams;
+                }
+            }
+        }
+    }
+
+
+    /**
+     * @param $itemsDetail
+     * @param $locId
+     * @param array $specifiedBoxes
+     * @param null $provider
+     * @return array
+     */
+    public function getPalletPackagingRequest($itemsDetail, $locId, $specifiedBoxes = [], $provider = null)
+    {
+        $endPoint = Endpoints::palletPackagingUrl();
+        $request['username'] = Constant::SBS_USERNAME;
+        $request['api_key'] = Constant::SBS_PASSWORD;
+        $request['params'] = $this->getCommonParmeters();
+        $eligiblePallet = $this->getEligiblePallet($itemsDetail['items']);
+        $items = $this->getItems($itemsDetail['items'], $locId, $eligiblePallet);
+        if (empty($items)) {
+            return [];
+        }
+        $request['items'] = $items;
+        $request['pallet'] = $eligiblePallet;
+        return ['endpoint' => $endPoint,
+            'request' => 'query=' . jsonEncode($request), 'headers' => []];
+    }
+
+    /**
+     * @param $itemsDetail
+     * @param $locId
+     * @param null $provider
+     * @return array
+     */
+    public function getItems($itemsDetail, $locId, $palletEligible)
+    {
+        $items = [];
+        $palletMaxWeight = $palletEligible['max_wg'] ?? 0;
+        foreach ($itemsDetail as $item) {
+
+            if (($item['length'] == null || $item['length'] == 0) ||
+                ($item['width'] == null || $item['width'] == 0) ||
+                ($item['height'] == null || $item['height'] == 0)
+            ) {
+                $this->setOwnPackagedItem($item, $locId, 'weight_based');
+            } elseif ($palletMaxWeight < $item['weight']) {
+                $this->setOwnPackagedItem($item, $locId);
+            } else {
+                /*
+                 * If item ship as ==0
+                 * Means ON product settings customer havent selected item
+                 * as ship own package or ship as multi pacakage*/
+                if ($item['pallet_item_ship_as'] == 0) {
+                    $productSettingsId = $item['id'];
+                    $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
+                    /*
+                * If item ship as ==1
+                * Means ON product settings customer have selected item as own package
+                    */
+                } elseif ($item['pallet_item_ship_as'] == 1) {
+                    $this->setOwnPackagedItem($item, $locId);
+                }
+
+            }
+        }
+        return $items;
+    }
+
+
+    /**
+     * @param $item
+     * @param $locId
+     * * @param $type
+     */
+    public function setOwnPackagedItem($item, $locId, $type = null)
+    {
+        for ($i = 0; $i < $item['quantity']; $i++) {
+            $boxDetail['length'] = $item['length'] ?? '';
+            $boxDetail['width'] = $item['width'] ?? '';
+            $boxDetail['height'] = $item['height'] ?? '';
+
+            $boxDetail['weight'] = $item['weight'] ?? '';
+            $boxDetail['id'] = $type == null ? 'own_package' : 'weight_based';
+
+            $itemDetail = $boxDetail;
+            $itemDetail['id'] = $item['id'] ?? '';
+            $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
+            $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
+            $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
+        }
+    }
+
+    /**
+     * @param $item
+     * @return array
+     */
+    public function getItemDetailForPackaging($item)
+    {
+        $sbsItem['id'] = $item['id'] ?? '';
+        $sbsItem['wg'] = $item['weight'] ?? '';
+        $sbsItem['h'] = $item['height'] ?? '';
+        $sbsItem['d'] = $item['length'] ?? '';
+        $sbsItem['w'] = $item['width'] ?? '';
+        $sbsItem['q'] = $item['quantity'] ?? '';
+        $sbsItem['vr'] = $item['pallet_allow_vertically'] ?? 0;
+        return $sbsItem;
+
+    }
+
+    /**
+     * @param $items
+     * @return array
+     */
+    protected function getEligiblePallet($items)
+    {
+        $foundPalletKey = -1;
+        $longestDimension = $previousLongestDimension = 0;
+        // as we will check against length, width and height
+        $i = count($items) * 3;
+
+        while ($foundPalletKey == -1 && $i > 0) {
+            // First find the cart item with the longest dimension size
+            // vertical rotation = 0, then longest dimension from len and wid
+            // vertical rotation = 1, then longest dimension from len and wid and height
+            foreach ($items as $lineItem) {
+
+                if ($previousLongestDimension == 0) {
+                    $longestDimension = ($lineItem['width'] > $longestDimension) ? $lineItem['width'] : $longestDimension;
+                    $longestDimension = ($lineItem['length'] > $longestDimension) ? $lineItem['length'] : $longestDimension;
+
+                    if (isset($lineItem['pallet_allow_vertically']) && $lineItem['pallet_allow_vertically'] == 1) {
+                        $longestDimension = ($lineItem['height'] > $longestDimension) ? $lineItem['height'] : $longestDimension;
+                    }
+                } else {
+                    $longestDimension = ($previousLongestDimension > $lineItem['width'] && $lineItem['width'] > $longestDimension) ? $lineItem['width'] : $longestDimension;
+                    $longestDimension = ($previousLongestDimension > $lineItem['length'] && $lineItem['length'] > $longestDimension) ? $lineItem['length'] : $longestDimension;
+
+                    if (isset($lineItem['pallet_allow_vertically']) && $lineItem['pallet_allow_vertically'] == 1) {
+                        $longestDimension = ($previousLongestDimension > $lineItem['height'] && $lineItem['height'] > $longestDimension) ? $lineItem['height'] : $longestDimension;
+                    }
+                }
+            }
+
+            // From all user defined pallets, finds the one that can accommodate the longest dimension product
+            // If no pallet selected, then all items will be marked as ship as own pallet
+            $squareInches = 0;
+            foreach ($this->storePallets as $key => $pallet) {
+                if ($longestDimension != 0 && ($longestDimension <= $pallet['width'] || $longestDimension <= $pallet['length']) && ($squareInches == 0 || $squareInches > ($pallet['width'] * $pallet['length']))) {
+                    $foundPalletKey = $key;
+                    $squareInches = $pallet['width'] * $pallet['length'];
+                }
+            }
+            $previousLongestDimension = $longestDimension;
+            $longestDimension = 0;
+            $i--;
+        }
+
+        $selectedPallet = [];
+        if ($foundPalletKey != -1) {
+            $selectedPallet = $this->getSelectedPallet($this->storePallets[$foundPalletKey]);
+        }
+        return $selectedPallet;
+    }
+
+
+    /**
+     * Returns Formatted Selected Pallet
+     * @param $pallet
+     * @return array
+     */
+    protected function getSelectedPallet($pallet = []): array
+    {
+        return [
+            "w" => $pallet['width'],
+            "d" => $pallet['length'],
+            "h" => $pallet['max_height'] - $pallet['height'], // This is Max height
+            "id" => $pallet['id'],
+            "max_wg" => $pallet['max_weight'] - $pallet['box_weight'],
+        ];
+    }
+
+
+    public function getAndSet3dBinResponse()
+    {
+        if (empty($this->packagingRequest)) {
+            return null;
+        }
+        Log::info('Pallet Packaging Request ' . jsonEncode($this->packagingRequest));
+        $curlResponse = $this->boxingMultiCurl($this->packagingRequest);
+        Log::info('Pallet Packaging Response ' . jsonEncode($curlResponse));
+        $this->formatResponse($curlResponse);
+
+    }
+
+
+    public function formatResponse($curlResponse)
+    {
+        foreach ($curlResponse as $locIdWithType => $response) {
+            $locIdWithType = explode('-', $locIdWithType);
+            $locId = $locIdWithType[0];
+            $type = $locIdWithType[1];
+            // Adding Entry of transactions to addon_transactions table
+            $this->saveTransactionOfSbs();
+            $response = jsonDecode($response, true);
+            $this->setPackagingResponse($response['response'] ?? [], $locId, $type);
+        }
+
+
+    }
+
+    public function saveTransactionOfSbs()
+    {
+        AddonTransactions::saveTransaction($this->storeAddonId, $this->perTransactionCharge);
+    }
+
+
+    public function setPackagingResponse($response, $locId, $type = null)
+    {
+        if (isset($response['pallets_packed']) && !blank($response['pallets_packed'])) {
+            $this->setPackedItems3dBinResponse($response['pallets_packed'], $locId);
+        }
+        if (isset($response['not_packed_items']) && !blank($response['not_packed_items'])) {
+            $this->setUnPackedItems3dBinResponse($response['not_packed_items'], $locId);
+        }
+
+    }
+
+
+    /**
+     * @param $bins
+     * @param $locId
+     * @param $type
+     * @return void
+     */
+    public function setPackedItems3dBinResponse($bins, $locId)
+    {
+        $bins = $this->addBoxWeightInPackedBinsWeight($bins);
+        $this->finalBoxesForWs[$locId]['boxes'] = !empty($this->finalBoxesForWs[$locId]['boxes']) ? array_merge($this->finalBoxesForWs[$locId]['boxes'], $bins) : $bins;
+        $this->finalBoxesForWs[$locId]['packed'] = !empty($this->finalBoxesForWs[$locId]['packed']) ? array_merge($this->finalBoxesForWs[$locId]['packed'], $bins) : $bins;
+
+
+    }
+
+
+    /**
+     * @param $bins
+     * @return array
+     */
+    public function addBoxWeightInPackedBinsWeight($bins)
+    {
+        $formattedBins = [];
+        $collectionOfBoxes = collect($this->storePallets);
+        foreach ($bins as $bin) {
+            $binData = $collectionOfBoxes->where('id', $bin['pallet_data']['id'])->first();
+            $bin['pallet_data']['comulative_weight'] = !empty($binData['box_weight']) ? $bin['pallet_data']['weight'] + $binData['box_weight'] : $bin['pallet_data']['weight'];
+            $formattedBins[] = $bin;
+        }
+        return $formattedBins;
+    }
+
+
+    /**
+     * @param $unPackedItems
+     * @param $locId
+     * @return void
+     */
+    public function setUnPackedItems3dBinResponse($unPackedItems, $locId)
+    {
+        foreach ($unPackedItems as $item) {
+            for ($i = 0; $i < $item['q']; $i++) {
+                $boxDetail['length'] = $item['d'] ?? '';
+                $boxDetail['width'] = $item['w'] ?? '';
+                $boxDetail['height'] = $item['h'] ?? '';
+                $boxDetail['weight'] = $item['wg'] ?? '';
+                $boxDetail['id'] = 'own_package';
+
+                $itemDetail = $boxDetail;
+                $itemDetail['id'] = $item['id'] ?? '';
+                $itemDetail['q'] = 1;
+
+                $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
+                $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
+                $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
+
+            }
+
+        }
+    }
+
+
+    public function arrayFormatOf3dBinResponse($boxDetail = [], $itemDetail = [])
+    {
+        $arr = array(
+            "pallet_data" => array(
+                "w" => $boxDetail['width'] ?? '',
+                "h" => $boxDetail['height'] ?? '',
+                "d" => $boxDetail['length'] ?? '',
+                "id" => $boxDetail['id'] ?? '',
+                "used_space" => 100,
+                "weight" => $boxDetail['weight'] ?? '',
+                // Will use that index for Ws Request
+                "comulative_weight" => $boxDetail['weight'] ?? '',
+                "gross_weight" => $boxDetail['weight'] ?? '',
+                "used_weight" => $boxDetail['weight'] ?? '',
+                "stack_height" => 2,
+                "order_id" => "unknown"
+            ),
+            "image_complete" => Constant::UNPACKED_BOX_URL,
+            "images_generation_time" => 0.00252,
+            "packing_time" => 0.00327,
+            "items" => array(
+                array(
+                    "id" => $itemDetail['id'] ?? '',
+                    "w" => $itemDetail['width'] ?? '',
+                    "h" => $itemDetail['height'] ?? '',
+                    "d" => $itemDetail['length'] ?? '',
+                    "wg" => $itemDetail['weight'] ?? '',
+                    "q" => $itemDetail['q'] ?? 1,
+                    "image_separated" => Constant::UNPACKED_BOX_URL,
+                    "image_sbs" => Constant::UNPACKED_BOX_URL,
+                    "coordinates" => array(
+                        "x1" => 0,
+                        "y1" => 0,
+                        "z1" => 0,
+                        "x2" => 2,
+                        "y2" => 2,
+                        "z2" => 2
+                    )
+                )
+            )
+        );
+        return $arr;
+    }
+
+
+    /**
+     * Sets pallet Packaging Flag and Details
+     */
+    public static function setPalletPackStatusAndDetails($shopId, $originWithItems)
+    {
+        $detail = ['pallet_pack_enabled' => false, 'pallet_packaging' => []];
+        $palletPackDetails = StoreAddons::getPalletAddonDetails($shopId);
+        if (blank($palletPackDetails)) {
+            $detail['pallet_pack_enabled'] = false;
+            return $detail;
+        }
+        if ($palletPackDetails['status'] == 0) {
+            $detail['pallet_pack_enabled'] = false;
+            return $detail;
+        }
+
+
+        $billingDetails = optional(Billing::getStoreBillingDetails($shopId))->toArray();
+        if (blank($billingDetails) || !Boxing::canGetPackagingFrom3dBin($palletPackDetails['usage_charge'], $billingDetails['capped_amount_balance_remaining'])) {
+            $detail['pallet_pack_enabled'] = false;
+            return $detail;
+        }
+
+
+        $activeLtlCarrier = InstalledProviders::isLtlProviderEnabled($shopId);
+        if (blank($activeLtlCarrier)) {
+            $detail['pallet_pack_enabled'] = false;
+            return $detail;
+        }
+
+
+        $orig = collect($originWithItems);
+        $ltlShipmentExist = $orig->where('is_ltl', 1)->first();
+        if (blank($ltlShipmentExist)) {
+            $detail['pallet_pack_enabled'] = false;
+            return $detail;
+        }
+        $detail['pallet_pack_enabled'] = true;
+        $detail['pallet_packaging'] = $palletPackDetails;
+        return $detail;
+    }
+}
+

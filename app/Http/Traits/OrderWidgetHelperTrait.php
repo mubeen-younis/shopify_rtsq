@@ -8,6 +8,7 @@ use App\Models\BoxSizes;
 use App\Models\InstalledProviders;
 use App\Models\OrderWidgetService;
 use App\Models\PackagingDetail;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use App\Models\Locations;
@@ -52,14 +53,28 @@ trait OrderWidgetHelperTrait
     }
 
 
-    public function finalizeNotes($shipmentCount, $shipment, $textString)
+    public function finalizeNotes($shipmentCount, $shipment, $textString, $locId = null, $packagingDetail = null)
     {
         $notes = [];
         $shipWidgetHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Origin & Services';
         $notes[$shipWidgetHeading] = $textString;
-
-        $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
-        $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
+        /*For Pallet Packaging*/
+        $packing = null;
+        if (!blank($locId) && !blank($packagingDetail)) {
+            $packing = $this->getShipmentPallets($locId, $packagingDetail);
+        }
+        if (blank($packing)) {
+            $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
+            $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
+            return $notes;
+        }
+        ///-----///////
+        $shipmentCount = $shipmentCount + 1;
+        foreach ($packing as $key => $box) {
+            $boxCount = $key + 1;
+            $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Pallet ' . ($boxCount);
+            $notes[$boxHeading] = $this->formatPalletString($shipment['items'], $box);
+        }
         return $notes;
     }
 
@@ -88,17 +103,14 @@ trait OrderWidgetHelperTrait
         $addrString .= preg_replace('/[0-9]+/', '', trim($shipmentId)) == 'd' ? 'Dropship' : 'Warehouse';
         // Adding a separator after shipment type - Warehouse or Dropship
         $addrString .= ' - ';
-        $addrString .= $location['nickname'] ?? '';
-        // Inserting comma after nickname or type of origin
-        $addrString .= ', ';
+        $addrString .= isset($location['nickname']) && !blank($location['nickname']) ? $location['nickname'] . ', ' : ' ';
 
         $addrString .= !empty($address['city']) ? $address['city'] . ' ' : '';
         $addrString .= isset($address['state']) ? $address['state'] . ' ' : '';
         $addrString .= !empty($address['zip_code']) ? $address['zip_code'] : '';//zipcode
         // Inserting comma before country if it is present
-        $addrString .= !empty($address['country']) ? ', ' . $address['country'] : '';//zipcode
+        $addrString .= !empty($address['country']) ? ', ' . $address['country'] . ' ' : '';//country
 
-        $addrString .= ' | ';
 
         return $addrString;
     }
@@ -175,6 +187,40 @@ trait OrderWidgetHelperTrait
     }
 
 
+    public function formatPallets($items, $pallets)
+    {
+        $formattedPallets = [];
+        $palletCount = 0;
+        foreach ($pallets as $pallet) {
+            $palletCount++;
+            $binData = $pallet['pallet_data'];
+            // $formattedPallets[] = 'Box ' . $palletCount . ': ' . $binData['d'] . ' x ' . $binData['w'] . ' x ' . $binData['h'];
+            $formattedPallets[] = $this->formatPalletString($items, $pallet);
+        }
+        return $formattedPallets;
+    }
+
+    /**
+     * Formats Ltl Items After Pallet Packaging Feature
+     * @param $items
+     * @param $locId
+     * @param $packagingDetail
+     * @param $serviceType
+     * @return array
+     */
+    public function formatLtlItems($items, $locId, $packagingDetail = [], $serviceType = null)
+    {
+        $packaging = $this->getShipmentPallets($locId, $packagingDetail);
+        if (blank($packaging)) {
+            $items = $this->formatItems($items);
+            return $items;
+        }
+
+        $items = $this->formatPallets($items, $packaging);
+        return $items;
+    }
+
+
     public function finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail = [])
     {
         $notes = [];
@@ -194,6 +240,20 @@ trait OrderWidgetHelperTrait
         }
         return $notes;
 
+
+    }
+
+    public function getShipmentPallets($locId, $packagingDetail)
+    {
+        if (blank($packagingDetail)) {
+            return [];
+        }
+        if ((isset($packagingDetail['error']) && $packagingDetail['error'] == Constant::SEVERE_BOXING_ERROR) ||
+            (isset($packagingDetail[$locId]['error']) && $packagingDetail[$locId]['error'] == Constant::SEVERE_BOXING_ERROR)) {
+            return [];
+        }
+        $packagingDetail = Arr::only($packagingDetail[$locId], ['boxes', 'packed', 'unpacked']);
+        return $this->getGroupedItemsOfBoxes($packagingDetail ?? []);
 
     }
 
@@ -287,7 +347,6 @@ trait OrderWidgetHelperTrait
             $itemsStr .= $item['quantity'] . ' x ' . addslashes($item['name']) . ' | ';
         }
         $itemsStr = rtrim($itemsStr, ' | ');
-
         return $itemsStr;
     }
 
@@ -302,6 +361,35 @@ trait OrderWidgetHelperTrait
         $boxString = '';
         $itemsStr = '';
         $box = $boxAndPackedItems['bin_data'] ?? '';
+        $packedItems = $boxAndPackedItems['items'] ?? '';
+        $nickname = $this->getBoxNickname($box, $packedItems, $items);
+        $boxString .= 'Nickname: ' . $nickname . ' | ';
+        if ((blank($box['d']) || $box['d'] == 0) ||
+            (blank($box['w']) || $box['w'] == 0) ||
+            (blank($box['h']) || $box['h'] == 0)) {
+            $boxString .= 'Weight Based';
+        } else {
+            $boxString .= 'Size: ' . $box['d'] . ' x ' . $box['w'] . ' x ' . $box['h'];
+        }
+        foreach ($packedItems as $packedItem) {
+            $itemName = $this->getItemName($items, $packedItem['id']);
+            $itemQuantity = isset($packedItem['quantity']) ? $packedItem['quantity'] : (isset($packedItem['q']) ? $packedItem['q'] : 1);
+            $itemsStr .= ' | ' . $itemQuantity . ' x ' . $itemName;
+        }
+        $boxString .= $itemsStr;
+        return $boxString;
+    }
+
+    /**
+     * Format Box String
+     * @param $items
+     * @param $box
+     */
+    public function formatPalletString($items, $boxAndPackedItems)
+    {
+        $boxString = '';
+        $itemsStr = '';
+        $box = $boxAndPackedItems['pallet_data'] ?? '';
         $packedItems = $boxAndPackedItems['items'] ?? '';
         $nickname = $this->getBoxNickname($box, $packedItems, $items);
         $boxString .= 'Nickname: ' . $nickname . ' | ';
@@ -417,6 +505,19 @@ trait OrderWidgetHelperTrait
                 return [];
             }
             return jsonDecode($packagingDetail['packaging_detail'], true);
+        }
+        return [];
+    }
+
+
+    public function getPalletPackagingDetail($extraParams)
+    {
+        if (isset($extraParams['packaging_id']) && !blank($extraParams['packaging_id'])) {
+            $packagingDetail = PackagingDetail::getPalletPackagingDataById($extraParams['packaging_id']);
+            if (blank($packagingDetail)) {
+                return [];
+            }
+            return jsonDecode($packagingDetail['pallet_packaging_detail'], true);
         }
         return [];
     }

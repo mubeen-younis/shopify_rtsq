@@ -65,6 +65,8 @@ class ProductSettings extends Model
             $product->hazardous_enabled = $variant['hazardous_enabled'] ?? false;
             $product->item_ship_as = $variant['item_ship_as'] ?? 0;
             $product->allow_vertically = $variant['allow_vertically'] ?? 0;
+            $product->pallet_item_ship_as = $variant['pallet_item_ship_as'] ?? 0;
+            $product->pallet_allow_vertically = $variant['pallet_allow_vertically'] ?? 0;
             $product->store_id = $storeId;
             $product->settings = jsonEncode(removeKeyValues(['nmfc', 'price', 'name', 'variant_id'], $variant));
             $product->dropship_location = $variant['dropship_location'] ?? null;

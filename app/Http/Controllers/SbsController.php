@@ -30,8 +30,9 @@ class SbsController extends Controller
     {
         $this->storeId = $request->store_id;
         $shop = $request->store_url ?? $request->shop;
-        $sbsDetails = $this->getSbsDetails();
-        $boxes = $this->getBoxesDetail();
+        $getPallets = $request->pallet ?? false;
+        $sbsDetails = $this->getSbsDetails($getPallets);
+        $boxes = $this->getBoxesDetail($getPallets);
         $productBoxes = $this->getProductBoxesDetail($shop);
         $boxTypes = $this->getBoxTypes();
         return responseContent(arrayOfResponse(false, '', ['sbs_details' => $sbsDetails,
@@ -40,9 +41,27 @@ class SbsController extends Controller
 
 
     /**
+     * Return Sbs Details
      * @return array
      */
-    public function getSbsDetails()
+    public function getSbsDetails($getPallets = false)
+    {
+        if ($getPallets) {
+            $sbsDetails = $this->getDetailsForPallet();
+        } else {
+            $sbsDetails = $this->getDetailsForSbs();
+        }
+        $billingDetails = $this->getBillingDetails();
+        $sbsDetails = array_merge($sbsDetails, $billingDetails);
+        return $sbsDetails;
+    }
+
+
+    /**
+     * Get Details for Sbs
+     * @return array
+     */
+    public function getDetailsForSbs()
     {
         $sbsDetails = optional(Addons::join('store_addons', 'store_addons.addon_id', 'addons.id')
             ->where(['addons.code' => 'mbp', 'store_addons.store_id' => $this->storeId])
@@ -56,9 +75,28 @@ class SbsController extends Controller
             $sbsDetails['notification_email_address'] = null;
             $sbsDetails['uuid'] = null;
         }
-        $billingDetails = $this->getBillingDetails();
-        $sbsDetails = array_merge($sbsDetails, $billingDetails);
         return $sbsDetails;
+    }
+
+    /**
+     * Get Details for Pallet Packaging
+     * @return mixed
+     */
+    public function getDetailsForPallet()
+    {
+        $palletDetails = optional(Addons::join('store_addons', 'store_addons.addon_id', 'addons.id')
+            ->where(['addons.code' => 'pallet', 'store_addons.store_id' => $this->storeId])
+            ->select('addons.usage_charge', 'addons.usage_charge_desc', 'addons.code', 'store_addons.uuid', 'store_addons.status', 'store_addons.notification_email_address')
+            ->first())->toArray();
+        if (blank($palletDetails)) {
+            $palletDetails = Addons::where(['addons.code' => 'pallet'])
+                ->select('usage_charge', 'usage_charge_desc', 'code')
+                ->first()->toArray();
+            $palletDetails['status'] = 0;
+            $palletDetails['notification_email_address'] = null;
+            $palletDetails['uuid'] = null;
+        }
+        return $palletDetails;
     }
 
 
@@ -83,9 +121,13 @@ class SbsController extends Controller
     /**
      * @return array
      */
-    public function getBoxesDetail()
+    public function getBoxesDetail($getPallets = false)
     {
-        return BoxSizes::getStoreBoxSizes($this->storeId);
+        if ($getPallets) {
+            return BoxSizes::getStorePallets($this->storeId);
+        } else {
+            return BoxSizes::getStoreBoxSizes($this->storeId);
+        }
     }
 
 

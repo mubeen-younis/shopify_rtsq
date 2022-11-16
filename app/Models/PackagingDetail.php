@@ -15,7 +15,7 @@ class PackagingDetail extends Model
     {
         return optional(self::join('order_widget_services', 'order_widget_services.packaging_id', 'packaging_details.id')
             ->where('order_widget_services.uuid', $uuidCode)
-            ->select('packaging_details.packaging_detail', 'order_widget_services.order_widget_data')
+            ->select('packaging_details.packaging_detail','packaging_details.pallet_packaging_detail', 'order_widget_services.order_widget_data')
             ->first())->toArray();
     }
 
@@ -27,11 +27,51 @@ class PackagingDetail extends Model
             ->first())->toArray() ?? [];
     }
 
+    /**
+     * Gets Pallet Packaging Detail
+     * @param $id
+     * @return array
+     */
+    public static function getPalletPackagingDataById($id)
+    {
+        return optional(self::where('id', $id)
+            ->select('packaging_details.pallet_packaging_detail')
+            ->first())->toArray() ?? [];
+    }
 
+
+    /**
+     * @param $itemsPacakging
+     * @param $storeId
+     * @param $requestPayload
+     * @return mixed
+     */
     public static function savePackagingDetails($itemsPacakging, $storeId, $requestPayload = [])
     {
         $packagingDetail = new self();
         $packagingDetail->packaging_detail = jsonEncode($itemsPacakging);
+        $packagingDetail->request_payload = base64_encode(jsonEncode($requestPayload));
+        $packagingDetail->store_id = $storeId;
+        $packagingDetail->save();
+        return $packagingDetail->id;
+    }
+
+    /**
+     * Saves Pallet Packaging Details
+     * @param $itemsPacakging
+     * @param $storeId
+     * @param $requestPayload
+     * @param $packagingId
+     * @return mixed
+     */
+    public static function savePalletPackagingDetails($itemsPacakging, $storeId, $requestPayload = [], $packagingId = null)
+    {
+        if ($packagingId == null) {
+            $packagingDetail = new self();
+        } else {
+            $packagingDetail = self::where('id', $packagingId)->first();
+        }
+        $packagingDetail->pallet_packaging_detail = jsonEncode($itemsPacakging);
         $packagingDetail->request_payload = base64_encode(jsonEncode($requestPayload));
         $packagingDetail->store_id = $storeId;
         $packagingDetail->save();

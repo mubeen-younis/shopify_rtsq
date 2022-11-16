@@ -204,6 +204,12 @@ class Endpoints
 
     }
 
+    public static function palletPackagingUrl()
+    {
+        return "https://us-east.api.3dbinpacking.com/packer/palletPack";
+
+    }
+
     public static function fdoValidateCompanyUrl()
     {
         if (App::environment('production')) {

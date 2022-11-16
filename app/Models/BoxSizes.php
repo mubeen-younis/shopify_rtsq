@@ -16,16 +16,26 @@ class BoxSizes extends Model
 
     protected $fillable = ['available'];
 
-    /*
-        public function scopeExclude($query, $value = [])
-        {
-            return $query->select(array_diff($this->columns, (array) $value));
-        }*/
-
+    /**
+     * Returns Sbs Boxes
+     * @param $storeId
+     * @return array
+     */
     public static function getStoreBoxSizes($storeId)
     {
-        return optional(self::where('store_id', $storeId)->where('product_id', null)->get()->makeHidden(['id']))->toArray() ?? [];
+        return optional(self::where('store_id', $storeId)->where('product_id', null)->where('is_pallet', false)->get()->makeHidden(['id']))->toArray() ?? [];
     }
+
+    /**
+     * Returns Pallets
+     * @param $storeId
+     * @return array
+     */
+    public static function getStorePallets($storeId)
+    {
+        return optional(self::where('store_id', $storeId)->where('product_id', null)->where('is_pallet', true)->get()->makeHidden(['id']))->toArray() ?? [];
+    }
+
 
     /**
      * @param $storeId
@@ -56,7 +66,18 @@ class BoxSizes extends Model
     public static function getAvailableBoxesOfStore($storeId)
     {
         return optional(self::where(['store_id' => $storeId,
-                'product_id' => null, 'available' => 1])->get())->toArray() ?? [];
+            'product_id' => null, 'available' => 1, 'is_pallet' => 0])->get())->toArray() ?? [];
+    }
+
+    /**
+     * All available pallets of store
+     * @param $storeId
+     * @return array
+     */
+    public static function getAvailablePalletsOfStore($storeId)
+    {
+        return optional(self::where(['store_id' => $storeId,
+            'product_id' => null, 'available' => 1, 'is_pallet' => 1])->get())->toArray() ?? [];
     }
 
 
@@ -67,19 +88,24 @@ class BoxSizes extends Model
 
     public static function deleteBoxByUuid($boxUuid)
     {
-        if (self::where(['uuid' => $boxUuid])->exists()) {
+        $detail = self::where(['uuid' => $boxUuid])->first();
+        if (!blank($detail)) {
+            $isPallet = $detail->is_pallet ?? false;
+            $messageType = $isPallet ? 'Pallet' : 'Box';
             self::where(['uuid' => $boxUuid])->delete();
-            return arrayOfResponse(false, 'Box deleted successfully');
+            return arrayOfResponse(false, $messageType . ' deleted successfully');
         }
-        return arrayOfResponse(true, 'Box not found');
+        return arrayOfResponse(true, 'Not found');
 
     }
 
     public static function updateBoxStatus($boxUuid, $status)
     {
         try {
+            $isPallet = optional(self::where(['uuid' => $boxUuid])->first())->is_pallet ?? false;
+            $messageType = $isPallet ? 'Pallet' : 'Box';
             self::where(['uuid' => $boxUuid])->update(['available' => $status]);
-            return arrayOfResponse(false, 'Box updated successfully');
+            return arrayOfResponse(false, $messageType . ' updated successfully');
         } catch (\Exception $exception) {
             return arrayOfResponse(true, $exception->getMessage());
         }
@@ -140,40 +166,44 @@ class BoxSizes extends Model
     public static function addOrUpdateBox($params)
     {
         try {
+            $isPallet = $params['pallet'] ?? 0;
+            $messageType = $isPallet ? 'Pallet' : 'Box';
             if (isset($params['box_uuid']) && !blank($params['box_uuid'])) {
                 $box = self::where('uuid', $params['box_uuid'])->first();
                 if (blank($box)) {
-                    return responseContent(['error' => true, 'message' => 'Box not found']);
+                    return responseContent(['error' => true, 'message' => $messageType . ' not found']);
                 }
-                $message = 'Updated successfully';
+                $message = $messageType . ' updated successfully';
                 $save = 0;
             } else {
                 if (self::where('name', trim($params['name']))
                     ->where('store_id', $params['store_id'])
                     ->where('product_id', null)->exists()) {
-                    return arrayOfResponse(true, 'Box nickname already exists');
+                    return arrayOfResponse(true, $messageType . ' nickname already exists');
                 }
                 $box = new self();
                 $box->uuid = Str::orderedUuid()->toString();
-                $message = 'Added successfully';
+                $message = $messageType . ' added successfully';
                 $save = 1;
             }
             $box->name = $params['name'];
             $box->length = $params['length'];
             $box->width = $params['width'] ?? null;
             $box->height = $params['height'] ?? null;
+            $box->max_height = $params['max_height'] ?? null;
             $box->quantity = $params['quantity'] ?? null;
             $box->max_weight = $params['max_weight'] ?? null;
             $box->box_weight = $params['box_weight'] ?? null;
             $box->fee = $params['fee'] ?? null;
             $box->available = $params['available'] ?? 1;
             $box->box_type_id = $params['box_type_id'] ?? null;
+            $box->is_pallet = $params['pallet'] ?? 0;
             $box->product_id = $params['product_id'] ?? null;
             $box->store_id = $params['store_id'] ?? null;
             $box->save();
             return arrayOfResponse(false, $message, ['save' => $save, 'installed_provider_uuid' => $box->uuid]);
         } catch (\Exception $exception) {
-            Log::info('Exception on saving box ' . jsonEncode($exception));
+            Log::info('Exception on saving  ' . $messageType . jsonEncode($exception));
             return arrayOfResponse(true, 'Something went wrong');
         }
 

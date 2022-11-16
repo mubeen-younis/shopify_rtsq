@@ -7,6 +7,7 @@ use App\CustomClasses\Boxing3dBin\Boxing;
 use App\CustomClasses\Cache\RequestCache;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LocationGroups\ProductLocation;
+use App\CustomClasses\PalletPackaging\PalletPackaging;
 use App\CustomClasses\Webhooks\Webhooks;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\AddonTransactions;
@@ -53,8 +54,15 @@ class QuoteController extends Controller
     public $inStoreRates = [];
     public $locDelRates = [];
     public $suppressRates = false;
+    /* For Small package*/
     public $itemsPackaging = [];
     public $packagingEnabled = false;
+
+    /* For LTL Pallets*/
+    public $itemsPalletPackaging = [];
+    public $palletPackagingEnabled = false;
+
+
     public $isBothLtlAndSmallShipment = false;
     public $storeRequestId = null;
     public $storeDateTime = null;
@@ -101,6 +109,7 @@ class QuoteController extends Controller
         $this->isDestinationPoBox = $this->destinationIsPOBox();
         // Setting Location Groups and Hazardous shipment
         $this->setItemsLocationGroupsAndHazFlag();
+
         if (blank($this->originWithItems)) {
             Log::info('Empty origin and items array: ' . $this->shopId);
             return [];
@@ -114,6 +123,7 @@ class QuoteController extends Controller
             Log::info('Suppressed Rates : ' . $this->shopId);
             return $this->suppressedRates();
         }
+
         /*Charge Transactions
           Usage Base Charge From SHopify
           Will Process All Pending transactions of yesterday
@@ -124,10 +134,10 @@ class QuoteController extends Controller
         */
         $this->setItemsPackaging();
 
-        if ($this->packagingEnabled && ((isset($this->itemsPackaging['error']) && $this->itemsPackaging['error'] == Constant::SEVERE_BOXING_ERROR))) {
-            Log::info('Packaging was enabled and some error occured on packaging ' . jsonEncode($this->itemsPackaging));
+        if ($this->returnOnPackagingError()) {
             return [];
         }
+
         // Setting all carriers request for Ws
         $this->setProvidersRequest();
         // Getting All Carrieir Request Response From WS
@@ -156,9 +166,15 @@ class QuoteController extends Controller
      */
     public function setItemsPackaging()
     {
+        // Checks for sbs packaging enabled
         $this->setPackagingEnabled();
         if ($this->packagingEnabled) {
             $this->itemsPackaging = (new Boxing())->getItemsPackaging(getObjectData($this, []));
+        }
+        // Checks for pallet packaging enabled
+        $this->setPalletPackagingEnabled();
+        if ($this->palletPackagingEnabled) {
+            $this->itemsPalletPackaging = (new PalletPackaging())->getItemsPackaging(getObjectData($this, []));
         }
 
     }
@@ -196,6 +212,31 @@ class QuoteController extends Controller
         }
         $this->packagingEnabled = true;
         $this->installedAddons['sbs'] = $sbsDetails;
+    }
+
+
+    /**
+     * Sets Pallet Packaging and Installed Addons
+     * @return void
+     */
+    public function setPalletPackagingEnabled()
+    {
+        $details = PalletPackaging::setPalletPackStatusAndDetails($this->shopId, $this->originWithItems);
+        $this->palletPackagingEnabled = $details['pallet_pack_enabled'];
+        $this->installedAddons['pallet'] = $details['pallet_packaging'];
+    }
+
+    /**
+     * Checks for error in packaging
+     * @return bool
+     */
+    public function returnOnPackagingError()
+    {
+        if ($this->packagingEnabled && ((isset($this->itemsPackaging['error']) && $this->itemsPackaging['error'] == Constant::SEVERE_BOXING_ERROR))) {
+            Log::info('Packaging was enabled and some error occured on packaging ' . jsonEncode($this->itemsPackaging));
+            return true;
+        }
+        return false;
     }
 
 
@@ -383,6 +424,9 @@ class QuoteController extends Controller
             $ratesResponse = ProvidersHelperTrait::convertAmountToCents($ratesResponse);
             if ($this->packagingEnabled && !blank($this->itemsPackaging)) {
                 $packagingId = PackagingDetail::savePackagingDetails($this->itemsPackaging, $this->shopId, $this->requestPayload);
+            }
+            if ($this->palletPackagingEnabled && !blank($this->itemsPalletPackaging)) {
+                $packagingId = PackagingDetail::savePalletPackagingDetails($this->itemsPalletPackaging, $this->shopId, $this->requestPayload, $packagingId);
             }
             // Saving all services in db for Order Widget
             OrderWidgetService::saveOrderWidgetServices($ratesResponse, $this->shopId, $this->storeRequestId, $packagingId);
