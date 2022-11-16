@@ -53,13 +53,16 @@ trait OrderWidgetHelperTrait
     }
 
 
-    public function finalizeNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail)
+    public function finalizeNotes($shipmentCount, $shipment, $textString, $locId = null, $packagingDetail = null)
     {
         $notes = [];
         $shipWidgetHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Origin & Services';
         $notes[$shipWidgetHeading] = $textString;
         /*For Pallet Packaging*/
-        $packing = $this->getShipmentPallets($locId, $packagingDetail);
+        $packing = null;
+        if (!blank($locId) && !blank($packagingDetail)) {
+            $packing = $this->getShipmentPallets($locId, $packagingDetail);
+        }
         if (blank($packing)) {
             $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
             $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
