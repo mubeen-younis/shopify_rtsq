@@ -54,6 +54,7 @@ class PalletPackaging
         }
         $this->setPackagingRequest();
         $this->getAndSet3dBinResponse();
+        dd(333, $this->finalBoxesForWs);
         return $this->finalBoxesForWs;
     }
 
@@ -127,7 +128,7 @@ class PalletPackaging
             ) {
                 $this->setOwnPackagedItem($item, $locId, 'weight_based');
             } elseif ($palletMaxWeight < $item['weight']) {
-                $this->setOwnPackagedItem($item, $locId);
+                $this->setOwnPackagedItem($item, $locId, 'unpacked');
             } else {
                 /*
                  * If item ship as ==0
@@ -141,7 +142,7 @@ class PalletPackaging
                 * Means ON product settings customer have selected item as own package
                     */
                 } elseif ($item['pallet_item_ship_as'] == 1) {
-                    $this->setOwnPackagedItem($item, $locId);
+                    $this->setOwnPackagedItem($item, $locId, 'Ship as own handling unit');
                 }
 
             }
@@ -163,7 +164,8 @@ class PalletPackaging
             $boxDetail['height'] = $item['height'] ?? '';
 
             $boxDetail['weight'] = $item['weight'] ?? '';
-            $boxDetail['id'] = $type == null ? 'own_package' : 'weight_based';
+            $boxDetail['id'] = $type == null ? 'own_package' : $type;
+            $boxDetail['box_type'] = $type == null || $type == "weight_based" ? 'unpacked' : $type;
 
             $itemDetail = $boxDetail;
             $itemDetail['id'] = $item['id'] ?? '';
@@ -318,6 +320,7 @@ class PalletPackaging
     public function setPackedItems3dBinResponse($bins, $locId)
     {
         $bins = $this->addBoxWeightInPackedBinsWeight($bins);
+        data_fill($bins, '*.pallet_data.box_type', 'packed');
         $this->finalBoxesForWs[$locId]['boxes'] = !empty($this->finalBoxesForWs[$locId]['boxes']) ? array_merge($this->finalBoxesForWs[$locId]['boxes'], $bins) : $bins;
         $this->finalBoxesForWs[$locId]['packed'] = !empty($this->finalBoxesForWs[$locId]['packed']) ? array_merge($this->finalBoxesForWs[$locId]['packed'], $bins) : $bins;
 
@@ -356,6 +359,7 @@ class PalletPackaging
                 $boxDetail['height'] = $item['h'] ?? '';
                 $boxDetail['weight'] = $item['wg'] ?? '';
                 $boxDetail['id'] = 'own_package';
+                $boxDetail['box_type'] = 'unpacked';
 
                 $itemDetail = $boxDetail;
                 $itemDetail['id'] = $item['id'] ?? '';
@@ -381,6 +385,7 @@ class PalletPackaging
                 "id" => $boxDetail['id'] ?? '',
                 "used_space" => 100,
                 "weight" => $boxDetail['weight'] ?? '',
+                "box_type" => $boxDetail['box_type'] ?? 'unpacked',
                 // Will use that index for Ws Request
                 "comulative_weight" => $boxDetail['weight'] ?? '',
                 "gross_weight" => $boxDetail['weight'] ?? '',

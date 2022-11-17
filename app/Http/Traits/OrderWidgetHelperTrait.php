@@ -393,11 +393,15 @@ trait OrderWidgetHelperTrait
         $packedItems = $boxAndPackedItems['items'] ?? '';
         $nickname = $this->getBoxNickname($box, $packedItems, $items);
         $boxString .= 'Nickname: ' . $nickname . ' | ';
+        $boxType = isset($box['box_type']) && !empty($box['box_type']) ? $box['box_type'] : '';
         if ((blank($box['d']) || $box['d'] == 0) ||
             (blank($box['w']) || $box['w'] == 0) ||
             (blank($box['h']) || $box['h'] == 0)) {
-            $boxString .= 'Weight Based';
+            $boxString .= 'Type: Weight Based | ';
         } else {
+            if (!blank($boxType)) {
+                $boxString .= 'Type: ' . $boxType . ' | ';
+            }
             $boxString .= 'Size: ' . $box['d'] . ' x ' . $box['w'] . ' x ' . $box['h'];
         }
         foreach ($packedItems as $packedItem) {
