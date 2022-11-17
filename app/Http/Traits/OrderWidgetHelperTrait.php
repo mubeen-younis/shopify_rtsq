@@ -53,13 +53,16 @@ trait OrderWidgetHelperTrait
     }
 
 
-    public function finalizeNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail)
+    public function finalizeNotes($shipmentCount, $shipment, $textString, $locId = null, $packagingDetail = null)
     {
         $notes = [];
         $shipWidgetHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Origin & Services';
         $notes[$shipWidgetHeading] = $textString;
         /*For Pallet Packaging*/
-        $packing = $this->getShipmentPallets($locId, $packagingDetail);
+        $packing = null;
+        if (!blank($locId) && !blank($packagingDetail)) {
+            $packing = $this->getShipmentPallets($locId, $packagingDetail);
+        }
         if (blank($packing)) {
             $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
             $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
@@ -100,17 +103,14 @@ trait OrderWidgetHelperTrait
         $addrString .= preg_replace('/[0-9]+/', '', trim($shipmentId)) == 'd' ? 'Dropship' : 'Warehouse';
         // Adding a separator after shipment type - Warehouse or Dropship
         $addrString .= ' - ';
-        $addrString .= $location['nickname'] ?? '';
-        // Inserting comma after nickname or type of origin
-        $addrString .= ', ';
+        $addrString .= isset($location['nickname']) && !blank($location['nickname']) ? $location['nickname'] . ', ' : ' ';
 
         $addrString .= !empty($address['city']) ? $address['city'] . ' ' : '';
         $addrString .= isset($address['state']) ? $address['state'] . ' ' : '';
         $addrString .= !empty($address['zip_code']) ? $address['zip_code'] : '';//zipcode
         // Inserting comma before country if it is present
-        $addrString .= !empty($address['country']) ? ', ' . $address['country'] : '';//zipcode
+        $addrString .= !empty($address['country']) ? ', ' . $address['country'] . ' ' : '';//country
 
-        $addrString .= ' | ';
 
         return $addrString;
     }
