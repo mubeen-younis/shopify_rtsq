@@ -34,14 +34,14 @@ class CdnLogisticsCompileQuotes extends LtlCompileQuotes
             if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails)) {
                 continue;
             }
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails);
+            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
         }
         return self::$provRequestArray;
 
     }
 
 
-    public static function getRequest($settings, $items)
+    public static function getRequest($settings, $items, $locId)
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
@@ -75,7 +75,7 @@ class CdnLogisticsCompileQuotes extends LtlCompileQuotes
             'receiverZip' => self::$destination['postal_code'] ?? '',
             'receiverCountryCode' => self::$destination['country'] ?? '',
             'Accessorial' => self::getAccessorialArray($locationInfo),
-            'commdityDetails' => self::getCommodityDetails($itemsArr),
+            'commdityDetails' => self::getCommodityDetails($itemsArr, $locId),
             'unique_key' => md5(time()),
             'serverName' => self::$shop,
         );
@@ -105,8 +105,11 @@ class CdnLogisticsCompileQuotes extends LtlCompileQuotes
         return $accsArr;
     }
 
-    public static function getCommodityDetails($items)
+    public static function getCommodityDetails($items, $locId)
     {
+        if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
+            return self::packagedItemsFrom3dBin($locId, $items);
+        }
         $lineItems = [];
         $wsItemInfo = [];
         foreach ($items as $key => $item) {
@@ -125,7 +128,42 @@ class CdnLogisticsCompileQuotes extends LtlCompileQuotes
 
     }
 
+    /**
+     * Returns packaged Items From 3dbin Pallet Packaging
+     * @param $locId
+     * @param $items
+     * @return array
+     */
+    public static function packagedItemsFrom3dBin($locId, $items)
+    {
+        $packedItemsInBoxes = [];
+        foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
+            $boxDetail = $box['pallet_data'];
+            $packedItemsInBoxes[$key]['lineItemQuantity'] = 1;
+            $packedItemsInBoxes[$key]['lineItemDescription'] = '';
+            $packedItemsInBoxes[$key]['lineItemClass'] = '';
+            $packedItemsInBoxes[$key]['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemWidth'] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemHeight'] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemLength'] = $boxDetail['d'] ?? '';
+            [$totalLineItemPriceInBox, $insuranceEnabled, $hazardousEnabled] = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+            if (!self::$insurance) {
+                self::$insurance = $insuranceEnabled;
+            }
+            if (!self::$isHazardous) {
+                self::$isHazardous = $hazardousEnabled ? 'Y' : 'N';
+            }
+            $packedItemsInBoxes[$key]['price'] = $totalLineItemPriceInBox;
 
+        }
+        return $packedItemsInBoxes;
+    }
+
+
+    /**
+     * Sets What days you want to ship
+     * @return void
+     */
     public static function whatDaysStoreShipOrder()
     {
 

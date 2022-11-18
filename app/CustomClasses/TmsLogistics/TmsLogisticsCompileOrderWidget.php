@@ -10,9 +10,9 @@ class TmsLogisticsCompileOrderWidget
 {
     use OrderWidgetHelperTrait;
 
-    public static function formatOrderWidgetNotes($shipments)
+    public static function formatOrderWidgetNotes($shipments, $extraParams = [])
     {
-        return (new self())->makeOrderWidgetNotes($shipments);
+        return (new self())->makeOrderWidgetNotes($shipments, $extraParams );
     }
 
     public function makeOrderWidgetNotes($shipments, $extraParams = [])

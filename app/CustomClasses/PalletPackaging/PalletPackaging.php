@@ -54,7 +54,6 @@ class PalletPackaging
         }
         $this->setPackagingRequest();
         $this->getAndSet3dBinResponse();
-        dd(333, $this->finalBoxesForWs);
         return $this->finalBoxesForWs;
     }
 
