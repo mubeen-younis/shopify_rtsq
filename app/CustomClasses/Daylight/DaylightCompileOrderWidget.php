@@ -11,19 +11,20 @@ class DaylightCompileOrderWidget
 {
     use OrderWidgetHelperTrait;
 
-    public static function formatOrderWidgetNotes($shipments)
+    public static function formatOrderWidgetNotes($shipments, $extraParams = [])
     {
-        return (new self())->makeOrderWidgetNotes($shipments);
+        return (new self())->makeOrderWidgetNotes($shipments, $extraParams );
     }
 
-    public function makeOrderWidgetNotes($shipments)
+    public function makeOrderWidgetNotes($shipments, $extraParams)
     {
         $notes = [];
         if (!empty($shipments)) {
+            $packagingDetail = $this->getPalletPackagingDetail($extraParams);
             foreach ($shipments as $key => $shipment) {
                 $shipmentCount = (int)array_search($key, array_keys($shipments));
                 $textString = $this->getNormalCarrierString($key, $shipment);
-                $notes = array_merge($notes, $this->finalizeNotes($shipmentCount, $shipment, $textString));
+                $notes = array_merge($notes, $this->finalizeNotes($shipmentCount, $shipment, $textString, $key, $packagingDetail));
             }
         }
         return $notes;
@@ -39,8 +40,9 @@ class DaylightCompileOrderWidget
     public function makeOrderDetailArray($shipments, $extraParams)
     {
         if (!empty($shipments)) {
+            $packagingDetail = $this->getPalletPackagingDetail($extraParams);
             $newShipments = collect($shipments);
-            $final = $newShipments->map(function ($shipment, $key) {
+            $final = $newShipments->map(function ($shipment, $key) use ($packagingDetail) {
                 // $shipmentCount = (int)array_search($key, array_keys($shipments));
                 $origin = $shipment['origin'] ?? null;
                 $hazardous = [];
@@ -53,7 +55,7 @@ class DaylightCompileOrderWidget
                 $serviceName = $service['service_name'] . ' ' . $this->formatPriceString($service);
                 $accessorials = $this->getAccessorials($service);
                 $accessorials = array_merge($accessorials, $hazardous);
-                $items = $this->formatItems($shipment['items']);
+                $items = $this->formatLtlItems($shipment['items'], $key, $packagingDetail);
 
                 $shipment['origin'] = $origin;
                 $shipment['service'] = $serviceName;
