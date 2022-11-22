@@ -45,7 +45,7 @@ class Saia extends CarrierProviders
 
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return SaiaCompileOrderWidget::formatOrderWidgetNotes($orderData);
+        return SaiaCompileOrderWidget::formatOrderWidgetNotes($orderData,$extraParams);
     }
 
     public static function getProviderOrderDetails($shipments, $extraParams)
