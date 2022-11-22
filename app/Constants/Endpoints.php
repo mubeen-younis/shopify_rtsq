@@ -71,7 +71,7 @@ class Endpoints
         if (App::environment('local')) {
             return 'eniture.com/ws/index.php';
         } elseif (App::environment('staging')) {
-            return self::$wsQaEndpoint;
+            return 'eniture.com/ws/index.php';
         } else {
             return 'eniture.com/ws/index.php';
         }
