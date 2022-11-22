@@ -22,26 +22,39 @@ class FedexCompileOrderWidget
 
         $notes = [];
         if (!empty($shipments)) {
+            $packagingDetail = $this->getPalletPackagingDetail($extraParams);
             foreach ($shipments as $key => $shipment) {
-                $shipmentCount = isset($extraParams['shipment_count']) ? $extraParams['shipment_count'] - 1 : (int)array_search($locId, array_keys($shipments));
+                $shipmentCount = isset($extraParams['shipment_count']) ? $extraParams['shipment_count'] - 1 : (int)array_search($key, array_keys($shipments));
                 $textString = $this->getNormalCarrierString($key, $shipment);
-                $notes = array_merge($notes, $this->finalizeNotes($shipmentCount, $shipment, $textString));
+                $notes = array_merge($notes, $this->finalizeNotes($shipmentCount, $shipment, $textString, $key, $packagingDetail));
             }
         }
         return $notes;
     }
 
+    /**
+     * Formats Order Detail
+     * @param $shipments
+     * @param $extraParams
+     * @return array
+     */
     public static function formatOrderDetail($shipments, $extraParams)
     {
         return (new self())->makeOrderDetailArray($shipments, $extraParams);
     }
 
+    /**
+     * Use for displaying Order Detail for Order Detail Page
+     * @param $shipments
+     * @param $extraParams
+     * @return array
+     */
     public function makeOrderDetailArray($shipments, $extraParams)
     {
         if (!empty($shipments)) {
+            $packagingDetail = $this->getPalletPackagingDetail($extraParams);
             $newShipments = collect($shipments);
-            $final = $newShipments->map(function ($shipment, $key) {
-                // $shipmentCount = (int)array_search($key, array_keys($shipments));
+            $final = $newShipments->map(function ($shipment, $key) use ($packagingDetail) {
                 $origin = $shipment['origin'] ?? null;
                 $hazardous = [];
                 if (isset($origin['is_hazardous']) && $origin['is_hazardous'] == true) {
@@ -53,7 +66,7 @@ class FedexCompileOrderWidget
                 $serviceName = $service['service_name'] . ' ' . $this->formatPriceString($service);
                 $accessorials = $this->getAccessorials($service);
                 $accessorials = array_merge($accessorials, $hazardous);
-                $items = $this->formatItems($shipment['items']);
+                $items = $this->formatLtlItems($shipment['items'], $key, $packagingDetail);
 
                 $shipment['origin'] = $origin;
                 $shipment['service'] = $serviceName;
