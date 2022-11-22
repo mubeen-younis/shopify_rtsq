@@ -45,7 +45,7 @@ class Daylight extends CarrierProviders
 
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return DaylightCompileOrderWidget::formatOrderWidgetNotes($orderData);
+        return DaylightCompileOrderWidget::formatOrderWidgetNotes($orderData,$extraParams);
     }
 
     public static function getProviderOrderDetails($shipments, $extraParams)

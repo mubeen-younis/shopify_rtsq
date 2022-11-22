@@ -176,10 +176,25 @@ class BoxSizes extends Model
                 $message = $messageType . ' updated successfully';
                 $save = 0;
             } else {
-                if (self::where('name', trim($params['name']))
-                    ->where('store_id', $params['store_id'])
-                    ->where('product_id', null)->exists()) {
-                    return arrayOfResponse(true, $messageType . ' nickname already exists');
+                if ($isPallet) {
+
+                    if (self::where('name', trim($params['name']))
+                        ->where('store_id', $params['store_id'])
+                        ->where('is_pallet', 1)
+                        ->where('product_id', null)
+                        ->exists()
+                    ) {
+                        return arrayOfResponse(true, $messageType . ' nickname already exists');
+                    }
+                } else {
+                    if (self::where('name', trim($params['name']))
+                        ->where('store_id', $params['store_id'])
+                        ->where('is_pallet', 0)
+                        ->where('product_id', null)
+                        ->exists()
+                    ) {
+                        return arrayOfResponse(true, $messageType . ' nickname already exists');
+                    }
                 }
                 $box = new self();
                 $box->uuid = Str::orderedUuid()->toString();
