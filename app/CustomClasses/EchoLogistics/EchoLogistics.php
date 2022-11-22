@@ -64,7 +64,7 @@ class EchoLogistics extends CarrierProviders
      */
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return EchoCompileOrderWidget::formatOrderWidgetNotes($orderData);
+        return EchoCompileOrderWidget::formatOrderWidgetNotes($orderData,$extraParams);
     }
 
 
