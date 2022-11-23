@@ -98,7 +98,7 @@ class PalletPackaging
         $request['username'] = Constant::SBS_USERNAME;
         $request['api_key'] = Constant::SBS_PASSWORD;
         $request['params'] = $this->getCommonParmeters();
-        $eligiblePallet = $this->getEligiblePallet($itemsDetail['items']);
+        $eligiblePallet = $this->getEligiblePalletUpdated($itemsDetail['items']);
         $items = $this->getItems($itemsDetail['items'], $locId, $eligiblePallet);
         if (empty($items)) {
             return [];
@@ -131,8 +131,8 @@ class PalletPackaging
             } else {
                 /*
                  * If item ship as ==0
-                 * Means ON product settings customer havent selected item
-                 * as ship own package or ship as multi pacakage*/
+                 * Means ON product settings customer haven't selected item
+                 * as ship own package or ship as multi package*/
                 if ($item['pallet_item_ship_as'] == 0) {
                     $productSettingsId = $item['id'];
                     $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
@@ -191,63 +191,80 @@ class PalletPackaging
 
     }
 
+
     /**
+     * Gets ELigilble Pallet
      * @param $items
      * @return array
      */
-    protected function getEligiblePallet($items)
+    protected function getEligiblePalletUpdated($items)
     {
+        $i = count($items);
         $foundPalletKey = -1;
-        $longestDimension = $previousLongestDimension = 0;
-        // as we will check against length, width and height
-        $i = count($items) * 3;
+        $skipKeys = [];
 
         while ($foundPalletKey == -1 && $i > 0) {
-            // First find the cart item with the longest dimension size
-            // vertical rotation = 0, then longest dimension from len and wid
-            // vertical rotation = 1, then longest dimension from len and wid and height
-            foreach ($items as $lineItem) {
 
-                if ($previousLongestDimension == 0) {
-                    $longestDimension = ($lineItem['width'] > $longestDimension) ? $lineItem['width'] : $longestDimension;
-                    $longestDimension = ($lineItem['length'] > $longestDimension) ? $lineItem['length'] : $longestDimension;
+            $dimensionsArray = [];
+            $weightArray = [];
 
-                    if (isset($lineItem['pallet_allow_vertically']) && $lineItem['pallet_allow_vertically'] == 1) {
-                        $longestDimension = ($lineItem['height'] > $longestDimension) ? $lineItem['height'] : $longestDimension;
-                    }
-                } else {
-                    $longestDimension = ($previousLongestDimension > $lineItem['width'] && $lineItem['width'] > $longestDimension) ? $lineItem['width'] : $longestDimension;
-                    $longestDimension = ($previousLongestDimension > $lineItem['length'] && $lineItem['length'] > $longestDimension) ? $lineItem['length'] : $longestDimension;
+            foreach ($items as $key => $lineItem) {
 
-                    if (isset($lineItem['pallet_allow_vertically']) && $lineItem['pallet_allow_vertically'] == 1) {
-                        $longestDimension = ($previousLongestDimension > $lineItem['height'] && $lineItem['height'] > $longestDimension) ? $lineItem['height'] : $longestDimension;
-                    }
+                if (in_array($key, $skipKeys)) {
+                    continue;
+                }
+
+                $dimensionsArray[$key] = $lineItem['length'];
+                $dimensionsArray[$key . '_w'] = $lineItem['width'];
+                $weightArray[$key] = $lineItem['weight'] ?? 0;
+
+                if (isset($lineItem['pallet_allow_vertically']) && $lineItem['pallet_allow_vertically'] == 1) {
+                    $dimensionsArray[$key . '_h'] = $lineItem['height'];
                 }
             }
 
-            // From all user defined pallets, finds the one that can accommodate the longest dimension product
-            // If no pallet selected, then all items will be marked as ship as own pallet
+            arsort($dimensionsArray);
+            arsort($weightArray);
+
+            $dimensions = array_values($dimensionsArray);
+            $weights = array_values($weightArray);
+
+            if (empty($dimensions)) {
+                break;
+            }
+
             $squareInches = 0;
+            $weightCheck = FALSE;
+
             foreach ($this->storePallets as $key => $pallet) {
-                if ($longestDimension != 0 && ($longestDimension <= $pallet['width'] || $longestDimension <= $pallet['length']) && ($squareInches == 0 || $squareInches > ($pallet['width'] * $pallet['length']))) {
-                    $foundPalletKey = $key;
-                    $squareInches = $pallet['width'] * $pallet['length'];
+                $palletWeight = $pallet['max_weight'] - $pallet['box_weight'];
+                if ((($dimensions[0] <= $pallet['width'] && $dimensions[1] <= $pallet['length']) || ($dimensions[1] <= $pallet['width'] && $dimensions[0] <= $pallet['length']))
+                    && ($squareInches == 0 || $squareInches > ($pallet['width'] * $pallet['length']))) {
+
+                    $weightCheck = TRUE;
+                    if ($palletWeight >= $weights[0]) {
+                        $foundPalletKey = $key;
+                        $squareInches = $pallet['width'] * $pallet['length'];
+                    }
                 }
             }
-            $previousLongestDimension = $longestDimension;
-            $longestDimension = 0;
+
+            if ($weightCheck) {
+                $skipKeys[] = key($weightArray);
+            } else {
+                $firstKeyArray = explode('_', key($dimensionsArray));
+                $skipKeys[] = $firstKeyArray[0];
+            }
             $i--;
+
         }
+
         $selectedPallet = [];
         if ($foundPalletKey != -1) {
             $selectedPallet = $this->getSelectedPallet($this->storePallets[$foundPalletKey]);
         }
         return $selectedPallet;
     }
-
-
-
-
 
     /**
      * Returns Formatted Selected Pallet
