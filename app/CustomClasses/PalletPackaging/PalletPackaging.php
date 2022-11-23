@@ -163,8 +163,8 @@ class PalletPackaging
             $boxDetail['height'] = $item['height'] ?? '';
 
             $boxDetail['weight'] = $item['weight'] ?? '';
-            $boxDetail['id'] = $type == null ? 'own_package' : $type;
-            $boxDetail['box_type'] = $type == null || $type == "weight_based" ? 'Not Packed' : $type;
+            $boxDetail['id'] = $type == "weight_based" ? 'weight_based' : 'own_package';
+            $boxDetail['box_type'] = $type;
 
             $itemDetail = $boxDetail;
             $itemDetail['id'] = $item['id'] ?? '';
@@ -244,6 +244,9 @@ class PalletPackaging
         }
         return $selectedPallet;
     }
+
+
+
 
 
     /**
