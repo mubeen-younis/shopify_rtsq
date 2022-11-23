@@ -238,7 +238,6 @@ class PalletPackaging
             $longestDimension = 0;
             $i--;
         }
-
         $selectedPallet = [];
         if ($foundPalletKey != -1) {
             $selectedPallet = $this->getSelectedPallet($this->storePallets[$foundPalletKey]);
@@ -338,6 +337,8 @@ class PalletPackaging
         foreach ($bins as $bin) {
             $binData = $collectionOfBoxes->where('id', $bin['pallet_data']['id'])->first();
             $bin['pallet_data']['comulative_weight'] = !empty($binData['box_weight']) ? $bin['pallet_data']['weight'] + $binData['box_weight'] : $bin['pallet_data']['weight'];
+            $bin['pallet_data']['h'] = !empty($binData['height']) ? $bin['pallet_data']['h'] + $binData['height'] : $bin['pallet_data']['h'];
+            $bin['pallet_data']['pallet_name'] = !empty($binData['name']) ? $binData['name'] : "";
             $formattedBins[] = $bin;
         }
         return $formattedBins;
