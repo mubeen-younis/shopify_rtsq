@@ -127,7 +127,7 @@ class PalletPackaging
             ) {
                 $this->setOwnPackagedItem($item, $locId, 'weight_based');
             } elseif ($palletMaxWeight < $item['weight']) {
-                $this->setOwnPackagedItem($item, $locId, 'unpacked');
+                $this->setOwnPackagedItem($item, $locId, 'Not Packed');
             } else {
                 /*
                  * If item ship as ==0
@@ -164,7 +164,7 @@ class PalletPackaging
 
             $boxDetail['weight'] = $item['weight'] ?? '';
             $boxDetail['id'] = $type == null ? 'own_package' : $type;
-            $boxDetail['box_type'] = $type == null || $type == "weight_based" ? 'unpacked' : $type;
+            $boxDetail['box_type'] = $type == null || $type == "weight_based" ? 'Not Packed' : $type;
 
             $itemDetail = $boxDetail;
             $itemDetail['id'] = $item['id'] ?? '';
@@ -358,7 +358,7 @@ class PalletPackaging
                 $boxDetail['height'] = $item['h'] ?? '';
                 $boxDetail['weight'] = $item['wg'] ?? '';
                 $boxDetail['id'] = 'own_package';
-                $boxDetail['box_type'] = 'unpacked';
+                $boxDetail['box_type'] = 'Not Packed';
 
                 $itemDetail = $boxDetail;
                 $itemDetail['id'] = $item['id'] ?? '';
