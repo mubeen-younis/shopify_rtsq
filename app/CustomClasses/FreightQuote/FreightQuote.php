@@ -64,7 +64,7 @@ class FreightQuote extends CarrierProviders
      */
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return FreightQuoteCompileOrderWidget::formatOrderWidgetNotes($orderData);
+        return FreightQuoteCompileOrderWidget::formatOrderWidgetNotes($orderData,$extraParams);
     }
 
 

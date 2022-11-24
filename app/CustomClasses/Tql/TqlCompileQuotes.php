@@ -165,28 +165,6 @@ class TqlCompileQuotes extends LtlCompileQuotes
         return $packedItemsInBoxes;
     }
 
-    public static function getCountryCode($country)
-    {
-        $country = strtolower($country);
-        switch ($country) {
-            case 'usa':
-            case 'us':
-                $countryCode = 'USA';
-                break;
-            case 'can':
-                $countryCode = 'CA';
-                break;
-                break;
-            case 'canada':
-                $countryCode = 'CA';
-                break;
-            default:
-                $countryCode = strtoupper($country);
-                break;
-        }
-        return $countryCode;
-    }
-
 
     public static function whatDaysStoreShipOrder()
     {
@@ -203,10 +181,4 @@ class TqlCompileQuotes extends LtlCompileQuotes
         }
     }
 
-
-    public static function getShipDateTime($settings)
-    {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
-    }
 }
