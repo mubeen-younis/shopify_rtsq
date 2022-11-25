@@ -156,7 +156,8 @@ class CdnLogisticsCompileQuotes extends LtlCompileQuotes
             $packedItemsInBoxes[$key]['price'] = $totalLineItemPriceInBox;
 
         }
-        return $packedItemsInBoxes;
+        $wsItemInfo['handlingUnitDetails'] = $packedItemsInBoxes;
+        return $wsItemInfo;
     }
 
 
