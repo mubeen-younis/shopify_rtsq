@@ -105,7 +105,7 @@ class RedhawkCompileResults extends Redhawk
             }
             $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
             if (!blank($serviceArr)) {
-                $serviceArr = $this->applyRatingMethods($serviceArr);
+                $serviceArr = $this->applyRatingMethods($serviceArr, $locId);
                 $this->setCheapestForMultiShipment($locId, $serviceArr);
             } else {
                 $serviceArr = [];
@@ -257,7 +257,7 @@ class RedhawkCompileResults extends Redhawk
         return false;
     }
 
-    public function applyRatingMethods($rates)
+    public function applyRatingMethods($rates, $locId)
     {
         $applRatMethRates = [];
         $ratingMethod = $this->quoteSettings['rating_method'] ?? 1;
@@ -273,7 +273,7 @@ class RedhawkCompileResults extends Redhawk
                 $applRatMethRates = $this->getAverage($rates);
                 break;
         }
-        return $this->addHandlingAmount3pl($applRatMethRates, $this->quoteSettings['handling_fee'] ?? 0);
+        return $this->addHandlingAmount3pl($applRatMethRates, $this->quoteSettings['handling_fee'] ?? 0, $locId);
     }
 
 

@@ -44,5 +44,6 @@ class Constant
     const SMALL_MULTI_LABEL = 'Parcel';
     const LTL_MULTI_LABEL = 'Freight';
     const MULTI_IDENTIFIER = '--multi';
+    const FREE_SHIPPING = 'Free Shipping';
 
 }
