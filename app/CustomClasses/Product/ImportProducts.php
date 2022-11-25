@@ -224,78 +224,8 @@ class ImportProducts
         ];
     }
 
-    public
-    function processFileImproved()
-    {
-        ini_set("auto_detect_line_endings", true);
-        if (!file_exists($this->importCsvFilePath)) {
-            Log::info('File Not Found On Importing Csv' . $this->fileName);
-            return false;
-        }
-        // Converting Csv TO String
-        $csvArray = array_map('str_getcsv', file($this->importCsvFilePath));
-        if (count($csvArray) < 1) {
-            return false;
-        }
-        $filteredArrayVal = [];
-        $csvChunks = array_chunk($csvArray, $this->csvChunksLength);
-        foreach ($csvChunks as $chunkKey => $csv) {
-            foreach ($csv as $key => $line) {
-                if ($key == 0 && $this->isFirstRowHeaders) {
-                    continue;
-                }
-                $variantId = removeString($this->getMappedValue($line, 'variant_id'));
-                $productId = removeString($this->getMappedValue($line, 'source_product_id'));
-                if (blank($variantId) || blank($productId)) {
-                    continue;
-                }
-                $productSettings = ProductSettings::where(['source_product_id' => $productId, 'variant_id' => $variantId, 'store_id' => $this->storeId])->first();
-                if ($productSettings === null) {
-                    $productSettings = new ProductSettings();
-                }
 
-                $productSettings->variant_id = $variantId;
-                $productSettings->source_product_id = $productId;
-
-                $productSettings->sku = $this->getMappedValue($line, 'sku');
-                $productSettings->nmfc = $this->getMappedValue($line, 'nmfc');
-                $productSettings->length = $this->getMappedValue($line, 'length');
-
-                $productSettings->width = $this->getMappedValue($line, 'width');
-                $productSettings->height = $this->getMappedValue($line, 'height');
-                $productSettings->weight = $this->getMappedValue($line, 'weight');
-                $quoteMethod = $this->getQuoteMethod($line);
-                $productSettings->quote_as_ltl = $quoteMethod['is_ltl'];
-                $productSettings->quote_as_parcel = $quoteMethod['is_parcel'];
-                $productSettings->freight_class = $this->getMappedValue($line, 'freight_class');
-                $dropshippedVariant = $this->checkAndGetDropshippedVaraint($line);
-                if ($dropshippedVariant['is_dropshipped']) {
-                    $productSettings->dropship_enabled = 1;
-                    $productSettings->dropship_location = $dropshippedVariant['dropship_location'];
-                } else {
-                    $productSettings->dropship_enabled = 0;
-                    $productSettings->dropship_location = null;
-                }
-                $hazardous = trim($this->getMappedValue($line, 'hazardous_enabled'));
-                $productSettings->hazardous_enabled = !empty($hazardous) && $hazardous == 1 ? 1 : 0;
-                $itemShipAs = trim($this->getMappedValue($line, 'item_ship_as'));
-                $productSettings->item_ship_as = !empty($itemShipAs) && $itemShipAs == 1 ? 1 : ($itemShipAs == 2 ? 2 : 0);
-                $allowVertically = trim($this->getMappedValue($line, 'allow_vertically'));
-                $productSettings->allow_vertically = !empty($allowVertically) && $allowVertically == 1 ? 1 : 0;
-                $insurance = trim($this->getMappedValue($line, 'insurance'));
-                $productSettings->insurance = !empty($insurance) && $insurance == 1 ? 1 : 0;
-                $productSettings->store_id = $this->storeId;
-                $productSettings->updated_at = now();
-                $productSettings->save();
-            }
-
-        }
-        // $this->insertAndUpdateVariantsInDb($filteredArrayVal);
-
-    }
-
-    public
-    function insertAndUpdateVariantsInDb($filteredArrayVal)
+    public function insertAndUpdateVariantsInDb($filteredArrayVal)
     {
         $queryChunks = array_chunk($filteredArrayVal, $this->queryChunksLength);
         foreach ($queryChunks as $queryValues) {
@@ -306,17 +236,6 @@ class ImportProducts
         }
     }
 
-    /**
-     * Returns index of csv header
-     * @param $line
-     * @param $index
-     * @return mixed|null
-     */
-    public
-    function getMappedIndex($index)
-    {
-        return $this->mappings[$index] ?? null;
-    }
 
     /**
      * Returns value of index
@@ -324,8 +243,7 @@ class ImportProducts
      * @param $index
      * @return mixed|null
      */
-    public
-    function getIndexValue($line, $valueIndex)
+    public function getIndexValue($line, $valueIndex)
     {
         return $line[$valueIndex] ?? null;
     }
@@ -335,8 +253,7 @@ class ImportProducts
      * @param $index
      * @return mixed|null
      */
-    public
-    function getMappedValue($line, $index)
+    public function getMappedValue($line, $index)
     {
         $valueIndex = $this->mappings[$index] ?? null;
         if (blank($valueIndex)) {
@@ -345,8 +262,7 @@ class ImportProducts
         return $line[$valueIndex] ?? null;
     }
 
-    public
-    function getQuoteMethod($line)
+    public function getQuoteMethod($line)
     {
         $quoteMethod = $this->getMappedValue($line, 'quote_method');
         if (!blank($quoteMethod)) {
@@ -361,8 +277,7 @@ class ImportProducts
 
     }
 
-    public
-    function checkAndGetDropshippedVaraint($line)
+    public function checkAndGetDropshippedVaraint($line)
     {
 
         $nickname = $this->getMappedValue($line, 'drop_ship_nickname');
@@ -383,8 +298,7 @@ class ImportProducts
 
     }
 
-    public
-    function addAndGetDropship($nickname, $city, $zip, $state, $country)
+    public function addAndGetDropship($nickname, $city, $zip, $state, $country)
     {
         $dropshipLocation = Locations::saveDropshipFromImportProducts([
             'nickname' => removeUnicodeChars($nickname),
@@ -399,8 +313,7 @@ class ImportProducts
         return $dropshipLocation->toArray();
     }
 
-    public
-    function sendConfirmationMail()
+    public function sendConfirmationMail()
     {
         Mail::to($this->recieverEmail)->send(new ImportProductsConfirmationMail());
     }
@@ -412,8 +325,7 @@ class ImportProducts
      * @param $firstLineHeaders
      * @return array
      */
-    public
-    static function getCsvHeaders($path, $firstLineHeaders)
+    public static function getCsvHeaders($path, $firstLineHeaders)
     {
         ini_set("auto_detect_line_endings", true);
         $row = 0;
@@ -443,8 +355,7 @@ class ImportProducts
         return $heading;
     }
 
-    public
-    static function excelColumnRange($lower, $upper)
+    public static function excelColumnRange($lower, $upper)
     {
         ++$upper;
         for ($i = $lower; $i !== $upper; ++$i) {
