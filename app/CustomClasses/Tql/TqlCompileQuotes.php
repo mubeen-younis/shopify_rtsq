@@ -36,14 +36,14 @@ class TqlCompileQuotes extends LtlCompileQuotes
             if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails)) {
                 continue;
             }
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails);
+            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
         }
         return self::$provRequestArray;
 
     }
 
 
-    public static function getRequest($settings, $items)
+    public static function getRequest($settings, $items, $locId)
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
@@ -73,7 +73,7 @@ class TqlCompileQuotes extends LtlCompileQuotes
             'receiverZip' => self::$destination['postal_code'] ?? '',
             'receiverCountryCode' => self::getCountryCode(self::$destination['country'] ?? ''),
             'accessorial' => self::getAccessorialArray(),
-            'commdityDetails' => self::getCommodityDetails($itemsArr),
+            'commdityDetails' => self::getCommodityDetails($itemsArr, $locId),
             'hazmatMaterial' => self::$isHazardous, // Y / N ,
             'residentialDelivery' => self::$isResidential ? 'Y' : 'N',  // Y or N
             'handlingUnitWeight' => isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit']) ? self::$quoteSettings['weight_of_handling_unit'] : '',
@@ -110,10 +110,12 @@ class TqlCompileQuotes extends LtlCompileQuotes
 
     }
 
-    public static function getCommodityDetails($items)
+    public static function getCommodityDetails($items, $locId)
     {
+        if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
+            return self::packagedItemsFrom3dBin($locId, $items);
+        }
         $lineItems = [];
-
         foreach ($items as $key => $item) {
             $lineItems[$key]['piecesOfLineItem'] = $item['quantity'] ?? '';
             $lineItems[$key]['lineItemDescription'] = $item['name'] ?? '';
@@ -132,26 +134,35 @@ class TqlCompileQuotes extends LtlCompileQuotes
         return $lineItems;
     }
 
-    public static function getCountryCode($country)
+    /**
+     * Returns packaged Items From 3dbin Pallet Packaging
+     * @param $locId
+     * @param $items
+     * @return array
+     */
+    public static function packagedItemsFrom3dBin($locId, $items)
     {
-        $country = strtolower($country);
-        switch ($country) {
-            case 'usa':
-            case 'us':
-                $countryCode = 'USA';
-                break;
-            case 'can':
-                $countryCode = 'CA';
-                break;
-                break;
-            case 'canada':
-                $countryCode = 'CA';
-                break;
-            default:
-                $countryCode = strtoupper($country);
-                break;
+        $packedItemsInBoxes = [];
+        foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
+            $boxDetail = $box['pallet_data'];
+            $packedItemsInBoxes[$key]['piecesOfLineItem'] = 1;
+            $packedItemsInBoxes[$key]['lineItemDescription'] = '';
+            $packedItemsInBoxes[$key]['lineItemClass'] = '';
+            $packedItemsInBoxes[$key]['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemWidth'] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemHeight'] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemLength'] = $boxDetail['d'] ?? '';
+            [$totalLineItemPriceInBox, $insuranceEnabled, $hazardousEnabled] = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+            if (!self::$insurance) {
+                self::$insurance = $insuranceEnabled;
+            }
+            if (!self::$isHazardous) {
+                self::$isHazardous = $hazardousEnabled ? 'Y' : 'N';
+            }
+            $packedItemsInBoxes[$key]['price'] = $totalLineItemPriceInBox;
+
         }
-        return $countryCode;
+        return $packedItemsInBoxes;
     }
 
 
@@ -170,10 +181,4 @@ class TqlCompileQuotes extends LtlCompileQuotes
         }
     }
 
-
-    public static function getShipDateTime($settings)
-    {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
-    }
 }
