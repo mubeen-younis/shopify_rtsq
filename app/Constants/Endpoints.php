@@ -117,15 +117,14 @@ class Endpoints
     }
 
 
+    /**
+     * Freight Quote Endpoint
+     * @return string
+     */
     public static function getFreightQuoteEndpoint()
     {
-        if (App::environment('local')) {
-            return self::$wsDevEndpoint;
-        } elseif (App::environment('staging')) {
-            return self::$wsQaEndpoint;
-        } else {
-            return 'ws054.eniture.com';
-        }
+        return 'ws054.eniture.com';
+
     }
 
     public static function getUpsSmallEndpoint()
