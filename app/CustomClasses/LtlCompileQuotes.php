@@ -155,7 +155,6 @@ class LtlCompileQuotes
             case 'can':
                 $countryCode = 'CA';
                 break;
-                break;
             case 'canada':
                 $countryCode = 'CA';
                 break;
