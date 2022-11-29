@@ -181,4 +181,32 @@ class TqlCompileQuotes extends LtlCompileQuotes
         }
     }
 
+    /**
+     * Gets Country Code
+     * @param $country
+     * @return string
+     */
+    public static function getCountryCode($country)
+    {
+        $country = strtolower($country);
+        switch ($country) {
+            case 'usa':
+                $countryCode = 'USA';
+                break;
+            case 'us':
+                $countryCode = 'USA';
+                break;
+            case 'ca':
+                $countryCode = 'CAN';
+                break;
+            case 'can':
+                $countryCode = 'CAN';
+                break;
+            default:
+                $countryCode = strtoupper($country);
+                break;
+        }
+        return $countryCode;
+    }
+
 }
