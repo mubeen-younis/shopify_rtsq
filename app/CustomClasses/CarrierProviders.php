@@ -162,6 +162,26 @@ class CarrierProviders
         return $ratesResponse;
     }
 
+    /**
+     * @param $label
+     * @param $transit
+     * @param $servicePrice
+     * @param $serviceCount
+     * @param $type
+     * @return array
+     */
+    public function getServiceArray($label, $transit, $servicePrice, $serviceCount, $type, $currency = "usd")
+    {
+        if ($servicePrice <= 0) {
+            $label = Constant::FREE_SHIPPING;
+            $servicePrice = 0;
+        } else {
+            $label = $label . $transit;
+        }
+        return shopifyServicesArray($label, $servicePrice, $currency, '', false);
+
+    }
+
 
     /**
      * Will Sum up small and ltl shipment rates
