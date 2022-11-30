@@ -182,6 +182,25 @@ class CarrierProviders
 
     }
 
+    /**
+     * @param $label
+     * @param $transit
+     * @param $servicePrice
+     * @param $serviceLevel
+     * @return array
+     */
+    public function getServiceArray3pl($label, $transit, $servicePrice, $serviceLevel = null, $currency = "usd"): array
+    {
+        return [
+            'service_name' => $label . $transit,
+            'service_code' => Str::orderedUuid()->toString(),
+            'service_level' => $serviceLevel,
+            'total_price' => numberFormat($servicePrice),
+            'currency' => $currency
+        ];
+
+    }
+
 
     /**
      * Will Sum up small and ltl shipment rates
