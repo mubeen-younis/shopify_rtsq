@@ -93,7 +93,7 @@ class Tql extends CarrierProviders
      */
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return TqlCompileOrderWidget::formatOrderWidgetNotes($orderData);
+        return TqlCompileOrderWidget::formatOrderWidgetNotes($orderData,$extraParams);
     }
 
 

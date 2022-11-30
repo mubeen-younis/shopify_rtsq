@@ -31,14 +31,14 @@ class EchoCompileQuotes extends LtlCompileQuotes
             if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails)) {
                 continue;
             }
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails);
+            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
         }
         return self::$provRequestArray;
 
     }
 
 
-    public static function getRequest($settings, $items)
+    public static function getRequest($settings, $items, $locId)
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
@@ -67,7 +67,7 @@ class EchoCompileQuotes extends LtlCompileQuotes
             'receiverZip' => self::$destination['postal_code'] ?? '',
             'receiverCountryCode' => self::getCountryCode(self::$destination['country'] ?? ''),
             'accessorials' => self::getAccessorialArray(),
-            'commdityDetails' => self::getCommodityDetails($itemsArr),
+            'commdityDetails' => self::getCommodityDetails($itemsArr, $locId),
             'handlingUnitWeight' => isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit']) ? self::$quoteSettings['weight_of_handling_unit'] : '',
             'maxWeightPerHandlingUnit' => isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit']) ? self::$quoteSettings['max_weight_per_handling_unit'] : '',
             'unique_key' => md5(time()),
@@ -102,10 +102,13 @@ class EchoCompileQuotes extends LtlCompileQuotes
 
     }
 
-    public static function getCommodityDetails($items)
+    public static function getCommodityDetails($items, $locId)
     {
+        /*IF Pallet Packging is Enabled*/
+        if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
+            return self::packagedItemsFrom3dBin($locId, $items);
+        }
         $lineItems = [];
-
         foreach ($items as $key => $item) {
             $lineItems[$key]['piecesOfLineItem'] = $item['quantity'] ?? '';
             $lineItems[$key]['lineItemDescription'] = $item['name'] ?? '';
@@ -122,6 +125,38 @@ class EchoCompileQuotes extends LtlCompileQuotes
         }
         return $lineItems;
     }
+
+
+    /**
+     * Returns packaged Items From 3dbin Pallet Packaging
+     * @param $locId
+     * @param $items
+     * @return array
+     */
+    public static function packagedItemsFrom3dBin($locId, $items)
+    {
+        $packedItemsInBoxes = [];
+        foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
+            $boxDetail = $box['pallet_data'];
+            $packedItemsInBoxes[$key]['piecesOfLineItem'] = 1;
+            $packedItemsInBoxes[$key]['lineItemDescription'] = '';
+            $packedItemsInBoxes[$key]['lineItemClass'] = '';
+            $packedItemsInBoxes[$key]['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemWidth'] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemHeight'] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemLength'] = $boxDetail['d'] ?? '';
+            [$totalLineItemPriceInBox, $insuranceEnabled, $hazardousEnabled] = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+            if (!self::$insurance) {
+                self::$insurance = $insuranceEnabled;
+            }
+            if (!self::$isHazardous) {
+                self::$isHazardous = $hazardousEnabled;
+            }
+            $packedItemsInBoxes[$key]['price'] = $totalLineItemPriceInBox;
+        }
+        return $packedItemsInBoxes;
+    }
+
 
     public static function getCountryCode($country)
     {

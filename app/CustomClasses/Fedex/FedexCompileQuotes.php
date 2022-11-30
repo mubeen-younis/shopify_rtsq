@@ -34,7 +34,7 @@ class FedexCompileQuotes extends LtlCompileQuotes
             if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails)) {
                 continue;
             }
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails);
+            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
         }
         return self::$provRequestArray;
 
@@ -44,7 +44,7 @@ class FedexCompileQuotes extends LtlCompileQuotes
      * @param $params
      * @return array
      */
-    public static function getRequest($settings, $items)
+    public static function getRequest($settings, $items, $locId)
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
@@ -93,7 +93,7 @@ class FedexCompileQuotes extends LtlCompileQuotes
             'paymentType' => 'PREPAID',
             'CollectTermsType' => 'STANDARD',
             'Version' => self::getVersion(),
-            'commdityDetails' => self::getCommodityDetails($itemsArr),
+            'commdityDetails' => self::getCommodityDetails($itemsArr, $locId),
             'accessorials' => self::getAccessorials(),
             'RESIDENTIAL_DELIVERY' => self::$isResidential == true ? 'Y' : 'N', // 'Y' or 'N'
             'unique_key' => md5(time()),
@@ -123,6 +123,10 @@ class FedexCompileQuotes extends LtlCompileQuotes
 
     }
 
+    /**
+     * Returns Version of API
+     * @return string[]
+     */
     public static function getVersion()
     {
         return [
@@ -133,8 +137,18 @@ class FedexCompileQuotes extends LtlCompileQuotes
         ];
     }
 
-    public static function getCommodityDetails($items)
+    /**
+     * Returns Line Item Details
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getCommodityDetails($items, $locId)
     {
+        /*IF Pallet Packging is Enabled*/
+        if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
+            return self::packagedItemsFrom3dBin($locId, $items);
+        }
         $lineItems = [];
         $wsItemInfo = [];
         foreach ($items as $key => $item) {
@@ -156,6 +170,37 @@ class FedexCompileQuotes extends LtlCompileQuotes
         $wsItemInfo['handlingUnitDetails']['wsHandlingUnit'] = $lineItems;
         return $wsItemInfo;
 
+    }
+
+    /**
+     * Returns packaged Items From 3dbin Pallet Packaging
+     * @param $locId
+     * @param $items
+     * @return array
+     */
+    public static function packagedItemsFrom3dBin($locId, $items)
+    {
+        $packedItemsInBoxes = [];
+        foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
+            $boxDetail = $box['pallet_data'];
+            $packedItemsInBoxes[$key]['lineItemPiece'] = 1;
+            $packedItemsInBoxes[$key]['lineItemDescription'] = '';
+            $packedItemsInBoxes[$key]['lineItemClass'] = '';
+            $packedItemsInBoxes[$key]['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemWidth'] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemHeight'] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemLength'] = $boxDetail['d'] ?? '';
+            [$totalLineItemPriceInBox, $insuranceEnabled, $hazardousEnabled] = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+            if (!self::$insurance) {
+                self::$insurance = $insuranceEnabled;
+            }
+            if (!self::$isHazardous) {
+                self::$isHazardous = $hazardousEnabled;
+            }
+            $packedItemsInBoxes[$key]['price'] = $totalLineItemPriceInBox;
+        }
+        $wsItemInfo['handlingUnitDetails']['wsHandlingUnit'] = $packedItemsInBoxes;
+        return $wsItemInfo;
     }
 
     public static function getAccessorials()

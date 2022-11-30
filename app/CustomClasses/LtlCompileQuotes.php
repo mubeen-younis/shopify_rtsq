@@ -2,6 +2,8 @@
 
 namespace App\CustomClasses;
 
+use App\Http\Traits\ProvidersHelperTrait;
+
 class LtlCompileQuotes
 {
     protected static $shop;
@@ -136,6 +138,43 @@ class LtlCompileQuotes
             }
         }
         return [$sum, $insuranceEnabled, $hazardousEnabled];
+    }
+
+    /**
+     * Gets Country Code
+     * @param $country
+     * @return string
+     */
+    public static function getCountryCode($country)
+    {
+        $country = strtolower($country);
+        switch ($country) {
+            case 'usa':
+                $countryCode = 'US';
+                break;
+            case 'can':
+                $countryCode = 'CA';
+                break;
+            case 'canada':
+                $countryCode = 'CA';
+                break;
+            default:
+                $countryCode = strtoupper($country);
+                break;
+        }
+        return $countryCode;
+    }
+
+
+    /**
+     * Gets Ship Date Time
+     * @param $settings
+     * @return array
+     */
+    public static function getShipDateTime($settings)
+    {
+        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
+
     }
 
 }
