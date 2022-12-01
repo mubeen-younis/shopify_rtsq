@@ -2,6 +2,7 @@
 
 namespace App\Http\Traits;
 
+use App\Constants\Constant;
 use App\Http\Controllers\SettingsController;
 use App\Models\BoxSizes;
 use App\Models\InstalledProviders;
@@ -46,11 +47,22 @@ trait ProvidersHelperTrait
      * @param $handlingFee
      * @return array
      */
-    public function addHandlingAmount3pl($rates, $handlingFee)
+    public function addHandlingAmount3pl($rates, $handlingFee, $locId = null)
     {
         foreach ($rates as $rateType => $serviceRates) {
             foreach ($serviceRates as $key => $rate) {
-                $rates[$rateType][$key]['total_price'] = $this->addHandlingFee($rate['total_price'], $handlingFee);
+                $price = $this->addHandlingFee($rate['total_price'], $handlingFee);
+                $rates[$rateType][$key]['total_price'] = $price < 0 ? 0 : $price;
+                if (!blank($locId)) {
+                    $rates[$rateType][$key]['order_widget_details'][$locId]['service']['total_price'] = $price < 0 ? 0 : $price;
+                }
+                if ($price <= 0) {
+                    $title = Constant::FREE_SHIPPING;
+                    $rates[$rateType][$key]['service_name'] = $title;
+                    if (!blank($locId)) {
+                        $rates[$rateType][$key]['order_widget_details'][$locId]['service']['service_name'] = $title;
+                    }
+                }
             }
         }
         return $rates;
@@ -407,7 +419,6 @@ trait ProvidersHelperTrait
         }
         return $originAndTypesArr;
     }
-
 
 
     public function importCustomerData(Request $request)

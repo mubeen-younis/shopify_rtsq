@@ -180,10 +180,4 @@ class CdnLogisticsCompileQuotes extends LtlCompileQuotes
         }
     }
 
-
-    public static function getShipDateTime($settings)
-    {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
-    }
 }
