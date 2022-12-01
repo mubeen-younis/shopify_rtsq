@@ -17,7 +17,7 @@ class StoreAddons extends Model
     public static function addOrUpdateSbsAddon($params)
     {
         try {
-            if ($params['pallet']) {
+            if (isset($params['pallet']) && $params['pallet']) {
                 $sbsAddOn = self::join('addons', 'addons.id', 'store_addons.addon_id')
                     ->where(['store_addons.store_id' => $params['store_id'],
                         'addons.code' => Constant::PALLET_PACKAGING])
