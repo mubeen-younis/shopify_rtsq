@@ -170,7 +170,7 @@ class CarrierProviders
      * @param $type
      * @return array
      */
-    public function getServiceArray($label, $transit, $servicePrice, $serviceCount, $type, $currency = "usd")
+    public function getServiceArray($label, $transit, $servicePrice, $serviceCount=null, $type=null, $currency = "usd")
     {
         if ($servicePrice <= 0) {
             $label = Constant::FREE_SHIPPING;

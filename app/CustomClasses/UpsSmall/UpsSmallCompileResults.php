@@ -337,17 +337,6 @@ class UpsSmallCompileResults extends UpsSmall
 
     }
 
-    public
-    function getServiceArray($label, $transit, $servicePrice)
-    {
-        return [
-            'service_name' => $label . $transit,
-            'service_code' => Str::orderedUuid()->toString(),
-            'total_price' => $servicePrice,
-            'currency' => $this->currency
-        ];
-    }
-
 
     public
     static function isErrorExists($ratesResponse)
