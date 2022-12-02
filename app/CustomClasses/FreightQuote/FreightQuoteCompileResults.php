@@ -105,7 +105,7 @@ class FreightQuoteCompileResults extends FreightQuote
             }
             $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
             if (!blank($serviceArr)) {
-                $serviceArr = $this->applyRatingMethods($serviceArr);
+                $serviceArr = $this->applyRatingMethods($serviceArr,$locId);
                 $this->setCheapestForMultiShipment($locId, $serviceArr);
             } else {
                 $serviceArr = [];
@@ -242,7 +242,7 @@ class FreightQuoteCompileResults extends FreightQuote
         return false;
     }
 
-    public function applyRatingMethods($rates)
+    public function applyRatingMethods($rates,$locId)
     {
         $applyRatMethRates = [];
         $ratingMethod = $this->quoteSettings['rating_method'] ?? 1;
@@ -258,7 +258,7 @@ class FreightQuoteCompileResults extends FreightQuote
                 $applyRatMethRates = $this->getAverage($rates);
                 break;
         }
-        return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0);
+        return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0,$locId);
     }
 
 

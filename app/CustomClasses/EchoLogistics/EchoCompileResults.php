@@ -103,7 +103,7 @@ class EchoCompileResults extends EchoLogistics
             }
             $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
             if (!blank($serviceArr)) {
-                $serviceArr = $this->applyRatingMethods($serviceArr);
+                $serviceArr = $this->applyRatingMethods($serviceArr,$locId);
                 $this->setCheapestForMultiShipment($locId, $serviceArr);
             } else {
                 $serviceArr = [];
@@ -139,10 +139,10 @@ class EchoCompileResults extends EchoLogistics
         return array_change_key_case(array_flip($enabledCarriersScac), CASE_LOWER);
     }
 
-    public function getRatesServiceArray($redhawkRatesResponse, $locId, $originAndItems)
+    public function getRatesServiceArray($echoRatesResponse, $locId, $originAndItems)
     {
         $servicesWithLevel = [];
-        foreach ($redhawkRatesResponse as $ratesResponse) {
+        foreach ($echoRatesResponse as $ratesResponse) {
             if ($this->skipService($ratesResponse)) {
                 continue;
             }
@@ -250,7 +250,7 @@ class EchoCompileResults extends EchoLogistics
         return false;
     }
 
-    public function applyRatingMethods($rates)
+    public function applyRatingMethods($rates,$locId)
     {
         $applyRatMethRates = [];
         $ratingMethod = $this->quoteSettings['rating_method'] ?? 1;
@@ -266,7 +266,7 @@ class EchoCompileResults extends EchoLogistics
                 $applyRatMethRates = $this->getAverage($rates);
                 break;
         }
-        return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0);
+        return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0,$locId);
     }
 
 
