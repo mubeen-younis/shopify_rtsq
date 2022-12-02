@@ -398,15 +398,20 @@ class RedhawkCompileResults extends Redhawk
             $liftgateSum = collect($liftgateArr)->sum('total_price');
         }
         $multiResp = [];
-        if ($normalSum > 0) {
-            $multiResp['normal'] = $this->getServiceArray3pl($multiLabel, '', $normalSum, '', $this->currency);
-            $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
+        $multiResp['normal'] = $this->getServiceArray3pl($multiLabel, '', $normalSum, '', $this->currency);
+        $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
+        /*Added for Free Shipping Case*/
+        if ($normalSum <= 0) {
+            $multiResp['normal']['service_name'] = Constant::FREE_SHIPPING;
+            $multiResp['normal']['description'] = '';
+            $multiResp['normal']['accessorials'] = [];
+        } else {
             $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'] . $suffix : $multiResp['normal']['service_name'];
             $multiResp['normal']['description'] = $this->isAutoResidential ? $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
             $multiResp['normal']['accessorials'] = $this->getAccessorials();
-            $multiResp['normal']['order_widget_details'] = $normalOrderWidgetDet;
 
         }
+        $multiResp['normal']['order_widget_details'] = $normalOrderWidgetDet;
         if ((isset($liftgateSum) && $liftgateSum > 0) && $this->lfgAsOptionEnable) {
             $multiResp['liftgate'] = $this->getServiceArray3pl($multiLabel, '', $liftgateSum, '', $this->currency);
             $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'] . ' (R | L)' : $multiResp['liftgate']['service_name'] . ' (L)';
