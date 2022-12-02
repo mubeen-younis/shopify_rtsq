@@ -398,6 +398,7 @@ class QuoteController extends Controller
             ));
 
         }
+
         /*Saving Order detail Widget , Packaging ANd Formatting Response
           */
         $ratesResponse = $this->saveOrdWidPackDetAndFormResp($ratesResponse);

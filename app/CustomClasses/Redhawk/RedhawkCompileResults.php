@@ -123,7 +123,6 @@ class RedhawkCompileResults extends Redhawk
             $this->rates = $this->singleShipmentRates($serviceArr);
         }
         $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl', $this->isMultiShipment);
-
         return $this->rates;
 
     }
