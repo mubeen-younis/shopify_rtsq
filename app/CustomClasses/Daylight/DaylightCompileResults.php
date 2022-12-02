@@ -202,14 +202,21 @@ class DaylightCompileResults extends Daylight
         $multiResp = [];
         $normalSum = self::sumQuoteTypes($groups, 'normal', 'total_price');
         $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
-        if ($normalSum > 0) {
-            $multiResp['normal'] = $this->getServiceArray($multiLabel, '', $normalSum, 1, 'ms', $this->currency);
-            $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
+
+        $multiResp['normal'] = $this->getServiceArray($multiLabel, '', $normalSum, 1, 'ms', $this->currency);
+        $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
+        if ($normalSum <= 0) {
+            $multiResp['normal']['service_name'] = Constant::FREE_SHIPPING;
+            $multiResp['normal']['description'] = '';
+            $multiResp['normal']['accessorials'] = [];
+        } else {
             $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'] . $suffix : $multiResp['normal']['service_name'];
             $multiResp['normal']['description'] = $this->isAutoResidential ? $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
             $multiResp['normal']['accessorials'] = $this->getAccessorials();
-            $multiResp['normal']['order_widget_details'] = $normalOrderWidgetDet;
         }
+
+        $multiResp['normal']['order_widget_details'] = $normalOrderWidgetDet;
+
         $liftgateSum = self::sumQuoteTypes($groups, 'liftgate', 'total_price');
         if ($liftgateSum > 0 && $this->lfgAsOptionEnable) {
             $multiResp['liftgate'] = $this->getServiceArray($multiLabel, '', $liftgateSum, 1, 'ms', $this->currency);

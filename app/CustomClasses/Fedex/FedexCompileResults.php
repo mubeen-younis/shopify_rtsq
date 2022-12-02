@@ -328,16 +328,23 @@ class FedexCompileResults extends Fedex
         if (isset($filteredArray['fedex_freight_priority'])) {
             $priorityArray = $filteredArray['fedex_freight_priority'];
             $normalPrioritySum = self::sumQuoteTypes($priorityArray, 'normal', 'total_price');
-            if ($normalPrioritySum > 0) {
-                $normalArr = array_column($priorityArray, 'normal');
-                $normalOrderWidgetDet = call_user_func_array('array_merge', array_column($normalArr, 'order_widget_details'));
-                $multiResp['normal'] = $this->getServiceArray($multiLabel, '', $normalPrioritySum, 1, 'ms', $this->currency);
-                $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
+
+            $normalArr = array_column($priorityArray, 'normal');
+            $normalOrderWidgetDet = call_user_func_array('array_merge', array_column($normalArr, 'order_widget_details'));
+            $multiResp['normal'] = $this->getServiceArray($multiLabel, '', $normalPrioritySum, 1, 'ms', $this->currency);
+            $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
+            if ($normalPrioritySum <= 0) {
+                $multiResp['normal']['service_name'] = Constant::FREE_SHIPPING;
+                $multiResp['normal']['description'] = '';
+                $multiResp['normal']['accessorials'] = [];
+            } else {
                 $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'] . $suffix : $multiResp['normal']['service_name'];
                 $multiResp['normal']['description'] = $this->isAutoResidential ? $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
                 $multiResp['normal']['accessorials'] = $this->getAccessorials();
-                $multiResp['normal']['order_widget_details'] = $normalOrderWidgetDet;
             }
+
+            $multiResp['normal']['order_widget_details'] = $normalOrderWidgetDet;
+
             $liftgatePrioritySum = self::sumQuoteTypes($priorityArray, 'liftgate', 'total_price');
             if ($liftgatePrioritySum > 0 && $this->lfgAsOptionEnable) {
                 $liftgateArr = array_column($priorityArray, 'liftgate');
