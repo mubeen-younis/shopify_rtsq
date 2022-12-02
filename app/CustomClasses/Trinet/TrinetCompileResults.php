@@ -179,9 +179,9 @@ class TrinetCompileResults extends Trinet
         $skipService = $this->skipService($serviceDetail);
 
         if (!isset($monetaryValue['error']) && isset($serviceDetail->shipping_service) && !blank($activeServices) && !$skipService) {
-            $price = $this->addHandlingFee($monetaryValue, $this->quoteSettings['handling_fee'] ?? 0);
-            $price = $this->addHazardousFee($serviceDetail->shipping_service, $price, $this->isShipmentHazardous, $this->quoteSettings);
+            $price = $this->addHazardousFee($serviceDetail->shipping_service, $monetaryValue, $this->isShipmentHazardous, $this->quoteSettings);
             $price = $price + $boxesFee;
+            $price = $this->addHandlingFee($price, $this->quoteSettings['handling_fee'] ?? 0);
             if ($this->isServiceEnabled($serviceDetail->shipping_service, $activeServices)) {
                 $nameCond = array();
 
@@ -266,19 +266,6 @@ class TrinetCompileResults extends Trinet
         return in_array($serviceType, $activeServices);
     }
 
-    public function getServiceArray($label, $transit, $servicePrice)
-    {
-        try {
-            return [
-                'service_name' => $label . $transit,
-                'service_code' => Str::orderedUuid()->toString(),
-                'total_price' => $servicePrice,
-                'currency' => $this->currency,
-            ];
-        } catch (\Exception $exception) {
-            Log::info('Exception on Getting Service');
-        }
-    }
 
     public static function isErrorExists($ratesResponse)
     {
