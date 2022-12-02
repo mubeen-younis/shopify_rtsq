@@ -77,17 +77,27 @@ trait ProvidersHelperTrait
 
     public function addHandlingFee($price, $handlingFee)
     {
+        $percent = false;
         if ($handlingFee != '' && $handlingFee != 0) {
-            $price = self::getFloatPrice($price);
+            $price = (float)self::getFloatPrice($price);
             if (strrchr($handlingFee, "%")) {
+                $percent = true;
                 $prcnt = (float)$handlingFee;
                 $handelFeeAmt = (float)$price / 100 * $prcnt;
             } else {
                 $handelFeeAmt = (float)$handlingFee;
             }
-
-            $price = (float)$price + $handelFeeAmt;
+            /* Added this condition due to a bug of php subtraction
+            e.g adding 122.25  -122.25  giving an exponential number
+            */
+            if ($percent && $handelFeeAmt <= -100) {
+                $price = 0.00;
+            } else {
+                $price = $handelFeeAmt + $price;
+            }
+            return (float)$price;
         }
+
         return (float)$price;
     }
 

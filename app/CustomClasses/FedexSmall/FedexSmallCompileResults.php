@@ -114,7 +114,7 @@ class FedexSmallCompileResults extends FedexSmall
         } else {
             $this->rates = $this->singleShipmentRates($servicesArr);
         }
-        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'small',$this->isMultiShipment);
+        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'small', $this->isMultiShipment);
         return $this->rates;
 
     }
@@ -201,8 +201,9 @@ class FedexSmallCompileResults extends FedexSmall
             $price = $this->addBoxFeeinQuotes($price, $params['req_type'], $boxesFee);
             $price = $this->addHandlingFee($price, $this->quoteSettings['handling_fee'] ?? 0);
 
+
 //            if (array_key_exists($serviceDetail->ServiceType, $activeServices)) {
-            if ($this->isServiceEnabled($serviceDetail->ServiceType, $activeServices, $params['req_type'])) {
+            if ($monetaryValue > 0 && $this->isServiceEnabled($serviceDetail->ServiceType, $activeServices, $params['req_type'])) {
                 $nameCond = array();
                 if ($params['req_type'] == 'one_rate') {
                     $nameCond['replace'] = array('FedEx ' => $this->oneRateLabel);
@@ -233,6 +234,7 @@ class FedexSmallCompileResults extends FedexSmall
 
             }
         }
+
         return [];
     }
 
