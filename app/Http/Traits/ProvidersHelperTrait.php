@@ -86,6 +86,7 @@ trait ProvidersHelperTrait
                 $negative = (bool)strrchr($handlingFee, "-");
                 $prcnt = (float)str_replace("-", "", $handlingFee);
                 $handelFeeAmt = (float)$price / 100 * $prcnt;
+                $handelFeeAmt = (float)$negative ? "-" . $handelFeeAmt : $handelFeeAmt;
             } else {
                 $handelFeeAmt = (float)$handlingFee;
             }
