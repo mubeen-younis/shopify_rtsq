@@ -84,7 +84,7 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
             // ===================Start Dangerous Goods / Hasmat=========================
 
             // ========== Residential Delivery ==========
-            'ups_small_pkg_resid_delivery' => self::$isResidential == true ? 'yes' : 'no',
+            'ups_small_pkg_resid_delivery' => self::$isResidential == true || self::$isAutoResidential ? 'yes' : 'no',
             'ups_small_pkg_aditional_handling' => 'N',
             'unique_key' => md5(time()),
             'requestKey' => md5(time()),
@@ -113,6 +113,7 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
         $requestData = array_merge($requestData, $cutOffDetails);
         $activeServices = self::getActiveServices($requestData);
         $requestData = array_merge($requestData, $activeServices);
+        dd(33, $requestData);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
     }
