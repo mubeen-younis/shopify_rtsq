@@ -87,6 +87,7 @@ trait ProvidersHelperTrait
             } else {
                 $handelFeeAmt = (float)$handlingFee;
             }
+            Log::info('Before handling calculation ' . json_encode([$percent, $handelFeeAmt, $price]));
             /* Added this condition due to a bug of php subtraction
             e.g adding 122.25  -122.25  giving an exponential number
             */
@@ -95,6 +96,7 @@ trait ProvidersHelperTrait
             } else {
                 $price = $handelFeeAmt + $price;
             }
+            Log::info('After handling calculation ' . json_encode([$price]));
             return (float)$price;
         }
 
