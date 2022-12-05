@@ -94,7 +94,7 @@ trait ProvidersHelperTrait
             if ($percent && $handelFeeAmt <= -100) {
                 $price = 0.00;
             } else {
-                $price = $handelFeeAmt + $price;
+                $price = numberFormat($handelFeeAmt) + numberFormat($price);
             }
             Log::info('After handling calculation ' . json_encode([$price]));
             return (float)$price;
