@@ -132,7 +132,7 @@ class UpsSmallCompileResults extends UpsSmall
         $shipmentsSum = collect($this->cheapestRateFromShipment)->sum('total_price');
         $orderWidgetDet = call_user_func_array('array_merge', array_column($this->cheapestRateFromShipment, 'order_widget_details'));
         $multiResp['multi'] = $this->getServiceArray(Constant::SMALL_MULTI_LABEL, '', $shipmentsSum);
-        $multiResp['multi']['description'] = $this->isAutoResidential || $this->isResidential ? ' with residential delivery' : '';
+        $multiResp['multi']['description'] = $this->isResidential ? ' with residential delivery' : '';
         $multiResp['multi']['accessorials'] = $this->isAutoResidential || $this->isResidential ? ['R'] : [];
         $multiResp['multi']['order_widget_details'] = $orderWidgetDet;
         return array_values($multiResp);
@@ -181,7 +181,7 @@ class UpsSmallCompileResults extends UpsSmall
             }
             $price = $this->addHandlingFee($price, $this->quoteSettings['handling_fee'] ?? 0);
             $transitDate = $this->getDeliveryEstimates($serviceDetail);
-            $description = $this->isAutoResidential || $this->isResidential ? 'with residential delivery' : null;
+            $description = $this->isResidential ? 'with residential delivery' : null;
 
             $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
             $serviceArr['description'] = $description;
