@@ -113,7 +113,6 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
         $requestData = array_merge($requestData, $cutOffDetails);
         $activeServices = self::getActiveServices($requestData);
         $requestData = array_merge($requestData, $activeServices);
-        dd(33, $requestData);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
     }

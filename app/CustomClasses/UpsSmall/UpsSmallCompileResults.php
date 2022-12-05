@@ -192,7 +192,6 @@ class UpsSmallCompileResults extends UpsSmall
             $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
             $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr;
             $serviceArr['order_widget_details'] = $normOrdWidDet['order_widget_details'];
-            dd(44, $serviceArr);
             return $serviceArr;
 
         }
