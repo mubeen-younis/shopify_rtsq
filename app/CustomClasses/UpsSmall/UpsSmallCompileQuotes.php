@@ -84,7 +84,7 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
             // ===================Start Dangerous Goods / Hasmat=========================
 
             // ========== Residential Delivery ==========
-            'ups_small_pkg_resid_delivery' => self::$isResidential == true ? 'yes' : 'no',
+            'ups_small_pkg_resid_delivery' => self::$isResidential == true || self::$isAutoResidential ? 'yes' : 'no',
             'ups_small_pkg_aditional_handling' => 'N',
             'unique_key' => md5(time()),
             'requestKey' => md5(time()),

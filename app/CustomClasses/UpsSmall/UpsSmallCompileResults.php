@@ -132,8 +132,8 @@ class UpsSmallCompileResults extends UpsSmall
         $shipmentsSum = collect($this->cheapestRateFromShipment)->sum('total_price');
         $orderWidgetDet = call_user_func_array('array_merge', array_column($this->cheapestRateFromShipment, 'order_widget_details'));
         $multiResp['multi'] = $this->getServiceArray(Constant::SMALL_MULTI_LABEL, '', $shipmentsSum);
-        $multiResp['multi']['description'] = $this->isAutoResidential ? ' with residential delivery' : '';
-        $multiResp['multi']['accessorials'] = $this->isAutoResidential ? ['R'] : [];
+        $multiResp['multi']['description'] = $this->isResidential ? ' with residential delivery' : '';
+        $multiResp['multi']['accessorials'] = $this->isAutoResidential || $this->isResidential ? ['R'] : [];
         $multiResp['multi']['order_widget_details'] = $orderWidgetDet;
         return array_values($multiResp);
     }
@@ -168,25 +168,24 @@ class UpsSmallCompileResults extends UpsSmall
         }
         $price = $this->getPrice($serviceCode, $rateSource, $serviceDetail);
         $currencyCode = $this->getCurrencyCode($serviceCode, $rateSource, $serviceDetail);
-        $markupPrice = $this->addCarrierServiceMarkupVal($price, $serviceCode);
-        $price = $this->addHandlingFee($markupPrice, $this->quoteSettings['handling_fee'] ?? 0);
+        $price = $this->addCarrierServiceMarkupVal($price, $serviceCode);
         /*Adding boxes fee in quotes*/
         $price = $price + $boxesFee;
         $price = $serviceCode != 'GFP' ? $this->addHazardousFee($serviceCode, $price, $this->isShipmentHazardous, $this->quoteSettings) : $price;
 
-        if ($price > 0 && in_array($serviceCode, $activeServices)) {
+        if (in_array($serviceCode, $activeServices)) {
             $serviceName = $this->getServiceName($serviceCode);
             // $price = $this->convertToCents($price);
             if ($serviceCode != 'GFP') {
                 $price = $rateSource != 2 ? $price : $this->getDiscountForShopifyShipping($price, $serviceDetail->RatedShipment->Service->Code);
             }
-
+            $price = $this->addHandlingFee($price, $this->quoteSettings['handling_fee'] ?? 0);
             $transitDate = $this->getDeliveryEstimates($serviceDetail);
-            $description = $this->isAutoResidential ? 'with residential delivery' : null;
+            $description = $this->isResidential ? 'with residential delivery' : null;
 
             $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
             $serviceArr['description'] = $description;
-            $serviceArr['accessorials'] = $this->isAutoResidential ? ['R'] : [];
+            $serviceArr['accessorials'] = $this->isAutoResidential || $this->isResidential ? ['R'] : [];
             $serviceArr['ups_service_code'] = $serviceCode;
             $serviceArr['currency'] = $currencyCode;
             // For Order Widget
@@ -194,6 +193,7 @@ class UpsSmallCompileResults extends UpsSmall
             $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr;
             $serviceArr['order_widget_details'] = $normOrdWidDet['order_widget_details'];
             return $serviceArr;
+
         }
         return [];
 
@@ -336,17 +336,6 @@ class UpsSmallCompileResults extends UpsSmall
 
         return in_array($serviceType, $activeServices);
 
-    }
-
-    public
-    function getServiceArray($label, $transit, $servicePrice)
-    {
-        return [
-            'service_name' => $label . $transit,
-            'service_code' => Str::orderedUuid()->toString(),
-            'total_price' => $servicePrice,
-            'currency' => $this->currency
-        ];
     }
 
 

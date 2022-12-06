@@ -115,7 +115,7 @@ class UspsCompileResults extends Usps
         } else {
             $this->rates = $this->singleShipmentRates($servicesArr);
         }
-        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'small',$this->isMultiShipment);
+        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'small', $this->isMultiShipment);
         return $this->rates;
 
     }
@@ -183,10 +183,11 @@ class UspsCompileResults extends Usps
         if (!isset($monetaryValue['error']) && isset($serviceDetail->serviceId)
             && !blank($activeServices) && !$skipService) {
             $markuppedPrice = $this->addCarrierServiceMarkupVal($monetaryValue, $serviceDetail->serviceId);
-            $price = $this->addHandlingFee($markuppedPrice, $this->quoteSettings['handling_fee'] ?? 0);
-            $price = $this->addHazardousFee($serviceDetail->serviceId, $price, $this->isShipmentHazardous, $this->quoteSettings);
+            $price = $this->addHazardousFee($serviceDetail->serviceId, $markuppedPrice, $this->isShipmentHazardous, $this->quoteSettings);
             $boxType = $this->getBoxCodeFromService($params['req_type']) ?? null;
             $price = $this->addBoxFeeinQuotes($price, $boxType, $params['boxesFee']);
+            $price = $this->addHandlingFee($price, $this->quoteSettings['handling_fee'] ?? 0);
+
             if ($this->isServiceEnabled($serviceDetail->serviceId, $activeServices)) {
                 $nameCond = array();
 
@@ -288,20 +289,6 @@ class UspsCompileResults extends Usps
         return in_array($serviceType, $activeServices);
     }
 
-    public function getServiceArray($label, $transit, $servicePrice)
-    {
-        try {
-            return [
-                'service_name' => $label . $transit,
-                'service_code' => Str::orderedUuid()->toString(),
-                'total_price' => $servicePrice,
-                'currency' => $this->currency,
-            ];
-        } catch (\Exception$exception) {
-            Log::info('Exception on Getting Service');
-        }
-
-    }
 
     public static function isErrorExists($ratesResponse)
     {

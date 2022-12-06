@@ -141,7 +141,8 @@ class CarrierProviders
     public static function getLtlMultiResp($collectionOfRates, $freightMultiLabel): array
     {
         $ratesResponse = $collectionOfRates->filter(function ($item) use ($freightMultiLabel) {
-            return Str::contains($item['service_name'], $freightMultiLabel);
+            // Added Or COndition to cater multishipment of free shipping
+            return Str::contains($item['service_name'], $freightMultiLabel) || Str::contains($item['service_name'], Constant::FREE_SHIPPING);
         });
         if (blank($ratesResponse)) {
             return [];
@@ -160,6 +161,45 @@ class CarrierProviders
             $ratesResponse[$key]['service_name'] = str_replace(Constant::MULTI_IDENTIFIER, '', $rate['service_name']);
         }
         return $ratesResponse;
+    }
+
+    /**
+     * @param $label
+     * @param $transit
+     * @param $servicePrice
+     * @param $serviceCount
+     * @param $type
+     * @return array
+     */
+    public function getServiceArray($label, $transit, $servicePrice, $serviceCount = null, $type = null, $currency = "usd")
+    {
+        if ($servicePrice <= 0) {
+            $label = Constant::FREE_SHIPPING;
+            $servicePrice = 0;
+        } else {
+            $label = $label . $transit;
+        }
+        return shopifyServicesArray($label, $servicePrice, $currency, '', false);
+
+    }
+
+    /**
+     * @param $label
+     * @param $transit
+     * @param $servicePrice
+     * @param $serviceLevel
+     * @return array
+     */
+    public function getServiceArray3pl($label, $transit, $servicePrice, $serviceLevel = null, $currency = "usd"): array
+    {
+        return [
+            'service_name' => $label . $transit,
+            'service_code' => Str::orderedUuid()->toString(),
+            'service_level' => $serviceLevel,
+            'total_price' => numberFormat($servicePrice),
+            'currency' => $currency
+        ];
+
     }
 
 

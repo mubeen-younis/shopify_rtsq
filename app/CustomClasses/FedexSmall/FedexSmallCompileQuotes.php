@@ -99,7 +99,7 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
             // ===================Start Dangerous Goods / Hasmat=========================
 
             // ========== Residential Delivery ==========
-            'residential_delivery' => self::$isResidential == true ? 'on' : 'off',
+            'residential_delivery' => self::$isResidential == true || self::$isAutoResidential ? 'on' : 'off',
 
             'pkg_type' => 00,
             'insured_val' => '00',

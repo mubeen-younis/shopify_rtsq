@@ -120,7 +120,7 @@ class CsvController extends Controller
 
     public function testImport()
     {
-        (new ImportProducts())->processCsvImport('93ddd400-886c-44b5-9e57-5341e5824de6');
+        (new ImportProducts())->processCsvImport('97d41ea3-f102-4508-96ec-2f8922094dc6');
     }
 
     public function testCsvJob(Request $request)

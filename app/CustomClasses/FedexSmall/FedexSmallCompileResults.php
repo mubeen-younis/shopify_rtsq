@@ -114,7 +114,7 @@ class FedexSmallCompileResults extends FedexSmall
         } else {
             $this->rates = $this->singleShipmentRates($servicesArr);
         }
-        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'small',$this->isMultiShipment);
+        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'small', $this->isMultiShipment);
         return $this->rates;
 
     }
@@ -129,8 +129,8 @@ class FedexSmallCompileResults extends FedexSmall
         $shipmentsSum = collect($this->cheapestRateFromShipment)->sum('total_price');
         $orderWidgetDet = call_user_func_array('array_merge', array_column($this->cheapestRateFromShipment, 'order_widget_details'));
         $multiResp['multi'] = $this->getServiceArray('Parcel', '', $shipmentsSum);
-        $multiResp['multi']['description'] = $this->isAutoResidential ? ' with residential delivery' : '';
-        $multiResp['multi']['accessorials'] = $this->isAutoResidential ? ['R'] : [];
+        $multiResp['multi']['description'] =  $this->isResidential ? ' with residential delivery' : '';
+        $multiResp['multi']['accessorials'] = $this->isAutoResidential || $this->isResidential ? ['R'] : [];
         $multiResp['multi']['order_widget_details'] = $orderWidgetDet;
         return array_values($multiResp);
     }
@@ -197,11 +197,13 @@ class FedexSmallCompileResults extends FedexSmall
 
         if (!isset($monetaryValue['error']) && isset($serviceDetail->ServiceType) && !blank($activeServices) && !$skipService) {
             $markuppedPrice = $this->addCarrierServiceMarkupVal($monetaryValue, $serviceDetail->ServiceType);
-            $price = $this->addHandlingFee($markuppedPrice, $this->quoteSettings['handling_fee'] ?? 0);
-            $price = $this->addHazardousFee($serviceDetail->ServiceType, $price, $this->isShipmentHazardous, $this->quoteSettings);
+            $price = $this->addHazardousFee($serviceDetail->ServiceType, $markuppedPrice, $this->isShipmentHazardous, $this->quoteSettings);
             $price = $this->addBoxFeeinQuotes($price, $params['req_type'], $boxesFee);
+            $price = $this->addHandlingFee($price, $this->quoteSettings['handling_fee'] ?? 0);
+
+
 //            if (array_key_exists($serviceDetail->ServiceType, $activeServices)) {
-            if ($this->isServiceEnabled($serviceDetail->ServiceType, $activeServices, $params['req_type'])) {
+            if ($monetaryValue > 0 && $this->isServiceEnabled($serviceDetail->ServiceType, $activeServices, $params['req_type'])) {
                 $nameCond = array();
                 if ($params['req_type'] == 'one_rate') {
                     $nameCond['replace'] = array('FedEx ' => $this->oneRateLabel);
@@ -217,24 +219,12 @@ class FedexSmallCompileResults extends FedexSmall
                 // if the service description is note set then
                 // check for the autodetect residential.
                 if (empty($description)) {
-                    $description = $this->isAutoResidential ? 'with residential delivery' : null;
+                    $description = $this->isResidential ? 'with residential delivery' : null;
                 }
 
-                /*     $isAirService = in_array($serviceDetail->ServiceType, $this->airServices);
-                     $this->rates[] = array(
-                         'service_name' => $serviceName,
-                         'service_code' => ($params['req_type'] == 'one_rate') ? $serviceCode . '_onerate' :
-                             ($isAirService ? $serviceCode . '_air' : $serviceCode . '_normal'),
-                         'total_price' => $price,
-                         'req_type' => $isAirService == 1 && $params['req_type'] == 'normal' ? 'air' : ($params['req_type'] == 'one_rate' ? 'onerate' : $params['req_type']),
-                         'currency' => $this->currency,
-                         'description' => (isset($description)) ? $description : '',
-                         's_type' => $this->isAutoResidential ? 'r' : null,
-                         'scac_code' => $serviceDetail->ServiceType
-                     );*/
                 $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
                 $serviceArr['description'] = $description;
-                $serviceArr['accessorials'] = $this->isAutoResidential ? ['R'] : [];
+                $serviceArr['accessorials'] = $this->isAutoResidential || $this->isResidential ? ['R'] : [];
                 $serviceArr['service_type'] = $params['req_type'] ?? '';
                 // For Order Widget
                 $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
@@ -244,6 +234,7 @@ class FedexSmallCompileResults extends FedexSmall
 
             }
         }
+
         return [];
     }
 
@@ -362,18 +353,6 @@ class FedexSmallCompileResults extends FedexSmall
             $isEnabled = in_array($serviceType, $activeServices);
         }
         return $isEnabled;
-    }
-
-    public function getServiceArray($label, $transit, $servicePrice)
-    {
-        return [
-            'service_name' => $label . $transit,
-            'service_code' => Str::orderedUuid()->toString(),
-            'total_price' => $servicePrice,
-            'currency' => $this->currency
-        ];
-
-
     }
 
 

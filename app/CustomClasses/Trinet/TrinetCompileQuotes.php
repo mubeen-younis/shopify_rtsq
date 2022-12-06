@@ -96,7 +96,7 @@ class TrinetCompileQuotes extends SmallCompileQuotes
             'addressLine2' => self::$destination['address2'] ?? '',
 
             // ========== Residential Delivery ==========
-            'residentialDelivery' => self::$isResidential == true ? 1 : 0,
+            'residentialDelivery' => self::$isResidential == true || self::$isAutoResidential ? 1 : 0,
             'unique_key' => '0d531ef20ad4d47642efc27f338cd4a7',
         );
 

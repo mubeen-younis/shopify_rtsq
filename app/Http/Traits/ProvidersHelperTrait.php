@@ -2,6 +2,7 @@
 
 namespace App\Http\Traits;
 
+use App\Constants\Constant;
 use App\Http\Controllers\SettingsController;
 use App\Models\BoxSizes;
 use App\Models\InstalledProviders;
@@ -46,11 +47,22 @@ trait ProvidersHelperTrait
      * @param $handlingFee
      * @return array
      */
-    public function addHandlingAmount3pl($rates, $handlingFee)
+    public function addHandlingAmount3pl($rates, $handlingFee, $locId = null)
     {
         foreach ($rates as $rateType => $serviceRates) {
             foreach ($serviceRates as $key => $rate) {
-                $rates[$rateType][$key]['total_price'] = $this->addHandlingFee($rate['total_price'], $handlingFee);
+                $price = $this->addHandlingFee($rate['total_price'], $handlingFee);
+                $rates[$rateType][$key]['total_price'] = $price < 0 ? 0 : $price;
+                if (!blank($locId)) {
+                    $rates[$rateType][$key]['order_widget_details'][$locId]['service']['total_price'] = $price < 0 ? 0 : $price;
+                }
+                if ($price <= 0) {
+                    $title = Constant::FREE_SHIPPING;
+                    $rates[$rateType][$key]['service_name'] = $title;
+                    if (!blank($locId)) {
+                        $rates[$rateType][$key]['order_widget_details'][$locId]['service']['service_name'] = $title;
+                    }
+                }
             }
         }
         return $rates;
@@ -65,17 +77,30 @@ trait ProvidersHelperTrait
 
     public function addHandlingFee($price, $handlingFee)
     {
+        $percent = false;
+        $negative = false;
         if ($handlingFee != '' && $handlingFee != 0) {
-            $price = self::getFloatPrice($price);
+            $price = (float)self::getFloatPrice($price);
             if (strrchr($handlingFee, "%")) {
-                $prcnt = (float)$handlingFee;
+                $percent = true;
+                $negative = (bool)strrchr($handlingFee, "-");
+                $prcnt = (float)str_replace("-", "", $handlingFee);
                 $handelFeeAmt = (float)$price / 100 * $prcnt;
+                $handelFeeAmt = (float)$negative ? "-" . $handelFeeAmt : $handelFeeAmt;
             } else {
                 $handelFeeAmt = (float)$handlingFee;
             }
-
-            $price = (float)$price + $handelFeeAmt;
+            /* Added this condition due to a bug of php subtraction
+            e.g adding 122.25  -122.25  giving an exponential number
+            */
+            if ($percent && $negative && (isset($prcnt) && $prcnt >= 100)) {
+                $price = 0.00;
+            } else {
+                $price = $handelFeeAmt + $price;
+            }
+            return (float)$price;
         }
+
         return (float)$price;
     }
 
@@ -407,7 +432,6 @@ trait ProvidersHelperTrait
         }
         return $originAndTypesArr;
     }
-
 
 
     public function importCustomerData(Request $request)
