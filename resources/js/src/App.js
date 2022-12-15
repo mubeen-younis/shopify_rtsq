@@ -1,12 +1,12 @@
 // Packages
-import { Fragment, useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { Frame, Loading } from "@shopify/polaris";
+import {Fragment, useEffect} from "react";
+import {useDispatch, useSelector} from "react-redux";
+import {Frame, Loading} from "@shopify/polaris";
 import qs from "query-string";
 
 // Action Listeners
-import { getInstalledProviders, getProviders } from "./Actions/Providers";
-import { getRADSettings } from "./Actions/RAD";
+import {getInstalledProviders, getProviders} from "./Actions/Providers";
+import {getRADSettings} from "./Actions/RAD";
 import {
     checkAppStatus,
     getCarrierServiceStatus,
@@ -22,9 +22,9 @@ import Alert from "./components/Toast";
 // Styles
 import "./styles/App.css";
 import "./styles/bootstrap.css";
-import "./styles/responsive.css";
+ import "./styles/responsive.css";
 import "@shopify/polaris/dist/styles.css";
-import { dispatchAlert } from "./Actions/Locations";
+import {dispatchAlert} from "./Actions/Locations";
 import CarrierServiceAlert from "./components/CarrierServiceAlert";
 
 function App() {
@@ -44,7 +44,6 @@ function App() {
 
         // check app installation status
         if (Object.keys(params).length > 0) {
-            alert(1);
             dispatch(checkAppStatus(params));
 
             if (params["show_message"]) {
@@ -96,7 +95,7 @@ function App() {
         return (
             <Fragment>
                 <Frame>
-                    <Loading />
+                    <Loading/>
                 </Frame>
             </Fragment>
         );
@@ -106,15 +105,15 @@ function App() {
         <Fragment>
             <Fragment>
                 <Frame>
-                    <Sidebar />
+                    <Sidebar/>
                     <div className={"main_content"}>
                         <div className={"body-main"}>
                             {!isCarrierServiceRegistered.status && (
-                                <CarrierServiceAlert />
+                                <CarrierServiceAlert/>
                             )}
-                            <AppRoutes />
+                            <AppRoutes/>
                         </div>
-                        <Alert content="Alert Message" />
+                        <Alert content="Alert Message"/>
                     </div>
                 </Frame>
             </Fragment>

@@ -1,5 +1,4 @@
 const mix = require('laravel-mix');
-const path = require('path');
 
 /*
  |--------------------------------------------------------------------------
@@ -12,12 +11,6 @@ const path = require('path');
  |
  */
 
-
-module.exports = {
- resolve:{
-     preferRelative:"true"
- }
-};
 
 mix.js('resources/js/app.js', 'public/js')
     .react()

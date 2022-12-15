@@ -1,2 +1,2 @@
-require('./bootstrap');
-require('./src/index')
+// require('./bootstrap');
+require('./src/index');
