@@ -9,7 +9,7 @@ const InstallApp = () => {
   const installApp = useCallback((e) => {
     e.preventDefault();
 
-    const apiKey = `${process.env.REACT_APP_SHOPIFY_API_KEY}`,
+    const apiKey = `${process.env.MIX_REACT_APP_SHOPIFY_API_KEY}`,
       shopOrigin = shopOriginRef.current.value;
     const permissionUrl = `https://${shopOrigin}/admin/oauth/authorize?client_id=${apiKey}&scope=${process.env.REACT_APP_SHOPIFY_SCOPES}&redirect_uri=${process.env.REACT_APP_SHOPIFY_REDIRECT_URI}`;
 

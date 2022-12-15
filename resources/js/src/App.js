@@ -81,7 +81,7 @@ function App() {
         alert(1);
 
         if (appStatus.status && shopOrigin) {
-            alert(2);
+            alert(shopOrigin);
             dispatch(getPlans(shopOrigin));
             dispatch(getInstalledProviders(shopOrigin));
             dispatch(getProviders(shopOrigin));

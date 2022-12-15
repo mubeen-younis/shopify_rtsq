@@ -135,7 +135,7 @@ export const checkAppStatus = (params) => async (dispatch) => {
         dispatch(setAppStatus(true, 'App is already installed.'))
       }
     } else {
-      const permissionUrl = `https://${params.shop}/admin/oauth/authorize?client_id=${process.env.REACT_APP_SHOPIFY_API_KEY}&scope=${process.env.REACT_APP_SHOPIFY_SCOPES}&redirect_uri=${process.env.REACT_APP_SHOPIFY_REDIRECT_URI}`
+      const permissionUrl = `https://${params.shop}/admin/oauth/authorize?client_id=${process.env.MIX_REACT_APP_SHOPIFY_API_KEY}&scope=${process.env.REACT_APP_SHOPIFY_SCOPES}&redirect_uri=${process.env.REACT_APP_SHOPIFY_REDIRECT_URI}`
 
       if (window.top === window.self) {
         window.location.assign(permissionUrl)

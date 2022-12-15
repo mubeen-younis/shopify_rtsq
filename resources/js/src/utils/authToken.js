@@ -7,7 +7,7 @@ function attachBearerHeader(params) {
 	if (typeof params.dev_mode === 'undefined' || params?.dev_mode !== 'on') {
 		instance.interceptors.request.use(async config => {
 			const app = createApp({
-				apiKey: `${process.env.REACT_APP_SHOPIFY_API_KEY}`,
+				apiKey: `${process.env.MIX_REACT_APP_SHOPIFY_API_KEY}`,
 				shopOrigin: params.shop,
 				host: params.host,
 			})

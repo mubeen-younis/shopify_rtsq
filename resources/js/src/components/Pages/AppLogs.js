@@ -42,7 +42,7 @@ export default function AppLogs() {
           pagination.pageSize +
           `&sort_order=` +
           sortOrderCreated;
-        url = `${process.env.REACT_APP_SHOPIFY_API_URL}/api_logs?` + params;
+        url = `${process.env.MIX_REACT_APP_SHOPIFY_API_URL}/api_logs?` + params;
       }
       const { data } = await axios.get(url);
       updateTableState(data);

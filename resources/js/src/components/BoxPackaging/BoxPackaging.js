@@ -283,7 +283,7 @@ const BoxPackaging = () => {
   const redirectBack = () => {
     Redirect.create(
       createApp({
-        apiKey: `${process.env.REACT_APP_SHOPIFY_API_KEY}`,
+        apiKey: `${process.env.MIX_REACT_APP_SHOPIFY_API_KEY}`,
         host: params.host,
         shopOrigin: params.shop,
       })
