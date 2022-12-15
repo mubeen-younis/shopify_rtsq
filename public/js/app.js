@@ -37936,9 +37936,7 @@ function App() {
         dispatch((0,_Actions_Locations__WEBPACK_IMPORTED_MODULE_13__.dispatchAlert)(true, "FreightDesk Online is connected successfully.", "success"));
       }
     }
-    alert(1);
     if (appStatus.status && shopOrigin) {
-      alert(shopOrigin);
       dispatch((0,_Actions_Actions__WEBPACK_IMPORTED_MODULE_5__.getPlans)(shopOrigin));
       dispatch((0,_Actions_Providers__WEBPACK_IMPORTED_MODULE_3__.getInstalledProviders)(shopOrigin));
       dispatch((0,_Actions_Providers__WEBPACK_IMPORTED_MODULE_3__.getProviders)(shopOrigin));
