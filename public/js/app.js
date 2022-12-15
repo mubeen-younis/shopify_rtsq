@@ -35536,7 +35536,7 @@ module.exports = {
 /***/ ((__unused_webpack_module, __unused_webpack_exports, __webpack_require__) => {
 
 __webpack_require__(/*! ./bootstrap */ "./resources/js/bootstrap.js");
-__webpack_require__(/*! ./src/App */ "./resources/js/src/App.js");
+__webpack_require__(/*! ./src/index */ "./resources/js/src/index.js");
 
 /***/ }),
 
@@ -37953,6 +37953,7 @@ function App() {
 
     // check app installation status
     if (Object.keys(params).length > 0) {
+      alert(1);
       dispatch((0,_Actions_Actions__WEBPACK_IMPORTED_MODULE_5__.checkAppStatus)(params));
       if (params["show_message"]) {
         dispatch((0,_Actions_Locations__WEBPACK_IMPORTED_MODULE_13__.dispatchAlert)(true, "FreightDesk Online is connected successfully.", "success"));
@@ -38307,7 +38308,7 @@ var ErrorBoundary = /*#__PURE__*/function (_React$Component) {
             sectioned: true,
             children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("div", {
               style: {
-                textAlign: 'center'
+                textAlign: "center"
               },
               children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.DisplayText, {
                 size: "medium",
@@ -52904,7 +52905,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _styles_index_css__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ./styles/index.css */ "./resources/js/src/styles/index.css");
 /* harmony import */ var _components_Pages_AppLogs__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ./components/Pages/AppLogs */ "./resources/js/src/components/Pages/AppLogs.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-/* provided dependency */ var process = __webpack_require__(/*! process/browser.js */ "./node_modules/process/browser.js");
 
 
 
@@ -52930,7 +52930,7 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
-(axios__WEBPACK_IMPORTED_MODULE_2___default().defaults.baseURL) = "".concat(process.env.REACT_APP_SHOPIFY_API_URL);
+(axios__WEBPACK_IMPORTED_MODULE_2___default().defaults.baseURL) = "".concat("/api");
 var params = query_string__WEBPACK_IMPORTED_MODULE_4__.parse(window.location.search),
   instance = (0,_utils_authToken__WEBPACK_IMPORTED_MODULE_8__["default"])(params);
 react_dom__WEBPACK_IMPORTED_MODULE_1__.render( /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_19__.jsx)(react__WEBPACK_IMPORTED_MODULE_0__.StrictMode, {
@@ -52976,9 +52976,9 @@ react_dom__WEBPACK_IMPORTED_MODULE_1__.render( /*#__PURE__*/(0,react_jsx_runtime
               path: "/",
               children: Object.keys(params).length > 0 ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_19__.jsx)(_shopify_app_bridge_react__WEBPACK_IMPORTED_MODULE_24__.Provider, {
                 config: {
-                  apiKey: process.env.REACT_APP_SHOPIFY_API_KEY,
+                  apiKey: "5d1eba8f1de384e91fcb746274144b5d",
                   shopOrigin: params.shop,
-                  host: window.btoa(params.shop + '/admin')
+                  host: window.btoa(params.shop + "/admin")
                 },
                 children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_19__.jsx)(_App__WEBPACK_IMPORTED_MODULE_6__["default"], {})
               }) : /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_19__.jsx)(_App__WEBPACK_IMPORTED_MODULE_6__["default"], {})
@@ -52988,7 +52988,7 @@ react_dom__WEBPACK_IMPORTED_MODULE_1__.render( /*#__PURE__*/(0,react_jsx_runtime
       })
     })
   })
-}), document.getElementById('root'));
+}), document.getElementById("app"));
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (instance);
 
 /***/ }),

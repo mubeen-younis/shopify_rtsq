@@ -44,6 +44,7 @@ function App() {
 
         // check app installation status
         if (Object.keys(params).length > 0) {
+            alert(1);
             dispatch(checkAppStatus(params));
 
             if (params["show_message"]) {
