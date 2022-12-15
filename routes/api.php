@@ -29,7 +29,6 @@ Route::get('/api_logs', [\App\Http\Controllers\LogToDbController::class, 'getLog
 Route::get('/truncate_logs', [App\Http\Controllers\LogToDbController::class, 'truncateLogs']);
 
 
-
 Route::post('/install_app', [InstallationController::class, 'installApp']);
 Route::post('/install_app_from_shopify', [InstallationController::class, 'installAppFromShopify']);
 Route::post('/update_billing_status', [\App\Http\Controllers\PlansController::class, 'updateBillingStatus']);

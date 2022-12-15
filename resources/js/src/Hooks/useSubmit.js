@@ -1,0 +1,103 @@
+import { useCallback } from 'react'
+import { useSelector } from 'react-redux'
+
+const useSubmit = () => {
+	const { providerRoute, shopOrigin } = useSelector(state => state.app)
+
+	const capitalizeString = useCallback(str => {
+		return str[0].toUpperCase() + str.substring(1)
+	}, [])
+
+	const handleSubmit = useCallback(
+		(connection_settings, testType) => {
+			const keys = Object.keys(connection_settings)
+
+			for (const key of keys) {
+				let field = key,
+					str = ''
+
+				if (
+					connection_settings[key] &&
+					typeof connection_settings[key] === 'object' &&
+					Object.values(connection_settings[key]).includes('')
+				) {
+					str =
+						key === 'billing_address'
+							? 'Billing address'
+							: 'Physical address'
+
+					return {
+						settings: connection_settings,
+						error: true,
+						message: str + ' is required.',
+					}
+				}
+
+				if (
+					(connection_settings[key] === null ||
+						connection_settings[key] === '') &&
+					key !== 'third_party_account_number' &&
+					key !== 'hub_id' && key!=='client_secret'
+				) {
+					if (field.toLowerCase().includes('api'))
+						str = field = 'API ' + field.toLowerCase().substring(3)
+					if (field.toLowerCase().includes('id'))
+						str = field =
+							field
+								.toLowerCase()
+								.substring(0, field.indexOf('_') + 1) + ' ID'
+
+					if (field.indexOf('_') > 0) {
+						field = field.split('_')
+						str = capitalizeString(field[0])
+						field.shift()
+
+						for (const f of field) str += ' ' + f
+					} else if (!field.toLowerCase().includes('api'))
+						str = capitalizeString(field)
+
+					return {
+						settings: connection_settings,
+						error: true,
+						message: str + ' is required.',
+					}
+				}
+			}
+
+			let settings = {
+				...connection_settings,
+				store_url: shopOrigin,
+			}
+
+			if (testType === 1) {
+				delete settings?.installed_provider_id
+				settings = { ...settings, testType }
+			}
+
+			if (testType === null) {
+				settings.provider_id = providerRoute.id
+
+				if (providerRoute?.installed_provider_id) {
+					settings.installed_provider_id =
+						providerRoute.installed_provider_id
+					settings.action = 'edit_provider'
+				}
+			}
+
+			return {
+				settings,
+				error: false,
+			}
+		},
+		[
+			capitalizeString,
+			providerRoute.id,
+			providerRoute.installed_provider_id,
+			shopOrigin,
+		]
+	)
+
+	return handleSubmit
+}
+
+export default useSubmit

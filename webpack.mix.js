@@ -1,4 +1,5 @@
 const mix = require('laravel-mix');
+const path = require('path');
 
 /*
  |--------------------------------------------------------------------------
@@ -11,7 +12,15 @@ const mix = require('laravel-mix');
  |
  */
 
+
+module.exports = {
+ resolve:{
+     preferRelative:"true"
+ }
+};
+
 mix.js('resources/js/app.js', 'public/js')
-    .postCss('resources/css/app.css', 'public/css', [
-        //
-    ]);
+    .react()
+    .postCss('resources/css/app.css', 'public/css', [])
+    //
+    .setResourceRoot("/");

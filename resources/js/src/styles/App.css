@@ -1,0 +1,206 @@
+/* @import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;0,800;1,300;1,400;1,600;1,700;1,800&display=swap');
+body{
+  font-family: 'Open Sans', sans-serif;
+} */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.wrapper > div {
+  flex: 1;
+  position: relative;
+}
+.side_menu {
+  position: absolute;
+  width: 260px;
+  height: 100%;
+}
+.side_menu .Polaris-Navigation {
+  width: 100%;
+  min-width: 100%;
+}
+.main_content {
+  margin: 0 0 0 240px;
+}
+.banner_margin {
+  /*  margin-left: 150px;
+  margin-right: 150px; */
+}
+.app_name {
+  float: left;
+  width: 100%;
+  padding: 15px 20px;
+  border-bottom: 1px solid #ddd;
+}
+.app_title {
+  color: #999;
+}
+.top-nav {
+  float: left;
+  width: 100%;
+  padding: 0 15px;
+  border-bottom: 1px solid #ddd;
+}
+.top-nav .Polaris-Page__Content {
+  float: left;
+  width: 100%;
+  margin: 0;
+}
+.top-nav ul {
+  margin: 0;
+  padding: 0;
+}
+.top-nav li {
+  list-style: none;
+  float: left;
+  margin-right: 30px;
+}
+.top-nav li a {
+  text-decoration: none;
+  color: #999;
+  font-size: 16px;
+  outline: none;
+  font-weight: 600;
+  padding: 10px 0 15px 0;
+  display: block;
+  position: relative;
+}
+.top-nav li a:hover::after,
+.top-nav li a.is-active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: rgba(0, 128, 96, 1);
+}
+.top-nav li a.is-active {
+  color: rgba(0, 128, 96, 1);
+}
+.body-main {
+  float: left;
+  width: 100%;
+  padding: 20px;
+}
+.pricing-cards .Polaris-Card {
+  height: 100%;
+  position: relative;
+  padding-bottom: 60px;
+}
+.pricing-cards .Polaris-Card .Polaris-Card__Section {
+  padding-bottom: 0;
+}
+.pricing-cards .Polaris-Card__Section .Polaris-Button {
+  position: absolute;
+  bottom: 25px;
+  left: 9%;
+  width: 82%;
+}
+.pricing-cards .Polaris-Card__Header {
+  background-color: #f4f4f4;
+  padding: 2rem;
+  text-align: center;
+  border-bottom: 1px solid #ddd;
+}
+.pricing-cards .Polaris-Card__Header .Polaris-Heading {
+  font-size: 30px;
+}
+.pricing-cards .Polaris-List {
+  margin: 0 0 30px 0;
+}
+.pricing-cards .amount {
+  font-size: 35px;
+}
+.pricing-cards .amount sup {
+  font-size: 20px;
+  font-weight: normal;
+}
+.pricing-cards .currency {
+  font-size: 22px;
+}
+.pricing-cards .period {
+  margin: 5px 0 0 0;
+}
+.provider-list .Polaris-ResourceItem__Content {
+  text-align: right;
+}
+.provider-list .Polaris-ResourceItem__ListItem,
+.provider-list
+  .Polaris-ResourceItem__ListItem:last-of-type
+  .Polaris-ResourceItem__ItemWrapper {
+  border-radius: 0 !important;
+}
+.provider-list .Polaris-ResourceItem__Content .mt-3 {
+  margin-top: 0 !important;
+}
+.provider-content-area {
+  margin-top: 20px;
+}
+.full-width {
+  float: left;
+  width: 100%;
+}
+.Polaris-PageActions {
+  border-top: none !important;
+}
+.Polaris-Filters-ConnectedFilterControl--onlyButtonVisible {
+  display: none;
+}
+
+.Polaris-ResourceItem__Container {
+  align-items: center !important;
+  border: none !important;
+}
+
+.provider_action > * {
+  flex: 1 !important;
+  width: 50%;
+}
+
+.postal_codes:focus {
+  border: 2px solid rgba(69, 143, 255, 1);
+}
+
+.postal_codes:focus-within {
+  border: 2px solid rgba(69, 143, 255, 1);
+}
+
+.Polaris-FormLayout--grouped
+  .Polaris-FormLayout__Items
+  .Polaris-FormLayout__Item
+  .btns-div {
+  display: 'flex';
+  justify-content: 'flex-end';
+  align-items: 'center';
+  margin-top: '5px';
+}
+
+.Polaris-DataTable__Cell {
+  padding: 1.2rem;
+  white-space: normal;
+  text-align: left;
+  transition: background-color 0.2s ease-in-out;
+}
+.add-space-bw {
+  margin-left: 0.5rem;
+  margin-right: 0.5rem;
+}
+.action-inline {
+  display: inline-flex;
+}
+@media print {
+  @page {
+    margin-left: 0.5in;
+    margin-right: 0.5in;
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+}
