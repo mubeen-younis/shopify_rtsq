@@ -1,9 +1,9 @@
 import { Fragment } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Modal } from '@shopify/polaris'
-import { toggleModalDisplay } from 'Actions/Locations'
-import { deleteLocation } from 'Actions/Locations'
-import ModalWrapper from './utils/ModalComponent'
+import { toggleModalDisplay } from '../Actions/Locations'
+import { deleteLocation } from '../Actions/Locations'
+import ModalWrapper from '../utils/ModalComponent'
 
 const LocationModals = () => {
 	const dispatch = useDispatch()

@@ -1,37 +1,37 @@
-import CDNConnectionSettings from './components/installed_providers/CDN/ConnectionSettings'
-import FedexConnectionSettings from './components/installed_providers/Fedex/ConnectionSettings'
-import TMSConnectionSettings from './components/installed_providers/GainConsulting/ConnectionSettings'
-import EstesConnectionSettings from './components/installed_providers/Estes/ConnectionSettings'
-import FedexSmallConnectionSettings from './components/installed_providers/FedexSmall/ConnectionSettings'
-import SaiaConnectionSettings from './components/installed_providers/Saia/ConnectionSettings'
-import DayLightConnectionSettings from './components/installed_providers/DayLight/ConnectionSettings'
-import TQLConnectionSettings from './components/installed_providers/TQL/ConnectionSettings'
-import FreightQuoteConnectionSettings from './components/installed_providers/FreightQuoteLtl/ConnectionSettings'
-import TrinetConnectionSettings from './components/installed_providers/Trinet/ConnectionSettings'
-import RedHawkConnectionSettings from './components/installed_providers/Redhawk/ConnectionSettings'
-import EchoLogisticsConnectionSettings from './components/installed_providers/EchoLogistics/ConnectionSettings'
-import UPSConnectionSettings from './components/installed_providers/UpsSmall/ConnectionSettings'
-import USPSConnectionSettings from './components/installed_providers/USPS/ConnectionSettings'
+import CDNConnectionSettings from '../components/installed_providers/CDN/ConnectionSettings'
+import FedexConnectionSettings from '../components/installed_providers/Fedex/ConnectionSettings'
+import TMSConnectionSettings from '../components/installed_providers/GainConsulting/ConnectionSettings'
+import EstesConnectionSettings from '../components/installed_providers/Estes/ConnectionSettings'
+import FedexSmallConnectionSettings from '../components/installed_providers/FedexSmall/ConnectionSettings'
+import SaiaConnectionSettings from '../components/installed_providers/Saia/ConnectionSettings'
+import DayLightConnectionSettings from '../components/installed_providers/DayLight/ConnectionSettings'
+import TQLConnectionSettings from '../components/installed_providers/TQL/ConnectionSettings'
+import FreightQuoteConnectionSettings from '../components/installed_providers/FreightQuoteLtl/ConnectionSettings'
+import TrinetConnectionSettings from '../components/installed_providers/Trinet/ConnectionSettings'
+import RedHawkConnectionSettings from '../components/installed_providers/Redhawk/ConnectionSettings'
+import EchoLogisticsConnectionSettings from '../components/installed_providers/EchoLogistics/ConnectionSettings'
+import UPSConnectionSettings from '../components/installed_providers/UpsSmall/ConnectionSettings'
+import USPSConnectionSettings from '../components/installed_providers/USPS/ConnectionSettings'
 
-import slugs from 'Constants/constants'
+import slugs from '../Constants/constants'
 
 export const providerComponent = slug => {
-	const providerComponents = [
-		<FedexConnectionSettings />,
-		<TMSConnectionSettings />,
-		<CDNConnectionSettings />,
-		<EstesConnectionSettings />,
-		<FedexSmallConnectionSettings />,
-		<SaiaConnectionSettings />,
-		<DayLightConnectionSettings />,
-		<TQLConnectionSettings />,
-		<FreightQuoteConnectionSettings />,
-		<TrinetConnectionSettings />,
-		<RedHawkConnectionSettings />,
-		<EchoLogisticsConnectionSettings />,
-		<UPSConnectionSettings />,
-		<USPSConnectionSettings />,
-	]
+    const providerComponents = [
+        <FedexConnectionSettings/>,
+        <TMSConnectionSettings/>,
+        <CDNConnectionSettings/>,
+        <EstesConnectionSettings/>,
+        <FedexSmallConnectionSettings/>,
+        <SaiaConnectionSettings/>,
+        <DayLightConnectionSettings/>,
+        <TQLConnectionSettings/>,
+        <FreightQuoteConnectionSettings/>,
+        <TrinetConnectionSettings/>,
+        <RedHawkConnectionSettings/>,
+        <EchoLogisticsConnectionSettings/>,
+        <UPSConnectionSettings/>,
+        <USPSConnectionSettings/>,
+    ]
 
-	return providerComponents[Object.values(slugs).indexOf(slug)]
+    return providerComponents[Object.values(slugs).indexOf(slug)]
 }

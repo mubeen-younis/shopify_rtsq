@@ -7,7 +7,7 @@ import {
 	TextField,
 } from '@shopify/polaris'
 import { useCallback, useEffect, useState } from 'react'
-import descriptions from 'Constants/descriptions'
+import descriptions from '../../../Constants/descriptions'
 
 const initialState = {
 	standard_enabled: false,

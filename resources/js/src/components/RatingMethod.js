@@ -1,6 +1,6 @@
 import { Card, Select, TextField, Layout, FormLayout } from '@shopify/polaris'
-import SLUGS from 'Constants/constants'
-import DESCRIPTIONS from 'Constants/descriptions'
+import SLUGS from '../Constants/constants'
+import DESCRIPTIONS from '../Constants/descriptions'
 import ServicesLevel from './installed_providers/TQL/ServicesLevel'
 
 const RatingMethod = ({
@@ -13,7 +13,7 @@ const RatingMethod = ({
 }) => {
 
 
-	
+
 	const options = [
 		{ label: 'Cheapest', value: '1' },
 		{ label: 'Cheapest Options', value: '2' },

@@ -1,6 +1,6 @@
 import { useSelector } from 'react-redux'
 import { Layout, Card, FormLayout, Checkbox } from '@shopify/polaris'
-import DESCRIPTIONS from 'Constants/descriptions'
+import DESCRIPTIONS from '../Constants/descriptions'
 
 const LiftGate = ({ handleChange, state }) => {
 	const { radSettings } = useSelector(state => state.app)

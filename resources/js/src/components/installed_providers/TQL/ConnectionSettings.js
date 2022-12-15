@@ -9,8 +9,8 @@ import {
 	Thumbnail,
 	Spinner,
 } from '@shopify/polaris'
-import { saveProviderConnectionSettings } from './../../../Actions/Providers'
-import { dispatchAlert } from './../../../Actions/Locations'
+import { saveProviderConnectionSettings } from '../../../Actions/Providers'
+import { dispatchAlert } from '../../../Actions/Locations'
 import useSubmit from './../../../Hooks/useSubmit'
 
 function ConnectionSettinngs() {

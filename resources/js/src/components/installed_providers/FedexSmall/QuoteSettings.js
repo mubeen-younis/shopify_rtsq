@@ -14,7 +14,7 @@ import AnimateHeight from 'react-animate-height';
 import DomesticServices from './Services/DomesticServices';
 import InternationalServices from './Services/InternationalServices';
 import OneRateServices from './Services/OneRateServices';
-import { nonNegaiveValue, percentageValue } from './utils/helper';
+import { nonNegaiveValue, percentageValue } from '../../../utils/helper';
 
 export const markups = {
   GROUND_HOME_DELIVERY_mark: '',

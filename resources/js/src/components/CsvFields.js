@@ -1,7 +1,7 @@
 import { Select, TextContainer, FormLayout, Stack, Button } from '@shopify/polaris'
 import { useCallback } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { toggleModalDisplay, dispatchAlert } from 'Actions/Locations'
+import { toggleModalDisplay, dispatchAlert } from '../Actions/Locations'
 
 const CsvFields = ({ fields, setFields }) => {
 	const { csv_data } = useSelector(state => state.app)

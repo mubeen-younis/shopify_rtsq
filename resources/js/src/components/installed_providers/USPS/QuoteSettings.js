@@ -9,7 +9,7 @@ import {
 } from '@shopify/polaris';
 import DomesticServices from './Services/DomesticServices';
 import InternationalServices from './Services/InternationalServices';
-import { percentageValue } from './utils/helper';
+import { percentageValue } from '../../../utils/helper';
 
 export const markups = {
   FCM_mark: '',

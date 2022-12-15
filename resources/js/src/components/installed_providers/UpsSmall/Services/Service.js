@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from 'react'
 import { Stack, Checkbox, TextField } from '@shopify/polaris'
-import { markups } from './../../../components//installed_providers/UpsSmall/QuoteSettings'
+import { markups } from '../../../../components/installed_providers/UpsSmall/QuoteSettings'
 
 const helpText = 'Markup (e.g Currency 1.00 or percentage 5%)',
 	placeholder = 'Markup'

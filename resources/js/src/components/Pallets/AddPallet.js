@@ -8,12 +8,12 @@ import {
   Loading,
   Form,
 } from '@shopify/polaris';
-import { dispatchAlert, toggleModalDisplay } from 'Actions/Locations';
-import ModalWrapper from './utils/ModalComponent';
-import STATES from 'Constants/states';
-import PageSkeleton from './components/PageSkeleton';
-import { addPallet, deletePallet } from 'Actions/PalletsAction';
-import { nonNegaiveValue } from './utils/helper';
+import { dispatchAlert, toggleModalDisplay } from '../../Actions/Locations';
+import ModalWrapper from '../../utils/ModalComponent';
+import STATES from '../../Constants/states';
+import PageSkeleton from '../../components/PageSkeleton';
+import { addPallet, deletePallet } from '../../Actions/PalletsAction';
+import { nonNegaiveValue } from '../../utils/helper';
 
 const AddPallet = ({ boxState, setBoxState }) => {
   const { modal, alertMessageType, shopOrigin } = useSelector(

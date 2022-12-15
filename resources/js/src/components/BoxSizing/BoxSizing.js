@@ -22,7 +22,7 @@ import {
 	toggleBoxSizeAvailability,
 } from './../../Actions/BoxSizing'
 import PageSkeleton from './../../components/PageSkeleton'
-import axios from 'index'
+import axios from '../../index'
 
 const rowTypes = [
 	'text',

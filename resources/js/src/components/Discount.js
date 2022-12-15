@@ -7,7 +7,7 @@ import {
 	Tooltip,
 	Button,
 } from '@shopify/polaris'
-import SLUGS from 'Constants/constants'
+import SLUGS from '../Constants/constants'
 
 const option1 = (
 		<p>

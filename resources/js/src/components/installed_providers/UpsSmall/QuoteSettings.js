@@ -14,7 +14,7 @@ import CutOffTime from './../../../components//CutOffTime';
 import GroundTransit from './../../../components//GroundTransit';
 import HazardousMaterial from './../../../components//HazardousMaterial';
 import ContractServices from './Services/ContractServices';
-import { percentageValue } from './utils/helper';
+import { percentageValue } from '../../../utils/helper';
 
 const prefix = 'shopify_UPS_';
 

@@ -14,7 +14,7 @@ import {
 } from '@shopify/polaris';
 import axios from 'axios';
 import qs from 'query-string';
-import ProductVariant from './components/Product Settings/ProductVariant';
+import ProductVariant from '../../components/Product Settings/ProductVariant';
 
 const ProductSettings = () => {
   const [dropships, setDropships] = useState(null);

@@ -11,13 +11,13 @@ import {
   Loading,
   Page,
 } from '@shopify/polaris';
-import { dispatchAlert, toggleModalDisplay } from 'Actions/Locations';
+import { dispatchAlert, toggleModalDisplay } from '../../Actions/Locations';
 import { useDispatch, useSelector } from 'react-redux';
-import STATES from 'Constants/states';
-import { togglePalletAvailability } from 'Actions/PalletsAction';
-import PageSkeleton from './components/PageSkeleton';
-import axios from 'index';
-import { getPallets, savePalletSettings } from 'Actions/PalletsAction';
+import STATES from '../../Constants/states';
+import { togglePalletAvailability } from '../../Actions/PalletsAction';
+import PageSkeleton from '../../components/PageSkeleton';
+import axios from '../../index';
+import { getPallets, savePalletSettings } from '../../Actions/PalletsAction';
 import AddPallet from './AddPallet';
 
 const rowTypes = [

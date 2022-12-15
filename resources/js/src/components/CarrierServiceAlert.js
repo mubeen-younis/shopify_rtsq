@@ -1,5 +1,5 @@
 import { Banner, Page, ProgressBar } from '@shopify/polaris'
-import { registerCarrierService } from 'Actions/Actions'
+import { registerCarrierService } from '../Actions/Actions'
 import React, { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 

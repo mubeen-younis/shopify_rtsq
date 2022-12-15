@@ -7,7 +7,7 @@ import {
   TextField,
 } from '@shopify/polaris';
 import React, { useCallback } from 'react';
-import { nonNegaiveValue } from './utils/helper';
+import { nonNegaiveValue } from '../utils/helper';
 
 const CutOffTime = ({ state, handleChange, setQuoteSettingsState }) => {
   const weekDaysMarkup = useCallback(

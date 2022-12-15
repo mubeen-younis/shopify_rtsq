@@ -1,8 +1,8 @@
 import { Fragment } from 'react';
 
 import { Layout, Card, FormLayout, TextField } from '@shopify/polaris';
-import DESCRIPTIONS from 'Constants/descriptions';
-import SLUGS from 'Constants/constants';
+import DESCRIPTIONS from '../Constants/descriptions';
+import SLUGS from '../Constants/constants';
 
 const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
   return (

@@ -9,7 +9,7 @@ import {
   Button,
   TextField,
 } from '@shopify/polaris';
-import { appBridgeRedirect } from './utils/appBridge';
+import { appBridgeRedirect } from '../../utils/appBridge';
 import SmallBoxSize from './SmallBoxSize';
 import PalletSettings from './PalletSettings';
 

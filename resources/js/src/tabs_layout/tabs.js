@@ -1,8 +1,8 @@
 import { useState, useCallback, useEffect } from 'react'
 import { Tabs, Page, Card } from '@shopify/polaris'
-import QuoteSettings from './components/QuoteSettings'
-import Carriers from './components/Carriers'
-import slugs from 'Constants/constants'
+import QuoteSettings from '../components/QuoteSettings'
+import Carriers from '../components/Carriers'
+import slugs from '../Constants/constants'
 import '@shopify/polaris/dist/styles.css'
 
 function TabsLayout({ slug, id }) {

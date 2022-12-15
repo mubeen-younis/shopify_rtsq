@@ -6,7 +6,7 @@ import Fedex from './Services/Fedex';
 import Purolator from './Services/Purolator';
 import DeliveryEstimateOptions from './../../../components//DeliveryEstimateOptions';
 import CutOffTime from './../../../components//CutOffTime';
-import { percentageValue } from './utils/helper';
+import { percentageValue } from '../../../utils/helper';
 
 const initialSettings = {
     services: {

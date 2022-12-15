@@ -6,7 +6,7 @@ import {
   TextField,
 } from '@shopify/polaris';
 import React from 'react';
-import { nonDecimalValue, nonNegaiveValue } from './utils/helper';
+import { nonDecimalValue, nonNegaiveValue } from '../utils/helper';
 
 const GroundTransit = ({ state, handleChange }) => {
   return (

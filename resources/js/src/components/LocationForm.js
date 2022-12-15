@@ -14,10 +14,10 @@ import {
   Tag,
   Tooltip,
 } from '@shopify/polaris';
-import { dispatchAlert, toggleModalDisplay } from 'Actions/Locations';
-import ModalWrapper from './utils/ModalComponent';
-import useFocus from 'Hooks/useFocus';
-import { nonNegaiveValue } from './utils/helper';
+import { dispatchAlert, toggleModalDisplay } from '../Actions/Locations';
+import ModalWrapper from '../utils/ModalComponent';
+import useFocus from '../Hooks/useFocus';
+import { nonNegaiveValue } from '../utils/helper';
 
 const sp_tool_tip = (
   <p>

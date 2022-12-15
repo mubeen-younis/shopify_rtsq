@@ -6,7 +6,7 @@ import {
   TextField,
 } from '@shopify/polaris';
 import React from 'react';
-import { nonNegaiveValue } from './utils/helper';
+import { nonNegaiveValue } from '../utils/helper';
 
 const HazardousMaterial = ({ state, handleChange }) => {
   return (

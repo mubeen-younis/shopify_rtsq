@@ -11,9 +11,9 @@ import {
 	// List,
 } from '@shopify/polaris'
 import { useDispatch, useSelector } from 'react-redux'
-import PageSkeleton from './components/PageSkeleton'
+import PageSkeleton from '../components/PageSkeleton'
 import { useEffect } from 'react'
-import { saveEnabledProviders } from 'Actions/Carrriers'
+import { saveEnabledProviders } from '../Actions/Carrriers'
 
 const Carriers = ({ slug, id }) => {
 	const { carriers, installedCarriers } = useSelector(state => state.app)
