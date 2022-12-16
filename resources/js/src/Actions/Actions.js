@@ -1,258 +1,257 @@
 import axios from 'axios'
 import instance from '../index'
-import { appBridgeRedirect } from '../utils/appBridge'
-import { dispatchAlert } from './Locations'
+import {appBridgeRedirect} from '../utils/appBridge'
+import {dispatchAlert} from './Locations'
 
 export const redirectApp = (params) => async (dispatch) => {
-  if (params?.code) {
-    try {
-      const res = await axios.post('/install_app', { ...params })
+    if (params?.code) {
+        try {
+            const res = await axios.post('/install_app', {...params})
 
-      dispatch({ type: 'SET_STORE_CREDENTIALS', payload: params })
+            dispatch({type: 'SET_STORE_CREDENTIALS', payload: params})
 
-      if (!res.data.error) {
-        console.error(res.data.error)
-      }
+            if (!res.data.error) {
+                console.error(res.data.error)
+            }
 
-      appBridgeRedirect(params, 'APP', '/')
-    } catch (err) {
-      console.error(err)
-      appBridgeRedirect(params, 'APP', '/')
+            appBridgeRedirect(params, 'APP', '/')
+        } catch (err) {
+            console.error(err)
+            appBridgeRedirect(params, 'APP', '/')
+        }
     }
-  }
 }
 
 export const getPlans = (store_url) => async (dispatch) => {
-  try {
-    const res = await instance.get(`/get_plans?store_url=${store_url}`)
+    try {
+        const res = await instance.get(`/get_plans?store_url=${store_url}`)
 
-    dispatch({
-      type: 'GET_PLANS',
-      payload: res.data,
-    })
-  } catch (error) {
-    dispatch({
-      type: 'GET_PLANS',
-      payload: [],
-    })
-  }
+        dispatch({
+            type: 'GET_PLANS',
+            payload: res.data,
+        })
+    } catch (error) {
+        dispatch({
+            type: 'GET_PLANS',
+            payload: [],
+        })
+    }
 }
 
 export const getCarrierServiceStatus = (store_url) => async (dispatch) => {
-  try {
-    const res = await instance.get(
-      `/is_carrier_service_registered?store_url=${store_url}`
-    )
-    dispatch({
-      type: 'REGISTER_CARRIER_SERVICE',
-      payload: { status: res.data?.error, loader: false },
-    })
-  } catch (error) {
-    dispatch({
-      type: 'REGISTER_CARRIER_SERVICE',
-      payload: { status: true, loader: false },
-    })
-  }
+    try {
+        const res = await instance.get(
+            `/is_carrier_service_registered?store_url=${store_url}`
+        )
+        dispatch({
+            type: 'REGISTER_CARRIER_SERVICE',
+            payload: {status: res.data?.error, loader: false},
+        })
+    } catch (error) {
+        dispatch({
+            type: 'REGISTER_CARRIER_SERVICE',
+            payload: {status: true, loader: false},
+        })
+    }
 }
 
 export const registerCarrierService = (store_url) => async (dispatch) => {
-  try {
-    const res = await instance.post(`/register_carrier_service`, {
-      store_url: store_url,
-    })
-    if (!res.data.error) {
-      dispatch({
-        type: 'REGISTER_CARRIER_SERVICE',
-        payload: { status: true, loader: false },
-      })
-    } else {
-      dispatch({
-        type: 'REGISTER_CARRIER_SERVICE',
-        payload: { status: false, loader: false },
-      })
+    try {
+        const res = await instance.post(`/register_carrier_service`, {
+            store_url: store_url,
+        })
+        if (!res.data.error) {
+            dispatch({
+                type: 'REGISTER_CARRIER_SERVICE',
+                payload: {status: true, loader: false},
+            })
+        } else {
+            dispatch({
+                type: 'REGISTER_CARRIER_SERVICE',
+                payload: {status: false, loader: false},
+            })
+        }
+        dispatch(
+            dispatchAlert(
+                res.data?.error,
+                res.data?.message,
+                res.data?.error ? 'error' : 'success'
+            )
+        )
+    } catch (error) {
+        dispatch({
+            type: 'REGISTER_CARRIER_SERVICE',
+            payload: {status: false, loader: false},
+        })
+        dispatch(dispatchAlert(true, 'Something went wrong! try again.', 'error'))
     }
-    dispatch(
-      dispatchAlert(
-        res.data?.error,
-        res.data?.message,
-        res.data?.error ? 'error' : 'success'
-      )
-    )
-  } catch (error) {
-    dispatch({
-      type: 'REGISTER_CARRIER_SERVICE',
-      payload: { status: false, loader: false },
-    })
-    dispatch(dispatchAlert(true, 'Something went wrong! try again.', 'error'))
-  }
 }
 
 export const chargePlan = (plan_id, shop, host) => async (dispatch) => {
-  try {
-    dispatch(dispatchAlert(false, null, 'loading'))
+    try {
+        dispatch(dispatchAlert(false, null, 'loading'))
 
-    const { data } = await instance.post('/charge_plan', {
-      plan_id,
-      shop,
-    })
+        const {data} = await instance.post('/charge_plan', {
+            plan_id,
+            shop,
+        })
 
-    if (!data.error) {
-      dispatch(dispatchAlert(false, '', null))
+        if (!data.error) {
+            dispatch(dispatchAlert(false, '', null))
+            if (window.top === window.self) {
+                window.location.assign(data.confirmation_url)
+            } else {
+                appBridgeRedirect({shop, host}, 'REMOTE', data.confirmation_url)
+            }
+        }
 
-      if (window.top === window.self) {
-        window.location.assign(data.confirmation_url)
-      } else {
-        appBridgeRedirect({ shop, host }, 'REMOTE', data.confirmation_url)
-      }
+        dispatch(
+            dispatchAlert(data.error, data.message, data.error ? 'error' : 'success')
+        )
+    } catch (err) {
+        dispatch(dispatchAlert(true, 'Something went wrong! try again.', 'error'))
     }
-
-    dispatch(
-      dispatchAlert(data.error, data.message, data.error ? 'error' : 'success')
-    )
-  } catch (err) {
-    dispatch(dispatchAlert(true, 'Something went wrong! try again.', 'error'))
-  }
 }
 
 export const completeCharge = async (params, host) => {
-  try {
-    const res = await axios.post('/update_billing_status', params)
+    try {
+        const res = await axios.post('/update_billing_status', params)
 
-    if (!res.data.error) {
-      appBridgeRedirect({ shop: params.shop, host }, 'APP', '/')
+        if (!res.data.error) {
+            appBridgeRedirect({shop: params.shop, host}, 'APP', '/')
+        }
+    } catch (err) {
+        console.error(err)
     }
-  } catch (err) {
-    console.error(err)
-  }
 }
 
 export const checkAppStatus = (params) => async (dispatch) => {
-  try {
-    if (params.session) {
-      const { data } = await axios.post('validate_incoming_request', params)
+    try {
+        if (params.session) {
+            const {data} = await axios.post('validate_incoming_request', params)
 
-      if (!data.error) {
-        dispatch(setAppStatus(true, 'App is already installed.'))
-      }
-    } else {
-      const permissionUrl = `https://${params.shop}/admin/oauth/authorize?client_id=${process.env.MIX_REACT_APP_SHOPIFY_API_KEY}&scope=${process.env.REACT_APP_SHOPIFY_SCOPES}&redirect_uri=${process.env.REACT_APP_SHOPIFY_REDIRECT_URI}`
+            if (!data.error) {
+                dispatch(setAppStatus(true, 'App is already installed.'))
+            }
+        } else {
+            const permissionUrl = `https://${params.shop}/admin/oauth/authorize?client_id=${process.env.MIX_REACT_APP_SHOPIFY_API_KEY}&scope=${process.env.MIX_REACT_APP_SHOPIFY_SCOPES}&redirect_uri=${process.env.MIX_REACT_APP_SHOPIFY_REDIRECT_URI}`
 
-      if (window.top === window.self) {
-        window.location.assign(permissionUrl)
-      } else {
-        appBridgeRedirect(params, 'REMOTE', permissionUrl)
-      }
+            if (window.top === window.self) {
+                window.location.assign(permissionUrl)
+            } else {
+                appBridgeRedirect(params, 'REMOTE', permissionUrl)
+            }
+        }
+    } catch (err) {
+        console.error('App installation error', err)
+        dispatch(setAppStatus(false, 'Something went wrong!'))
     }
-  } catch (err) {
-    console.error('App installation error', err)
-    dispatch(setAppStatus(false, 'Something went wrong!'))
-  }
 }
 
 export const setAppStatus = (status, message) => {
-  return {
-    type: 'SET_APP_STATUS',
-    payload: {
-      status,
-      message,
-    },
-  }
+    return {
+        type: 'SET_APP_STATUS',
+        payload: {
+            status,
+            message,
+        },
+    }
 }
 
 export const connectFdo = (store_url, host, company_id) => async (dispatch) => {
-  try {
-    dispatch(dispatchAlert(false, null, 'loading'))
+    try {
+        dispatch(dispatchAlert(false, null, 'loading'))
 
-    const { data } = await instance.post('/connect_fdo', {
-      store_url,
-      company_id,
-    })
+        const {data} = await instance.post('/connect_fdo', {
+            store_url,
+            company_id,
+        })
 
-    if (!data.error) {
-      appBridgeRedirect(
-        {
-          shop: store_url,
-          host,
-        },
-        'REMOTE',
-        data.data.external_url
-      )
+        if (!data.error) {
+            appBridgeRedirect(
+                {
+                    shop: store_url,
+                    host,
+                },
+                'REMOTE',
+                data.data.external_url
+            )
+        }
+
+        dispatch(
+            dispatchAlert(
+                data.error,
+                data?.message,
+                data?.error ? 'error' : 'success'
+            )
+        )
+    } catch (err) {
+        console.error(err)
     }
-
-    dispatch(
-      dispatchAlert(
-        data.error,
-        data?.message,
-        data?.error ? 'error' : 'success'
-      )
-    )
-  } catch (err) {
-    console.error(err)
-  }
 }
 
 export const setSyncProductsStatus = (store_url) => async (dispatch) => {
-  try {
-    const { data } = await instance.get(
-      `is_eniture_app_installed?store_url=${store_url}`
-    )
+    try {
+        const {data} = await instance.get(
+            `is_eniture_app_installed?store_url=${store_url}`
+        )
 
-    if (!data.error) {
-      dispatch({
-        type: 'SET_SYNC_PRODUCTS_STATUS',
-        payload: true,
-      })
+        if (!data.error) {
+            dispatch({
+                type: 'SET_SYNC_PRODUCTS_STATUS',
+                payload: true,
+            })
+        }
+    } catch (err) {
+        dispatch({
+            type: 'SET_SYNC_PRODUCTS_STATUS',
+            payload: false,
+        })
     }
-  } catch (err) {
-    dispatch({
-      type: 'SET_SYNC_PRODUCTS_STATUS',
-      payload: false,
-    })
-  }
 }
 
 export const syncProducts = (store_url, reciever_email) => async (dispatch) => {
-  try {
-    dispatch(dispatchAlert(false, null, 'loading'))
+    try {
+        dispatch(dispatchAlert(false, null, 'loading'))
 
-    const { data } = await instance.post('sync_products', {
-      store_url,
-      reciever_email,
-    })
-    if (!data.error) {
-      dispatch({
-        type: 'SET_STORE_OWNER_INFO',
-        payload: {
-          email: reciever_email,
-          status: data.data.status,
-        },
-      })
+        const {data} = await instance.post('sync_products', {
+            store_url,
+            reciever_email,
+        })
+        if (!data.error) {
+            dispatch({
+                type: 'SET_STORE_OWNER_INFO',
+                payload: {
+                    email: reciever_email,
+                    status: data.data.status,
+                },
+            })
+        }
+
+        dispatch(
+            dispatchAlert(true, data.message, data.error ? 'error' : 'success')
+        )
+    } catch (err) {
+        dispatch(dispatchAlert(true, 'Something went wrong! try again.', 'error'))
     }
-
-    dispatch(
-      dispatchAlert(true, data.message, data.error ? 'error' : 'success')
-    )
-  } catch (err) {
-    dispatch(dispatchAlert(true, 'Something went wrong! try again.', 'error'))
-  }
 }
 
 export const getStoreOwnerInfo = (store_url) => async (dispatch) => {
-  try {
-    dispatch(dispatchAlert(false, null, 'loading'))
+    try {
+        dispatch(dispatchAlert(false, null, 'loading'))
 
-    const { data } = await instance.get(`sync_status?store_url=${store_url}`)
-    if (!data.error) {
-      dispatch({
-        type: 'SET_STORE_OWNER_INFO',
-        payload: data.data,
-      })
+        const {data} = await instance.get(`sync_status?store_url=${store_url}`)
+        if (!data.error) {
+            dispatch({
+                type: 'SET_STORE_OWNER_INFO',
+                payload: data.data,
+            })
+        }
+
+        dispatch(
+            dispatchAlert(data.error, data.message, data.error ? 'error' : 'success')
+        )
+    } catch (err) {
+        dispatch(dispatchAlert(true, 'Something went wrong! try again.', 'error'))
     }
-
-    dispatch(
-      dispatchAlert(data.error, data.message, data.error ? 'error' : 'success')
-    )
-  } catch (err) {
-    dispatch(dispatchAlert(true, 'Something went wrong! try again.', 'error'))
-  }
 }

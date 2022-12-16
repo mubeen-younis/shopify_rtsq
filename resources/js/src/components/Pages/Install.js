@@ -11,7 +11,7 @@ const InstallApp = () => {
 
     const apiKey = `${process.env.MIX_REACT_APP_SHOPIFY_API_KEY}`,
       shopOrigin = shopOriginRef.current.value;
-    const permissionUrl = `https://${shopOrigin}/admin/oauth/authorize?client_id=${apiKey}&scope=${process.env.REACT_APP_SHOPIFY_SCOPES}&redirect_uri=${process.env.REACT_APP_SHOPIFY_REDIRECT_URI}`;
+    const permissionUrl = `https://${shopOrigin}/admin/oauth/authorize?client_id=${apiKey}&scope=${process.env.MIX_REACT_APP_SHOPIFY_SCOPES}&redirect_uri=${process.env.MIX_REACT_APP_SHOPIFY_REDIRECT_URI}`;
 
     if (window.top === window.self) {
       window.location.assign(permissionUrl);

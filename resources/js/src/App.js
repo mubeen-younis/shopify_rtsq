@@ -39,6 +39,8 @@ function App() {
     } = useSelector((state) => state.app);
     const dispatch = useDispatch();
 
+    const shopifyParams = qs.parse(window.location.search);
+
     useEffect(() => {
         const params = qs.parse(window.location.search);
 
@@ -105,7 +107,7 @@ function App() {
         <Fragment>
             <Fragment>
                 <Frame>
-                    <Sidebar />
+                    <Sidebar shopifyParams={shopifyParams} />
                     <div className={"main_content"}>
                         <div className={"body-main"}>
                             {!isCarrierServiceRegistered.status && (

@@ -35567,7 +35567,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _index__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../index */ "./resources/js/src/index.js");
 /* harmony import */ var _utils_appBridge__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../utils/appBridge */ "./resources/js/src/utils/appBridge.js");
 /* harmony import */ var _Locations__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Locations */ "./resources/js/src/Actions/Locations.js");
-/* provided dependency */ var process = __webpack_require__(/*! process/browser.js */ "./node_modules/process/browser.js");
 function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
 function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; }, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) }), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; defineProperty(this, "_invoke", { value: function value(method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; } function maybeInvokeDelegate(delegate, context) { var methodName = context.method, method = delegate.iterator[methodName]; if (undefined === method) return context.delegate = null, "throw" === methodName && delegate.iterator["return"] && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method) || "return" !== methodName && (context.method = "throw", context.arg = new TypeError("The iterator does not provide a '" + methodName + "' method")), ContinueSentinel; var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) { if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; } return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), defineProperty(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (val) { var object = Object(val), keys = []; for (var key in object) { keys.push(key); } return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) { "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); } }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, "catch": function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
@@ -35872,7 +35871,7 @@ var checkAppStatus = function checkAppStatus(params) {
               _context7.next = 11;
               break;
             case 9:
-              permissionUrl = "https://".concat(params.shop, "/admin/oauth/authorize?client_id=").concat("5d1eba8f1de384e91fcb746274144b5d", "&scope=").concat(process.env.REACT_APP_SHOPIFY_SCOPES, "&redirect_uri=").concat(process.env.REACT_APP_SHOPIFY_REDIRECT_URI);
+              permissionUrl = "https://".concat(params.shop, "/admin/oauth/authorize?client_id=").concat("5d1eba8f1de384e91fcb746274144b5d", "&scope=").concat("read_products,read_content,read_orders,write_orders,read_draft_orders,write_draft_orders,read_checkouts,write_checkouts,read_shipping,write_shipping", "&redirect_uri=").concat("https://rtsq-api.eniture-dev3.com/oauth");
               if (window.top === window.self) {
                 window.location.assign(permissionUrl);
               } else {
@@ -37912,6 +37911,7 @@ function App() {
     appStatus = _useSelector.appStatus,
     isCarrierServiceRegistered = _useSelector.isCarrierServiceRegistered;
   var dispatch = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useDispatch)();
+  var shopifyParams = query_string__WEBPACK_IMPORTED_MODULE_2__.parse(window.location.search);
   (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
     var params = query_string__WEBPACK_IMPORTED_MODULE_2__.parse(window.location.search);
 
@@ -37958,7 +37958,9 @@ function App() {
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsx)(react__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
     children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsx)(react__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
       children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.Frame, {
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsx)(_components_Sidebar__WEBPACK_IMPORTED_MODULE_7__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsxs)("div", {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsx)(_components_Sidebar__WEBPACK_IMPORTED_MODULE_7__["default"], {
+          shopifyParams: shopifyParams
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsxs)("div", {
           className: "main_content",
           children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsxs)("div", {
             className: "body-main",
@@ -38569,7 +38571,7 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
-var AppRoutes = function AppRoutes() {
+var AppRoutes = function AppRoutes(props) {
   var _useSelector = (0,react_redux__WEBPACK_IMPORTED_MODULE_0__.useSelector)(function (state) {
       return state.app;
     }),
@@ -42512,7 +42514,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _shopify_app_bridge_actions__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @shopify/app-bridge/actions */ "./node_modules/@shopify/app-bridge/actions/index.js");
 /* harmony import */ var _shopify_app_bridge_actions__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_shopify_app_bridge_actions__WEBPACK_IMPORTED_MODULE_3__);
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-/* provided dependency */ var process = __webpack_require__(/*! process/browser.js */ "./node_modules/process/browser.js");
 
 
 
@@ -42525,7 +42526,7 @@ var InstallApp = function InstallApp() {
     e.preventDefault();
     var apiKey = "".concat("5d1eba8f1de384e91fcb746274144b5d"),
       shopOrigin = shopOriginRef.current.value;
-    var permissionUrl = "https://".concat(shopOrigin, "/admin/oauth/authorize?client_id=").concat(apiKey, "&scope=").concat(process.env.REACT_APP_SHOPIFY_SCOPES, "&redirect_uri=").concat(process.env.REACT_APP_SHOPIFY_REDIRECT_URI);
+    var permissionUrl = "https://".concat(shopOrigin, "/admin/oauth/authorize?client_id=").concat(apiKey, "&scope=").concat("read_products,read_content,read_orders,write_orders,read_draft_orders,write_draft_orders,read_checkouts,write_checkouts,read_shipping,write_shipping", "&redirect_uri=").concat("https://rtsq-api.eniture-dev3.com/oauth");
     if (window.top === window.self) {
       window.location.assign(permissionUrl);
     } else {
@@ -46160,9 +46161,9 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 
 
 
-var Sidebar = function Sidebar() {
+var Sidebar = function Sidebar(props) {
   var _installedProviders$f;
-  var _useState = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)('/plans'),
+  var _useState = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)("/plans"),
     _useState2 = _slicedToArray(_useState, 2),
     state = _useState2[0],
     setstate = _useState2[1];
@@ -46172,53 +46173,54 @@ var Sidebar = function Sidebar() {
     installedProviders = _useSelector.installedProviders,
     activePlan = _useSelector.activePlan,
     enitureAppsSync = _useSelector.enitureAppsSync;
+  var shopifyRequestParams = new URLSearchParams(props === null || props === void 0 ? void 0 : props.shopifyParams).toString();
   (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
-    setstate(activePlan ? '/providers' : '/plans');
+    setstate(activePlan ? "/providers" : "/plans");
   }, [activePlan, installedProviders]);
   var makeNavLinks = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function () {
     var navLinks = [{
-      label: 'Plans',
-      url: '/plans',
+      label: "Plans",
+      url: "/plans?" + shopifyRequestParams,
       icon: _shopify_polaris_icons__WEBPACK_IMPORTED_MODULE_3__.S
     }, {
-      label: 'Providers',
-      url: '/providers',
+      label: "Providers",
+      url: "/providers?" + shopifyRequestParams,
       icon: _shopify_polaris_icons__WEBPACK_IMPORTED_MODULE_4__.S
     }, {
-      label: 'Warehouses',
-      url: '/locations',
+      label: "Warehouses",
+      url: "/locations?" + shopifyRequestParams,
       icon: _shopify_polaris_icons__WEBPACK_IMPORTED_MODULE_5__.S
     }, {
-      label: 'Address Type Settings',
-      url: '/rad',
+      label: "Address Type Settings",
+      url: "/rad?" + shopifyRequestParams,
       icon: _shopify_polaris_icons__WEBPACK_IMPORTED_MODULE_6__.S
     }, {
-      label: 'Box Sizes',
-      url: '/box_sizes',
+      label: "Box Sizes",
+      url: "/box_sizes?" + shopifyRequestParams,
       icon: _shopify_polaris_icons__WEBPACK_IMPORTED_MODULE_7__.S
     }, {
-      label: 'Pallets',
-      url: '/pallets',
+      label: "Pallets",
+      url: "/pallets?" + shopifyRequestParams,
       icon: _shopify_polaris_icons__WEBPACK_IMPORTED_MODULE_8__.S
     }, {
-      label: 'Sync Products',
-      url: '/sync_products',
+      label: "Sync Products",
+      url: "/sync_products",
       icon: _shopify_polaris_icons__WEBPACK_IMPORTED_MODULE_9__.S
     }, {
-      label: 'Import CSV',
-      url: '/import_csv',
+      label: "Import CSV",
+      url: "/import_csv?" + shopifyRequestParams,
       icon: _shopify_polaris_icons__WEBPACK_IMPORTED_MODULE_10__.S
     }, {
-      label: 'FreightDesk Online',
-      url: '/fdo',
+      label: "FreightDesk Online",
+      url: "/fdo?" + shopifyRequestParams,
       icon: _shopify_polaris_icons__WEBPACK_IMPORTED_MODULE_11__.S
     }, {
-      label: 'User Guide',
-      url: '/user_guide',
+      label: "User Guide",
+      url: "/user_guide?" + shopifyRequestParams,
       icon: _shopify_polaris_icons__WEBPACK_IMPORTED_MODULE_12__.S
     }, {
-      label: 'Support',
-      url: '/support',
+      label: "Support",
+      url: "/support?" + shopifyRequestParams,
       icon: _shopify_polaris_icons__WEBPACK_IMPORTED_MODULE_13__.S
     }];
     var smallProviderInstalled = installedProviders.some(function (ip) {
@@ -46229,17 +46231,17 @@ var Sidebar = function Sidebar() {
     });
     if (!smallProviderInstalled) {
       navLinks = navLinks.filter(function (navLink) {
-        return navLink.label != 'Box Sizes';
+        return navLink.label != "Box Sizes";
       });
     }
     if (!ltlProviderInstalled) {
       navLinks = navLinks.filter(function (navLink) {
-        return navLink.label != 'Pallets';
+        return navLink.label != "Pallets";
       });
     }
     if (!enitureAppsSync) {
       navLinks = navLinks.filter(function (navLink) {
-        return navLink.label != 'Sync Products';
+        return navLink.label != "Sync Products";
       });
     }
     return navLinks.map(function (link) {
@@ -46249,23 +46251,23 @@ var Sidebar = function Sidebar() {
         icon: link.icon,
         selected: state === link.url,
         onClick: function onClick() {
-          return setstate(link.url);
+          setstate(link.url);
         }
       };
     });
   }, [enitureAppsSync, installedProviders, state]);
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("div", {
-    className: 'side_menu',
+    className: "side_menu",
     children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.Navigation, {
       location: window.location.pathname,
       children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.Navigation.Section, {
         items: activePlan ? makeNavLinks() : [{
-          url: '/plans',
-          label: 'Plans',
+          url: "/plans",
+          label: "Plans",
           icon: _shopify_polaris_icons__WEBPACK_IMPORTED_MODULE_3__.S,
-          selected: state === '/plans',
+          selected: state === "/plans",
           onClick: function onClick() {
-            setstate('/plans');
+            setstate("/plans");
           }
         }]
       }), activePlan && installedProviders && (installedProviders === null || installedProviders === void 0 ? void 0 : installedProviders.length) > 0 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.Navigation.Section, {
@@ -46277,7 +46279,7 @@ var Sidebar = function Sidebar() {
             nickname = _ref.nickname,
             uuid = _ref.uuid;
           return {
-            url: "/quote_settings/".concat(slug, "/").concat(uuid),
+            url: "/quote_settings/".concat(slug, "/").concat(uuid, "?") + shopifyRequestParams,
             label: nickname,
             icon: _shopify_polaris_icons__WEBPACK_IMPORTED_MODULE_15__.S,
             selected: state === "/quote_settings/".concat(slug, "/").concat(uuid),
