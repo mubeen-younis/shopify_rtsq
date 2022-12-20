@@ -20,7 +20,7 @@ Route::get('download/{uuid}', [\App\Http\Controllers\CsvController::class, 'down
 
 Route::fallback(function (\Illuminate\Http\Request $request) {
     if (isset($request->shop) && $request->shop != null) {
-        return response()->view('welcome')->header('Content-Security-Policy', "frame-ancestors https://{$request->shop} https://admin.shopify.com");
+        return response()->view('frontend')->header('Content-Security-Policy', "frame-ancestors https://{$request->shop} https://admin.shopify.com");
     } else {
         return "Invalid Request";
     }
