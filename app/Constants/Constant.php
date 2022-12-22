@@ -27,7 +27,7 @@ class Constant
     const SEVERE_BOXING_ERROR = 1;
     const NOTICE_BOXING_ERROR = 2;
     const USAGE_BASE_CHARGE_DESC = "Charging yesterdays's addon transactions of store";
-    const UNPACKED_BOX_URL = "http://eu.api.3dbinpacking.com/images/29283f1d530b350d166b6ddc31fa2bfa/20171206/86407cf14c6c451d191d2e0b555eb9f5/1512573750-1033-8129432.png";
+    const UNPACKED_BOX_URL = "https://eniture.com/ws/addon/en_images/d549b90ece00d180c5b69a51b6354842/20221207/cd59328e85619fe6b0dc52aa4db034c7/1670418636-7316-1129122.png";
     const BOXING_MSG = "Error in packaging your items";
     const TEST_CONN_SUCCESS_MSG = 'Test connection successful';
     const SBS_USERNAME = 'paul.birkhead@eniture.com';
