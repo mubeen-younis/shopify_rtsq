@@ -21,7 +21,6 @@ dist/
 
 # Maven
 target/
-dist/
 
 # JetBrains IDE
 .idea/
@@ -56,6 +55,7 @@ settings.php
 /node_module*
 /node_modules
 /public/hot
+/public/js
 /public/storage
 /storage/*.key
 /vendor
@@ -71,7 +71,6 @@ yarn-error.log
 /storage/uploads
 /.idea
 /composer.lock
-/laravel-worker.conf
 /laravel-worker.conf
 /.htaccess
 /storage

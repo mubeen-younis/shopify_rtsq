@@ -1,0 +1,277 @@
+import { Fragment } from 'react';
+import {
+  Card,
+  FormLayout,
+  Stack,
+  DisplayText,
+  Select,
+  Checkbox,
+  Button,
+  TextField,
+} from '@shopify/polaris';
+import { appBridgeRedirect } from '../../utils/appBridge';
+import SmallBoxSize from './SmallBoxSize';
+import PalletSettings from './PalletSettings';
+
+const VariantComponent = ({
+  productSettings,
+  onChange,
+  index,
+  dropships,
+  count,
+  copyShippingMethod,
+  copyShippingParams,
+  title,
+  productImg,
+  params,
+  smallBox,
+  ltlPallet,
+}) => (
+  <Card>
+    <Card.Section>
+      {index === 0 && (
+        <FormLayout.Group>
+          <Stack distribution='center'>
+            <DisplayText size='medium'>{title}</DisplayText>
+          </Stack>
+        </FormLayout.Group>
+      )}
+
+      <FormLayout.Group>
+        <Stack distribution='equalSpacing' alignment='center'>
+          <DisplayText size='small'>
+            {productSettings.name || productSettings.variant_title}
+          </DisplayText>
+          <span></span>
+        </Stack>
+      </FormLayout.Group>
+
+      <FormLayout.Group>
+        <Stack distribution='equalSpacing' alignment='center'>
+          {index === 0 && (
+            <div>
+              <img
+                src={
+                  productImg ||
+                  'https://cdn.shopify.com/s/images/admin/no-image-large.gif?da5ac9ca38617f8fcfb1ee46268f66d451ca66b4'
+                }
+                alt={productSettings.name || productSettings.variant_title}
+                width='150'
+              />
+            </div>
+          )}
+
+          <Fragment>
+            <FormLayout.Group>
+              <Checkbox
+                label='Quote as a parcel shipment'
+                checked={+productSettings.quote_as_parcel === 1}
+                onChange={(val) => {
+                  onChange(index, 'quote_as_ltl', 0);
+                  onChange(index, 'quote_as_parcel', val ? 1 : 0);
+                }}
+              />
+            </FormLayout.Group>
+
+            <div style={{ marginTop: '-17px' }}>
+              <FormLayout.Group>
+                <Checkbox
+                  label='Quote as an LTL shipment'
+                  checked={+productSettings.quote_as_ltl === 1}
+                  onChange={(val) => {
+                    onChange(index, 'quote_as_ltl', val ? 1 : 0);
+                    onChange(index, 'quote_as_parcel', 0);
+                  }}
+                />
+              </FormLayout.Group>
+            </div>
+          </Fragment>
+        </Stack>
+      </FormLayout.Group>
+
+      <FormLayout.Group>
+        <Stack distribution='trailing'>
+          {count > 1 && index === 0 && (
+            <FormLayout.Group>
+              <Stack distribution='center'>
+                <Button primary onClick={copyShippingMethod}>
+                  Copy shipping method to all variants
+                </Button>
+              </Stack>
+            </FormLayout.Group>
+          )}
+        </Stack>
+      </FormLayout.Group>
+    </Card.Section>
+
+    <Card.Section>
+      <FormLayout.Group condensed>
+        <TextField
+          type='number'
+          step='0.01'
+          min='0.01'
+          label='Weight (lbs)'
+          requiredIndicator={
+            productSettings?.quote_as_ltl || productSettings?.quote_as_parcel
+          }
+          value={productSettings.weight}
+          onChange={(val) => onChange(index, 'weight', val)}
+        />
+        <Select
+          label='Freight class'
+          options={[
+            { label: 'No Freight Class', value: '' },
+            { label: '50', value: '50' },
+            { label: '55', value: '55' },
+            { label: '60', value: '60' },
+            { label: '65', value: '65' },
+            { label: '70', value: '70' },
+            { label: '77.5', value: '77.5' },
+            { label: '85', value: '85' },
+            { label: '90', value: '90' },
+            { label: '92.5', value: '92.5' },
+            { label: '100', value: '100' },
+            { label: '110', value: '110' },
+            { label: '125', value: '125' },
+            { label: '150', value: '150' },
+            { label: '175', value: '175' },
+            { label: '200', value: '200' },
+            { label: '250', value: '250' },
+            { label: '300', value: '300' },
+            { label: '400', value: '400' },
+            { label: '500', value: '500' },
+            { label: 'Density Based', value: 'Density Based' },
+          ]}
+          value={productSettings.freight_class}
+          onChange={(val) => onChange(index, 'freight_class', val)}
+        />
+
+        <TextField
+          label='NMFC'
+          value={productSettings.nmfc}
+          onChange={(val) => {
+            if (val.length < 10) {
+              onChange(index, 'nmfc', val);
+            }
+          }}
+          maxLength={9}
+          // title='Only numbers and dashes are allowed with a length of 9 characters'
+          // pattern='[0-9-]{9}'
+        />
+      </FormLayout.Group>
+
+      <FormLayout.Group condensed>
+        <TextField
+          type='number'
+          step='0.01'
+          min={0}
+          label='Length (in)'
+          value={productSettings.length}
+          onChange={(val) => onChange(index, 'length', val)}
+        />
+        <TextField
+          type='number'
+          step='0.01'
+          min={0}
+          label='Width (in)'
+          value={productSettings.width}
+          onChange={(val) => onChange(index, 'width', val)}
+        />
+        <TextField
+          type='number'
+          step='0.01'
+          min={0}
+          label='Height (in)'
+          value={productSettings.height}
+          onChange={(val) => onChange(index, 'height', val)}
+        />
+      </FormLayout.Group>
+
+      <FormLayout.Group>
+        <SmallBoxSize
+          state={productSettings}
+          onChange={onChange}
+          index={index}
+          smallBox={smallBox}
+        />
+      </FormLayout.Group>
+
+      <FormLayout.Group>
+        <PalletSettings
+          state={productSettings}
+          onChange={onChange}
+          index={index}
+          ltlPallet={ltlPallet}
+        />
+      </FormLayout.Group>
+
+      <FormLayout.Group>
+        <Checkbox
+          label='Dropship this product'
+          checked={productSettings.dropship_enabled}
+          onChange={(val) => onChange(index, 'dropship_enabled', val)}
+          disabled={!dropships.length}
+        />
+      </FormLayout.Group>
+
+      {!dropships.length && (
+        <FormLayout.Group>
+          <p>
+            Add new dropship{' '}
+            <Button
+              plain
+              onClick={() => appBridgeRedirect(params, 'APP', '/locations')}
+            >
+              here
+            </Button>
+          </p>
+        </FormLayout.Group>
+      )}
+
+      <FormLayout.Group>
+        <Select
+          label='Dropship location'
+          options={[
+            { label: 'Select Dropship', value: null },
+            ...dropships.map((ds) => ({
+              label: ds.nickname,
+              value: Number(ds.id) + ''.toString(),
+            })),
+          ]}
+          value={
+            Number(productSettings.dropship_location) + ''.toString() || ''
+          }
+          onChange={(val) => onChange(index, 'dropship_location', val)}
+          disabled={!productSettings.dropship_enabled}
+        />
+      </FormLayout.Group>
+
+      <FormLayout.Group>
+        <Stack>
+          <Checkbox
+            label='Hazardous material'
+            checked={productSettings.hazardous_enabled}
+            onChange={(val) => onChange(index, 'hazardous_enabled', val)}
+          />
+          <Checkbox
+            label='Insurance'
+            checked={productSettings.insurance}
+            onChange={(val) => onChange(index, 'insurance', val)}
+          />
+        </Stack>
+      </FormLayout.Group>
+
+      {count > 1 && index === 0 && (
+        <FormLayout.Group>
+          <Stack distribution='center'>
+            <Button primary onClick={() => copyShippingParams()}>
+              Copy shipping parameters to all variants
+            </Button>
+          </Stack>
+        </FormLayout.Group>
+      )}
+    </Card.Section>
+  </Card>
+);
+
+export default VariantComponent;

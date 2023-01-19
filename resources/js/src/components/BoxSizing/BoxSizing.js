@@ -1,0 +1,511 @@
+import { useCallback, useEffect, useState } from 'react'
+import {
+	Card,
+	Checkbox,
+	Stack,
+	TextField,
+	FormLayout,
+	Button,
+	TextStyle,
+	DisplayText,
+	DataTable,
+	Loading,
+	Page,
+} from '@shopify/polaris'
+import { dispatchAlert, toggleModalDisplay } from './../../Actions/Locations'
+import { useDispatch, useSelector } from 'react-redux'
+import AddBox from './../../components/BoxSizing/AddBox'
+import STATES from './../../Constants/states'
+import {
+	getBoxSizes,
+	saveBoxSizesSettings,
+	toggleBoxSizeAvailability,
+} from './../../Actions/BoxSizing'
+import PageSkeleton from './../../components/PageSkeleton'
+import axios from '../../index'
+
+const rowTypes = [
+	'text',
+	'numeric',
+	'numeric',
+	'numeric',
+	'numeric',
+	'numeric',
+	'text',
+	'text',
+]
+
+const headings = [
+	'Nickname',
+	'Length (in)',
+	'Width (in)',
+	'Height (in)',
+	'Max Weight (LBS)',
+	'Box Weight (LBS)',
+	'Available',
+	'Action',
+]
+
+const BoxSizing = () => {
+	const [state, setState] = useState(STATES.boxSizesSettings)
+	const [boxState, setBoxState] = useState(STATES.boxSizesBoxes)
+	const [loaderId, setLoaderId] = useState(null)
+	const [capAmoReadOnly, setCapAmoReadOnly] = useState(false)
+
+	const { modal, alertMessageType, shopOrigin, host } = useSelector(
+		state => state.app
+	)
+	const { boxSizeBoxes, boxSizeSettings, productBoxes } = useSelector(
+		state => state.boxSizes
+	)
+	const dispatch = useDispatch()
+
+	useEffect(() => {
+		if (!boxSizeBoxes || !boxSizeSettings) {
+			dispatch(getBoxSizes(shopOrigin))
+		}
+
+		if (boxSizeSettings) {
+			setState(prevState => ({
+				...prevState,
+				...boxSizeSettings,
+				capped_amount:
+					boxSizeSettings.capped_amount === 0
+						? '60'
+						: boxSizeSettings.capped_amount,
+			}))
+
+			setCapAmoReadOnly(+boxSizeSettings.capped_amount === 0)
+
+			dispatch({
+				type: 'TOGGLE_BOX_SIZE_STATUS',
+				payload: boxSizeSettings?.status === 1 ? true : false,
+			})
+		}
+	}, [boxSizeBoxes, boxSizeSettings, dispatch, shopOrigin])
+
+	const handleStateChange = useCallback((name, val) => {
+		setState(prevState => ({
+			...prevState,
+			[name]: val,
+		}))
+	}, [])
+
+	const validateCappedAmount = useCallback(() => {
+		if (!state.capped_amount || state.capped_amount === null) {
+			dispatch(dispatchAlert(true, 'Capped amount can not be null.', 'error'))
+			return false
+		}
+
+		if (state.capped_amount.length) {
+			if (
+				state.capped_amount < boxSizeSettings?.capped_amount ||
+				state.capped_amount <= 0
+			) {
+				dispatch(
+					dispatchAlert(
+						true,
+						`The amount entered cannot be less than $${boxSizeSettings?.capped_amount}.`,
+						'error'
+					)
+				)
+				return false
+			}
+
+			const format = /[`!@#$%^&*()_+\-=[\]{};':"\\|,<>/?~a-zA-Z]/
+			if (format.test(state.capped_amount.toString())) {
+				dispatch(dispatchAlert(true, 'Invalid capped amount.', 'error'))
+				return false
+			}
+
+			if (
+				state.capped_amount.includes('.') &&
+				state.capped_amount.split('.')[1].length > 2
+			) {
+				dispatch(
+					dispatchAlert(
+						true,
+						'Only two decimal places are allowed.',
+						'error'
+					)
+				)
+				return false
+			}
+		}
+
+		return true
+	}, [boxSizeSettings?.capped_amount, dispatch, state.capped_amount])
+
+	const boxSizeSubmit = useCallback(() => {
+		if (validateCappedAmount()) {
+			dispatch({
+				type: 'TOGGLE_BOX_SIZE_STATUS',
+				payload: state.status === 1 ? true : false,
+			})
+			dispatch(saveBoxSizesSettings(state, shopOrigin, host))
+		}
+	}, [dispatch, host, shopOrigin, state, validateCappedAmount])
+
+	const editBoxSize = useCallback(
+		async box_uuid => {
+			setBoxState(null)
+
+			try {
+				dispatch(dispatchAlert(false, null, 'loading'))
+
+				const { data } = await axios.get('get_box_detail', {
+					params: {
+						box_uuid,
+						store_url: shopOrigin,
+					},
+				})
+
+				if (!data.error) {
+					setBoxState({ ...STATES.boxSizesBoxes, ...data.data.box_detail })
+				}
+
+				dispatch(
+					dispatchAlert(
+						data.error,
+						data.message,
+						data.error ? 'error' : 'success'
+					)
+				)
+			} catch (err) {
+				console.error(err)
+				dispatch(dispatchAlert(false, '', null))
+				setBoxState(STATES.boxSizesBoxes)
+			}
+		},
+		[dispatch, shopOrigin]
+	)
+
+	const listActions = useCallback(
+		(type = '', box_uuid, product_id = null) => (
+			<>
+				<Button
+					plain
+					onClick={() => {
+						dispatch({
+							type: 'SET_BOX_SIZE_ID',
+							payload: { id: box_uuid, type, product_id },
+						})
+						editBoxSize(box_uuid)
+
+						if (type === 'productBoxes')
+							dispatch(toggleModalDisplay(true, 'PRODUCT_BOX_MODAL'))
+						else dispatch(toggleModalDisplay(true, 'BOX_MODAL'))
+					}}>
+					Edit
+				</Button>
+				<span> | </span>
+				<Button
+					plain
+					destructive
+					onClick={() => {
+						dispatch(toggleModalDisplay(true, 'BOX_DELETE'))
+						dispatch({
+							type: 'SET_BOX_SIZE_ID',
+							payload: { id: box_uuid, type },
+						})
+					}}>
+					Delete
+				</Button>
+			</>
+		),
+		[dispatch, editBoxSize]
+	)
+
+	const formatRowsData = useCallback(
+		(type, product_id = null) => {
+			if (type === 'boxes') {
+				return boxSizeBoxes.map(
+					({
+						name,
+						uuid,
+						length,
+						width,
+						height,
+						max_weight,
+						box_weight,
+						available,
+					}) => [
+						name,
+						length,
+						width,
+						height,
+						max_weight,
+						box_weight,
+						<Button
+							plain
+							onClick={() => {
+								setLoaderId(uuid)
+								dispatch(
+									toggleBoxSizeAvailability(
+										uuid,
+										available ? false : true,
+										shopOrigin
+									)
+								)
+							}}
+							loading={
+								!modal.open &&
+								alertMessageType === 'loading' &&
+								loaderId === uuid
+							}>
+							{available ? 'Yes' : 'No'}
+						</Button>,
+						listActions('boxSizeBoxes', uuid),
+					]
+				)
+			} else {
+				return type.map(
+					({
+						quantity,
+						name,
+						uuid,
+						length,
+						width,
+						height,
+						max_weight,
+					}) => [
+						quantity,
+						name,
+						length,
+						width,
+						height,
+						max_weight,
+						listActions('productBoxes', uuid, product_id),
+					]
+				)
+			}
+		},
+		[
+			alertMessageType,
+			boxSizeBoxes,
+			dispatch,
+			listActions,
+			loaderId,
+			modal.open,
+			shopOrigin,
+		]
+	)
+
+	return boxSizeSettings && boxSizeBoxes ? (
+		<Page>
+			<Card>
+				<Card.Section>
+					<FormLayout>
+						<Checkbox
+							label='Enable'
+							checked={state.status === 1 ? true : false}
+							onChange={val => {
+								handleStateChange('status', !val ? 0 : 1)
+							}}
+						/>
+						<Stack>
+							<Stack.Item>Current usage:</Stack.Item>
+							<Stack.Item>
+								$
+								{Number(
+									boxSizeSettings?.capped_amount_balance_used
+								)?.toFixed(2)}{' '}
+								/ $
+								{Number(boxSizeSettings?.capped_amount)?.toFixed(2)}
+							</Stack.Item>
+							<Stack.Item>
+								(
+								{Number(
+									boxSizeSettings?.percentage_of_usage
+								)?.toFixed(2)}
+								%)
+							</Stack.Item>
+						</Stack>
+
+						<Stack distribution='leading' alignment='center'>
+							<Stack.Item>Capped amount:</Stack.Item>
+							<Stack.Item>
+								<Stack alignment='center'>
+									<Stack.Item>$</Stack.Item>
+									<Stack.Item>
+										<TextField
+											type='text'
+											label=''
+											value={
+												(boxSizeSettings &&
+												+boxSizeSettings.capped_amount === 0
+													? '60'
+													: state?.capped_amount?.toString()) ||
+												''
+											}
+											onChange={val => {
+												if (val.length < 8)
+													handleStateChange(
+														'capped_amount',
+														val
+													)
+											}}
+											readOnly={capAmoReadOnly}
+										/>
+									</Stack.Item>
+									<Stack.Item>
+										<TextStyle variation='subdued'>
+											Cost:{' '}
+											{boxSizeSettings?.usage_charge_desc}
+										</TextStyle>
+									</Stack.Item>
+								</Stack>
+							</Stack.Item>
+						</Stack>
+
+						<Stack distribution='leading' alignment='center'>
+							<Stack.Item>Notification email address:</Stack.Item>
+							<Stack.Item>
+								<Stack alignment='center'>
+									<Stack.Item>
+										<TextField
+											type='email'
+											label=''
+											value={
+												state.notification_email_address ||
+												''
+											}
+											onChange={val =>
+												handleStateChange(
+													'notification_email_address',
+													val
+												)
+											}
+										/>
+									</Stack.Item>
+									<Stack.Item>
+										<TextStyle variation='subdued'>
+											To notify when{' '}
+											{
+												boxSizeSettings?.notify_on_cap_amount_perc_usage
+											}
+											% of the capped amount has been used.
+										</TextStyle>
+									</Stack.Item>
+								</Stack>
+							</Stack.Item>
+						</Stack>
+
+						<Stack distribution='trailing' alignment='center'>
+							<Button
+								primary
+								loading={
+									!modal.open &&
+									alertMessageType === 'loading' &&
+									loaderId === 'save'
+								}
+								onClick={() => {
+									setLoaderId('save')
+									boxSizeSubmit()
+								}}>
+								Save
+							</Button>
+						</Stack>
+					</FormLayout>
+				</Card.Section>
+
+				<Card.Section>
+					<FormLayout>
+						<Stack distribution='trailing'>
+							<Button
+								primary
+								onClick={() => {
+									setBoxState(STATES.boxSizesBoxes)
+									dispatch(toggleModalDisplay(true, 'BOX_MODAL'))
+								}}>
+								Add Box
+							</Button>
+						</Stack>
+
+						<AddBox boxState={boxState} setBoxState={setBoxState} />
+
+						{boxSizeBoxes && boxSizeBoxes.length > 0 && (
+							<DataTable
+								columnContentTypes={rowTypes}
+								headings={headings}
+								rows={formatRowsData('boxes')}
+							/>
+						)}
+					</FormLayout>
+				</Card.Section>
+
+				<Card.Section>
+					<FormLayout>
+						<DisplayText size='small'>
+							<TextStyle variation='strong'>
+								Items that ship as multiple packages
+							</TextStyle>
+						</DisplayText>
+						<TextStyle>
+							In order for an item to appear below, it must have the{' '}
+							<i>This item ships as multiple packages</i> setting
+							enabled on its Product {'>'} More Actions {'>'} Real Time
+							Shipping Quotes {'>'} Boxing properties
+						</TextStyle>
+
+						{productBoxes.map(pb => (
+							<>
+								<h3>SKU: {pb.sku ?? ''}</h3>
+								<p>{pb.name}</p>
+
+								{pb?.boxes?.length > 0 && (
+									<DataTable
+										columnContentTypes={[
+											'numeric',
+											...rowTypes.slice(0, 4),
+											'numeric',
+											'text',
+										]}
+										headings={[
+											'Quantity',
+											...headings.slice(0, 4),
+											'Weight (LBS)',
+											'Action',
+										]}
+										rows={formatRowsData(
+											pb.boxes,
+											pb.product_id
+										)}
+									/>
+								)}
+
+								<br />
+								<Button
+									primary
+									onClick={() => {
+										setBoxState(STATES.boxSizesBoxes)
+										dispatch(
+											toggleModalDisplay(
+												true,
+												'PRODUCT_BOX_MODAL'
+											)
+										)
+										dispatch({
+											type: 'SET_BOX_SIZE_ID',
+											payload: {
+												product_id: pb.product_id,
+												type: '',
+											},
+										})
+									}}>
+									Add a box
+								</Button>
+							</>
+						))}
+					</FormLayout>
+				</Card.Section>
+			</Card>
+		</Page>
+	) : (
+		<PageSkeleton>
+			<Loading />
+		</PageSkeleton>
+	)
+}
+
+export default BoxSizing

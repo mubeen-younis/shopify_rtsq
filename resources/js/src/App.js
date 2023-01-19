@@ -1,0 +1,126 @@
+// Packages
+import { Fragment, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Frame, Loading } from "@shopify/polaris";
+import qs from "query-string";
+
+// Action Listeners
+import { getInstalledProviders, getProviders } from "./Actions/Providers";
+import { getRADSettings } from "./Actions/RAD";
+import {
+    checkAppStatus,
+    getCarrierServiceStatus,
+    getPlans,
+    setSyncProductsStatus,
+} from "./Actions/Actions";
+
+// Components
+import AppRoutes from "./components/AppRoutes";
+import Sidebar from "./components/Sidebar";
+import Alert from "./components/Toast";
+
+// Styles
+import "./styles/App.css";
+import "./styles/bootstrap.css";
+import "./styles/responsive.css";
+import "@shopify/polaris/dist/styles.css";
+import { dispatchAlert } from "./Actions/Locations";
+import CarrierServiceAlert from "./components/CarrierServiceAlert";
+
+function App() {
+    const {
+        installedProviders,
+        providers,
+        host,
+        shopOrigin,
+        plans,
+        appStatus,
+        isCarrierServiceRegistered,
+    } = useSelector((state) => state.app);
+    const dispatch = useDispatch();
+
+    const shopifyParams = qs.parse(window.location.search);
+
+    useEffect(() => {
+        const params = qs.parse(window.location.search);
+
+        // check app installation status
+        if (Object.keys(params).length > 0) {
+            dispatch(checkAppStatus(params));
+
+            if (params["show_message"]) {
+                dispatch(
+                    dispatchAlert(
+                        true,
+                        "FreightDesk Online is connected successfully.",
+                        "success"
+                    )
+                );
+            }
+        }
+    }, [dispatch]);
+
+    useEffect(() => {
+        const params = qs.parse(window.location.search);
+
+        // set host and shopOrigin in global state
+        if (Object.keys(params).length > 0 && (!host || !shopOrigin)) {
+            dispatch({
+                type: "SET_STORE_CREDENTIALS",
+                payload: params,
+            });
+
+            if (params["show_message"]) {
+                dispatch(
+                    dispatchAlert(
+                        true,
+                        "FreightDesk Online is connected successfully.",
+                        "success"
+                    )
+                );
+            }
+        }
+
+        if (appStatus.status && shopOrigin) {
+            dispatch(getPlans(shopOrigin));
+            dispatch(getInstalledProviders(shopOrigin));
+            dispatch(getProviders(shopOrigin));
+            // For checking is carrier service registered on installing app
+            dispatch(getCarrierServiceStatus(shopOrigin));
+            dispatch(getRADSettings(shopOrigin));
+            dispatch(setSyncProductsStatus(shopOrigin));
+        }
+    }, [appStatus.status, dispatch, host, shopOrigin]);
+
+    // waits until app status is verified and we get plans & activePlans info
+    if (!appStatus.status || !plans || !installedProviders || !providers) {
+        return (
+            <Fragment>
+                <Frame>
+                    <Loading />
+                </Frame>
+            </Fragment>
+        );
+    }
+
+    return (
+        <Fragment>
+            <Fragment>
+                <Frame>
+                    <Sidebar shopifyParams={shopifyParams} />
+                    <div className={"main_content"}>
+                        <div className={"body-main"}>
+                            {!isCarrierServiceRegistered.status && (
+                                <CarrierServiceAlert />
+                            )}
+                            <AppRoutes />
+                        </div>
+                        <Alert content="Alert Message" />
+                    </div>
+                </Frame>
+            </Fragment>
+        </Fragment>
+    );
+}
+
+export default App;
