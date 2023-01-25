@@ -11,9 +11,6 @@ const RatingMethod = ({
 	toggleRatingText,
 	handleStateChange,
 }) => {
-
-
-
 	const options = [
 		{ label: 'Cheapest', value: '1' },
 		{ label: 'Cheapest Options', value: '2' },
@@ -28,6 +25,7 @@ const RatingMethod = ({
 			SLUGS.TRINET_SLUG,
 			SLUGS.UPSSMALL_SLUG,
 			SLUGS.USPSSMALL_SLUG,
+			SLUGS.CANADAPOSTSMALL_SLUG
 		].includes(slug) && (
 			<>
 				{slug === SLUGS.TQL_SLUG ? (

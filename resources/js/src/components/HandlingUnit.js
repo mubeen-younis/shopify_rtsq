@@ -12,6 +12,7 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
       SLUGS.TRINET_SLUG,
       SLUGS.UPSSMALL_SLUG,
       SLUGS.USPSSMALL_SLUG,
+      SLUGS.CANADAPOSTSMALL_SLUG
     ].includes(slug) && (
       <Fragment>
         <Layout.AnnotatedSection title='Handling unit settings'>
