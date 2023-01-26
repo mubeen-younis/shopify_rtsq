@@ -34,13 +34,16 @@ class CanadaPostSmallTestConnection
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
         $providerResp = jsonDecode($providerResp['response'], true);
-        Log::info('Ups Small Test Response ' . jsonEncode($providerResp));
-        if (isset($providerResp['error']) || isset($providerResp['HighestSeverity']) || blank($providerResp)) {
-            $message = /*$providerResp['Message'] ??*/
-            'Invalid Credentials';
+
+        Log::info('Canada Post Small Test Connection Response ' . jsonEncode($providerResp));
+
+        if (isset($providerResp['error']) || (isset($providerResp['severity']) && $providerResp['severity'] == 'ERROR') || blank($providerResp)) {
+            $message = 'Invalid Credentials';
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
         }
-        return responseContent(arrayOfResponse(false, Constant::TEST_CONN_SUCCESS_MSG, ['type' => 1]));
+
+        return responseContent(arrayOfResponse(false, Constant::TEST_CONN_SUCCESS_MSG, ['type' =>
+            1]));
     }
 
     /**
@@ -49,20 +52,39 @@ class CanadaPostSmallTestConnection
      */
     public static function getRequest($params)
     {
-        $endPoint = self::$protocol . Endpoints::getUpsSmallTestEndpoint();
+        $endPoint = self::$protocol . Endpoints::getCanadaPostEndPoint();
         $data = [
             // -------------Carrier Credentials------------- //
             'requestKey' => md5(time()),
-            'sever_name' => $params['store_url'] ?? '',
-            'ups_username' => $params['username'] ?? '',
-            'ups_password' => $params['password'] ?? '',
-            'ups_license_key' => $params['api_access_key'] ?? '',
-            'ups_account_number' => $params['account_number'] ?? '',
-            'dont_auth' => '1',
+            'serverName' => $params['store_url'] ?? '',
+
+            'username' => $params['username'] ?? '',
+            'password' => $params['password'] ?? '',
+            'customerNumber' => $params['customer_number'] ?? '',
+            'contractId' => $params['contract_id'] ?? '',
+            'accessLevel' => $params['access_level'] == 1 ? 'test' : 'pro',
+
+            'carrierName' => 'canadaPost',
+            'carrier_mode' => 'test', // use test / pro
             'platform' => 'shopify',
+            'dont_auth' => '1',
+
+            // ------------commdityDetails-------------- //
+            'commdityDetails' => array(
+                0 => array(
+                    'lineItemHeight' => '2',
+                    'lineItemWidth' => '5',
+                    'lineItemLength' => '4',
+                    'lineItemWeight' => '10',
+                    'piecesOfLineItem' => '1',
+                    'lineItemPrice' => '500',
+                    'ship_item_alone' => '0',
+                ),
+            ),
         ];
+
         Log::info('Canada Post Small Test Request : Parmas : ' . jsonEncode($params) . 'Request' . jsonEncode($data));
-//
+
         $requestData = http_build_query($data);
 
         return ['endpoint' => $endPoint,
@@ -70,6 +92,6 @@ class CanadaPostSmallTestConnection
             'method' => 'POST',
             'headers' => [],
         ];
-
     }
+
 }

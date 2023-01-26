@@ -26,13 +26,16 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
     {
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
+
         foreach ($originWithItems as $locId => $itemDetails) {
             // Checking if shipment is ltl then setting request
             if (!$itemDetails['is_shipment_parcel']) {
                 continue;
             }
+
             self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
         }
+
         return self::$provRequestArray;
     }
 
@@ -48,47 +51,69 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         self::setHazardousFlag($locationInfo);
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::$connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
-        $endPoint = self::$protocol . Endpoints::getUpsSmallEndpoint();
+
+        $endPoint = self::$protocol . Endpoints::getCanadaPostEndPoint();
         $requestData = array(
+            'unique_key' => md5(time()),
+            'requestKey' => md5(time()),
+
             // -------------Carrier type and Status------------- //
 
-            'carrierName' => 'UPS Small',
+            'username' => self::$connectionSettings['username'] ?? '', // Required
+            'password' => self::$connectionSettings['password'] ?? '', // Required
+
+            'customerNumber' => self::$connectionSettings['customer_number'] ?? '', // Required
+            'contractId' => '', // Optional
+            // 'test' for sandbox key number(username & password) or 'pro' production for key number(username & password)
+            // production endpoint will be used if this is not provided
+            'accessLevel' => self::$connectionSettings['access_level'] == 1 ? 'test' : 'pro',
+
+            // -------------Carrier type and Status------------- //
+
+            'carrierName' => 'canadaPost',
             'carrier_mode' => 'pro', // use test / pro
-            'ups_small_pkg_domain_name' => self::$shop, // use test / pro
+            'serverName' => self::$shop, // use test / pro
 
             /*
             comment "dont_auth" if you want Authentication.
             Uncomment "dont_auth" and set 1 if you don't want Authentication for license key and domain name etc.
              */
             'dont_auth' => '1',
-            'platform' => 'shopify', //$connectionSettings->pluginLicenseKey,
+            'platform' => 'shopify',
+
+            // packaging options
+
+            'unpackaged' => false, // true or false
+            'mailingTube' => false, // true or false
 
             // -------------Sender Address------------- //
-            'ups_small_pkg_senderCity' => $locationInfo['city'] ?? '',
-            'ups_small_pkg_senderState' => $locationInfo['state'] ?? '',
-            'ups_small_pkg_senderZip' => $locationInfo['zip_code'] ?? '',
-            'ups_small_pkg_senderCountryCode' => $locationInfo['country'] ?? null,
+
+            'senderCity' => $locationInfo['city'] ?? '',
+            'senderState' => $locationInfo['state'] ?? '',
+            'senderZip' => $locationInfo['zip_code'] ?? '',
+            'senderCountryCode' => $locationInfo['country'] ?? null,
 
             // -------------Receiver Address------------- //
-            'ups_small_pkg_reciver_city' => self::$destination['city'] ?? '',
-            'ups_small_pkg_receiver_state' => self::getStateCode(self::$destination['province']),
-            'ups_small_pkg_receiver_zip_code' => self::$destination['postal_code'] ?? '',
-            'ups_small_pkg_receiver_countryCode' => self::$destination['country'] ?? '',
-            // ===================Start Dangerous Goods / Hasmat=========================
 
-            // ========== Residential Delivery ==========
-            'ups_small_pkg_resid_delivery' => self::$isResidential == true || self::$isAutoResidential ? 'yes' : 'no',
-            'ups_small_pkg_aditional_handling' => 'N',
-            'unique_key' => md5(time()),
-            'requestKey' => md5(time()),
-            // indexes for declared value
-//    'includeDeclaredValue' => '1',
-//    'declaredValueCurrencyCode' => 'USD',
+            'addressLine' => '',
+            'receiverCity' => self::$destination['city'] ?? '',
+            'receiverState' => self::getStateCode(self::$destination['province']),
+            'receiverZip' => self::$destination['postal_code'] ?? '',
+            'receiverCountryCode' => self::$destination['country'] ?? '',
+
+            // api options will go here
+            //    'accessorial' =>
+            //    array (
+            //        'SO',
+            //    ),
+
+            // ------------commdityDetails-------------- //
+            'commdityDetails' => self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId),
         );
+
         $requestData = array_merge($requestData, self::getCredentialDetails());
-        $lineItems = self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId);
-        $requestData = array_merge($requestData, $lineItems);
         $requestData['product_insurance_active'] = self::$insuranceEnabled ?? false;
+
         if (self::$insuranceEnabled) {
             $requestData['includeInsuranceValue'] = 1;
             $requestData['prefferedCurrency'] = self::$currency; //'USD';
@@ -102,28 +127,22 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
 
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
         $requestData = array_merge($requestData, $cutOffDetails);
-        $activeServices = self::getActiveServices($requestData);
+        // $activeServices = self::getActiveServices($requestData);
+        $activeServices = [];
         $requestData = array_merge($requestData, $activeServices);
-        return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
+        return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
 
     public static function getCredentialDetails()
     {
         $cred = [];
-        if (self::$connectionSettings['rate_source'] == 2) {
-            $cred['ups_small_pkg_username'] = 'pbirkhead';
-            $cred['ups_small_pkg_password'] = '3n1Tur3#1';
-            $cred['ups_small_pkg_authentication_key'] = 'FD01386C3AEBAFB5';
-            $cred['ups_small_pkg_account_number'] = 'Y26R65';
-        } else {
 
-            // -------------Carrier Credentials------------- //
-            $cred['ups_small_pkg_username'] = self::$connectionSettings['username'] ?? '';
-            $cred['ups_small_pkg_password'] = self::$connectionSettings['password'] ?? '';
-            $cred['ups_small_pkg_authentication_key'] = self::$connectionSettings['api_access_key'] ?? '';
-            $cred['ups_small_pkg_account_number'] = self::$connectionSettings['account_number'] ?? '';
-        }
+        // -------------Carrier Credentials------------- //
+        $cred['username'] = self::$connectionSettings['username'] ?? '';
+        $cred['password'] = self::$connectionSettings['password'] ?? '';
+        $cred['customer_number'] = self::$connectionSettings['customer_number'] ?? '';
+
         return $cred;
     }
 
@@ -179,37 +198,39 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         if (self::isPackagingExist($locId)) {
             return self::packagedItemsFrom3dBin($locId, $items);
         }
+
         $lineItems = [];
         self::$girth = 0;
         self::$shipmentWeight = 0;
         self::$insuredItems = [];
+
         foreach ($items as $key => $item) {
             $length = $item['length'] ?? 0;
             $width = $item['width'] ?? 0;
             $height = $item['height'] ?? 0;
             $weight = $item['weight'] ?? 0;
-            $lineItems['ship_item_alone'][] = 0;
-            $lineItems['ups_small_pkg_product_height'][] = strval($height);
-            $lineItems['ups_small_pkg_product_width'][] = strval($width);
-            $lineItems['ups_small_pkg_product_length'][] = strval($length);
+
+            $lineItems[$key]['ship_item_alone'] = 0;
+            $lineItems[$key]['lineItemHeight'] = strval($height);
+            $lineItems[$key]['lineItemWidth'] = strval($width);
+            $lineItems[$key]['lineItemLength'] = strval($length);
             $prodWeight = $weight * strval($item['quantity']);
             self::$shipmentWeight += $prodWeight;
-            $lineItems['ups_small_pkg_product_weight'][] = $weight;
-            $lineItems['ups_small_pkg_product_quantity'][] = strval($item['quantity']);
-            $lineItems['ups_small_pkg_post_title'][] = $item['name'] ?? null;
+            $lineItems[$key]['lineItemWeight'] = $weight;
+            $lineItems[$key]['piecesOfLineItem'] = strval($item['quantity']);
 
             // Insurance Filter
             if ($item['insurance'] == 1) {
                 self::$insuranceEnabled = true;
-                self::$insuredItems['is_insurance_active'][] = 1;
-                self::$insuredItems['insured_price'][] = strval($item['price']) / 100;
+                self::$insuredItems[$key]['is_insurance_active'] = 1;
+                self::$insuredItems[$key]['insured_price'] = strval($item['price']) / 100;
             } else {
-                self::$insuredItems['is_insurance_active'][] = 0;
-                self::$insuredItems['insured_price'][] = 0;
+                self::$insuredItems[$key]['is_insurance_active'] = 0;
+                self::$insuredItems[$key]['insured_price'] = 0;
             }
         }
-        return $lineItems;
 
+        return $lineItems;
     }
 
     public static function isPackagingExist($locId)
@@ -224,28 +245,32 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
     {
         self::$shipmentWeight = 0;
         $packedItemsInBoxes = [];
-        foreach (self::$itemsPackaging[$locId]['boxes'] as $box) {
+
+        foreach (self::$itemsPackaging[$locId]['boxes'] as $key => $box) {
             self::$insuranceEnabled = false;
             $boxDetail = $box['bin_data'];
-            $packedItemsInBoxes['ship_item_alone'][] = 1;
-            $packedItemsInBoxes['ups_small_pkg_product_height'][] = $boxDetail['h'] ?? '';
-            $packedItemsInBoxes['ups_small_pkg_product_width'][] = $boxDetail['w'] ?? '';
-            $packedItemsInBoxes['ups_small_pkg_product_length'][] = $boxDetail['d'] ?? '';
-            $packedItemsInBoxes['ups_small_pkg_product_weight'][] = $boxDetail['comulative_weight'] ?? '';
-            self::$shipmentWeight += $boxDetail['comulative_weight'];
-            $packedItemsInBoxes['ups_small_pkg_product_quantity'][] = 1;
-            $packedItemsInBoxes['ups_small_pkg_post_title'][] = '';
-            $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
-            $packedItemsInBoxes['price'][] = $totalLineItemPriceInBox;
-            if (self::$insuranceEnabled) {
-                self::$insuredItems['is_insurance_active'][] = 1;
-                self::$insuredItems['insured_price'][] = $totalLineItemPriceInBox > 0 ? $totalLineItemPriceInBox / 100 : 0;
-            } else {
-                self::$insuredItems['is_insurance_active'][] = 0;
-                self::$insuredItems['insured_price'][] = 0;
-            }
 
+            $packedItemsInBoxes[$key]['ship_item_alone'] = 0;
+            $packedItemsInBoxes[$key]['vertical_rotation'] = 0;
+            $packedItemsInBoxes[$key]['shipBinAlone'] = 0;
+            $packedItemsInBoxes[$key]['lineItemHeight'] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemWidth'] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemLength'] = $boxDetail['d'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
+            self::$shipmentWeight += $boxDetail['comulative_weight'];
+            $packedItemsInBoxes[$key]['piecesOfLineItem'] = 1;
+            $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+            $packedItemsInBoxes[$key]['lineItemPrice'] = $totalLineItemPriceInBox;
+
+            if (self::$insuranceEnabled) {
+                self::$insuredItems[$key]['is_insurance_active'] = 1;
+                self::$insuredItems[$key]['insured_price'] = $totalLineItemPriceInBox > 0 ? $totalLineItemPriceInBox / 100 : 0;
+            } else {
+                self::$insuredItems[$key]['is_insurance_active'] = 0;
+                self::$insuredItems[$key]['insured_price'] = 0;
+            }
         }
+
         return $packedItemsInBoxes;
     }
 

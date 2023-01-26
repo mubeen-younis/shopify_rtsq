@@ -142,6 +142,7 @@ class QuoteController extends Controller
         $this->setProvidersRequest();
         // Getting All Carrieir Request Response From WS
         $this->getQuotesFromWs();
+        dd(143, $this->quotesRequest, $this->quotesResponse);
         // Applying Quote Settings and getting responses
         $this->setFinalRatesResponse();
         // Logging Response
@@ -553,4 +554,3 @@ class QuoteController extends Controller
 
 
 }
-

@@ -93,6 +93,17 @@ class Endpoints
         }
     }
 
+    public static function getCanadaPostEndPoint()
+    {
+        if (App::environment('local')) {
+            return self::$wsQaEndpoint;
+        } elseif (App::environment('staging')) {
+            return 'ws078.eniture.com';
+        } else {
+            return 'ws078.eniture.com';
+        }
+    }
+
 
     /**
      * Return Redhawk Endpoint

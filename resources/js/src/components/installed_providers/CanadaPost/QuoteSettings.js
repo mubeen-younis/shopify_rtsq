@@ -156,14 +156,14 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                             <RadioButton
                                 label="Use my negotiated rates."
                                 checked={state.negotiated_rates === 1 || false}
-                                onChange={(val) =>
+                                onChange={() =>
                                     handleChange(1, "negotiated_rates")
                                 }
                             />
                             <RadioButton
                                 label="Use retail (list) rates."
                                 checked={state.negotiated_rates === 2 || false}
-                                onChange={(val) =>
+                                onChange={() =>
                                     handleChange(2, "negotiated_rates")
                                 }
                             />

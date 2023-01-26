@@ -70,6 +70,7 @@ function ConnectionSettinngs() {
                     {
                         ...connectionSettings,
                         ...settings,
+                        contract_id: settingsState.contract_id,
                     },
                     providerRoute?.route
                 )
@@ -106,7 +107,7 @@ function ConnectionSettinngs() {
                     }}
                 >
                     <Thumbnail
-                        source="../../images/ups-small.png"
+                        source="../../images/canada-post.png"
                         alt="UPS Small"
                         size="large"
                     />

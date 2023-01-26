@@ -1,37 +1,36 @@
 import Service from "./Service";
 
-const ups = "CANADA ",
-    prefix = "shopify_UPS_",
+const prefix = "canada_",
     services = [
         {
             label: "Regular Parcel",
-            index: prefix + "Ground",
-            markup: prefix + "Ground_mark",
+            index: prefix + "regular_parcel",
+            markup: prefix + "regular_parcel_mark",
         },
         {
             label: "Expedited Parcel",
-            index: prefix + "2nd_Day_PM",
-            markup: prefix + "2nd_Day_PM_mark",
+            index: prefix + "expedited_parcel",
+            markup: prefix + "expedited_parcel_mark",
         },
         {
             label: "Xpresspost",
-            index: prefix + "2nd_Day_AM",
-            markup: prefix + "2nd_Day_AM_mark",
+            index: prefix + "xpresspost",
+            markup: prefix + "xpresspost_mark",
         },
         {
             label: "Xpresspost Certified",
-            index: prefix + "Next_Day_Air_Saver",
-            markup: prefix + "Next_Day_Air_Saver_mark",
+            index: prefix + "xpresspost_certified",
+            markup: prefix + "xpresspost_certified_mark",
         },
         {
             label: "Priority",
-            index: prefix + "Next_Day_Air",
-            markup: prefix + "Next_Day_Air_mark",
+            index: prefix + "priority",
+            markup: prefix + "priority_mark",
         },
         {
             label: "Library Materials",
-            index: prefix + "Next_Day_Early_AM",
-            markup: prefix + "Next_Day_Early_AM_mark",
+            index: prefix + "library_materials",
+            markup: prefix + "library_materials_mark",
         },
     ];
 
