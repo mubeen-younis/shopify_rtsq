@@ -23,8 +23,10 @@ class Boxing
     public $storeAddonId;
     public $perTransactionCharge;
     public $oneRatePackagingEligible;
+    public $canadaPostPackagingEligible;
     public $fedexBoxes;
     public $uspsActiveServices;
+    public $canadaPostBoxes;
 
 
     public function __construct()
@@ -36,10 +38,12 @@ class Boxing
         $this->finalBoxesForWs = [];
         $this->perTransactionCharge = '';
         $this->oneRatePackagingEligible = false;
+        $this->canadaPostPackagingEligible = false;
         $this->fedexBoxes = [];
         $this->uspsPackagingEligible = false;
         $this->uspsBoxes = [];
         $this->uspsActiveServices = [];
+        $this->canadaPostBoxes = [];
     }
 
 
@@ -58,8 +62,13 @@ class Boxing
             return ['error' => Constant::SEVERE_BOXING_ERROR, 'message' => 'No boxes are there for shop ID' . $this->shopId];
         }
 
+        $installedProviders = optional(InstalledProviders::getStoreInstalledProvidersById($this->shopId))->toArray();
+        $smallProviders = collect($installedProviders)->where('type', '=', '1');
+        dd(66, $installedProviders, count($smallProviders));
+
         $this->setOneRateEligAndFedexBoxes();
         $this->setUspsPckgEligAndUspsBoxes();
+        $this->setCanadaPostEligAndBoxes();
         $this->setPackagingRequest();
 
         $this->getAndSet3dBinResponse();
@@ -108,6 +117,22 @@ class Boxing
         $this->uspsPackagingEligible = true;
     }
 
+    public function setCanadaPostEligAndBoxes()
+    {
+        $canadaPostBoxes = optional(BoxSizes::getCanadaPostSmallAvailableBoxes($this->shopId))->toArray() ?? [];
+        if (blank($canadaPostBoxes)) {
+            return null;
+        }
+
+        $this->canadaPostBoxes = $canadaPostBoxes;
+        $canadaPostProviders = optional(InstalledProviders::getCanadaPostActiveProviders($this->shopId))->toArray() ?? [];
+
+        if (blank($canadaPostProviders)) {
+            return null;
+        }
+
+        $this->canadaPostPackagingEligible = true;
+    }
 
     public function setUspsActiveServices($uspsProviders)
     {
@@ -155,9 +180,11 @@ class Boxing
     {
         foreach ($this->originWithItems as $locId => $itemsDetail) {
             if ($itemsDetail['is_shipment_parcel'] == 1) {
-                $requestParams = $this->get3dBinRequest($itemsDetail, $locId);
-                if (!blank($requestParams)) {
-                    $this->packagingRequest[$locId . '-normal_packaging'] = $requestParams;
+                if (!$this->canadaPostPackagingEligible) {
+                    $requestParams = $this->get3dBinRequest($itemsDetail, $locId);
+                    if (!blank($requestParams)) {
+                        $this->packagingRequest[$locId . '-normal_packaging'] = $requestParams;
+                    }
                 }
                 /*
                  * THis is for fedex small if in case of one rate request
@@ -173,6 +200,17 @@ class Boxing
                  * */
                 if ($this->uspsPackagingEligible) {
                     $this->setUspsPackagingRequest($itemsDetail, $locId);
+                }
+
+                /*
+                 * This is for canada post small packaging request
+                 * */
+                if ($this->canadaPostPackagingEligible) {
+                    $requestParams = $this->get3dBinRequest($itemsDetail, $locId, $this->canadaPostBoxes, null, true);
+                    
+                    if (!blank($requestParams)) {
+                        $this->packagingRequest[$locId . '-canada_post'] = $requestParams;
+                    }
                 }
             }
         }
@@ -199,13 +237,13 @@ class Boxing
      * @param null $provider
      * @return array
      */
-    public function get3dBinRequest($itemsDetail, $locId, $specifiedBoxes = [], $provider = null)
+    public function get3dBinRequest($itemsDetail, $locId, $specifiedBoxes = [], $provider = null, $canadaPostRequest = false)
     {
         $request = [];
         $endPoint = Endpoints::binPackagingUrl();
         $request['username'] = Constant::SBS_USERNAME;
         $request['api_key'] = Constant::SBS_PASSWORD;
-        $request['params'] = $this->getCommonParmeters();
+        $request['params'] = $canadaPostRequest ? $this->getCanadaPostCommonParameters() : $this->getCommonParmeters();
         $request['bins'] = $this->getBins($specifiedBoxes);
         if ($provider == null) {
             $items = $this->getItems($itemsDetail['items'], $locId);
@@ -247,6 +285,28 @@ class Boxing
         ];
     }
 
+    public function getCanadaPostCommonParameters()
+    {
+        return [
+            'optimization_mode' => 'bins_number',
+            'images_background_color' => '255,255,255',
+            'images_bin_border_color' => '59,59,59',
+            'images_bin_fill_color' => '230,230,230',
+            'images_item_border_color' => '214,79,79',
+            'images_item_fill_color' => '177,14,14',
+            'images_item_back_border_color' => '215,103,103',
+            'images_sbs_last_item_fill_color' => '99,93,93',
+            'images_sbs_last_item_border_color' => '145,133,133',
+            'images_width' => '100',
+            'images_height' => '100',
+            'images_source' => 'file',
+            'images_sbs' => '1',
+            'stats' => '1',
+            'item_coordinates' => '1',
+            'images_complete' => '1',
+            'images_separated' => '1'
+        ];
+    }
 
     /**
      * @param array $specifiedBoxes

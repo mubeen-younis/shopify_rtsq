@@ -83,8 +83,9 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
 
             // packaging options
 
-            'unpackaged' => false, // true or false
             'mailingTube' => false, // true or false
+
+            'doNesting' => '1',
 
             // -------------Sender Address------------- //
 
@@ -100,12 +101,6 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
             'receiverState' => self::getStateCode(self::$destination['province']),
             'receiverZip' => self::$destination['postal_code'] ?? '',
             'receiverCountryCode' => self::$destination['country'] ?? '',
-
-            // api options will go here
-            //    'accessorial' =>
-            //    array (
-            //        'SO',
-            //    ),
 
             // ------------commdityDetails-------------- //
             'commdityDetails' => self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId),
@@ -188,7 +183,9 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
             $services['ups_small_pkg_Worldwide_Expedited'] = self::$quoteSettings['services']['international']['ups_worldwide_expedited'] ? 'yes' : 'no';
             $services['ups_small_pkg_Saver'] = self::$quoteSettings['services']['international']['ups_worldwide_saver'] ? 'yes' : 'no';
         }
+
         $services['ups_tnt'] = self::getTntDetails();
+
         return $services;
 
     }
@@ -314,34 +311,31 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
     public static function getServicesArray($originDestination)
     {
         $activeServices = ($originDestination['origin_country'] == $originDestination['destination_country']) ? (!empty(self::$quoteSettings['services']['domestic']) ? self::$quoteSettings['services']['domestic'] : []) : (!empty(self::$quoteSettings['services']['international']) ? self::$quoteSettings['services']['international'] : []);
+
         return $activeServices;
     }
 
     public static function getAccessorials()
     {
         $accessorials = [];
-        if (self::$isLiftgateEnabled) {
-            $accessorials[] = 'LIFTGATE_DELIVERY';
-        }
+
         if (self::$isHazardous) {
             $accessorials[] = 'DANGEROUS_GOODS';
         }
+
         return $accessorials;
-        /* 'accessorials' => array(
-    'LIFTGATE_DELIVERY',
-    ),*/
     }
 
     public static function getShipDateTime($settings)
     {
         return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
     }
 
     public static function getStateCode($state)
     {
         $stateCode = $state;
         $state = strtolower($state);
+
         switch ($state) {
             case 'nsw':
                 $stateCode = 'NS';
@@ -362,6 +356,7 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
                 $stateCode = strtoupper($state);
                 break;
         }
+
         return $stateCode;
     }
 
@@ -370,6 +365,7 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == 1) {
             self::$isHazardous = true;
         }
+
         self::$isHazardous = false;
     }
 

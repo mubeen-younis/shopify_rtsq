@@ -27,13 +27,14 @@ class Constant
     const SEVERE_BOXING_ERROR = 1;
     const NOTICE_BOXING_ERROR = 2;
     const USAGE_BASE_CHARGE_DESC = "Charging yesterdays's addon transactions of store";
-    const UNPACKED_BOX_URL = "https://eniture.com/ws/addon/en_images/d549b90ece00d180c5b69a51b6354842/20221207/cd59328e85619fe6b0dc52aa4db034c7/1670418636-7316-1129122.png";
+    const UNPACKED_BOX_URL = "https://images.eniture.com/d549b90ece00d180c5b69a51b6354842/20221207/cd59328e85619fe6b0dc52aa4db034c7/1670418636-7316-1129122.png";
     const BOXING_MSG = "Error in packaging your items";
     const TEST_CONN_SUCCESS_MSG = 'Test connection successful';
     const SBS_USERNAME = 'paul.birkhead@eniture.com';
     const SBS_PASSWORD = 'f0b88cbd8a7c62db802e160ca9ef6efb';
     const FEDEX_SMALL_NAME = 'FedexSmall';
     const USPS_SMALL_NAME = 'Usps';
+    const CANADA_POST_SMALL_NAME = 'CanadaPostSmall';
     const NORMAL_PACKAGING = 'normal_packaging';
     const ONE_RATE = 'one_rate';
     const DEF_CAPPED_AMOUNT = 60;

@@ -50,16 +50,6 @@ class CanadaPostSmall extends CarrierProviders
         return CanadaPostSmallCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
-    public static function getProviderOrderWidgetData($orderData, $extraParams = [])
-    {
-        return CanadaPostSmallCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
-    }
-
-    public static function getProviderOrderDetails($shipments, $extraParams)
-    {
-        return CanadaPostSmallCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
-    }
-
     public static function defaultQuoteSettings()
     {
         return array_merge(self::getProvidersCommonQuoteSettings(),
