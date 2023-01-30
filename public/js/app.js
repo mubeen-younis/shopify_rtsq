@@ -37989,20 +37989,21 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
 var slugs = {
-  FEDEX_SLUG: 'Fedex',
-  GC_SLUG: 'TmsLogistics',
-  CDN_SLUG: 'CdnLogistics',
-  ESTES_SLUG: 'Estes',
-  FEDEX_SMALL: 'FedexSmall',
-  SAIA_SLUG: 'Saia',
-  DAYLIGHT_SLUG: 'Daylight',
-  TQL_SLUG: 'Tql',
-  FREIGHTQUOTE_SLUG: 'FreightQuote',
-  TRINET_SLUG: 'TrinetSmall',
-  REDHAWK_SLUG: 'Redhawk',
-  ECHO_SLUG: 'EchoLogistics',
-  UPSSMALL_SLUG: 'UpsSmall',
-  USPSSMALL_SLUG: 'UspsSmall'
+  FEDEX_SLUG: "Fedex",
+  GC_SLUG: "TmsLogistics",
+  CDN_SLUG: "CdnLogistics",
+  ESTES_SLUG: "Estes",
+  FEDEX_SMALL: "FedexSmall",
+  SAIA_SLUG: "Saia",
+  DAYLIGHT_SLUG: "Daylight",
+  TQL_SLUG: "Tql",
+  FREIGHTQUOTE_SLUG: "FreightQuote",
+  TRINET_SLUG: "TrinetSmall",
+  REDHAWK_SLUG: "Redhawk",
+  ECHO_SLUG: "EchoLogistics",
+  UPSSMALL_SLUG: "UpsSmall",
+  USPSSMALL_SLUG: "UspsSmall",
+  TRINET_GQL_SLUG: "TrinetGQL"
 };
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (slugs);
 
@@ -51254,6 +51255,185 @@ var Service = function Service(_ref) {
 
 /***/ }),
 
+/***/ "./resources/js/src/components/installed_providers/TrinetGQL/ConnectionSettings.js":
+/*!*****************************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/TrinetGQL/ConnectionSettings.js ***!
+  \*****************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/dist/esm/components/Thumbnail/Thumbnail.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/dist/esm/components/Form/Form.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/dist/esm/components/FormLayout/FormLayout.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/dist/esm/components/TextField/TextField.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/dist/esm/components/Button/Button.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/dist/esm/components/Spinner/Spinner.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
+/* harmony import */ var _Actions_Locations__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./../../../Actions/Locations */ "./resources/js/src/Actions/Locations.js");
+/* harmony import */ var _Actions_Providers__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./../../../Actions/Providers */ "./resources/js/src/Actions/Providers.js");
+/* harmony import */ var _Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./../../../Hooks/useSubmit */ "./resources/js/src/Hooks/useSubmit.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+function _iterableToArrayLimit(arr, i) { var _i = null == arr ? null : "undefined" != typeof Symbol && arr[Symbol.iterator] || arr["@@iterator"]; if (null != _i) { var _s, _e, _x, _r, _arr = [], _n = !0, _d = !1; try { if (_x = (_i = _i.call(arr)).next, 0 === i) { if (Object(_i) !== _i) return; _n = !1; } else for (; !(_n = (_s = _x.call(_i)).done) && (_arr.push(_s.value), _arr.length !== i); _n = !0) { ; } } catch (err) { _d = !0, _e = err; } finally { try { if (!_n && null != _i["return"] && (_r = _i["return"](), Object(_r) !== _r)) return; } finally { if (_d) throw _e; } } return _arr; } }
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
+
+
+
+
+
+
+
+
+function ConnectionSettinngs() {
+  var _useState = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)({
+      nickname: "",
+      username: "",
+      password: ""
+    }),
+    _useState2 = _slicedToArray(_useState, 2),
+    settingsState = _useState2[0],
+    setSettingsState = _useState2[1];
+  var _useState3 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(),
+    _useState4 = _slicedToArray(_useState3, 2),
+    loaderId = _useState4[0],
+    setLoaderId = _useState4[1];
+  var submitHandler = (0,_Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_4__["default"])();
+  var dispatch = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useDispatch)();
+  var _useSelector = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useSelector)(function (state) {
+      return state.app;
+    }),
+    connectionSettings = _useSelector.connectionSettings,
+    providerRoute = _useSelector.providerRoute,
+    alertMessageType = _useSelector.alertMessageType;
+  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
+    if (connectionSettings) {
+      setSettingsState(function (prevState) {
+        return _objectSpread(_objectSpread({}, prevState), connectionSettings);
+      });
+    }
+  }, [connectionSettings]);
+  var handleSubmit = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (testType) {
+    var _submitHandler = submitHandler(settingsState, testType),
+      settings = _submitHandler.settings,
+      error = _submitHandler.error,
+      message = _submitHandler.message;
+    if (error) {
+      dispatch((0,_Actions_Locations__WEBPACK_IMPORTED_MODULE_2__.dispatchAlert)(true, message, "error"));
+      setTimeout(function () {
+        dispatch((0,_Actions_Locations__WEBPACK_IMPORTED_MODULE_2__.dispatchAlert)(false, message, "error"));
+      }, 3000);
+      return;
+    }
+    dispatch((0,_Actions_Providers__WEBPACK_IMPORTED_MODULE_3__.saveProviderConnectionSettings)(settings, providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route));
+  }, [submitHandler, settingsState, dispatch, providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route]);
+  return connectionSettings ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)(react__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+      className: "row align-items-center mt-3",
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+        style: {
+          marginLeft: "2rem"
+        },
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_6__.Thumbnail, {
+          source: "../../images/trinet.png",
+          alt: "Trinet",
+          size: "large"
+        })
+      })
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_7__.Form, {
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_8__.FormLayout, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.TextField, {
+          value: settingsState.nickname,
+          onChange: function onChange(value) {
+            return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+              nickname: value
+            }));
+          },
+          label: "Nickname",
+          type: "text",
+          autoFocus: true,
+          requiredIndicator: true
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.TextField, {
+          value: settingsState.username,
+          onChange: function onChange(value) {
+            return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+              username: value
+            }));
+          },
+          label: "Username",
+          type: "text",
+          requiredIndicator: true
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.TextField, {
+          value: settingsState.password,
+          onChange: function onChange(value) {
+            return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+              password: value
+            }));
+          },
+          label: "Password",
+          type: "text",
+          requiredIndicator: true
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_8__.FormLayout.Group, {
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+            style: {
+              display: "flex",
+              justifyContent: "flex-end",
+              alignItems: "center",
+              marginTop: "5px"
+            },
+            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.Button, {
+              primary: true,
+              id: "triql_test",
+              onClick: function onClick() {
+                setLoaderId("triql_test");
+                handleSubmit(1);
+              },
+              loading: alertMessageType === "loading" && loaderId === "triql_test",
+              children: "Test Connection"
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+              style: {
+                display: "inline-block",
+                width: "5px"
+              },
+              children: " "
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.Button, {
+              primary: true,
+              id: "tms_save",
+              onClick: function onClick() {
+                setLoaderId("tms_save");
+                handleSubmit(null);
+              },
+              loading: alertMessageType === "loading" && loaderId === "tms_save",
+              children: "Save Settings"
+            })]
+          })
+        })]
+      })
+    })]
+  }) : /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+    style: {
+      textAlign: "center"
+    },
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.Spinner, {})
+  });
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (/*#__PURE__*/(0,react__WEBPACK_IMPORTED_MODULE_0__.memo)(ConnectionSettinngs));
+
+/***/ }),
+
 /***/ "./resources/js/src/components/installed_providers/USPS/ConnectionSettings.js":
 /*!************************************************************************************!*\
   !*** ./resources/js/src/components/installed_providers/USPS/ConnectionSettings.js ***!
@@ -53972,8 +54152,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_installed_providers_EchoLogistics_ConnectionSettings__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../components/installed_providers/EchoLogistics/ConnectionSettings */ "./resources/js/src/components/installed_providers/EchoLogistics/ConnectionSettings.js");
 /* harmony import */ var _components_installed_providers_UpsSmall_ConnectionSettings__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../components/installed_providers/UpsSmall/ConnectionSettings */ "./resources/js/src/components/installed_providers/UpsSmall/ConnectionSettings.js");
 /* harmony import */ var _components_installed_providers_USPS_ConnectionSettings__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../components/installed_providers/USPS/ConnectionSettings */ "./resources/js/src/components/installed_providers/USPS/ConnectionSettings.js");
-/* harmony import */ var _Constants_constants__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ../Constants/constants */ "./resources/js/src/Constants/constants.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var _components_installed_providers_TrinetGQL_ConnectionSettings__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ../components/installed_providers/TrinetGQL/ConnectionSettings */ "./resources/js/src/components/installed_providers/TrinetGQL/ConnectionSettings.js");
+/* harmony import */ var _Constants_constants__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ../Constants/constants */ "./resources/js/src/Constants/constants.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+
 
 
 
@@ -53991,8 +54173,8 @@ __webpack_require__.r(__webpack_exports__);
 
 
 var providerComponent = function providerComponent(slug) {
-  var providerComponents = [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsx)(_components_installed_providers_Fedex_ConnectionSettings__WEBPACK_IMPORTED_MODULE_1__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsx)(_components_installed_providers_GainConsulting_ConnectionSettings__WEBPACK_IMPORTED_MODULE_2__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsx)(_components_installed_providers_CDN_ConnectionSettings__WEBPACK_IMPORTED_MODULE_0__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsx)(_components_installed_providers_Estes_ConnectionSettings__WEBPACK_IMPORTED_MODULE_3__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsx)(_components_installed_providers_FedexSmall_ConnectionSettings__WEBPACK_IMPORTED_MODULE_4__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsx)(_components_installed_providers_Saia_ConnectionSettings__WEBPACK_IMPORTED_MODULE_5__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsx)(_components_installed_providers_DayLight_ConnectionSettings__WEBPACK_IMPORTED_MODULE_6__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsx)(_components_installed_providers_TQL_ConnectionSettings__WEBPACK_IMPORTED_MODULE_7__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsx)(_components_installed_providers_FreightQuoteLtl_ConnectionSettings__WEBPACK_IMPORTED_MODULE_8__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsx)(_components_installed_providers_Trinet_ConnectionSettings__WEBPACK_IMPORTED_MODULE_9__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsx)(_components_installed_providers_Redhawk_ConnectionSettings__WEBPACK_IMPORTED_MODULE_10__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsx)(_components_installed_providers_EchoLogistics_ConnectionSettings__WEBPACK_IMPORTED_MODULE_11__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsx)(_components_installed_providers_UpsSmall_ConnectionSettings__WEBPACK_IMPORTED_MODULE_12__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_15__.jsx)(_components_installed_providers_USPS_ConnectionSettings__WEBPACK_IMPORTED_MODULE_13__["default"], {})];
-  return providerComponents[Object.values(_Constants_constants__WEBPACK_IMPORTED_MODULE_14__["default"]).indexOf(slug)];
+  var providerComponents = [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_Fedex_ConnectionSettings__WEBPACK_IMPORTED_MODULE_1__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_GainConsulting_ConnectionSettings__WEBPACK_IMPORTED_MODULE_2__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_CDN_ConnectionSettings__WEBPACK_IMPORTED_MODULE_0__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_Estes_ConnectionSettings__WEBPACK_IMPORTED_MODULE_3__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_FedexSmall_ConnectionSettings__WEBPACK_IMPORTED_MODULE_4__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_Saia_ConnectionSettings__WEBPACK_IMPORTED_MODULE_5__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_DayLight_ConnectionSettings__WEBPACK_IMPORTED_MODULE_6__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_TQL_ConnectionSettings__WEBPACK_IMPORTED_MODULE_7__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_FreightQuoteLtl_ConnectionSettings__WEBPACK_IMPORTED_MODULE_8__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_Trinet_ConnectionSettings__WEBPACK_IMPORTED_MODULE_9__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_Redhawk_ConnectionSettings__WEBPACK_IMPORTED_MODULE_10__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_EchoLogistics_ConnectionSettings__WEBPACK_IMPORTED_MODULE_11__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_UpsSmall_ConnectionSettings__WEBPACK_IMPORTED_MODULE_12__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_USPS_ConnectionSettings__WEBPACK_IMPORTED_MODULE_13__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_TrinetGQL_ConnectionSettings__WEBPACK_IMPORTED_MODULE_14__["default"], {})];
+  return providerComponents[Object.values(_Constants_constants__WEBPACK_IMPORTED_MODULE_15__["default"]).indexOf(slug)];
 };
 
 /***/ }),
