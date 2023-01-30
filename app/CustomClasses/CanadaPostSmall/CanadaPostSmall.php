@@ -3,7 +3,6 @@
 namespace App\CustomClasses\CanadaPostSmall;
 
 use App\Constants\Constant;
-use App\CustomClasses\CanadaPostSmall\CanadaPostSmallCompileOrderWidget;
 use App\CustomClasses\CarrierProviders;
 use App\Models\InstalledProviders;
 use App\Models\QuoteSettings;
@@ -47,7 +46,7 @@ class CanadaPostSmall extends CarrierProviders
 
     public static function getProviderRatesResponse($response, $providerId, $objectData)
     {
-        return CanadaPostSmallCompileResults::getRatesResponse($response, $providerId, $objectData);
+        return CanadaPostSmallCompileRates::getRatesResponse($response, $providerId, $objectData);
     }
 
     public static function defaultQuoteSettings()

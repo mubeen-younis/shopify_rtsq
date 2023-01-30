@@ -27,6 +27,7 @@ class Boxing
     public $fedexBoxes;
     public $uspsActiveServices;
     public $canadaPostBoxes;
+    public $otherSmallProviders;
 
 
     public function __construct()
@@ -44,6 +45,7 @@ class Boxing
         $this->uspsBoxes = [];
         $this->uspsActiveServices = [];
         $this->canadaPostBoxes = [];
+        $this->otherSmallProviders = false;
     }
 
 
@@ -63,9 +65,14 @@ class Boxing
         }
 
         $installedProviders = optional(InstalledProviders::getStoreInstalledProvidersById($this->shopId))->toArray();
-        $smallProviders = collect($installedProviders)->where('type', '=', '1');
-        dd(66, $installedProviders, count($smallProviders));
+        $smallProviders = array_filter($installedProviders, function ($val) {
+            return ($val['type'] == 1 && $val['slug'] != Constant::CANADA_POST_SMALL_NAME);
+        }, ARRAY_FILTER_USE_BOTH);
 
+        if (!blank($smallProviders) && count($smallProviders)) {
+            $this->otherSmallProviders = true;
+        }
+        
         $this->setOneRateEligAndFedexBoxes();
         $this->setUspsPckgEligAndUspsBoxes();
         $this->setCanadaPostEligAndBoxes();
@@ -180,7 +187,7 @@ class Boxing
     {
         foreach ($this->originWithItems as $locId => $itemsDetail) {
             if ($itemsDetail['is_shipment_parcel'] == 1) {
-                if (!$this->canadaPostPackagingEligible) {
+                if (!$this->canadaPostPackagingEligible || $this->otherSmallProviders) {
                     $requestParams = $this->get3dBinRequest($itemsDetail, $locId);
                     if (!blank($requestParams)) {
                         $this->packagingRequest[$locId . '-normal_packaging'] = $requestParams;
