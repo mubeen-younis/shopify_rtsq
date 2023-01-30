@@ -231,9 +231,19 @@ class PackagingDetailController extends Controller
         foreach ($packedData as $packed) {
             $boxName = BoxSizes::getBoxNickname($packed['bin_data']['id']);
             $packed['box_name'] = $boxName;
+            foreach ($packed['items'] as $key => $item) {
+                $packed['items'][$key]['image_separated'] = $this->replace3DBinUrl($item['image_separated']);
+                $packed['items'][$key]['image_sbs'] = $this->replace3DBinUrl($item['image_sbs']);
+            }
+            $packed['image_complete'] = $this->replace3DBinUrl($packed['image_complete']);
             $data[] = $packed;
         }
         return $data;
+    }
+
+    public function replace3DBinUrl($url)
+    {
+        return str_replace(Constant::REPLACE_3D_URL, Constant::REPLACE_WITH_3D_URL, $url);
     }
 
     public function getUnPackedAndWeightbasedData($unPackedData): array
@@ -260,6 +270,11 @@ class PackagingDetailController extends Controller
         $data = [];
         foreach ($packedData as $packed) {
             $boxName = BoxSizes::getBoxNickname($packed['pallet_data']['id']);
+            $packed['image_complete'] = $this->replace3DBinUrl($packed['image_complete']);
+            foreach ($packed['items'] as $key => $item) {
+                $packed['items'][$key]['image_separated'] = $this->replace3DBinUrl($item['image_separated']);
+                $packed['items'][$key]['image_sbs'] = $this->replace3DBinUrl($item['image_sbs']);
+            }
             $packed['box_name'] = $boxName;
             $data[] = $packed;
         }

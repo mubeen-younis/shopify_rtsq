@@ -41745,7 +41745,7 @@ function AppLogs() {
               _context.prev = 1;
               if (url === '') {
                 _params = "search=" + queryValue + "&page=" + pagination.current + "&page_size=" + pagination.pageSize + "&sort_order=" + sortOrderCreated;
-                url = "".concat("/api", "/api_logs?") + _params;
+                url = "".concat("https://rtsq-api.eniture-dev3.com/api", "/api_logs?") + _params;
               }
               _context.next = 5;
               return axios__WEBPACK_IMPORTED_MODULE_1___default().get(url);
@@ -52892,7 +52892,7 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
-(axios__WEBPACK_IMPORTED_MODULE_2___default().defaults.baseURL) = "".concat("/api");
+(axios__WEBPACK_IMPORTED_MODULE_2___default().defaults.baseURL) = "".concat("https://rtsq-api.eniture-dev3.com/api");
 var params = query_string__WEBPACK_IMPORTED_MODULE_4__.parse(window.location.search),
   instance = (0,_utils_authToken__WEBPACK_IMPORTED_MODULE_8__["default"])(params);
 react_dom__WEBPACK_IMPORTED_MODULE_1__.render( /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_19__.jsx)(react__WEBPACK_IMPORTED_MODULE_0__.StrictMode, {

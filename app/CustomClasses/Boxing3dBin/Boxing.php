@@ -533,8 +533,7 @@ class Boxing
         }*/
 
 
-    public
-    function setPackedItems3dBinResponse($bins, $locId, $type = null)
+    public function setPackedItems3dBinResponse($bins, $locId, $type = null)
     {
         $bins = $this->addBoxWeightInPackedBinsWeight($bins);
         if ($type == Constant::NORMAL_PACKAGING || blank($type)) {
@@ -547,8 +546,7 @@ class Boxing
 
     }
 
-    public
-    function addBoxWeightInPackedBinsWeight($bins)
+    public function addBoxWeightInPackedBinsWeight($bins)
     {
         $formattedBins = [];
         $collectionOfBoxes = collect($this->storeBoxes);

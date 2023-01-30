@@ -193,7 +193,7 @@ class Endpoints
 
     public static function binPackagingUrl()
     {
-        return "https://eu.api.3dbinpacking.com/packer/packIntoMany";
+        return "https://us-east.api.3dbinpacking.com/packer/packIntoMany";
 
     }
 
