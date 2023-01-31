@@ -243,7 +243,7 @@ class PackagingDetailController extends Controller
 
     public function replace3DBinUrl($url)
     {
-        return str_replace(Constant::REPLACE_3D_URL, Constant::REPLACE_WITH_3D_URL, $url);
+        return str_replace([Constant::REPLACE_3D_URL,"https://images-us-east.api.3dbinpacking.com"], Constant::REPLACE_WITH_3D_URL, $url);
     }
 
     public function getUnPackedAndWeightbasedData($unPackedData): array
