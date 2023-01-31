@@ -92,7 +92,7 @@ function ConnectionSettinngs() {
                 application. If you do not have one contact Canada Post at
                 1-877-262-5762 or{" "}
                 <a
-                    href="www.ups.com/one-to-one/login"
+                    href="https://www.canadapost-postescanada.ca/cpo/mc/app/prm/signupstep1.jsf"
                     target="_blank"
                     rel="noreferrer"
                 >
@@ -180,7 +180,9 @@ function ConnectionSettinngs() {
                         type="text"
                     />
 
-                    <label htmlFor="access_level">Access Level *</label>
+                    <label htmlFor="access_level">
+                        Access Level <span style={requiredStyle}>*</span>
+                    </label>
 
                     <Stack spacing="extraLoose">
                         <RadioButton
@@ -210,52 +212,41 @@ function ConnectionSettinngs() {
                     </Stack>
 
                     <FormLayout.Group>
-                        <div
-                            style={{
-                                display: "flex",
-                                justifyContent: "flex-end",
-                                alignItems: "center",
-                                marginTop: "5px",
-                            }}
+                        <Stack
+                            distribution="trailing"
+                            alignment="trailing"
+                            spacing="extraTight"
                         >
                             <Button
                                 primary
-                                id="ups_test"
+                                id="canada_test"
                                 onClick={() => {
-                                    setLoaderId("ups_test");
+                                    setLoaderId("canada_test");
                                     handleSubmit(1);
                                 }}
                                 loading={
                                     alertMessageType === "loading" &&
-                                    loaderId === "ups_test"
+                                    loaderId === "canada_test"
                                 }
                             >
                                 Test Connection
                             </Button>
 
-                            <span
-                                style={{
-                                    display: "inline-block",
-                                    width: "5px",
-                                }}
-                            >
-                                {" "}
-                            </span>
                             <Button
                                 primary
-                                id="cdn_save"
+                                id="canada_save"
                                 onClick={() => {
-                                    setLoaderId("ups_save");
+                                    setLoaderId("canada_save");
                                     handleSubmit(null);
                                 }}
                                 loading={
                                     alertMessageType === "loading" &&
-                                    loaderId === "ups_save"
+                                    loaderId === "canada_save"
                                 }
                             >
                                 Save Settings
                             </Button>
-                        </div>
+                        </Stack>
                     </FormLayout.Group>
                 </FormLayout>
             </Form>
@@ -267,8 +258,8 @@ function ConnectionSettinngs() {
     );
 }
 
-/* const selectStyles = {
-	marginBottom: '20px !important',
-} */
+const requiredStyle = {
+    color: "red",
+};
 
 export default memo(ConnectionSettinngs);

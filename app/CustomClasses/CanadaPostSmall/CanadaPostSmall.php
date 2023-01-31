@@ -54,6 +54,7 @@ class CanadaPostSmall extends CarrierProviders
         return array_merge(self::getProvidersCommonQuoteSettings(),
             array(
                 'domestic_select_all' => true,
+                'us_select_all' => true,
                 'international_select_all' => true,
                 'services' => array(
                     'domestic' => array(
@@ -64,7 +65,7 @@ class CanadaPostSmall extends CarrierProviders
                         'canada_priority' => true,
                         'canada_library_materials' => true,
                     ),
-                    'international' => array(
+                    'us' => array(
                         'canada_expedited_parcel_usa' => true,
                         'canada_priority_worldwide_envelope' => true,
                         'canada_priority_worldwide_pak_usa' => true,
@@ -73,6 +74,17 @@ class CanadaPostSmall extends CarrierProviders
                         'canada_tracked_packet_usa' => true,
                         'canada_tracked_packet_usa_lvm' => true,
                         'canada_xpresspost_usa' => true,
+                    ),
+                    'international' => array(
+                        'canada_xpresspost_international' => true,
+                        'canada_international_parcel_air' => true,
+                        'canada_international_parcel_surface' => true,
+                        'canada_priority_worldwide_envelope_int' => true,
+                        'canada_priority_worldwide_pak_int' => true,
+                        'canada_priority_worldwide_parcel_int' => true,
+                        'canada_small_packet_international_air' => true,
+                        'canada_small_packet_international_surface' => true,
+                        'canada_tracked_packet_international' => true,
                     ),
                 ),
                 'markups' => array(
@@ -89,6 +101,15 @@ class CanadaPostSmall extends CarrierProviders
                     'canada_tracked_packet_usa_mark' => null,
                     'canada_tracked_packet_usa_lvm_mark' => null,
                     'canada_xpresspost_usa_mark' => null,
+                    'canada_xpresspost_international_mark' => null,
+                    'canada_international_parcel_air_mark' => null,
+                    'canada_international_parcel_surface_mark' => null,
+                    'canada_priority_worldwide_envelope_int_mark' => null,
+                    'canada_priority_worldwide_pak_int_mark' => null,
+                    'canada_priority_worldwide_parcel_int_mark' => null,
+                    'canada_small_packet_international_air_mark' => null,
+                    'canada_small_packet_international_surface_mark' => null,
+                    'canada_tracked_packet_international_mark' => null,
                 ),
                 'hazardous_material_fee' => null,
                 'handling_fee' => null,

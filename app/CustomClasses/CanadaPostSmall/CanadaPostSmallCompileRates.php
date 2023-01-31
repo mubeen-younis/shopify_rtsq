@@ -106,9 +106,37 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
 
                 $serviceTypeArr = $this->getServiceDetail($data, $serviceCode, $ratesResponse, $activeServices, $locId, $originAndItems, $boxesFee);
 
+                if (!blank($serviceTypeArr)) {
+                    $servicesArr[] = $serviceTypeArr;
+                }
             }
 
+            if (blank($servicesArr)) {
+                return [];
+            }
+
+            $this->setCheapestFromShipment($servicesArr, $locId);
+            $groups[$locId] = $servicesArr;
         }
+
+        $this->isMultiShipment = true;
+
+        // Checking if responses and groups are greater then 1 then treating as multi shipment
+        if ($this->isMultiShipment && count($groups) > 1) {
+            $this->rates = $this->multiShipmentRates();
+        } else {
+            $this->isMultiShipment = false;
+            $this->rates = $this->singleShipmentRates($servicesArr);
+        }
+
+        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'small', $this->isMultiShipment);
+
+        return $this->rates;
+    }
+
+    public function singleShipmentRates($rates)
+    {
+        return $rates;
     }
 
     public function getServiceDetail($serviceDetail, $serviceCode, $ratesResponse, $activeServices, $locId, $originAndItems, $boxesFee)
@@ -240,12 +268,15 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
 
         $activeServices = [];
         $allServicesWithCode = [
+            // Domestic Services (CA to CA)
             'canada_regular_parcel' => 'DOM.RP',
             'canada_expedited_parcel' => 'DOM.EP',
             'canada_xpresspost' => 'DOM.XP',
             'canada_xpresspost_certified' => 'DOM.XP.CERT',
             'canada_priority' => 'DOM.PC',
             'canada_library_materials' => 'DOM.LIB',
+
+            // US Services (CA to US)
             'canada_expedited_parcel_usa' => 'USA.EP',
             'canada_priority_worldwide_envelope' => 'USA.PW.ENV',
             'canada_priority_worldwide_pak_usa' => 'USA.PW.PAK',
@@ -254,6 +285,17 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
             'canada_tracked_packet_usa' => 'USA.TP',
             'canada_tracked_packet_usa_lvm' => 'USA.TP.LVM',
             'canada_xpresspost_usa' => 'USA.XP',
+
+            // International Services (CA to other countries):
+            'canada_xpresspost_international' => 'INT.XP',
+            'canada_international_parcel_air' => 'INT.IP.AIR',
+            'canada_international_parcel_surface' => 'INT.IP.SURF',
+            'canada_priority_worldwide_envelope_int' => 'INT.PW.ENV',
+            'canada_priority_worldwide_pak_int' => 'INT.PW.PAK',
+            'canada_priority_worldwide_parcel_int' => 'INT.PW.PARCEL',
+            'canada_small_packet_international_air' => 'INT.SP.AIR',
+            'canada_small_packet_international_surface' => 'INT.SP.SURF',
+            'canada_tracked_packet_international' => 'INT.TP',
         ];
 
         foreach ($allServicesWithCode as $key => $value) {

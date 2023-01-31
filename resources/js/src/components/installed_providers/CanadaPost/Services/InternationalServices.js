@@ -1,47 +1,52 @@
 import Service from "./Service";
 
-const ups = "CANADA ",
+const canada = "CANADA ",
     prefix = "canada_",
     services = [
         {
-            label: "Expedited Parcel USA",
-            index: prefix + "expedited_parcel_usa",
-            markup: prefix + "expedited_parcel_usa_mark",
+            label: "Xpresspost International",
+            index: prefix + "xpresspost_international",
+            markup: prefix + "xpresspost_international_mark",
         },
         {
-            label: "Priority Worldwide Envelope",
-            index: prefix + "priority_worldwide_envelope",
-            markup: prefix + "priority_worldwide_envelope_mark",
+            label: "International Parcel Air",
+            index: prefix + "international_parcel_air",
+            markup: prefix + "international_parcel_air_mark",
         },
         {
-            label: "Priority Worldwide pak USA",
-            index: prefix + "priority_worldwide_pak_usa",
-            markup: prefix + "priority_worldwide_pak_usa_mark",
+            label: "International Parcel Surface",
+            index: prefix + "international_parcel_surface",
+            markup: prefix + "international_parcel_surface_mark",
         },
         {
-            label: "Priority Worldwide Parcel USA",
-            index: prefix + "priority_worldwide_parcel_usa",
-            markup: prefix + "priority_worldwide_parcel_usa_mark",
+            label: "Priority Worldwide Envelope Int’l",
+            index: prefix + "priority_worldwide_envelope_int",
+            markup: prefix + "priority_worldwide_envelope_int_mark",
         },
         {
-            label: "Small Packet USA Air",
-            index: prefix + "small_packet_usa_air",
-            markup: prefix + "small_packet_usa_air_mark",
+            label: "Priority Worldwide pak Int’l",
+            index: prefix + "priority_worldwide_pak_int",
+            markup: prefix + "priority_worldwide_pak_int_mark",
         },
         {
-            label: "Tracked Packet – USA",
-            index: prefix + "tracked_packet_usa",
-            markup: prefix + "tracked_packet_usa_mark",
+            label: "Priority Worldwide parcel Int’l",
+            index: prefix + "priority_worldwide_parcel_int",
+            markup: prefix + "priority_worldwide_parcel_int_mark",
         },
         {
-            label: "Tracked Packet – USA (LVM)",
-            index: prefix + "tracked_packet_usa_lvm",
-            markup: prefix + "tracked_packet_usa_lvm_mark",
+            label: "Small Packet International Air",
+            index: prefix + "small_packet_international_air",
+            markup: prefix + "small_packet_international_air_mark",
         },
         {
-            label: "Xpresspost USA",
-            index: prefix + "xpresspost_usa",
-            markup: prefix + "xpresspost_usa_mark",
+            label: "Small Packet International Surface",
+            index: prefix + "small_packet_international_surface",
+            markup: prefix + "small_packet_international_surface_mark",
+        },
+        {
+            label: "Tracked Packet – International",
+            index: prefix + "tracked_packet_international",
+            markup: prefix + "tracked_packet_international_mark",
         },
     ];
 

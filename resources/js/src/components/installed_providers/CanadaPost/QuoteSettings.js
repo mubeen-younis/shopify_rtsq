@@ -1,4 +1,4 @@
-import { Fragment, memo, useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import {
     Card,
     FormLayout,
@@ -8,52 +8,28 @@ import {
     RadioButton,
 } from "@shopify/polaris";
 import DomesticServices from "./Services/DomesticServices";
+import USServices from "./Services/USServices";
 import InternationalServices from "./Services/InternationalServices";
 import DeliveryEstimateOptions from "./../../../components//DeliveryEstimateOptions";
 import CutOffTime from "./../../../components//CutOffTime";
-import GroundTransit from "./../../../components//GroundTransit";
-import HazardousMaterial from "./../../../components//HazardousMaterial";
-import ContractServices from "./Services/ContractServices";
 import { nonNegaiveValue, percentageValue } from "../../../utils/helper";
 
-const prefix = "shopify_UPS_";
-
-export const markups = {
-    [prefix + "Ground_mark"]: "",
-    [prefix + "2nd_Day_PM_mark"]: "",
-    [prefix + "2nd_Day_AM_mark"]: "",
-    [prefix + "Next_Day_Air_Saver_mark"]: "",
-    [prefix + "Next_Day_Air_mark"]: "",
-    [prefix + "Next_Day_Early_AM_mark"]: "",
-    [prefix + "3_Day_Select_mark"]: "",
-    [prefix + "standard_to_canada_mark"]: "",
-    [prefix + "worldwide_expedited_mark"]: "",
-    [prefix + "worldwide_saver_mark"]: "",
-    [prefix + "worldwide_express_mar"]: "",
-    [prefix + "worldwide_express_plus_mark"]: "",
-    [prefix + "SurePost_LT_1LB_mark"]: "",
-    [prefix + "SurePost_EG_1LB_mark"]: "",
-    [prefix + "SurePost_Bound_Printed_Matter_mark"]: "",
-    [prefix + "SurePost_Media_mark"]: "",
-    [prefix + "Ground_with_Freight_Pricing_mark"]: "",
-};
-
 const initialSettings = {
+    domestic_select_all: true,
+    us_select_all: true,
+    international_select_all: true,
     services: {
         domestic: {},
+        us: {},
         international: {},
     },
-    markups,
-    delivery_estimate_options: 1,
+    markups: {},
+    delivery_estimate_options: 2,
     order_cut_off_time: "",
     fulfillment_offset_days: "",
     all_week_days_select: true,
     week_days: [1, 2, 3, 4, 5],
     number_of_transit_days: "",
-    // ground_transit_time_restriction: 1,
-    // only_quote_ground_hazardous: false,
-    // ground_hazardous_material_fee: "",
-    // air_hazardous_material_fee: "",
     hazardous_material_fee: "",
     handling_fee: "",
     negotiated_rates: 1,
@@ -91,6 +67,10 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
 
                         <Stack distribution="equalSpacing">
                             <DomesticServices
+                                state={state}
+                                setQuoteSettingsState={setQuoteSettingsState}
+                            />
+                            <USServices
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
                             />

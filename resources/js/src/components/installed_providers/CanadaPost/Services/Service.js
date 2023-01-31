@@ -48,7 +48,7 @@ const Service = ({
                 markups,
             };
         });
-    }, [service_type, services, setQuoteSettingsState]);
+    }, [service_type, services]);
 
     const handleStateChange = useCallback(
         (name, val, markup = false) => {
@@ -154,17 +154,20 @@ const Service = ({
         [selectAll, service_type, services, setQuoteSettingsState]
     );
 
+    const getServicesTitle = useCallback(() => {
+        let title =
+            service_type === "Domestic" ? "Canada Domestic" : service_type;
+        title = title + " Services";
+
+        return title;
+    }, [service_type]);
+
     return (
         <>
             <Stack vertical>
                 {showTitle && (
                     <Stack distribution="center">
-                        <p>
-                            {service_type === "Domestic"
-                                ? "Canada Domestic"
-                                : "US"}{" "}
-                            Services
-                        </p>
+                        <p>{getServicesTitle()}</p>
                     </Stack>
                 )}
 
