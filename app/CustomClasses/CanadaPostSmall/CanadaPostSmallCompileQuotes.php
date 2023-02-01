@@ -165,7 +165,6 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
             $height = $item['height'] ?? 0;
             $weight = $item['weight'] ?? 0;
 
-            $lineItems[$key]['ship_item_alone'] = 0;
             $lineItems[$key]['lineItemHeight'] = strval($height);
             $lineItems[$key]['lineItemWidth'] = strval($width);
             $lineItems[$key]['lineItemLength'] = strval($length);
@@ -173,6 +172,11 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
             self::$shipmentWeight += $prodWeight;
             $lineItems[$key]['lineItemWeight'] = $weight;
             $lineItems[$key]['piecesOfLineItem'] = strval($item['quantity']);
+            $lineItems[$key]['lineItemPrice'] = $item['price'];
+
+            $lineItems[$key]['ship_item_alone'] = 0;
+            $lineItems[$key]['vertical_rotation'] = 0;
+            $lineItems[$key]['shipBinAlone'] = 0;
 
             // Insurance Filter
             if ($item['insurance'] == 1) {
@@ -236,15 +240,19 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         $sum = 0;
         $items = collect($items);
         $packedItems = $box['items'];
+
         foreach ($packedItems as $packedItem) {
             $itemDetail = $items->where('id', $packedItem['id'])->first();
+
             if (isset($itemDetail['price'])) {
                 $sum += $itemDetail['price'];
             }
+
             if (isset($itemDetail['insurance']) && $itemDetail['insurance'] == 1) {
                 self::$insuranceEnabled = true;
             }
         }
+
         return $sum;
     }
 
