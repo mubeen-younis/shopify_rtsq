@@ -38352,14 +38352,16 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_installed_providers_EchoLogistics_QuoteSettings__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../components/installed_providers/EchoLogistics/QuoteSettings */ "./resources/js/src/components/installed_providers/EchoLogistics/QuoteSettings.js");
 /* harmony import */ var _components_installed_providers_UpsSmall_QuoteSettings__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../components/installed_providers/UpsSmall/QuoteSettings */ "./resources/js/src/components/installed_providers/UpsSmall/QuoteSettings.js");
 /* harmony import */ var _components_installed_providers_USPS_QuoteSettings__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ../components/installed_providers/USPS/QuoteSettings */ "./resources/js/src/components/installed_providers/USPS/QuoteSettings.js");
-/* harmony import */ var _Constants_constants__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ../Constants/constants */ "./resources/js/src/Constants/constants.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var _components_installed_providers_TrinetGQL_QuoteSettings__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ../components/installed_providers/TrinetGQL/QuoteSettings */ "./resources/js/src/components/installed_providers/TrinetGQL/QuoteSettings.js");
+/* harmony import */ var _Constants_constants__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ../Constants/constants */ "./resources/js/src/Constants/constants.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
 function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
 function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
 function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
 
 
 
@@ -38385,34 +38387,36 @@ var useLoadComponent = function useLoadComponent() {
       handleChange: handleStateChange
     };
     switch (slug) {
-      case _Constants_constants__WEBPACK_IMPORTED_MODULE_15__["default"].CDN_SLUG:
-        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_CDN_QuoteSettings__WEBPACK_IMPORTED_MODULE_1__["default"], _objectSpread({}, componentProps));
-      case _Constants_constants__WEBPACK_IMPORTED_MODULE_15__["default"].GC_SLUG:
-        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_GainConsulting_QuoteSettings__WEBPACK_IMPORTED_MODULE_2__["default"], _objectSpread({}, componentProps));
-      case _Constants_constants__WEBPACK_IMPORTED_MODULE_15__["default"].FEDEX_SLUG:
-        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_Fedex_QuoteSettings__WEBPACK_IMPORTED_MODULE_3__["default"], _objectSpread({}, componentProps));
-      case _Constants_constants__WEBPACK_IMPORTED_MODULE_15__["default"].ESTES_SLUG:
-        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_Estes_QuoteSettings__WEBPACK_IMPORTED_MODULE_4__["default"], _objectSpread({}, componentProps));
-      case _Constants_constants__WEBPACK_IMPORTED_MODULE_15__["default"].FEDEX_SMALL:
-        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_FedexSmall_QuoteSettings__WEBPACK_IMPORTED_MODULE_5__["default"], _objectSpread({}, componentProps));
-      case _Constants_constants__WEBPACK_IMPORTED_MODULE_15__["default"].SAIA_SLUG:
-        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_Saia_QuoteSettings__WEBPACK_IMPORTED_MODULE_6__["default"], _objectSpread({}, componentProps));
-      case _Constants_constants__WEBPACK_IMPORTED_MODULE_15__["default"].DAYLIGHT_SLUG:
-        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_DayLight_QuoteSettings__WEBPACK_IMPORTED_MODULE_7__["default"], _objectSpread({}, componentProps));
-      case _Constants_constants__WEBPACK_IMPORTED_MODULE_15__["default"].TQL_SLUG:
-        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_TQL_QuoteSettings__WEBPACK_IMPORTED_MODULE_8__["default"], _objectSpread({}, componentProps));
-      case _Constants_constants__WEBPACK_IMPORTED_MODULE_15__["default"].FREIGHTQUOTE_SLUG:
-        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_FreightQuoteLtl_QuoteSettings__WEBPACK_IMPORTED_MODULE_9__["default"], _objectSpread({}, componentProps));
-      case _Constants_constants__WEBPACK_IMPORTED_MODULE_15__["default"].REDHAWK_SLUG:
-        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_Redhawk_QuoteSettings__WEBPACK_IMPORTED_MODULE_10__["default"], _objectSpread({}, componentProps));
-      case _Constants_constants__WEBPACK_IMPORTED_MODULE_15__["default"].TRINET_SLUG:
-        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_Trinet_QuoteSettings__WEBPACK_IMPORTED_MODULE_11__["default"], _objectSpread({}, componentProps));
-      case _Constants_constants__WEBPACK_IMPORTED_MODULE_15__["default"].ECHO_SLUG:
-        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_EchoLogistics_QuoteSettings__WEBPACK_IMPORTED_MODULE_12__["default"], _objectSpread({}, componentProps));
-      case _Constants_constants__WEBPACK_IMPORTED_MODULE_15__["default"].UPSSMALL_SLUG:
-        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_UpsSmall_QuoteSettings__WEBPACK_IMPORTED_MODULE_13__["default"], _objectSpread({}, componentProps));
-      case _Constants_constants__WEBPACK_IMPORTED_MODULE_15__["default"].USPSSMALL_SLUG:
-        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_components_installed_providers_USPS_QuoteSettings__WEBPACK_IMPORTED_MODULE_14__["default"], _objectSpread({}, componentProps));
+      case _Constants_constants__WEBPACK_IMPORTED_MODULE_16__["default"].CDN_SLUG:
+        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_17__.jsx)(_components_installed_providers_CDN_QuoteSettings__WEBPACK_IMPORTED_MODULE_1__["default"], _objectSpread({}, componentProps));
+      case _Constants_constants__WEBPACK_IMPORTED_MODULE_16__["default"].GC_SLUG:
+        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_17__.jsx)(_components_installed_providers_GainConsulting_QuoteSettings__WEBPACK_IMPORTED_MODULE_2__["default"], _objectSpread({}, componentProps));
+      case _Constants_constants__WEBPACK_IMPORTED_MODULE_16__["default"].FEDEX_SLUG:
+        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_17__.jsx)(_components_installed_providers_Fedex_QuoteSettings__WEBPACK_IMPORTED_MODULE_3__["default"], _objectSpread({}, componentProps));
+      case _Constants_constants__WEBPACK_IMPORTED_MODULE_16__["default"].ESTES_SLUG:
+        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_17__.jsx)(_components_installed_providers_Estes_QuoteSettings__WEBPACK_IMPORTED_MODULE_4__["default"], _objectSpread({}, componentProps));
+      case _Constants_constants__WEBPACK_IMPORTED_MODULE_16__["default"].FEDEX_SMALL:
+        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_17__.jsx)(_components_installed_providers_FedexSmall_QuoteSettings__WEBPACK_IMPORTED_MODULE_5__["default"], _objectSpread({}, componentProps));
+      case _Constants_constants__WEBPACK_IMPORTED_MODULE_16__["default"].SAIA_SLUG:
+        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_17__.jsx)(_components_installed_providers_Saia_QuoteSettings__WEBPACK_IMPORTED_MODULE_6__["default"], _objectSpread({}, componentProps));
+      case _Constants_constants__WEBPACK_IMPORTED_MODULE_16__["default"].DAYLIGHT_SLUG:
+        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_17__.jsx)(_components_installed_providers_DayLight_QuoteSettings__WEBPACK_IMPORTED_MODULE_7__["default"], _objectSpread({}, componentProps));
+      case _Constants_constants__WEBPACK_IMPORTED_MODULE_16__["default"].TQL_SLUG:
+        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_17__.jsx)(_components_installed_providers_TQL_QuoteSettings__WEBPACK_IMPORTED_MODULE_8__["default"], _objectSpread({}, componentProps));
+      case _Constants_constants__WEBPACK_IMPORTED_MODULE_16__["default"].FREIGHTQUOTE_SLUG:
+        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_17__.jsx)(_components_installed_providers_FreightQuoteLtl_QuoteSettings__WEBPACK_IMPORTED_MODULE_9__["default"], _objectSpread({}, componentProps));
+      case _Constants_constants__WEBPACK_IMPORTED_MODULE_16__["default"].REDHAWK_SLUG:
+        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_17__.jsx)(_components_installed_providers_Redhawk_QuoteSettings__WEBPACK_IMPORTED_MODULE_10__["default"], _objectSpread({}, componentProps));
+      case _Constants_constants__WEBPACK_IMPORTED_MODULE_16__["default"].TRINET_SLUG:
+        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_17__.jsx)(_components_installed_providers_Trinet_QuoteSettings__WEBPACK_IMPORTED_MODULE_11__["default"], _objectSpread({}, componentProps));
+      case _Constants_constants__WEBPACK_IMPORTED_MODULE_16__["default"].ECHO_SLUG:
+        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_17__.jsx)(_components_installed_providers_EchoLogistics_QuoteSettings__WEBPACK_IMPORTED_MODULE_12__["default"], _objectSpread({}, componentProps));
+      case _Constants_constants__WEBPACK_IMPORTED_MODULE_16__["default"].UPSSMALL_SLUG:
+        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_17__.jsx)(_components_installed_providers_UpsSmall_QuoteSettings__WEBPACK_IMPORTED_MODULE_13__["default"], _objectSpread({}, componentProps));
+      case _Constants_constants__WEBPACK_IMPORTED_MODULE_16__["default"].USPSSMALL_SLUG:
+        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_17__.jsx)(_components_installed_providers_USPS_QuoteSettings__WEBPACK_IMPORTED_MODULE_14__["default"], _objectSpread({}, componentProps));
+      case _Constants_constants__WEBPACK_IMPORTED_MODULE_16__["default"].TRINET_GQL_SLUG:
+        return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_17__.jsx)(_components_installed_providers_TrinetGQL_QuoteSettings__WEBPACK_IMPORTED_MODULE_15__["default"], _objectSpread({}, componentProps));
       default:
         break;
     }
@@ -38461,20 +38465,20 @@ var useSubmit = function useSubmit() {
     for (var _i = 0, _keys = keys; _i < _keys.length; _i++) {
       var key = _keys[_i];
       var field = key,
-        str = '';
-      if (connection_settings[key] && _typeof(connection_settings[key]) === 'object' && Object.values(connection_settings[key]).includes('')) {
-        str = key === 'billing_address' ? 'Billing address' : 'Physical address';
+        str = "";
+      if (connection_settings[key] && _typeof(connection_settings[key]) === "object" && Object.values(connection_settings[key]).includes("")) {
+        str = key === "billing_address" ? "Billing address" : "Physical address";
         return {
           settings: connection_settings,
           error: true,
-          message: str + ' is required.'
+          message: str + " is required."
         };
       }
-      if ((connection_settings[key] === null || connection_settings[key] === '') && key !== 'third_party_account_number' && key !== 'hub_id' && key !== 'client_secret') {
-        if (field.toLowerCase().includes('api')) str = field = 'API ' + field.toLowerCase().substring(3);
-        if (field.toLowerCase().includes('id')) str = field = field.toLowerCase().substring(0, field.indexOf('_') + 1) + ' ID';
-        if (field.indexOf('_') > 0) {
-          field = field.split('_');
+      if ((connection_settings[key] === null || connection_settings[key] === "") && key !== "third_party_account_number" && key !== "hub_id" && key !== "client_secret") {
+        if (field.toLowerCase().includes("api")) str = field = "API " + field.toLowerCase().substring(3);
+        if (field.toLowerCase().includes("id")) str = field = field.toLowerCase().substring(0, field.indexOf("_") + 1) + " ID";
+        if (field.indexOf("_") > 0) {
+          field = field.split("_");
           str = capitalizeString(field[0]);
           field.shift();
           var _iterator = _createForOfIteratorHelper(field),
@@ -38482,18 +38486,23 @@ var useSubmit = function useSubmit() {
           try {
             for (_iterator.s(); !(_step = _iterator.n()).done;) {
               var f = _step.value;
-              str += ' ' + f;
+              str += " " + f;
             }
           } catch (err) {
             _iterator.e(err);
           } finally {
             _iterator.f();
           }
-        } else if (!field.toLowerCase().includes('api')) str = capitalizeString(field);
+        } else if (!field.toLowerCase().includes("api")) str = capitalizeString(field);
+
+        // Removes nickname required in case of test connection
+        if (str == "Nickname" && testType == 1) {
+          continue;
+        }
         return {
           settings: connection_settings,
           error: true,
-          message: str + ' is required.'
+          message: str + " is required."
         };
       }
     }
@@ -38511,7 +38520,7 @@ var useSubmit = function useSubmit() {
       settings.provider_id = providerRoute.id;
       if (providerRoute !== null && providerRoute !== void 0 && providerRoute.installed_provider_id) {
         settings.installed_provider_id = providerRoute.installed_provider_id;
-        settings.action = 'edit_provider';
+        settings.action = "edit_provider";
       }
     }
     return {
@@ -40560,7 +40569,7 @@ var HandlingUnit = function HandlingUnit(_ref) {
   var quoteSettingsState = _ref.quoteSettingsState,
     handleStateChange = _ref.handleStateChange,
     slug = _ref.slug;
-  return ![_Constants_constants__WEBPACK_IMPORTED_MODULE_2__["default"].FEDEX_SMALL, _Constants_constants__WEBPACK_IMPORTED_MODULE_2__["default"].USPS_SLUG, _Constants_constants__WEBPACK_IMPORTED_MODULE_2__["default"].TRINET_SLUG, _Constants_constants__WEBPACK_IMPORTED_MODULE_2__["default"].UPSSMALL_SLUG, _Constants_constants__WEBPACK_IMPORTED_MODULE_2__["default"].USPSSMALL_SLUG].includes(slug) && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)(react__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+  return ![_Constants_constants__WEBPACK_IMPORTED_MODULE_2__["default"].FEDEX_SMALL, _Constants_constants__WEBPACK_IMPORTED_MODULE_2__["default"].USPS_SLUG, _Constants_constants__WEBPACK_IMPORTED_MODULE_2__["default"].TRINET_SLUG, _Constants_constants__WEBPACK_IMPORTED_MODULE_2__["default"].TRINET_GQL_SLUG, _Constants_constants__WEBPACK_IMPORTED_MODULE_2__["default"].UPSSMALL_SLUG, _Constants_constants__WEBPACK_IMPORTED_MODULE_2__["default"].USPSSMALL_SLUG].includes(slug) && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)(react__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
     children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.Layout.AnnotatedSection, {
       title: "Handling unit settings",
       children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_5__.Card.Section, {
@@ -40573,7 +40582,7 @@ var HandlingUnit = function HandlingUnit(_ref) {
             helpText: "Enter in pounds the weight of your pallet, skid, crate or other type of handling units, Leave blank to disable. ",
             value: quoteSettingsState.weight_of_handling_unit,
             onChange: function onChange(e) {
-              if (!isNaN(e)) handleStateChange(e, 'weight_of_handling_unit');
+              if (!isNaN(e)) handleStateChange(e, "weight_of_handling_unit");
             }
           })
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_6__.FormLayout, {
@@ -40585,7 +40594,7 @@ var HandlingUnit = function HandlingUnit(_ref) {
             helpText: "Enter in pounds the maximum weight that can be placed on the handling unit. Leave blank to disable.",
             value: quoteSettingsState.max_weight_per_handling_unit,
             onChange: function onChange(e) {
-              if (!isNaN(e)) handleStateChange(e, 'max_weight_per_handling_unit');
+              if (!isNaN(e)) handleStateChange(e, "max_weight_per_handling_unit");
             }
           })
         })]
@@ -40608,7 +40617,7 @@ var HandlingUnit = function HandlingUnit(_ref) {
             onChange: function onChange(e) {
               var re = /^-?\d*\.?\d{0,6}$/;
               var isValid = e.match(re) !== null;
-              if (isValid || e[e.length - 1] === '%') handleStateChange(e, 'handling_fee');
+              if (isValid || e[e.length - 1] === "%") handleStateChange(e, "handling_fee");
             }
           })
         })
@@ -45823,7 +45832,7 @@ function Settings(props) {
     quoteSettings = _useSelector.quoteSettings,
     alertMessageType = _useSelector.alertMessageType;
   var toggleRatingText = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (method) {
-    if (method === '1') setRatingText(_Constants_descriptions__WEBPACK_IMPORTED_MODULE_8__["default"].rating_method1);else if (method === '2') setRatingText(_Constants_descriptions__WEBPACK_IMPORTED_MODULE_8__["default"].rating_method2);else if (method === '3') setRatingText(_Constants_descriptions__WEBPACK_IMPORTED_MODULE_8__["default"].rating_method3);
+    if (method === "1") setRatingText(_Constants_descriptions__WEBPACK_IMPORTED_MODULE_8__["default"].rating_method1);else if (method === "2") setRatingText(_Constants_descriptions__WEBPACK_IMPORTED_MODULE_8__["default"].rating_method2);else if (method === "3") setRatingText(_Constants_descriptions__WEBPACK_IMPORTED_MODULE_8__["default"].rating_method3);
   }, []);
   (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
     if (quoteSettings) {
@@ -45854,7 +45863,7 @@ function Settings(props) {
         return s;
       });
       if (!servicesCheck) {
-        dispatch((0,_Actions_Locations__WEBPACK_IMPORTED_MODULE_10__.dispatchAlert)(true, 'Please select at least one service option.', 'error'));
+        dispatch((0,_Actions_Locations__WEBPACK_IMPORTED_MODULE_10__.dispatchAlert)(true, "Please select at least one service option.", "error"));
         return false;
       }
     }
@@ -45862,9 +45871,9 @@ function Settings(props) {
   }, [dispatch, quoteSettingsState]);
   var fedexServicesCheck = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function () {
     if (props.slug === _Constants_constants__WEBPACK_IMPORTED_MODULE_7__["default"].FEDEX_SLUG && !quoteSettingsState.fedex_freight_economy && !quoteSettingsState.fedex_freight_priority) {
-      dispatch((0,_Actions_Locations__WEBPACK_IMPORTED_MODULE_10__.dispatchAlert)(true, 'Select at least one quote service option.', 'error'));
+      dispatch((0,_Actions_Locations__WEBPACK_IMPORTED_MODULE_10__.dispatchAlert)(true, "Select at least one quote service option.", "error"));
       setTimeout(function () {
-        dispatch((0,_Actions_Locations__WEBPACK_IMPORTED_MODULE_10__.dispatchAlert)(false, 'Select at least one quote service option.', 'error'));
+        dispatch((0,_Actions_Locations__WEBPACK_IMPORTED_MODULE_10__.dispatchAlert)(false, "Select at least one quote service option.", "error"));
       }, 2000);
       return false;
     }
@@ -45878,7 +45887,7 @@ function Settings(props) {
       route = _installedProviders$f.route,
       q_uuid = _installedProviders$f.q_uuid;
     var settings = _objectSpread(_objectSpread(_objectSpread({}, _Constants_states__WEBPACK_IMPORTED_MODULE_9__["default"].quote_settings), quoteSettingsState), {}, {
-      show_delivery_estimate: quoteSettingsState.rating_method === '3' && props.slug !== _Constants_constants__WEBPACK_IMPORTED_MODULE_7__["default"].TQL_SLUG ? false : quoteSettingsState.show_delivery_estimate,
+      show_delivery_estimate: quoteSettingsState.rating_method === "3" && props.slug !== _Constants_constants__WEBPACK_IMPORTED_MODULE_7__["default"].TQL_SLUG ? false : quoteSettingsState.show_delivery_estimate,
       store_url: shopOrigin,
       installed_provider_id: uuid,
       q_uuid: q_uuid
@@ -45915,13 +45924,13 @@ function Settings(props) {
           setQuoteSettingsState: setQuoteSettingsState
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsx)("div", {
           style: {
-            textAlign: 'right',
-            marginTop: '25px'
+            textAlign: "right",
+            marginTop: "25px"
           },
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.Button, {
             primary: true,
             size: "large",
-            loading: alertMessageType === 'loading',
+            loading: alertMessageType === "loading",
             submit: true,
             children: "Save Settings"
           })
@@ -45977,16 +45986,16 @@ var RatingMethod = function RatingMethod(_ref) {
     toggleRatingText = _ref.toggleRatingText,
     handleStateChange = _ref.handleStateChange;
   var options = [{
-    label: 'Cheapest',
-    value: '1'
+    label: "Cheapest",
+    value: "1"
   }, {
-    label: 'Cheapest Options',
-    value: '2'
+    label: "Cheapest Options",
+    value: "2"
   }, {
-    label: 'Average Rate',
-    value: '3'
+    label: "Average Rate",
+    value: "3"
   }];
-  return ![_Constants_constants__WEBPACK_IMPORTED_MODULE_0__["default"].FEDEX_SLUG, _Constants_constants__WEBPACK_IMPORTED_MODULE_0__["default"].FEDEX_SMALL, _Constants_constants__WEBPACK_IMPORTED_MODULE_0__["default"].USPS_SLUG, _Constants_constants__WEBPACK_IMPORTED_MODULE_0__["default"].TRINET_SLUG, _Constants_constants__WEBPACK_IMPORTED_MODULE_0__["default"].UPSSMALL_SLUG, _Constants_constants__WEBPACK_IMPORTED_MODULE_0__["default"].USPSSMALL_SLUG].includes(slug) && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.Fragment, {
+  return ![_Constants_constants__WEBPACK_IMPORTED_MODULE_0__["default"].FEDEX_SLUG, _Constants_constants__WEBPACK_IMPORTED_MODULE_0__["default"].FEDEX_SMALL, _Constants_constants__WEBPACK_IMPORTED_MODULE_0__["default"].USPS_SLUG, _Constants_constants__WEBPACK_IMPORTED_MODULE_0__["default"].TRINET_SLUG, _Constants_constants__WEBPACK_IMPORTED_MODULE_0__["default"].TRINET_GQL_SLUG, _Constants_constants__WEBPACK_IMPORTED_MODULE_0__["default"].UPSSMALL_SLUG, _Constants_constants__WEBPACK_IMPORTED_MODULE_0__["default"].USPSSMALL_SLUG].includes(slug) && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.Fragment, {
     children: slug === _Constants_constants__WEBPACK_IMPORTED_MODULE_0__["default"].TQL_SLUG ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_installed_providers_TQL_ServicesLevel__WEBPACK_IMPORTED_MODULE_2__["default"], {
       state: quoteSettingsState,
       setQuoteSettingsState: setQuoteSettingsState,
@@ -46002,11 +46011,11 @@ var RatingMethod = function RatingMethod(_ref) {
         }), [2, 3].includes(+quoteSettingsState.rating_method) && slug === _Constants_constants__WEBPACK_IMPORTED_MODULE_0__["default"].GC_SLUG && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)("p", {
           children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("b", {
             children: "Number of options"
-          }), " -", ' ', _Constants_descriptions__WEBPACK_IMPORTED_MODULE_1__["default"].number_of_options]
+          }), " -", " ", _Constants_descriptions__WEBPACK_IMPORTED_MODULE_1__["default"].number_of_options]
         }), (!quoteSettingsState.rating_method || [1, 3].includes(+quoteSettingsState.rating_method)) && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)("p", {
           children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("b", {
             children: "Label as"
-          }), " - ", _Constants_descriptions__WEBPACK_IMPORTED_MODULE_1__["default"].label_as]
+          }), " -", " ", _Constants_descriptions__WEBPACK_IMPORTED_MODULE_1__["default"].label_as]
         })]
       }),
       children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_5__.Card.Section, {
@@ -46038,11 +46047,11 @@ var RatingMethod = function RatingMethod(_ref) {
                 }));
               }
             })]
-          }), quoteSettingsState.rating_method !== '2' && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_8__.TextField, {
+          }), quoteSettingsState.rating_method !== "2" && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_8__.TextField, {
             label: "Label as",
             value: quoteSettingsState.label_as,
             onChange: function onChange(e) {
-              return handleStateChange(e, 'label_as');
+              return handleStateChange(e, "label_as");
             },
             type: "text"
           })]
@@ -51434,6 +51443,424 @@ function ConnectionSettinngs() {
 
 /***/ }),
 
+/***/ "./resources/js/src/components/installed_providers/TrinetGQL/QuoteSettings.js":
+/*!************************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/TrinetGQL/QuoteSettings.js ***!
+  \************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__),
+/* harmony export */   "markups": () => (/* binding */ markups),
+/* harmony export */   "prefix": () => (/* binding */ prefix)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/dist/esm/components/Card/Card.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/dist/esm/components/FormLayout/FormLayout.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/dist/esm/components/Stack/Stack.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/dist/esm/components/Layout/Layout.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/dist/esm/components/TextField/TextField.js");
+/* harmony import */ var _components_GroundTransit__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./../../../components//GroundTransit */ "./resources/js/src/components/GroundTransit.js");
+/* harmony import */ var _components_HazardousMaterial__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./../../../components//HazardousMaterial */ "./resources/js/src/components/HazardousMaterial.js");
+/* harmony import */ var _Services_Fedex__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Services/Fedex */ "./resources/js/src/components/installed_providers/TrinetGQL/Services/Fedex.js");
+/* harmony import */ var _Services_Purolator__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Services/Purolator */ "./resources/js/src/components/installed_providers/TrinetGQL/Services/Purolator.js");
+/* harmony import */ var _components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./../../../components//DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
+/* harmony import */ var _components_CutOffTime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./../../../components//CutOffTime */ "./resources/js/src/components/CutOffTime.js");
+/* harmony import */ var _utils_helper__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../../utils/helper */ "./resources/js/src/utils/helper.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+var _markups;
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
+
+
+
+
+
+
+
+
+
+
+
+var prefix = "trinet_";
+var markups = (_markups = {}, _defineProperty(_markups, prefix + "FEDEX_GROUND_mark", ""), _defineProperty(_markups, prefix + "GROUND_HOME_DELIVERY_mark", ""), _defineProperty(_markups, prefix + "PRIORITY_OVERNIGHT_mark", ""), _defineProperty(_markups, prefix + "STANDARD_OVERNIGHT_mark", ""), _defineProperty(_markups, prefix + "FEDEX_2_DAY_AM_mark", ""), _defineProperty(_markups, prefix + "FEDEX_2_DAY_mark", ""), _defineProperty(_markups, prefix + "FEDEX_EXPRESS_SAVER_mark", ""), _defineProperty(_markups, prefix + "INTERNATIONAL_PRIORITY_mark", ""), _defineProperty(_markups, prefix + "INTERNATIONAL_ECONOMY_mark", ""), _defineProperty(_markups, prefix + "worldwide_saver_mark", ""), _defineProperty(_markups, prefix + "worldwide_express_mar", ""), _defineProperty(_markups, prefix + "worldwide_express_plus_mark", ""), _defineProperty(_markups, prefix + "SurePost_LT_1LB_mark", ""), _defineProperty(_markups, prefix + "SurePost_EG_1LB_mark", ""), _defineProperty(_markups, prefix + "SurePost_Bound_Printed_Matter_mark", ""), _defineProperty(_markups, prefix + "SurePost_Media_mark", ""), _defineProperty(_markups, prefix + "Ground_with_Freight_Pricing_mark", ""), _markups);
+var initialSettings = {
+    services: {
+      fedex: {},
+      purolator: {}
+    },
+    markups: markups,
+    number_of_transit_days: "",
+    ground_transit_time_restriction: 1,
+    only_quote_ground_hazardous: false,
+    ground_hazardous_material_fee: "",
+    air_hazardous_material_fee: "",
+    handling_fee: ""
+  },
+  services_description =
+  // eslint-disable-next-line
+  "The services selected will display in the cart if they are available for the origin destination addresses, \
+         and if the Fedex Small Package Quotes API has been enabled for the corresponding shipping zone.";
+var QuoteSettings = function QuoteSettings(props) {
+  var state = props.state,
+    setQuoteSettingsState = props.setQuoteSettingsState,
+    handleChange = props.handleChange;
+  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
+    setQuoteSettingsState(function (prevState) {
+      return _objectSpread(_objectSpread({}, initialSettings), prevState);
+    });
+  }, [setQuoteSettingsState]);
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.Fragment, {
+    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.Card.Section, {
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.FormLayout, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.Stack, {
+          vertical: true,
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("h3", {
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("b", {
+              children: "Carrier Services"
+            })
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("p", {
+            children: services_description
+          })]
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.Stack, {
+          distribution: "fillEvenly",
+          spacing: "extraLoose",
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_Services_Fedex__WEBPACK_IMPORTED_MODULE_3__["default"], {
+            state: state,
+            setQuoteSettingsState: setQuoteSettingsState
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_Services_Purolator__WEBPACK_IMPORTED_MODULE_4__["default"], {
+            state: state,
+            setQuoteSettingsState: setQuoteSettingsState
+          })]
+        })]
+      })
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_5__["default"], _objectSpread({}, props)), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_CutOffTime__WEBPACK_IMPORTED_MODULE_6__["default"], _objectSpread({}, props)), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_GroundTransit__WEBPACK_IMPORTED_MODULE_1__["default"], {
+      state: state,
+      handleChange: handleChange
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_HazardousMaterial__WEBPACK_IMPORTED_MODULE_2__["default"], {
+      state: state,
+      handleChange: handleChange
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.Layout.AnnotatedSection, {
+      title: "Other settings",
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.Card.Section, {
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.FormLayout, {
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.TextField, {
+            label: "Handling fee / markup",
+            helpText: "Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave blank to disable.",
+            type: "text",
+            maxLength: 5,
+            value: state.handling_fee,
+            onChange: function onChange(val) {
+              if ((0,_utils_helper__WEBPACK_IMPORTED_MODULE_7__.percentageValue)(val)) handleChange(val, "handling_fee");
+            }
+          })
+        })
+      })
+    })]
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (QuoteSettings);
+
+/***/ }),
+
+/***/ "./resources/js/src/components/installed_providers/TrinetGQL/Services/Fedex.js":
+/*!*************************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/TrinetGQL/Services/Fedex.js ***!
+  \*************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _Service__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Service */ "./resources/js/src/components/installed_providers/TrinetGQL/Services/Service.js");
+/* harmony import */ var _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../QuoteSettings */ "./resources/js/src/components/installed_providers/TrinetGQL/QuoteSettings.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+
+
+
+var services = [{
+  label: "FedEx Ground",
+  index: "FEDEX_GROUND",
+  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "FEDEX_GROUND_mark"
+}, {
+  label: "FedEx Ground Home Delivery",
+  index: "GROUND_HOME_DELIVERY",
+  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "GROUND_HOME_DELIVERY_mark"
+}, {
+  label: "FedEx Priority Overnight",
+  index: "PRIORITY_OVERNIGHT",
+  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "PRIORITY_OVERNIGHT_mark"
+}, {
+  label: "FedEx Standard Overnight",
+  index: "STANDARD_OVERNIGHT",
+  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "STANDARD_OVERNIGHT_mark"
+}, {
+  label: "FedEx 2 Day AM",
+  index: "FEDEX_2_DAY_AM",
+  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "FEDEX_2_DAY_AM_mark"
+}, {
+  label: "FedEx 2 Day",
+  index: "FEDEX_2_DAY",
+  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "FEDEX_2_DAY_mark"
+}, {
+  label: "FedEx Express Saver",
+  index: "FEDEX_EXPRESS_SAVER",
+  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "FEDEX_EXPRESS_SAVER_mark"
+}, {
+  label: "FedEx International Priority",
+  index: "INTERNATIONAL_PRIORITY",
+  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "INTERNATIONAL_PRIORITY_mark"
+}, {
+  label: "FedEx International Economy",
+  index: "INTERNATIONAL_ECONOMY",
+  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "INTERNATIONAL_ECONOMY_mark"
+}];
+var Fedex = function Fedex(_ref) {
+  var state = _ref.state,
+    setQuoteSettingsState = _ref.setQuoteSettingsState;
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_Service__WEBPACK_IMPORTED_MODULE_0__["default"], {
+    services: services,
+    service_type: "FedEx",
+    selectAll: "fedex_select_all",
+    state: state,
+    setQuoteSettingsState: setQuoteSettingsState,
+    selectAllText: "Select all",
+    showTitle: true
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Fedex);
+
+/***/ }),
+
+/***/ "./resources/js/src/components/installed_providers/TrinetGQL/Services/Purolator.js":
+/*!*****************************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/TrinetGQL/Services/Purolator.js ***!
+  \*****************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _Service__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Service */ "./resources/js/src/components/installed_providers/TrinetGQL/Services/Service.js");
+/* harmony import */ var _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../QuoteSettings */ "./resources/js/src/components/installed_providers/TrinetGQL/QuoteSettings.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+
+
+
+var services = [{
+  label: "Purolator Express 9 AM",
+  index: "PUR_PurolatorExpress9AM",
+  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "PUR_PurolatorExpress9AM_mark"
+}, {
+  label: "Purolator Express 10:30 AM",
+  index: "PUR_PurolatorExpress10:30AM",
+  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "PUR_PurolatorExpress10:30AM_mark"
+}, {
+  label: "Purolator Express",
+  index: "PUR_PurolatorExpress",
+  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "PUR_PurolatorExpress_mark"
+}, {
+  label: "Purolator Ground",
+  index: "PUR_Ground",
+  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "PUR_Ground_mark"
+}];
+var Purolator = function Purolator(_ref) {
+  var state = _ref.state,
+    setQuoteSettingsState = _ref.setQuoteSettingsState;
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_Service__WEBPACK_IMPORTED_MODULE_0__["default"], {
+    services: services,
+    service_type: "Purolator",
+    selectAll: "purolator_select_all",
+    state: state,
+    setQuoteSettingsState: setQuoteSettingsState,
+    selectAllText: "Select all",
+    showTitle: true
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Purolator);
+
+/***/ }),
+
+/***/ "./resources/js/src/components/installed_providers/TrinetGQL/Services/Service.js":
+/*!***************************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/TrinetGQL/Services/Service.js ***!
+  \***************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/dist/esm/components/Stack/Stack.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/dist/esm/components/TextField/TextField.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/dist/esm/components/Checkbox/Checkbox.js");
+/* harmony import */ var _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../QuoteSettings */ "./resources/js/src/components/installed_providers/TrinetGQL/QuoteSettings.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _createForOfIteratorHelper(o, allowArrayLike) { var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"]; if (!it) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e) { throw _e; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = it.call(o); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e2) { didErr = true; err = _e2; }, f: function f() { try { if (!normalCompletion && it["return"] != null) it["return"](); } finally { if (didErr) throw err; } } }; }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+
+
+
+
+
+
+var helpText = "Markup (e.g Currency 1.00 or percentage 5%)",
+  placeholder = "Markup";
+var Service = function Service(_ref) {
+  var services = _ref.services,
+    service_type = _ref.service_type,
+    selectAll = _ref.selectAll,
+    state = _ref.state,
+    setQuoteSettingsState = _ref.setQuoteSettingsState,
+    selectAllText = _ref.selectAllText,
+    showTitle = _ref.showTitle;
+  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
+    setQuoteSettingsState(function (prevState) {
+      var servicesInitialState = {},
+        type = service_type.toLowerCase();
+      var _iterator = _createForOfIteratorHelper(services),
+        _step;
+      try {
+        for (_iterator.s(); !(_step = _iterator.n()).done;) {
+          var s = _step.value;
+          servicesInitialState[s.index] = false;
+        }
+      } catch (err) {
+        _iterator.e(err);
+      } finally {
+        _iterator.f();
+      }
+      if (prevState.services) {
+        var _prevState$services;
+        return _objectSpread(_objectSpread({}, prevState), {}, {
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, servicesInitialState), prevState === null || prevState === void 0 ? void 0 : (_prevState$services = prevState.services) === null || _prevState$services === void 0 ? void 0 : _prevState$services[type]))),
+          markups: _objectSpread(_objectSpread({}, _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.markups), prevState === null || prevState === void 0 ? void 0 : prevState.markups)
+        });
+      }
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        services: _defineProperty({}, type, servicesInitialState),
+        markups: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.markups
+      });
+    });
+  }, [service_type, services, setQuoteSettingsState]);
+  var handleStateChange = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (name, val) {
+    var markup = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : false;
+    var type = service_type.toLowerCase();
+    if (markup) {
+      setQuoteSettingsState(function (prevState) {
+        return _objectSpread(_objectSpread({}, prevState), {}, {
+          markups: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.markups), {}, _defineProperty({}, name, val))
+        });
+      });
+    } else {
+      var allChecks = services.filter(function (s) {
+        return s.index !== name;
+      }).map(function (s) {
+        return s.index;
+      }).every(function (s) {
+        return state === null || state === void 0 ? void 0 : state.services[type][s];
+      });
+      allChecks && val ? setQuoteSettingsState(function (prevState) {
+        return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, true));
+      }) : setQuoteSettingsState(function (prevState) {
+        return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, false));
+      });
+      setQuoteSettingsState(function (prevState) {
+        return _objectSpread(_objectSpread({}, prevState), {}, {
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services[type]), {}, _defineProperty({}, name, val))))
+        });
+      });
+    }
+  }, [selectAll, service_type, services, setQuoteSettingsState, state]);
+  var servicesMarkup = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function () {
+    return services.map(function (_ref2) {
+      var _state$services;
+      var label = _ref2.label,
+        index = _ref2.index,
+        markup = _ref2.markup;
+      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.Stack, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.Stack.Item, {
+          fill: true,
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.TextField, {
+            label: label,
+            helpText: helpText,
+            placeholder: placeholder,
+            value: state.markups && (state === null || state === void 0 ? void 0 : state.markups[markup]) || "",
+            onChange: function onChange(value) {
+              return handleStateChange(markup, value, true);
+            }
+          })
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_5__.Checkbox, {
+          checked: state.services && (state === null || state === void 0 ? void 0 : (_state$services = state.services) === null || _state$services === void 0 ? void 0 : _state$services[service_type.toLowerCase()][index]) || false,
+          onChange: function onChange(checked) {
+            return handleStateChange(index, checked, false);
+          }
+        })]
+      }, label);
+    });
+  }, [handleStateChange, service_type, services, state.services, state.markups]);
+  var selectAllServices = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (checked) {
+    setQuoteSettingsState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, checked));
+    });
+    services.map(function (service) {
+      return setQuoteSettingsState(function (prevState) {
+        var _prevState$services2;
+        return _objectSpread(_objectSpread({}, prevState), {}, {
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, service_type.toLowerCase(), _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : (_prevState$services2 = prevState.services) === null || _prevState$services2 === void 0 ? void 0 : _prevState$services2[service_type.toLowerCase()]), {}, _defineProperty({}, service.index, checked))))
+        });
+      });
+    });
+  }, [selectAll, service_type, services, setQuoteSettingsState]);
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.Fragment, {
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.Stack, {
+      vertical: true,
+      children: [showTitle && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.Stack, {
+        distribution: "center",
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)("p", {
+          children: [service_type, " services"]
+        })
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.Stack, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.Stack.Item, {
+          fill: true,
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("label", {
+            className: "Polaris-Label__Text",
+            children: selectAllText
+          })
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_5__.Checkbox, {
+          checked: state[selectAll],
+          onChange: function onChange(checked) {
+            selectAllServices(checked);
+          }
+        })]
+      }), servicesMarkup()]
+    })
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Service);
+
+/***/ }),
+
 /***/ "./resources/js/src/components/installed_providers/USPS/ConnectionSettings.js":
 /*!************************************************************************************!*\
   !*** ./resources/js/src/components/installed_providers/USPS/ConnectionSettings.js ***!
@@ -52558,36 +52985,36 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 
-var ups = 'UPS ',
-  prefix = 'shopify_UPS_',
+var ups = "UPS ",
+  prefix = "shopify_UPS_",
   services = [{
-    label: ups + 'Ground',
-    index: prefix + 'Ground',
-    markup: prefix + 'Ground_mark'
+    label: ups + "Ground",
+    index: prefix + "Ground",
+    markup: prefix + "Ground_mark"
   }, {
-    label: ups + '2nd Day Air',
-    index: prefix + '2nd_Day_PM',
-    markup: prefix + '2nd_Day_PM_mark'
+    label: ups + "2nd Day Air",
+    index: prefix + "2nd_Day_PM",
+    markup: prefix + "2nd_Day_PM_mark"
   }, {
-    label: ups + '2nd Day Air A.M.',
-    index: prefix + '2nd_Day_AM',
-    markup: prefix + '2nd_Day_AM_mark'
+    label: ups + "2nd Day Air A.M.",
+    index: prefix + "2nd_Day_AM",
+    markup: prefix + "2nd_Day_AM_mark"
   }, {
-    label: ups + 'Next Day Air Saver',
-    index: prefix + 'Next_Day_Air_Saver',
-    markup: prefix + 'Next_Day_Air_Saver_mark'
+    label: ups + "Next Day Air Saver",
+    index: prefix + "Next_Day_Air_Saver",
+    markup: prefix + "Next_Day_Air_Saver_mark"
   }, {
-    label: ups + 'Next Day Air',
-    index: prefix + 'Next_Day_Air',
-    markup: prefix + 'Next_Day_Air_mark'
+    label: ups + "Next Day Air",
+    index: prefix + "Next_Day_Air",
+    markup: prefix + "Next_Day_Air_mark"
   }, {
-    label: ups + 'Next Day Air Early',
-    index: prefix + 'Next_Day_Early_AM',
-    markup: prefix + 'Next_Day_Early_AM_mark'
+    label: ups + "Next Day Air Early",
+    index: prefix + "Next_Day_Early_AM",
+    markup: prefix + "Next_Day_Early_AM_mark"
   }, {
-    label: ups + '3 Day Select',
-    index: prefix + '3_Day_Select',
-    markup: prefix + '3_Day_Select_mark'
+    label: ups + "3 Day Select",
+    index: prefix + "3_Day_Select",
+    markup: prefix + "3_Day_Select_mark"
   }];
 var DomesticServices = function DomesticServices(_ref) {
   var state = _ref.state,
