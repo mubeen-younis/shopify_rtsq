@@ -187,7 +187,7 @@ class Boxing
     {
         foreach ($this->originWithItems as $locId => $itemsDetail) {
             if ($itemsDetail['is_shipment_parcel'] == 1) {
-                if (!$this->canadaPostPackagingEligible || $this->otherSmallProviders) {
+                if ($this->otherSmallProviders) {
                     $requestParams = $this->get3dBinRequest($itemsDetail, $locId);
                     if (!blank($requestParams)) {
                         $this->packagingRequest[$locId . '-normal_packaging'] = $requestParams;
