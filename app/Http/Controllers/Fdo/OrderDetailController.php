@@ -179,7 +179,7 @@ class OrderDetailController extends Controller
         $accs = [];
         $accs['residential'] = in_array('R', $accessorials);
         $accs['liftgate'] = in_array('L', $accessorials);
-        $accs['hazmat'] = $originDetails['is_hazardous'] == 0 ? false : true;
+        $accs['hazmat'] = isset($originDetails['is_hazardous']) && $originDetails['is_hazardous'] == 0 ? false : true;
         return jsonEncode($accs);
     }
 

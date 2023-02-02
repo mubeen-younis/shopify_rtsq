@@ -17,6 +17,7 @@ function ConnectionSettinngs() {
         nickname: "",
         username: "",
         password: "",
+        contact_id: "",
     });
     const [loaderId, setLoaderId] = useState();
     const submitHandler = useSubmit();
@@ -109,6 +110,19 @@ function ConnectionSettinngs() {
                             })
                         }
                         label="Password"
+                        type="text"
+                        requiredIndicator
+                    />
+
+                    <TextField
+                        value={settingsState.contact_id}
+                        onChange={(value) =>
+                            setSettingsState({
+                                ...settingsState,
+                                contact_id: value,
+                            })
+                        }
+                        label="Contact ID"
                         type="text"
                         requiredIndicator
                     />

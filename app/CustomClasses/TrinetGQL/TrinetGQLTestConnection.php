@@ -34,6 +34,7 @@ class TrinetGQLTestConnection
             $request['request'], $request['headers'], $request['method'], false);
         $providerResp = jsonDecode($providerResp['response'], true);
         Log::info('TrinetGQL Express Test Response ' . jsonEncode($providerResp));
+        
         if ((isset($providerResp['severity']) && $providerResp['severity'] == "ERROR") || blank($providerResp)) {
             $message = 'Invalid Credentials';
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
@@ -52,7 +53,7 @@ class TrinetGQLTestConnection
             // -------------Carrier Credentials------------- //
             'username' => $params['username'] ?? '',
             'password' => $params['password'] ?? '',
-            'contactId' => $params['contact_id'] ?? '100163', //TODO: Need to add
+            'contactId' => $params['contact_id'] ?? '',
             'apiVersion' => '2.0',
             'carrierType' => 'small',
             'requestKey' => md5(time()),
@@ -64,8 +65,6 @@ class TrinetGQLTestConnection
             'receiverCountryCode' => 'US', //(required) string
             // bit for residential delivery
             'residentialDelivery' => '1',
-            // The destination accessorial services. Can be any of
-            //'accessorials' => array(),
             'commdityDetails' => self::getLineItems(),
             'originAddress' => array(
                 // for test connection only add senderCity, state without index, one dimentional array
@@ -84,7 +83,7 @@ class TrinetGQLTestConnection
             'platform' => 'shopify',
             'dont_auth' => '1',
 
-            'sever_name' => $params['store_url'] ?? '', //'https://wwesmallpackages.eniture.com/',
+            'serverName' => $params['store_url'] ?? '',
         ];
 
         Log::info('Trinet Express GQL Test Request ' . jsonEncode($data));

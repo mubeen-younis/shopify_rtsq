@@ -38,6 +38,11 @@ class TrinetGQL extends CarrierProviders
         return responseContent($response);
     }
 
+    public static function getProviderQuoteRequest($provSett, $objectData)
+    {
+        return TrinetGQLCompileQuotes::getQuotesRequest($provSett, $objectData);
+    }
+
 
     public static function defaultQuoteSettings()
     {

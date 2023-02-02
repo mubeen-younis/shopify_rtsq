@@ -51311,7 +51311,8 @@ function ConnectionSettinngs() {
   var _useState = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)({
       nickname: "",
       username: "",
-      password: ""
+      password: "",
+      contact_id: ""
     }),
     _useState2 = _slicedToArray(_useState, 2),
     settingsState = _useState2[0],
@@ -51393,6 +51394,16 @@ function ConnectionSettinngs() {
             }));
           },
           label: "Password",
+          type: "text",
+          requiredIndicator: true
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.TextField, {
+          value: settingsState.contact_id,
+          onChange: function onChange(value) {
+            return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+              contact_id: value
+            }));
+          },
+          label: "Contact ID",
           type: "text",
           requiredIndicator: true
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_8__.FormLayout.Group, {
