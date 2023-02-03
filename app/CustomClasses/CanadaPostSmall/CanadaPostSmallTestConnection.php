@@ -20,7 +20,6 @@ class CanadaPostSmallTestConnection
 
     public static function testConnection($params)
     {
-        Log::info('test connection');
         return (new self)->getTestConResponse($params);
 
     }
@@ -69,19 +68,6 @@ class CanadaPostSmallTestConnection
             'carrier_mode' => 'test', // use test / pro
             'platform' => 'shopify',
             'dont_auth' => '1',
-
-            // ------------commdityDetails-------------- //
-            'commdityDetails' => array(
-                0 => array(
-                    'lineItemHeight' => '2',
-                    'lineItemWidth' => '5',
-                    'lineItemLength' => '4',
-                    'lineItemWeight' => '10',
-                    'piecesOfLineItem' => '1',
-                    'lineItemPrice' => '500',
-                    'ship_item_alone' => '0',
-                ),
-            ),
         ];
 
         Log::info('Canada Post Small Test Request : Parmas : ' . jsonEncode($params) . 'Request' . jsonEncode($data));
