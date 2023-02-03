@@ -20,6 +20,7 @@ class CanadaPostSmallTestConnection
 
     public static function testConnection($params)
     {
+        Log::info('test connection');
         return (new self)->getTestConResponse($params);
 
     }
