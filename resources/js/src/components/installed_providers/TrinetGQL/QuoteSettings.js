@@ -20,14 +20,10 @@ export const markups = {
     [prefix + "FEDEX_EXPRESS_SAVER_mark"]: "",
     [prefix + "INTERNATIONAL_PRIORITY_mark"]: "",
     [prefix + "INTERNATIONAL_ECONOMY_mark"]: "",
-    [prefix + "worldwide_saver_mark"]: "",
-    [prefix + "worldwide_express_mar"]: "",
-    [prefix + "worldwide_express_plus_mark"]: "",
-    [prefix + "SurePost_LT_1LB_mark"]: "",
-    [prefix + "SurePost_EG_1LB_mark"]: "",
-    [prefix + "SurePost_Bound_Printed_Matter_mark"]: "",
-    [prefix + "SurePost_Media_mark"]: "",
-    [prefix + "Ground_with_Freight_Pricing_mark"]: "",
+    [prefix + "PUR_PurolatorExpress9AM_mark"]: "",
+    [prefix + "PUR_PurolatorExpress10:30AM_mark"]: "",
+    [prefix + "PUR_PurolatorExpress_mark"]: "",
+    [prefix + "PUR_Ground_mark"]: "",
 };
 
 const initialSettings = {
