@@ -85,7 +85,7 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
 
             'senderCity' => $locationInfo['city'] ?? '',
             'senderState' => $locationInfo['state'] ?? '',
-            'senderZip' => $locationInfo['zip_code'] ?? '',
+            'senderZip' => str_replace(' ', '', $locationInfo['zip_code']) ?? '',
             'senderCountryCode' => $locationInfo['country'] ?? null,
 
             // -------------Receiver Address------------- //
@@ -93,7 +93,7 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
             'addressLine' => '',
             'receiverCity' => self::$destination['city'] ?? '',
             'receiverState' => self::getStateCode(self::$destination['province']),
-            'receiverZip' => self::$destination['postal_code'] ?? '',
+            'receiverZip' => str_replace(' ', '', self::$destination['postal_code']) ?? '',
             'receiverCountryCode' => self::$destination['country'] ?? '',
 
             // ------------commdityDetails-------------- //

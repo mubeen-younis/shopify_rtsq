@@ -364,7 +364,7 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
             if (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 2) {
                 $deliveryEstimates = " (Estimated number of days until delivery is " . $deliveryInfo['totalTimeInTransit'] . ")";
             } elseif (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 3) {
-                $deliveryEstimates = " (Estimated delivery date is " . date('m-d-Y \b\y h:i A', strtotime($deliveryInfo['expected-delivery-date'])) . ")";
+                $deliveryEstimates = " (Estimated delivery date is " . date('m-d-Y', strtotime($deliveryInfo['expected-delivery-date'])) . ")";
             }
         }
 

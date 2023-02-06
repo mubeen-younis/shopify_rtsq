@@ -55,6 +55,9 @@ const Service = ({
             const type = service_type.toLowerCase();
 
             if (markup) {
+                const valueRegex = /(^[1-9]{1,3})+(\.[0-9]{1,2})*%?$/;
+                console.log(type, valueRegex.test(val));
+
                 setQuoteSettingsState((prevState) => ({
                     ...prevState,
                     markups: {
