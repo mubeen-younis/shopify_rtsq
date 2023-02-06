@@ -15,7 +15,6 @@ const Service = ({
     selectAllText,
     showTitle,
 }) => {
-    console.log("services", services);
     useEffect(() => {
         setQuoteSettingsState((prevState) => {
             const servicesInitialState = {},

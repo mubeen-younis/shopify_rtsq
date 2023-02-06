@@ -1,5 +1,6 @@
 import Service from "./Service";
-import { prefix } from "../QuoteSettings";
+//import { prefix } from "../QuoteSettings";
+const prefix = "trinet_";
 const services = [
     {
         label: "Purolator Express 9 AM",

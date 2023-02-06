@@ -41755,7 +41755,7 @@ function AppLogs() {
               _context.prev = 1;
               if (url === '') {
                 _params = "search=" + queryValue + "&page=" + pagination.current + "&page_size=" + pagination.pageSize + "&sort_order=" + sortOrderCreated;
-                url = "".concat("/api", "/api_logs?") + _params;
+                url = "".concat("https://rtsq-api.eniture-dev3.com/api", "/api_logs?") + _params;
               }
               _context.next = 5;
               return axios__WEBPACK_IMPORTED_MODULE_1___default().get(url);
@@ -51593,53 +51593,52 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
 /* harmony import */ var _Service__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Service */ "./resources/js/src/components/installed_providers/TrinetGQL/Services/Service.js");
-/* harmony import */ var _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../QuoteSettings */ "./resources/js/src/components/installed_providers/TrinetGQL/QuoteSettings.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
+//import { prefix } from "../QuoteSettings";
 
-
-console.log("prefix", _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix);
+var prefix = "trinet_";
 var services = [{
   label: "FedEx Ground",
   index: "FEDEX_GROUND",
-  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "FEDEX_GROUND_mark"
+  markup: prefix + "FEDEX_GROUND_mark"
 }, {
   label: "FedEx Ground Home Delivery",
   index: "GROUND_HOME_DELIVERY",
-  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "GROUND_HOME_DELIVERY_mark"
+  markup: prefix + "GROUND_HOME_DELIVERY_mark"
 }, {
   label: "FedEx Priority Overnight",
   index: "PRIORITY_OVERNIGHT",
-  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "PRIORITY_OVERNIGHT_mark"
+  markup: prefix + "PRIORITY_OVERNIGHT_mark"
 }, {
   label: "FedEx Standard Overnight",
   index: "STANDARD_OVERNIGHT",
-  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "STANDARD_OVERNIGHT_mark"
+  markup: prefix + "STANDARD_OVERNIGHT_mark"
 }, {
   label: "FedEx 2 Day AM",
   index: "FEDEX_2_DAY_AM",
-  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "FEDEX_2_DAY_AM_mark"
+  markup: prefix + "FEDEX_2_DAY_AM_mark"
 }, {
   label: "FedEx 2 Day",
   index: "FEDEX_2_DAY",
-  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "FEDEX_2_DAY_mark"
+  markup: prefix + "FEDEX_2_DAY_mark"
 }, {
   label: "FedEx Express Saver",
   index: "FEDEX_EXPRESS_SAVER",
-  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "FEDEX_EXPRESS_SAVER_mark"
+  markup: prefix + "FEDEX_EXPRESS_SAVER_mark"
 }, {
   label: "FedEx International Priority",
   index: "INTERNATIONAL_PRIORITY",
-  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "INTERNATIONAL_PRIORITY_mark"
+  markup: prefix + "INTERNATIONAL_PRIORITY_mark"
 }, {
   label: "FedEx International Economy",
   index: "INTERNATIONAL_ECONOMY",
-  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "INTERNATIONAL_ECONOMY_mark"
+  markup: prefix + "INTERNATIONAL_ECONOMY_mark"
 }];
 var Fedex = function Fedex(_ref) {
   var state = _ref.state,
     setQuoteSettingsState = _ref.setQuoteSettingsState;
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_Service__WEBPACK_IMPORTED_MODULE_0__["default"], {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_Service__WEBPACK_IMPORTED_MODULE_0__["default"], {
     services: services,
     service_type: "FedEx",
     selectAll: "fedex_select_all",
@@ -51665,32 +51664,32 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
 /* harmony import */ var _Service__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Service */ "./resources/js/src/components/installed_providers/TrinetGQL/Services/Service.js");
-/* harmony import */ var _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../QuoteSettings */ "./resources/js/src/components/installed_providers/TrinetGQL/QuoteSettings.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
+//import { prefix } from "../QuoteSettings";
 
-
+var prefix = "trinet_";
 var services = [{
   label: "Purolator Express 9 AM",
   index: "PUR_PurolatorExpress9AM",
-  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "PUR_PurolatorExpress9AM_mark"
+  markup: prefix + "PUR_PurolatorExpress9AM_mark"
 }, {
   label: "Purolator Express 10:30 AM",
   index: "PUR_PurolatorExpress10:30AM",
-  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "PUR_PurolatorExpress10:30AM_mark"
+  markup: prefix + "PUR_PurolatorExpress10:30AM_mark"
 }, {
   label: "Purolator Express",
   index: "PUR_PurolatorExpress",
-  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "PUR_PurolatorExpress_mark"
+  markup: prefix + "PUR_PurolatorExpress_mark"
 }, {
   label: "Purolator Ground",
   index: "PUR_Ground",
-  markup: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix + "PUR_Ground_mark"
+  markup: prefix + "PUR_Ground_mark"
 }];
 var Purolator = function Purolator(_ref) {
   var state = _ref.state,
     setQuoteSettingsState = _ref.setQuoteSettingsState;
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_Service__WEBPACK_IMPORTED_MODULE_0__["default"], {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_Service__WEBPACK_IMPORTED_MODULE_0__["default"], {
     services: services,
     service_type: "Purolator",
     selectAll: "purolator_select_all",
@@ -51746,7 +51745,6 @@ var Service = function Service(_ref) {
     setQuoteSettingsState = _ref.setQuoteSettingsState,
     selectAllText = _ref.selectAllText,
     showTitle = _ref.showTitle;
-  console.log("services", services);
   (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
     setQuoteSettingsState(function (prevState) {
       var servicesInitialState = {},
@@ -53513,7 +53511,7 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
-(axios__WEBPACK_IMPORTED_MODULE_2___default().defaults.baseURL) = "".concat("/api");
+(axios__WEBPACK_IMPORTED_MODULE_2___default().defaults.baseURL) = "".concat("https://rtsq-api.eniture-dev3.com/api");
 var params = query_string__WEBPACK_IMPORTED_MODULE_4__.parse(window.location.search),
   instance = (0,_utils_authToken__WEBPACK_IMPORTED_MODULE_8__["default"])(params);
 react_dom__WEBPACK_IMPORTED_MODULE_1__.render( /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_19__.jsx)(react__WEBPACK_IMPORTED_MODULE_0__.StrictMode, {

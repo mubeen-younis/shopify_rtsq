@@ -1,8 +1,7 @@
 import Service from "./Service";
-import { prefix } from "../QuoteSettings";
+//import { prefix } from "../QuoteSettings";
 
-console.log("prefix", prefix);
-
+const prefix = "trinet_";
 const services = [
     {
         label: "FedEx Ground",
