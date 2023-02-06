@@ -98,7 +98,7 @@ class Endpoints
         if (App::environment('local')) {
             return self::$wsQaEndpoint;
         } elseif (App::environment('staging')) {
-            return 'ws078.eniture.com';
+            return self::$wsQaEndpoint;
         } else {
             return 'ws078.eniture.com';
         }
