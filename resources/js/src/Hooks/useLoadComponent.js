@@ -13,6 +13,7 @@ import TrinetQuoteSettings from '../components/installed_providers/Trinet/QuoteS
 import EchoLogisticsQuoteSettings from '../components/installed_providers/EchoLogistics/QuoteSettings'
 import UpsSmallQuoteSettings from '../components/installed_providers/UpsSmall/QuoteSettings'
 import UspsSmallQuoteSettings from '../components/installed_providers/USPS/QuoteSettings'
+import CanadaPostSmallQuoteSettings from '../components/installed_providers/CanadaPost/QuoteSettings'
 import SLUGS from '../Constants/constants'
 
 const useLoadComponent = () => {
@@ -58,6 +59,8 @@ const useLoadComponent = () => {
                     return <UpsSmallQuoteSettings {...componentProps} />
                 case SLUGS.USPSSMALL_SLUG:
                     return <UspsSmallQuoteSettings {...componentProps} />
+                case SLUGS.CANADAPOSTSMALL_SLUG:
+                    return <CanadaPostSmallQuoteSettings {...componentProps}  />
                 default:
                     break
             }

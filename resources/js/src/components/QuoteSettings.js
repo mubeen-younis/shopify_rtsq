@@ -1,87 +1,91 @@
-import {memo, useCallback, useEffect, useState} from 'react'
-import {useDispatch, useSelector} from 'react-redux'
-import {Button, Form, FormLayout, Loading} from '@shopify/polaris'
+import { memo, useCallback, useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Button, Form, FormLayout, Loading } from "@shopify/polaris";
 
-import PageSkeleton from '../components/PageSkeleton'
-import RatingMethod from '../components/RatingMethod'
-import HandlingUnit from '../components/HandlingUnit'
-import QuoteDetails from '../components/QuoteDetails'
-import Discount from '../components/Discount'
+import PageSkeleton from "../components/PageSkeleton";
+import RatingMethod from "../components/RatingMethod";
+import HandlingUnit from "../components/HandlingUnit";
+import QuoteDetails from "../components/QuoteDetails";
+import Discount from "../components/Discount";
 
-import SLUGS from '../Constants/constants'
-import DESCRIPTIONS from '../Constants/descriptions'
-import STATES from '../Constants/states'
-import {dispatchAlert} from '../Actions/Locations'
-import {saveProviderQuoteSettings} from '../Actions/Providers'
-import useLoadComponent from '../Hooks/useLoadComponent'
+import SLUGS from "../Constants/constants";
+import DESCRIPTIONS from "../Constants/descriptions";
+import STATES from "../Constants/states";
+import { dispatchAlert } from "../Actions/Locations";
+import { saveProviderQuoteSettings } from "../Actions/Providers";
+import useLoadComponent from "../Hooks/useLoadComponent";
 
 function Settings(props) {
-    const [quoteSettingsState, setQuoteSettingsState] = useState(STATES.quote_settings)
-    const [ratingText, setRatingText] = useState(DESCRIPTIONS.rating_method1)
-    const loadComponent = useLoadComponent()
-    const dispatch = useDispatch()
-    const {shopOrigin, installedProviders, quoteSettings, alertMessageType} =
-        useSelector(state => state.app)
+    const [quoteSettingsState, setQuoteSettingsState] = useState(
+        STATES.quote_settings
+    );
+    const [ratingText, setRatingText] = useState(DESCRIPTIONS.rating_method1);
+    const loadComponent = useLoadComponent();
+    const dispatch = useDispatch();
+    const { shopOrigin, installedProviders, quoteSettings, alertMessageType } =
+        useSelector((state) => state.app);
 
-    const toggleRatingText = useCallback(method => {
-        if (method === '1') setRatingText(DESCRIPTIONS.rating_method1)
-        else if (method === '2') setRatingText(DESCRIPTIONS.rating_method2)
-        else if (method === '3') setRatingText(DESCRIPTIONS.rating_method3)
-    }, [])
+    const toggleRatingText = useCallback((method) => {
+        if (method === "1") setRatingText(DESCRIPTIONS.rating_method1);
+        else if (method === "2") setRatingText(DESCRIPTIONS.rating_method2);
+        else if (method === "3") setRatingText(DESCRIPTIONS.rating_method3);
+    }, []);
 
     useEffect(() => {
         if (quoteSettings) {
             const settings = [SLUGS.FEDEX_SLUG].includes(props.slug)
                 ? {
-                    fedex_select_all:
-                        (quoteSettings.fedex_freight_economy === true &&
-                            quoteSettings.fedex_freight_priority === true) ||
-                        false,
-                }
-                : {}
+                      fedex_select_all:
+                          (quoteSettings.fedex_freight_economy === true &&
+                              quoteSettings.fedex_freight_priority === true) ||
+                          false,
+                  }
+                : {};
 
-            setQuoteSettingsState(prevState => ({
+            setQuoteSettingsState((prevState) => ({
                 ...prevState,
                 ...quoteSettings,
                 ...settings,
-            }))
+            }));
 
-            toggleRatingText(quoteSettings.rating_method)
+            toggleRatingText(quoteSettings.rating_method);
         }
-    }, [dispatch, shopOrigin, quoteSettings, toggleRatingText, props.slug])
+    }, [dispatch, shopOrigin, quoteSettings, toggleRatingText, props.slug]);
 
     const handleStateChange = useCallback((val, name) => {
-        setQuoteSettingsState(prevState => ({
+        setQuoteSettingsState((prevState) => ({
             ...prevState,
             [name]: val,
-        }))
-    }, [])
+        }));
+    }, []);
 
     const allServicesCheck = useCallback(() => {
         if (quoteSettingsState.services) {
-            const services = Object.keys(quoteSettingsState?.services)
-            let servicesCheck = []
+            const services = Object.keys(quoteSettingsState?.services);
+            let servicesCheck = [];
 
             for (const s of services)
-                servicesCheck.push(...Object.values(quoteSettingsState?.services?.[s]))
+                servicesCheck.push(
+                    ...Object.values(quoteSettingsState?.services?.[s])
+                );
 
-            servicesCheck = servicesCheck.some(s => s)
+            servicesCheck = servicesCheck.some((s) => s);
 
             if (!servicesCheck) {
                 dispatch(
                     dispatchAlert(
                         true,
-                        'Please select at least one service option.',
-                        'error'
+                        "Please select at least one service option.",
+                        "error"
                     )
-                )
+                );
 
-                return false
+                return false;
             }
         }
 
-        return true
-    }, [dispatch, quoteSettingsState])
+        return true;
+    }, [dispatch, quoteSettingsState]);
 
     const fedexServicesCheck = useCallback(() => {
         if (
@@ -90,48 +94,53 @@ function Settings(props) {
             !quoteSettingsState.fedex_freight_priority
         ) {
             dispatch(
-                dispatchAlert(true, 'Select at least one quote service option.', 'error')
-            )
+                dispatchAlert(
+                    true,
+                    "Select at least one quote service option.",
+                    "error"
+                )
+            );
 
             setTimeout(() => {
                 dispatch(
                     dispatchAlert(
                         false,
-                        'Select at least one quote service option.',
-                        'error'
+                        "Select at least one quote service option.",
+                        "error"
                     )
-                )
-            }, 2000)
+                );
+            }, 2000);
 
-            return false
+            return false;
         }
 
-        return true
+        return true;
     }, [
         dispatch,
         props.slug,
         quoteSettingsState.fedex_freight_economy,
         quoteSettingsState.fedex_freight_priority,
-    ])
+    ]);
 
     const saveQuoteSettings = useCallback(() => {
-        const {uuid, route, q_uuid} = installedProviders.find(
-            ip => ip.uuid === props.id
-        )
+        const { uuid, route, q_uuid } = installedProviders.find(
+            (ip) => ip.uuid === props.id
+        );
 
         const settings = {
             ...STATES.quote_settings,
             ...quoteSettingsState,
             show_delivery_estimate:
-                quoteSettingsState.rating_method === '3' && props.slug !== SLUGS.TQL_SLUG
+                quoteSettingsState.rating_method === "3" &&
+                props.slug !== SLUGS.TQL_SLUG
                     ? false
                     : quoteSettingsState.show_delivery_estimate,
             store_url: shopOrigin,
             installed_provider_id: uuid,
             q_uuid,
-        }
+        };
 
-        dispatch(saveProviderQuoteSettings(settings, route))
+        dispatch(saveProviderQuoteSettings(settings, route));
     }, [
         dispatch,
         installedProviders,
@@ -139,14 +148,14 @@ function Settings(props) {
         props.slug,
         quoteSettingsState,
         shopOrigin,
-    ])
+    ]);
 
     const handleSubmit = useCallback(() => {
-        if (!allServicesCheck()) return
-        if (!fedexServicesCheck()) return
+        if (!allServicesCheck()) return;
+        if (!fedexServicesCheck()) return;
 
-        saveQuoteSettings()
-    }, [allServicesCheck, fedexServicesCheck, saveQuoteSettings])
+        saveQuoteSettings();
+    }, [allServicesCheck, fedexServicesCheck, saveQuoteSettings]);
 
     return quoteSettings ? (
         <>
@@ -185,12 +194,13 @@ function Settings(props) {
                         setQuoteSettingsState={setQuoteSettingsState}
                     />
 
-                    <div style={{textAlign: 'right', marginTop: '25px'}}>
+                    <div style={{ textAlign: "right", marginTop: "25px" }}>
                         <Button
                             primary
-                            size='large'
-                            loading={alertMessageType === 'loading'}
-                            submit>
+                            size="large"
+                            loading={alertMessageType === "loading"}
+                            submit
+                        >
                             Save Settings
                         </Button>
                     </div>
@@ -199,9 +209,9 @@ function Settings(props) {
         </>
     ) : (
         <PageSkeleton>
-            <Loading/>
+            <Loading />
         </PageSkeleton>
-    )
+    );
 }
 
-export default memo(Settings)
+export default memo(Settings);
