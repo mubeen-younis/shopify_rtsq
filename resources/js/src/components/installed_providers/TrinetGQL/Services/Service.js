@@ -15,6 +15,7 @@ const Service = ({
     selectAllText,
     showTitle,
 }) => {
+    console.log("services", services);
     useEffect(() => {
         setQuoteSettingsState((prevState) => {
             const servicesInitialState = {},
@@ -54,7 +55,7 @@ const Service = ({
     const handleStateChange = useCallback(
         (name, val, markup = false) => {
             const type = service_type.toLowerCase();
-
+            console.log("namevalma", name, val, markup);
             if (markup) {
                 setQuoteSettingsState((prevState) => ({
                     ...prevState,

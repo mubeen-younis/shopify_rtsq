@@ -41755,7 +41755,7 @@ function AppLogs() {
               _context.prev = 1;
               if (url === '') {
                 _params = "search=" + queryValue + "&page=" + pagination.current + "&page_size=" + pagination.pageSize + "&sort_order=" + sortOrderCreated;
-                url = "".concat("https://rtsq-api.eniture-dev3.com/api", "/api_logs?") + _params;
+                url = "".concat("/api", "/api_logs?") + _params;
               }
               _context.next = 5;
               return axios__WEBPACK_IMPORTED_MODULE_1___default().get(url);
@@ -51501,7 +51501,7 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
 
 
 var prefix = "trinet_";
-var markups = (_markups = {}, _defineProperty(_markups, prefix + "FEDEX_GROUND_mark", ""), _defineProperty(_markups, prefix + "GROUND_HOME_DELIVERY_mark", ""), _defineProperty(_markups, prefix + "PRIORITY_OVERNIGHT_mark", ""), _defineProperty(_markups, prefix + "STANDARD_OVERNIGHT_mark", ""), _defineProperty(_markups, prefix + "FEDEX_2_DAY_AM_mark", ""), _defineProperty(_markups, prefix + "FEDEX_2_DAY_mark", ""), _defineProperty(_markups, prefix + "FEDEX_EXPRESS_SAVER_mark", ""), _defineProperty(_markups, prefix + "INTERNATIONAL_PRIORITY_mark", ""), _defineProperty(_markups, prefix + "INTERNATIONAL_ECONOMY_mark", ""), _defineProperty(_markups, prefix + "worldwide_saver_mark", ""), _defineProperty(_markups, prefix + "worldwide_express_mar", ""), _defineProperty(_markups, prefix + "worldwide_express_plus_mark", ""), _defineProperty(_markups, prefix + "SurePost_LT_1LB_mark", ""), _defineProperty(_markups, prefix + "SurePost_EG_1LB_mark", ""), _defineProperty(_markups, prefix + "SurePost_Bound_Printed_Matter_mark", ""), _defineProperty(_markups, prefix + "SurePost_Media_mark", ""), _defineProperty(_markups, prefix + "Ground_with_Freight_Pricing_mark", ""), _markups);
+var markups = (_markups = {}, _defineProperty(_markups, prefix + "FEDEX_GROUND_mark", ""), _defineProperty(_markups, prefix + "GROUND_HOME_DELIVERY_mark", ""), _defineProperty(_markups, prefix + "PRIORITY_OVERNIGHT_mark", ""), _defineProperty(_markups, prefix + "STANDARD_OVERNIGHT_mark", ""), _defineProperty(_markups, prefix + "FEDEX_2_DAY_AM_mark", ""), _defineProperty(_markups, prefix + "FEDEX_2_DAY_mark", ""), _defineProperty(_markups, prefix + "FEDEX_EXPRESS_SAVER_mark", ""), _defineProperty(_markups, prefix + "INTERNATIONAL_PRIORITY_mark", ""), _defineProperty(_markups, prefix + "INTERNATIONAL_ECONOMY_mark", ""), _defineProperty(_markups, prefix + "PUR_PurolatorExpress9AM_mark", ""), _defineProperty(_markups, prefix + "PUR_PurolatorExpress10:30AM_mark", ""), _defineProperty(_markups, prefix + "PUR_PurolatorExpress_mark", ""), _defineProperty(_markups, prefix + "PUR_Ground_mark", ""), _markups);
 var initialSettings = {
     services: {
       fedex: {},
@@ -51598,6 +51598,7 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
+console.log("prefix", _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.prefix);
 var services = [{
   label: "FedEx Ground",
   index: "FEDEX_GROUND",
@@ -51745,6 +51746,7 @@ var Service = function Service(_ref) {
     setQuoteSettingsState = _ref.setQuoteSettingsState,
     selectAllText = _ref.selectAllText,
     showTitle = _ref.showTitle;
+  console.log("services", services);
   (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
     setQuoteSettingsState(function (prevState) {
       var servicesInitialState = {},
@@ -51777,6 +51779,7 @@ var Service = function Service(_ref) {
   var handleStateChange = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (name, val) {
     var markup = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : false;
     var type = service_type.toLowerCase();
+    console.log("namevalma", name, val, markup);
     if (markup) {
       setQuoteSettingsState(function (prevState) {
         return _objectSpread(_objectSpread({}, prevState), {}, {
@@ -53510,7 +53513,7 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
-(axios__WEBPACK_IMPORTED_MODULE_2___default().defaults.baseURL) = "".concat("https://rtsq-api.eniture-dev3.com/api");
+(axios__WEBPACK_IMPORTED_MODULE_2___default().defaults.baseURL) = "".concat("/api");
 var params = query_string__WEBPACK_IMPORTED_MODULE_4__.parse(window.location.search),
   instance = (0,_utils_authToken__WEBPACK_IMPORTED_MODULE_8__["default"])(params);
 react_dom__WEBPACK_IMPORTED_MODULE_1__.render( /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_19__.jsx)(react__WEBPACK_IMPORTED_MODULE_0__.StrictMode, {
