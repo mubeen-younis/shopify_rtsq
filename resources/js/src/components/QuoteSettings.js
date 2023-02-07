@@ -8,7 +8,12 @@ import HandlingUnit from "../components/HandlingUnit";
 import QuoteDetails from "../components/QuoteDetails";
 import Discount from "../components/Discount";
 
-import SLUGS from "../Constants/constants";
+import SLUGS, {
+    HAZARDOUS_FEE_ERROR,
+    HAZARDOUS_FEE_REGEX,
+    MARKUP_ERROR,
+    MARKUP_REGEX,
+} from "../Constants/constants";
 import DESCRIPTIONS from "../Constants/descriptions";
 import STATES from "../Constants/states";
 import { dispatchAlert } from "../Actions/Locations";
@@ -126,6 +131,39 @@ function Settings(props) {
         const { uuid, route, q_uuid } = installedProviders.find(
             (ip) => ip.uuid === props.id
         );
+
+        let errorMsg = "";
+        let markupValues = Object.values(quoteSettingsState?.markups ?? {});
+
+        if (markupValues.length) {
+            markupValues = markupValues.filter((mv) => mv && mv !== "");
+
+            for (const mv of markupValues) {
+                if (!MARKUP_REGEX.test(mv)) {
+                    errorMsg = MARKUP_ERROR;
+                    break;
+                }
+            }
+        }
+
+        const hazardousFee = quoteSettingsState?.hazardous_material_fee ?? "";
+        if (
+            errorMsg === "" &&
+            hazardousFee !== "" &&
+            !HAZARDOUS_FEE_REGEX.test(hazardousFee)
+        ) {
+            errorMsg = HAZARDOUS_FEE_ERROR;
+        }
+
+        if (errorMsg !== "") {
+            dispatch(dispatchAlert(true, errorMsg, "error"));
+
+            setTimeout(() => {
+                dispatch(dispatchAlert(false, errorMsg, "error"));
+            }, 3000);
+
+            return;
+        }
 
         const settings = {
             ...STATES.quote_settings,

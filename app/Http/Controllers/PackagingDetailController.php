@@ -210,6 +210,12 @@ class PackagingDetailController extends Controller
             if (isset($data['packed']) && !blank($data['packed'])) {
                 $formattedData['packed'] = $this->getPackedData($data['packed']);
             }
+
+            $canadaPostPackaging = $data['canada_post']['packed'] ?? [];
+            if (!blank($canadaPostPackaging)) {
+                $formattedData['packed'] = $this->getPackedData($canadaPostPackaging);
+            }
+
             if (isset($data['unpacked']) && !blank($data['unpacked'])) {
                 $unPackedAndWeightBasedData = $this->getUnPackedAndWeightbasedData($data['unpacked']);
                 if (isset($unPackedAndWeightBasedData['unpacked']) && !blank($unPackedAndWeightBasedData['unpacked'])) {

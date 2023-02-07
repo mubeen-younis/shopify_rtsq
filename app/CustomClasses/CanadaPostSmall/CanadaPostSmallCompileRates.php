@@ -246,13 +246,7 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
 
     public function getPrice($serviceDetail)
     {
-        $price = 0;
-
-        if (isset($this->quoteSettings['negotiated_rates']) && $this->quoteSettings['negotiated_rates'] == 1) {
-            $price = $serviceDetail['price-details']->base ?? 0;
-        } else {
-            $price = $serviceDetail['price-details']->due ?? 0;
-        }
+        $price = $serviceDetail['price-details']->due ?? 0;
 
         return $price;
     }

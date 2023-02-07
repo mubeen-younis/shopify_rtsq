@@ -11,6 +11,7 @@ import {
     Stack,
     TextField,
     Thumbnail,
+    Tooltip,
 } from "@shopify/polaris";
 import { saveProviderConnectionSettings } from "../../../Actions/Providers";
 import { dispatchAlert } from "../../../Actions/Locations";
@@ -41,6 +42,39 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
+    const validateCredsValue = useCallback(() => {
+        const ALPHA_NUMERIC_REGEX = /^[a-zA-Z\d]$/g;
+        const ALPHA_NUMERIC_AND_SPECIAL_CHARS_REGEX =
+            /^[a-zA-Z\d!@#\$%\^\&*\)\(+=._-]$/g;
+
+        const rules = {
+            nickname: { length: 30, pattern: ALPHA_NUMERIC_REGEX },
+            customer_number: { length: 30, pattern: ALPHA_NUMERIC_REGEX },
+            username: { length: 256, pattern: ALPHA_NUMERIC_REGEX },
+            password: {
+                length: 256,
+                pattern: ALPHA_NUMERIC_AND_SPECIAL_CHARS_REGEX,
+            },
+            contract_id: {
+                length: 256,
+                pattern: ALPHA_NUMERIC_AND_SPECIAL_CHARS_REGEX,
+            },
+        };
+
+        let error = false;
+        const fieldKeys = Object.keys(settingsState).filter((key) =>
+            key.includes("access")
+        );
+        let pattern = ALPHA_NUMERIC_REGEX;
+        const alphaNumKeys = ["password", "contract_id"];
+
+        for (const f of fieldKeys) {
+            pattern = f;
+        }
+
+        return error;
+    }, [settingsState, dispatch, connectionSettings]);
+
     const handleSubmit = useCallback(
         (testType) => {
             const tempSettings = {
@@ -55,11 +89,36 @@ function ConnectionSettinngs() {
                 testType
             );
 
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
+            let errorMsg = "";
+            const CREDS_REGEX = /^[0-9a-zA-Z]{1,10}$/;
+            const fields = {
+                customer_number: settingsState.customer_number,
+                contract_id: settingsState.contract_id,
+            };
+
+            const fieldKeys = Object.keys(fields);
+            for (const f of fieldKeys) {
+                if (fields[f] !== "" && !CREDS_REGEX.test(fields[f])) {
+                    const key = f.split("_");
+                    const fieldName =
+                        key[0].slice(0, 1).toUpperCase() +
+                        key[0].slice(1) +
+                        " " +
+                        key[1];
+                    errorMsg =
+                        fieldName + " cannot be more than 10 characters.";
+
+                    break;
+                }
+            }
+
+            if (error || errorMsg !== "") {
+                const alertMsg = error ? message : errorMsg;
+
+                dispatch(dispatchAlert(true, alertMsg, "error"));
 
                 setTimeout(() => {
-                    dispatch(dispatchAlert(false, message, "error"));
+                    dispatch(dispatchAlert(false, alertMsg, "error"));
                 }, 3000);
 
                 return;
@@ -176,7 +235,17 @@ function ConnectionSettinngs() {
                                 contract_id: value,
                             })
                         }
-                        label="Conatract ID"
+                        label={
+                            <p>
+                                Contract ID{" "}
+                                <Tooltip
+                                    preferredPosition="mostSpace"
+                                    content="This element is required to obtain discounted rates from commercial customers when the customer number field is provided."
+                                >
+                                    <Button plain> [ ? ]</Button>
+                                </Tooltip>
+                            </p>
+                        }
                         type="text"
                     />
 
