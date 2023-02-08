@@ -91,7 +91,7 @@ class QuoteController extends Controller
 
         // Getting Destination from payload
         $this->destination = $this->requestPayload['rate']['destination'] ?? [];
-        $this->items = $this->requestPayload['rate']['items'] ?? [];
+        $this->items = $this->convertItemsPriceToDols($this->requestPayload['rate']['items'] ?? []);
         // Settings Store Request Id From DB
         $this->setStoreRequestId();
         // Setting Store Date and Time for cutoff and shipment offset days functionality
@@ -147,6 +147,15 @@ class QuoteController extends Controller
         // Logging Response
         $this->logQuotesResponse();
         return response()->json($this->finalRatesResponse);
+    }
+
+    public function convertItemsPriceToDols($items)
+    {
+        foreach ($items as $key => $item) {
+            $items[$key]['price'] = convertCentsToDols($item['price']);
+        }
+
+        return $items;
     }
 
 
