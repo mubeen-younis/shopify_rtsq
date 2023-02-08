@@ -32,7 +32,6 @@ const initialSettings = {
     number_of_transit_days: "",
     hazardous_material_fee: "",
     handling_fee: "",
-    negotiated_rates: 1,
 };
 
 function Settings({ state, setQuoteSettingsState, handleChange }) {
@@ -125,27 +124,6 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                     if (percentageValue(val))
                                         handleChange(val, "handling_fee");
                                 }}
-                            />
-                        </FormLayout>
-                    </Card.Section>
-                </Layout.AnnotatedSection>
-
-                <Layout.AnnotatedSection title="Rate source">
-                    <Card.Section>
-                        <FormLayout>
-                            <RadioButton
-                                label="Use my negotiated rates."
-                                checked={state.negotiated_rates === 1 || false}
-                                onChange={() =>
-                                    handleChange(1, "negotiated_rates")
-                                }
-                            />
-                            <RadioButton
-                                label="Use retail (list) rates."
-                                checked={state.negotiated_rates === 2 || false}
-                                onChange={() =>
-                                    handleChange(2, "negotiated_rates")
-                                }
                             />
                         </FormLayout>
                     </Card.Section>

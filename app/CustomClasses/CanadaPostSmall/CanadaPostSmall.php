@@ -124,7 +124,6 @@ class CanadaPostSmall extends CarrierProviders
                 ),
                 'hazardous_material_fee' => null,
                 'handling_fee' => null,
-                'negotiated_rates' => 1,
                 'quote_details' => 1,
             )
         );

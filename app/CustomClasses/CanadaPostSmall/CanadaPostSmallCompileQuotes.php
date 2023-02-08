@@ -85,7 +85,7 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
 
             'senderCity' => $locationInfo['city'] ?? '',
             'senderState' => $locationInfo['state'] ?? '',
-            'senderZip' => $locationInfo['zip_code'] ?? '',
+            'senderZip' => str_replace(' ', '', $locationInfo['zip_code']) ?? '',
             'senderCountryCode' => $locationInfo['country'] ?? null,
 
             // -------------Receiver Address------------- //
@@ -93,7 +93,7 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
             'addressLine' => '',
             'receiverCity' => self::$destination['city'] ?? '',
             'receiverState' => self::getStateCode(self::$destination['province']),
-            'receiverZip' => self::$destination['postal_code'] ?? '',
+            'receiverZip' => str_replace(' ', '', self::$destination['postal_code']) ?? '',
             'receiverCountryCode' => self::$destination['country'] ?? '',
 
             // ------------commdityDetails-------------- //
@@ -101,10 +101,8 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         );
 
         $requestData = array_merge($requestData, self::getCredentialDetails());
-        $requestData['product_insurance_active'] = self::$insuranceEnabled ?? false;
 
         if (self::$insuranceEnabled) {
-            $requestData['includeInsuranceValue'] = 1;
             $requestData['prefferedCurrency'] = self::$currency; //'USD';
             $requestData['includeDeclaredValue'] = 1;
         }
@@ -178,15 +176,6 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
             $lineItems[$key]['vertical_rotation'] = 0;
             $lineItems[$key]['shipBinAlone'] = 0;
 
-            // Insurance Filter
-            if ($item['insurance'] == 1) {
-                self::$insuranceEnabled = true;
-                self::$insuredItems[$key]['is_insurance_active'] = 1;
-                self::$insuredItems[$key]['insured_price'] = strval($item['price']) / 100;
-            } else {
-                self::$insuredItems[$key]['is_insurance_active'] = 0;
-                self::$insuredItems[$key]['insured_price'] = 0;
-            }
         }
 
         return $lineItems;
@@ -211,9 +200,7 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
             self::$insuranceEnabled = false;
             $boxDetail = $box['bin_data'];
 
-            $packedItemsInBoxes[$key]['ship_item_alone'] = 0;
-            $packedItemsInBoxes[$key]['vertical_rotation'] = 0;
-            $packedItemsInBoxes[$key]['shipBinAlone'] = 0;
+            $packedItemsInBoxes[$key]['ship_item_alone'] = 1;
             $packedItemsInBoxes[$key]['lineItemHeight'] = $boxDetail['h'] ?? '';
             $packedItemsInBoxes[$key]['lineItemWidth'] = $boxDetail['w'] ?? '';
             $packedItemsInBoxes[$key]['lineItemLength'] = $boxDetail['d'] ?? '';
@@ -222,14 +209,6 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
             $packedItemsInBoxes[$key]['piecesOfLineItem'] = 1;
             $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
             $packedItemsInBoxes[$key]['lineItemPrice'] = $totalLineItemPriceInBox;
-
-            if (self::$insuranceEnabled) {
-                self::$insuredItems[$key]['is_insurance_active'] = 1;
-                self::$insuredItems[$key]['insured_price'] = $totalLineItemPriceInBox > 0 ? $totalLineItemPriceInBox / 100 : 0;
-            } else {
-                self::$insuredItems[$key]['is_insurance_active'] = 0;
-                self::$insuredItems[$key]['insured_price'] = 0;
-            }
         }
 
         return $packedItemsInBoxes;

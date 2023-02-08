@@ -11,10 +11,15 @@ import {
     Stack,
     TextField,
     Thumbnail,
+    Tooltip,
 } from "@shopify/polaris";
 import { saveProviderConnectionSettings } from "../../../Actions/Providers";
 import { dispatchAlert } from "../../../Actions/Locations";
 import useSubmit from "./../../../Hooks/useSubmit";
+import {
+    ALPHA_NUMERIC_AND_SPECIAL_CHARS_REGEX,
+    ALPHA_NUMERIC_REGEX,
+} from "../../../Constants/constants";
 
 function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
@@ -41,6 +46,56 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
+    const validateCredsValue = useCallback(() => {
+        const fieldKeys = Object.keys(settingsState).filter(
+            (key) => !key.includes("access")
+        );
+        const alphaNumAndSpecCharsKeys = ["password", "contract_id"];
+        let pattern = ALPHA_NUMERIC_REGEX,
+            errorMsg = "";
+
+        for (const f of fieldKeys) {
+            pattern = alphaNumAndSpecCharsKeys.includes(f)
+                ? ALPHA_NUMERIC_AND_SPECIAL_CHARS_REGEX
+                : pattern;
+            const maxLength =
+                alphaNumAndSpecCharsKeys.includes(f) || f === "username"
+                    ? 256
+                    : 30;
+            const value = settingsState[f] ?? "";
+
+            if (!value) continue;
+
+            const fieldName = formatFieldName(f);
+
+            if (value.length > maxLength) {
+                errorMsg = `${fieldName} can not exceed ${maxLength} characters.`;
+                break;
+            } else if (!pattern.test(value)) {
+                const fieldType =
+                    pattern === ALPHA_NUMERIC_REGEX
+                        ? "alphanumeric"
+                        : "alphanumeric and special";
+                errorMsg = `${fieldName} can only contain ${fieldType} characters.`;
+
+                break;
+            }
+        }
+
+        return errorMsg;
+    }, [settingsState, dispatch]);
+
+    const formatFieldName = useCallback((str = "") => {
+        if (str === "") return "";
+        const keys = str.split("_");
+
+        return (
+            keys[0].charAt(0).toUpperCase() +
+            keys[0].slice(1) +
+            (keys[1] ? " " + keys[1] : "")
+        );
+    }, []);
+
     const handleSubmit = useCallback(
         (testType) => {
             const tempSettings = {
@@ -55,11 +110,15 @@ function ConnectionSettinngs() {
                 testType
             );
 
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
+            const errorMsg = validateCredsValue();
+
+            if (error || errorMsg !== "") {
+                const alertMsg = error ? message : errorMsg;
+
+                dispatch(dispatchAlert(true, alertMsg, "error"));
 
                 setTimeout(() => {
-                    dispatch(dispatchAlert(false, message, "error"));
+                    dispatch(dispatchAlert(false, alertMsg, "error"));
                 }, 3000);
 
                 return;
@@ -82,6 +141,7 @@ function ConnectionSettinngs() {
             dispatch,
             connectionSettings,
             providerRoute?.route,
+            validateCredsValue,
         ]
     );
 
@@ -100,7 +160,7 @@ function ConnectionSettinngs() {
                 </a>
             </Banner>
             <br />
-            <div className={"row align-items-center mt-3"}>
+            <div className="row align-items-center mt-3">
                 <div
                     style={{
                         marginLeft: "2rem",
@@ -176,7 +236,17 @@ function ConnectionSettinngs() {
                                 contract_id: value,
                             })
                         }
-                        label="Conatract ID"
+                        label={
+                            <p>
+                                Contract ID{" "}
+                                <Tooltip
+                                    preferredPosition="mostSpace"
+                                    content="This element is required to obtain discounted rates from commercial customers when the customer number field is provided."
+                                >
+                                    <Button plain> [ ? ]</Button>
+                                </Tooltip>
+                            </p>
+                        }
                         type="text"
                     />
 
