@@ -16,6 +16,10 @@ import {
 import { saveProviderConnectionSettings } from "../../../Actions/Providers";
 import { dispatchAlert } from "../../../Actions/Locations";
 import useSubmit from "./../../../Hooks/useSubmit";
+import {
+    ALPHA_NUMERIC_AND_SPECIAL_CHARS_REGEX,
+    ALPHA_NUMERIC_REGEX,
+} from "../../../Constants/constants";
 
 function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
@@ -43,37 +47,54 @@ function ConnectionSettinngs() {
     }, [connectionSettings]);
 
     const validateCredsValue = useCallback(() => {
-        const ALPHA_NUMERIC_REGEX = /^[a-zA-Z\d]$/g;
-        const ALPHA_NUMERIC_AND_SPECIAL_CHARS_REGEX =
-            /^[a-zA-Z\d!@#\$%\^\&*\)\(+=._-]$/g;
-
-        const rules = {
-            nickname: { length: 30, pattern: ALPHA_NUMERIC_REGEX },
-            customer_number: { length: 30, pattern: ALPHA_NUMERIC_REGEX },
-            username: { length: 256, pattern: ALPHA_NUMERIC_REGEX },
-            password: {
-                length: 256,
-                pattern: ALPHA_NUMERIC_AND_SPECIAL_CHARS_REGEX,
-            },
-            contract_id: {
-                length: 256,
-                pattern: ALPHA_NUMERIC_AND_SPECIAL_CHARS_REGEX,
-            },
-        };
-
-        let error = false;
-        const fieldKeys = Object.keys(settingsState).filter((key) =>
-            key.includes("access")
+        const fieldKeys = Object.keys(settingsState).filter(
+            (key) => !key.includes("access")
         );
-        let pattern = ALPHA_NUMERIC_REGEX;
-        const alphaNumKeys = ["password", "contract_id"];
+        const alphaNumAndSpecCharsKeys = ["password", "contract_id"];
+        let pattern = ALPHA_NUMERIC_REGEX,
+            errorMsg = "";
 
         for (const f of fieldKeys) {
-            pattern = f;
+            pattern = alphaNumAndSpecCharsKeys.includes(f)
+                ? ALPHA_NUMERIC_AND_SPECIAL_CHARS_REGEX
+                : pattern;
+            const maxLength =
+                alphaNumAndSpecCharsKeys.includes(f) || f === "username"
+                    ? 256
+                    : 30;
+            const value = settingsState[f] ?? "";
+
+            if (!value) continue;
+
+            const fieldName = formatFieldName(f);
+
+            if (value.length > maxLength) {
+                errorMsg = `${fieldName} can not exceed ${maxLength} characters.`;
+                break;
+            } else if (!pattern.test(value)) {
+                const fieldType =
+                    pattern === ALPHA_NUMERIC_REGEX
+                        ? "alphanumeric"
+                        : "alphanumeric and special";
+                errorMsg = `${fieldName} can only contain ${fieldType} characters.`;
+
+                break;
+            }
         }
 
-        return error;
-    }, [settingsState, dispatch, connectionSettings]);
+        return errorMsg;
+    }, [settingsState, dispatch]);
+
+    const formatFieldName = useCallback((str = "") => {
+        if (str === "") return "";
+        const keys = str.split("_");
+
+        return (
+            keys[0].charAt(0).toUpperCase() +
+            keys[0].slice(1) +
+            (keys[1] ? " " + keys[1] : "")
+        );
+    }, []);
 
     const handleSubmit = useCallback(
         (testType) => {
@@ -89,28 +110,7 @@ function ConnectionSettinngs() {
                 testType
             );
 
-            let errorMsg = "";
-            const CREDS_REGEX = /^[0-9a-zA-Z]{1,10}$/;
-            const fields = {
-                customer_number: settingsState.customer_number,
-                contract_id: settingsState.contract_id,
-            };
-
-            const fieldKeys = Object.keys(fields);
-            for (const f of fieldKeys) {
-                if (fields[f] !== "" && !CREDS_REGEX.test(fields[f])) {
-                    const key = f.split("_");
-                    const fieldName =
-                        key[0].slice(0, 1).toUpperCase() +
-                        key[0].slice(1) +
-                        " " +
-                        key[1];
-                    errorMsg =
-                        fieldName + " cannot be more than 10 characters.";
-
-                    break;
-                }
-            }
+            const errorMsg = validateCredsValue();
 
             if (error || errorMsg !== "") {
                 const alertMsg = error ? message : errorMsg;
@@ -141,6 +141,7 @@ function ConnectionSettinngs() {
             dispatch,
             connectionSettings,
             providerRoute?.route,
+            validateCredsValue,
         ]
     );
 
@@ -159,7 +160,7 @@ function ConnectionSettinngs() {
                 </a>
             </Banner>
             <br />
-            <div className={"row align-items-center mt-3"}>
+            <div className="row align-items-center mt-3">
                 <div
                     style={{
                         marginLeft: "2rem",
