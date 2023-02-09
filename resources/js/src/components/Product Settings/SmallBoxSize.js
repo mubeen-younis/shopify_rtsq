@@ -31,7 +31,7 @@ const SmallBoxSize = ({ state, index, onChange, smallBox }) => {
 			/>
 			<br />
 			<Checkbox
-				label='This item ships as multiple packages (not compatible with the USPS integration)'
+				label='This item ships as multiple packages (not compatible with the USPS and Canada Post integrations)'
 				checked={state.item_ship_as === 2 || false}
 				onChange={checked => {
 					onChange(index, 'item_ship_as', checked ? 2 : 0)

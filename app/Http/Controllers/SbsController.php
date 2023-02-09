@@ -149,7 +149,7 @@ class SbsController extends Controller
             $details['headers'], $details['method'], false);
         $shopifyResponse = jsonDecode($shopifyResponse['response'], true);
         $shopifyProductsResponse = collect($shopifyResponse['products'] ?? []);
-        Log::info('Shopify Products Response on Multi Package Product ' . jsonEncode($shopifyResponse) . "Details " . jsonEncode($details));
+        
         foreach ($multiBoxProducts as $index => $prodSettings) {
             $sourceProductId = $prodSettings['source_product_id'];
             $variantIdDb = $prodSettings['variant_id'];
