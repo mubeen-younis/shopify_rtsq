@@ -29,7 +29,7 @@ class FdoPackaging
         if (blank($packagingDetail)) {
             return [];
         }
-        $allBoxes = $packagingDetail[$locId]['boxes'] ?? [];
+        $allBoxes = $packagingDetail[$locId]['boxes'] ?? $packagingDetail[$locId]['canada_post']['boxes'] ?? [];
         if (blank($allBoxes)) {
             return [];
         }
