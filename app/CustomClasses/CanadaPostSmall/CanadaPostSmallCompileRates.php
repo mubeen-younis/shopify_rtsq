@@ -52,6 +52,22 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
         $this->allServices = $this->setAllServices();
     }
 
+    /**
+     * This function is called when the user clicks on the "Get Rates" button in the admin panel. It returns an array of
+     * rates.
+     *
+     * @param response The response from the API call
+     * @param providerId The ID of the shipping provider.
+     * @param objectData
+     */
+
+    /**
+     * It returns an array of rates after compilation.
+     *
+     * @param response The response from the API call
+     * @param providerId The ID of the provider.
+     * @param objectData
+     */
     public static function getRatesResponse($response, $providerId, $objectData)
     {
         try {
@@ -63,6 +79,13 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
         }
     }
 
+    /**
+     * It takes an array of arrays, and returns an array of arrays
+     *
+     * @param originsRatesresponse This is the response from the API.
+     * @param providerId The ID of the provider.
+     * @param objectData
+     */
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
         $groups = [];
@@ -138,6 +161,11 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
         return $this->rates;
     }
 
+    /**
+     * It returns an array of all the services available to the Canada Post API.
+     *
+     * @return An array of all the services available to Canada Post.
+     */
     public function setAllServices()
     {
         $allServicesWithCode = [
@@ -174,11 +202,25 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
         return $allServicesWithCode;
     }
 
+    /**
+     * This function is called when a single shipment is being created. It allows you to modify the rates that are returned
+     * to the user.
+     *
+     * @param rates The array of rates that are available for the shipment.
+     *
+     * @return The rates for the shipment.
+     */
     public function singleShipmentRates($rates)
     {
         return $rates;
     }
 
+    /**
+     * It takes the cheapest rate from each shipment and sums them up to create a new rate.
+     * </code>
+     *
+     * @return An array of arrays.
+     */
     public function multiShipmentRates()
     {
         $shipmentsSum = collect($this->cheapestRateFromShipment)->sum('total_price');
@@ -191,6 +233,20 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
         return array_values($multiResp);
     }
 
+    /**
+     * It takes a bunch of parameters, and then returns the result of calling another function, passing in the same
+     * parameters
+     *
+     * @param serviceDetail This is the service detail object that is returned from the API.
+     * @param serviceCode The service code of the service you want to get the rates for.
+     * @param ratesResponse This is the response from the API call to get the rates.
+     * @param activeServices array of active services
+     * @param locId The location ID of the origin address
+     * @param originAndItems
+     * @param boxesFee This is the fee for the boxes.
+     *
+     * @return The return value is an array of the following:
+     */
     public function getServiceDetail($serviceDetail, $serviceCode, $ratesResponse, $activeServices, $locId, $originAndItems, $boxesFee)
     {
         $requestParams = [
@@ -205,6 +261,16 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
 
     }
 
+    /**
+     * It takes a service code, and if it's in the list of active services, it returns an array with the service name,
+     * transit date, price, and description
+     *
+     * @param serviceDetail
+     * @param activeServices array of service codes that are active in the admin panel
+     * @param params array:6 [▼
+     *
+     * @return An array of data.
+     */
     public function setServiceRates($serviceDetail, $activeServices, $params = array())
     {
         $locId = $params['locId'];
@@ -244,6 +310,13 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
         return [];
     }
 
+    /**
+     * It returns the price of a service.
+     *
+     * @param serviceDetail This is the array of the service details.
+     *
+     * @return The price of the service.
+     */
     public function getPrice($serviceDetail)
     {
         $price = $serviceDetail['price-details']->due ?? 0;
@@ -251,6 +324,11 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
         return $price;
     }
 
+    /**
+     * It returns the currency code of a service
+     *
+     * @param serviceDetail This is the array of the service details.
+     */
     public function getCurrencyCode($serviceDetail)
     {
         $currencyCode = $serviceDetail['price-details']->currency ?? "USD";
@@ -258,6 +336,14 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
         return $currencyCode;
     }
 
+    /**
+     * It returns the service name if it exists, otherwise it returns an empty string.
+     *
+     * @param serviceCode The service code of the service you want to get the name of.
+     * @param serviceDetail
+     *
+     * @return The service name.
+     */
     public function getServiceName($serviceCode, $serviceDetail)
     {
         $serviceName = $serviceDetail['service-name'] ?? '';
@@ -295,6 +381,14 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
         return $skip;
     }
 
+    /**
+     * It takes a monetary value and a service code, and returns the monetary value with a markup added to it
+     *
+     * @param monetaryValue The price of the shipping method
+     * @param serviceCode The service code for the shipping method.
+     *
+     * @return The price of the item.
+     */
     public function addCarrierServiceMarkupVal($monetaryValue, $serviceCode)
     {
         $markupVal = $this->canadaPostCarrierServiceMarkupVal($serviceCode, $this->quoteSettings['markups']);
@@ -323,6 +417,12 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
 
     }
 
+    /**
+     * If the severity is set and the severity is equal to ERROR, then log the error and return true. Otherwise, return
+     * false
+     *
+     * @param ratesResponse The response from the Canada Post API
+     */
     public static function isErrorExists($ratesResponse)
     {
         if (isset($ratesResponse->severity) && $ratesResponse->severity == 'ERROR') {
@@ -334,6 +434,13 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
         return false;
     }
 
+    /**
+     * It takes an array of objects, and sums the values of a specific column in the array.
+     *
+     * @param array the array to be summed
+     * @param column The column to group by
+     * @param toSumColumn The column you want to sum
+     */
     public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
         $sum = collect(array_column($array, $column));
@@ -341,6 +448,13 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
         return $sum->sum($toSumColumn);
     }
 
+    /**
+     * If the delivery_estimate_options is set to 2, then the delivery estimate is the totalTimeInTransit.
+     * If the delivery_estimate_options is set to 3, then the delivery estimate is the expected-delivery-date.
+     * If the delivery_estimate_options is set to 1, then the delivery estimate is blank.
+     *
+     * @param serviceDetail This is the array of data returned from the API.
+     */
     public function getDeliveryEstimates($serviceDetail)
     {
         /**
@@ -384,6 +498,11 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
         return $markupFee;
     }
 
+    /**
+     * It returns an array of active services.
+     *
+     * @return An array of active services.
+     */
     public function getActiveServices()
     {
         $allServices = $this->getAllServices();
@@ -402,6 +521,11 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
         return $activeServices;
     }
 
+    /**
+     * It takes an array of arrays, and merges them into a single array
+     *
+     * @return An array of services that are enabled.
+     */
     public function getAllServices()
     {
         $services = [];
@@ -414,11 +538,25 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
         return array_flip($activeServices);
     }
 
+    /**
+     * It takes a price in dollars and converts it to cents
+     *
+     * @param price The price of the product.
+     *
+     * @return The price multiplied by 100.
+     */
     public function convertToCents($price)
     {
         return $price * 100;
     }
 
+    /**
+     * It's a function that gets the boxes fee from the packaging
+     *
+     * @param locId The location ID of the shipment
+     *
+     * @return the value of .
+     */
     public function getBoxesFeeFromPackaging($locId)
     {
         $boxesFee = 0;
@@ -462,6 +600,12 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
         return $boxesFee;
     }
 
+    /**
+     * This function takes an array of shipment rates and a location ID, and sets the cheapest rate for that location ID.
+     *
+     * @param shipmentRates array of all the rates for a given location
+     * @param locId The location ID of the location that the shipment is being sent from.
+     */
     public function setCheapestFromShipment($shipmentRates, $locId)
     {
         $rates = collect($shipmentRates);
@@ -470,6 +614,15 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
         $this->cheapestRateFromShipment[$locId] = $minRate;
     }
 
+    /**
+     * If the product is hazardous, add the hazardous material fee to the price
+     *
+     * @param price the price of the item
+     * @param hazardous 1 or 0
+     * @param quoteSettings This is an array of settings that are set in the admin panel.
+     *
+     * @return The price of the item plus the hazardous material fee.
+     */
     public function addHazardousMaterialFee($price, $hazardous, $quoteSettings)
     {
         $price = floatval($price);

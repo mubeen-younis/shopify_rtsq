@@ -292,6 +292,11 @@ class Boxing
         ];
     }
 
+    /**
+     * It returns an array of parameters that are common to all Canada Post optimization requests
+     * 
+     * @return An array of key/value pairs.
+     */
     public function getCanadaPostCommonParameters()
     {
         return [

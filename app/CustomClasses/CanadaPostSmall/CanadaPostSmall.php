@@ -17,10 +17,12 @@ class CanadaPostSmall extends CarrierProviders
     }
 
     /**
-     * @param $request
-     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     * It takes a request, removes some keys from the request, then adds or updates the provider and connection settings
+     *
+     * @param request
+     *
+     * @return The responseContent function is being called.
      */
-
     public static function saveConnectionSettings($request)
     {
         if (isset($request['testType']) && $request['testType'] == Constant::TEST_TYPE) {
@@ -39,27 +41,63 @@ class CanadaPostSmall extends CarrierProviders
         return responseContent($response);
     }
 
+    /**
+     * This function is called by the Magento core to get the XML request to send to the Canada Post API.
+     *
+     * @param provSett
+     * @param objectData
+     *
+     * @return The return value is an array of data that is used to create the XML request to the Canada Post API.
+     */
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
         return CanadaPostSmallCompileQuotes::getQuotesRequest($provSett, $objectData);
     }
 
+    /**
+     * This function is called by the Canada Post module to get the rates for the shipping method.
+     *
+     * @param response The response from the API call
+     * @param providerId The ID of the provider you want to use.
+     * @param objectData
+     *
+     * @return The response from the Canada Post API.
+     */
     public static function getProviderRatesResponse($response, $providerId, $objectData)
     {
         return CanadaPostSmallCompileRates::getRatesResponse($response, $providerId, $objectData);
     }
 
+    /**
+     * It takes an order object and returns a formatted string of the order's data
+     *
+     * @param orderData This is the order data that is passed to the function.
+     * @param extraParams
+     *
+     * @return The return value is an array of data that is used to populate the order widget.
+     */
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
         return CanadaPostSmallCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
     }
 
+    /**
+     * It returns the formatted order details.
+     *
+     * @param shipments This is an array of shipment objects.
+     * @param extraParams
+     *
+     * @return The return value is an array of arrays.
+     */
     public static function getProviderOrderDetails($shipments, $extraParams)
     {
         return CanadaPostSmallCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
 
     }
 
+    /**
+     * It returns an array of default settings for the Canada Post shipping method.
+     */
     public static function defaultQuoteSettings()
     {
         return array_merge(self::getProvidersCommonQuoteSettings(),

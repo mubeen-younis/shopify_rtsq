@@ -130,7 +130,7 @@ class InstalledProviders extends Model
             $data = self::getStoreInstalledProvider($InsProvider->id);
             return arrayOfResponse(false, $message, ['installed_provider' => $data, 'save' => $save,
                 'installed_provider_id' => $InsProvider->id, 'installed_provider_uuid' => $InsProvider->uuid]);
-        } catch (\Exception$exception) {
+        } catch (\Exception $exception) {
             return arrayOfResponse(true, 'Something went wrong');
         }
 
@@ -192,6 +192,13 @@ class InstalledProviders extends Model
         return $UspsSMallProviders;
     }
 
+    /**
+     * Get all the active providers for a given store that are of the Canada Post Small route.
+     * 
+     * @param storeId 1
+     * 
+     * @return <code>Illuminate\Database\Eloquent\Collection
+     */
     public static function getCanadaPostActiveProviders($storeId)
     {
         $CanadaPostSmallProviders = self::join('providers', 'providers.id', 'installed_providers.provider_id')

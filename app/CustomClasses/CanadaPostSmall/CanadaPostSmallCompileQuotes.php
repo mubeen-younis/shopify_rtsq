@@ -16,12 +16,28 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         parent::__construct();
     }
 
+    /**
+     * It returns the result of the function getQuotesRequestArray()
+     *
+     * @param settings
+     * @param objectData
+     *
+     * @return An instance of the class.
+     */
     public static function getQuotesRequest($settings, $objectData)
     {
         return (new self())->getQuotesRequestArray($settings, $objectData);
 
     }
 
+    /**
+     * If the shipment is not parcel, continue. Otherwise, set the request array.
+     *
+     * @param settings array of settings for the carrier
+     * @param objectData
+     *
+     * @return an array of arrays.
+     */
     public function getQuotesRequestArray($settings, $objectData)
     {
         $this->setObjectDetails($objectData);
@@ -40,8 +56,11 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
     }
 
     /**
-     * @param $params
-     * @return array
+     * I'm trying to get the value of the variable ['commdityDetails'] and I'm not sure how to do it
+     *
+     * @param settings This is the settings array that is saved in the database.
+     * @param items This is the array of items that are being shipped.
+     * @param locId The location ID of the store.
      */
     public static function getRequest($settings, $items, $locId)
     {
@@ -118,6 +137,11 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
 
+    /**
+     * If the connection settings are not set, return an empty array. Otherwise, return the connection settings.
+     *
+     * @return An array of credentials.
+     */
     public static function getCredentialDetails()
     {
         $cred = [];
@@ -130,6 +154,11 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         return $cred;
     }
 
+    /**
+     * If the user has selected all days of the week, then set the variable  to true. Otherwise, set the
+     * variable  to the days of the week selected by the user. If the user has selected no days of the week, then
+     * set the variable  to true.
+     */
     public static function whatDaysStoreShipOrder()
     {
 
@@ -146,6 +175,12 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         }
     }
 
+    /**
+     * It takes an array of items, and returns an array of items
+     *
+     * @param items array of items
+     * @param locId The location ID of the warehouse
+     */
     public static function getLineItemsAndSetInsuranceDetails($items, $locId)
     {
         if (self::isPackagingExist($locId)) {
@@ -181,6 +216,14 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         return $lineItems;
     }
 
+    /**
+     * If the variable  is true and the array  has a key of  and the array
+     * [] has a key of 'canada_post' and the array []['canada_post'] has a key of
+     * 'boxes' and the array []['canada_post']['boxes'] is not blank, then return true. Otherwise,
+     * return false.
+     *
+     * @param locId The location ID of the item.
+     */
     public static function isPackagingExist($locId)
     {
         if (self::$packagingEnabled && (isset(self::$itemsPackaging[$locId]['canada_post']['boxes']) && !blank(self::$itemsPackaging[$locId]['canada_post']['boxes']))) {
@@ -189,6 +232,12 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         return false;
     }
 
+    /**
+     * It takes an array of items and returns an array of items that have been packaged into boxes
+     *
+     * @param locId The location ID of the warehouse where the order is being shipped from.
+     * @param items array of items in the order
+     */
     public static function packagedItemsFrom3dBin($locId, $items)
     {
         self::$shipmentWeight = 0;
@@ -214,6 +263,12 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         return $packedItemsInBoxes;
     }
 
+    /**
+     * It takes a box and a list of items, and returns the sum of the prices of the items in the box.
+     *
+     * @param box This is the box that we're currently working with.
+     * @param items
+     */
     public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
     {
         $sum = 0;
@@ -235,6 +290,14 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         return $sum;
     }
 
+    /**
+     * If the origin and destination countries are the same, return the domestic services array, otherwise return the
+     * international services array
+     *
+     * @param originDestination
+     *
+     * @return An array of services.
+     */
     public static function getServicesArray($originDestination)
     {
         $activeServices = ($originDestination['origin_country'] == $originDestination['destination_country']) ? (!empty(self::$quoteSettings['services']['domestic']) ? self::$quoteSettings['services']['domestic'] : []) : (!empty(self::$quoteSettings['services']['international']) ? self::$quoteSettings['services']['international'] : []);
@@ -242,6 +305,11 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         return $activeServices;
     }
 
+    /**
+     * If the package is hazardous, add the accessorial 'DANGEROUS_GOODS' to the array of accessorials.
+     *
+     * @return An array of strings.
+     */
     public static function getAccessorials()
     {
         $accessorials = [];
@@ -253,11 +321,25 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         return $accessorials;
     }
 
+    /**
+     * If the storeDateTime is not set, then use the current date and time, otherwise use the storeDateTime.
+     *
+     * @param settings This is the settings array that is passed to the provider.
+     *
+     * @return The return value is the date and time of the shipment.
+     */
     public static function getShipDateTime($settings)
     {
         return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
     }
 
+    /**
+     * It takes a state name and returns the state code
+     *
+     * @param state The state you want to get the code for.
+     *
+     * @return The state code for the state passed in.
+     */
     public static function getStateCode($state)
     {
         $stateCode = $state;
@@ -287,6 +369,11 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         return $stateCode;
     }
 
+    /**
+     * If the location is hazardous, set the isHazardous flag to true, otherwise set it to false.
+     *
+     * @param locationInfo array
+     */
     public static function setHazardousFlag($locationInfo)
     {
         if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == 1) {

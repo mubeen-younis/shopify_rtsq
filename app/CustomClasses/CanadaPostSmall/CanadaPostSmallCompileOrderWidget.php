@@ -15,9 +15,12 @@ class CanadaPostSmallCompileOrderWidget
     use OrderWidgetHelperTrait;
 
     /**
-     * @param $shipments
-     * @param array $extraParams
-     * @return array
+     * It returns a new instance of the class.
+     *
+     * @param shipments This is an array of shipment objects.
+     * @param extraParams
+     *
+     * @return The return value is an order notes array.
      */
     public static function formatOrderWidgetNotes($shipments, $extraParams = [])
     {
@@ -25,9 +28,12 @@ class CanadaPostSmallCompileOrderWidget
     }
 
     /**
-     * @param $shipments
-     * @param $extraParams
-     * @return array
+     * It creates a note for each shipment.
+     *
+     * @param shipments array of shipments
+     * @param extraParams
+     *
+     * @return An array of notes.
      */
     public function makeOrderWidgetNotes($shipments, $extraParams)
     {
@@ -46,9 +52,12 @@ class CanadaPostSmallCompileOrderWidget
     }
 
     /**
-     * @param $shipments
-     * @param $extraParams
-     * @return array
+     * This function takes an array of shipments and an array of extra parameters and returns an array of order details.
+     *
+     * @param shipments This is an array of the items in the order.
+     * @param extraParams
+     *
+     * @return An array of data.
      */
     public static function formatOrderDetail($shipments, $extraParams)
     {
@@ -56,8 +65,12 @@ class CanadaPostSmallCompileOrderWidget
     }
 
     /**
-     * @param $shipments
-     * @param $extraParams
+     * It takes an array of shipments, and returns an array of shipments with the origin, service, accessorials, and items
+     * formatted
+     *
+     * @param shipments
+     * @param extraParams
+     *
      * @return array
      */
     public function makeOrderDetailArray($shipments, $extraParams)
@@ -98,13 +111,15 @@ class CanadaPostSmallCompileOrderWidget
     }
 
     /**
-     * Overiding Order WIdget Helper Trait method
-     * @param $shipmentCount
-     * @param $shipment
-     * @param $textString
-     * @param $locId
-     * @param array $packagingDetail
-     * @return array
+     * It takes a shipment, and returns a formatted string of the shipment's items
+     *
+     * @param shipmentCount The number of shipments in the order.
+     * @param shipment The shipment object
+     * @param textString This is the string that is being passed to the function.
+     * @param locId The location id of the shipment
+     * @param packagingDetail
+     *
+     * @return
      */
     public function finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail = [])
     {
@@ -132,11 +147,12 @@ class CanadaPostSmallCompileOrderWidget
     }
 
     /**
-     * Overiding Order WIdget Helper Trait method
-     * @param $shipment
-     * @param $locId
-     * @param array $packagingDetail
-     * @return array
+     * It takes an array of items, and an array of boxes, and returns an array of items
+     *
+     * @param shipment array of items
+     * @param locId The location ID of the shipment
+     * @param packagingDetail
+     * @param serviceType This is the service type that is selected by the user.
      */
     public function formatSmallItems($shipment, $locId, $packagingDetail = [], $serviceType = null)
     {
@@ -153,11 +169,11 @@ class CanadaPostSmallCompileOrderWidget
     }
 
     /**
-     * Overiding Order WIdget Helper Trait method
-     * @param $locId
-     * @param $packagingDetail
-     * @param $serviceType
-     * @return array|mixed
+     * It takes an array of boxes, and returns an array of boxes
+     *
+     * @param locId The location id of the order
+     * @param packagingDetail
+     * @param serviceType "DOM.EP"
      */
     public function getShipmentBoxes($locId, $packagingDetail, $serviceType)
     {

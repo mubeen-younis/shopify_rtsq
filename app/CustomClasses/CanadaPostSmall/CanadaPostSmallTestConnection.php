@@ -18,6 +18,11 @@ class CanadaPostSmallTestConnection
         $this->curlRequest = new CurlRequest();
     }
 
+    /**
+     * A test function to check if the connection is working.
+     *
+     * @param params
+     */
     public static function testConnection($params)
     {
         return (new self)->getTestConResponse($params);
@@ -25,8 +30,11 @@ class CanadaPostSmallTestConnection
     }
 
     /**
-     * @param $params
-     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     * Used to test the connection with the Canada Post API.
+     *
+     * @param params The parameters that are passed to the function.
+     *
+     * @return The response is being returned in the form of an array.
      */
     public function getTestConResponse($params)
     {
@@ -47,8 +55,11 @@ class CanadaPostSmallTestConnection
     }
 
     /**
-     * @param $params
-     * @return array
+     * It returns the endpoint, request, method and headers for the request.
+     *
+     * @param params The parameters that are passed to the function.
+     *
+     * @return The response is a JSON object containing the following:
      */
     public static function getRequest($params)
     {
