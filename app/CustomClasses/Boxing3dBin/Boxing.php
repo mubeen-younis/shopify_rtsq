@@ -253,7 +253,7 @@ class Boxing
         $request['params'] = $canadaPostRequest ? $this->getCanadaPostCommonParameters() : $this->getCommonParmeters();
         $request['bins'] = $this->getBins($specifiedBoxes);
         if ($provider == null) {
-            $items = $this->getItems($itemsDetail['items'], $locId);
+            $items = $this->getItems($itemsDetail['items'], $locId, $canadaPostRequest ? $canadaPostRequest : null);
         } else {
             $items = $this->getProviderItems($itemsDetail['items'], $locId, $provider);
         }
@@ -399,7 +399,7 @@ class Boxing
                * If item ship as ==2
                * Means ON product settings customer have selected item as multi package
                    */
-                } elseif ($item['item_ship_as'] == 2) {
+                } elseif (($provider === null || !$this->canadaPostPackagingEligible) && $item['item_ship_as'] == 2) {
                     $this->setMultiPackagedItem($item, $locId);
                 }
 

@@ -149,6 +149,14 @@ class QuoteController extends Controller
         return response()->json($this->finalRatesResponse);
     }
 
+    
+    /**
+     * It converts the price of each item in an array of items from cents to dollars.
+     * 
+     * @param items array of items
+     * 
+     * @return The items array with the price converted to dollars.
+     */
     public function convertItemsPriceToDols($items)
     {
         foreach ($items as $key => $item) {
