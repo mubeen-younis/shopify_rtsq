@@ -145,6 +145,11 @@ class BoxSizes extends Model
                 , 'boxes_type.box_code', 'boxes_type.name as box_type')->get();
     }
 
+    /**
+     * It returns a list of available boxes for Canada Post provder for a given store
+     * 
+     * @param storeId the id of the store
+     */
     public static function getCanadaPostSmallAvailableBoxes($storeId)
     {
         return self::leftjoin('boxes_type', 'boxes_type.id', 'box_sizes.box_type_id')
