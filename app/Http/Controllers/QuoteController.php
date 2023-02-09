@@ -398,7 +398,6 @@ class QuoteController extends Controller
             ));
 
         }
-
         /*Saving Order detail Widget , Packaging ANd Formatting Response
           */
         $ratesResponse = $this->saveOrdWidPackDetAndFormResp($ratesResponse);
@@ -475,6 +474,15 @@ class QuoteController extends Controller
         if (isset($this->residentialSettings['always_quote_residential_delivery']) && $this->residentialSettings['always_quote_residential_delivery']) {
             $this->isDestResidential = true;
             return true;
+        }
+
+        $installedProviders = optional(InstalledProviders::getStoreInstalledProvidersById($this->shopId))->toArray();
+        $onylTrinetProvider = array_filter($installedProviders, function ($val) {
+            return ($val['type'] == 1 && $val['slug'] == Constant::TRINET_GQL_NAME);
+        }, ARRAY_FILTER_USE_BOTH);
+        if (!blank($onylTrinetProvider) && count($onylTrinetProvider)) {
+            $this->isDestResidential = $this->autoResidential = false;
+            return;
         }
 
         // Setting Residential Flag
