@@ -68,6 +68,7 @@ class TrinetGQL extends CarrierProviders
                     'fedex' => array(
                         'FEDEX_GROUND' => true,
                         'GROUND_HOME_DELIVERY' => true,
+                        'FIRST_OVERNIGHT' => true,
                         'PRIORITY_OVERNIGHT' => true,
                         'STANDARD_OVERNIGHT' => true,
                         'FEDEX_2_DAY_AM' => true,

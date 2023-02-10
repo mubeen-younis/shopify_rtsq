@@ -14,6 +14,11 @@ const services = [
         markup: prefix + "GROUND_HOME_DELIVERY_mark",
     },
     {
+        label: "FedEx First Overnight",
+        index: "FIRST_OVERNIGHT",
+        markup: prefix + "FIRST_OVERNIGHT_mark",
+    },
+    {
         label: "FedEx Priority Overnight",
         index: "PRIORITY_OVERNIGHT",
         markup: prefix + "PRIORITY_OVERNIGHT_mark",

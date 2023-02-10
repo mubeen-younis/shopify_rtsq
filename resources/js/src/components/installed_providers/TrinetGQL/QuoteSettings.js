@@ -13,6 +13,7 @@ export const prefix = "trinet_";
 export const markups = {
     [prefix + "FEDEX_GROUND_mark"]: "",
     [prefix + "GROUND_HOME_DELIVERY_mark"]: "",
+    [prefix + "FIRST_OVERNIGHT_mark"]: "",
     [prefix + "PRIORITY_OVERNIGHT_mark"]: "",
     [prefix + "STANDARD_OVERNIGHT_mark"]: "",
     [prefix + "FEDEX_2_DAY_AM_mark"]: "",
