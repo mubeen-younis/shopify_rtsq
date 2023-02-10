@@ -105,7 +105,7 @@ class QuoteController extends Controller
             return [];
         }
         // Setting address residential flafg and residential settings
-        $this->setAddressResidentialSettingsAndResFlag();
+        $this->setAddressResidentialSettingsAndResFlag($this->installedProviders);
         $this->isDestinationPoBox = $this->destinationIsPOBox();
         // Setting Location Groups and Hazardous shipment
         $this->setItemsLocationGroupsAndHazFlag();
@@ -458,7 +458,7 @@ class QuoteController extends Controller
     /**
      * Will Get Residential Settings against store and set residential flag from smarty
      */
-    public function setAddressResidentialSettingsAndResFlag()
+    public function setAddressResidentialSettingsAndResFlag($installedProviders)
     {
         $this->isDestResidential = false;
         $residentialSettings = ResidentialSettings::getSettings($this->shopId);
@@ -475,14 +475,15 @@ class QuoteController extends Controller
             $this->isDestResidential = true;
             return true;
         }
+    
+        // Residential check for TrinetGQL
+        if (count($installedProviders) == 1) {
+            $insProvider = $installedProviders[0];
+            if ($insProvider['type'] == 1 && $insProvider['slug'] == Constant::TRINET_GQL_NAME) {
+                $this->isDestResidential = $this->autoResidential = false;
 
-        $installedProviders = optional(InstalledProviders::getStoreInstalledProvidersById($this->shopId))->toArray();
-        $onylTrinetProvider = array_filter($installedProviders, function ($val) {
-            return ($val['type'] == 1 && $val['slug'] == Constant::TRINET_GQL_NAME);
-        }, ARRAY_FILTER_USE_BOTH);
-        if (!blank($onylTrinetProvider) && count($onylTrinetProvider)) {
-            $this->isDestResidential = $this->autoResidential = false;
-            return;
+                return;
+            }
         }
 
         // Setting Residential Flag

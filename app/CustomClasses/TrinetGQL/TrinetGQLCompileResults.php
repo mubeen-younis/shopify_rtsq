@@ -107,7 +107,9 @@ class TrinetGQLCompileResults extends TrinetGQL
             }
             $boxesFee = $this->getBoxesFeeFromPackaging($locId);
 
+            // dd(110, $ratesResponse, $activeServices, $locId, $originAndItems, $boxesFee);
             $serviceTypeArr = $this->getServicesRates($ratesResponse, '', $activeServices, $locId, $originAndItems, $boxesFee);
+            dd(112, $ratesResponse, $activeServices, $locId, $originAndItems, $boxesFee);
 
             if (!blank($serviceTypeArr)) {
                 $servicesArr = array_merge($servicesArr, $serviceTypeArr);
@@ -199,8 +201,6 @@ class TrinetGQLCompileResults extends TrinetGQL
      */
     public function setServiceRates($serviceDetail, $activeServices, $ratesResponse, $params = array())
     {
-
-
         $locId = $params['locId'];
         $originAndItems = $params['originAndItems'];
         $boxesFee = $params['boxesFee'] ?? 0;
@@ -397,7 +397,6 @@ class TrinetGQLCompileResults extends TrinetGQL
      * */
     public function trinetServiceMarkupVal($code, $markup)
     {
-        dd(33, $code, $markup);
         $prefix = "trinet_";
         $markupServices = [
             'FEDEX_GROUND' => $prefix . 'FEDEX_GROUND_mark',

@@ -4,7 +4,6 @@ namespace App\CustomClasses\TrinetGQL;
 
 use App\Constants\Constant;
 use App\CustomClasses\CarrierProviders;
-use App\CustomClasses\Trinet\TrinetTestConnection;
 use App\Models\InstalledProviders;
 use App\Models\QuoteSettings;
 
@@ -29,7 +28,7 @@ class TrinetGQL extends CarrierProviders
         }
         // Removing Extra data from request
         $toRemoveKeys = removeCommonKeys();
-        $connectionSettings = removeKeyValues($toRemoveKeys, (array)$request);
+        $connectionSettings = removeKeyValues($toRemoveKeys, (array) $request);
         $response = InstalledProviders::addOrUpdateProviderAndConSett($request, $connectionSettings);
         if (isset($response['data']['save']) && $response['data']['save'] == 1) {
             QuoteSettings::addOrUpdateQuoteSettings($response['data']['installed_provider_uuid'],
@@ -48,6 +47,15 @@ class TrinetGQL extends CarrierProviders
         return TrinetGQLCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
+    public static function getProviderOrderWidgetData($orderData, $extraParams = [])
+    {
+        return TrinetGQLCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
+    }
+
+    public static function getProviderOrderDetails($shipments, $extraParams)
+    {
+        return TrinetGQLCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
+    }
 
     public static function defaultQuoteSettings()
     {
