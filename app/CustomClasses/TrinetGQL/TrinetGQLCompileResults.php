@@ -31,6 +31,8 @@ class TrinetGQLCompileResults extends TrinetGQL
     public $cheapestRateFromShipment;
     public $packagingEnabled;
     public $itemsPackaging;
+    public $purolatorServicesArr = [];
+    public $trinetServices = [];
 
     public function __construct()
     {
@@ -45,6 +47,14 @@ class TrinetGQLCompileResults extends TrinetGQL
         $this->cheapestRateFromShipment = [];
         $this->packagingEnabled = false;
         $this->itemsPackaging = [];
+        /*Needs to add every purolator services here according to index from frontend*/
+        $this->purolatorServicesArr = ['PUR_Ground' => 'PurolatorGroundU.S.',
+            'PUR_PurolatorExpress' => 'PurolatorExpressU.S.',
+            'PUR_PurolatorExpress9AM' => 'PurolatorExpressU.S.9AM',
+            'PUR_PurolatorExpress10:30AM' => 'PurolatorExpressU.S.10:30AM'
+        ];
+        /*Needs to add new trinet services here according to change in API*/
+        $this->trinetServices = $this->setTrinetServices();
 
     }
 
@@ -279,19 +289,17 @@ class TrinetGQLCompileResults extends TrinetGQL
         return $skip;
     }
 
+    /**
+     * Get Active Purolator services
+     * @return array|int[]|string[]
+     */
     public function getActiveFedexOrPurolatorServices()
     {
 
         /*Reindexing purolator services due to new API change*/
-        $purolatorServiceArr = ['PUR_Ground' => 'PurolatorGroundU.S.',
-            'PUR_PurolatorExpress' => 'PurolatorExpressU.S.',
-            'PUR_PurolatorExpress9AM' => 'PurolatorExpressU.S.9AM',
-            'PUR_PurolatorExpress10:30AM' => 'PurolatorExpressU.S.10:30AM'
-        ];
-
         $purolatorServices = $this->quoteSettings['services']['purolator'] ?? [];
         foreach ($purolatorServices as $key => $value) {
-            $serviceReIndex = $purolatorServiceArr[$key] ?? null;
+            $serviceReIndex = $this->purolatorServicesArr[$key] ?? null;
             if (blank($serviceReIndex)) {
                 continue;
             }
@@ -300,7 +308,7 @@ class TrinetGQLCompileResults extends TrinetGQL
         }
 
         /**
-         * Check service selection from fedex and purolator services
+         * Check service selection from FedEx and purolator services
          * */
         $allServices = array_merge(!empty($this->quoteSettings['services']['fedex']) ?
             $this->quoteSettings['services']['fedex'] : [],
@@ -324,6 +332,11 @@ class TrinetGQLCompileResults extends TrinetGQL
     }
 
 
+    /**
+     * Checks if rate error exists on trinet
+     * @param $ratesResponse
+     * @return bool
+     */
     public static function isErrorExists($ratesResponse)
     {
         if (isset($ratesResponse->severity) || isset($ratesResponse->error) || blank($ratesResponse)) {
@@ -333,6 +346,11 @@ class TrinetGQLCompileResults extends TrinetGQL
         return false;
     }
 
+    /**
+     * Get Delivery estimates
+     * @param $serviceDetail
+     * @return string
+     */
     public function getDeliveryEstimates($serviceDetail)
     {
         $date = $serviceDetail->calenderDate ?? null;
@@ -341,23 +359,15 @@ class TrinetGQLCompileResults extends TrinetGQL
     }
 
 
+    /**
+     * Gets Trinet services names
+     * @param $rawService
+     * @param $params
+     * @return string
+     */
     public function trinetServiceNames($rawService, $params = array())
     {
-        $purolatorServiceArr = ['PurolatorGroundU.S.' => 'Purolator Ground',
-            'PurolatorExpressU.S.' => 'Purolator Express',
-            'PurolatorExpressU.S.9AM' => 'Purolator Express 9AM',
-            'PurolatorExpressU.S.10:30AM' => 'Purolator Express 10:30AM',
-            'PRIORITY_OVERNIGHT' => 'Fedex Priority Overnight',
-            'STANDARD_OVERNIGHT' => 'Fedex Standard Overnight',
-            'FEDEX_2_DAY_AM' => 'Fedex 2 Day AM',
-            'FEDEX_2_DAY' => 'Fedex 2 Day',
-            'FEDEX_EXPRESS_SAVER' => 'Fedex Express Saver',
-            'FEDEX_GROUND' => 'Fedex Ground',
-            'GROUND_HOME_DELIVERY' => 'Fedex Ground Home Delivery',
-            'INTERNATIONAL_ECONOMY' => 'Fedex International Economy',
-            'INTERNATIONAL_PRIORITY' => 'Fedex International Priority',
-        ];
-        return !empty($purolatorServiceArr[$rawService]) ? $purolatorServiceArr[$rawService] : ucwords($rawService);
+        return !empty($this->trinetServices[$rawService]) ? $this->trinetServices[$rawService] : ucwords($rawService);
     }
 
     public function getBoxesFeeFromPackaging($locId)
@@ -397,33 +407,69 @@ class TrinetGQLCompileResults extends TrinetGQL
      * */
     public function trinetServiceMarkupVal($code, $markup)
     {
-        dd(33, $code, $markup);
-        $prefix = "trinet_";
-        $markupServices = [
-            'FEDEX_GROUND' => $prefix . 'FEDEX_GROUND_mark',
-            'GROUND_HOME_DELIVERY' => $prefix . 'GROUND_HOME_DELIVERY_mark',
-            'PRIORITY_OVERNIGHT' => $prefix . 'PRIORITY_OVERNIGHT_mark',
-            'STANDARD_OVERNIGHT' => $prefix . 'STANDARD_OVERNIGHT_mark',
-            'FEDEX_2_DAY_AM' => $prefix . 'FEDEX_2_DAY_AM_mark',
-            'FEDEX_2_DAY' => $prefix . 'FEDEX_2_DAY_mark',
-            'FEDEX_EXPRESS_SAVER' => $prefix . 'FEDEX_EXPRESS_SAVER_mark',
-            'INTERNATIONAL_PRIORITY' => $prefix . 'INTERNATIONAL_PRIORITY_mark',
-            'INTERNATIONAL_ECONOMY' => $prefix . 'INTERNATIONAL_ECONOMY_mark',
-            'PurolatorExpressU.S.9AM' => $prefix . 'PUR_PurolatorExpress9AM_mark',
-            'PurolatorExpressU.S.10:30AM' => $prefix . 'PUR_PurolatorExpress10:30AM_mark',
-            'PurolatorExpressU.S.' => $prefix . 'PUR_PurolatorExpress_mark',
-            'PurolatorGroundU.S.' => $prefix . 'PUR_Ground_mark',
-        ];
-        return $markup[$markupServices[$code]] ?? 0;
+        try {
+            $prefix = "trinet_";
+            $markupServices = [
+                'FEDEX_GROUND' => $prefix . 'FEDEX_GROUND_mark',
+                'GROUND_HOME_DELIVERY' => $prefix . 'GROUND_HOME_DELIVERY_mark',
+                'PRIORITY_OVERNIGHT' => $prefix . 'PRIORITY_OVERNIGHT_mark',
+                'STANDARD_OVERNIGHT' => $prefix . 'STANDARD_OVERNIGHT_mark',
+                'FEDEX_2_DAY_AM' => $prefix . 'FEDEX_2_DAY_AM_mark',
+                'FEDEX_2_DAY' => $prefix . 'FEDEX_2_DAY_mark',
+                'FEDEX_EXPRESS_SAVER' => $prefix . 'FEDEX_EXPRESS_SAVER_mark',
+                'INTERNATIONAL_PRIORITY' => $prefix . 'INTERNATIONAL_PRIORITY_mark',
+                'INTERNATIONAL_ECONOMY' => $prefix . 'INTERNATIONAL_ECONOMY_mark',
+                'PurolatorExpressU.S.9AM' => $prefix . 'PUR_PurolatorExpress9AM_mark',
+                'PurolatorExpressU.S.10:30AM' => $prefix . 'PUR_PurolatorExpress10:30AM_mark',
+                'PurolatorExpressU.S.' => $prefix . 'PUR_PurolatorExpress_mark',
+                'PurolatorGroundU.S.' => $prefix . 'PUR_Ground_mark',
+            ];
+
+            $markupCode = $markupServices[$code] ?? null;
+            if (blank($markupCode)) {
+                return 0;
+            }
+            return $markup[$markupCode] ?? 0;
+
+        } catch (\Exception $exception) {
+            return 0;
+        }
 
 
     }
 
+    /**Sets the cheapest rate for multishipment
+     * @param $shipmentRates
+     * @param $locId
+     * @return void
+     */
     public function setCheapestFromShipment($shipmentRates, $locId)
     {
         $rates = collect($shipmentRates);
         $minRate = $rates->where('total_price', $rates->min('total_price'))->first();
         $this->cheapestRateFromShipment[$locId] = $minRate;
+    }
+
+    /**
+     * Sets Trinet services
+     * @return string[]
+     */
+    public function setTrinetServices()
+    {
+        return ['PurolatorGroundU.S.' => 'Purolator Ground',
+            'PurolatorExpressU.S.' => 'Purolator Express',
+            'PurolatorExpressU.S.9AM' => 'Purolator Express 9AM',
+            'PurolatorExpressU.S.10:30AM' => 'Purolator Express 10:30AM',
+            'PRIORITY_OVERNIGHT' => 'Fedex Priority Overnight',
+            'STANDARD_OVERNIGHT' => 'Fedex Standard Overnight',
+            'FEDEX_2_DAY_AM' => 'Fedex 2 Day AM',
+            'FEDEX_2_DAY' => 'Fedex 2 Day',
+            'FEDEX_EXPRESS_SAVER' => 'Fedex Express Saver',
+            'FEDEX_GROUND' => 'Fedex Ground',
+            'GROUND_HOME_DELIVERY' => 'Fedex Ground Home Delivery',
+            'INTERNATIONAL_ECONOMY' => 'Fedex International Economy',
+            'INTERNATIONAL_PRIORITY' => 'Fedex International Priority',
+        ];
     }
 
 }
