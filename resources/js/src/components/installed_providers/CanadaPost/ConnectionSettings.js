@@ -1,25 +1,23 @@
-import { Fragment, memo, useCallback, useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
 import {
     Banner,
     Button,
-    ChoiceList,
     Form,
     FormLayout,
-    RadioButton,
     Spinner,
     Stack,
     TextField,
     Thumbnail,
     Tooltip,
 } from "@shopify/polaris";
-import { saveProviderConnectionSettings } from "../../../Actions/Providers";
+import { Fragment, memo, useCallback, useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { dispatchAlert } from "../../../Actions/Locations";
-import useSubmit from "./../../../Hooks/useSubmit";
+import { saveProviderConnectionSettings } from "../../../Actions/Providers";
 import {
     ALPHA_NUMERIC_AND_SPECIAL_CHARS_REGEX,
     ALPHA_NUMERIC_REGEX,
 } from "../../../Constants/constants";
+import useSubmit from "./../../../Hooks/useSubmit";
 
 function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
@@ -28,14 +26,15 @@ function ConnectionSettinngs() {
         password: "",
         customer_number: "",
         contract_id: "",
-        access_level: 1,
+        access_level: 2,
     });
     const [loaderId, setLoaderId] = useState("");
     const submitHandler = useSubmit();
 
     const dispatch = useDispatch();
-    const { connectionSettings, providerRoute, alertMessageType, shopOrigin } =
-        useSelector((state) => state.app);
+    const { connectionSettings, providerRoute, alertMessageType } = useSelector(
+        (state) => state.app
+    );
 
     useEffect(() => {
         if (connectionSettings) {
@@ -241,7 +240,7 @@ function ConnectionSettinngs() {
                                 Contract ID{" "}
                                 <Tooltip
                                     preferredPosition="mostSpace"
-                                    content="This element is required to obtain discounted rates from commercial customers when the customer number field is provided."
+                                    content="A Contract ID is required to retrieve the discounted rates for the Customer Number provided."
                                 >
                                     <Button plain> [ ? ]</Button>
                                 </Tooltip>
@@ -250,73 +249,44 @@ function ConnectionSettinngs() {
                         type="text"
                     />
 
-                    <label htmlFor="access_level">
-                        Access Level <span style={requiredStyle}>*</span>
-                    </label>
-
-                    <Stack spacing="extraLoose">
-                        <RadioButton
-                            label="Testing"
-                            id="testing"
-                            name="access_level"
-                            checked={settingsState.access_level === 1}
-                            onChange={() =>
-                                setSettingsState((prevState) => ({
-                                    ...prevState,
-                                    access_level: 1,
-                                }))
-                            }
-                        />
-                        <RadioButton
-                            label="Production"
-                            id="production"
-                            name="access_level"
-                            checked={settingsState.access_level === 2}
-                            onChange={() =>
-                                setSettingsState((prevState) => ({
-                                    ...prevState,
-                                    access_level: 2,
-                                }))
-                            }
-                        />
-                    </Stack>
-
                     <FormLayout.Group>
-                        <Stack
-                            distribution="trailing"
-                            alignment="trailing"
-                            spacing="extraTight"
-                        >
-                            <Button
-                                primary
-                                id="canada_test"
-                                onClick={() => {
-                                    setLoaderId("canada_test");
-                                    handleSubmit(1);
-                                }}
-                                loading={
-                                    alertMessageType === "loading" &&
-                                    loaderId === "canada_test"
-                                }
+                        <div style={styles}>
+                            <Stack
+                                distribution="trailing"
+                                alignment="trailing"
+                                spacing="extraTight"
                             >
-                                Test Connection
-                            </Button>
+                                <Button
+                                    primary
+                                    id="canada_test"
+                                    onClick={() => {
+                                        setLoaderId("canada_test");
+                                        handleSubmit(1);
+                                    }}
+                                    loading={
+                                        alertMessageType === "loading" &&
+                                        loaderId === "canada_test"
+                                    }
+                                >
+                                    Test Connection
+                                </Button>
 
-                            <Button
-                                primary
-                                id="canada_save"
-                                onClick={() => {
-                                    setLoaderId("canada_save");
-                                    handleSubmit(null);
-                                }}
-                                loading={
-                                    alertMessageType === "loading" &&
-                                    loaderId === "canada_save"
-                                }
-                            >
-                                Save Settings
-                            </Button>
-                        </Stack>
+                                <Button
+                                    primary
+                                    id="canada_save"
+                                    onClick={() => {
+                                        setLoaderId("canada_save");
+                                        handleSubmit(null);
+                                    }}
+                                    loading={
+                                        alertMessageType === "loading" &&
+                                        loaderId === "canada_save"
+                                    }
+                                >
+                                    Save Settings
+                                </Button>
+                            </Stack>
+                        </div>
                     </FormLayout.Group>
                 </FormLayout>
             </Form>
@@ -328,8 +298,8 @@ function ConnectionSettinngs() {
     );
 }
 
-const requiredStyle = {
-    color: "red",
+const styles = {
+    marginTop: "5px",
 };
 
 export default memo(ConnectionSettinngs);

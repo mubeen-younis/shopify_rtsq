@@ -85,7 +85,7 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
             'contractId' => '', // Optional
             // 'test' for sandbox key number(username & password) or 'pro' production for key number(username & password)
             // production endpoint will be used if this is not provided
-            'accessLevel' => self::$connectionSettings['access_level'] == 1 ? 'test' : 'pro',
+            'accessLevel' => 'pro',
 
             // -------------Carrier type and Status------------- //
 
