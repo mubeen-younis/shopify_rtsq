@@ -59,8 +59,8 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 The services selected will display in the cart
                                 if they are available for the origin and
                                 destination addresses, and if the Canada Post
-                                Small Package Quotes API has been enabled for
-                                the corresponding shipping zone.
+                                app is enabled for the corresponding shipping
+                                zone.
                             </p>
                         </Stack>
 

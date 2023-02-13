@@ -73,7 +73,7 @@ class CanadaPostSmallTestConnection
             'password' => $params['password'] ?? '',
             'customerNumber' => $params['customer_number'] ?? '',
             'contractId' => $params['contract_id'] ?? '',
-            'accessLevel' => $params['access_level'] == 1 ? 'test' : 'pro',
+            'accessLevel' => 'pro',
 
             'carrierName' => 'canadaPost',
             'carrier_mode' => 'test', // use test / pro
