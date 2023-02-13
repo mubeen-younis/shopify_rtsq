@@ -1,20 +1,21 @@
-import React, {useCallback} from 'react'
-import CDNQuoteSettingsComponent from '../components/installed_providers/CDN/QuoteSettings'
-import TMSQuoteSettingsComponent from '../components/installed_providers/GainConsulting/QuoteSettings'
-import FedexQuoteSettingsComponent from '../components/installed_providers/Fedex/QuoteSettings'
-import EstesQuoteSettingsComponent from '../components/installed_providers/Estes/QuoteSettings'
-import FedexSmallQuoteSettings from '../components/installed_providers/FedexSmall/QuoteSettings'
-import SaiaQuoteSettings from '../components/installed_providers/Saia/QuoteSettings'
-import DayLightQuoteSettings from '../components/installed_providers/DayLight/QuoteSettings'
-import TQLQuoteSettings from '../components/installed_providers/TQL/QuoteSettings'
-import FreightQuoteQuoteSettings from '../components/installed_providers/FreightQuoteLtl/QuoteSettings'
-import RedhawkQuoteSettings from '../components/installed_providers/Redhawk/QuoteSettings'
-import TrinetQuoteSettings from '../components/installed_providers/Trinet/QuoteSettings'
-import EchoLogisticsQuoteSettings from '../components/installed_providers/EchoLogistics/QuoteSettings'
-import UpsSmallQuoteSettings from '../components/installed_providers/UpsSmall/QuoteSettings'
-import UspsSmallQuoteSettings from '../components/installed_providers/USPS/QuoteSettings'
-import CanadaPostSmallQuoteSettings from '../components/installed_providers/CanadaPost/QuoteSettings'
-import SLUGS from '../Constants/constants'
+import React, { useCallback } from "react";
+import CDNQuoteSettingsComponent from "../components/installed_providers/CDN/QuoteSettings";
+import TMSQuoteSettingsComponent from "../components/installed_providers/GainConsulting/QuoteSettings";
+import FedexQuoteSettingsComponent from "../components/installed_providers/Fedex/QuoteSettings";
+import EstesQuoteSettingsComponent from "../components/installed_providers/Estes/QuoteSettings";
+import FedexSmallQuoteSettings from "../components/installed_providers/FedexSmall/QuoteSettings";
+import SaiaQuoteSettings from "../components/installed_providers/Saia/QuoteSettings";
+import DayLightQuoteSettings from "../components/installed_providers/DayLight/QuoteSettings";
+import TQLQuoteSettings from "../components/installed_providers/TQL/QuoteSettings";
+import FreightQuoteQuoteSettings from "../components/installed_providers/FreightQuoteLtl/QuoteSettings";
+import RedhawkQuoteSettings from "../components/installed_providers/Redhawk/QuoteSettings";
+import TrinetQuoteSettings from "../components/installed_providers/Trinet/QuoteSettings";
+import EchoLogisticsQuoteSettings from "../components/installed_providers/EchoLogistics/QuoteSettings";
+import UpsSmallQuoteSettings from "../components/installed_providers/UpsSmall/QuoteSettings";
+import UspsSmallQuoteSettings from "../components/installed_providers/USPS/QuoteSettings";
+import CanadaPostSmallQuoteSettings from "../components/installed_providers/CanadaPost/QuoteSettings";
+import TrinetGQLQuoteSettings from "../components/installed_providers/TrinetGQL/QuoteSettings";
+import SLUGS from "../Constants/constants";
 
 const useLoadComponent = () => {
     const loadComponent = useCallback(
@@ -28,47 +29,49 @@ const useLoadComponent = () => {
                 state: quoteSettingsState,
                 setQuoteSettingsState,
                 handleChange: handleStateChange,
-            }
+            };
 
             switch (slug) {
                 case SLUGS.CDN_SLUG:
-                    return <CDNQuoteSettingsComponent {...componentProps} />
+                    return <CDNQuoteSettingsComponent {...componentProps} />;
                 case SLUGS.GC_SLUG:
-                    return <TMSQuoteSettingsComponent {...componentProps} />
+                    return <TMSQuoteSettingsComponent {...componentProps} />;
                 case SLUGS.FEDEX_SLUG:
-                    return <FedexQuoteSettingsComponent {...componentProps} />
+                    return <FedexQuoteSettingsComponent {...componentProps} />;
                 case SLUGS.ESTES_SLUG:
-                    return <EstesQuoteSettingsComponent {...componentProps} />
+                    return <EstesQuoteSettingsComponent {...componentProps} />;
                 case SLUGS.FEDEX_SMALL:
-                    return <FedexSmallQuoteSettings {...componentProps} />
+                    return <FedexSmallQuoteSettings {...componentProps} />;
                 case SLUGS.SAIA_SLUG:
-                    return <SaiaQuoteSettings {...componentProps} />
+                    return <SaiaQuoteSettings {...componentProps} />;
                 case SLUGS.DAYLIGHT_SLUG:
-                    return <DayLightQuoteSettings {...componentProps} />
+                    return <DayLightQuoteSettings {...componentProps} />;
                 case SLUGS.TQL_SLUG:
-                    return <TQLQuoteSettings {...componentProps} />
+                    return <TQLQuoteSettings {...componentProps} />;
                 case SLUGS.FREIGHTQUOTE_SLUG:
-                    return <FreightQuoteQuoteSettings {...componentProps} />
+                    return <FreightQuoteQuoteSettings {...componentProps} />;
                 case SLUGS.REDHAWK_SLUG:
-                    return <RedhawkQuoteSettings {...componentProps} />
+                    return <RedhawkQuoteSettings {...componentProps} />;
                 case SLUGS.TRINET_SLUG:
-                    return <TrinetQuoteSettings {...componentProps} />
+                    return <TrinetQuoteSettings {...componentProps} />;
                 case SLUGS.ECHO_SLUG:
-                    return <EchoLogisticsQuoteSettings {...componentProps} />
+                    return <EchoLogisticsQuoteSettings {...componentProps} />;
                 case SLUGS.UPSSMALL_SLUG:
-                    return <UpsSmallQuoteSettings {...componentProps} />
+                    return <UpsSmallQuoteSettings {...componentProps} />;
                 case SLUGS.USPSSMALL_SLUG:
-                    return <UspsSmallQuoteSettings {...componentProps} />
+                    return <UspsSmallQuoteSettings {...componentProps} />;
                 case SLUGS.CANADAPOSTSMALL_SLUG:
-                    return <CanadaPostSmallQuoteSettings {...componentProps}  />
+                    return <CanadaPostSmallQuoteSettings {...componentProps} />;
+                case SLUGS.TRINET_GQL_SLUG:
+                    return <TrinetGQLQuoteSettings {...componentProps} />;
                 default:
-                    break
+                    break;
             }
         },
         []
-    )
+    );
 
-    return loadComponent
-}
+    return loadComponent;
+};
 
-export default useLoadComponent
+export default useLoadComponent;

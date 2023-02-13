@@ -157,6 +157,9 @@ class Endpoints
 
     public static function getTrinetEndpoint()
     {
+        if (App::environment('local')) {
+            return 'ws001.eniture-qa.com/trinet-express/quotes.php';
+        }
         return 'ws073.eniture.com/trinet-express/quotes.php';
     }
 

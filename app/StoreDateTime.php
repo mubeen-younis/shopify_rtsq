@@ -29,7 +29,7 @@ class StoreDateTime
             /**
              * Shop timezone and time
              */
-            $shopTimezone = $shopDetails['shop']['timezone'];
+            $shopTimezone = $shopDetails['shop']['iana_timezone'];
             $shopTime = new \DateTimeZone($shopTimezone);
 
             /**
@@ -47,6 +47,5 @@ class StoreDateTime
             return null;
 
         }
-
     }
 }

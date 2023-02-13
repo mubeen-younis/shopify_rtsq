@@ -509,8 +509,7 @@ class UpsSmallCompileResults extends UpsSmall
     }
 
 
-    public
-    function getActiveServices()
+    public function getActiveServices()
     {
         $activeServices = [];
         $allServices = $this->getAllServices();
