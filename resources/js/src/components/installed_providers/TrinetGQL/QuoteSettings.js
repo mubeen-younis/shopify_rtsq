@@ -43,7 +43,7 @@ const initialSettings = {
     services_description =
         // eslint-disable-next-line
         "The services selected will display in the cart if they are available for the origin destination addresses, \
-         and if the Fedex Small Package Quotes API has been enabled for the corresponding shipping zone.";
+         and if the FedEx API has been enabled for the corresponding shipping zone.";
 
 const QuoteSettings = (props) => {
     const { state, setQuoteSettingsState, handleChange } = props;
