@@ -1,0 +1,135 @@
+import { memo, useEffect, useState } from "react";
+import {
+    Card,
+    FormLayout,
+    Layout,
+    Stack,
+    TextField,
+    RadioButton,
+} from "@shopify/polaris";
+import DomesticServices from "./Services/DomesticServices";
+import USServices from "./Services/USServices";
+import InternationalServices from "./Services/InternationalServices";
+import DeliveryEstimateOptions from "./../../../components//DeliveryEstimateOptions";
+import CutOffTime from "./../../../components//CutOffTime";
+import { nonNegaiveValue, percentageValue } from "../../../utils/helper";
+
+const initialSettings = {
+    domestic_select_all: true,
+    us_select_all: true,
+    international_select_all: true,
+    services: {
+        domestic: {},
+        us: {},
+        international: {},
+    },
+    markups: {},
+    delivery_estimate_options: 2,
+    order_cut_off_time: "",
+    fulfillment_offset_days: "",
+    all_week_days_select: true,
+    week_days: [1, 2, 3, 4, 5],
+    number_of_transit_days: "",
+    hazardous_material_fee: "",
+    handling_fee: "",
+};
+
+function Settings({ state, setQuoteSettingsState, handleChange }) {
+    const [loadState, setLoadState] = useState(false);
+
+    useEffect(() => {
+        setQuoteSettingsState((prevState) => ({
+            ...initialSettings,
+            ...prevState,
+        }));
+
+        setLoadState(true);
+    }, [setQuoteSettingsState]);
+
+    return (
+        loadState && (
+            <>
+                <Card.Section>
+                    <FormLayout>
+                        <Stack vertical>
+                            <h3>
+                                <b>Canada Post Services</b>
+                            </h3>
+                            <p>
+                                The services selected will display in the cart
+                                if they are available for the origin and
+                                destination addresses, and if the Canada Post
+                                Small Package Quotes API has been enabled for
+                                the corresponding shipping zone.
+                            </p>
+                        </Stack>
+
+                        <Stack distribution="equalSpacing">
+                            <DomesticServices
+                                state={state}
+                                setQuoteSettingsState={setQuoteSettingsState}
+                            />
+                            <USServices
+                                state={state}
+                                setQuoteSettingsState={setQuoteSettingsState}
+                            />
+                            <InternationalServices
+                                state={state}
+                                setQuoteSettingsState={setQuoteSettingsState}
+                            />
+                        </Stack>
+                    </FormLayout>
+                </Card.Section>
+
+                <DeliveryEstimateOptions
+                    state={state}
+                    handleChange={handleChange}
+                />
+                <CutOffTime
+                    state={state}
+                    handleChange={handleChange}
+                    setQuoteSettingsState={setQuoteSettingsState}
+                />
+
+                <Layout.AnnotatedSection title="Hazardous material settings">
+                    <Card.Section>
+                        <FormLayout>
+                            <TextField
+                                label="Hazardous material fee"
+                                helpText="Enter an amount, e.g 20. or Leave blank to disable."
+                                value={state.hazardous_material_fee}
+                                onChange={(val) => {
+                                    if (nonNegaiveValue(val))
+                                        handleChange(
+                                            val,
+                                            "hazardous_material_fee"
+                                        );
+                                }}
+                            />
+                        </FormLayout>
+                    </Card.Section>
+                </Layout.AnnotatedSection>
+
+                <Layout.AnnotatedSection title="Other settings">
+                    <Card.Section>
+                        <FormLayout>
+                            <TextField
+                                label="Handling fee / markup"
+                                helpText="Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave blank to disable."
+                                type="text"
+                                maxLength={5}
+                                //pattern='[0-9+.?(0-9){2}?]+%?$'
+                                value={state.handling_fee}
+                                onChange={(val) => {
+                                    if (percentageValue(val))
+                                        handleChange(val, "handling_fee");
+                                }}
+                            />
+                        </FormLayout>
+                    </Card.Section>
+                </Layout.AnnotatedSection>
+            </>
+        )
+    );
+}
+export default memo(Settings);

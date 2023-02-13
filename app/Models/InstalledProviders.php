@@ -39,7 +39,6 @@ class InstalledProviders extends Model
             ->first();
     }
 
-
     public static function isSmallProviderEnabled($shopId)
     {
         return self::join('providers', 'providers.id', 'installed_providers.provider_id')
@@ -114,13 +113,13 @@ class InstalledProviders extends Model
                 if (blank($InsProvider)) {
                     return responseContent(['error' => true, 'message' => 'Provider Not Found']);
                 }
-                $message = 'updated Successfully';
+                $message = 'Provider updated Successfully';
                 $save = 0;
             } else {
                 $InsProvider = new InstalledProviders();
                 $InsProvider->status = 1;
                 $InsProvider->uuid = Str::orderedUuid()->toString();
-                $message = 'added Successfully';
+                $message = 'Provider added Successfully';
                 $save = 1;
             }
             $InsProvider->store_id = $request['store_id'];
@@ -160,9 +159,9 @@ class InstalledProviders extends Model
     public static function getProviderDetailsForFdo($id)
     {
         $insProvDetail = optional(self::join('providers', 'providers.id', 'installed_providers.provider_id')
-            ->where('installed_providers.id', $id)
-            ->select('providers.*', 'installed_providers.id as installed_provider_id')
-            ->first())->toArray() ?? [];
+                ->where('installed_providers.id', $id)
+                ->select('providers.*', 'installed_providers.id as installed_provider_id')
+                ->first())->toArray() ?? [];
         return $insProvDetail;
     }
 
@@ -191,5 +190,24 @@ class InstalledProviders extends Model
             ->where('installed_providers.status', Constant::ACTIVE_PROVIDER_FLAG)
             ->select('providers.route', 'installed_providers.id', 'installed_providers.connection_settings', 'quote_settings.settings')->get();
         return $UspsSMallProviders;
+    }
+
+    /**
+     * Get all the active providers for a given store that are of the Canada Post Small route.
+     * 
+     * @param storeId 1
+     * 
+     * @return <code>Illuminate\Database\Eloquent\Collection
+     */
+    public static function getCanadaPostActiveProviders($storeId)
+    {
+        $CanadaPostSmallProviders = self::join('providers', 'providers.id', 'installed_providers.provider_id')
+            ->join('quote_settings', 'installed_providers.id', 'quote_settings.installed_provider_id')
+            ->where('installed_providers.store_id', $storeId)
+            ->where('providers.route', Constant::CANADA_POST_SMALL_NAME)
+            ->where('installed_providers.status', Constant::ACTIVE_PROVIDER_FLAG)
+            ->select('providers.route', 'installed_providers.id', 'installed_providers.connection_settings', 'quote_settings.settings')->get();
+
+        return $CanadaPostSmallProviders;
     }
 }

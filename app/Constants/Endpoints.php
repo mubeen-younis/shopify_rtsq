@@ -93,6 +93,22 @@ class Endpoints
         }
     }
 
+   /**
+    * If the environment is local or staging, return the value of the static variable . Otherwise, return the
+    * production end-point.
+    * </code>
+    * 
+    * @return The endpoint for the Canada Post API.
+    */
+    public static function getCanadaPostEndPoint()
+    {
+        if (App::environment('local', 'staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'ws078.eniture.com';
+        }
+    }
+
 
     /**
      * Return Redhawk Endpoint

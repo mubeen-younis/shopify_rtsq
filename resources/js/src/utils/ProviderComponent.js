@@ -12,6 +12,7 @@ import RedHawkConnectionSettings from "../components/installed_providers/Redhawk
 import EchoLogisticsConnectionSettings from "../components/installed_providers/EchoLogistics/ConnectionSettings";
 import UPSConnectionSettings from "../components/installed_providers/UpsSmall/ConnectionSettings";
 import USPSConnectionSettings from "../components/installed_providers/USPS/ConnectionSettings";
+import CanadaPostConnectionSetting from "../components/installed_providers/CanadaPost/ConnectionSettings";
 import TrinetGQLConnectionSettings from "../components/installed_providers/TrinetGQL/ConnectionSettings";
 
 import slugs from "../Constants/constants";
@@ -32,6 +33,7 @@ export const providerComponent = (slug) => {
         <EchoLogisticsConnectionSettings />,
         <UPSConnectionSettings />,
         <USPSConnectionSettings />,
+        <CanadaPostConnectionSetting />,
         <TrinetGQLConnectionSettings />,
     ];
 

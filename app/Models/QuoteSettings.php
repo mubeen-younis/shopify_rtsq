@@ -20,22 +20,24 @@ class QuoteSettings extends Model
      */
     public static function addOrUpdateQuoteSettings($insProvId, $quoteSett)
     {
-        //$quoteSett = ["abc"];
         $insProvId = InstalledProviders::getInsprovIdByUuId($insProvId);
+
         try {
             $storeWhere = ['installed_provider_id' => $insProvId];
             $quoteSettings = self::firstOrNew($storeWhere);
             $quoteSettings->installed_provider_id = $insProvId;
+
             if (!$quoteSettings->exists) {
                 $quoteSettings->uuid = Str::orderedUuid()->toString();
             }
+
             $quoteSettings->settings = !empty($quoteSett) ? jsonEncode($quoteSett) : json_encode([]);
             $quoteSettings->updated_at = now();
             $quoteSettings->save();
-            return responseContent(arrayOfResponse(false, 'Quote settings saved successfully'));
-        } catch (\Exception $exception) {
-            return responseContent(arrayOfResponse(true, $exception->getMessage()));
 
+            return responseContent(arrayOfResponse(false, 'Quote settings saved successfully'));
+        } catch (\Exception$exception) {
+            return responseContent(arrayOfResponse(true, $exception->getMessage()));
         }
 
     }

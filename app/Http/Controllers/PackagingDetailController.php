@@ -210,6 +210,12 @@ class PackagingDetailController extends Controller
             if (isset($data['packed']) && !blank($data['packed'])) {
                 $formattedData['packed'] = $this->getPackedData($data['packed']);
             }
+
+            $canadaPostPackaging = $data['canada_post']['packed'] ?? [];
+            if (!blank($canadaPostPackaging)) {
+                $formattedData['packed'] = $this->getPackedData($canadaPostPackaging);
+            }
+
             if (isset($data['unpacked']) && !blank($data['unpacked'])) {
                 $unPackedAndWeightBasedData = $this->getUnPackedAndWeightbasedData($data['unpacked']);
                 if (isset($unPackedAndWeightBasedData['unpacked']) && !blank($unPackedAndWeightBasedData['unpacked'])) {
@@ -243,7 +249,7 @@ class PackagingDetailController extends Controller
 
     public function replace3DBinUrl($url)
     {
-        return str_replace(Constant::REPLACE_3D_URL, Constant::REPLACE_WITH_3D_URL, $url);
+        return str_replace([Constant::REPLACE_3D_URL,"https://images-us-east.api.3dbinpacking.com"], Constant::REPLACE_WITH_3D_URL, $url);
     }
 
     public function getUnPackedAndWeightbasedData($unPackedData): array

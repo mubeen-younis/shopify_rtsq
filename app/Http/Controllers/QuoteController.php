@@ -91,7 +91,7 @@ class QuoteController extends Controller
 
         // Getting Destination from payload
         $this->destination = $this->requestPayload['rate']['destination'] ?? [];
-        $this->items = $this->requestPayload['rate']['items'] ?? [];
+        $this->items = $this->convertItemsPriceToDols($this->requestPayload['rate']['items'] ?? []);
         // Settings Store Request Id From DB
         $this->setStoreRequestId();
         // Setting Store Date and Time for cutoff and shipment offset days functionality
@@ -147,6 +147,23 @@ class QuoteController extends Controller
         // Logging Response
         $this->logQuotesResponse();
         return response()->json($this->finalRatesResponse);
+    }
+
+    
+    /**
+     * It converts the price of each item in an array of items from cents to dollars.
+     * 
+     * @param items array of items
+     * 
+     * @return The items array with the price converted to dollars.
+     */
+    public function convertItemsPriceToDols($items)
+    {
+        foreach ($items as $key => $item) {
+            $items[$key]['price'] = convertCentsToDols($item['price']);
+        }
+
+        return $items;
     }
 
 
@@ -562,4 +579,3 @@ class QuoteController extends Controller
 
 
 }
-

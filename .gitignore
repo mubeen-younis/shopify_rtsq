@@ -56,6 +56,7 @@ settings.php
 /node_modules
 /public/hot
 /public/js
+/public/js/*
 /public/storage
 /storage/*.key
 /vendor

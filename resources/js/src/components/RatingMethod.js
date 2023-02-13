@@ -21,11 +21,11 @@ const RatingMethod = ({
         ![
             SLUGS.FEDEX_SLUG,
             SLUGS.FEDEX_SMALL,
-            SLUGS.USPS_SLUG,
             SLUGS.TRINET_SLUG,
-            SLUGS.TRINET_GQL_SLUG,
             SLUGS.UPSSMALL_SLUG,
             SLUGS.USPSSMALL_SLUG,
+            SLUGS.CANADAPOSTSMALL_SLUG,
+            SLUGS.TRINET_GQL_SLUG,
         ].includes(slug) && (
             <>
                 {slug === SLUGS.TQL_SLUG ? (

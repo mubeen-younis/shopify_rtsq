@@ -35,6 +35,7 @@ class Constant
     const FEDEX_SMALL_NAME = 'FedexSmall';
     const USPS_SMALL_NAME = 'Usps';
     const TRINET_GQL_NAME = 'TrinetGQL';
+    const CANADA_POST_SMALL_NAME = 'CanadaPostSmall';
     const NORMAL_PACKAGING = 'normal_packaging';
     const ONE_RATE = 'one_rate';
     const DEF_CAPPED_AMOUNT = 60;
@@ -42,7 +43,7 @@ class Constant
     const PLAN_LIMIT_MSG = 'Plan limit reached ! You are not allowed to activate more providers, deactivate an installed provider Or upgrade your plan';
     const SBS_TERMS = '3 cents per packaging solution when the optional feature is enabled.';
     const CAPPED_AMOUNT_SUBJECT = 'Low Balance Alert.';
-    const SMALL_MULTI_LABEL = 'Parcel';
+    const SMALL_MULTI_LABEL = 'Shipping';
     const LTL_MULTI_LABEL = 'Freight';
     const MULTI_IDENTIFIER = '--multi';
     const FREE_SHIPPING = 'Free Shipping';
