@@ -51,7 +51,7 @@ class TrinetGQLCompileResults extends TrinetGQL
         $this->purolatorServicesArr = ['PUR_Ground' => 'PurolatorGroundU.S.',
             'PUR_PurolatorExpress' => 'PurolatorExpressU.S.',
             'PUR_PurolatorExpress9AM' => 'PurolatorExpressU.S.9AM',
-            'PUR_PurolatorExpress10:30AM' => 'PurolatorExpressU.S.10:30AM'
+            'PUR_PurolatorExpress10:30AM' => 'PurolatorExpressU.S.10:30AM',
         ];
         /*Needs to add new trinet services here according to change in API*/
         $this->trinetServices = $this->setTrinetServices();
@@ -213,7 +213,7 @@ class TrinetGQLCompileResults extends TrinetGQL
         $originAndItems = $params['originAndItems'];
         $boxesFee = $params['boxesFee'] ?? 0;
         $monetaryValue = (isset($serviceDetail->totalPrice)) ?
-            $serviceDetail->totalPrice : array('error' => 'error');
+        $serviceDetail->totalPrice : array('error' => 'error');
 
         if (
             isset($this->currency) &&
@@ -329,7 +329,6 @@ class TrinetGQLCompileResults extends TrinetGQL
         return in_array($serviceType, $activeServices);
     }
 
-
     /**
      * Checks if rate error exists on trinet
      * @param $ratesResponse
@@ -351,11 +350,20 @@ class TrinetGQLCompileResults extends TrinetGQL
      */
     public function getDeliveryEstimates($serviceDetail)
     {
-        $date = $serviceDetail->calenderDate ?? null;
         $days = $serviceDetail->CalenderDaysInTransit ?? null;
-        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
-    }
+        $date = $serviceDetail->calenderDate ?? null;
 
+        $deliveryEstimates = "";
+        $estimateOption = isset($quoteSettings['delivery_estimate_options']) ? $quoteSettings['delivery_estimate_options'] : 1;
+
+        if ($estimateOption == 2) {
+            $deliveryEstimates = !blank($days) ? " (Estimated number of days until delivery is " . $days . ")" : "";
+        } elseif ($estimateOption == 3) {
+            $deliveryEstimates = !blank($date) ? " (Estimated delivery date is " . date('m-d-Y', strtotime($date)) . ")" : "";
+        }
+
+        return $deliveryEstimates;
+    }
 
     /**
      * Gets Trinet services names
@@ -433,7 +441,6 @@ class TrinetGQLCompileResults extends TrinetGQL
         } catch (\Exception $exception) {
             return 0;
         }
-
 
     }
 

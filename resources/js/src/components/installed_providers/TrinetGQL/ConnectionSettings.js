@@ -1,4 +1,5 @@
 import {
+    Banner,
     Button,
     Form,
     FormLayout,
@@ -36,6 +37,54 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
+    const validateCredsValue = useCallback(() => {
+        const fieldKeys = Object.keys(settingsState);
+        const alphaNumAndSpecCharsKeys = ["password", "contact_id"];
+        let pattern = ALPHA_NUMERIC_REGEX,
+            errorMsg = "";
+
+        for (const f of fieldKeys) {
+            pattern = alphaNumAndSpecCharsKeys.includes(f)
+                ? ALPHA_NUMERIC_AND_SPECIAL_CHARS_REGEX
+                : pattern;
+            const maxLength =
+                alphaNumAndSpecCharsKeys.includes(f) || f === "username"
+                    ? 256
+                    : 30;
+            const value = settingsState[f] ?? "";
+
+            if (!value) continue;
+
+            const fieldName = formatFieldName(f);
+
+            if (value.length > maxLength) {
+                errorMsg = `${fieldName} can not exceed ${maxLength} characters.`;
+                break;
+            } else if (!pattern.test(value)) {
+                const fieldType =
+                    pattern === ALPHA_NUMERIC_REGEX
+                        ? "alphanumeric"
+                        : "alphanumeric and special";
+                errorMsg = `${fieldName} can only contain ${fieldType} characters.`;
+
+                break;
+            }
+        }
+
+        return errorMsg;
+    }, [settingsState, dispatch]);
+
+    const formatFieldName = useCallback((str = "") => {
+        if (str === "") return "";
+        const keys = str.split("_");
+
+        return (
+            keys[0].charAt(0).toUpperCase() +
+            keys[0].slice(1) +
+            (keys[1] ? " " + keys[1] : "")
+        );
+    }, []);
+
     const handleSubmit = useCallback(
         (testType) => {
             const { settings, error, message } = submitHandler(
@@ -61,6 +110,19 @@ function ConnectionSettinngs() {
 
     return connectionSettings ? (
         <Fragment>
+            <Banner status="info">
+                <b>Note!</b> You must have a Trinet account to use this
+                application. If you do not have one then{" "}
+                <a
+                    href="http://trinettransportation.wufoo.com/forms/opening-an-account/"
+                    target="_blank"
+                    rel="noreferrer"
+                >
+                    register online{" "}
+                </a>
+                for Trinet account.
+            </Banner>
+            <br />
             <div className={"row align-items-center mt-3"}>
                 <div style={{ marginLeft: "2rem" }}>
                     <Thumbnail
