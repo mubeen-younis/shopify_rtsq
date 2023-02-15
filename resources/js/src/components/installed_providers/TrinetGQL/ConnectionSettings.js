@@ -9,6 +9,10 @@ import {
 } from "@shopify/polaris";
 import { Fragment, memo, useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import {
+    ALPHA_NUMERIC_AND_SPECIAL_CHARS_REGEX,
+    ALPHA_NUMERIC_REGEX,
+} from "../../../Constants/constants";
 import { dispatchAlert } from "./../../../Actions/Locations";
 import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
 import useSubmit from "./../../../Hooks/useSubmit";
@@ -49,7 +53,9 @@ function ConnectionSettinngs() {
                 : pattern;
             const maxLength =
                 alphaNumAndSpecCharsKeys.includes(f) || f === "username"
-                    ? 256
+                    ? f === "contact_id"
+                        ? 10
+                        : 256
                     : 30;
             const value = settingsState[f] ?? "";
 
@@ -92,11 +98,14 @@ function ConnectionSettinngs() {
                 testType
             );
 
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
+            const erroMsg = validateCredsValue();
+
+            if (error || erroMsg !== "") {
+                const alertMsg = error ? message : erroMsg;
+                dispatch(dispatchAlert(true, alertMsg, "error"));
 
                 setTimeout(() => {
-                    dispatch(dispatchAlert(false, message, "error"));
+                    dispatch(dispatchAlert(false, alertMsg, "error"));
                 }, 3000);
                 return;
             }
