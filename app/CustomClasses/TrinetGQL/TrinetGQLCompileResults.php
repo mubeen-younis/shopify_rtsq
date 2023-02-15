@@ -355,7 +355,7 @@ class TrinetGQLCompileResults extends TrinetGQL
         $date = $serviceDetail->calenderDate ?? null;
 
         $deliveryEstimates = "";
-        $estimateOption = isset($quoteSettings['delivery_estimate_options']) ? $quoteSettings['delivery_estimate_options'] : 1;
+        $estimateOption = isset($this->quoteSettings['delivery_estimate_options']) ? $this->quoteSettings['delivery_estimate_options'] : 1;
 
         if ($estimateOption == 2) {
             $deliveryEstimates = !blank($days) ? " (Estimated number of days until delivery is " . $days . ")" : "";
