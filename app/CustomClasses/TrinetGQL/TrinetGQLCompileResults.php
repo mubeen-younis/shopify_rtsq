@@ -2,6 +2,7 @@
 
 namespace App\CustomClasses\TrinetGQL;
 
+use App\Constants\Constant;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\BoxSizes;
 use App\Models\QuoteSettings;
@@ -69,7 +70,7 @@ class TrinetGQLCompileResults extends TrinetGQL
     {
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
-        } catch (\Exception $exception) {
+        } catch (\Exception$exception) {
             Log::info('Exception on compiling Trinet GQL SMall Rates ' . jsonEncode($exception->getTraceAsString()));
             return [];
         }
@@ -358,9 +359,9 @@ class TrinetGQLCompileResults extends TrinetGQL
         $estimateOption = isset($this->quoteSettings['delivery_estimate_options']) ? $this->quoteSettings['delivery_estimate_options'] : 1;
 
         if ($estimateOption == 2) {
-            $deliveryEstimates = !blank($days) ? " (Estimated number of days until delivery is " . $days . ")" : "";
+            $deliveryEstimates = !blank($days) ? " (" . Constant::DELIVERY_DAYS_LABEL . " " . $days . ")" : "";
         } elseif ($estimateOption == 3) {
-            $deliveryEstimates = !blank($date) ? " (Estimated delivery date is " . date('m-d-Y', strtotime($date)) . ")" : "";
+            $deliveryEstimates = !blank($date) ? " (" . Constant::DELIVERY_DATE_LABEL . " " . date('m-d-Y', strtotime($date)) . ")" : "";
         }
 
         return $deliveryEstimates;
@@ -439,7 +440,7 @@ class TrinetGQLCompileResults extends TrinetGQL
             }
             return $markup[$markupCode] ?? 0;
 
-        } catch (\Exception $exception) {
+        } catch (\Exception$exception) {
             return 0;
         }
 

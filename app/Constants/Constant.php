@@ -47,6 +47,8 @@ class Constant
     const LTL_MULTI_LABEL = 'Freight';
     const MULTI_IDENTIFIER = '--multi';
     const FREE_SHIPPING = 'Free Shipping';
+    const DELIVERY_DAYS_LABEL = 'Intransit Days:';
+    const DELIVERY_DATE_LABEL = 'Expected Delivery By';
 
     const REPLACE_3D_URL = 'http://images-us-east.api.3dbinpacking.com';
     const REPLACE_WITH_3D_URL = 'https://images.eniture.com';
