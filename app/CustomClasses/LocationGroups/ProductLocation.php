@@ -42,7 +42,7 @@ class ProductLocation
 
             }
 
-            $item['total_weight'] = self::calculateTotalWeight($item);
+            $item['total_weight'] = (float)self::calculateTotalWeight($item);
             /*  if (!self::$isHazardous) {
                   self::checkHazardous($productSettings);
               }*/
@@ -113,9 +113,14 @@ class ProductLocation
         return $productSettings['hazardous_enabled'] ?? false;
     }
 
+    /**
+     * Calculates item total weight
+     * @param $item
+     * @return string
+     */
     public static function calculateTotalWeight($item)
     {
-        return number_format((float)$item['quantity'] * $item['weight'], 2);
+        return number_format($item['quantity'] * $item['weight'], 2);
     }
 
     public function getLocationDistance($location, $destination)

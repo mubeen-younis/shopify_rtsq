@@ -378,6 +378,13 @@ class TrinetGQLCompileResults extends TrinetGQL
         return !empty($this->trinetServices[$rawService]) ? $this->trinetServices[$rawService] : ucwords($rawService);
     }
 
+   /**
+    * It's a function that gets the boxes fee from the packaging
+    * 
+    * @param locId The location ID of the shipment.
+    * 
+    * @return The return value is the sum of the box fees for the boxes in the shipment.
+    */
     public function getBoxesFeeFromPackaging($locId)
     {
         $boxesFee = 0;

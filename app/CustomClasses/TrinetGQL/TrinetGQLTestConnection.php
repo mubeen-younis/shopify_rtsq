@@ -18,14 +18,23 @@ class TrinetGQLTestConnection
         $this->curlRequest = new CurlRequest();
     }
 
+    /**
+     * This function is called by the user to test the connection to the database.
+     * 
+     * @param params 
+     * 
+     * @return The return value is an object of the class.
+     */
     public static function testConnection($params)
     {
         return (new self)->getTestConResponse($params);
     }
 
+    
     /**
-     * @param $params
-     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     * It takes in a request, sends it to an endpoint, and returns a response
+     * 
+     * @param params 
      */
     public function getTestConResponse($params)
     {
@@ -43,8 +52,10 @@ class TrinetGQLTestConnection
     }
 
     /**
-     * @param $params
-     * @return array
+     * It takes an array of parameters, builds a query string, and returns an array with the endpoint, request, method, and
+     * headers
+     * 
+     * @param params 
      */
     public static function getRequest($params)
     {
@@ -97,6 +108,10 @@ class TrinetGQLTestConnection
         ];
     }
 
+    /**
+     * create an array of arrays that will be used to create a shipment. 
+     * @return An array of arrays.
+     */
     public static function getLineItems()
     {
         $lineItem = array(
