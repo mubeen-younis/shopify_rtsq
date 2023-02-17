@@ -17,12 +17,28 @@ class TrinetGQLCompileQuotes extends SmallCompileQuotes
     }
 
 
+    /**
+     * It returns the result of the function getQuotesRequestArray()
+     * 
+     * @param settings 
+     * @param objectData 
+     * 
+     * @return An instance of the class.
+     */
     public static function getQuotesRequest($settings, $objectData)
     {
         return (new self())->getQuotesRequestArray($settings, $objectData);
 
     }
 
+    /**
+     * If the shipment is not parcel, then continue, otherwise set the request array.
+     * 
+     * @param settings array of settings for the carrier
+     * @param objectData 
+     * 
+     * @return The return value is an array of arrays.
+     */
     public function getQuotesRequestArray($settings, $objectData)
     {
         $this->setObjectDetails($objectData);
@@ -37,10 +53,13 @@ class TrinetGQLCompileQuotes extends SmallCompileQuotes
         return self::$provRequestArray;
     }
 
-    /**
-     * @param $params
-     * @return array
-     */
+   /**
+    * It takes the data from the form, and sends it to the API
+    * 
+    * @param settings The settings for the carrier.
+    * @param items This is the array of items that are being shipped.
+    * @param locId The location ID of the store.
+    */
     public static function getRequest($settings, $items, $locId)
     {
         $itemsArr = $items['items'] ?? [];
@@ -109,6 +128,12 @@ class TrinetGQLCompileQuotes extends SmallCompileQuotes
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
 
+   /**
+    * It takes an array of items, and returns an array of items
+    * 
+    * @param items array of items
+    * @param locId The location ID of the warehouse where the items are being shipped from.
+    */
     public static function getLineItemsAndSetInsuranceDetails($items, $locId)
     {
         if (self::isPackagingExist($locId)) {
@@ -140,6 +165,11 @@ class TrinetGQLCompileQuotes extends SmallCompileQuotes
         return $lineItems;
     }
 
+    /**
+     * If packaging is enabled and the location id is set and the boxes are not blank, then return true
+     * 
+     * @param locId The location ID of the item
+     */
     public static function isPackagingExist($locId)
     {
         if (self::$packagingEnabled && (isset(self::$itemsPackaging[$locId]['boxes']) && !blank(self::$itemsPackaging[$locId]['boxes']))) {
@@ -148,6 +178,12 @@ class TrinetGQLCompileQuotes extends SmallCompileQuotes
         return false;
     }
 
+    /**
+     * It takes a list of items and returns a list of boxes
+     * 
+     * @param locId The location id of the warehouse
+     * @param items array of items to be packed
+     */
     public static function packagedItemsFrom3dBin($locId, $items)
     {
         $packedItemsInBoxes = [];
@@ -164,12 +200,27 @@ class TrinetGQLCompileQuotes extends SmallCompileQuotes
         return $packedItemsInBoxes;
     }
 
+    /**
+     * If the origin and destination countries are the same, use the domestic services array, otherwise use the
+     * international services array
+     * 
+     * @param originDestination 
+     * 
+     * @return An array of services.
+     */
     public static function getServicesArray($originDestination)
     {
         $activeServices = ($originDestination['origin_country'] == $originDestination['destination_country']) ? (!empty(self::$quoteSettings['services']['domestic']) ? self::$quoteSettings['services']['domestic'] : []) : (!empty(self::$quoteSettings['services']['international']) ? self::$quoteSettings['services']['international'] : []);
         return $activeServices;
     }
 
+    /**
+     * It takes a state name and returns the state code
+     * 
+     * @param state The state you want to get the code for.
+     * 
+     * @return The state code for the state passed in.
+     */
     public static function getStateCode($state)
     {
         $stateCode = $state;
@@ -197,7 +248,10 @@ class TrinetGQLCompileQuotes extends SmallCompileQuotes
         return $stateCode;
     }
 
-
+    /**
+     * If the user has selected all days of the week, then set the variable  to true. Otherwise, set the
+     * variable  to the days of the week the user has selected, and set the variable  to false.
+     */
     public static function whatDaysStoreShipOrder()
     {
 
@@ -213,14 +267,24 @@ class TrinetGQLCompileQuotes extends SmallCompileQuotes
         }
     }
 
-
+    /**
+     * If the storeDateTime is not set, then use the current date and time, otherwise use the storeDateTime.
+     * 
+     * @param settings This is the settings array that is passed to the provider.
+     * 
+     * @return The return value is the date and time of the shipment.
+     */
     public static function getShipDateTime($settings)
     {
         return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
 
     }
 
-
+    /**
+     * If the location is hazardous, set the isHazardous flag to true. Otherwise, set it to false.
+     * 
+     * @param locationInfo array
+     */
     public static function setHazardousFlag($locationInfo)
     {
         if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == 1) {
