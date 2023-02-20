@@ -8,6 +8,7 @@ use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\InstalledProviders;
 use App\Models\OrderWidgetService;
 use App\Models\ProductSettings;
+use App\Models\QuoteSettings;
 use App\Models\StoreQuoteRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -104,28 +105,48 @@ class OrderDetailController extends Controller
 
 
     /**
+     * Returns formatted shipments data
      * @param $providerDetails
      * @return array
      */
     public function formatShipmentsData($providerDetails, $shipmentsData)
     {
         $formattedData = [];
+        $quoteSettings = $this->getQuoteSettings($providerDetails);
         foreach ($shipmentsData as $locId => $shipment) {
             $data['ship_details'] = $this->getShipDetails($locId, $providerDetails, $shipment);
             $data['ship_details']['items'] = $this->getItemDetails($providerDetails, $shipment);
             $data['carrier_type'] = $providerDetails['type'] == 1 ? 'small' : 'ltl';
-            $data['handling_unit_weight'] = null;
-            $data['max_weight_per_handling_unit'] = null;
 
             // Type 2 is for ltl carriers
             if ($providerDetails['type'] == 2) {
+                $data['handling_unit_weight'] = $quoteSettings['weight_of_handling_unit'] ?? null;
+                $data['max_weight_per_handling_unit'] = $quoteSettings['max_weight_per_handling_unit'] ?? null;
                 $data['handling_unit_details'] = $this->getHandlingUnitDetails($locId, $providerDetails, $shipment);
 
             }
+
             $formattedData[$locId] = $data;
 
         }
         return $formattedData;
+    }
+
+    /**
+     * Returns quote settings of installed provider
+     * @param $providerDetails
+     * @return array|mixed
+     */
+    public function getQuoteSettings($providerDetails)
+    {
+        if (blank($providerDetails)) {
+            return [];
+        }
+        $quoteSettings = QuoteSettings::getQuoteSettingsByInsId($providerDetails['installed_provider_id']);
+        if (blank($quoteSettings)) {
+            return [];
+        }
+        return jsonDecode($quoteSettings->settings, true);
     }
 
 
@@ -193,14 +214,14 @@ class OrderDetailController extends Controller
     {
         $formattedItems = [];
         foreach ($shipment['items'] as $item) {
-            $item['product_widht'] = $item['weight'];
+            $item['product_widht'] = $item['width'] ?? "";
             $item['product_height'] = $item['height'];
             $item['product_length'] = $item['length'];
             $item['product_weight'] = $item['weight'];
             $item['ship_as_own_package'] = $item['item_ship_as'];
             $item['allow_v_rotate'] = $item['allow_vertically'];
             $filtered = Arr::except($item, ['weight', 'height', 'length', 'weight', 'item_ship_as', 'allow_vertically']);
-            $filtered['price'] = $item['price_dols'] ?? 0;
+            $filtered['price'] = $item['price'] ?? 0;
             $formattedItems[] = $filtered;
         }
         return $formattedItems;
