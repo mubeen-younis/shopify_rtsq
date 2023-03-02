@@ -43,12 +43,26 @@ function ConnectionSettinngs() {
                 testType
             );
 
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
+            let errorMsg = "";
+            if (!error) {
+                if (settingsState.nickname.length > 30) {
+                    errorMsg =
+                        "Nickname can not be greater than 30 characters.";
+                }
+
+                if (errorMsg === "" && settingsState.api_key.length > 256) {
+                    errorMsg =
+                        "API key can not br greater than 256 characters.";
+                }
+            }
+
+            if (error || errorMsg !== "") {
+                const alertMsg = error ? message : errorMsg;
+                dispatch(dispatchAlert(true, alertMsg, "error"));
 
                 setTimeout(() => {
                     dispatch(dispatchAlert(false, alertMsg, "error"));
-                }, 3000);
+                }, 2000);
 
                 return;
             }

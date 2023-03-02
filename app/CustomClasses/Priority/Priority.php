@@ -1,0 +1,76 @@
+<?php
+
+namespace App\CustomClasses\Priority;
+
+use App\Constants\Constant;
+use App\CustomClasses\CarrierProviders;
+use App\Models\InstalledProviders;
+use App\Models\QuoteSettings;
+
+/**
+ * @author
+ */
+class Priority extends CarrierProviders
+{
+    /**
+     * It takes a request, removes some keys from it, then adds or updates the provider and connection settings
+     *
+     * @param request
+     *
+     * @return The responseContent function is being called.
+     */
+    public static function saveConnectionSettings($request)
+    {
+        if (isset($request['testType']) && $request['testType'] == Constant::TEST_TYPE) {
+            return PriorityTestConnection::testConnection($request);
+        }
+
+        // Removing Extra data from request
+        $toRemoveKeys = removeCommonKeys();
+        $connectionSettings = removeKeyValues($toRemoveKeys, (array) $request);
+
+        $response = InstalledProviders::addOrUpdateProviderAndConSett($request, $connectionSettings);
+        if (isset($response['data']['save']) && $response['data']['save'] == 1) {
+            QuoteSettings::addOrUpdateQuoteSettings($response['data']['installed_provider_uuid'], self::defaultQuoteSettings());
+        }
+
+        return responseContent($response);
+    }
+
+    /**
+     * This funciton returns the provider quotes request for WS
+     *
+     * @param provSett
+     * @param objectData
+     *
+     * @return The return value is an object of type PriorityCompileQuotes.
+     */
+    public static function getProviderQuoteRequest($provSett, $objectData)
+    {
+        return (new PriorityCompileQuotes())->getQuotesRequest($provSett, $objectData);
+    }
+
+    /**
+     * It returns an array of default quote settings.
+     *
+     * @return An array of values.
+     */
+    public static function defaultQuoteSettings()
+    {
+        return array_merge(self::getProvidersCommonQuoteSettings(),
+            array(
+                'label_as' => '',
+                'always_quote_lift_gate_delivery' => false,
+                'offer_lift_gate_delivery' => false,
+                'auto_detected_residential_addresses_Lfg' => false,
+                'weight_of_handling_unit' => '',
+                'max_weight_per_handling_unit' => '',
+                'rating_method' => 1,
+                'number_of_options' => '',
+                'handling_fee' => '',
+                'quote_details' => 1,
+            )
+        );
+    }
+
+}
