@@ -148,6 +148,10 @@ class PriorityCompileQuotes extends LtlCompileQuotes
      */
     public static function getCommodityDetails($items, $locId)
     {
+        if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
+            return self::packagedItemsFrom3dBin($locId, $items);
+        }
+
         $lineItems = [];
         foreach ($items as $key => $item) {
             $lineItems[$key]['lineItemLength'] = $item['length'] ?? '';
@@ -165,6 +169,40 @@ class PriorityCompileQuotes extends LtlCompileQuotes
         }
 
         return $lineItems;
+    }
+
+    /**
+     * Returns packaged Items From 3dbin Pallet Packaging
+     * @param $locId
+     * @param $items
+     * @return array
+     */
+    public static function packagedItemsFrom3dBin($locId, $items)
+    {
+        $packedItemsInBoxes = [];
+
+        foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
+            $boxDetail = $box['pallet_data'];
+
+            $packedItemsInBoxes[$key]['lineItemPalletFlag'] = 1;
+            $packedItemsInBoxes[$key]['piecesOfLineItem'] = 1;
+            $packedItemsInBoxes[$key]['lineItemDescription'] = '';
+            $packedItemsInBoxes[$key]['lineItemClass'] = '';
+
+            $packedItemsInBoxes[$key]['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemWidth'] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemHeight'] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemLength'] = $boxDetail['d'] ?? '';
+            [$totalLineItemPriceInBox, $insuranceEnabled, $hazardousEnabled] = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+
+            if (!self::$isHazardous) {
+                self::$isHazardous = $hazardousEnabled ? 'Y' : 'N';
+            }
+
+            $packedItemsInBoxes[$key]['price'] = $totalLineItemPriceInBox;
+        }
+
+        return $packedItemsInBoxes;
     }
 
     /**

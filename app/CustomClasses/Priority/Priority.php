@@ -51,6 +51,20 @@ class Priority extends CarrierProviders
     }
 
     /**
+     * This function calls the function to get compiled quotes response
+     *
+     * @param response The response from the API call
+     * @param providerId The ID of the provider you want to use.
+     * @param objectData
+     *
+     * @return The return value is an array of compiled response.
+     */
+    public static function getProviderRatesResponse($response, $providerId, $objectData)
+    {
+        return PriorityCompileResults::getRatesResponse($response, $providerId, $objectData);
+    }
+
+    /**
      * It returns an array of default quote settings.
      *
      * @return An array of values.
