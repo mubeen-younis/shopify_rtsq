@@ -130,6 +130,7 @@ class PriorityCompileResults extends Priority
 
             if (!blank($serviceArr)) {
                 $serviceArr = $this->applyRatingMethods($serviceArr, $locId);
+                $this->setCheapestForMultiShipment($locId, $serviceArr);
             } else {
                 $serviceArr = [];
             }
@@ -141,7 +142,12 @@ class PriorityCompileResults extends Priority
             return [];
         }
 
-        $this->rates = $this->singleShipmentRates($serviceArr);
+        // Checking if responses and groups are greater then 1 then treating as multi shipment
+        if ($this->isMultiShipment && count($groups) > 1) {
+            $this->rates = $this->sumServiceRatesForMultiSHip($groups);
+        } else {
+            $this->rates = $this->singleShipmentRates($serviceArr);
+        }
 
         $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl', $this->isMultiShipment);
 
@@ -336,6 +342,9 @@ class PriorityCompileResults extends Priority
             case 2:
                 $applyRatMethRates = $this->getCheapestOptions($rates);
                 break;
+            case 3:
+                $applyRatMethRates = $this->getAverage($rates);
+                break;
         }
 
         return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0, $locId);
@@ -401,6 +410,58 @@ class PriorityCompileResults extends Priority
     }
 
     /**
+     * It takes an array of arrays, flattens it, sorts it, takes the first two elements, averages them,
+     * and returns the average
+     *
+     * @param rates This is the array of rates returned from the API.
+     */
+    public function getAverage($rates)
+    {
+        $serviceArr = [];
+        $numberOfOptions = $this->quoteSettings['number_of_options'] ?? 2;
+        $rates = collect($rates)->flatten(1)->toArray();
+        $normalArr = collect(array_column($rates, 'normal'));
+        $label = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $this->quoteSettings['label_as'] : 'Freight';
+
+        $sorted = $normalArr->sortBy('total_price');
+        $optionsTaken = $sorted->take($numberOfOptions);
+
+        $filteredNormalOdwServices = $optionsTaken->map(function ($item, $key) {
+            return Arr::except($item, 'order_widget_details');
+        });
+        $normalAvgPrice = $optionsTaken->avg('total_price');
+        $originAndItems = (head(data_get($normalArr, '*.order_widget_details')));
+        $locId = key($originAndItems);
+        unset($originAndItems[$locId]['service']);
+        $originAndItems = reset($originAndItems);
+
+        // Creating Normal Service Array
+        $serviceArr['normal'][] = $this->getShopifyServiceArr($label, '', $normalAvgPrice, '', $locId, $originAndItems, 'normal');
+        //Adding the services used to calculate the average rate for odw
+        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', array_values($filteredNormalOdwServices->all()));
+
+        // Creating Liftgate Service Array
+        if ($this->lfgAsOptionEnable) {
+            $liftgateArr = collect(array_column($rates, 'liftgate'));
+            $sorted = $liftgateArr->sortBy('total_price');
+            $optionsTaken = $sorted->take($numberOfOptions);
+            $liftgateAvgPrice = $optionsTaken->avg('total_price');
+            $filteredLfgOdwServices = $optionsTaken->map(function ($item, $key) {
+                return Arr::except($item, 'order_widget_details');
+            });
+
+            $serviceArr['liftgate'][] = $this->getShopifyServiceArr($label, '', $liftgateAvgPrice, '', $locId, $originAndItems, 'liftgate');
+
+            data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', array_values($filteredLfgOdwServices->all()));
+        }
+
+        // Adding rating_method in order widget details
+        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Average Rate');
+
+        return $serviceArr;
+    }
+
+    /**
      * It takes in a bunch of parameters and returns an array with a bunch of keys and values
      *
      * @param label The label of the service
@@ -440,6 +501,71 @@ class PriorityCompileResults extends Priority
         $serviceArr[$rateType]['order_widget_details'] = $ordWidget['order_widget_details'];
 
         return $serviceArr[$rateType];
+    }
+
+    /**
+     * It takes an array of arrays, and returns the array with the lowest value in the 'total_price' key
+     *
+     * @param locId The location ID of the location that the shipment is being sent from.
+     * @param shipmentRates
+     */
+    public function setCheapestForMultiShipment($locId, $shipmentRates)
+    {
+        if (!blank($shipmentRates)) {
+            foreach ($shipmentRates as $serviceAccsType => $shipmentRate) {
+                $rates = collect($shipmentRate);
+                $minRate = $rates->where('total_price', $rates->min('total_price'))->first();
+                $this->cheapestRateFromShipment[$locId][$serviceAccsType] = $minRate;
+            }
+        }
+    }
+
+    /**
+     * It takes an array of quotes, and returns the sum of multihsipment rates
+     *
+     * @param groups array of compiled quotes
+     */
+    public function sumServiceRatesForMultiSHip($groups)
+    {
+        $normalArr = array_column($this->cheapestRateFromShipment, 'normal');
+        $normalOrderWidgetDet = call_user_func_array('array_merge', array_column($normalArr, 'order_widget_details'));
+        $normalSum = collect($normalArr)->sum('total_price');
+        $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
+
+        if ($this->lfgAsOptionEnable) {
+            $liftgateArr = array_column($this->cheapestRateFromShipment, 'liftgate');
+            $liftgateOrderWidgetDet = call_user_func_array('array_merge', array_column($liftgateArr, 'order_widget_details'));
+            $liftgateSum = collect($liftgateArr)->sum('total_price');
+        }
+
+        $multiResp = [];
+        $multiResp['normal'] = $this->getServiceArray3pl($multiLabel, '', $normalSum, '', $this->currency);
+        $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
+
+        /*Added for Free Shipping Case*/
+        if ($normalSum <= 0) {
+            $multiResp['normal']['service_name'] = Constant::FREE_SHIPPING;
+            $multiResp['normal']['description'] = '';
+            $multiResp['normal']['accessorials'] = [];
+        } else {
+            $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'] . $suffix : $multiResp['normal']['service_name'];
+            $multiResp['normal']['description'] = $this->isAutoResidential ? ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
+            $multiResp['normal']['accessorials'] = $this->getAccessorials();
+
+        }
+
+        $multiResp['normal']['order_widget_details'] = $normalOrderWidgetDet;
+
+        if ((isset($liftgateSum) && $liftgateSum > 0) && $this->lfgAsOptionEnable) {
+            $multiResp['liftgate'] = $this->getServiceArray3pl($multiLabel, '', $liftgateSum, '', $this->currency);
+            $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'] . ' (R | L)' : $multiResp['liftgate']['service_name'] . ' (L)';
+
+            $multiResp['liftgate']['description'] = $this->isAutoResidential ? 'with residential and liftgate delivery' : 'with liftgate delivery';
+            $multiResp['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
+            $multiResp['liftgate']['order_widget_details'] = $liftgateOrderWidgetDet;
+        }
+
+        return array_values($multiResp);
     }
 
     /**
@@ -505,6 +631,28 @@ class PriorityCompileResults extends Priority
     public function getServiceLevelString($serviceLevel)
     {
         return Str::contains($serviceLevel, 'Guaranteed') ? 'Guaranteed' : ucfirst($serviceLevel);
+    }
+
+    /**
+     * It takes an array of carriers, and returns an array of grouped carriers by the id
+     *
+     * @param arr The carriers array to be processed
+     */
+    public static function groupedCarrierArr($arr)
+    {
+        $processed = array();
+
+        foreach ($arr as $subarr) {
+            foreach ($subarr as $id => $value) {
+                if (!isset($processed[$id])) {
+                    $processed[$id] = array();
+                }
+
+                $processed[$id][] = $value;
+            }
+        }
+
+        return $processed;
     }
 
 }

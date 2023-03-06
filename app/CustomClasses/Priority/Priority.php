@@ -65,6 +65,33 @@ class Priority extends CarrierProviders
     }
 
     /**
+     * It takes an array of order data, and returns the order widget data.
+     *
+     * @param orderData This is the order data that is passed to the widget.
+     * @param extraParams
+     *
+     * @return The return value is an array of data.
+     */
+    public static function getProviderOrderWidgetData($orderData, $extraParams = [])
+    {
+        return PriorityCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
+    }
+
+    /**
+     * It takes an array of shipments and an array of extra parameters and returns an array of
+     * shipments.
+     *
+     * @param shipments This is an array of shipment objects.
+     * @param extraParams
+     *
+     * @return The return value is an array of the order details
+     */
+    public static function getProviderOrderDetails($shipments, $extraParams)
+    {
+        return PriorityCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
+    }
+
+    /**
      * It returns an array of default quote settings.
      *
      * @return An array of values.
