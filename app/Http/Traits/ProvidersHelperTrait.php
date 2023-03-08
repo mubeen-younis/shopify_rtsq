@@ -248,7 +248,7 @@ trait ProvidersHelperTrait
         $fulfillmentOffsetDays = $settings['fulfillment_offset_days'] ?? null;
         $modifyShipmentDateTime = !empty($fulfillmentOffsetDays) ? 1 : (!empty($cutOffTime) ? 1 : 0);
         $shipOrderDays = (isset($settings['all_week_days_select']) && $settings['all_week_days_select']) || isset($settings['week_days']) && !empty($settings['week_days']);
-
+        
         $shipDateTimeInfo = [
             'modifyShipmentDateTime' => $modifyShipmentDateTime || $shipOrderDays,
             'OrderCutoffTime' => $cutOffTime,

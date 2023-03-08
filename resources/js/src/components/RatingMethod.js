@@ -26,6 +26,7 @@ const RatingMethod = ({
             SLUGS.UPSSMALL_SLUG,
             SLUGS.USPSSMALL_SLUG,
             SLUGS.CANADAPOSTSMALL_SLUG,
+            SLUGS.TRINET_GQL_SLUG,
         ].includes(slug) && (
             <>
                 {slug === SLUGS.TQL_SLUG ? (

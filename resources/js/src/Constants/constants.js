@@ -14,6 +14,7 @@ const slugs = {
     UPSSMALL_SLUG: "UpsSmall",
     USPSSMALL_SLUG: "UspsSmall",
     CANADAPOSTSMALL_SLUG: "CanadaPostSmall",
+    TRINET_GQL_SLUG: "TrinetGQL",
     PRIORITY_SLUG: "Priority",
 };
 
@@ -23,8 +24,9 @@ export const MARKUP_ERROR =
 export const HAZARDOUS_FEE_REGEX = /^[1-9]{1}(\d{1,2})?(\.\d{2})?$/;
 export const HAZARDOUS_FEE_ERROR =
     "Hazardous fee format should be 100 or 100.20 and only 2 digits are allowed after the decimal point.";
-export const ALPHA_NUMERIC_REGEX = /^([a-zA-Z0-9 _-]+)$/;
+export const ALPHA_NUMERIC_REGEX = /^([a-zA-Z0-9\.\@ _-]+)$/;
 export const ALPHA_NUMERIC_AND_SPECIAL_CHARS_REGEX =
     /^([a-zA-Z0-9!@#\$%\^\&*\)\(+=. _-]+)$/;
+export const INTEGER_LENGTH_REGEX = /^\d{1,8}(\.\d{1,2})?$/;
 
 export default slugs;

@@ -14,6 +14,7 @@ import EchoLogisticsQuoteSettings from "../components/installed_providers/EchoLo
 import UpsSmallQuoteSettings from "../components/installed_providers/UpsSmall/QuoteSettings";
 import UspsSmallQuoteSettings from "../components/installed_providers/USPS/QuoteSettings";
 import CanadaPostSmallQuoteSettings from "../components/installed_providers/CanadaPost/QuoteSettings";
+import TrinetGQLQuoteSettings from "../components/installed_providers/TrinetGQL/QuoteSettings";
 import PriorityQuoteSettings from "../components/installed_providers/Priority/QuoteSettings";
 
 import SLUGS from "../Constants/constants";
@@ -63,6 +64,8 @@ const useLoadComponent = () => {
                     return <UspsSmallQuoteSettings {...componentProps} />;
                 case SLUGS.CANADAPOSTSMALL_SLUG:
                     return <CanadaPostSmallQuoteSettings {...componentProps} />;
+                case SLUGS.TRINET_GQL_SLUG:
+                    return <TrinetGQLQuoteSettings {...componentProps} />;
                 case SLUGS.PRIORITY_SLUG:
                     return <PriorityQuoteSettings {...componentProps} />;
                 default:
