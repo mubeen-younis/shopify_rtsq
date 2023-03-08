@@ -109,6 +109,19 @@ class Endpoints
         }
     }
 
+    /**
+     * If the environment is local or staging, return the QA endpoint. Otherwise, return the production endpoint
+     * 
+     * @return The endpoint for the webservice.
+     */
+    public static function getPriorityEndPoint()
+    {
+        if (App::environment('local', 'staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'ws078.eniture.com';
+        }
+    }
 
     /**
      * Return Redhawk Endpoint
