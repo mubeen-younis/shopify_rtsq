@@ -13,6 +13,7 @@ import EchoLogisticsConnectionSettings from "../components/installed_providers/E
 import UPSConnectionSettings from "../components/installed_providers/UpsSmall/ConnectionSettings";
 import USPSConnectionSettings from "../components/installed_providers/USPS/ConnectionSettings";
 import CanadaPostConnectionSetting from "../components/installed_providers/CanadaPost/ConnectionSettings";
+import FreightQuoteChrConnectionSettings from "../components/installed_providers/FreightQuoteChr/ConnectionSettings";
 
 import slugs from "../Constants/constants";
 
@@ -33,6 +34,7 @@ export const providerComponent = (slug) => {
         <UPSConnectionSettings />,
         <USPSConnectionSettings />,
         <CanadaPostConnectionSetting />,
+        <FreightQuoteChrConnectionSettings />,
     ];
 
     return providerComponents[Object.values(slugs).indexOf(slug)];
