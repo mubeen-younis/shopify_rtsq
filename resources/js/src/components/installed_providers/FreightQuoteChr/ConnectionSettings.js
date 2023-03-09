@@ -61,7 +61,7 @@ function ConnectionSettinngs() {
     return connectionSettings ? (
         <Fragment>
             <Banner status="info">
-                <b>Note!</b> You must have a freight enabled Freightquote.com
+                <b>Note!</b> You must have a freight enabled C.H.Robinson
                 account to use this application. If you do not have one, fill
                 this form to{" "}
                 <a
