@@ -33,6 +33,19 @@ class FreightQuoteChr extends CarrierProviders
     }
 
     /**
+     * This function is used to compile the data needed to send to the freight quote provider.
+     *
+     * @param provSett
+     * @param objectData
+     *
+     * @return The return is a class object.
+     */
+    public static function getProviderQuoteRequest($provSett, $objectData)
+    {
+        return (new FreightQuoteChrCompileQuotes())->getQuotesRequest($provSett, $objectData);
+    }
+
+    /**
      * It returns an array of default settings for the shipping provider
      *
      * @return An array of values.
