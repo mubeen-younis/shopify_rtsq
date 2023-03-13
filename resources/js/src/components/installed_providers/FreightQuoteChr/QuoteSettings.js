@@ -20,7 +20,7 @@ const initialSettings = {
     quote_ltl_above_threshold: false,
 };
 
-let truckloadCarriers = ["FQTL", "FQRL", "FQFL"];
+const truckloadCarriers = ["VAN", "REFG", "FLATBED"];
 
 function Settings(props) {
     const [loadState, setLoadState] = useState(false);
@@ -72,11 +72,11 @@ function Settings(props) {
                                             label="Van (Default)"
                                             checked={
                                                 state?.truckload_option ===
-                                                "Van"
+                                                truckloadCarriers[0]
                                             }
                                             onChange={() =>
                                                 handleChange(
-                                                    "Van",
+                                                    truckloadCarriers[0],
                                                     "truckload_option"
                                                 )
                                             }
@@ -90,11 +90,11 @@ function Settings(props) {
                                             label="Refrigerated"
                                             checked={
                                                 state?.truckload_option ===
-                                                "Reefer"
+                                                truckloadCarriers[1]
                                             }
                                             onChange={() =>
                                                 handleChange(
-                                                    "Reefer",
+                                                    truckloadCarriers[1],
                                                     "truckload_option"
                                                 )
                                             }
@@ -108,11 +108,11 @@ function Settings(props) {
                                             label="Flatbed"
                                             checked={
                                                 state?.truckload_option ===
-                                                "Flatbed"
+                                                truckloadCarriers[2]
                                             }
                                             onChange={() =>
                                                 handleChange(
-                                                    "Flatbed",
+                                                    truckloadCarriers[2],
                                                     "truckload_option"
                                                 )
                                             }

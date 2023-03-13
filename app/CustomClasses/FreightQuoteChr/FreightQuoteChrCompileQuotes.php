@@ -11,6 +11,7 @@ use App\CustomClasses\LtlCompileQuotes;
  */
 class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
 {
+    private static $truckloadCarriers;
     /**
      * If the parent class has a constructor, call it, otherwise do nothing.
      */
@@ -18,6 +19,7 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
     {
         parent::__construct();
         self::$isHazardous = 'N';
+        self::$truckloadCarriers = ['VAN' => 'Van', 'FLATBED' => 'Flatbed', 'REFG' => 'Reefer'];
     }
 
     /**
@@ -51,7 +53,7 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
-        $endPoint = self::$protocol . Endpoints::getFreightQuoteEndpoint();
+        $endPoint = self::$protocol . Endpoints::getFreightQuoteChrEndPoint();
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
 
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
@@ -106,7 +108,7 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
 
         if ($isEnabled) {
             $requestData['TLWeightThreshold'] = self::$quoteSettings['truckload_weight_threshold'] ?? '';
-            $requestData['TLEquipmentType'] = self::$quoteSettings['truckload_option'] ?? 'Van';
+            $requestData['TLEquipmentType'] = self::getTruckLoadServiceType(self::$quoteSettings['truckload_option']) ?? 'Van';
             $requestData['quoteLTLAboveThreshold'] = isset(self::$quoteSettings['quote_ltl_above_threshold']) && self::$quoteSettings['quote_ltl_above_threshold'] ? '1' : '0';
         }
 
@@ -246,16 +248,21 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
      */
     public static function isTruckLoadCarrierEnabled($enabledCarriers): bool
     {
-        $truckloadCarriers = ['FQTL', 'FQRL', 'FQFL'];
         $isEnabled = false;
+        $servicesCodes = array_keys(self::$truckloadCarriers);
 
         foreach ($enabledCarriers as $value) {
-            if (in_array($value['value'], $truckloadCarriers)) {
+            if (in_array($value['value'], $servicesCodes)) {
                 $isEnabled = true;
                 break;
             }
         }
 
         return $isEnabled;
+    }
+
+    public static function getTruckLoadServiceType($serviceType)
+    {
+        return self::$truckloadCarriers[$serviceType] ?? null;
     }
 }

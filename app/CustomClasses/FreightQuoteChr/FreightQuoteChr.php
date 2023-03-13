@@ -46,6 +46,20 @@ class FreightQuoteChr extends CarrierProviders
     }
 
     /**
+     * This function takes a response from a provider, and returns a response that is formatted to be used by the FreightQuote API.
+     *
+     * @param response The response from the API call
+     * @param providerId The provider ID of the provider you want to get rates for.
+     * @param objectData
+     *
+     * @return The return value is an array of objects.
+     */
+    public static function getProviderRatesResponse($response, $providerId, $objectData)
+    {
+        return FreightQuoteChrCompileResults::getRatesResponse($response, $providerId, $objectData);
+    }
+
+    /**
      * It returns an array of default settings for the shipping provider
      *
      * @return An array of values.
@@ -55,7 +69,7 @@ class FreightQuoteChr extends CarrierProviders
         return array_merge(self::getProvidersCommonQuoteSettings(),
             array(
                 'label_as' => '',
-                'truckload_option' => 'Van',
+                'truckload_option' => 'VAN',
                 'truckload_label_as' => '',
                 'always_quote_lift_gate_delivery' => false,
                 'offer_lift_gate_delivery' => false,
