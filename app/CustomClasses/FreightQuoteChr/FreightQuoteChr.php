@@ -60,6 +60,34 @@ class FreightQuoteChr extends CarrierProviders
     }
 
     /**
+     * It formats the order widget notes.
+     *
+     * @param orderData This is the order data that is passed to the widget.
+     * @param extraParams
+     *
+     * @return The return value is an array of data that is used to populate the order widget.
+     */
+    public static function getProviderOrderWidgetData($orderData, $extraParams = [])
+    {
+        return FreightQuoteChrCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
+    }
+
+    /**
+     * It returns the formatted order details.
+     *
+     * @param shipments This is an array of shipment objects.  Each shipment object has the following
+     * properties:
+     * @param extraParams
+     *
+     * @return The return value is an array of arrays.
+     */
+    public static function getProviderOrderDetails($shipments, $extraParams)
+    {
+        return FreightQuoteChrCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
+
+    }
+
+    /**
      * It returns an array of default settings for the shipping provider
      *
      * @return An array of values.
