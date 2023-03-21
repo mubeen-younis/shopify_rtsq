@@ -106,10 +106,10 @@ class GetDistance
         // for future use.
         // $enabledCombinations are the zips combs that are not exists in database.
         Log::info('Lookup Details ' . jsonEncode($detail) . 'Lookup combinations' . jsonEncode($enabledCombinations));
-        // if (isset($detail) && !empty($enabledCombinations)) {
-        //     // insert distance data to database (distance_lookup)
-        //     $finalDistance = DistanceLookup::insertDistanceData($detail, $enabledCombinations);
-        // }
+        if (isset($detail) && !empty($enabledCombinations)) {
+            // insert distance data to database (distance_lookup)
+            $finalDistance = DistanceLookup::insertDistanceData($detail, $enabledCombinations);
+        }
 
 
         // If there we found data from the database then merge both the arrays.
