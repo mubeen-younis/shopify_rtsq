@@ -15,6 +15,7 @@ import USPSConnectionSettings from "../components/installed_providers/USPS/Conne
 import CanadaPostConnectionSetting from "../components/installed_providers/CanadaPost/ConnectionSettings";
 import TrinetGQLConnectionSettings from "../components/installed_providers/TrinetGQL/ConnectionSettings";
 import PriorityConnectionSettings from "../components/installed_providers/Priority/ConnectionSettings";
+import FreightQuoteChrConnectionSettings from "../components/installed_providers/FreightQuoteChr/ConnectionSettings";
 
 import slugs from "../Constants/constants";
 
@@ -37,6 +38,7 @@ export const providerComponent = (slug) => {
         <CanadaPostConnectionSetting />,
         <TrinetGQLConnectionSettings />,
         <PriorityConnectionSettings />,
+        <FreightQuoteChrConnectionSettings />,
     ];
 
     return providerComponents[Object.values(slugs).indexOf(slug)];

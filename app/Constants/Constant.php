@@ -45,6 +45,7 @@ class Constant
     const CAPPED_AMOUNT_SUBJECT = 'Low Balance Alert.';
     const SMALL_MULTI_LABEL = 'Shipping';
     const LTL_MULTI_LABEL = 'Freight';
+    const TRUCKLOAD_MULTI_LABEL = 'Truckload Service';
     const MULTI_IDENTIFIER = '--multi';
     const FREE_SHIPPING = 'Free Shipping';
     const DELIVERY_DAYS_LABEL = 'Intransit Days:';

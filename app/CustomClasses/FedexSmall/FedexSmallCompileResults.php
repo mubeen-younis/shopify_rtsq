@@ -129,7 +129,7 @@ class FedexSmallCompileResults extends FedexSmall
         $shipmentsSum = collect($this->cheapestRateFromShipment)->sum('total_price');
         $orderWidgetDet = call_user_func_array('array_merge', array_column($this->cheapestRateFromShipment, 'order_widget_details'));
         $multiResp['multi'] = $this->getServiceArray('Parcel', '', $shipmentsSum);
-        $multiResp['multi']['description'] =  $this->isResidential ? ' with residential delivery' : '';
+        $multiResp['multi']['description'] = $this->isResidential ? ' with residential delivery' : '';
         $multiResp['multi']['accessorials'] = $this->isAutoResidential || $this->isResidential ? ['R'] : [];
         $multiResp['multi']['order_widget_details'] = $orderWidgetDet;
         return array_values($multiResp);
@@ -176,6 +176,7 @@ class FedexSmallCompileResults extends FedexSmall
         $originAndItems = $params['originAndItems'];
         $boxesFee = $params['boxesFee'] ?? [];
         $service = isset($serviceDetail->RatedShipmentDetails) ? $serviceDetail->RatedShipmentDetails : array('error' => 'error');
+        Log::info('Before servicedetail ' . jsonEncode($service));
         $service = $this->ratedShipmentDetails($service);
         $service = reset($service);
         $monetaryValue = (isset($service->ShipmentRateDetail->TotalNetCharge->Amount)) ?
@@ -246,7 +247,8 @@ class FedexSmallCompileResults extends FedexSmall
      */
     public function ratedShipmentDetails($service)
     {
-        $ratesOption = isset($this->quoteSettings['negotiate_fedex_small']) ? $this->quoteSettings['negotiate_fedex_small'] : 0;
+        Log::info('Quote setting Fedex small ' . jsonEncode($this->quoteSettings));
+        $ratesOption = isset($this->quoteSettings['negotiated_rates']) ? $this->quoteSettings['negotiated_rates'] : 0;
         $searchword = ($ratesOption == 1) ? 'PAYOR_ACCOUNT' : 'PAYOR_LIST';
         $selectedRates = array_filter($service, function ($var) use ($searchword) {
             return preg_match("/^$searchword/", $var->ShipmentRateDetail->RateType);

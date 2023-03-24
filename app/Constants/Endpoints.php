@@ -123,6 +123,21 @@ class Endpoints
         }
     }
 
+     /**
+     * If the environment is local or staging, return the QA endpoint. Otherwise, return the production
+     * endpoint for CHR.
+     * 
+     * @return The endpoint for the webservice.
+     */
+    public static function getFreightQuoteChrEndPoint()
+    {
+        if (App::environment('local', 'staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'ws078.eniture.com';
+        }
+    }
+
     /**
      * Return Redhawk Endpoint
      * @return string
