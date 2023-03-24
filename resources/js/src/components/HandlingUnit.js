@@ -13,6 +13,7 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
             SLUGS.UPSSMALL_SLUG,
             SLUGS.USPSSMALL_SLUG,
             SLUGS.CANADAPOSTSMALL_SLUG,
+            SLUGS.TRINET_GQL_SLUG,
             SLUGS.FREIGHTQUOTE_CHR_SLUG,
         ].includes(slug) && (
             <Fragment>

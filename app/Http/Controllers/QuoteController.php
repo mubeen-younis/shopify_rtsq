@@ -105,7 +105,7 @@ class QuoteController extends Controller
             return [];
         }
         // Setting address residential flafg and residential settings
-        $this->setAddressResidentialSettingsAndResFlag();
+        $this->setAddressResidentialSettingsAndResFlag($this->installedProviders);
         $this->isDestinationPoBox = $this->destinationIsPOBox();
         // Setting Location Groups and Hazardous shipment
         $this->setItemsLocationGroupsAndHazFlag();
@@ -415,7 +415,6 @@ class QuoteController extends Controller
             ));
 
         }
-
         /*Saving Order detail Widget , Packaging ANd Formatting Response
           */
         $ratesResponse = $this->saveOrdWidPackDetAndFormResp($ratesResponse);
@@ -476,7 +475,7 @@ class QuoteController extends Controller
     /**
      * Will Get Residential Settings against store and set residential flag from smarty
      */
-    public function setAddressResidentialSettingsAndResFlag()
+    public function setAddressResidentialSettingsAndResFlag($installedProviders)
     {
         $this->isDestResidential = false;
         $residentialSettings = ResidentialSettings::getSettings($this->shopId);
@@ -492,6 +491,16 @@ class QuoteController extends Controller
         if (isset($this->residentialSettings['always_quote_residential_delivery']) && $this->residentialSettings['always_quote_residential_delivery']) {
             $this->isDestResidential = true;
             return true;
+        }
+    
+        // Residential check for TrinetGQL
+        if (count($installedProviders) == 1) {
+            $insProvider = $installedProviders[0];
+            if ($insProvider['type'] == 1 && $insProvider['slug'] == Constant::TRINET_GQL_NAME) {
+                $this->isDestResidential = $this->autoResidential = false;
+
+                return;
+            }
         }
 
         // Setting Residential Flag

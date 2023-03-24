@@ -47,6 +47,5 @@ class StoreDateTime
             return null;
 
         }
-
     }
 }

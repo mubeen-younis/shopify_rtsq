@@ -23,11 +23,12 @@ function TabsLayout({ slug, id }) {
         slugs.FREIGHTQUOTE_SLUG,
         slugs.REDHAWK_SLUG,
         slugs.ECHO_SLUG,
+        slugs.PRIORITY_SLUG,
         slugs.FREIGHTQUOTE_CHR_SLUG,
     ].includes(slug)
         ? [
               {
-                  id: "connection-settinngs-1",
+                  id: "quote-settinngs-1",
                   content: "Quote Settings",
                   accessibilityLabel: "Quote Settinngs",
                   panelID: "quote-settinngs-content-1",

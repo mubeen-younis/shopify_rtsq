@@ -164,11 +164,6 @@ class TrinetCompileQuotes extends SmallCompileQuotes
         return $packedItemsInBoxes;
     }
 
-    public static function getServicesArray($originDestination)
-    {
-        $activeServices = ($originDestination['origin_country'] == $originDestination['destination_country']) ? (!empty(self::$quoteSettings['services']['domestic']) ? self::$quoteSettings['services']['domestic'] : []) : (!empty(self::$quoteSettings['services']['international']) ? self::$quoteSettings['services']['international'] : []);
-        return $activeServices;
-    }
 
     public static function getStateCode($state)
     {
@@ -198,6 +193,10 @@ class TrinetCompileQuotes extends SmallCompileQuotes
     }
 
 
+    /**
+     * Sets ehat days store ship orders
+     * @return void
+     */
     public static function whatDaysStoreShipOrder()
     {
 
@@ -214,6 +213,11 @@ class TrinetCompileQuotes extends SmallCompileQuotes
     }
 
 
+    /**
+     * Get Ship Date time of store
+     * @param $settings
+     * @return array
+     */
     public static function getShipDateTime($settings)
     {
         return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
@@ -221,6 +225,11 @@ class TrinetCompileQuotes extends SmallCompileQuotes
     }
 
 
+    /**
+     * Sets the hazardous flag
+     * @param $locationInfo
+     * @return void
+     */
     public static function setHazardousFlag($locationInfo)
     {
         if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == 1) {

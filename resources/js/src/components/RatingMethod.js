@@ -26,6 +26,7 @@ const RatingMethod = ({
             SLUGS.UPSSMALL_SLUG,
             SLUGS.USPSSMALL_SLUG,
             SLUGS.CANADAPOSTSMALL_SLUG,
+            SLUGS.TRINET_GQL_SLUG,
         ].includes(slug) && (
             <>
                 {slug === SLUGS.TQL_SLUG ? (
@@ -45,6 +46,7 @@ const RatingMethod = ({
                                     SLUGS.FREIGHTQUOTE_SLUG,
                                     SLUGS.REDHAWK_SLUG,
                                     SLUGS.ECHO_SLUG,
+                                    SLUGS.PRIORITY_SLUG,
                                     SLUGS.FREIGHTQUOTE_CHR_SLUG,
                                 ].includes(slug) && (
                                     <p>
@@ -55,9 +57,11 @@ const RatingMethod = ({
                                 {[2, 3].includes(
                                     +quoteSettingsState.rating_method
                                 ) &&
-                                    (slug === SLUGS.GC_SLUG ||
-                                        slug ===
-                                            SLUGS.FREIGHTQUOTE_CHR_SLUG) && (
+                                    [
+                                        SLUGS.GC_SLUG,
+                                        SLUGS.PRIORITY_SLUG,
+                                        SLUGS.FREIGHTQUOTE_CHR_SLUG,
+                                    ].includes(slug) && (
                                         <p>
                                             <b>Number of options</b> -{" "}
                                             {DESCRIPTIONS.number_of_options}
@@ -73,13 +77,6 @@ const RatingMethod = ({
                                         {DESCRIPTIONS.label_as}
                                     </p>
                                 )}
-
-                                {/* {quoteSettingsState.rating_method !== '3' && (
-									<p>
-										<b>Show Delivery Estimate</b> -{' '}
-										{DESCRIPTIONS.show_delivery_estimate}
-									</p>
-								)} */}
                             </>
                         }
                     >
@@ -90,6 +87,7 @@ const RatingMethod = ({
                                     SLUGS.FREIGHTQUOTE_SLUG,
                                     SLUGS.REDHAWK_SLUG,
                                     SLUGS.ECHO_SLUG,
+                                    SLUGS.PRIORITY_SLUG,
                                     SLUGS.FREIGHTQUOTE_CHR_SLUG,
                                 ].includes(slug) && (
                                     <>
@@ -146,33 +144,6 @@ const RatingMethod = ({
                                 )}
                             </FormLayout>
                         </Card.Section>
-
-                        {/* {quoteSettingsState.rating_method !== '3' && (
-							<Card.Section>
-								<h2 className='Polaris-Heading mb-3'>
-									Show delivery estimate
-								</h2>
-								<div className={'row'}>
-									<div
-										className={
-											'col-xl-12 col-lg-12 col-md-12 col-sx-12 col-sm-12 mb-2'
-										}>
-										<Checkbox
-											label='Show delivery estimate with shipping services.'
-											checked={
-												quoteSettingsState.show_delivery_estimate
-											}
-											onChange={e =>
-												handleStateChange(
-													e,
-													'show_delivery_estimate'
-												)
-											}
-										/>
-									</div>
-								</div>
-							</Card.Section>
-						)} */}
                     </Layout.AnnotatedSection>
                 )}
             </>
