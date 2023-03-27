@@ -176,7 +176,6 @@ class FedexSmallCompileResults extends FedexSmall
         $originAndItems = $params['originAndItems'];
         $boxesFee = $params['boxesFee'] ?? [];
         $service = isset($serviceDetail->RatedShipmentDetails) ? $serviceDetail->RatedShipmentDetails : array('error' => 'error');
-        Log::info('Before servicedetail ' . jsonEncode($service));
         $service = $this->ratedShipmentDetails($service);
         $service = reset($service);
         $monetaryValue = (isset($service->ShipmentRateDetail->TotalNetCharge->Amount)) ?
@@ -247,7 +246,6 @@ class FedexSmallCompileResults extends FedexSmall
      */
     public function ratedShipmentDetails($service)
     {
-        Log::info('Quote setting Fedex small ' . jsonEncode($this->quoteSettings));
         $ratesOption = isset($this->quoteSettings['negotiated_rates']) ? $this->quoteSettings['negotiated_rates'] : 0;
         $searchword = ($ratesOption == 1) ? 'PAYOR_ACCOUNT' : 'PAYOR_LIST';
         $selectedRates = array_filter($service, function ($var) use ($searchword) {
