@@ -330,7 +330,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
      */
     public function skipService($service)
     {
-        if (!isset($this->enabledCarriers[strtolower($service->serviceType)])) {
+        if (!isset($this->enabledCarriers[strtolower($service->serviceType)]) || (isset($service->guaranteedPrice) && $service->guaranteedPrice == 'true')) {
             return true;
         }
 
@@ -399,7 +399,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         $applyRatMethRates = [];
         $ratingMethod = $this->quoteSettings['rating_method'] ?? 1;
 
-        // 1 fpr cheapest, 2 for cheapest options , 3 for average
+        // 1 for cheapest, 2 for cheapest options , 3 for average
         switch ($ratingMethod) {
             case 1:
                 $applyRatMethRates = $this->getCheapest($rates);

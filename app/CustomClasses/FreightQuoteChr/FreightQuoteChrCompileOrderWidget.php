@@ -3,6 +3,7 @@
 namespace App\CustomClasses\FreightQuoteChr;
 
 use App\Http\Traits\OrderWidgetHelperTrait;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class FreightQuoteChrCompileOrderWidget
@@ -89,17 +90,22 @@ class FreightQuoteChrCompileOrderWidget
                 $accessorials = $this->getAccessorials($service);
                 $accessorials = array_merge($accessorials, $hazardous, $truckload);
                 $items = $this->formatLtlItems($shipment['items'], $key, $packagingDetail);
+                $shipment['quote_ids'] = $this->getQuoteIds($shipment['rating_method']);
 
                 $shipment['origin'] = $origin;
                 $shipment['service'] = $serviceName;
                 $shipment['accessorial'] = $accessorials;
                 $shipment['items'] = $items;
 
+                unset($shipment['rating_method']);
+
                 return $shipment;
             });
 
             return array_values($final->toArray());
         }
+
+        Log::info('No shipments found in order_widget_details');
 
         return [];
     }
