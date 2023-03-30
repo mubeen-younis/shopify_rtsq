@@ -64,7 +64,7 @@ class Endpoints
             return 'ws025.eniture.com/s/fedex/fedex_shipment_rates_test.php';
         }
         if (App::environment('local', 'staging')) {
-            return "https://ws001.eniture-qa.com/s/fedex/fedex_shipment_rates.php";
+            return "ws001.eniture-qa.com/s/fedex/fedex_shipment_rates.php";
         } else {
             return 'ws025.eniture.com/s/fedex/fedex_shipment_rates.php';
         }
