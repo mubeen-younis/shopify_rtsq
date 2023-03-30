@@ -435,6 +435,8 @@ class QuoteController extends Controller
         } else if (count($this->shippingOriginIdsAndType) > 1) {
             Log::info('Simple Multi Rates response ' . jsonEncode($ratesResponse));
             $ratesResponse = CarrierProviders::getSimpleMultiShipmentRates($ratesResponse);
+            Log::info('Simple Multi Rates response After compiling' . jsonEncode($ratesResponse));
+
         }
         if (!empty($ratesResponse)) {
             $packagingId = null;
