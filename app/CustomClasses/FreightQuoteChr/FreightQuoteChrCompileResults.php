@@ -40,6 +40,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
     public $enabledCarriers;
     public $cheapestRateFromShipment;
     public $cheapestTLRatesFromShipment;
+    public $isTruckloadEnabled;
 
     /**
      * This function is a constructor that sets the class variables.
@@ -56,7 +57,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         $this->enabledCarriers = [];
         $this->cheapestRateFromShipment = [];
         $this->cheapestTLRatesFromShipment = [];
-
+        $this->isTruckloadEnabled = false;
     }
 
     /**
@@ -72,7 +73,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception$exception) {
             Log::info('Exception on compiling Freight Quote Rates ' . jsonEncode($exception->getTraceAsString()));
-
+            dd(76, $exception);
             return [];
         }
     }
@@ -144,13 +145,19 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
 
             if (!blank($trcukloadServiceArr)) {
                 $trcukloadServiceArr = $this->formatTruckloadServiceArr($trcukloadServiceArr, $locId);
+                $this->isTruckloadEnabled = true;
             } else {
                 $trcukloadServiceArr = [];
             }
 
             $normalServicesArr = $serviceArr['normal'] ?? [];
             $truckloadServicesArr = $trcukloadServiceArr['truckload'] ?? [];
-            $combinedServicesArr['multi'] = array_merge($normalServicesArr, $truckloadServicesArr);
+
+            if (!blank($trcukloadServiceArr)) {
+                $combinedServicesArr['multi'] = array_merge($normalServicesArr, $truckloadServicesArr);
+            } else {
+                $combinedServicesArr = $serviceArr;
+            }
 
             // Set cheapest shipment from LTl and TL services for each location for multishipment
             $this->setCheapestForMultiShipment($locId, $combinedServicesArr);
@@ -604,12 +611,20 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
                 $rates = collect($shipmentRate);
                 $minRate = $rates->where('total_price', $rates->min('total_price'))->first();
 
-                $minRate['accessorials'] = [];
-                $accessorialsFee = ($minRate['residentialFee'] ?? 0) + ($minRate['liftgateFee'] ?? 0);
-                $minRate['total_price'] = $minRate['total_price'] - $accessorialsFee;
+                if ($this->isTruckloadEnabled) {
+                    $minRate['service_name'] = str_replace('(R)', '', $minRate['service_name']);
+                    $minRate['transit'] = str_replace('(R)', '', $minRate['transit']);
+                    $minRate['accessorials'] = [];
+                    $minRate['description'] = '';
+                    $accessorialsFee = ($minRate['residentialFee'] ?? 0) + ($minRate['liftgateFee'] ?? 0);
+                    $minRate['total_price'] = $minRate['total_price'] - $accessorialsFee;
 
-                $minRate['order_widget_details'][$locId]['service']['accessorials'] = [];
-                $minRate['order_widget_details'][$locId]['service']['total_price'] = $minRate['total_price'];
+                    $minRate['order_widget_details'][$locId]['service']['service_name'] = str_replace('(R)', '', $minRate['service_name']);
+                    $minRate['order_widget_details'][$locId]['service']['transit'] = str_replace('(R)', '', $minRate['transit']);
+                    $minRate['order_widget_details'][$locId]['service']['accessorials'] = [];
+                    $minRate['order_widget_details'][$locId]['service']['description'] = '';
+                    $minRate['order_widget_details'][$locId]['service']['total_price'] = $minRate['total_price'];
+                }
 
                 $this->cheapestRateFromShipment[$locId][$serviceAccsType] = $minRate;
             }
@@ -623,22 +638,51 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
      */
     public function sumServiceRatesForMultiSHip($groups)
     {
-        $multiArr = array_column($this->cheapestRateFromShipment, 'multi');
+        if ($this->isTruckloadEnabled) {
+            $multiArr = array_column($this->cheapestRateFromShipment, 'multi');
+        } else {
+            $multiArr = array_column($this->cheapestRateFromShipment, 'normal');
+        }
+
         $normalSum = collect($multiArr)->sum('total_price');
         $multiOrderWidgetDet = call_user_func_array('array_merge', array_column($multiArr, 'order_widget_details'));
         $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
 
+        if (!$this->isTruckloadEnabled && $this->lfgAsOptionEnable) {
+            $liftgateArr = array_column($this->cheapestRateFromShipment, 'liftgate');
+            $liftgateOrderWidgetDet = call_user_func_array('array_merge', array_column($liftgateArr, 'order_widget_details'));
+            $liftgateSum = collect($liftgateArr)->sum('total_price');
+        }
+
         $multiResp = [];
         $multiResp['multi'] = $this->getServiceArray3pl($multiLabel, '', $normalSum, '', $this->currency);
+        $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
 
         /*Added for Free Shipping Case*/
         if ($normalSum <= 0) {
             $multiResp['multi']['service_name'] = Constant::FREE_SHIPPING;
+            $multiResp['multi']['description'] = '';
+            $multiResp['multi']['accessorials'] = [];
+        } else {
+            if ($this->isTruckloadEnabled) {
+                $multiResp['multi']['description'] = '';
+                $multiResp['multi']['accessorials'] = [];
+            } else {
+                $multiResp['multi']['service_name'] = $this->isAutoResidential ? $multiResp['multi']['service_name'] . $suffix : $multiResp['multi']['service_name'];
+                $multiResp['multi']['description'] = $this->isAutoResidential ? ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
+                $multiResp['multi']['accessorials'] = $this->getAccessorials();
+            }
         }
 
-        $multiResp['multi']['description'] = '';
-        $multiResp['multi']['accessorials'] = [];
         $multiResp['multi']['order_widget_details'] = $multiOrderWidgetDet;
+
+        if (!$this->isTruckloadEnabled && (isset($liftgateSum) && $liftgateSum > 0) && $this->lfgAsOptionEnable) {
+            $multiResp['liftgate'] = $this->getServiceArray3pl($multiLabel, '', $liftgateSum, '', $this->currency);
+            $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'] . ' (R | L)' : $multiResp['liftgate']['service_name'] . ' (L)';
+            $multiResp['liftgate']['description'] = $this->isAutoResidential ? 'with residential and liftgate delivery' : 'with liftgate delivery';
+            $multiResp['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
+            $multiResp['liftgate']['order_widget_details'] = $liftgateOrderWidgetDet;
+        }
 
         return array_values($multiResp);
     }

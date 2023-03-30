@@ -90,14 +90,11 @@ class FreightQuoteChrCompileOrderWidget
                 $accessorials = $this->getAccessorials($service);
                 $accessorials = array_merge($accessorials, $hazardous, $truckload);
                 $items = $this->formatLtlItems($shipment['items'], $key, $packagingDetail);
-                $shipment['quote_ids'] = $this->getQuoteIds($shipment['rating_method']);
 
                 $shipment['origin'] = $origin;
                 $shipment['service'] = $serviceName;
                 $shipment['accessorial'] = $accessorials;
                 $shipment['items'] = $items;
-
-                unset($shipment['rating_method']);
 
                 return $shipment;
             });
