@@ -3,6 +3,7 @@
 namespace App\CustomClasses\FreightQuoteChr;
 
 use App\Http\Traits\OrderWidgetHelperTrait;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class FreightQuoteChrCompileOrderWidget
@@ -100,6 +101,8 @@ class FreightQuoteChrCompileOrderWidget
 
             return array_values($final->toArray());
         }
+
+        Log::info('No shipments found in order_widget_details');
 
         return [];
     }
