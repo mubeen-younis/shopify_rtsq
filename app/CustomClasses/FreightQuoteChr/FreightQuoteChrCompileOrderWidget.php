@@ -125,43 +125,4 @@ class FreightQuoteChrCompileOrderWidget
         return substr($quoteIds, 0, -3);
     }
 
-    /**
-     * Format Rating method to string
-     *
-     * @param $items
-     *
-     * @return string
-     */
-    public function formatRatingMethod($shipment)
-    {
-        $ratingStr = '';
-        $ratingMethod = $shipment['rating_method'] ?? '';
-
-        if (isset($ratingMethod)) {
-            $ratingStr .= $this->displayRatingMethodServices($ratingMethod);
-        }
-
-        return $ratingStr;
-    }
-
-    /**
-     * It takes an array of rating method and returns a string of the values of the inner arrays.
-     *
-     * @param ratingMethod This is the array of data that is being passed to the view.
-     */
-    public function displayRatingMethodServices($ratingMethod)
-    {
-        $ratingServStr = '';
-        $ratingMethod['services'] = $ratingMethod['services'] ?? '';
-
-        if (is_array($ratingMethod['services'])) {
-            foreach ($ratingMethod['services'] as $service) {
-                $ratingServ = $service['quote_id'];
-                $ratingServStr .= Str::start($ratingServ, ' | ');
-            }
-        }
-
-        return $ratingServStr;
-    }
-
 }
