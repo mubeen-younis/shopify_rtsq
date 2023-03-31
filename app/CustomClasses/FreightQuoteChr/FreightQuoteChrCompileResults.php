@@ -73,7 +73,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception$exception) {
             Log::info('Exception on compiling Freight Quote Rates ' . jsonEncode($exception->getTraceAsString()));
-            dd(76, $exception);
+
             return [];
         }
     }
