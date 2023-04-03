@@ -149,12 +149,12 @@ class QuoteController extends Controller
         return response()->json($this->finalRatesResponse);
     }
 
-    
+
     /**
      * It converts the price of each item in an array of items from cents to dollars.
-     * 
+     *
      * @param items array of items
-     * 
+     *
      * @return The items array with the price converted to dollars.
      */
     public function convertItemsPriceToDols($items)
@@ -433,7 +433,10 @@ class QuoteController extends Controller
         if (count($this->shippingOriginIdsAndType) > 1 && count(array_unique($this->shippingOriginIdsAndType)) > 1) {
             $ratesResponse = CarrierProviders::getSmallAndLtlMultiShip($this->shippingOriginIdsAndType, $ratesResponse);
         } else if (count($this->shippingOriginIdsAndType) > 1) {
+            Log::info('Simple Multi Rates response ' . jsonEncode($ratesResponse));
             $ratesResponse = CarrierProviders::getSimpleMultiShipmentRates($ratesResponse);
+            Log::info('Simple Multi Rates response After compiling' . jsonEncode($ratesResponse));
+
         }
         if (!empty($ratesResponse)) {
             $packagingId = null;
@@ -492,7 +495,7 @@ class QuoteController extends Controller
             $this->isDestResidential = true;
             return true;
         }
-    
+
         // Residential check for TrinetGQL
         if (count($installedProviders) == 1) {
             $insProvider = $installedProviders[0];

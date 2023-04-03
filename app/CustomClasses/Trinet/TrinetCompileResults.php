@@ -2,6 +2,7 @@
 
 namespace App\CustomClasses\Trinet;
 
+use App\Constants\Constant;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\BoxSizes;
 use App\Models\QuoteSettings;
@@ -115,7 +116,7 @@ class TrinetCompileResults extends Trinet
             $this->rates = $this->singleShipmentRates($servicesArr);
         }
 
-        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'small',$this->isMultiShipment);
+        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'small', $this->isMultiShipment);
         return $this->rates;
     }
 
@@ -129,8 +130,8 @@ class TrinetCompileResults extends Trinet
         $shipmentsSum = collect($this->cheapestRateFromShipment)->sum('total_price');
         $orderWidgetDet = call_user_func_array('array_merge', array_column($this->cheapestRateFromShipment, 'order_widget_details'));
 
-        $multiResp['multi'] = $this->getServiceArray('Parcel', '', $shipmentsSum);
-        $multiResp['multi']['description'] =  $this->isResidential ? ' with residential delivery' : '';
+        $multiResp['multi'] = $this->getServiceArray(Constant::SMALL_MULTI_LABEL, '', $shipmentsSum);
+        $multiResp['multi']['description'] = $this->isResidential ? ' with residential delivery' : '';
         $multiResp['multi']['accessorials'] = $this->isAutoResidential || $this->isResidential ? ['R'] : [];
         $multiResp['multi']['order_widget_details'] = $orderWidgetDet;
 
@@ -191,7 +192,7 @@ class TrinetCompileResults extends Trinet
                 // if the service description is note set then
                 // check for the autodetect residential.
                 if (empty($description)) {
-                    $description =  $this->isResidential ? 'with residential delivery' : null;
+                    $description = $this->isResidential ? 'with residential delivery' : null;
                 }
 
                 $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
