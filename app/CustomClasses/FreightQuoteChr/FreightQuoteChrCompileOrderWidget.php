@@ -35,6 +35,8 @@ class FreightQuoteChrCompileOrderWidget
     {
         $notes = [];
 
+        Log::info('Order widget shipments ' . jsonEncode($shipments));
+
         if (!empty($shipments)) {
             $packagingDetail = $this->getPalletPackagingDetail($extraParams);
             foreach ($shipments as $key => $shipment) {
@@ -43,6 +45,8 @@ class FreightQuoteChrCompileOrderWidget
                 $notes = array_merge($notes, $this->finalizeNotes($shipmentCount, $shipment, $textString, $key, $packagingDetail));
             }
         }
+
+        Log::info('Order widget notes ' . jsonEncode($notes));
 
         return $notes;
     }
