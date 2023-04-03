@@ -476,7 +476,7 @@ trait OrderWidgetHelperTrait
     {
         $ratingStr = '';
         $ratingMethod = $shipment['rating_method'] ?? '';
-        if (isset($ratingMethod)) {
+        if (!blank($ratingMethod)) {
             $ratingStr .= isset($ratingMethod['name']) && !empty($ratingMethod['name']) ? Str::start($ratingMethod['name'], ' | ') : '';
             $ratingStr .= $this->displayRatingMethodServices($ratingMethod);
         }
