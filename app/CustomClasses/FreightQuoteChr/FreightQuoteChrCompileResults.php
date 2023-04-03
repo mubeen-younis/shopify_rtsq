@@ -116,8 +116,9 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             foreach ($originsRatesresponse as $locId => $rates) {
                 $truckloadRatesResponse = optional($rates)->Truckload ?? null;
 
-                if (!blank($truckloadRatesResponse) && !(isset($truckloadRatesResponse->severity) && $truckloadRatesResponse->severity === 'ERROR')) {
+                if (!blank($truckloadRatesResponse)) {
                     $this->isTruckloadEnabled = true;
+                    break;
                 }
             }
         }
