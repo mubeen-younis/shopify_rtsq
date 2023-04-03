@@ -27,7 +27,10 @@ trait OrderWidgetHelperTrait
         $textString .= $origin ? $this->formatAddressString($key, $origin) : '';
         $service = $shipment['service'];
         $textString .= $service['service_name'] . ' ' . $this->formatPriceString($service);
-        $textString .= $showServices ? $this->formatRatingMethod($shipment) : '';
+        
+        if ($showServices) {
+            $textString .= $this->formatRatingMethod($shipment);
+        }
 
         $textString .= $this->getAccessorialString($service);
 
