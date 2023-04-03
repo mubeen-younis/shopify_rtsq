@@ -127,6 +127,10 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             $ratesResponse = optional($chrCarrierRates)->q ?? null;
             $truckloadRatesResponse = optional($chrCarrierRates)->Truckload ?? null;
 
+            if (isset($ratesResponse->severity) && $ratesResponse->severity === 'ERROR') {
+                $ratesResponse = [];
+            }
+
             if (isset($truckloadRatesResponse->severity) && $truckloadRatesResponse->severity === 'ERROR') {
                 $truckloadRatesResponse = [];
             }
