@@ -113,6 +113,17 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             $this->isMultiShipment = true;
         }
 
+        if ($this->isMultiShipment) {
+            foreach ($originsRatesresponse as $locId => $rates) {
+                $truckloadRatesResponse = optional($rates)->Truckload ?? null;
+
+                if (!blank($truckloadRatesResponse)) {
+                    $this->isTruckloadEnabled = true;
+                    break;
+                }
+            }
+        }
+
         foreach ($originsRatesresponse as $locId => $chrCarrierRates) {
 
             $chrCarrierRates = jsonDecode($chrCarrierRates);
@@ -647,6 +658,12 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             $multiArr = array_column($this->cheapestRateFromShipment, 'multi');
         } else {
             $multiArr = array_column($this->cheapestRateFromShipment, 'normal');
+        }
+
+        $tlMultiArr = array_column($this->cheapestRateFromShipment, 'multi') ?? [];
+        $normalMultiArr = array_column($this->cheapestRateFromShipment, 'normal') ?? [];
+        if (!blank($tlMultiArr) && !blank($normalMultiArr)) {
+            $multiArr = array_merge($tlMultiArr, $normalMultiArr);
         }
 
         $normalSum = collect($multiArr)->sum('total_price');

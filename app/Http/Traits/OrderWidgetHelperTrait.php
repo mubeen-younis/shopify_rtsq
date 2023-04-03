@@ -19,7 +19,7 @@ use App\Models\Locations;
  */
 trait OrderWidgetHelperTrait
 {
-    public function get3plCarrierString($key, $shipment)
+    public function get3plCarrierString($key, $shipment, $showServices = true)
     {
         $textString = '';
         $origin = $shipment['origin'] ?? null;
@@ -27,7 +27,7 @@ trait OrderWidgetHelperTrait
         $textString .= $origin ? $this->formatAddressString($key, $origin) : '';
         $service = $shipment['service'];
         $textString .= $service['service_name'] . ' ' . $this->formatPriceString($service);
-        $textString .= $this->formatRatingMethod($shipment);
+        $textString .= $showServices ? $this->formatRatingMethod($shipment) : '';
 
         $textString .= $this->getAccessorialString($service);
 
