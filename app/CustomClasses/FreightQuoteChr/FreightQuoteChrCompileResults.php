@@ -124,6 +124,8 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             }
         }
 
+        Log::info('originsRatesresponse ' . jsonEncode($originsRatesresponse));
+
         foreach ($originsRatesresponse as $locId => $chrCarrierRates) {
 
             $chrCarrierRates = jsonDecode($chrCarrierRates);
@@ -175,6 +177,8 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
                 $combinedServicesArr = $serviceArr;
             }
 
+            Log::info('combinedServicesArr ' . jsonEncode($combinedServicesArr));
+
             // Set cheapest shipment from LTl and TL services for each location for multishipment
             $this->setCheapestForMultiShipment($locId, $combinedServicesArr);
 
@@ -182,9 +186,14 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             $groups[$locId]['truckload'] = $trcukloadServiceArr;
         }
 
+        Log::info('serviceArr ' . jsonEncode($serviceArr));
+        Log::info('trcukloadServiceArr ' . jsonEncode($trcukloadServiceArr));
+
         if (blank($serviceArr) && blank($trcukloadServiceArr)) {
             return [];
         }
+
+        Log::info('cheapestRateFromShipment ' . jsonEncode($this->cheapestRateFromShipment));
 
         // Checking if responses and groups are greater then 1 then treating as multi shipment
         if ($this->isMultiShipment && count($groups) > 1) {
@@ -195,6 +204,8 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
 
             $this->rates = array_merge($servicesArr, $tlServicesArr);
         }
+
+        Log::info('rates ' . jsonEncode($this->rates));
 
         $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl', $this->isMultiShipment);
 
