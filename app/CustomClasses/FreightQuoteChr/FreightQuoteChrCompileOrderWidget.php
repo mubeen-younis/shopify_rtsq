@@ -80,10 +80,6 @@ class FreightQuoteChrCompileOrderWidget
                 $hazardous = $truckload = [];
                 $isTruckloadService = isset($shipment['truckload_service']) && $shipment['truckload_service'] ?? false;
 
-                if ($isTruckloadService) {
-                    $truckload[] = 'Truckload Service';
-                }
-
                 if (isset($origin['is_hazardous']) && $origin['is_hazardous'] == true) {
                     $hazardous[] = 'Hazardous Material';
                 }
@@ -92,7 +88,7 @@ class FreightQuoteChrCompileOrderWidget
                 $service = $shipment['service'];
                 $serviceName = $service['service_name'] . ' ' . $this->formatPriceString($service);
                 $accessorials = $this->getAccessorials($service);
-                $accessorials = array_merge($accessorials, $hazardous, $truckload);
+                $accessorials = array_merge($accessorials, $hazardous);
                 $items = $this->formatLtlItems($shipment['items'], $key, $packagingDetail);
 
                 $shipment['origin'] = $origin;
