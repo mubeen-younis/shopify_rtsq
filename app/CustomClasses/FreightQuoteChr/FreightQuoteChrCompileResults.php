@@ -115,16 +115,15 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
 
         if ($this->isMultiShipment) {
             foreach ($originsRatesresponse as $locId => $rates) {
-                $truckloadRatesResponse = optional($rates)->Truckload ?? null;
+                $rates = jsonDecode($rates);
 
+                $truckloadRatesResponse = optional($rates)->Truckload ?? null;
                 if (!blank($truckloadRatesResponse)) {
                     $this->isTruckloadEnabled = true;
                     break;
                 }
             }
         }
-
-        Log::info('originsRatesresponse ' . jsonEncode($originsRatesresponse));
 
         foreach ($originsRatesresponse as $locId => $chrCarrierRates) {
 
@@ -170,14 +169,13 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
 
             $normalServicesArr = $serviceArr['normal'] ?? [];
             $truckloadServicesArr = $trcukloadServiceArr['truckload'] ?? [];
+            $combinedServicesArr = [];
 
             if (!blank($trcukloadServiceArr)) {
                 $combinedServicesArr['multi'] = array_merge($normalServicesArr, $truckloadServicesArr);
             } else {
                 $combinedServicesArr = $serviceArr;
             }
-
-            Log::info('combinedServicesArr ' . jsonEncode($combinedServicesArr));
 
             // Set cheapest shipment from LTl and TL services for each location for multishipment
             $this->setCheapestForMultiShipment($locId, $combinedServicesArr);
@@ -186,14 +184,9 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             $groups[$locId]['truckload'] = $trcukloadServiceArr;
         }
 
-        Log::info('serviceArr ' . jsonEncode($serviceArr));
-        Log::info('trcukloadServiceArr ' . jsonEncode($trcukloadServiceArr));
-
         if (blank($serviceArr) && blank($trcukloadServiceArr)) {
             return [];
         }
-
-        Log::info('cheapestRateFromShipment ' . jsonEncode($this->cheapestRateFromShipment));
 
         // Checking if responses and groups are greater then 1 then treating as multi shipment
         if ($this->isMultiShipment && count($groups) > 1) {
@@ -204,8 +197,6 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
 
             $this->rates = array_merge($servicesArr, $tlServicesArr);
         }
-
-        Log::info('rates ' . jsonEncode($this->rates));
 
         $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl', $this->isMultiShipment);
 
@@ -340,8 +331,8 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             $serviceArr['truckload']['scac'] = strtolower($ratesResponse->serviceType);
             $serviceArr['truckload']['quote_id'] = $ratesResponse->quoteId;
             $serviceArr['truckload']['transit'] = $transit;
-            $serviceArr['normal']['residentialFee'] = 0;
-            $serviceArr['normal']['liftgateFee'] = 0;
+            $serviceArr['truckload']['residentialFee'] = 0;
+            $serviceArr['truckload']['liftgateFee'] = 0;
 
             // For Order Widget
             $tlOrdWidDet['order_widget_details'][$locId] = $originAndItems;
@@ -639,23 +630,57 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
                 $minRate = $rates->where('total_price', $rates->min('total_price'))->first();
 
                 if ($this->isTruckloadEnabled) {
-                    $minRate['service_name'] = str_replace('(R)', '', $minRate['service_name']);
-                    $minRate['transit'] = str_replace('(R)', '', $minRate['transit']);
-                    $minRate['accessorials'] = [];
-                    $minRate['description'] = '';
-                    $accessorialsFee = ($minRate['residentialFee'] ?? 0) + ($minRate['liftgateFee'] ?? 0);
-                    $minRate['total_price'] = $minRate['total_price'] - $accessorialsFee;
-
-                    $minRate['order_widget_details'][$locId]['service']['service_name'] = str_replace('(R)', '', $minRate['service_name']);
-                    $minRate['order_widget_details'][$locId]['service']['transit'] = str_replace('(R)', '', $minRate['transit']);
-                    $minRate['order_widget_details'][$locId]['service']['accessorials'] = [];
-                    $minRate['order_widget_details'][$locId]['service']['description'] = '';
-                    $minRate['order_widget_details'][$locId]['service']['total_price'] = $minRate['total_price'];
+                    $minRate = $this->getUpdatedMinRate($minRate, $locId);
                 }
 
                 $this->cheapestRateFromShipment[$locId][$serviceAccsType] = $minRate;
             }
         }
+    }
+
+    /**
+     * This function updates and modifies a minimum rate for a shipping service.
+     *
+     * @param minRate An array containing details of the minimum rate for a particular service.
+     * @param locId The locId parameter is a variable that represents the location ID.
+     *
+     * @return the updated min rate array.
+     */
+    public function getUpdatedMinRate($minRate, $locId)
+    {
+        $minRate['service_name'] = str_replace('(R)', '', $minRate['service_name']);
+        $minRate['transit'] = str_replace('(R)', '', $minRate['transit'] ?? '');
+        $minRate['accessorials'] = [];
+        $minRate['description'] = '';
+        $accessorialsFee = ($minRate['residentialFee'] ?? 0) + ($minRate['liftgateFee'] ?? 0);
+        $minRate['total_price'] = $minRate['total_price'] - $accessorialsFee;
+
+        $minRate['order_widget_details'][$locId]['service']['service_name'] = str_replace('(R)', '', $minRate['service_name']);
+        $minRate['order_widget_details'][$locId]['service']['transit'] = str_replace('(R)', '', $minRate['transit'] ?? '');
+        $minRate['order_widget_details'][$locId]['service']['accessorials'] = [];
+        $minRate['order_widget_details'][$locId]['service']['description'] = '';
+        $minRate['order_widget_details'][$locId]['service']['total_price'] = $minRate['total_price'];
+
+        // For average rate services
+        $ratingMethodServices = isset($minRate['order_widget_details'][$locId]['rating_method']) && isset($minRate['order_widget_details'][$locId]['rating_method']['services']) && !blank($minRate['order_widget_details'][$locId]['rating_method']['services']);
+
+        if ($ratingMethodServices) {
+            $updatedServices = $minRate['order_widget_details'][$locId]['rating_method']['services'] ?? [];
+
+            foreach ($updatedServices as $key => $value) {
+                $updatedServices[$key]['service_name'] = str_replace('(R)', '', $value['service_name']);
+                $updatedServices[$key]['transit'] = str_replace('(R)', '', $value['transit']);
+                $updatedServices[$key]['description'] = '';
+                $updatedServices[$key]['accessorials'] = [];
+
+                $accessorialsFee = ($value['residentialFee'] ?? 0) + ($value['liftgateFee'] ?? 0);
+                $updatedServices[$key]['total_price'] = $value['total_price'] - $accessorialsFee;
+            }
+
+            $minRate['order_widget_details'][$locId]['rating_method']['services'] = $updatedServices;
+        }
+
+        return $minRate;
     }
 
     /**
