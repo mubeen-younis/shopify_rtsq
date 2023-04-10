@@ -72,7 +72,8 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception$exception) {
-            Log::info('Exception on compiling Freight Quote Rates ' . jsonEncode($exception->getTraceAsString()));
+            Log::info('Exception on compiling Freight Quote Rates ' . jsonEncode(['line' => $exception->getLine(),
+                    'file' => $exception->getFile()]));
 
             return [];
         }
@@ -101,7 +102,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
         $this->isAlwaysLfg = ($this->quoteSettings['always_quote_lift_gate_delivery']) ?
-        true : false;
+            true : false;
         $this->isLfgResidential = ($this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
 
         // Checking if liftgate as an option is enabled
@@ -263,7 +264,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
 
             $serviceArr['normal']['service_name'] = $this->isAutoResidential ?
-            $serviceArr['normal']['service_name'] . $suffix : $serviceArr['normal']['service_name'];
+                $serviceArr['normal']['service_name'] . $suffix : $serviceArr['normal']['service_name'];
             $serviceArr['normal']['description'] = $this->isAutoResidential ? ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
             $serviceArr['normal']['residentialFee'] = $ratesResponse->surcharges->residentialFee ?? 0;
             $serviceArr['normal']['liftgateFee'] = $ratesResponse->surcharges->liftgateFee ?? 0;
@@ -591,12 +592,12 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         if ($rateType == 'normal') {
             $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
             $serviceArr[$rateType]['service_name'] = $this->isAutoResidential ?
-            $serviceArr[$rateType]['service_name'] . $suffix :
-            $serviceArr[$rateType]['service_name'];
+                $serviceArr[$rateType]['service_name'] . $suffix :
+                $serviceArr[$rateType]['service_name'];
             $serviceArr[$rateType]['accessorials'] = $this->getAccessorials();
             $serviceArr[$rateType]['description'] = $this->isAutoResidential ?
 
-            ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
+                ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
         } elseif ($rateType == 'liftgate') {
             $serviceArr[$rateType]['service_name'] = $this->isAutoResidential ? $serviceArr[$rateType]['service_name'] . ' (R|L)' : $serviceArr[$rateType]['service_name'] . ' (L)';
             $serviceArr[$rateType]['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
