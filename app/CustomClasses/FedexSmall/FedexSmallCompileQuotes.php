@@ -103,6 +103,7 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
 
             'pkg_type' => 00,
             'insured_val' => '00',
+            'adult_signature_delivery' => isset(self::$quoteSettings['adult_signature_required']) && self::$quoteSettings['adult_signature_required'] == "true" ? "on" : "off"
         );
         $lineItems = self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId);
         $requestData = array_merge($requestData, $lineItems);

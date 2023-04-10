@@ -76,6 +76,8 @@ class CdnLogisticsCompileQuotes extends LtlCompileQuotes
             'receiverCountryCode' => self::$destination['country'] ?? '',
             'Accessorial' => self::getAccessorialArray($locationInfo),
             'commdityDetails' => self::getCommodityDetails($itemsArr, $locId),
+            'handlingUnitWeight' => isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit']) ? self::$quoteSettings['weight_of_handling_unit'] : '',
+            'maxWeightPerHandlingUnit' => isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit']) ? self::$quoteSettings['max_weight_per_handling_unit'] : '',
             'unique_key' => md5(time()),
             'serverName' => self::$shop,
         );
