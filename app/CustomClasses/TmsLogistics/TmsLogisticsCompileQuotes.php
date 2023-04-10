@@ -80,8 +80,9 @@ class TmsLogisticsCompileQuotes extends LtlCompileQuotes
             'unique_key' => md5(time()),
             'requestKey' => md5(time()),
             'serverName' => self::$shop,
-            //  'handlingUnitWeight' => '40',
-            //  'maxWeightPerHandlingUnit' => '50',
+            'handlingUnitWeight' => isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit']) ? self::$quoteSettings['weight_of_handling_unit'] : '',
+            'maxWeightPerHandlingUnit' => isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit']) ? self::$quoteSettings['max_weight_per_handling_unit'] : '',
+
         ];
         self::whatDaysStoreShipOrder();
         if (self::$shipAllDays === false) {
