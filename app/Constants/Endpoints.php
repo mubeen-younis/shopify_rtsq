@@ -63,7 +63,11 @@ class Endpoints
         if ($test == 1) {
             return 'ws025.eniture.com/s/fedex/fedex_shipment_rates_test.php';
         }
-        return 'ws025.eniture.com/s/fedex/fedex_shipment_rates.php';
+        if (App::environment('local', 'staging')) {
+            return "ws001.eniture-qa.com/s/fedex/fedex_shipment_rates.php";
+        } else {
+            return 'ws025.eniture.com/s/fedex/fedex_shipment_rates.php';
+        }
     }
 
     public static function getCdnLogEndpoint()
@@ -93,13 +97,13 @@ class Endpoints
         }
     }
 
-   /**
-    * If the environment is local or staging, return the value of the static variable . Otherwise, return the
-    * production end-point.
-    * </code>
-    * 
-    * @return The endpoint for the Canada Post API.
-    */
+    /**
+     * If the environment is local or staging, return the value of the static variable . Otherwise, return the
+     * production end-point.
+     * </code>
+     *
+     * @return The endpoint for the Canada Post API.
+     */
     public static function getCanadaPostEndPoint()
     {
         if (App::environment('local', 'staging')) {
@@ -111,7 +115,7 @@ class Endpoints
 
     /**
      * If the environment is local or staging, return the QA endpoint. Otherwise, return the production endpoint
-     * 
+     *
      * @return The endpoint for the webservice.
      */
     public static function getPriorityEndPoint()
@@ -120,6 +124,21 @@ class Endpoints
             return self::$wsQaEndpoint;
         } else {
             return 'ws078.eniture.com';
+        }
+    }
+
+     /**
+     * If the environment is local or staging, return the QA endpoint. Otherwise, return the production
+     * endpoint for CHR.
+     * 
+     * @return The endpoint for the webservice.
+     */
+    public static function getFreightQuoteChrEndPoint()
+    {
+        if (App::environment('local', 'staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'ws054.eniture.com';
         }
     }
 

@@ -47,6 +47,7 @@ const RatingMethod = ({
                                     SLUGS.REDHAWK_SLUG,
                                     SLUGS.ECHO_SLUG,
                                     SLUGS.PRIORITY_SLUG,
+                                    SLUGS.FREIGHTQUOTE_CHR_SLUG,
                                 ].includes(slug) && (
                                     <p>
                                         <b>Rating method</b> - {ratingText}
@@ -59,6 +60,7 @@ const RatingMethod = ({
                                     [
                                         SLUGS.GC_SLUG,
                                         SLUGS.PRIORITY_SLUG,
+                                        SLUGS.FREIGHTQUOTE_CHR_SLUG,
                                     ].includes(slug) && (
                                         <p>
                                             <b>Number of options</b> -{" "}
@@ -86,6 +88,7 @@ const RatingMethod = ({
                                     SLUGS.REDHAWK_SLUG,
                                     SLUGS.ECHO_SLUG,
                                     SLUGS.PRIORITY_SLUG,
+                                    SLUGS.FREIGHTQUOTE_CHR_SLUG,
                                 ].includes(slug) && (
                                     <>
                                         <Select

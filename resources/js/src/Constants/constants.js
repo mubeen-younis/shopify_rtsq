@@ -16,6 +16,7 @@ const slugs = {
     CANADAPOSTSMALL_SLUG: "CanadaPostSmall",
     TRINET_GQL_SLUG: "TrinetGQL",
     PRIORITY_SLUG: "Priority",
+    FREIGHTQUOTE_CHR_SLUG: "FreightQuoteCHR",
 };
 
 export const MARKUP_REGEX = /^[1-9]{1}(\d{1,2})?(\.\d{2})?%?$/;

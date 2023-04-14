@@ -128,6 +128,35 @@ class InstalledProviders extends Model
             $InsProvider->connection_settings = jsonEncode($connectionSettings);
             $InsProvider->save();
             $data = self::getStoreInstalledProvider($InsProvider->id);
+
+            // save and enable all carriers of 3pl provider upon installation
+            $providerData = Provider::join('provider_components', 'providers.id', 'provider_components.provider_id')
+            ->select('provider_components.*')
+            ->where('provider_components.provider_id', $InsProvider->provider_id)
+            ->first();
+
+            if (!blank($providerData) && isset($providerData->is_multi_tab) && $providerData->is_multi_tab == 1) {
+                $carrierIds = optional(MultiCarrierProvider::where('provider_id', $providerData->id)
+                ->pluck('three_pl_carrier_id')) ?? [];
+
+                if (!blank($carrierIds)) {
+                    $threePLCarriers = optional(MultiCarrierProvider::getCarriersFromInstalledProvider($InsProvider->uuid))->toArray() ?? [];
+                    $installedMulCarrProviders = [];
+
+                    if (!blank($threePLCarriers)) {
+                        foreach ($threePLCarriers as $carr) {
+                            $installedMulCarrProviders[] = ['id' => $carr['id'], 'value' => $carr['scac']];
+                        }
+                    }
+
+                    if (!blank($installedMulCarrProviders)) {
+                        $installedProviderId = InstalledProviders::getInsprovIdByUuId($InsProvider->uuid);
+                        $enabledCarriers = $installedMulCarrProviders;
+                        InstalledProviderCarrier::addOrUpdateData($enabledCarriers, $installedProviderId);
+                    }
+                }
+            }
+
             return arrayOfResponse(false, $message, ['installed_provider' => $data, 'save' => $save,
                 'installed_provider_id' => $InsProvider->id, 'installed_provider_uuid' => $InsProvider->uuid]);
         } catch (\Exception $exception) {

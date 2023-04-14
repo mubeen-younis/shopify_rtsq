@@ -24,6 +24,7 @@ function TabsLayout({ slug, id }) {
         slugs.REDHAWK_SLUG,
         slugs.ECHO_SLUG,
         slugs.PRIORITY_SLUG,
+        slugs.FREIGHTQUOTE_CHR_SLUG,
     ].includes(slug)
         ? [
               {
