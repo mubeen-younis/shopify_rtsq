@@ -79,7 +79,20 @@ const Carriers = ({ slug, id }) => {
 };
 
 function renderItem(item) {
-    const { id, carrier_name, image_src } = item;
+    const { id, carrier_name, image_src, scac } = item;
+
+    const setImageSize = () => {
+        const style = {
+            objectFit: "cover",
+        };
+
+        const SCACS = ["oakh", "odfl"];
+        SCACS.includes(scac?.toLowerCase())
+            ? (style.maxHeight = "70px")
+            : (style.width = "100px");
+
+        return style;
+    };
 
     return (
         <ResourceItem
@@ -109,17 +122,12 @@ function renderItem(item) {
                     <img
                         src={`/carrier_logos/${image_src}`}
                         alt={carrier_name}
-                        style={style}
+                        style={setImageSize()}
                     />
                 </Stack.Item>
             </Stack>
         </ResourceItem>
     );
 }
-
-const style = {
-    width: "100px",
-    objectFit: "cover",
-};
 
 export default Carriers;
