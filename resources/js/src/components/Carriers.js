@@ -109,12 +109,17 @@ function renderItem(item) {
                     <img
                         src={`/carrier_logos/${image_src}`}
                         alt={carrier_name}
-                        width="100"
+                        style={style}
                     />
                 </Stack.Item>
             </Stack>
         </ResourceItem>
     );
 }
+
+const style = {
+    width: "100px",
+    objectFit: "cover",
+};
 
 export default Carriers;
