@@ -73,8 +73,9 @@ class CheckAddress
             $req = Endpoints::smartyEndpoint() . "?" . $request;
 
             $response = file_get_contents($req);
-            $data = jsonDecode($response, true);
 
+            Log::info('Smarty API response ' . jsonEncode($response));
+            $data = jsonDecode($response, true);
 
             /*
              * Ticket# 1568887096

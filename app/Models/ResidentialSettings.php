@@ -41,8 +41,6 @@ class ResidentialSettings extends Model
     public static function autoDetectResidential($residentialSettings, $destination, $shop)
     {
         $residentialAddress = false;
-        //TODO:Need to remove
-        $residentialSettings['residential_delivery_auto_detect'] = true;
         if ($residentialSettings['residential_delivery_auto_detect']) {
             //    Check if auto detect residential is on
             $residentialAddress = self::checkAddressStatusFromSmarty($residentialSettings, $destination);
