@@ -86,7 +86,7 @@ function renderItem(item) {
             objectFit: "cover",
         };
 
-        const SCACS = ["oakh", "odfl"];
+        const SCACS = ["oakh", "odfl", "saia"];
         SCACS.includes(scac?.toLowerCase())
             ? (style.maxHeight = "70px")
             : (style.width = "100px");
