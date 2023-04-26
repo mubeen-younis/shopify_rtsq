@@ -41,6 +41,8 @@ class ResidentialSettings extends Model
     public static function autoDetectResidential($residentialSettings, $destination, $shop)
     {
         $residentialAddress = false;
+        //TODO:Need to remove
+        $residentialSettings['residential_delivery_auto_detect'] = true;
         if ($residentialSettings['residential_delivery_auto_detect']) {
             //    Check if auto detect residential is on
             $residentialAddress = self::checkAddressStatusFromSmarty($residentialSettings, $destination);
@@ -70,11 +72,11 @@ class ResidentialSettings extends Model
     {
         $arrangedAddress = '';
         $isAddressResidential = false;
-        $destination = (object) $destination;
+        $destination = (object)$destination;
         $smartStreetObj = new CheckAddress();
+
         if ((isset($residentialSettings['always_quote_residential_delivery']) && $residentialSettings['always_quote_residential_delivery'] == 1) || (isset($residentialSettings['residential_delivery_auto_detect']) && $residentialSettings['residential_delivery_auto_detect'] == 1)) {
             $arrangedAddress = $smartStreetObj->setAddress($destination->address1, $destination->city, $destination->province, $destination->postal_code);
-
             //Return '' if found any error
             if ($arrangedAddress != '') {
                 $type = $smartStreetObj->validateAddress($arrangedAddress); // Returns 'r' if address is residential.

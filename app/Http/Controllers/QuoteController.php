@@ -83,11 +83,13 @@ class QuoteController extends Controller
             Log::info('No Shop Found');
             return [];
         }
+
         $getResponseFromCache = RequestCache::cachedResponse($this->requestPayload, $this->shopId);
         if (!blank($getResponseFromCache)) {
             Log::info('Returned response from Cache' . jsonEncode($getResponseFromCache));
             return response()->json($getResponseFromCache);
         }
+
 
         // Getting Destination from payload
         $this->destination = $this->requestPayload['rate']['destination'] ?? [];
@@ -104,6 +106,7 @@ class QuoteController extends Controller
             Log::info('No installed Providers Found');
             return [];
         }
+
         // Setting address residential flafg and residential settings
         $this->setAddressResidentialSettingsAndResFlag($this->installedProviders);
         $this->isDestinationPoBox = $this->destinationIsPOBox();
@@ -501,8 +504,7 @@ class QuoteController extends Controller
             $insProvider = $installedProviders[0];
             if ($insProvider['type'] == 1 && $insProvider['slug'] == Constant::TRINET_GQL_NAME) {
                 $this->isDestResidential = $this->autoResidential = false;
-
-                return;
+                return false;
             }
         }
 
