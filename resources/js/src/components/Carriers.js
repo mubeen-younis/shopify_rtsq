@@ -87,9 +87,11 @@ function renderItem(item) {
         };
 
         const SCACS = ["oakh", "odfl", "saia"];
-        SCACS.includes(scac?.toLowerCase())
-            ? (style.maxHeight = "70px")
-            : (style.width = "100px");
+
+        if (SCACS.includes(scac?.toLowerCase())) {
+            style.maxHeight = "70px";
+            style.marginRight = "1.2em";
+        } else style.maxWidth = "100px";
 
         return style;
     };
