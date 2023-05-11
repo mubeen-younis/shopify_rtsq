@@ -77,7 +77,15 @@ class ResidentialSettings extends Model
             $arrangedAddress = $smartStreetObj->setAddress($destination->address1, $destination->city, $destination->province, $destination->postal_code);
             //Return '' if found any error
             if ($arrangedAddress != '') {
-                $type = $smartStreetObj->validateAddress($arrangedAddress); // Returns 'r' if address is residential.
+                $smartyAddressCache = SmartyAddressCache::getArrangedAddressType($arrangedAddress);
+
+                if (blank($smartyAddressCache)) {
+                    $type = $smartStreetObj->validateAddress($arrangedAddress); // Returns 'r' if address is residential.
+                    SmartyAddressCache::saveArrangedAddressType($arrangedAddress, $type);
+                } else {
+                    $type = $smartyAddressCache;
+                }
+
                 $isAddressResidential = ($type == 'r') ? true : false;
             }
 
