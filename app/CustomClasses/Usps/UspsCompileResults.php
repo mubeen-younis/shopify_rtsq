@@ -182,7 +182,7 @@ class UspsCompileResults extends Usps
         $skipService = $this->skipService($serviceDetail);
 
         if (!isset($monetaryValue['error']) && isset($serviceDetail->serviceId)
-            && !blank($activeServices) && !$skipService) {
+            && !blank($activeServices) && !$skipService && !empty($serviceDetail->totalNetCharge)) {
             $markuppedPrice = $this->addCarrierServiceMarkupVal($monetaryValue, $serviceDetail->serviceId);
             $price = $this->addHazardousFee($serviceDetail->serviceId, $markuppedPrice, $this->isShipmentHazardous, $this->quoteSettings);
             $boxType = $this->getBoxCodeFromService($params['req_type']) ?? null;
