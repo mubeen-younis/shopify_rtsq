@@ -8,6 +8,7 @@ use App\CustomClasses\CurlRequest;
 use App\Jobs\TestJob;
 use App\Models\InstalledProviderCarrier;
 use App\Models\Locations;
+use App\Models\PackagingCache;
 use App\Models\ProductSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -86,6 +87,9 @@ class LocationsController extends Controller
         } else {
             return responseContent(arrayOfResponse(true, 'Request Not Properly Formatted', []));
         }
+
+        //Removing all cached response of store from DB
+        PackagingCache::deleteAllPackingCacheOfStore($request->store_id ?? "");
 
         return responseContent($resp);
     }
@@ -234,6 +238,9 @@ class LocationsController extends Controller
             // For Dropshipped Products
             ProductSettings::where('dropship_location', $location->id)->update(['dropship_location' => null]);
             Locations::where('uuid', $request->location_id)->delete();
+
+            PackagingCache::deleteAllPackingCacheOfStore($request->store_id ?? "");
+            
             return responseContent(arrayOfResponse(false, 'Location deleted successfully'));
         } else {
             return responseContent(arrayOfResponse(true, 'No location exists against this Id'));
@@ -322,8 +329,6 @@ class LocationsController extends Controller
         Log::info('Dispatch executed');
         echo 23;
     }
-
-
 
 
 }

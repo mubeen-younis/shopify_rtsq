@@ -5,6 +5,7 @@ namespace App\CustomClasses\Boxing3dBin;
 use App\Constants\Constant;
 use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
+use App\Http\Traits\PackagingTrait;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\AddonTransactions;
 use App\Models\BoxSizes;
@@ -15,6 +16,8 @@ use App\Models\InstalledProviders;
  */
 class Boxing
 {
+    use PackagingTrait;
+
     public $originWithItems;
     public $packagingRequest;
     public $shopId;
@@ -72,13 +75,28 @@ class Boxing
         if (!blank($smallProviders) && count($smallProviders)) {
             $this->otherSmallProviders = true;
         }
-        
+
         $this->setOneRateEligAndFedexBoxes();
         $this->setUspsPckgEligAndUspsBoxes();
         $this->setCanadaPostEligAndBoxes();
         $this->setPackagingRequest();
 
+        // Checking if the request of boxing is already in DB and with the specified time frame
+        $cachedFormattedResponse = $this->getCachedResponse($this->packagingRequest, $this->shopId);
+        if (!blank($cachedFormattedResponse)) {
+            return $cachedFormattedResponse;
+        }
+
         $this->getAndSet3dBinResponse();
+
+        // Storing cached response in DB to get later if the request matches
+        $this->storeCachedResponseInDB([
+            'payload' => $this->packagingRequest,
+            'response' => $this->finalBoxesForWs,
+            'type' => 1,
+            'store_id' => $this->shopId,
+        ]);
+
         return $this->finalBoxesForWs;
     }
 
@@ -214,7 +232,7 @@ class Boxing
                  * */
                 if ($this->canadaPostPackagingEligible) {
                     $requestParams = $this->get3dBinRequest($itemsDetail, $locId, $this->canadaPostBoxes, null, true);
-                    
+
                     if (!blank($requestParams)) {
                         $this->packagingRequest[$locId . '-canada_post'] = $requestParams;
                     }
@@ -294,7 +312,7 @@ class Boxing
 
     /**
      * It returns an array of parameters that are common to all Canada Post optimization requests
-     * 
+     *
      * @return An array of key/value pairs.
      */
     public function getCanadaPostCommonParameters()
@@ -522,8 +540,7 @@ class Boxing
     }
 
 
-    public
-    function setMultiPackagedItem($item, $locId)
+    public function setMultiPackagedItem($item, $locId)
     {
         $productBoxes = BoxSizes::getBoxesOfProductWithId($item['id']);
         if (blank($productBoxes)) {
@@ -556,9 +573,7 @@ class Boxing
         if (empty($this->packagingRequest)) {
             return null;
         }
-        //  $curlResponse = (new CurlRequest())->enMultiCurl($this->packagingRequest, 'POST');
         $curlResponse = $this->boxingMultiCurl($this->packagingRequest);
-        //$curlResponse = $this->demo3dBInResp();
         $this->formatResponse($curlResponse);
 
     }
@@ -580,8 +595,7 @@ class Boxing
     }
 
 
-    public
-    function setPackagingResponse($response, $locId, $type = null)
+    public function setPackagingResponse($response, $locId, $type = null)
     {
         //if ($type == "normal_packaging") {
         if (isset($response['bins_packed']) && !blank($response['bins_packed'])) {
@@ -714,8 +728,7 @@ class Boxing
     }
 
 
-    public
-    function saveTransactionOfSbs($response)
+    public function saveTransactionOfSbs($response)
     {
         AddonTransactions::saveTransaction($this->storeAddonId, $this->perTransactionCharge);
     }
@@ -726,8 +739,7 @@ class Boxing
      * @param $remainingBalance
      * @return bool
      */
-    public
-    static function canGetPackagingFrom3dBin($usagePerChage, $remainingBalance): bool
+    public static function canGetPackagingFrom3dBin($usagePerChage, $remainingBalance): bool
     {
         if ($remainingBalance > $usagePerChage) {
             return true;
@@ -736,54 +748,4 @@ class Boxing
     }
 
 
-    public
-    function boxingMultiCurl($boxingRequestArr)
-    {
-        $chs = [];
-        // create array for responses
-        $responses = [];
-        // init curl multi handle
-        $mh = curl_multi_init();
-        // create running flag
-        $running = null;
-        // cycle through requests and set up
-        foreach ($boxingRequestArr as $locIdWithType => $request) {
-            $requestKey = $locIdWithType;
-            $requestData = $request['request'];
-            $header = $request['headers'];
-            $hittingUrl = $request['endpoint'];
-            // init individual curl handle
-            $chs[$requestKey] = curl_init();
-            // set url
-            curl_setopt($chs[$requestKey], CURLOPT_URL, $hittingUrl);
-            // check for post data and handle if present
-            curl_setopt($chs[$requestKey], CURLOPT_POST, 1);
-            curl_setopt($chs[$requestKey], CURLOPT_POSTFIELDS, $requestData);
-
-            curl_setopt($chs[$requestKey], CURLOPT_RETURNTRANSFER, 1);
-            curl_setopt($chs[$requestKey], CURLOPT_SSL_VERIFYPEER, false);
-            curl_setopt($chs[$requestKey], CURLOPT_SSL_VERIFYHOST, 0);
-            curl_setopt($chs[$requestKey], CURLOPT_HTTPHEADER, $header);
-            curl_multi_add_handle($mh, $chs[$requestKey]);
-        }
-
-        do {
-            // execute curl requests
-            curl_multi_exec($mh, $running);
-        } while ($running > 0);
-
-        // cycle through requests
-        foreach ($chs as $requestKey => $ch) {
-            $response = curl_multi_getcontent($ch);
-
-            $info = curl_getinfo($ch);
-            $responses[$requestKey] = $response;
-            // close individual handle
-            curl_multi_remove_handle($mh, $ch);
-        }
-        // close multi handle
-        curl_multi_close($mh);
-
-        return $responses;
-    }
 }
