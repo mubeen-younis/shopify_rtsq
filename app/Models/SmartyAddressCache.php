@@ -38,7 +38,7 @@ class SmartyAddressCache extends Model
             $address->type = $type;
             $address->save();
         } catch (\Exception $exception) {
-            Log::info('Exception on saving arranged address');
+            Log::info('Exception on saving arranged address ' . jsonEncode(['line' => $exception->getLine(), 'message' => $exception->getMessage()]));
         }
 
     }

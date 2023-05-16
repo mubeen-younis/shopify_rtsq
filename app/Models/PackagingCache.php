@@ -25,7 +25,7 @@ class PackagingCache extends Model
         try {
             $packing = new self();
             $packing->payload = $params['payload'];
-            $packing->response = $params['response'];
+            $packing->response = jsonEncode($params['response']);
             $packing->type = $params['type'];
             $packing->store_id = $params['store_id'];
             $packing->save();
@@ -44,7 +44,7 @@ class PackagingCache extends Model
     public static function getCachedResponse($hashedRequest, $storeID, $type)
     {
         try {
-            $cachedRecord = optional(self::where(['payload' => $hashedRequest, 'store_id' => $storeID, 'type' => $type])->first())->toArray() ?? [];
+            $cachedRecord = optional(self::where(['payload' => $hashedRequest, 'store_id' => $storeID, 'type' => $type])->latest()->first())->toArray() ?? [];
             if (blank($cachedRecord)) {
                 return [];
             }

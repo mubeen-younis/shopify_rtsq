@@ -41,7 +41,8 @@ trait PackagingTrait
      */
     public function getCachedResponse($packagingRequest, $storeID, $type)
     {
-        return PackagingCache::getCachedResponse(hashedRequest($packagingRequest), $storeID,$type);
+        $packagingRequest['store_id'] = $storeID;
+        return PackagingCache::getCachedResponse(hashedRequest($packagingRequest), $storeID, $type);
     }
 
     /**
@@ -51,6 +52,8 @@ trait PackagingTrait
      */
     public function storeCachedResponseInDB($params)
     {
+        is_array($params) ? $params['payload']['store_id'] = $params['store_id'] : null;
+        $params['payload'] = hashedRequest($params['payload']);
         PackagingCache::savePackagingData($params);
 
     }

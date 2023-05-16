@@ -42,21 +42,16 @@ class ResidentialSettings extends Model
     {
         $residentialAddress = false;
         if ($residentialSettings['residential_delivery_auto_detect']) {
-            //    Check if auto detect residential is on
+            //    Check if auto-detect residential is on
             $residentialAddress = self::checkAddressStatusFromSmarty($residentialSettings, $destination);
 
-            /*if ($residentialAddress == true) {
-        $accessorials['residential_delivery_auto_detect'] = 1;
-        }
-        if ($residentialSettings['lift_gate_delivery_auto_detect'] == 1 && $residentialAddress == true) {
-        $accessorials['lift_gate_delivery_auto_detect'] = 1;
-        }*/
         }
 
         return $residentialAddress;
     }
 
     /**
+     * Checks streeet address from smarty is it residential or commercial
      * @param  $residentialSettings
      * @param $planDetail
      * @param $destinations
@@ -77,13 +72,14 @@ class ResidentialSettings extends Model
             $arrangedAddress = $smartStreetObj->setAddress($destination->address1, $destination->city, $destination->province, $destination->postal_code);
             //Return '' if found any error
             if ($arrangedAddress != '') {
-                $smartyAddressCache = SmartyAddressCache::getArrangedAddressType($arrangedAddress);
+                $smartyAddressCacheType = SmartyAddressCache::getArrangedAddressType($arrangedAddress);
 
-                if (blank($smartyAddressCache)) {
+                if (blank($smartyAddressCacheType)) {
                     $type = $smartStreetObj->validateAddress($arrangedAddress); // Returns 'r' if address is residential.
+                    // Saving cached address type in DB
                     SmartyAddressCache::saveArrangedAddressType($arrangedAddress, $type);
                 } else {
-                    $type = $smartyAddressCache;
+                    $type = $smartyAddressCacheType;
                 }
 
                 $isAddressResidential = ($type == 'r') ? true : false;

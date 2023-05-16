@@ -82,7 +82,7 @@ class Boxing
         $this->setPackagingRequest();
 
         // Checking if the request of boxing is already in DB and with the specified time frame
-        $cachedFormattedResponse = $this->getCachedResponse($this->packagingRequest, $this->shopId);
+        $cachedFormattedResponse = $this->getCachedResponse($this->packagingRequest, $this->shopId, 1);
         if (!blank($cachedFormattedResponse)) {
             return $cachedFormattedResponse;
         }
