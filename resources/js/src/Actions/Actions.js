@@ -13,7 +13,6 @@ export const redirectApp = (params) => async (dispatch) => {
             if (!res.data.error) {
                 console.error(res.data.error);
             }
-            alert(444);
 
             appBridgeRedirect(params, "APP", "/");
         } catch (err) {
