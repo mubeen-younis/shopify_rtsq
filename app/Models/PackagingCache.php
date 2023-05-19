@@ -51,7 +51,7 @@ class PackagingCache extends Model
 
             $recordCreatedAt = Carbon::parse($cachedRecord['created_at']);
             $timeNow = Carbon::now();
-            if ($recordCreatedAt->diffInMinutes($timeNow) > self::$requestCacheTimer) {
+            if ($timeNow->diffInMinutes($recordCreatedAt) > self::$requestCacheTimer) {
                 return [];
             }
 
