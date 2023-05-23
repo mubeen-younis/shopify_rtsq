@@ -3,6 +3,7 @@
 namespace App\Http\Traits;
 
 use App\Constants\Constant;
+use App\Models\PackagingCache;
 
 trait PackagingTrait
 {
@@ -29,6 +30,32 @@ trait PackagingTrait
             'images_complete' => '1',
             'images_separated' => '1'
         ];
+    }
+
+
+    /**
+     * Get Cached response from DB
+     * @param $packagingRequest
+     * @param $storeID
+     * @return array|mixed
+     */
+    public function getCachedResponse($packagingRequest, $storeID, $type)
+    {
+        $packagingRequest['store_id'] = $storeID;
+        return PackagingCache::getCachedResponse(hashedRequest($packagingRequest), $storeID, $type);
+    }
+
+    /**
+     * Stores cache response in DB
+     * @param $params
+     * @return void
+     */
+    public function storeCachedResponseInDB($params)
+    {
+        is_array($params) ? $params['payload']['store_id'] = $params['store_id'] : null;
+        $params['payload'] = hashedRequest($params['payload']);
+        PackagingCache::savePackagingData($params);
+
     }
 
 

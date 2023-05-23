@@ -105,6 +105,7 @@ class BoxSizes extends Model
             $isPallet = optional(self::where(['uuid' => $boxUuid])->first())->is_pallet ?? false;
             $messageType = $isPallet ? 'Pallet' : 'Box';
             self::where(['uuid' => $boxUuid])->update(['available' => $status]);
+
             return arrayOfResponse(false, $messageType . ' updated successfully');
         } catch (\Exception $exception) {
             return arrayOfResponse(true, $exception->getMessage());
@@ -147,7 +148,7 @@ class BoxSizes extends Model
 
     /**
      * It returns a list of available boxes for Canada Post provder for a given store
-     * 
+     *
      * @param storeId the id of the store
      */
     public static function getCanadaPostSmallAvailableBoxes($storeId)
@@ -232,6 +233,10 @@ class BoxSizes extends Model
             $box->product_id = $params['product_id'] ?? null;
             $box->store_id = $params['store_id'] ?? null;
             $box->save();
+
+            //Removing all cached response of store from DB
+            PackagingCache::deleteAllPackingCacheOfStore($params['store_id'] ?? "");
+            
             return arrayOfResponse(false, $message, ['save' => $save, 'installed_provider_uuid' => $box->uuid]);
         } catch (\Exception $exception) {
             Log::info('Exception on saving  ' . $messageType . jsonEncode($exception));

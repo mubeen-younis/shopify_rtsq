@@ -8,6 +8,7 @@ use App\Models\Addons;
 use App\Models\Billing;
 use App\Models\BoxesType;
 use App\Models\BoxSizes;
+use App\Models\PackagingCache;
 use App\Models\ProductSettings;
 use App\Models\StoreAddons;
 use Illuminate\Http\Request;
@@ -149,7 +150,7 @@ class SbsController extends Controller
             $details['headers'], $details['method'], false);
         $shopifyResponse = jsonDecode($shopifyResponse['response'], true);
         $shopifyProductsResponse = collect($shopifyResponse['products'] ?? []);
-        
+
         foreach ($multiBoxProducts as $index => $prodSettings) {
             $sourceProductId = $prodSettings['source_product_id'];
             $variantIdDb = $prodSettings['variant_id'];
@@ -237,6 +238,8 @@ class SbsController extends Controller
     public function deleteBox(Request $request)
     {
         $boxDetail = BoxSizes::deleteBoxByUuid($request->box_uuid);
+        //Removing all cached response of store from DB
+        PackagingCache::deleteAllPackingCacheOfStore($request['store_id'] ?? "");
         return responseContent($boxDetail);
     }
 
@@ -250,6 +253,8 @@ class SbsController extends Controller
     public function updateBoxStatus(Request $request)
     {
         $response = BoxSizes::updateBoxStatus($request->box_uuid, $request->available);
+        //Removing all cached response of store from DB
+        PackagingCache::deleteAllPackingCacheOfStore($request['store_id'] ?? "");
         return responseContent($response);
     }
 
