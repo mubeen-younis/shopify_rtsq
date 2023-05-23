@@ -113,6 +113,7 @@ class ImportProducts
             $heightIndex, $weightIndex, $quoteMethodIndex, $freightClassIndex, $hazardousIndex, $itemShipAsIndex,
             $allowVerticallyIndex, $insuranceIndex
         ] = $this->setMappingVariables();
+
         $filteredArrayVal = [];
         $csvChunks = array_chunk($csvArray, $this->csvChunksLength);
         foreach ($csvChunks as $chunkKey => $csv) {

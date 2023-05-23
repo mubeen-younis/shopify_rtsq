@@ -62,7 +62,7 @@ function ConnectionSettinngs() {
                 <div style={{ marginLeft: "2rem" }}>
                     <Thumbnail
                         source="../../images/ups.png"
-                        alt="UPSShipenfine"
+                        alt="UPSShipEngine"
                         size="large"
                     />
                 </div>
