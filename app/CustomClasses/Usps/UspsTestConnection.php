@@ -10,7 +10,7 @@ use App\Models\InstalledProviders;
 use Illuminate\Support\Facades\Log;
 use function Symfony\Component\Translation\t;
 
-class UspsTestConnection
+class  UspsTestConnection
 {
     protected $curlRequest;
     protected static $protocol = "https://";

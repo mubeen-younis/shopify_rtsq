@@ -16,7 +16,7 @@ import HazardousMaterial from "./../../../components//HazardousMaterial";
 import ContractServices from "./Services/ContractServices";
 import { percentageValue } from "../../../utils/helper";
 
-const prefix = "shopify_UPS_shipe";
+const prefix = "shopify_UPS_";
 
 export const markups = {
     [prefix + "Ground_mark"]: "",

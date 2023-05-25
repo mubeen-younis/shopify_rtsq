@@ -16,6 +16,7 @@ function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
         nickname: "",
     });
+
     const [loaderId, setLoaderId] = useState();
     const submitHandler = useSubmit();
 
@@ -61,8 +62,8 @@ function ConnectionSettinngs() {
             <div className={"row align-items-center mt-3"}>
                 <div style={{ marginLeft: "2rem" }}>
                     <Thumbnail
-                        source="../../images/ups.png"
-                        alt="UPSShipEngine"
+                        source="../../images/upgf.png"
+                        alt="UPS via ShipEngine"
                         size="large"
                     />
                 </div>

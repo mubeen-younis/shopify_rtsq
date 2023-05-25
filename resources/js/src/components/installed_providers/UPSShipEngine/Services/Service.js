@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from 'react'
 import { Stack, Checkbox, TextField } from '@shopify/polaris'
-import { markups } from '../QuoteSettings'
+import { markups } from '../../../../components/installed_providers/UpsSmall/QuoteSettings'
 
 const helpText = 'Markup (e.g Currency 1.00 or percentage 5%)',
 	placeholder = 'Markup'
@@ -12,6 +12,7 @@ const Service = ({
 	state,
 	setQuoteSettingsState,
 	selectAllText,
+	showTitle,
 }) => {
 	useEffect(() => {
 		setQuoteSettingsState(prevState => {
@@ -29,7 +30,7 @@ const Service = ({
 						...prevState?.services,
 						[type]: {
 							...servicesInitialState,
-							...prevState?.services[type],
+							...prevState?.services?.[type],
 						},
 					},
 					markups: {
@@ -107,14 +108,14 @@ const Service = ({
 				<Checkbox
 					checked={
 						(state.services &&
-							state?.services[service_type.toLowerCase()][index]) ||
+							state?.services?.[service_type.toLowerCase()][index]) ||
 						false
 					}
 					onChange={checked => handleStateChange(index, checked, false)}
 				/>
 			</Stack>
 		))
-	}, [handleStateChange, service_type, services, state.markups, state.services])
+	}, [handleStateChange, service_type, services, state.services, state.markups])
 
 	const selectAllServices = useCallback(
 		checked => {
@@ -129,7 +130,7 @@ const Service = ({
 					services: {
 						...prevState?.services,
 						[service_type.toLowerCase()]: {
-							...prevState?.services[service_type.toLowerCase()],
+							...prevState?.services?.[service_type.toLowerCase()],
 							[service.index]: checked,
 						},
 					},
@@ -142,9 +143,11 @@ const Service = ({
 	return (
 		<>
 			<Stack vertical>
-				<Stack distribution='center'>
-					<p>{service_type} services</p>
-				</Stack>
+				{showTitle && (
+					<Stack distribution='center'>
+						<p>{service_type} services</p>
+					</Stack>
+				)}
 
 				<Stack>
 					<Stack.Item fill>

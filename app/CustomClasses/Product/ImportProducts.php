@@ -116,6 +116,7 @@ class ImportProducts
 
         $filteredArrayVal = [];
         $csvChunks = array_chunk($csvArray, $this->csvChunksLength);
+
         foreach ($csvChunks as $chunkKey => $csv) {
             foreach ($csv as $key => $line) {
                 if ($key == 0 && $this->isFirstRowHeaders) {

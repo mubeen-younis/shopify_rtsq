@@ -74,6 +74,7 @@ class QuoteController extends Controller
      */
     public function getQuote(Request $request)
     {
+        dd(44);
         Log::info('Quote Request Payload' . jsonEncode($request->all()));
         $this->requestPayload = $request->all();
         $this->shop = $this->requestPayload['shop'];
