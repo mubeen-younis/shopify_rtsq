@@ -101,7 +101,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                         </Stack>
 
                         <br />
-                        <Fragment>
+                        {/* <Fragment>
                             <h2 className="Polaris-Heading">
                                 UPS contract services
                             </h2>
@@ -121,7 +121,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 </Stack.Item>
                                 <Stack.Item></Stack.Item>
                             </Stack>
-                        </Fragment>
+                        </Fragment> */}
                     </FormLayout>
                 </Card.Section>
 

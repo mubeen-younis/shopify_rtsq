@@ -127,7 +127,7 @@ class Endpoints
         }
     }
 
-     /**
+    /**
      * If the environment is local or staging, return the QA endpoint. Otherwise, return the production
      * endpoint for CHR.
      *
@@ -177,6 +177,15 @@ class Endpoints
 
     public static function getUpsSmallEndpoint()
     {
+        return 'ws015.eniture.com/s/ups/ups_quotes.php';
+    }
+
+    public static function getUpsSmallViaShipEngineEndpoint()
+    {
+        //TODO: Need to add endpoint later for UPS SHipengine
+        if (App::environment('local', 'staging')) {
+            return 'ws001.eniture-qa.com/index.php';
+        }
         return 'ws015.eniture.com/s/ups/ups_quotes.php';
     }
 

@@ -4,15 +4,10 @@
 namespace App\CustomClasses\UPSShipEngine;
 
 
-use App\Constants\Constant;
 use App\CustomClasses\CarrierProviders;
-use App\CustomClasses\UpsSmall\UpsSmallCompileOrderWidget;
-use App\CustomClasses\UpsSmall\UpsSmallCompileQuotes;
-use App\CustomClasses\UpsSmall\UpsSmallCompileResults;
-use App\CustomClasses\UpsSmall\UpsSmallTestConnection;
+
 use App\Models\InstalledProviders;
 use App\Models\QuoteSettings;
-use Illuminate\Support\Facades\Log;
 
 class UPSShipEngine extends CarrierProviders
 {
@@ -30,9 +25,7 @@ class UPSShipEngine extends CarrierProviders
 
     public static function saveConnectionSettings($request)
     {
-        if (isset($request['testType']) && $request['testType'] == Constant::TEST_TYPE) {
-            return UpsSmallTestConnection::testConnection($request);
-        }
+
         // Removing Extra data from request
         $toRemoveKeys = removeCommonKeys();
         $connectionSettings = removeKeyValues($toRemoveKeys, (array)$request);
@@ -44,101 +37,81 @@ class UPSShipEngine extends CarrierProviders
     }
 
 
+    /**
+     * Returns request of UPS via Shipengine
+     * @param $provSett
+     * @param $objectData
+     * @return array
+     */
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
-        return UpsSmallCompileQuotes::getQuotesRequest($provSett, $objectData);
+        return UPSShipEngineCompileQuotes::getQuotesRequest($provSett, $objectData);
     }
 
 
     public static function getProviderRatesResponse($response, $providerId, $objectData)
     {
-        return UpsSmallCompileResults::getRatesResponse($response, $providerId, $objectData);
-    }
-
-
-    public static function getProviderOrderWidgetData($orderData, $extraParams = [])
-    {
-        return UpsSmallCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
-    }
-
-
-    public static function getProviderOrderDetails($shipments, $extraParams)
-    {
-        return UpsSmallCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
-
+        dd(444, $response);
     }
 
     public static function defaultQuoteSettings()
     {
         return array_merge(self::getProvidersCommonQuoteSettings(), array(
-            'markups' =>
-                array(
-                    'shopify_UPS_Ground_mark' => NULL,
-                    'shopify_UPS_2nd_Day_AM_mark' => NULL,
-                    'shopify_UPS_2nd_Day_PM_mark' => NULL,
-                    'shopify_UPS_3_Day_Select_mark' => NULL,
-                    'shopify_UPS_Next_Day_Air_mark' => NULL,
-                    'shopify_UPS_SurePost_Media_mark' => NULL,
-                    'shopify_UPS_SurePost_EG_1LB_mark' => NULL,
-                    'shopify_UPS_SurePost_LT_1LB_mark' => NULL,
-                    'shopify_UPS_worldwide_saver_mark' => NULL,
-                    'shopify_UPS_worldwide_express_mar' => NULL,
-                    'shopify_UPS_Next_Day_Early_AM_mark' => NULL,
-                    'shopify_UPS_Next_Day_Air_Saver_mark' => NULL,
-                    'shopify_UPS_standard_to_canada_mark' => NULL,
-                    'shopify_UPS_worldwide_expedited_mark' => NULL,
-                    'shopify_UPS_worldwide_express_plus_mark' => NULL,
-                    'shopify_UPS_Ground_with_Freight_Pricing_mark' => NULL,
-                    'shopify_UPS_SurePost_Bound_Printed_Matter_mark' => NULL,
-                ),
-            'label_as' => NULL,
-            'services' =>
-                array(
-                    'contract' =>
-                        array(
-                            'shopify_UPS_SurePost_Media' => false,
-                            'shopify_UPS_SurePost_EG_1LB' => false,
-                            'shopify_UPS_SurePost_LT_1LB' => false,
-                            'shopify_UPS_Ground_with_Freight_Pricing' => false,
-                            'shopify_UPS_SurePost_Bound_Printed_Matter' => false,
-                        ),
-                    'domestic' =>
-                        array(
-                            'shopify_UPS_Ground' => true,
-                            'shopify_UPS_2nd_Day_AM' => true,
-                            'shopify_UPS_2nd_Day_PM' => true,
-                            'shopify_UPS_3_Day_Select' => true,
-                            'shopify_UPS_Next_Day_Air' => true,
-                            'shopify_UPS_Next_Day_Early_AM' => true,
-                            'shopify_UPS_Next_Day_Air_Saver' => true,
-                        ),
-                    'international' =>
-                        array(
-                            'ups_worldwide_saver' => true,
-                            'ups_worldwide_express' => true,
-                            'ups_standard_to_canada' => true,
-                            'ups_worldwide_expedited' => true,
-                            'ups_worldwide_express_plus' => true,
-                        ),
-                ),
-            'handling_fee' => NULL,
-            'negotiated_rates' => 1,
-            'quote_details' => 1,
-            'contract_select_all' => false,
-            'domestic_select_all' => true,
-            'international_select_all' => true,
-            'number_of_transit_days' => NULL,
-            'show_delivery_estimate' => false,
-            'weight_of_handling_unit' => NULL,
-            'offer_lift_gate_delivery' => false,
-            'air_hazardous_material_fee' => NULL,
-            'only_quote_ground_hazardous' => false,
-            'max_weight_per_handling_unit' => NULL,
-            'ground_hazardous_material_fee' => NULL,
-            'always_quote_lift_gate_delivery' => false,
-            'ground_transit_time_restriction' => 1,
-        )
-            );
+                'markups' =>
+                    array(
+                        'shopify_UPS_Ground_mark' => NULL,
+                        'shopify_UPS_2nd_Day_AM_mark' => NULL,
+                        'shopify_UPS_2nd_Day_PM_mark' => NULL,
+                        'shopify_UPS_3_Day_Select_mark' => NULL,
+                        'shopify_UPS_Next_Day_Air_mark' => NULL,
+                        'shopify_UPS_worldwide_saver_mark' => NULL,
+                        'shopify_UPS_worldwide_express_mar' => NULL,
+                        'shopify_UPS_Next_Day_Early_AM_mark' => NULL,
+                        'shopify_UPS_Next_Day_Air_Saver_mark' => NULL,
+                        'shopify_UPS_standard_to_canada_mark' => NULL,
+                        'shopify_UPS_worldwide_expedited_mark' => NULL,
+                        'shopify_UPS_worldwide_express_plus_mark' => NULL,
+                        'shopify_UPS_Ground_with_Freight_Pricing_mark' => NULL,
+                    ),
+                'label_as' => NULL,
+                'services' =>
+                    array(
+                        'domestic' =>
+                            array(
+                                'shopify_UPS_Ground' => true,
+                                'shopify_UPS_2nd_Day_AM' => true,
+                                'shopify_UPS_2nd_Day_PM' => true,
+                                'shopify_UPS_3_Day_Select' => true,
+                                'shopify_UPS_Next_Day_Air' => true,
+                                'shopify_UPS_Next_Day_Early_AM' => true,
+                                'shopify_UPS_Next_Day_Air_Saver' => true,
+                            ),
+                        'international' =>
+                            array(
+                                'ups_worldwide_saver' => true,
+                                'ups_worldwide_express' => true,
+                                'ups_standard_to_canada' => true,
+                                'ups_worldwide_expedited' => true,
+                                'ups_worldwide_express_plus' => true,
+                            ),
+                    ),
+                'handling_fee' => NULL,
+                'negotiated_rates' => 1,
+                'quote_details' => 1,
+                'domestic_select_all' => true,
+                'international_select_all' => true,
+                'number_of_transit_days' => NULL,
+                'show_delivery_estimate' => false,
+                'weight_of_handling_unit' => NULL,
+                'offer_lift_gate_delivery' => false,
+                'air_hazardous_material_fee' => NULL,
+                'only_quote_ground_hazardous' => false,
+                'max_weight_per_handling_unit' => NULL,
+                'ground_hazardous_material_fee' => NULL,
+                'always_quote_lift_gate_delivery' => false,
+                'ground_transit_time_restriction' => 1,
+            )
+        );
     }
 
 

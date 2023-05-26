@@ -74,7 +74,6 @@ class QuoteController extends Controller
      */
     public function getQuote(Request $request)
     {
-        dd(44);
         Log::info('Quote Request Payload' . jsonEncode($request->all()));
         $this->requestPayload = $request->all();
         $this->shop = $this->requestPayload['shop'];
@@ -85,10 +84,13 @@ class QuoteController extends Controller
             return [];
         }
 
-        $getResponseFromCache = RequestCache::cachedResponse($this->requestPayload, $this->shopId);
-        if (!blank($getResponseFromCache)) {
-            Log::info('Returned response from Cache' . jsonEncode($getResponseFromCache));
-            return response()->json($getResponseFromCache);
+        // Added for dev check condition
+        if (!isset($request->dev)) {
+            $getResponseFromCache = RequestCache::cachedResponse($this->requestPayload, $this->shopId);
+            if (!blank($getResponseFromCache)) {
+                Log::info('Returned response from Cache' . jsonEncode($getResponseFromCache));
+                return response()->json($getResponseFromCache);
+            }
         }
 
 
