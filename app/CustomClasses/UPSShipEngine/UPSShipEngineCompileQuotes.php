@@ -145,39 +145,6 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
     }
 
 
-    public static function getActiveServices($requestData)
-    {
-        $originCountry = $requestData['ups_small_pkg_senderCountryCode'];
-        $destinationCountry = $requestData['ups_small_pkg_receiver_countryCode'];
-        $services = [
-            //-----------surepost services--------------------
-            'ups_small_surepost_less_than_1LB' => self::$quoteSettings['services']['contract']['shopify_UPS_SurePost_LT_1LB'] ? 'yes' : 'no',
-            'ups_small_surepost_1LB_or_greater' => self::$quoteSettings['services']['contract']['shopify_UPS_SurePost_EG_1LB'] ? 'yes' : 'no',
-            'ups_small_surepost_bpm' => self::$quoteSettings['services']['contract']['shopify_UPS_SurePost_Bound_Printed_Matter'] ? 'yes' : 'no',
-            'ups_small_surepost_media_mail' => self::$quoteSettings['services']['contract']['shopify_UPS_SurePost_Media'] ? 'yes' : 'no',
-            'ups_small_pkg_Ground_Freight_Pricing' => self::$quoteSettings['services']['contract']['shopify_UPS_Ground_with_Freight_Pricing'] ? 'yes' : 'no'
-        ];
-        if ($originCountry == 'US' && $destinationCountry == 'US') {
-            $services['ups_small_pkg_3_Day_Select'] = self::$quoteSettings['services']['domestic']['shopify_UPS_3_Day_Select'] ? 'yes' : 'no';
-            $services['ups_small_pkg_Ground'] = self::$quoteSettings['services']['domestic']['shopify_UPS_Ground'] ? 'yes' : 'no';
-            $services['ups_small_pkg_2nd_Day_Air'] = self::$quoteSettings['services']['domestic']['shopify_UPS_2nd_Day_PM'] ? 'yes' : 'no';
-            $services['ups_small_pkg_2nd_Day_Air_AM'] = self::$quoteSettings['services']['domestic']['shopify_UPS_2nd_Day_AM'] ? 'yes' : 'no';
-            $services['ups_small_pkg_Next_Day_Air'] = self::$quoteSettings['services']['domestic']['shopify_UPS_Next_Day_Air'] ? 'yes' : 'no';
-            $services['ups_small_pkg_Next_Day_Air_Saver'] = self::$quoteSettings['services']['domestic']['shopify_UPS_Next_Day_Air_Saver'] ? 'yes' : 'no';
-            $services['ups_small_pkg_Next_Day_Air_Early_AM'] = self::$quoteSettings['services']['domestic']['shopify_UPS_Next_Day_Early_AM'] ? 'yes' : 'no';
-        } else {
-            $services['ups_small_pkg_Standard'] = self::$quoteSettings['services']['international']['ups_standard_to_canada'] ? 'yes' : 'no';
-            $services['ups_small_pkg_Worldwide_Express'] = self::$quoteSettings['services']['international']['ups_worldwide_express'] ? 'yes' : 'no';
-            $services['ups_small_pkg_Worldwide_Express_Plus'] = self::$quoteSettings['services']['international']['ups_worldwide_express_plus'] ? 'yes' : 'no';
-            $services['ups_small_pkg_Worldwide_Expedited'] = self::$quoteSettings['services']['international']['ups_worldwide_expedited'] ? 'yes' : 'no';
-            $services['ups_small_pkg_Saver'] = self::$quoteSettings['services']['international']['ups_worldwide_saver'] ? 'yes' : 'no';
-        }
-        $services['ups_tnt'] = self::getTntDetails();
-        return $services;
-
-    }
-
-
     public static function getLineItemsAndSetInsuranceDetails($items, $locId)
     {
         if (self::isPackagingExist($locId)) {

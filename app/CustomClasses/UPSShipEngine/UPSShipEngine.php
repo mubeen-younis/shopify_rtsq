@@ -51,7 +51,7 @@ class UPSShipEngine extends CarrierProviders
 
     public static function getProviderRatesResponse($response, $providerId, $objectData)
     {
-        dd(444, $response);
+        return UPSShipEngineCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
     public static function defaultQuoteSettings()
