@@ -147,6 +147,8 @@ class QuoteController extends Controller
         $this->getQuotesFromWs();
         // Applying Quote Settings and getting responses
         $this->setFinalRatesResponse();
+
+        Log::info('Final rates response ' . jsonEncode($this->finalRatesResponse));
         // Logging Response
         $this->logQuotesResponse();
         return response()->json($this->finalRatesResponse);
