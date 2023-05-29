@@ -10,6 +10,7 @@ use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\AddonTransactions;
 use App\Models\BoxSizes;
 use App\Models\InstalledProviders;
+use Illuminate\Support\Facades\Log;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -81,9 +82,12 @@ class Boxing
         $this->setCanadaPostEligAndBoxes();
         $this->setPackagingRequest();
 
+        Log::info('3dbin packaging request Before send ' . jsonEncode($this->packagingRequest));
+
         // Checking if the request of boxing is already in DB and with the specified time frame
         $cachedFormattedResponse = $this->getCachedResponse($this->packagingRequest, $this->shopId, 1);
         if (!blank($cachedFormattedResponse)) {
+            Log::info('Response comming from cache ' . jsonEncode($this->finalBoxesForWs));
             return $cachedFormattedResponse;
         }
 
@@ -96,6 +100,9 @@ class Boxing
             'type' => 1,
             'store_id' => $this->shopId,
         ]);
+
+        Log::info('Final response of boxes ' . jsonEncode($this->finalBoxesForWs));
+
 
         return $this->finalBoxesForWs;
     }
