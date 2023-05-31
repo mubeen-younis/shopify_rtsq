@@ -101,27 +101,6 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                         </Stack>
 
                         <br />
-                        {/* <Fragment>
-                            <h2 className="Polaris-Heading">
-                                UPS contract services
-                            </h2>
-                            <p>
-                                To have access to UPS contract services, they
-                                must be enabled on your account.
-                            </p>
-
-                            <Stack distribution="equalSpacing">
-                                <Stack.Item>
-                                    <ContractServices
-                                        state={state}
-                                        setQuoteSettingsState={
-                                            setQuoteSettingsState
-                                        }
-                                    />
-                                </Stack.Item>
-                                <Stack.Item></Stack.Item>
-                            </Stack>
-                        </Fragment> */}
                     </FormLayout>
                 </Card.Section>
 
@@ -152,27 +131,6 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                     if (percentageValue(val))
                                         handleChange(val, "handling_fee");
                                 }}
-                            />
-                        </FormLayout>
-                    </Card.Section>
-                </Layout.AnnotatedSection>
-
-                <Layout.AnnotatedSection title="Rate source">
-                    <Card.Section>
-                        <FormLayout>
-                            <RadioButton
-                                label="Use my negotiated rates."
-                                checked={state.negotiated_rates === 1 || false}
-                                onChange={(val) =>
-                                    handleChange(1, "negotiated_rates")
-                                }
-                            />
-                            <RadioButton
-                                label="Use retail (list) rates."
-                                checked={state.negotiated_rates === 2 || false}
-                                onChange={(val) =>
-                                    handleChange(2, "negotiated_rates")
-                                }
                             />
                         </FormLayout>
                     </Card.Section>

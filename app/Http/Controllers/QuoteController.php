@@ -110,7 +110,7 @@ class QuoteController extends Controller
             return [];
         }
 
-        // Setting address residential flafg and residential settings
+        // Setting address residential flag and residential settings
         $this->setAddressResidentialSettingsAndResFlag($this->installedProviders);
         $this->isDestinationPoBox = $this->destinationIsPOBox();
         // Setting Location Groups and Hazardous shipment

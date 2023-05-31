@@ -160,27 +160,26 @@ class UPSShipEngineCompileResults extends UPSShipEngine
     {
         $locId = $params['locId'];
         $originAndItems = $params['originAndItems'];
-        $serviceCode = $params['code'];
+        $serviceCode = $serviceDetail->service_code ?? null;
+        if (blank($serviceCode)) {
+            return [];
+        }
         $boxesFee = $params['boxesFee'] ?? 0;
         $rateSource = $this->connectionSettings['rate_source'] ?? 1;
 
-        $skipService = $this->skipService($serviceDetail, $serviceCode, $this->isShipmentHazardous);//we dont need to skip this service
+        $skipService = $this->skipService($serviceDetail, $serviceCode, $this->isShipmentHazardous);//we  need to skip this service
         if ($skipService) {
             return [];
         }
-        $price = $this->getPrice($serviceCode, $rateSource, $serviceDetail);
+        $price = $this->getPrice($serviceDetail);
         $currencyCode = $this->getCurrencyCode($serviceCode, $rateSource, $serviceDetail);
         $price = $this->addCarrierServiceMarkupVal($price, $serviceCode);
         /*Adding boxes fee in quotes*/
         $price = $price + $boxesFee;
         $price = $serviceCode != 'GFP' ? $this->addHazardousFee($serviceCode, $price, $this->isShipmentHazardous, $this->quoteSettings) : $price;
-
+        dd(33, $serviceCode, $activeServices);
         if (in_array($serviceCode, $activeServices)) {
             $serviceName = $this->getServiceName($serviceCode);
-            // $price = $this->convertToCents($price);
-            if ($serviceCode != 'GFP') {
-                $price = $rateSource != 2 ? $price : $this->getDiscountForShopifyShipping($price, $serviceDetail->RatedShipment->Service->Code);
-            }
             $price = $this->addHandlingFee($price, $this->quoteSettings['handling_fee'] ?? 0);
             $transitDate = $this->getDeliveryEstimates($serviceDetail);
             $description = $this->isResidential ? 'with residential delivery' : null;
@@ -202,54 +201,17 @@ class UPSShipEngineCompileResults extends UPSShipEngine
     }
 
 
-    public function getPrice($serviceCode, $rateSource, $serviceDetail)
+    public function getPrice($serviceDetail)
     {
-        $price = 0;
-        if ($serviceCode != 'GFP') {
-            $price = (
-                ($rateSource != 2 && isset($serviceDetail->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->MonetaryValue))
-                &&
-                (
-                    (!isset($this->quoteSettings['negotiated_rates']))
-                    ||
-                    (isset($this->quoteSettings['negotiated_rates']) && $this->quoteSettings['negotiated_rates'] == 1)
-                )
-            ) ? optional($serviceDetail)->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->MonetaryValue ?? 0 : ($serviceDetail->RatedShipment->TotalCharges->MonetaryValue ?? 0);
+        return optional($serviceDetail)->shipping_amount->amount ?? 0;
 
-        } elseif ($serviceCode == 'GFP') {
-            /* UPS Ground with Freight Pricing */
-            if (isset($serviceDetail->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges)) {
-                $price = optional($serviceDetail)->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges->rateMonetaryValue ?? 0;
-            }
-        }
-        return $price;
     }
 
 
-    public function getCurrencyCode($serviceCode, $rateSource, $serviceDetail)
+    public function getCurrencyCode($serviceDetail)
     {
-        $currencyCode = "USD";
-        if ($serviceCode != 'GFP') {
-            $currencyCode = (
-                ($rateSource != 2 && isset($serviceDetail->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->CurrencyCode))
-                &&
-                (
-                    (!isset($this->quoteSettings['negotiated_rates']))
-                    ||
-                    (isset($this->quoteSettings['negotiated_rates']) && $this->quoteSettings['negotiated_rates'] == 1)
-                )
+        return !empty(optional($serviceDetail)->shipping_amount->currency) ? strtoupper($serviceDetail->shipping_amount->currency) : "USD";
 
-
-            ) ? $serviceDetail->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->CurrencyCode :
-                ($serviceDetail->RatedShipment->TotalCharges->CurrencyCode ?? $currencyCode);
-
-        } elseif ($serviceCode == 'GFP') {
-            /* UPS Ground with Freight Pricing */
-            if (isset($serviceDetail->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges)) {
-                $currencyCode = optional($serviceDetail)->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges->rateCurrencyCode ?? $currencyCode;
-            }
-        }
-        return $currencyCode;
     }
 
     public function getServiceName($serviceCode)
