@@ -56,43 +56,67 @@ class UPSShipEngine extends CarrierProviders
 
     public static function defaultQuoteSettings()
     {
+//        $domestic = [
+//            "ups_ground" => "UPS Ground®",
+//            "ups_2nd_day_air" => "UPS 2nd Day Air®",
+//            "ups_next_day_air_saver" => "UPS Next Day Air Saver®",
+//            "ups_next_day_air" => "UPS Next Day Air®",
+//            "ups_standard" => "UPS Standard®",
+//            "ups_next_day_air_early_am" => "UPS Next Day Air® Early",
+//            "ups_2nd_day_air_am" => "UPS 2nd Day Air AM®",
+//            "ups_3_day_select" => "UPS 3 Day Select®",
+//        ];
+//
+//        $international = [
+//            "ups_worldwide_express" => "UPS Worldwide Express®",
+//            "ups_worldwide_expedited" => "UPS Worldwide Expedited®",
+//            "ups_worldwide_saver" => "UPS Worldwide Saver®",
+//            "ups_standard_international" => "UPS Standard®",
+//            "ups_ground_international" => "UPS Ground® (International)",
+//            "ups_worldwide_express_plus" => "UPS Worldwide Express Plus®",
+//        ];
+
         return array_merge(self::getProvidersCommonQuoteSettings(), array(
                 'markups' =>
                     array(
-                        'shopify_UPS_Ground_mark' => NULL,
-                        'shopify_UPS_2nd_Day_AM_mark' => NULL,
-                        'shopify_UPS_2nd_Day_PM_mark' => NULL,
-                        'shopify_UPS_3_Day_Select_mark' => NULL,
-                        'shopify_UPS_Next_Day_Air_mark' => NULL,
-                        'shopify_UPS_worldwide_saver_mark' => NULL,
-                        'shopify_UPS_worldwide_express_mar' => NULL,
-                        'shopify_UPS_Next_Day_Early_AM_mark' => NULL,
-                        'shopify_UPS_Next_Day_Air_Saver_mark' => NULL,
-                        'shopify_UPS_standard_to_canada_mark' => NULL,
-                        'shopify_UPS_worldwide_expedited_mark' => NULL,
-                        'shopify_UPS_worldwide_express_plus_mark' => NULL,
-                        'shopify_UPS_Ground_with_Freight_Pricing_mark' => NULL,
+                        'shopify_shipeng_ups_ground_mark' => NULL,
+                        'shopify_shipeng_ups_2nd_day_air_mark' => NULL,
+                        'shopify_shipeng_ups_next_day_air_saver_mark' => NULL,
+                        'shopify_shipeng_ups_next_day_air_mark' => NULL,
+                        'shopify_shipeng_ups_standard_mark' => NULL,
+                        'shopify_shipeng_ups_next_day_air_early_am_mark' => NULL,
+                        'shopify_shipeng_ups_2nd_day_air_am_mark' => NULL,
+                        'shopify_shipeng_ups_3_day_select_mark' => NULL,
+                        'shopify_shipeng_ups_worldwide_express_mark' => NULL,
+                        'shopify_shipeng_ups_worldwide_expedited_mark' => NULL,
+                        'shopify_shipeng_ups_worldwide_saver_mark' => NULL,
+                        'shopify_shipeng_ups_standard_international_mark' => NULL,
+                        'shopify_shipeng_ups_ground_international_mark' => NULL,
+                        'shopify_shipeng_ups_worldwide_express_plus_mark' => NULL,
                     ),
                 'label_as' => NULL,
+
                 'services' =>
                     array(
                         'domestic' =>
                             array(
-                                'shopify_UPS_Ground' => true,
-                                'shopify_UPS_2nd_Day_AM' => true,
-                                'shopify_UPS_2nd_Day_PM' => true,
-                                'shopify_UPS_3_Day_Select' => true,
-                                'shopify_UPS_Next_Day_Air' => true,
-                                'shopify_UPS_Next_Day_Early_AM' => true,
-                                'shopify_UPS_Next_Day_Air_Saver' => true,
+                                'shopify_shipeng_ups_ground' => true,
+                                'shopify_shipeng_ups_2nd_day_air' => true,
+                                'shopify_shipeng_ups_next_day_air_saver' => true,
+                                'shopify_shipeng_ups_next_day_air' => true,
+                                'shopify_shipeng_ups_standard' => true,
+                                'shopify_shipeng_ups_next_day_air_early_am' => true,
+                                'shopify_shipeng_ups_2nd_day_air_am' => true,
+                                'shopify_shipeng_ups_3_day_select' => true,
                             ),
                         'international' =>
                             array(
-                                'ups_worldwide_saver' => true,
-                                'ups_worldwide_express' => true,
-                                'ups_standard_to_canada' => true,
-                                'ups_worldwide_expedited' => true,
-                                'ups_worldwide_express_plus' => true,
+                                'shopify_shipeng_ups_worldwide_express' => true,
+                                'shopify_shipeng_ups_worldwide_expedited' => true,
+                                'shopify_shipeng_ups_worldwide_saver' => true,
+                                'shopify_shipeng_ups_standard_international' => true,
+                                'shopify_shipeng_ups_ground_international' => true,
+                                'shopify_shipeng_ups_worldwide_express_plus' => true,
                             ),
                     ),
                 'handling_fee' => NULL,

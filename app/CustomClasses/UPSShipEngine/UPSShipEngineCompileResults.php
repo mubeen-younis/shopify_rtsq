@@ -161,25 +161,27 @@ class UPSShipEngineCompileResults extends UPSShipEngine
         $locId = $params['locId'];
         $originAndItems = $params['originAndItems'];
         $serviceCode = $serviceDetail->service_code ?? null;
-        if (blank($serviceCode)) {
+        $serviceName = $this->upsShipEServiceNameByCode($serviceCode);
+        if (blank($serviceCode) || blank($serviceName)) {
             return [];
         }
-        $boxesFee = $params['boxesFee'] ?? 0;
-        $rateSource = $this->connectionSettings['rate_source'] ?? 1;
 
+        $prefixedCode = "shopify_shipeng_" . $serviceCode;
+        $boxesFee = $params['boxesFee'] ?? 0;
+        
         $skipService = $this->skipService($serviceDetail, $serviceCode, $this->isShipmentHazardous);//we  need to skip this service
         if ($skipService) {
             return [];
         }
+
         $price = $this->getPrice($serviceDetail);
-        $currencyCode = $this->getCurrencyCode($serviceCode, $rateSource, $serviceDetail);
-        $price = $this->addCarrierServiceMarkupVal($price, $serviceCode);
+        $currencyCode = $this->getCurrencyCode($serviceCode);
+        $price = $this->addCarrierServiceMarkupVal($price, $prefixedCode);
         /*Adding boxes fee in quotes*/
         $price = $price + $boxesFee;
-        $price = $serviceCode != 'GFP' ? $this->addHazardousFee($serviceCode, $price, $this->isShipmentHazardous, $this->quoteSettings) : $price;
-        dd(33, $serviceCode, $activeServices);
-        if (in_array($serviceCode, $activeServices)) {
-            $serviceName = $this->getServiceName($serviceCode);
+        $price = $this->addHazardousFee($serviceCode, $price, $this->isShipmentHazardous, $this->quoteSettings);
+        if (in_array($prefixedCode, $activeServices)) {
+
             $price = $this->addHandlingFee($price, $this->quoteSettings['handling_fee'] ?? 0);
             $transitDate = $this->getDeliveryEstimates($serviceDetail);
             $description = $this->isResidential ? 'with residential delivery' : null;
@@ -212,18 +214,6 @@ class UPSShipEngineCompileResults extends UPSShipEngine
     {
         return !empty(optional($serviceDetail)->shipping_amount->currency) ? strtoupper($serviceDetail->shipping_amount->currency) : "USD";
 
-    }
-
-    public function getServiceName($serviceCode)
-    {
-        $serviceName = '';
-        /* Assign service name */
-        if ($serviceCode != 'GFP') {
-            $serviceName = $this->upsServiceNameByCode($serviceCode);
-        } elseif ($serviceCode == 'GFP') {
-            $serviceName = 'UPS Ground with Freight Pricing';
-        }
-        return $serviceName;
     }
 
 
@@ -272,10 +262,16 @@ class UPSShipEngineCompileResults extends UPSShipEngine
     }
 
 
-    public function addCarrierServiceMarkupVal($monetaryValue, $serviceCode)
+    /**
+     * Adds carrier service markup value
+     * @param $monetaryValue
+     * @param $prefixedCode
+     * @return float
+     */
+    public function addCarrierServiceMarkupVal($monetaryValue, $prefixedCode)
     {
 
-        $markupVal = $this->upsCarrierServiceMarkupVal($serviceCode, $this->quoteSettings['markups']);
+        $markupVal = $this->upsCarrierServiceMarkupVal($prefixedCode, $this->quoteSettings['markups']);
         if (isset($markupVal) && $markupVal != null) {
             $price = $this->addMarkUpFee($monetaryValue, $markupVal);
         } else {
@@ -346,206 +342,66 @@ class UPSShipEngineCompileResults extends UPSShipEngine
     }
 
 
-    public
-    function upsServiceNameByCode($code)
+    /**
+     * Returns ups shipengine service name by code
+     * @param $code
+     * @return string|null
+     */
+    public function upsShipEServiceNameByCode($code)
     {
+        $upsShipEngineServices = [
+            "ups_ground" => "UPS Ground®",
+            "ups_2nd_day_air" => "UPS 2nd Day Air®",
+            "ups_next_day_air_saver" => "UPS Next Day Air Saver®",
+            "ups_next_day_air" => "UPS Next Day Air®",
+            "ups_standard" => "UPS Standard®",
+            "ups_next_day_air_early_am" => "UPS Next Day Air® Early",
+            "ups_2nd_day_air_am" => "UPS 2nd Day Air AM®",
+            "ups_3_day_select" => "UPS 3 Day Select®",
+            "ups_worldwide_express" => "UPS Worldwide Express®",
+            "ups_worldwide_expedited" => "UPS Worldwide Expedited®",
+            "ups_worldwide_saver" => "UPS Worldwide Saver®",
+            "ups_standard_international" => "UPS Standard®",
+            "ups_ground_international" => "UPS Ground® (International)",
+            "ups_worldwide_express_plus" => "UPS Worldwide Express Plus®",
+        ];
+        return $upsShipEngineServices[$code] ?? null;
 
-        $serviceName = '';
-        switch ($code) {
-            case '14':
-                $serviceName = 'UPS Next Day Air Early';
-                break;
-            case '01':
-                $serviceName = 'UPS Next Day Air';
-                break;
-            case '13':
-                $serviceName = 'UPS Next Day Air Saver';
-                break;
-            case '59':
-                $serviceName = 'UPS 2nd Day Air A.M.';
-                break;
-            case '02':
-                $serviceName = 'UPS 2nd Day Air';
-                break;
 
-            case '12':
-                $serviceName = 'UPS 3 Day Select';
-                break;
-            case '03':
-                $serviceName = 'UPS Ground';
-                break;
-            case '11':
-                $serviceName = 'UPS Standard';
-                break;
-            case '08':
-                $serviceName = 'UPS Worldwide Expedited';
-                break;
-            case '65':
-                $serviceName = 'UPS Worldwide Saver';
-                break;
-            case '07':
-                $serviceName = 'UPS Worldwide Express';
-                break;
-            case '54':
-                $serviceName = 'UPS Worldwide Express Plus';
-                break;
-            case '92':
-                $serviceName = 'UPS SurePost Less than 1LB';
-                break;
-            case '93':
-                $serviceName = 'UPS SurePost 1LB or greater';
-                break;
-            case '94':
-                $serviceName = 'UPS SurePost BPM';
-                break;
-            case '95':
-                $serviceName = 'UPS SurePost Media Mail';
-                break;
-        }
-
-        return $serviceName;
     }
 
     /**
      * Service markup
      * */
-    public
-    function upsCarrierServiceMarkupVal($code, $markup)
+    public function upsCarrierServiceMarkupVal($prefixedCode, $markup)
     {
+        return $markup[$prefixedCode . '_mark'] ?? 0;
 
-        $markupFee = 0;
-        switch ($code) {
-            case '14':
-                $markupFee = $markup['shopify_UPS_Next_Day_Early_AM_mark'] ?? 0;
-                break;
-            case '01':
-                $markupFee = $markup['shopify_UPS_Next_Day_Air_mark'] ?? 0;
-                break;
-            case '13':
-                $markupFee = $markup['shopify_UPS_Next_Day_Air_Saver_mark'] ?? 0;
-                break;
-            case '59':
-                $markupFee = $markup['shopify_UPS_2nd_Day_AM_mark'] ?? 0;
-                break;
-            case '02':
-                $markupFee = $markup['shopify_UPS_2nd_Day_PM_mark'] ?? 0;
-                break;
-
-            case '12':
-                $markupFee = $markup['shopify_UPS_3_Day_Select_mark'] ?? 0;
-                break;
-            case '03':
-                $markupFee = $markup['shopify_UPS_Ground_mark'] ?? 0;
-                break;
-            case '11':
-                $markupFee = $markup['ups_standard_to_canada_mark'] ?? 0;
-                break;
-            case '08':
-                $markupFee = $markup['ups_worldwide_expedited_mark'] ?? 0;
-                break;
-            case '65':
-                $markupFee = $markup['ups_worldwide_saver_mark'] ?? 0;
-                break;
-            case '07':
-                $markupFee = $markup['ups_worldwide_express_mark'] ?? 0;
-                break;
-            case '54':
-                $markupFee = $markup['ups_worldwide_express_plus_mark'] ?? 0;
-                break;
-            case '92':
-                $markupFee = $markup['shopify_UPS_SurePost_LT_1LB_mark'] ?? 0;
-                break;
-            case '93':
-                $markupFee = $markup['shopify_UPS_SurePost_EG_1LB_mark'] ?? 0;
-                break;
-            case '94':
-                $markupFee = $markup['shopify_UPS_SurePost_Bound_Printed_Matter_mark'] ?? 0;
-                break;
-            case '95':
-                $markupFee = $markup['shopify_UPS_SurePost_Media_mark'] ?? 0;
-                break;
-            case 'GFP':
-                $markupFee = $markup['shopify_UPS_Ground_with_Freight_Pricing_mark'] ?? 0;
-                break;
-        }
-
-        return $markupFee;
     }
 
 
+    /**
+     * @return array|int[]|string[]
+     */
     public function getActiveServices()
     {
-        $activeServices = [];
-        $allServices = $this->getAllServices();
-        if (isset($allServices['shopify_UPS_Ground_with_Freight_Pricing'])) {
-            $activeServices[] = 'GFP';
-        }
-        if (isset($allServices['shopify_UPS_Next_Day_Early_AM'])) {
-            $activeServices[] = '14';
-        }
-        if (isset($allServices['shopify_UPS_Next_Day_Air'])) {
-            $activeServices[] = '01';
-        }
-        if (isset($allServices['shopify_UPS_Next_Day_Air_Saver'])) {
-            $activeServices[] = '13';
-        }
-        if (isset($allServices['shopify_UPS_2nd_Day_AM'])) {
-            $activeServices[] = '59';
-        }
-        if (isset($allServices['shopify_UPS_2nd_Day_PM'])) {
-            $activeServices[] = '02';
-        }
-        if (isset($allServices['shopify_UPS_3_Day_Select'])) {
-            $activeServices[] = '12';
-        }
-        if (isset($allServices['shopify_UPS_Ground'])) {
-            $activeServices[] = '03';
-        }
-        if (isset($allServices['ups_standard_to_canada'])) {
-            $activeServices[] = '11';
-        }
-        if (isset($allServices['ups_worldwide_expedited'])) {
-            $activeServices[] = '08';
-        }
-        if (isset($allServices['ups_worldwide_saver'])) {
-            $activeServices[] = '65';
-        }
-        if (isset($allServices['ups_worldwide_express'])) {
-            $activeServices[] = '07';
-        }
-        if (isset($allServices['ups_worldwide_express_plus'])) {
-            $activeServices[] = '54';
-        }
-        if (isset($allServices['shopify_UPS_SurePost_LT_1LB'])) {
-            $activeServices[] = '92';
-        }
-        if (isset($allServices['shopify_UPS_SurePost_EG_1LB'])) {
-            $activeServices[] = '93';
-        }
-        if (isset($allServices['shopify_UPS_SurePost_Bound_Printed_Matter'])) {
-            $activeServices[] = '94';
-        }
-        if (isset($allServices['shopify_UPS_SurePost_Media'])) {
-            $activeServices[] = '95';
-        }
-        return $activeServices;
+        return $this->getAllActiveServices();
+
     }
 
-    public
-    function getAllServices()
+    /**
+     * @return array|int[]|string[]
+     */
+    public function getAllActiveServices()
     {
         $services = [];
         foreach ($this->quoteSettings['services'] as $service) {
             $services = array_merge($services, $service);
         }
-        $activeServices = ProvidersHelperTrait::getEnabledServices($services);
-        return array_flip($activeServices);
+        return array_values(ProvidersHelperTrait::getEnabledServices($services));
+        //return array_flip($activeServices);
     }
 
-    public function convertToCents($price)
-    {
-        return $price * 100;
-    }
 
     public function getBoxesFeeFromPackaging($locId)
     {

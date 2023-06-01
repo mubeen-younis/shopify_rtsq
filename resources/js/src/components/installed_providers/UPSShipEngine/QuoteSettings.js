@@ -16,26 +16,24 @@ import HazardousMaterial from "./../../../components//HazardousMaterial";
 import ContractServices from "./Services/ContractServices";
 import { percentageValue } from "../../../utils/helper";
 
-const prefix = "shopify_UPS_";
+const prefix = "shopify_shipeng_ups_";
 
 export const markups = {
-    [prefix + "Ground_mark"]: "",
-    [prefix + "2nd_Day_PM_mark"]: "",
-    [prefix + "2nd_Day_AM_mark"]: "",
-    [prefix + "Next_Day_Air_Saver_mark"]: "",
-    [prefix + "Next_Day_Air_mark"]: "",
-    [prefix + "Next_Day_Early_AM_mark"]: "",
-    [prefix + "3_Day_Select_mark"]: "",
-    [prefix + "standard_to_canada_mark"]: "",
+    [prefix + "ground_mark"]: "",
+    [prefix + "2nd_day_air_mark"]: "",
+    [prefix + "next_day_air_saver_mark"]: "",
+    [prefix + "next_day_air_mark"]: "",
+    [prefix + "standard_mark"]: "",
+    [prefix + "next_day_air_early_am_mark"]: "",
+    [prefix + "2nd_day_air_am_mark"]: "",
+    [prefix + "3_day_select_mark"]: "",
+    [prefix + "worldwide_express_mark"]: "",
     [prefix + "worldwide_expedited_mark"]: "",
     [prefix + "worldwide_saver_mark"]: "",
-    [prefix + "worldwide_express_mar"]: "",
     [prefix + "worldwide_express_plus_mark"]: "",
-    [prefix + "SurePost_LT_1LB_mark"]: "",
-    [prefix + "SurePost_EG_1LB_mark"]: "",
-    [prefix + "SurePost_Bound_Printed_Matter_mark"]: "",
-    [prefix + "SurePost_Media_mark"]: "",
-    [prefix + "Ground_with_Freight_Pricing_mark"]: "",
+    [prefix + "standard_international_mark"]: "",
+    [prefix + "ground_international_mark"]: "",
+    [prefix + "worldwide_express_plus_mark"]: "",
 };
 
 const initialSettings = {
@@ -78,7 +76,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                     <FormLayout>
                         <Stack vertical>
                             <h3>
-                                <b>UPS Services</b>
+                                <b>UPS via ShipEngine Services</b>
                             </h3>
                             <p>
                                 The services selected will display in the cart
@@ -139,4 +137,5 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
         )
     );
 }
+
 export default memo(Settings);

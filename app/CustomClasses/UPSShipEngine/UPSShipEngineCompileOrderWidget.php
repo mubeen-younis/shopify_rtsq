@@ -24,6 +24,8 @@ class UPSShipEngineCompileOrderWidget
     public static function formatOrderWidgetNotes($shipments, $extraParams = [])
     {
         return (new self())->makeOrderWidgetNotes($shipments, $extraParams);
+
+
     }
 
 
