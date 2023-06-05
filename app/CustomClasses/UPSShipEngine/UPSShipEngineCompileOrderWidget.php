@@ -21,7 +21,7 @@ class UPSShipEngineCompileOrderWidget
      * @param array $extraParams
      * @return array
      */
-    public static function formatOrderWidgetNotes($shipments, $extraParams = [])it s
+    public static function formatOrderWidgetNotes($shipments, $extraParams = [])
     {
         return (new self())->makeOrderWidgetNotes($shipments, $extraParams);
 
