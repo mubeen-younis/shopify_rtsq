@@ -49,32 +49,44 @@ class UPSShipEngine extends CarrierProviders
     }
 
 
+    /**
+     * Returns provider rates response
+     * @param $response
+     * @param $providerId
+     * @param $objectData
+     * @return array|mixed
+     */
     public static function getProviderRatesResponse($response, $providerId, $objectData)
     {
         return UPSShipEngineCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
+    /**
+     * Returns provider order widget data
+     * @param $orderData
+     * @param $extraParams
+     * @return array
+     */
+    public static function getProviderOrderWidgetData($orderData, $extraParams = [])
+    {
+        return UPSShipEngineCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
+    }
+
+
+    /**
+     * Return detail for order detail page
+     * @param $shipments
+     * @param $extraParams
+     * @return array
+     */
+    public static function getProviderOrderDetails($shipments, $extraParams)
+    {
+        return UPSShipEngineCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
+
+    }
+
     public static function defaultQuoteSettings()
     {
-//        $domestic = [
-//            "ups_ground" => "UPS Ground®",
-//            "ups_2nd_day_air" => "UPS 2nd Day Air®",
-//            "ups_next_day_air_saver" => "UPS Next Day Air Saver®",
-//            "ups_next_day_air" => "UPS Next Day Air®",
-//            "ups_standard" => "UPS Standard®",
-//            "ups_next_day_air_early_am" => "UPS Next Day Air® Early",
-//            "ups_2nd_day_air_am" => "UPS 2nd Day Air AM®",
-//            "ups_3_day_select" => "UPS 3 Day Select®",
-//        ];
-//
-//        $international = [
-//            "ups_worldwide_express" => "UPS Worldwide Express®",
-//            "ups_worldwide_expedited" => "UPS Worldwide Expedited®",
-//            "ups_worldwide_saver" => "UPS Worldwide Saver®",
-//            "ups_standard_international" => "UPS Standard®",
-//            "ups_ground_international" => "UPS Ground® (International)",
-//            "ups_worldwide_express_plus" => "UPS Worldwide Express Plus®",
-//        ];
 
         return array_merge(self::getProvidersCommonQuoteSettings(), array(
                 'markups' =>
