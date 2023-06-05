@@ -38,7 +38,8 @@ const useSubmit = () => {
                         connection_settings[key] === "") &&
                     key !== "third_party_account_number" &&
                     key !== "hub_id" &&
-                    key !== "client_secret"
+                    key !== "client_secret" &&
+                    key !== "ups_account_number"
                 ) {
                     if (field.toLowerCase().includes("api"))
                         str = field = "API " + field.toLowerCase().substring(3);

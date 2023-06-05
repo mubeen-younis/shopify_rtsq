@@ -56,14 +56,12 @@ class UpsSmallTestConnection
             // -------------Carrier Credentials------------- //
             'requestKey' => md5(time()),
             'sever_name' => $params['store_url'] ?? '',
-            'ups_username'        => $params['username'] ?? '',
-            'ups_password'        => $params['password'] ?? '',
-            'ups_license_key' 	  => $params['api_access_key'] ?? '',
-            'ups_account_number'  => $params['account_number'] ?? '',
             'dont_auth' => '1',
             'platform' => 'shopify',
         ];
-        Log::info('Ups Small Test Request : Parmas : '.jsonEncode($params) .'Request'. jsonEncode($data));
+        $data = array_merge($data, self::getAPICreds($params));
+
+        Log::info('Ups Small Test Request : Parmas : ' . jsonEncode($params) . 'Request' . jsonEncode($data));
 //
         $requestData = http_build_query($data);
 
@@ -73,5 +71,32 @@ class UpsSmallTestConnection
             'headers' => []
         ];
 
+    }
+
+    /**
+     * Added function for new ups api credentials
+     * @param $params
+     * @return array|string[]
+     */
+    public static function getAPICreds($params, $quotes = false)
+    {
+        $apiData = [];
+        if (isset($params['rate_source']) && $params['rate_source'] == 1) {
+            $apiData = ['ups_username' => $params['username'] ?? '',
+                'ups_password' => $params['password'] ?? '',
+                'ups_license_key' => $params['api_access_key'] ?? '',
+                'ups_account_number' => $params['account_number'] ?? ''];
+        }
+
+        if (isset($params['rate_source']) && $params['rate_source'] == 2) {
+            $apiData = [
+                'clientId' => $params['ups_client_id'] ?? '',
+                'clientSecret' => $params['ups_client_secret'] ?? '',
+                'ups_account_number' => $params['ups_account_number'] ?? '',
+                'ApiVersion' => '2.0',
+            ];
+        }
+
+        return $apiData;
     }
 }
