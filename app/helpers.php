@@ -208,6 +208,14 @@ if (!function_exists('nestedLowercase')) {
     }
 }
 
+if (!function_exists('hashedRequest')) {
+    function hashedRequest($requestArray)
+    {
+
+        return md5(jsonEncode($requestArray));
+    }
+}
+
 
 
 
