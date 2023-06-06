@@ -289,6 +289,7 @@ function ConnectionSettinngs() {
                                     }
                                     label="Account number"
                                     type="text"
+                                    maxLength={8}
                                     requiredIndicator
                                 />
                             </div>
@@ -303,6 +304,7 @@ function ConnectionSettinngs() {
                                 }
                                 label="Client ID"
                                 type="text"
+                                maxLength={100}
                                 requiredIndicator
                             />
 
@@ -316,6 +318,7 @@ function ConnectionSettinngs() {
                                 }
                                 label="Client secret"
                                 type="text"
+                                maxLength={100}
                                 requiredIndicator
                             />
                         </FormLayout>
