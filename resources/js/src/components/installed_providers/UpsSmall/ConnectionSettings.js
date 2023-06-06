@@ -107,7 +107,6 @@ function ConnectionSettinngs() {
                     rate_source: "2",
                 };
             }
-            console.log("data", data);
             const { settings, error, message } = submitHandler(data, testType);
 
             if (error) {
