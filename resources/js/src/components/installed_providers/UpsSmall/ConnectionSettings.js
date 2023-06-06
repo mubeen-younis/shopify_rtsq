@@ -39,7 +39,7 @@ const shopifyShippingInitialState = {
 
 function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
-        rate_source: 1,
+        rate_source: "1",
         nickname: "",
         account_number: "",
         username: "",
@@ -89,7 +89,7 @@ function ConnectionSettinngs() {
                     username,
                     password,
                     api_access_key,
-                    rate_source: 1,
+                    rate_source: "1",
                 };
             } else {
                 const {
@@ -104,10 +104,10 @@ function ConnectionSettinngs() {
                     ups_client_id,
                     ups_client_secret,
                     ups_account_number,
-                    rate_source: 2,
+                    rate_source: "2",
                 };
             }
-
+            console.log("data", data);
             const { settings, error, message } = submitHandler(data, testType);
 
             if (error) {
@@ -187,11 +187,11 @@ function ConnectionSettinngs() {
                         options={[
                             {
                                 label: "Legacy API",
-                                value: 1,
+                                value: "1",
                             },
                             {
-                                label: "New UPS API",
-                                value: 2,
+                                label: "New API",
+                                value: "2",
                             },
                         ]}
                         onChange={(value) => {
@@ -199,7 +199,7 @@ function ConnectionSettinngs() {
                                 ...settingsState,
                                 rate_source: value,
                             });
-                            setFormType(+value);
+                            setFormType(value);
                         }}
                         style={selectStyles}
                     />
@@ -281,18 +281,31 @@ function ConnectionSettinngs() {
                         <FormLayout>
                             <div style={afterNickname}>
                                 <TextField
-                                    value={settingsState.ups_client_id}
+                                    value={settingsState.ups_account_number}
                                     onChange={(value) =>
                                         setSettingsState({
                                             ...settingsState,
-                                            ups_client_id: value,
+                                            ups_account_number: value,
                                         })
                                     }
-                                    label="Client id"
+                                    label="Account number"
                                     type="text"
                                     requiredIndicator
                                 />
                             </div>
+
+                            <TextField
+                                value={settingsState.ups_client_id}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        ups_client_id: value,
+                                    })
+                                }
+                                label="Client ID"
+                                type="text"
+                                requiredIndicator
+                            />
 
                             <TextField
                                 value={settingsState.ups_client_secret}
@@ -305,17 +318,6 @@ function ConnectionSettinngs() {
                                 label="Client secret"
                                 type="text"
                                 requiredIndicator
-                            />
-                            <TextField
-                                value={settingsState.ups_account_number}
-                                onChange={(value) =>
-                                    setSettingsState({
-                                        ...settingsState,
-                                        ups_account_number: value,
-                                    })
-                                }
-                                label="Account number"
-                                type="text"
                             />
                         </FormLayout>
                     )}
