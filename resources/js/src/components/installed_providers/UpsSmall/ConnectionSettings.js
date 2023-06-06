@@ -139,6 +139,14 @@ function ConnectionSettinngs() {
         ]
     );
 
+    const selectStyles = {
+        marginBottom: "20px !important",
+    };
+
+    const afterNickname = {
+        marginTop: "2em",
+    };
+
     return connectionSettings ? (
         <Fragment>
             <Banner status="info">
@@ -210,8 +218,8 @@ function ConnectionSettinngs() {
                     />
 
                     {formType == 1 && (
-                        <>
-                            <FormLayout>
+                        <FormLayout>
+                            <div style={afterNickname}>
                                 <TextField
                                     value={settingsState.account_number}
                                     onChange={(value) =>
@@ -224,54 +232,54 @@ function ConnectionSettinngs() {
                                     type="text"
                                     requiredIndicator
                                 />
+                            </div>
 
-                                <FormLayout.Group condensed>
-                                    <TextField
-                                        value={settingsState.username}
-                                        onChange={(value) =>
-                                            setSettingsState({
-                                                ...settingsState,
-                                                username: value,
-                                            })
-                                        }
-                                        label="Username"
-                                        type="text"
-                                        requiredIndicator
-                                    />
-
-                                    <TextField
-                                        value={settingsState.password}
-                                        onChange={(value) =>
-                                            setSettingsState({
-                                                ...settingsState,
-                                                password: value,
-                                            })
-                                        }
-                                        label="Password"
-                                        type="password"
-                                        requiredIndicator
-                                    />
-                                </FormLayout.Group>
-
+                            <FormLayout.Group condensed>
                                 <TextField
-                                    value={settingsState.api_access_key}
+                                    value={settingsState.username}
                                     onChange={(value) =>
                                         setSettingsState({
                                             ...settingsState,
-                                            api_access_key: value,
+                                            username: value,
                                         })
                                     }
-                                    label="API access key"
+                                    label="Username"
                                     type="text"
                                     requiredIndicator
                                 />
-                            </FormLayout>
-                        </>
+
+                                <TextField
+                                    value={settingsState.password}
+                                    onChange={(value) =>
+                                        setSettingsState({
+                                            ...settingsState,
+                                            password: value,
+                                        })
+                                    }
+                                    label="Password"
+                                    type="password"
+                                    requiredIndicator
+                                />
+                            </FormLayout.Group>
+
+                            <TextField
+                                value={settingsState.api_access_key}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        api_access_key: value,
+                                    })
+                                }
+                                label="API access key"
+                                type="text"
+                                requiredIndicator
+                            />
+                        </FormLayout>
                     )}
 
                     {formType == 2 && (
-                        <Fragment>
-                            <FormLayout>
+                        <FormLayout>
+                            <div style={afterNickname}>
                                 <TextField
                                     value={settingsState.ups_client_id}
                                     onChange={(value) =>
@@ -284,32 +292,32 @@ function ConnectionSettinngs() {
                                     type="text"
                                     requiredIndicator
                                 />
+                            </div>
 
-                                <TextField
-                                    value={settingsState.ups_client_secret}
-                                    onChange={(value) =>
-                                        setSettingsState({
-                                            ...settingsState,
-                                            ups_client_secret: value,
-                                        })
-                                    }
-                                    label="Client secret"
-                                    type="text"
-                                    requiredIndicator
-                                />
-                                <TextField
-                                    value={settingsState.ups_account_number}
-                                    onChange={(value) =>
-                                        setSettingsState({
-                                            ...settingsState,
-                                            ups_account_number: value,
-                                        })
-                                    }
-                                    label="Account number"
-                                    type="text"
-                                />
-                            </FormLayout>
-                        </Fragment>
+                            <TextField
+                                value={settingsState.ups_client_secret}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        ups_client_secret: value,
+                                    })
+                                }
+                                label="Client secret"
+                                type="text"
+                                requiredIndicator
+                            />
+                            <TextField
+                                value={settingsState.ups_account_number}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        ups_account_number: value,
+                                    })
+                                }
+                                label="Account number"
+                                type="text"
+                            />
+                        </FormLayout>
                     )}
 
                     <FormLayout.Group>
@@ -369,9 +377,5 @@ function ConnectionSettinngs() {
         </div>
     );
 }
-
-const selectStyles = {
-    marginBottom: "20px !important",
-};
 
 export default memo(ConnectionSettinngs);

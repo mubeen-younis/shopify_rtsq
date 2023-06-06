@@ -177,9 +177,6 @@ class UpsSmallCompileResults extends UpsSmall
         if (in_array($serviceCode, $activeServices)) {
             $serviceName = $this->getServiceName($serviceCode);
             // $price = $this->convertToCents($price);
-            if ($serviceCode != 'GFP') {
-                $price = $rateSource != 2 ? $price : $this->getDiscountForShopifyShipping($price, $serviceDetail->RatedShipment->Service->Code);
-            }
             $price = $this->addHandlingFee($price, $this->quoteSettings['handling_fee'] ?? 0);
             $transitDate = $this->getDeliveryEstimates($serviceDetail);
             $description = $this->isResidential ? 'with residential delivery' : null;
@@ -230,7 +227,7 @@ class UpsSmallCompileResults extends UpsSmall
                 &&
                 (isset($this->quoteSettings['negotiated_rates']) && $this->quoteSettings['negotiated_rates'] == 1)
 
-            ) ? optional($serviceDetail)->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->MonetaryValue ?? 0 : ($serviceDetail->TotalCharges->MonetaryValue ?? 0);
+            ) ? optional($serviceDetail)->NegotiatedRateCharges->TotalCharge->MonetaryValue ?? 0 : ($serviceDetail->TotalCharges->MonetaryValue ?? 0);
 
         } elseif ($serviceCode == 'GFP') {
             /* UPS Ground with Freight Pricing */
@@ -262,16 +259,22 @@ class UpsSmallCompileResults extends UpsSmall
         return $currencyCode;
     }
 
+    /**
+     * Returns currency code for new API
+     * @param $serviceCode
+     * @param $serviceDetail
+     * @return string
+     */
     public function getCurrencyCodeNewApi($serviceCode, $serviceDetail)
     {
         $currencyCode = "USD";
         if ($serviceCode != 'GFP') {
             $currencyCode = (
-            isset($serviceDetail->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->CurrencyCode))
+            isset($serviceDetail->NegotiatedRateCharges->TotalCharge->CurrencyCode))
             &&
             (isset($this->quoteSettings['negotiated_rates']) && $this->quoteSettings['negotiated_rates'] == 1)
-                ? $serviceDetail->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->CurrencyCode :
-                ($serviceDetail->RatedShipment->TotalCharges->CurrencyCode ?? $currencyCode);
+                ? $serviceDetail->NegotiatedRateCharges->TotalCharge->CurrencyCode :
+                ($serviceDetail->TotalCharges->MonetaryValue ?? $currencyCode);
 
         } elseif ($serviceCode == 'GFP') {
             /* UPS Ground with Freight Pricing */
@@ -390,8 +393,7 @@ class UpsSmallCompileResults extends UpsSmall
     }
 
 
-    public
-    function getDeliveryEstimates($serviceDetail)
+    public function getDeliveryEstimates($serviceDetail)
     {
         /**
          * Delivery estimation changed to date from days count
