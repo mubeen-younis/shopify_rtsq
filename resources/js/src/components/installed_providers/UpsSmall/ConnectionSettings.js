@@ -183,11 +183,11 @@ function ConnectionSettinngs() {
                         value={settingsState.rate_source}
                         options={[
                             {
-                                label: "Use my UPS account (Legacy API)",
+                                label: "Legacy API",
                                 value: "1",
                             },
                             {
-                                label: "Use my UPS account (New API)",
+                                label: "New API",
                                 value: "2",
                             },
                         ]}
