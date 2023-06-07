@@ -39,7 +39,7 @@ const shopifyShippingInitialState = {
 
 function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
-        rate_source: "1",
+        rate_source: "2",
         nickname: "",
         account_number: "",
         username: "",
@@ -64,10 +64,8 @@ function ConnectionSettinngs() {
                 ...prevState,
                 ...connectionSettings,
             }));
-            console.log("connectionSettings", connectionSettings);
-            console.log("rate_source", connectionSettings.rate_source);
 
-            setFormType(connectionSettings?.rate_source || 1);
+            setFormType(connectionSettings?.rate_source || 2);
         }
     }, [connectionSettings]);
 
