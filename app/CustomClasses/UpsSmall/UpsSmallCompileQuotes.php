@@ -113,21 +113,25 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
         $requestData = array_merge($requestData, $cutOffDetails);
         $activeServices = self::getActiveServices($requestData);
         $requestData = array_merge($requestData, $activeServices);
+        Log::info('UPS Small request data before http build' . jsonEncode($requestData));
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
     }
 
+    /**
+     * Returns credential details for ups
+     * @return array|string[]
+     */
     public static function getCredentialDetails()
     {
+        // -------------Carrier Credentials------------- //
         $cred = [];
         if (self::$connectionSettings['rate_source'] == 2) {
-            $cred['ups_small_pkg_username'] = 'pbirkhead';
-            $cred['ups_small_pkg_password'] = '3n1Tur3#1';
-            $cred['ups_small_pkg_authentication_key'] = 'FD01386C3AEBAFB5';
-            $cred['ups_small_pkg_account_number'] = 'Y26R65';
+            $cred['clientId'] = self::$connectionSettings['ups_client_id'] ?? '';
+            $cred['clientSecret'] = self::$connectionSettings['ups_client_secret'] ?? '';
+            $cred['ups_small_pkg_account_number'] = self::$connectionSettings['ups_account_number'] ?? '';
+            $cred['ApiVersion'] = '2.0';
         } else {
-
-            // -------------Carrier Credentials------------- //
             $cred['ups_small_pkg_username'] = self::$connectionSettings['username'] ?? '';
             $cred['ups_small_pkg_password'] = self::$connectionSettings['password'] ?? '';
             $cred['ups_small_pkg_authentication_key'] = self::$connectionSettings['api_access_key'] ?? '';
