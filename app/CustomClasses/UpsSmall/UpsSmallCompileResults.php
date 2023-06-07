@@ -92,7 +92,7 @@ class UpsSmallCompileResults extends UpsSmall
             $this->isShipmentHazardous = data_get($allOriginAndItems, $locId . '.location_info.is_hazardous', false);
             $activeServices = $this->getActiveServices();
             $ratesResponse = jsonDecode($upsRates);
-            $upsRates = $this->connectionSettings['rate_source'] == 1 ? optional($ratesResponse)->ups_rate : optional($ratesResponse)->q;
+            $upsRates = isset($this->connectionSettings['rate_source']) && $this->connectionSettings['rate_source'] == 2 ? optional($ratesResponse)->q : optional($ratesResponse)->ups_rate;
 
             $servicesArr = [];
             $boxesFee = $this->getBoxesFeeFromPackaging($locId);
