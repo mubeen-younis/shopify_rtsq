@@ -239,6 +239,12 @@ class UpsSmallCompileResults extends UpsSmall
     }
 
 
+    /**
+     * Returns currency code for Old api
+     * @param $serviceCode
+     * @param $serviceDetail
+     * @return string
+     */
     public function getCurrencyCode($serviceCode, $serviceDetail)
     {
         $currencyCode = "USD";
@@ -393,6 +399,11 @@ class UpsSmallCompileResults extends UpsSmall
     }
 
 
+    /**
+     * Returns delivery estimates
+     * @param $serviceDetail
+     * @return string
+     */
     public function getDeliveryEstimates($serviceDetail)
     {
         /**
