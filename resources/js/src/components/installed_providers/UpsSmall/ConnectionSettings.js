@@ -99,9 +99,9 @@ function ConnectionSettinngs() {
 
                 data = {
                     nickname,
+                    ups_account_number,
                     ups_client_id,
                     ups_client_secret,
-                    ups_account_number,
                     rate_source: "2",
                 };
             }
