@@ -33,6 +33,8 @@ class StoreAddons extends Model
                 $addonId = Addons::getSbsAddonId();
             }
 
+            $additionalSettings['opt_mode'] = $params['opt_mode'] ?? d;
+
             if (blank($sbsAddOn)) {
                 $sbsAddOn = new self();
                 $sbsAddOn->uuid = Str::orderedUuid()->toString();
@@ -43,6 +45,7 @@ class StoreAddons extends Model
             $sbsAddOn->status = $params['status'] ?? 0;
             $sbsAddOn->store_id = $params['store_id'];
             $sbsAddOn->addon_id = $addonId;
+            $sbsAddOn->additional_settings = jsonEncode($additionalSettings);
             $sbsAddOn->save();
             return arrayOfResponse(false, 'Updated Successfully', ['uuid' => $sbsAddOn->uuid]);
         } catch (\Exception $exception) {
@@ -91,6 +94,7 @@ class StoreAddons extends Model
 
 
     /**
+     * Returns sbs addon details
      * @param $storeId
      * @return array
      */
@@ -102,9 +106,16 @@ class StoreAddons extends Model
             ->select('store_addons.id', 'store_addons.notification_email_address', 'store_addons.status', 'store_addons.store_id', 'store_addons.is_notified', 'addons.name', 'addons.code', 'addons.description', 'addons.usage_charge', 'addons.usage_charge_desc')
             ->first())
             ->toArray();
+
         if (blank($sbsAddOn)) {
             return [];
         }
+
+        if (!blank($sbsAddOn) && !empty($sbsAddOn['additional_settings'])) {
+            $sbsAddOn = array_merge($sbsAddOn, jsonDecode($sbsAddOn['additional_settings'], true));
+        }
+
+
         return $sbsAddOn;
 
     }

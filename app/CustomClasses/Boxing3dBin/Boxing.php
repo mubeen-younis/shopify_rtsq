@@ -33,6 +33,8 @@ class Boxing
     public $canadaPostBoxes;
     public $otherSmallProviders;
 
+    public $optimizationMode;
+
 
     public function __construct()
     {
@@ -50,6 +52,7 @@ class Boxing
         $this->uspsActiveServices = [];
         $this->canadaPostBoxes = [];
         $this->otherSmallProviders = false;
+        $this->optimizationMode = Constant::DEF_PKGING_MODE;
     }
 
 
@@ -62,6 +65,7 @@ class Boxing
         $this->originWithItems = $objectData['originWithItems'];
         $this->storeAddonId = $objectData['installedAddons']['sbs']['id'];
         $this->perTransactionCharge = $objectData['installedAddons']['sbs']['usage_charge'];
+        $this->optimizationMode = $objectData['installedAddons']['sbs']['opt_mode'] ?? $this->optimizationMode;
         $this->shopId = $objectData['shopId'];
         $this->setStoreBoxes();
         if (blank($this->storeBoxes)) {

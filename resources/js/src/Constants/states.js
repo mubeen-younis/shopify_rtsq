@@ -92,12 +92,6 @@ const STATES = {
         fee: "",
         available: true,
     },
-    boxSizesSettings: {
-        status: 0,
-        current_usage: "",
-        capped_amount: 60,
-        notification_email_address: "",
-    },
 };
 
 export default STATES;
