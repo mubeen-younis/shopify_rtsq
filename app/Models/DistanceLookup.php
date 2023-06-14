@@ -27,7 +27,8 @@ class DistanceLookup extends Model
     {
         $toBeInserted = [];
         foreach ($combinations as $key => $combination) {
-            $distance = optional(reset($distanceData->rows[$key]->elements))->distance ?? null;
+            $distanceElements = $distanceData->rows[$key]->elements ?? [];
+            $distance = optional(reset($distanceElements))->distance ?? null;
             if (!blank($distance)) {
                 $toBeInserted[] = [
                     'origin_zip' => $combination['origin_zip'],
