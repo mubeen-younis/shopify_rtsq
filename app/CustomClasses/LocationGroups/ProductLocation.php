@@ -175,8 +175,9 @@ class ProductLocation
                 Log::info('Distances ' . jsonEncode($distances) . "Warehouses " . jsonEncode($warehouses));
                 $minDistanceOrigin = $distances->where('distance_m', $distances->min('distance_m'))->first();
                 $minOriginZip = $minDistanceOrigin['origin_zip'] ?? "";
-                $nearestWarehouse = $warehouses->where('zip_code', $minDistanceOrigin['origin_zip'])->first();
-                if (blank($minOriginZip) || $nearestWarehouse) {
+                $nearestWarehouse = $warehouses->where('zip_code', $minOriginZip)->first();
+
+                if (blank($minOriginZip) || blank($nearestWarehouse)) {
                     $nearestWarehouse = $warehouses->first();
                     $nearestWarehouse->miles = null;
                     $nearestWarehouse->metres = null;
