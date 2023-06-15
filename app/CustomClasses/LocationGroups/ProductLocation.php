@@ -169,12 +169,21 @@ class ProductLocation
                 Log::info('Exception on getting nearest address ' . jsonEncode($exception->getTraceAsString()));
                 $distances = null;
             }
+            
             if (!blank($distances)) {
                 $distances = collect($distances);
                 $minDistanceOrigin = $distances->where('distance_m', $distances->min('distance_m'))->first();
+                $minOriginZip = $minDistanceOrigin['origin_zip'] ?? "";
                 $nearestWarehouse = $warehouses->where('zip_code', $minDistanceOrigin['origin_zip'])->first();
-                $nearestWarehouse->miles = !empty($minDistanceOrigin['distance_mi']) ? removeString($minDistanceOrigin['distance_mi']) : null;
-                $nearestWarehouse->metres = !empty($minDistanceOrigin['distance_m']) ? removeString($minDistanceOrigin['distance_m']) : null;
+                if (blank($minOriginZip) || $nearestWarehouse) {
+                    $nearestWarehouse = $warehouses->first();
+                    $nearestWarehouse->miles = null;
+                    $nearestWarehouse->metres = null;
+                } else {
+                    $nearestWarehouse->miles = !empty($minDistanceOrigin['distance_mi']) ? removeString($minDistanceOrigin['distance_mi']) : null;
+                    $nearestWarehouse->metres = !empty($minDistanceOrigin['distance_m']) ? removeString($minDistanceOrigin['distance_m']) : null;
+                }
+
 
             } else {
                 $nearestWarehouse = $warehouses->first();
