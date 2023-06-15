@@ -12,7 +12,6 @@ import {
     Loading,
     Page,
     RadioButton,
-    LegacyStack,
 } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "./../../Actions/Locations";
 import { useDispatch, useSelector } from "react-redux";
@@ -408,6 +407,44 @@ const BoxSizing = () => {
                                 </Stack>
                             </Stack.Item>
                         </Stack>
+                        <div style={{ marginTop: "3rem" }}>
+                            <Stack distribution="leading" alignment="baseline">
+                                <Stack.Item>Optimization mode</Stack.Item>
+                                <Stack.Item>
+                                    <RadioButton
+                                        label="Accounts are disabled"
+                                        helpText="Customers will only be able to check out as guests."
+                                        checked={
+                                            state?.opt_mode ===
+                                            "bins_utilization"
+                                        }
+                                        id="bins_utilization"
+                                        name="opt_mode"
+                                        onChange={() =>
+                                            handleStateChange(
+                                                "opt_mode",
+                                                "bins_utilization"
+                                            )
+                                        }
+                                    />
+                                    <RadioButton
+                                        label="Accounts are optional"
+                                        helpText="Customers will be able to check out with a customer account or as a guest."
+                                        id="bins_number"
+                                        name="opt_mode"
+                                        checked={
+                                            state?.opt_mode === "bins_number"
+                                        }
+                                        onChange={() =>
+                                            handleStateChange(
+                                                "opt_mode",
+                                                "bins_number"
+                                            )
+                                        }
+                                    />
+                                </Stack.Item>
+                            </Stack>
+                        </div>
 
                         <Stack distribution="trailing" alignment="center">
                             <Button

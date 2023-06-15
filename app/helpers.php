@@ -216,6 +216,13 @@ if (!function_exists('hashedRequest')) {
     }
 }
 
+if (!function_exists('removeAllSpaces')) {
+    function removeAllSpaces($string)
+    {
+        return str_replace(' ', '', $string);
+    }
+}
+
 
 
 

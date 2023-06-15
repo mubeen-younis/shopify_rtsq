@@ -47,6 +47,7 @@ export const saveBoxSizesSettings =
                 capped_amount: settings.capped_amount,
                 notification_email_address: settings.notification_email_address,
                 store_url,
+                opt_mode: settings?.opt_mode,
             };
 
             const { data } = await axios.post(
