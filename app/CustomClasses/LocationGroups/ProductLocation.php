@@ -169,9 +169,10 @@ class ProductLocation
                 Log::info('Exception on getting nearest address ' . jsonEncode($exception->getTraceAsString()));
                 $distances = null;
             }
-            
+
             if (!blank($distances)) {
                 $distances = collect($distances);
+                Log::info('Distances ' . jsonEncode($distances) . "Warehouses " . jsonEncode($warehouses));
                 $minDistanceOrigin = $distances->where('distance_m', $distances->min('distance_m'))->first();
                 $minOriginZip = $minDistanceOrigin['origin_zip'] ?? "";
                 $nearestWarehouse = $warehouses->where('zip_code', $minDistanceOrigin['origin_zip'])->first();
