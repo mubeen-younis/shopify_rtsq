@@ -53,21 +53,28 @@ class PalletPackaging
             return ['error' => Constant::SEVERE_BOXING_ERROR, 'message' => 'No Pallets are there for shop ID' . $this->shopId];
         }
         $this->setPackagingRequest();
+
         // Checking if the request of boxing is already in DB and with the specified time frame
-        $cachedFormattedResponse = $this->getCachedResponse($this->packagingRequest, $this->shopId, 2);
-        if (!blank($cachedFormattedResponse)) {
-            return $cachedFormattedResponse;
+        if (!blank($this->packagingRequest) && blank($this->finalBoxesForWs)) {
+            $cachedFormattedResponse = $this->getCachedResponse($this->packagingRequest, $this->shopId, 2);
+            if (!blank($cachedFormattedResponse)) {
+                return $cachedFormattedResponse;
+            }
         }
+
 
         $this->getAndSet3dBinResponse();
 
         // Storing cached response in DB to get later if the request matches
-        $this->storeCachedResponseInDB([
-            'payload' => $this->packagingRequest,
-            'response' => $this->finalBoxesForWs,
-            'type' => 2,
-            'store_id' => $this->shopId,
-        ]);
+        if (!blank($this->packagingRequest)) {
+            $this->storeCachedResponseInDB([
+                'payload' => $this->packagingRequest,
+                'response' => $this->finalBoxesForWs,
+                'type' => 2,
+                'store_id' => $this->shopId,
+            ]);
+        }
+
 
         return $this->finalBoxesForWs;
     }

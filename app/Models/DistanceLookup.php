@@ -11,9 +11,15 @@ class DistanceLookup extends Model
 
     protected $table = "distance_lookup";
 
+    /**
+     * Returns cached distance base data
+     * @param $originZip
+     * @param $destinationZip
+     * @return array
+     */
     public static function getDistanceData($originZip, $destinationZip)
     {
-        $distanceRows = DistanceLookup::where(['origin_zip' => $originZip, 'destination_zip' => $destinationZip])->first();
+        $distanceRows = DistanceLookup::where(['origin_zip' => removeAllSpaces($originZip), 'destination_zip' => removeAllSpaces($destinationZip)])->first();
 
         if (!blank($distanceRows)) {
             DistanceLookup::where('id', $distanceRows['id'])->increment('lookup_count');
@@ -23,6 +29,12 @@ class DistanceLookup extends Model
 
     }
 
+    /**
+     * Insert distance base records DB
+     * @param $distanceData
+     * @param $combinations
+     * @return array
+     */
     public static function insertDistanceData($distanceData, $combinations)
     {
         $toBeInserted = [];

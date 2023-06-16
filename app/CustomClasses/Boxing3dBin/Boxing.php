@@ -301,7 +301,7 @@ class Boxing
     public function getCommonParmeters()
     {
         return [
-            'optimization_mode' => 'bins_utilization',
+            'optimization_mode' => $this->optimizationMode,
             'images_background_color' => '255,255,255',
             'images_bin_border_color' => '59,59,59',
             'images_bin_fill_color' => '230,230,230',
