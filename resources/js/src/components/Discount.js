@@ -26,7 +26,7 @@ const option1 = (
 				preferredPosition='mostSpace'
 				content='Choose this option if you don’t have negotiated LTL freight rates with FedEx and
 		instead receive an incentive discount. To verify, sign into FedEx.com and retrieve an LTL freight quote. Under
-		the rate estimates will be a note with the heading, “More information about your results:�? The note will
+		the rate estimates will be a note with the heading, “More information about your results? The note will
 		confirm that your rates are not negotiated, and identify the incentive discount used to generate the rate
 		estimates. Enter the incentive discount as an integer into the app settings. Otherwise the rates returned to
 		the shopping cart will be list price. Sixty (60) percent is a common incentive discount.'>
