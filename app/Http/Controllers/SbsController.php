@@ -11,6 +11,7 @@ use App\Models\BoxSizes;
 use App\Models\PackagingCache;
 use App\Models\ProductSettings;
 use App\Models\StoreAddons;
+use App\Models\UpdateBoxVariant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
@@ -137,11 +138,15 @@ class SbsController extends Controller
      */
     public function getProductBoxesDetail($shop)
     {
+
         $multiBoxProductsArr = [];
         $multiBoxProducts = ProductSettings::getMultiBoxProducts($this->storeId);
+
         if (blank($multiBoxProducts)) {
             return [];
         }
+
+
         $multiBoxProductIds = Arr::pluck($multiBoxProducts, 'source_product_id');
         $multiBoxProductIds = implode(',', $multiBoxProductIds);
         $queryString = 'limit=250&fields=id,title,variants&ids=' . $multiBoxProductIds;
@@ -149,27 +154,35 @@ class SbsController extends Controller
         $shopifyResponse = (new CurlRequest())->enSingleCurlRequest($details['endpoint'], $details['request'],
             $details['headers'], $details['method'], false);
         $shopifyResponse = jsonDecode($shopifyResponse['response'], true);
+
         $shopifyProductsResponse = collect($shopifyResponse['products'] ?? []);
 
         foreach ($multiBoxProducts as $index => $prodSettings) {
             $sourceProductId = $prodSettings['source_product_id'];
             $variantIdDb = $prodSettings['variant_id'];
             $product = $shopifyProductsResponse->where('id', $sourceProductId)->first();
-            if (!blank($product)) {
-                $variantDetail = collect($product['variants'])->where('id', $variantIdDb)->first();
-                if (!blank($variantDetail)) {
-                    $name = blank($variantDetail['title']) || $variantDetail['title'] == "Default Title" ? $product['title'] : $variantDetail['title'];
 
-                }
-            } else {
-                $name = 'spq' . ($index + 1);
+            if (blank($product)) {
+                continue;
             }
 
+            $variantDetail = collect($product['variants'])->where('id', $variantIdDb)->first();
+            
+            if (!blank($variantDetail)) {
+                $name = blank($variantDetail['title']) || $variantDetail['title'] == "Default Title" ? $product['title'] : $variantDetail['title'];
+                if (count($product['variants']) > 1) {
+                    $name = $product['title'] . " - " . $variantDetail['title'];
+                }
+            }
+
+
             $multiBoxProductsArr[$index]['name'] = $name;
-            $multiBoxProductsArr[$index]['sku'] = $prodSettings['sku'];
+            $multiBoxProductsArr[$index]['sku'] = $variantDetail['sku'] ?? $prodSettings['sku'] ?? null;
             $multiBoxProductsArr[$index]['product_id'] = $prodSettings['id'];
+            $multiBoxProductsArr[$index]['varinat_detail'] = $variantDetail;
             $multiBoxProductsArr[$index]['boxes'] = BoxSizes::getBoxesFromProductSettingsId($prodSettings['id']);
         }
+
         return $multiBoxProductsArr;
     }
 

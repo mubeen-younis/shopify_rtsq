@@ -49,6 +49,7 @@ class InstallationController extends Controller
         if ($this->validateIncomingRequest($request->all(), $clientSecret)) {
             $endPoint = "https://" . $shop . "/admin/oauth/access_token";
             $curlResponse = $this->curlRequest->enSingleCurlRequest($endPoint, http_build_query($postRequest), [], 'POST', true);
+            Log::info('Shopify response on getting access token ' . jsonEncode($curlResponse));
             $accessToken = jsonDecode($curlResponse['response'], true);
             //If shopify returned response with Access Token
             if (isset($accessToken['access_token'])) {
@@ -139,7 +140,7 @@ class InstallationController extends Controller
     }
 
 
-public function validateRequest(Request $request)
+    public function validateRequest(Request $request)
     {
         if (isset($request->dev_mode) && $request->dev_mode == "on") {
             return responseContent(arrayOfResponse(false, 'Valid Request For Dev Mode'));
