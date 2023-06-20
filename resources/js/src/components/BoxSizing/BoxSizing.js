@@ -412,8 +412,8 @@ const BoxSizing = () => {
                                 <Stack.Item>Optimization mode</Stack.Item>
                                 <Stack.Item>
                                     <RadioButton
-                                        label="Accounts are disabled"
-                                        helpText="Customers will only be able to check out as guests."
+                                        label="Maximize space utilization"
+                                        helpText="Will utilize maximum space from the box during packaging."
                                         checked={
                                             state?.opt_mode ===
                                             "bins_utilization"
@@ -428,8 +428,8 @@ const BoxSizing = () => {
                                         }
                                     />
                                     <RadioButton
-                                        label="Accounts are optional"
-                                        helpText="Customers will be able to check out with a customer account or as a guest."
+                                        label="Minimize the number of packages"
+                                        helpText="Minimize the number of packages made during packaging."
                                         id="bins_number"
                                         name="opt_mode"
                                         checked={
