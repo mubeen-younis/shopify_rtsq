@@ -27,7 +27,7 @@ trait OrderWidgetHelperTrait
         $textString .= $origin ? $this->formatAddressString($key, $origin) : '';
         $service = $shipment['service'];
         $textString .= $service['service_name'] . ' ' . $this->formatPriceString($service);
-        
+
         if ($showServices) {
             $textString .= $this->formatRatingMethod($shipment);
         }
@@ -286,8 +286,7 @@ trait OrderWidgetHelperTrait
     {
         $priceString = '';
         if (isset($value['total_price'])) {
-            #changed to following
-            $priceString .= $value['total_price'] == 0 ? '$00' : '$' . numberFormat($value['total_price']);
+            $priceString .= $value['total_price'] == 0 ? '$0.00' : '$' . numberFormat($value['total_price']);
         }
         return $priceString;
     }

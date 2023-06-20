@@ -26,7 +26,7 @@ class ShopifyFunctions
      */
     public function __construct()
     {
-        $this->apiVersion = '/admin/api/2022-07';
+        $this->apiVersion = '/admin/api/2022-10';
         $this->protocol = 'https://';
         $this->appUrl = URL::to('/api');
     }
