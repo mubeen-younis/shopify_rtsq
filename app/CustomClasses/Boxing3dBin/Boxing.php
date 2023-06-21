@@ -65,6 +65,7 @@ class Boxing
         $this->originWithItems = $objectData['originWithItems'];
         $this->storeAddonId = $objectData['installedAddons']['sbs']['id'];
         $this->perTransactionCharge = $objectData['installedAddons']['sbs']['usage_charge'];
+        Log::info('Installed Addon Details ' . jsonEncode($objectData['installedAddons']));
         $this->optimizationMode = $objectData['installedAddons']['sbs']['opt_mode'] ?? $this->optimizationMode;
         $this->shopId = $objectData['shopId'];
         $this->setStoreBoxes();
