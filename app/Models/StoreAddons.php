@@ -33,7 +33,7 @@ class StoreAddons extends Model
                 $addonId = Addons::getSbsAddonId();
             }
 
-            $additionalSettings['opt_mode'] = $params['opt_mode'] ?? d;
+            $additionalSettings['opt_mode'] = $params['opt_mode'] ?? Constant::DEF_PKGING_MODE;
 
             if (blank($sbsAddOn)) {
                 $sbsAddOn = new self();

@@ -204,6 +204,8 @@ class SbsController extends Controller
     {
         $requestedCappedAmount = $request->capped_amount ?? 0;
         $addonResponse = StoreAddons::addOrUpdateSbsAddon($request->all());
+        //Removing all cached response of store from DB
+        PackagingCache::deleteAllPackingCacheOfStore($request->store_id);
         $billingDetails = Billing::getStoreBillingDetails($request->store_id);
 
         /*
