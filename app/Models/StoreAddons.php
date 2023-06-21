@@ -103,7 +103,9 @@ class StoreAddons extends Model
         $sbsAddOn = optional(self::join('addons', 'addons.id', 'store_addons.addon_id')
             ->where(['store_addons.store_id' => $storeId,
                 'addons.code' => Constant::MULTI_BOX_PACKAGING])
-            ->select('store_addons.id', 'store_addons.notification_email_address', 'store_addons.status', 'store_addons.store_id', 'store_addons.is_notified', 'addons.name', 'addons.code', 'addons.description', 'addons.usage_charge', 'addons.usage_charge_desc')
+            ->select('store_addons.id', 'store_addons.notification_email_address', 'store_addons.status', 'store_addons.store_id',
+                'store_addons.is_notified', 'addons.name', 'addons.code', 'addons.description', 'addons.usage_charge', 'addons.usage_charge_desc',
+                'additional_settings')
             ->first())
             ->toArray();
 
