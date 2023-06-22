@@ -380,8 +380,7 @@ class UpsSmallCompileResults extends UpsSmall
     }
 
 
-    public
-    static function isErrorExists($ratesResponse)
+    public static function isErrorExists($ratesResponse)
     {
         if (isset($ratesResponse->Response->Error)) {
             Log::info('Ups Small Rates Error ' . jsonEncode($ratesResponse));
@@ -391,8 +390,13 @@ class UpsSmallCompileResults extends UpsSmall
     }
 
 
-    public
-    static function sumQuoteTypes($array, $column, $toSumColumn)
+    /**
+     * @param $array
+     * @param $column
+     * @param $toSumColumn
+     * @return mixed
+     */
+    public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
         $sum = collect(array_column($array, $column));
         return $sum->sum($toSumColumn);
@@ -427,130 +431,60 @@ class UpsSmallCompileResults extends UpsSmall
     }
 
 
-    public
-    function upsServiceNameByCode($code)
+    /**
+     * @param $code
+     * @return string
+     */
+    public function upsServiceNameByCode($code)
     {
-
-        $serviceName = '';
-        switch ($code) {
-            case '14':
-                $serviceName = 'UPS Next Day Air Early';
-                break;
-            case '01':
-                $serviceName = 'UPS Next Day Air';
-                break;
-            case '13':
-                $serviceName = 'UPS Next Day Air Saver';
-                break;
-            case '59':
-                $serviceName = 'UPS 2nd Day Air A.M.';
-                break;
-            case '02':
-                $serviceName = 'UPS 2nd Day Air';
-                break;
-
-            case '12':
-                $serviceName = 'UPS 3 Day Select';
-                break;
-            case '03':
-                $serviceName = 'UPS Ground';
-                break;
-            case '11':
-                $serviceName = 'UPS Standard';
-                break;
-            case '08':
-                $serviceName = 'UPS Worldwide Expedited';
-                break;
-            case '65':
-                $serviceName = 'UPS Worldwide Saver';
-                break;
-            case '07':
-                $serviceName = 'UPS Worldwide Express';
-                break;
-            case '54':
-                $serviceName = 'UPS Worldwide Express Plus';
-                break;
-            case '92':
-                $serviceName = 'UPS SurePost Less than 1LB';
-                break;
-            case '93':
-                $serviceName = 'UPS SurePost 1LB or greater';
-                break;
-            case '94':
-                $serviceName = 'UPS SurePost BPM';
-                break;
-            case '95':
-                $serviceName = 'UPS SurePost Media Mail';
-                break;
-        }
-
-        return $serviceName;
+        $serviceNameWithCodes = [
+            "14" => "UPS Next Day Air Early",
+            "01" => "UPS Next Day Air",
+            "13" => "UPS Next Day Air Saver",
+            "59" => "UPS 2nd Day Air A.M.",
+            "02" => "UPS 2nd Day Air",
+            "12" => "UPS 3 Day Select",
+            "03" => "UPS Ground",
+            "11" => "UPS Standard",
+            "08" => "UPS Worldwide Expedited",
+            "65" => "UPS Worldwide Saver",
+            "07" => "UPS Worldwide Express",
+            "54" => "UPS Worldwide Express Plus",
+            "92" => "UPS SurePost Less than 1LB",
+            "93" => "UPS SurePost 1LB or greater",
+            "94" => "UPS SurePost BPM",
+            "95" => "UPS SurePost Media Mail",
+        ];
+        return $serviceNameWithCodes[$code] ?? "";
     }
 
     /**
      * Service markup
      * */
-    public
-    function upsCarrierServiceMarkupVal($code, $markup)
+    public function upsCarrierServiceMarkupVal($code, $markup)
     {
+        $serviceMarkupCodes = [
+            "14" => "shopify_UPS_Next_Day_Early_AM_mark",
+            "01" => "shopify_UPS_Next_Day_Air_mark",
+            "13" => "shopify_UPS_Next_Day_Air_Saver_mark",
+            "59" => "shopify_UPS_2nd_Day_AM_mark",
+            "02" => "shopify_UPS_2nd_Day_PM_mark",
+            "12" => "shopify_UPS_3_Day_Select_mark",
+            "03" => "shopify_UPS_Ground_mark",
+            "11" => "ups_standard_to_canada_mark",
+            "08" => "ups_worldwide_expedited_mark",
+            "65" => "ups_worldwide_saver_mark",
+            "07" => "ups_worldwide_express_mark",
+            "54" => "ups_worldwide_express_plus_mark",
+            "92" => "shopify_UPS_SurePost_LT_1LB_mark",
+            "93" => "shopify_UPS_SurePost_EG_1LB_mark",
+            "94" => "shopify_UPS_SurePost_Bound_Printed_Matter_mark",
+            "95" => "shopify_UPS_SurePost_Media_mark",
+            "GFP" => "shopify_UPS_Ground_with_Freight_Pricing_mark",
+        ];
 
-        $markupFee = 0;
-        switch ($code) {
-            case '14':
-                $markupFee = $markup['shopify_UPS_Next_Day_Early_AM_mark'] ?? 0;
-                break;
-            case '01':
-                $markupFee = $markup['shopify_UPS_Next_Day_Air_mark'] ?? 0;
-                break;
-            case '13':
-                $markupFee = $markup['shopify_UPS_Next_Day_Air_Saver_mark'] ?? 0;
-                break;
-            case '59':
-                $markupFee = $markup['shopify_UPS_2nd_Day_AM_mark'] ?? 0;
-                break;
-            case '02':
-                $markupFee = $markup['shopify_UPS_2nd_Day_PM_mark'] ?? 0;
-                break;
+        return $markup[$serviceMarkupCodes[$code] ?? ""] ?? 0;
 
-            case '12':
-                $markupFee = $markup['shopify_UPS_3_Day_Select_mark'] ?? 0;
-                break;
-            case '03':
-                $markupFee = $markup['shopify_UPS_Ground_mark'] ?? 0;
-                break;
-            case '11':
-                $markupFee = $markup['ups_standard_to_canada_mark'] ?? 0;
-                break;
-            case '08':
-                $markupFee = $markup['ups_worldwide_expedited_mark'] ?? 0;
-                break;
-            case '65':
-                $markupFee = $markup['ups_worldwide_saver_mark'] ?? 0;
-                break;
-            case '07':
-                $markupFee = $markup['ups_worldwide_express_mark'] ?? 0;
-                break;
-            case '54':
-                $markupFee = $markup['ups_worldwide_express_plus_mark'] ?? 0;
-                break;
-            case '92':
-                $markupFee = $markup['shopify_UPS_SurePost_LT_1LB_mark'] ?? 0;
-                break;
-            case '93':
-                $markupFee = $markup['shopify_UPS_SurePost_EG_1LB_mark'] ?? 0;
-                break;
-            case '94':
-                $markupFee = $markup['shopify_UPS_SurePost_Bound_Printed_Matter_mark'] ?? 0;
-                break;
-            case '95':
-                $markupFee = $markup['shopify_UPS_SurePost_Media_mark'] ?? 0;
-                break;
-            case 'GFP':
-                $markupFee = $markup['shopify_UPS_Ground_with_Freight_Pricing_mark'] ?? 0;
-                break;
-        }
-
-        return $markupFee;
     }
 
 
@@ -612,8 +546,7 @@ class UpsSmallCompileResults extends UpsSmall
         return $activeServices;
     }
 
-    public
-    function getAllServices()
+    public function getAllServices()
     {
         $services = [];
         foreach ($this->quoteSettings['services'] as $service) {
