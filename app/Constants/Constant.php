@@ -52,6 +52,7 @@ class Constant
     const FREE_SHIPPING = 'Free Shipping';
     const DELIVERY_DAYS_LABEL = 'Intransit Days:';
     const DELIVERY_DATE_LABEL = 'Expected Delivery By';
+    const DEF_PKGING_MODE = 'bins_utilization';
 
     const REPLACE_3D_URL = 'http://images-us-east.api.3dbinpacking.com';
     const REPLACE_WITH_3D_URL = 'https://images.eniture.com';

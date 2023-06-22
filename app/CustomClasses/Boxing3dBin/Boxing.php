@@ -33,6 +33,8 @@ class Boxing
     public $canadaPostBoxes;
     public $otherSmallProviders;
 
+    public $optimizationMode;
+
 
     public function __construct()
     {
@@ -50,6 +52,7 @@ class Boxing
         $this->uspsActiveServices = [];
         $this->canadaPostBoxes = [];
         $this->otherSmallProviders = false;
+        $this->optimizationMode = Constant::DEF_PKGING_MODE;
     }
 
 
@@ -62,6 +65,8 @@ class Boxing
         $this->originWithItems = $objectData['originWithItems'];
         $this->storeAddonId = $objectData['installedAddons']['sbs']['id'];
         $this->perTransactionCharge = $objectData['installedAddons']['sbs']['usage_charge'];
+        Log::info('Installed Addon Details ' . jsonEncode($objectData['installedAddons']));
+        $this->optimizationMode = $objectData['installedAddons']['sbs']['opt_mode'] ?? $this->optimizationMode;
         $this->shopId = $objectData['shopId'];
         $this->setStoreBoxes();
         if (blank($this->storeBoxes)) {
@@ -297,7 +302,7 @@ class Boxing
     public function getCommonParmeters()
     {
         return [
-            'optimization_mode' => 'bins_utilization',
+            'optimization_mode' => $this->optimizationMode,
             'images_background_color' => '255,255,255',
             'images_bin_border_color' => '59,59,59',
             'images_bin_fill_color' => '230,230,230',

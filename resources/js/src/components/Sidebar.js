@@ -15,15 +15,19 @@ import {
 } from "@shopify/polaris-icons";
 import { useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
+import qs from "query-string";
 
 const Sidebar = (props) => {
     const [state, setstate] = useState("/plans");
     const { installedProviders, activePlan, enitureAppsSync } = useSelector(
         (state) => state.app
     );
-    const shopifyRequestParams = new URLSearchParams(
-        props?.shopifyParams
-    ).toString();
+    // Added this condition because for development whn we refres we go to the index page
+    const params = qs.parse(window.location.search);
+    const shopifyRequestParams =
+        typeof params?.dev_mode === "undefined" || params?.dev_mode !== "on"
+            ? ""
+            : new URLSearchParams(props?.shopifyParams).toString();
 
     useEffect(() => {
         setstate(activePlan ? "/providers" : "/plans");
@@ -64,7 +68,7 @@ const Sidebar = (props) => {
 
             {
                 label: "Sync Products",
-                url: "/sync_products",
+                url: "/sync_products?" + shopifyRequestParams,
                 icon: AddProductMajor,
             },
             {

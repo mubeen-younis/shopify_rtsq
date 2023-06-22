@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Constants\Constant;
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
 use App\Models\Addons;
@@ -65,16 +66,26 @@ class SbsController extends Controller
      */
     public function getDetailsForSbs()
     {
+        $defaultMode = Constant::DEF_PKGING_MODE;
         $sbsDetails = optional(Addons::join('store_addons', 'store_addons.addon_id', 'addons.id')
             ->where(['addons.code' => 'mbp', 'store_addons.store_id' => $this->storeId])
-            ->select('addons.usage_charge', 'addons.usage_charge_desc', 'addons.code', 'store_addons.uuid', 'store_addons.status', 'store_addons.notification_email_address')
+            ->select('addons.usage_charge', 'addons.usage_charge_desc', 'addons.code', 'store_addons.uuid', 'store_addons.status', 'store_addons.notification_email_address'
+                , 'store_addons.additional_settings')
             ->first())->toArray();
+
+        if (!blank($sbsDetails)) {
+            $additionalSettings = jsonDecode($sbsDetails['additional_settings'], true);
+            $sbsDetails['opt_mode'] = !empty($additionalSettings['opt_mode']) ? $additionalSettings['opt_mode'] : $defaultMode; // Default mode for sbs packaging
+
+        }
+
         if (blank($sbsDetails)) {
             $sbsDetails = Addons::where(['addons.code' => 'mbp'])
                 ->select('usage_charge', 'usage_charge_desc', 'code')
                 ->first()->toArray();
             $sbsDetails['status'] = 0;
             $sbsDetails['notification_email_address'] = null;
+            $sbsDetails['opt_mode'] = $defaultMode; // Default mode for sbs packaging
             $sbsDetails['uuid'] = null;
         }
         return $sbsDetails;
@@ -206,6 +217,8 @@ class SbsController extends Controller
     {
         $requestedCappedAmount = $request->capped_amount ?? 0;
         $addonResponse = StoreAddons::addOrUpdateSbsAddon($request->all());
+        //Removing all cached response of store from DB
+        PackagingCache::deleteAllPackingCacheOfStore($request->store_id);
         $billingDetails = Billing::getStoreBillingDetails($request->store_id);
 
         /*
