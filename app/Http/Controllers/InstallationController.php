@@ -11,7 +11,9 @@ use App\CustomClasses\Webhooks\Webhooks;
 use App\Models\HubspotCustomers;
 use App\Models\Store;
 use App\Http\Controllers\HubspotController;
+use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 
 class InstallationController extends Controller
@@ -49,7 +51,6 @@ class InstallationController extends Controller
         if ($this->validateIncomingRequest($request->all(), $clientSecret)) {
             $endPoint = "https://" . $shop . "/admin/oauth/access_token";
             $curlResponse = $this->curlRequest->enSingleCurlRequest($endPoint, http_build_query($postRequest), [], 'POST', true);
-            Log::info('Shopify response on getting access token ' . jsonEncode($curlResponse));
             $accessToken = jsonDecode($curlResponse['response'], true);
             //If shopify returned response with Access Token
             if (isset($accessToken['access_token'])) {
@@ -140,6 +141,11 @@ class InstallationController extends Controller
     }
 
 
+    /**
+     * Validates request from shopify
+     * @param Request $request
+     * @return ResponseFactory|Response
+     */
     public function validateRequest(Request $request)
     {
         if (isset($request->dev_mode) && $request->dev_mode == "on") {
