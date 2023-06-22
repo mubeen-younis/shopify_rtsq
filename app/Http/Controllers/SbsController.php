@@ -178,7 +178,7 @@ class SbsController extends Controller
             }
 
             $variantDetail = collect($product['variants'])->where('id', $variantIdDb)->first();
-            
+
             if (!blank($variantDetail)) {
                 $name = blank($variantDetail['title']) || $variantDetail['title'] == "Default Title" ? $product['title'] : $variantDetail['title'];
                 if (count($product['variants']) > 1) {
@@ -190,7 +190,6 @@ class SbsController extends Controller
             $multiBoxProductsArr[$index]['name'] = $name;
             $multiBoxProductsArr[$index]['sku'] = $variantDetail['sku'] ?? $prodSettings['sku'] ?? null;
             $multiBoxProductsArr[$index]['product_id'] = $prodSettings['id'];
-            $multiBoxProductsArr[$index]['varinat_detail'] = $variantDetail;
             $multiBoxProductsArr[$index]['boxes'] = BoxSizes::getBoxesFromProductSettingsId($prodSettings['id']);
         }
 
