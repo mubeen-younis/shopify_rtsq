@@ -57,8 +57,6 @@ class UPSShipEngineCompileResults extends UPSShipEngine
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception $exception) {
-            //todo: Need to remove before QA
-            dd(444, $exception);
             Log::info('Exception on compiling Ups Via ShipEngine Small Rates ' . jsonEncode($exception->getTraceAsString()));
             return [];
         }
@@ -168,7 +166,7 @@ class UPSShipEngineCompileResults extends UPSShipEngine
 
         $prefixedCode = "shopify_shipeng_" . $serviceCode;
         $boxesFee = $params['boxesFee'] ?? 0;
-        
+
         $skipService = $this->skipService($serviceDetail, $serviceCode, $this->isShipmentHazardous);//we  need to skip this service
         if ($skipService) {
             return [];
