@@ -168,7 +168,7 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
             self::$shipmentWeight += $prodWeight;
             $lineItems['lineItemWeight'] = $weight;
             $lineItems['piecesOfLineItem'] = strval($item['quantity']);
-            $lineItems['lineItemPrice'] = strval($item['price']) / 100;
+            $lineItems['lineItemPrice'] = strval($item['price']);
 
             $wsLineItems[] = $lineItems;
             // Insurance Filter

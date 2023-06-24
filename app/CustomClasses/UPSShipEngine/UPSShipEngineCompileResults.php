@@ -235,13 +235,12 @@ class UPSShipEngineCompileResults extends UPSShipEngine
      *
      * @return boolean true if we need to skip service
      */
-    public
-    function skipService($service, $serviceCode, $isHazardous)
+    public function skipService($service, $serviceCode, $isHazardous)
     {
         $skip = false;
         //if we need to skip service on the basis of max transit days
         $groundServices = array(
-            '03'
+            'ups_ground'
         );
         // If only quote ground service if shipment is hazardous enabled
 
@@ -250,7 +249,9 @@ class UPSShipEngineCompileResults extends UPSShipEngine
         }
 
         if (!empty($this->quoteSettings['number_of_transit_days']) && in_array($serviceCode, $groundServices)) {
-            $transitDays = ($this->quoteSettings['ground_transit_time_restriction'] == 2) ? (isset($service->CalenderDaysInTransit) ? $service->CalenderDaysInTransit : 0) : (isset($service->TransitTimeInDays) ? $service->TransitTimeInDays : 0);
+            $transitDays = ($this->quoteSettings['ground_transit_time_restriction'] == 2) ?
+                ($service->totalTransitTimeInDays ?? 0) :
+                ($service->delivery_days ?? 0);
             if ($transitDays > 0 && $transitDays > $this->quoteSettings['number_of_transit_days']) {
                 $skip = true;
             }
@@ -316,8 +317,12 @@ class UPSShipEngineCompileResults extends UPSShipEngine
     }
 
 
-    public
-    function getDeliveryEstimates($serviceDetail)
+    /**
+     * Returns delivery estimates
+     * @param $serviceDetail
+     * @return string
+     */
+    public function getDeliveryEstimates($serviceDetail)
     {
         /**
          * Delivery estimation changed to date from days count
@@ -327,15 +332,20 @@ class UPSShipEngineCompileResults extends UPSShipEngine
          * delivery_estimate_options == 2 means Display estimated number of days.
          * delivery_estimate_options == 3 means Display estimated delivery date.
          */
-        $deliveryEstimates = "";
-        if (isset($serviceDetail->deliveryDate) || isset($serviceDetail->totalTransitTimeInDays)) {
-            if (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 2) {
-                $deliveryEstimates = " (Estimated number of days until delivery is " . $serviceDetail->totalTransitTimeInDays . ")";
-            } elseif (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 3) {
-                $deliveryEstimates = " (Estimated delivery date is " . date('m-d-Y \b\y h:i A', strtotime($serviceDetail->deliveryDate)) . ")";
+        try {
+            $deliveryEstimates = "";
+            if (isset($serviceDetail->deliveryDate) || isset($serviceDetail->totalTransitTimeInDays)) {
+                if (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 2) {
+                    $deliveryEstimates = " (" . Constant::DELIVERY_DAYS_LABEL . " " . $serviceDetail->totalTransitTimeInDays . ")";
+                } elseif (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 3) {
+                    $deliveryEstimates = " (" . Constant::DELIVERY_DATE_LABEL . " " . date('h:i A m-d-Y', strtotime($serviceDetail->estimated_delivery_date)) . ")";
+                }
             }
+            return $deliveryEstimates;
+        } catch (\Exception $exception) {
+            return "";
         }
-        return $deliveryEstimates;
+
 
     }
 
@@ -348,14 +358,14 @@ class UPSShipEngineCompileResults extends UPSShipEngine
     public function upsShipEServiceNameByCode($code)
     {
         $upsShipEngineServices = [
-            "ups_ground" => "UPS Ground®",
-            "ups_2nd_day_air" => "UPS 2nd Day Air®",
-            "ups_next_day_air_saver" => "UPS Next Day Air Saver®",
-            "ups_next_day_air" => "UPS Next Day Air®",
+            "ups_ground" => "UPS Ground®",//1
+            "ups_2nd_day_air" => "UPS 2nd Day Air®", //1
+            "ups_next_day_air_saver" => "UPS Next Day Air Saver®", //1
+            "ups_next_day_air" => "UPS Next Day Air®", //1
             "ups_standard" => "UPS Standard®",
-            "ups_next_day_air_early_am" => "UPS Next Day Air® Early",
-            "ups_2nd_day_air_am" => "UPS 2nd Day Air AM®",
-            "ups_3_day_select" => "UPS 3 Day Select®",
+            "ups_next_day_air_early_am" => "UPS Next Day Air® Early", //1
+            "ups_2nd_day_air_am" => "UPS 2nd Day Air AM®", //1
+            "ups_3_day_select" => "UPS 3 Day Select®", //1
             "ups_worldwide_express" => "UPS Worldwide Express®",
             "ups_worldwide_expedited" => "UPS Worldwide Expedited®",
             "ups_worldwide_saver" => "UPS Worldwide Saver®",

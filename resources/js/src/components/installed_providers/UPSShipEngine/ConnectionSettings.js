@@ -7,6 +7,7 @@ import {
     Button,
     Thumbnail,
     Spinner,
+    Banner,
 } from "@shopify/polaris";
 import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
 import { dispatchAlert } from "./../../../Actions/Locations";
@@ -59,10 +60,17 @@ function ConnectionSettinngs() {
 
     return connectionSettings ? (
         <Fragment>
+            <Banner status="info">
+                <>
+                    Take advantage of our partnership with ShipEngine to save up
+                    to 62% off UPS 2nd Day Air and 48% on UPS Ground.
+                </>
+            </Banner>
+            <br />
             <div className={"row align-items-center mt-3"}>
                 <div style={{ marginLeft: "2rem" }}>
                     <Thumbnail
-                        source="../../images/upgf.png"
+                        source="../../images/shipengine_card.png"
                         alt="UPS via ShipEngine"
                         size="large"
                     />
