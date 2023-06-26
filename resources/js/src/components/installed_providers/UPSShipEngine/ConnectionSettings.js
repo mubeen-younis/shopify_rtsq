@@ -70,7 +70,7 @@ function ConnectionSettinngs() {
             <div className={"row align-items-center mt-3"}>
                 <div style={{ marginLeft: "2rem" }}>
                     <Thumbnail
-                        source="../../images/shipengine_card.png"
+                        source="../../images/shipengine_crop.png"
                         alt="UPS via ShipEngine"
                         size="large"
                     />
