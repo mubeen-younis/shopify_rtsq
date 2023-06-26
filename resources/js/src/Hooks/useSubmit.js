@@ -40,13 +40,15 @@ const useSubmit = () => {
                     key !== "hub_id" &&
                     key !== "client_secret"
                 ) {
-                    if (field.toLowerCase().includes("api"))
+                    if (field.toLowerCase().includes("api")) {
                         str = field = "API " + field.toLowerCase().substring(3);
-                    if (field.toLowerCase().includes("id"))
+                    }
+                    if (field.toLowerCase().includes("id")) {
                         str = field =
                             field
                                 .toLowerCase()
                                 .substring(0, field.indexOf("_") + 1) + " ID";
+                    }
 
                     if (field.indexOf("_") > 0) {
                         field = field.split("_");
@@ -60,6 +62,22 @@ const useSubmit = () => {
                     // Removes nickname required in case of test connection
                     if (str == "Nickname" && testType == 1) {
                         continue;
+                    }
+                    if (str.toLowerCase().replace(/ /g, "") == "upsid") {
+                        str = "Client ID";
+                    }
+
+                    if (
+                        str.toLowerCase().replace(/ /g, "") == "upsclientsecret"
+                    ) {
+                        str = "Client secret";
+                    }
+
+                    if (
+                        str.toLowerCase().replace(/ /g, "") ==
+                        "upsaccountnumber"
+                    ) {
+                        str = "Account number";
                     }
 
                     return {

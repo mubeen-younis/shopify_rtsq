@@ -175,8 +175,15 @@ class Endpoints
 
     }
 
+    /**
+     * Returns ups small quotes endpoint
+     * @return string
+     */
     public static function getUpsSmallEndpoint()
     {
+        if (App::environment('local', 'staging')) {
+            return 'ws001.eniture-qa.com/s/ups/ups_quotes.php';
+        }
         return 'ws015.eniture.com/s/ups/ups_quotes.php';
     }
 
@@ -189,10 +196,16 @@ class Endpoints
         return 'ws015.eniture.com/s/ups/ups_quotes.php';
     }
 
+    /**
+     * Returns ups small test endpoint
+     * @return string
+     */
     public static function getUpsSmallTestEndpoint()
     {
-
-        return 'eniture.com/ws/s/ups/auth.php';
+        if (App::environment('local', 'staging')) {
+            return 'ws001.eniture-qa.com/s/ups/auth.php';
+        }
+        return 'ws015.eniture.com/s/ups/auth.php';
     }
 
 

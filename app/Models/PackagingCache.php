@@ -56,7 +56,9 @@ class PackagingCache extends Model
                 return [];
             }
 
-            return jsonDecode($cachedRecord['response'], true);
+            Log::info('Cached response for the request ' . time() . $cachedRecord['response']);
+            return jsonDecode($cachedRecord['response'], true) ?? [];
+
 
         } catch (\Exception $exception) {
             return [];

@@ -11,7 +11,9 @@ use App\CustomClasses\Webhooks\Webhooks;
 use App\Models\HubspotCustomers;
 use App\Models\Store;
 use App\Http\Controllers\HubspotController;
+use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 
 class InstallationController extends Controller
@@ -139,7 +141,12 @@ class InstallationController extends Controller
     }
 
 
-public function validateRequest(Request $request)
+    /**
+     * Validates request from shopify
+     * @param Request $request
+     * @return ResponseFactory|Response
+     */
+    public function validateRequest(Request $request)
     {
         if (isset($request->dev_mode) && $request->dev_mode == "on") {
             return responseContent(arrayOfResponse(false, 'Valid Request For Dev Mode'));

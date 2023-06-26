@@ -11,6 +11,7 @@ import {
     DataTable,
     Loading,
     Page,
+    RadioButton,
 } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "./../../Actions/Locations";
 import { useDispatch, useSelector } from "react-redux";
@@ -406,6 +407,44 @@ const BoxSizing = () => {
                                 </Stack>
                             </Stack.Item>
                         </Stack>
+                        <div style={{ marginTop: "3rem" }}>
+                            <Stack distribution="leading" alignment="baseline">
+                                <Stack.Item>Optimization mode</Stack.Item>
+                                <Stack.Item>
+                                    <RadioButton
+                                        label="Maximize space utilization"
+                                        helpText="Will utilize maximum space from the box during packaging."
+                                        checked={
+                                            state?.opt_mode ===
+                                            "bins_utilization"
+                                        }
+                                        id="bins_utilization"
+                                        name="opt_mode"
+                                        onChange={() =>
+                                            handleStateChange(
+                                                "opt_mode",
+                                                "bins_utilization"
+                                            )
+                                        }
+                                    />
+                                    <RadioButton
+                                        label="Minimize the number of packages"
+                                        helpText="Minimize the number of packages made during packaging."
+                                        id="bins_number"
+                                        name="opt_mode"
+                                        checked={
+                                            state?.opt_mode === "bins_number"
+                                        }
+                                        onChange={() =>
+                                            handleStateChange(
+                                                "opt_mode",
+                                                "bins_number"
+                                            )
+                                        }
+                                    />
+                                </Stack.Item>
+                            </Stack>
+                        </div>
 
                         <Stack distribution="trailing" alignment="center">
                             <Button
@@ -471,8 +510,38 @@ const BoxSizing = () => {
 
                         {productBoxes.map((pb) => (
                             <>
-                                <h3>SKU: {pb.sku ?? ""}</h3>
-                                <p>{pb.name}</p>
+                                <Stack alignment="center">
+                                    <strong>Title: </strong>
+                                    <p>{pb.name ?? ""}</p>
+                                </Stack>
+                                <Stack alignment="center">
+                                    <strong>SKU: </strong>
+                                    <p>{pb.sku ?? ""}</p>
+                                </Stack>
+                                <Stack distribution="trailing">
+                                    <Button
+                                        size="micro"
+                                        primary
+                                        onClick={() => {
+                                            setBoxState(STATES.boxSizesBoxes);
+                                            dispatch(
+                                                toggleModalDisplay(
+                                                    true,
+                                                    "PRODUCT_BOX_MODAL"
+                                                )
+                                            );
+                                            dispatch({
+                                                type: "SET_BOX_SIZE_ID",
+                                                payload: {
+                                                    product_id: pb.product_id,
+                                                    type: "",
+                                                },
+                                            });
+                                        }}
+                                    >
+                                        Add Box
+                                    </Button>
+                                </Stack>
 
                                 {pb?.boxes?.length > 0 && (
                                     <DataTable
@@ -494,29 +563,7 @@ const BoxSizing = () => {
                                         )}
                                     />
                                 )}
-
                                 <br />
-                                <Button
-                                    primary
-                                    onClick={() => {
-                                        setBoxState(STATES.boxSizesBoxes);
-                                        dispatch(
-                                            toggleModalDisplay(
-                                                true,
-                                                "PRODUCT_BOX_MODAL"
-                                            )
-                                        );
-                                        dispatch({
-                                            type: "SET_BOX_SIZE_ID",
-                                            payload: {
-                                                product_id: pb.product_id,
-                                                type: "",
-                                            },
-                                        });
-                                    }}
-                                >
-                                    Add a box
-                                </Button>
                             </>
                         ))}
                     </FormLayout>

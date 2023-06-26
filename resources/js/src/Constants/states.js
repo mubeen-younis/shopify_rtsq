@@ -97,6 +97,7 @@ const STATES = {
         current_usage: "",
         capped_amount: 60,
         notification_email_address: "",
+        opt_mode: "bins_utilization",
     },
 };
 
