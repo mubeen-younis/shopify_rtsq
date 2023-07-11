@@ -40,7 +40,7 @@ pipelines:
           script:
             - pipe: atlassian/ssh-run:0.2.2
               variables:
-                SSH_USER: 'eniture'
-                SERVER: '3.94.2.214'
+                SSH_USER: 'root'
+                SERVER: '50.19.143.66'
                 MODE: 'command'
-                COMMAND: '/home/eniture/public_html/real-time-shipping-quotes-api/remote-script.sh'
+                COMMAND: '/var/www/html/real-time-shipping-quotes-api/remote-script.sh'
