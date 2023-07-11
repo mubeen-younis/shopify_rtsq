@@ -193,7 +193,10 @@ class SbsController extends Controller
             $multiBoxProductsArr[$index]['boxes'] = BoxSizes::getBoxesFromProductSettingsId($prodSettings['id']);
         }
 
-        return $multiBoxProductsArr;
+        /*Adds improvement in box size if the product index don't start from zero*/
+
+        return !blank($multiBoxProductsArr) ? array_values($multiBoxProductsArr) : [];
+
     }
 
 
