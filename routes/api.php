@@ -117,7 +117,7 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         /// Support Mail
         Route::post('/send_support_mail', [\App\Http\Controllers\SupportController::class, 'sendSupportMail']);
 
-        /// Boxing
+        /// Boxings
         Route::get('/get_store_boxes_and_sbs_details', [\App\Http\Controllers\SbsController::class, 'getBoxesAndSbsDetails']);
         Route::post('/add_or_update_box', [\App\Http\Controllers\SbsController::class, 'addOrUpdateBox']);
         Route::post('/add_or_update_sbs_settings', [\App\Http\Controllers\SbsController::class, 'addOrUpdateSbsSettings']);
