@@ -17,6 +17,7 @@ import CanadaPostSmallQuoteSettings from "../components/installed_providers/Cana
 import TrinetGQLQuoteSettings from "../components/installed_providers/TrinetGQL/QuoteSettings";
 import PriorityQuoteSettings from "../components/installed_providers/Priority/QuoteSettings";
 import FreightQuoteChrQuoteSettings from "../components/installed_providers/FreightQuoteChr/QuoteSettings";
+import UPSShipEngineQuoteSettings from "../components/installed_providers/UPSShipEngine/QuoteSettings";
 
 import SLUGS from "../Constants/constants";
 
@@ -71,6 +72,8 @@ const useLoadComponent = () => {
                     return <PriorityQuoteSettings {...componentProps} />;
                 case SLUGS.FREIGHTQUOTE_CHR_SLUG:
                     return <FreightQuoteChrQuoteSettings {...componentProps} />;
+                case SLUGS.UPSShipEngine_SLUG:
+                    return <UPSShipEngineQuoteSettings {...componentProps} />;
                 default:
                     break;
             }

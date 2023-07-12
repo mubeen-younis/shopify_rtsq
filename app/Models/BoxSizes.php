@@ -179,6 +179,11 @@ class BoxSizes extends Model
         return optional(self::where('product_id', $prodSettingsId)->get())->toArray() ?? [];
     }
 
+    public static function getBoxesFromProductSettingsVariantId($variantSettingsID)
+    {
+        return optional(self::where('variant_id', $variantSettingsID)->get())->toArray() ?? [];
+    }
+
 
     public static function addOrUpdateBox($params)
     {
@@ -236,7 +241,7 @@ class BoxSizes extends Model
 
             //Removing all cached response of store from DB
             PackagingCache::deleteAllPackingCacheOfStore($params['store_id'] ?? "");
-            
+
             return arrayOfResponse(false, $message, ['save' => $save, 'installed_provider_uuid' => $box->uuid]);
         } catch (\Exception $exception) {
             Log::info('Exception on saving  ' . $messageType . jsonEncode($exception));

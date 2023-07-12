@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Constants\Constant;
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
 use App\Models\Addons;
@@ -11,6 +12,7 @@ use App\Models\BoxSizes;
 use App\Models\PackagingCache;
 use App\Models\ProductSettings;
 use App\Models\StoreAddons;
+use App\Models\UpdateBoxVariant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
@@ -64,16 +66,26 @@ class SbsController extends Controller
      */
     public function getDetailsForSbs()
     {
+        $defaultMode = Constant::DEF_PKGING_MODE;
         $sbsDetails = optional(Addons::join('store_addons', 'store_addons.addon_id', 'addons.id')
             ->where(['addons.code' => 'mbp', 'store_addons.store_id' => $this->storeId])
-            ->select('addons.usage_charge', 'addons.usage_charge_desc', 'addons.code', 'store_addons.uuid', 'store_addons.status', 'store_addons.notification_email_address')
+            ->select('addons.usage_charge', 'addons.usage_charge_desc', 'addons.code', 'store_addons.uuid', 'store_addons.status', 'store_addons.notification_email_address'
+                , 'store_addons.additional_settings')
             ->first())->toArray();
+
+        if (!blank($sbsDetails)) {
+            $additionalSettings = jsonDecode($sbsDetails['additional_settings'], true);
+            $sbsDetails['opt_mode'] = !empty($additionalSettings['opt_mode']) ? $additionalSettings['opt_mode'] : $defaultMode; // Default mode for sbs packaging
+
+        }
+
         if (blank($sbsDetails)) {
             $sbsDetails = Addons::where(['addons.code' => 'mbp'])
                 ->select('usage_charge', 'usage_charge_desc', 'code')
                 ->first()->toArray();
             $sbsDetails['status'] = 0;
             $sbsDetails['notification_email_address'] = null;
+            $sbsDetails['opt_mode'] = $defaultMode; // Default mode for sbs packaging
             $sbsDetails['uuid'] = null;
         }
         return $sbsDetails;
@@ -137,11 +149,15 @@ class SbsController extends Controller
      */
     public function getProductBoxesDetail($shop)
     {
+
         $multiBoxProductsArr = [];
         $multiBoxProducts = ProductSettings::getMultiBoxProducts($this->storeId);
+
         if (blank($multiBoxProducts)) {
             return [];
         }
+
+
         $multiBoxProductIds = Arr::pluck($multiBoxProducts, 'source_product_id');
         $multiBoxProductIds = implode(',', $multiBoxProductIds);
         $queryString = 'limit=250&fields=id,title,variants&ids=' . $multiBoxProductIds;
@@ -149,28 +165,38 @@ class SbsController extends Controller
         $shopifyResponse = (new CurlRequest())->enSingleCurlRequest($details['endpoint'], $details['request'],
             $details['headers'], $details['method'], false);
         $shopifyResponse = jsonDecode($shopifyResponse['response'], true);
+
         $shopifyProductsResponse = collect($shopifyResponse['products'] ?? []);
 
         foreach ($multiBoxProducts as $index => $prodSettings) {
             $sourceProductId = $prodSettings['source_product_id'];
             $variantIdDb = $prodSettings['variant_id'];
             $product = $shopifyProductsResponse->where('id', $sourceProductId)->first();
-            if (!blank($product)) {
-                $variantDetail = collect($product['variants'])->where('id', $variantIdDb)->first();
-                if (!blank($variantDetail)) {
-                    $name = blank($variantDetail['title']) || $variantDetail['title'] == "Default Title" ? $product['title'] : $variantDetail['title'];
 
-                }
-            } else {
-                $name = 'spq' . ($index + 1);
+            if (blank($product)) {
+                continue;
             }
 
+            $variantDetail = collect($product['variants'])->where('id', $variantIdDb)->first();
+
+            if (!blank($variantDetail)) {
+                $name = blank($variantDetail['title']) || $variantDetail['title'] == "Default Title" ? $product['title'] : $variantDetail['title'];
+                if (count($product['variants']) > 1) {
+                    $name = $product['title'] . " - " . $variantDetail['title'];
+                }
+            }
+
+
             $multiBoxProductsArr[$index]['name'] = $name;
-            $multiBoxProductsArr[$index]['sku'] = $prodSettings['sku'];
+            $multiBoxProductsArr[$index]['sku'] = $variantDetail['sku'] ?? $prodSettings['sku'] ?? null;
             $multiBoxProductsArr[$index]['product_id'] = $prodSettings['id'];
             $multiBoxProductsArr[$index]['boxes'] = BoxSizes::getBoxesFromProductSettingsId($prodSettings['id']);
         }
-        return $multiBoxProductsArr;
+
+        /*Adds improvement in box size if the product index don't start from zero*/
+
+        return !blank($multiBoxProductsArr) ? array_values($multiBoxProductsArr) : [];
+
     }
 
 
@@ -193,6 +219,8 @@ class SbsController extends Controller
     {
         $requestedCappedAmount = $request->capped_amount ?? 0;
         $addonResponse = StoreAddons::addOrUpdateSbsAddon($request->all());
+        //Removing all cached response of store from DB
+        PackagingCache::deleteAllPackingCacheOfStore($request->store_id);
         $billingDetails = Billing::getStoreBillingDetails($request->store_id);
 
         /*

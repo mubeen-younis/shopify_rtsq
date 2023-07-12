@@ -84,10 +84,13 @@ class QuoteController extends Controller
             return [];
         }
 
-        $getResponseFromCache = RequestCache::cachedResponse($this->requestPayload, $this->shopId);
-        if (!blank($getResponseFromCache)) {
-            Log::info('Returned response from Cache' . jsonEncode($getResponseFromCache));
-            return response()->json($getResponseFromCache);
+        // Added for dev check condition
+        if (!isset($request->dev)) {
+            $getResponseFromCache = RequestCache::cachedResponse($this->requestPayload, $this->shopId);
+            if (!blank($getResponseFromCache)) {
+                Log::info('Returned response from Cache' . jsonEncode($getResponseFromCache));
+                return response()->json($getResponseFromCache);
+            }
         }
 
 
@@ -107,7 +110,7 @@ class QuoteController extends Controller
             return [];
         }
 
-        // Setting address residential flafg and residential settings
+        // Setting address residential flag and residential settings
         $this->setAddressResidentialSettingsAndResFlag($this->installedProviders);
         $this->isDestinationPoBox = $this->destinationIsPOBox();
         // Setting Location Groups and Hazardous shipment

@@ -77,7 +77,7 @@ class SmallCompileQuotes
         self::$shopId = $objectData['shopId'];
         self::$currency = $objectData['currency'];
         self::$destination = $objectData['destination'];
-        self::$isResidential = $objectData['isDestResidential'];
+        self::$isResidential = $objectData['isDestResidential'] ?? false;
         self::$isAutoResidential = $objectData['autoResidential'] ?? false;
         self::$packagingEnabled = $objectData['packagingEnabled'] ?? false;
         self::$itemsPackaging = $objectData['itemsPackaging'] ?? [];

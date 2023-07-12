@@ -186,6 +186,18 @@ class Endpoints
         }
         return 'ws015.eniture.com/s/ups/ups_quotes.php';
     }
+     /**
+     * Returns ups small shipengine endpoint
+     * @return string
+     */
+    public static function getUpsSmallViaShipEngineEndpoint()
+    {
+        //TODO: Need to add endpoint later for UPS SHipengine
+        if (App::environment('local', 'staging')) {
+            return 'ws001.eniture-qa.com/index.php';
+        }
+        return 'ws078.eniture.com';
+    }
 
     /**
      * Returns ups small test endpoint
