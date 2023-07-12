@@ -131,7 +131,7 @@ class TrinetCompileResults extends Trinet
         $orderWidgetDet = call_user_func_array('array_merge', array_column($this->cheapestRateFromShipment, 'order_widget_details'));
 
         $multiResp['multi'] = $this->getServiceArray(Constant::SMALL_MULTI_LABEL, '', $shipmentsSum);
-        $multiResp['multi']['description'] = $this->isResidential ? ' with residential delivery' : '';
+        $multiResp['multi']['description'] = $this->isAutoResidential ? ' with residential delivery' : '';
         $multiResp['multi']['accessorials'] = $this->isAutoResidential || $this->isResidential ? ['R'] : [];
         $multiResp['multi']['order_widget_details'] = $orderWidgetDet;
 
@@ -185,17 +185,18 @@ class TrinetCompileResults extends Trinet
             $price = $this->addHandlingFee($price, $this->quoteSettings['handling_fee'] ?? 0);
             if ($this->isServiceEnabled($serviceDetail->shipping_service, $activeServices)) {
                 $nameCond = array();
-
                 $nameCond['type'] = $params['req_type'];
                 $serviceName = $this->trinetServiceNames($serviceDetail->shipping_service, $nameCond);
                 $transitDate = $this->getDeliveryEstimates($serviceDetail);
-                // if the service description is note set then
-                // check for the autodetect residential.
-                if (empty($description)) {
-                    $description = $this->isResidential ? 'with residential delivery' : null;
+                $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
+
+                /*Auto residential means that the request has sent to address checker to check address vaidity*/
+                $description = $this->isAutoResidential ? " with residential delivery" : "";
+                $suffix = $this->isAutoResidential ? " (R)" : "";
+                if (!$price <= 0) {
+                    $serviceArr['service_name'] = $serviceArr['service_name'] . $suffix;
                 }
 
-                $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
                 $serviceArr['description'] = $description;
                 $serviceArr['accessorials'] = $this->isAutoResidential || $this->isResidential ? ['R'] : [];
                 $serviceArr['service_type'] = $params['req_type'] ?? '';
