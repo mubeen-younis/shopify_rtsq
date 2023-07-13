@@ -89,22 +89,26 @@ class Boxing
 
         Log::info('3dbin packaging request Before send ' . jsonEncode($this->packagingRequest));
 
-        // Checking if the request of boxing is already in DB and with the specified time frame
-        $cachedFormattedResponse = $this->getCachedResponse($this->packagingRequest, $this->shopId, 1);
-        if (!blank($cachedFormattedResponse)) {
-            Log::info('Response comming from cache ' . jsonEncode($this->finalBoxesForWs));
-            return $cachedFormattedResponse;
+        if (!blank($this->packagingRequest) && blank($this->finalBoxesForWs)) {
+            // Checking if the request of boxing is already in DB and with the specified time frame
+            $cachedFormattedResponse = $this->getCachedResponse($this->packagingRequest, $this->shopId, 1);
+            if (!blank($cachedFormattedResponse)) {
+                Log::info('Response comming from cache ' . jsonEncode($this->finalBoxesForWs));
+                return $cachedFormattedResponse;
+            }
         }
 
         $this->getAndSet3dBinResponse();
 
-        // Storing cached response in DB to get later if the request matches
-        $this->storeCachedResponseInDB([
-            'payload' => $this->packagingRequest,
-            'response' => $this->finalBoxesForWs,
-            'type' => 1,
-            'store_id' => $this->shopId,
-        ]);
+        if (!blank($this->packagingRequest)) {
+            // Storing cached response in DB to get later if the request matches
+            $this->storeCachedResponseInDB([
+                'payload' => $this->packagingRequest,
+                'response' => $this->finalBoxesForWs,
+                'type' => 1,
+                'store_id' => $this->shopId,
+            ]);
+        }
 
         Log::info('Final response of boxes ' . jsonEncode($this->finalBoxesForWs));
 
