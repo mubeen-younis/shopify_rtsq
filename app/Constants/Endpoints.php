@@ -220,6 +220,11 @@ class Endpoints
         return 'ws073.eniture.com/trinet-express/quotes.php';
     }
 
+    public static function getRANDLEndpoint()
+    {
+        return 'ws021.eniture.com';
+    }
+
     public static function smartyEndpoint()
     {
         return 'https://api.smartystreets.com/street-address';

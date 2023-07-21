@@ -18,6 +18,7 @@ import TrinetGQLQuoteSettings from "../components/installed_providers/TrinetGQL/
 import PriorityQuoteSettings from "../components/installed_providers/Priority/QuoteSettings";
 import FreightQuoteChrQuoteSettings from "../components/installed_providers/FreightQuoteChr/QuoteSettings";
 import UPSShipEngineQuoteSettings from "../components/installed_providers/UPSShipEngine/QuoteSettings";
+import RANDLQuoteSettings from "../components/installed_providers/RANDL/QuoteSettings";
 
 import SLUGS from "../Constants/constants";
 
@@ -27,12 +28,14 @@ const useLoadComponent = () => {
             slug,
             quoteSettingsState,
             setQuoteSettingsState,
-            handleStateChange
+            handleStateChange,
+            id
         ) => {
             const componentProps = {
                 state: quoteSettingsState,
                 setQuoteSettingsState,
                 handleChange: handleStateChange,
+                id: id,
             };
 
             switch (slug) {
@@ -74,6 +77,8 @@ const useLoadComponent = () => {
                     return <FreightQuoteChrQuoteSettings {...componentProps} />;
                 case SLUGS.UPSShipEngine_SLUG:
                     return <UPSShipEngineQuoteSettings {...componentProps} />;
+                case SLUGS.RANDL_SLUG:
+                    return <RANDLQuoteSettings {...componentProps} />;
                 default:
                     break;
             }

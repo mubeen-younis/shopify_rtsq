@@ -86,6 +86,7 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         // Will save , update quote settings of all carriers
         Route::post('/save_quote_sett/{provider}', [\App\Http\Controllers\SettingsController::class, 'saveQuoteSettings']);
         Route::get('/get_quote_sett/{provider}', [\App\Http\Controllers\SettingsController::class, 'getQuoteSettings']);
+        Route::get('/get_pallets_randl', [\App\Http\Controllers\SettingsController::class, 'getPalletsRANDL']);
 
 
         Route::post('/save_enabled_carriers/{provider}', [\App\Http\Controllers\SettingsController::class, 'saveEnabledCarriers']);

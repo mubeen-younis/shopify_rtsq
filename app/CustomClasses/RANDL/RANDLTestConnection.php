@@ -36,8 +36,9 @@ class RANDLTestConnection
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
         $providerResp = jsonDecode($providerResp['response'], true);
-        Log::info('Fedex Test Response ' . jsonEncode($providerResp));
-        if ((isset($providerResp['severity']) && $providerResp['severity'] == "ERROR") || blank($providerResp)) {
+        Log::info('RANDL Test Request ' . jsonEncode($request));
+        Log::info('RANDL Test Response ' . jsonEncode($providerResp));
+        if ((isset($providerResp['error'])) || blank($providerResp)) {
             $message = /*$providerResp['Message'] ??*/
                 Constant::INVALID_CREDS_MSG;
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
@@ -49,87 +50,11 @@ class RANDLTestConnection
      * @param $params
      * @return array
      */
-    public static function getRequest($params)
+    public static function getRequest($params, $type = "test")
     {
-        $endPoint = self::$protocol . Endpoints::getFedexEndpoint();
-        $billingCountry = $params['billing_address']['country'] ?? null;
-        $billingCountry = strtoupper($billingCountry) == "US" ? "USA" : (strtoupper($billingCountry) == "CA" ? "CAN" : $billingCountry);
-        $physicalCountry = $locationInfo['physical_address']['country'] ?? null;
-        $physicalCountry = strtoupper($physicalCountry) == "US" ? "USA" : (strtoupper($physicalCountry) == "CA" ? "CAN" : $physicalCountry);
-        $data = array(
-            'requestKey' => md5(time()),
-            'carrierName' => 'fedex',
-            'carrier_mode' => 'test',
-            'dont_auth' => '1',
-            'platform' => 'shopify',
-            'key' => $params['authentication_key'] ?? '',
-            'password' => $params['password'] ?? '',
-            'AccountNumber' => $params['billing_account_number'] ?? '',
-            'MeterNumber' => $params['meter_number'] ?? '',
-            'billingLineAddress' => $params['billing_address']['address'] ?? '',
-            'billingCity' => $params['billing_address']['city'] ?? '',
-            'billingState' => $params['billing_address']['state'] ?? '',
-            'billingZip' => $params['billing_address']['zip_code'] ?? '',
-            'billingCountry' => $params['billing_address']['country'] ?? '',
-            'receiverLineAddress' => '1202 Chalet Ln',
-            'receiverCity' => 'HOUSTON',
-            'receiverState' => 'TX',
-            'receiverZip' => '77009',
-            'receiverCountry' => 'US',
-            'shippingChargesBy' => 'SENDER',
-            'shippingChargesAccount' => $params['shipper_account_number'] ?? '',
-            'third_party_account' => $params['third_party_account_number'] ?? '',
-            'freightAccountType' => 'SENDER',
-            'physicalAddress' => $params['physical_address']['address'] ?? '',
-            'physicalCity' => $params['physical_address']['city'] ?? '',
-            'physicalStateOrProvinceCode' => $params['physical_address']['state'] ?? '',
-            'physicalPostalCode' => $params['physical_address']['zip_code'] ?? '',
-            'physicalCountry' => $params['physical_address']['country'] ?? '',
-            'accountType' => 'shipper', // thirdParty / shipper
-            'shipmentDate' => '05/17/2021',
-            'transactionId' => '1620844508',
-            'role' => 'SHIPPER',
-            'paymentType' => 'PREPAID',
-            'CollectTermsType' => 'STANDARD',
-            'Version' =>
-                array(
-                    'ServiceId' => 'crs',
-                    'Major' => '18',
-                    'Intermediate' => '0',
-                    'Minor' => '0',
-                ),
-            'commdityDetails' =>
-                array(
-                    'handlingUnitDetails' =>
-                        array(
-                            'wsHandlingUnit' =>
-                                array(
-                                    0 =>
-                                        array(
-                                            'typeOfHandlingUnit' => 'YOUR_PACKAGING',
-                                            'handlingUnitLengthCode' => 'IN',
-                                            'handlingUnitVolumeCode' => 'CUBIC_FT',
-                                            'handlingUnitWeightCode' => 'LB',
-                                            'BillOfLaddingNumber' => 'BOL_12345',
-                                            'PurchaseOrderNumber' => 'PO_12345',
-                                            'lineItemHeight' => '5',
-                                            'lineItemLength' => '24',
-                                            'lineItemWidth' => '24',
-                                            'lineItemClass' => '92.5',
-                                            'lineItemWeight' => '100',
-                                            'lineItemPiece' => '1',
-                                            'lineItemDescription' => 'Heavy Stuff',
-                                        ),
-                                ),
-                        ),
-                ),
-            'unique_key' => md5(time()),
-            'serverName' => $params['store_url'] ?? '',
-        );
-        Log::info('Fedex Test Request ' . jsonEncode($data));
-// convert array to build query
+        $endPoint = self::$protocol . Endpoints::getRANDLEndpoint();
+        $data = self::getRequestParams($params, $type);
         $requestData = http_build_query($data);
-
         return ['endpoint' => $endPoint,
             'request' => $requestData,
             'method' => 'POST',
@@ -137,5 +62,35 @@ class RANDLTestConnection
         ];
 
 
+    }
+
+    public function getPalletsOfAccount($params)
+    {
+        $request = self::getRequest($params, "getPallets");
+        $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
+            $request['request'], $request['headers'], $request['method'], false);
+        $providerResp = jsonDecode($providerResp['response'], true);
+        Log::info('RANDL Get pallets Request ' . jsonEncode($request));
+        Log::info('RANDL Get pallets Response ' . jsonEncode($providerResp));
+        if ((isset($providerResp['severity'])) && $providerResp['severity'] == "success" && !empty($providerResp['pallets'])) {
+            return [];
+        }
+        return [];
+    }
+
+
+    public static function getRequestParams($params, $type)
+    {
+        return [
+            //'licence_key' => 'V4ILPNNU-1EO5VA9K-3OWYO3BC-N4D3RNLT',
+            'sever_name' => $params['store_url'] ?? '',
+            'dont_auth' => '1',
+            'carrierName' => 'rnl',
+            'plateform' => 'Shopify',
+            'carrier_mode' => $type,
+            'APIKey' => $params['authentication_key'] ?? '',
+            'UserName' => $params['user_name'] ?? '',
+            'Password' => $params['password'] ?? '',
+        ];
     }
 }

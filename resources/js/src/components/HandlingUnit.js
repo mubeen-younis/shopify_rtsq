@@ -65,7 +65,6 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
                         </FormLayout>
                     </Card.Section>
                 </Layout.AnnotatedSection>
-
                 <Layout.AnnotatedSection
                     title="Handling fee / markup"
                     description={<p>{DESCRIPTIONS.handling_fee}</p>}
@@ -90,6 +89,33 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
                         </FormLayout>
                     </Card.Section>
                 </Layout.AnnotatedSection>
+
+                {/* Need to add carriers which will support weight threshold */}
+                {[SLUGS.RANDL_SLUG].includes(slug) && (
+                    <Layout.AnnotatedSection title="Weight threshold (lbs)">
+                        <Card.Section>
+                            <FormLayout>
+                                <TextField
+                                    label="Weight threshold (lbs)"
+                                    type="text"
+                                    maxLength={5}
+                                    helpText="When the total weight of the products in the shopping cart meet or exceed this value,
+                                 LTL freight quotes will be included in the shipping options. Default weight threshold is 150 lbs."
+                                    value={
+                                        quoteSettingsState.weight_threshold_limit
+                                    }
+                                    onChange={(e) => {
+                                        if (!isNaN(e))
+                                            handleStateChange(
+                                                e,
+                                                "weight_threshold_limit"
+                                            );
+                                    }}
+                                />
+                            </FormLayout>
+                        </Card.Section>
+                    </Layout.AnnotatedSection>
+                )}
             </Fragment>
         )
     );

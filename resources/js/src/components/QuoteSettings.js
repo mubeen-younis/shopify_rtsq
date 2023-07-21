@@ -212,7 +212,8 @@ function Settings(props) {
                         props.slug,
                         quoteSettingsState,
                         setQuoteSettingsState,
-                        handleStateChange
+                        handleStateChange,
+                        props.id
                     )}
 
                     <HandlingUnit

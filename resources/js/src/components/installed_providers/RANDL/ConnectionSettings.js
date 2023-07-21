@@ -16,7 +16,10 @@ import useSubmit from "./../../../Hooks/useSubmit";
 function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
         nickname: "",
-        customer_code: "",
+        randl_account_number: "",
+        user_name: "",
+        password: "",
+        authentication_key: "",
     });
     const [loaderId, setLoaderId] = useState();
     const submitHandler = useSubmit();
@@ -61,15 +64,16 @@ function ConnectionSettinngs() {
     return connectionSettings ? (
         <Fragment>
             <Banner status="info">
-                <b>Note!</b> You must have a freight enabled C.H.Robinson
-                account to use this application. If you do not have one, fill
-                this form to{" "}
+                <b>Note!</b> Note! You must have an R+L Carriers account to use
+                this application. If you do not have one, contact R+L Carriers
+                at 800-543-5589, or request that someone contact you by filling
+                out this{" "}
                 <a
-                    href="https://www.freightquote.com/"
+                    href="https://www2.rlcarriers.com/contact/contact-form"
                     target="_blank"
                     rel="noreferrer"
                 >
-                    register online.
+                    form
                 </a>
                 .
             </Banner>
@@ -77,8 +81,8 @@ function ConnectionSettinngs() {
             <div className={"row align-items-center mt-3"}>
                 <div style={{ marginLeft: "2rem" }}>
                     <Thumbnail
-                        source="../../images/chr.png"
-                        alt="C.H.Robinson"
+                        source="../../images/randl.png"
+                        alt="R&L Carriers"
                         size="large"
                     />
                 </div>
@@ -100,14 +104,46 @@ function ConnectionSettinngs() {
                     />
 
                     <TextField
-                        value={settingsState.customer_code}
+                        value={settingsState.randl_account_number}
                         onChange={(value) =>
                             setSettingsState({
                                 ...settingsState,
-                                customer_code: value,
+                                randl_account_number: value,
                             })
                         }
-                        label="Customer Code"
+                        label="Account Number"
+                    />
+                    <TextField
+                        value={settingsState.user_name}
+                        onChange={(value) =>
+                            setSettingsState({
+                                ...settingsState,
+                                user_name: value,
+                            })
+                        }
+                        label="Username"
+                        requiredIndicator
+                    />
+                    <TextField
+                        value={settingsState.password}
+                        onChange={(value) =>
+                            setSettingsState({
+                                ...settingsState,
+                                password: value,
+                            })
+                        }
+                        label="Password"
+                        requiredIndicator
+                    />
+                    <TextField
+                        value={settingsState.authentication_key}
+                        onChange={(value) =>
+                            setSettingsState({
+                                ...settingsState,
+                                authentication_key: value,
+                            })
+                        }
+                        label="Authentication Key"
                         requiredIndicator
                     />
 
@@ -124,12 +160,12 @@ function ConnectionSettinngs() {
                                 primary
                                 id="chr_test"
                                 onClick={() => {
-                                    setLoaderId("chr_test");
+                                    setLoaderId("randl_test");
                                     handleSubmit(1);
                                 }}
                                 loading={
                                     alertMessageType === "loading" &&
-                                    loaderId === "chr_test"
+                                    loaderId === "randl_test"
                                 }
                             >
                                 Test Connection
@@ -144,14 +180,14 @@ function ConnectionSettinngs() {
                             </span>
                             <Button
                                 primary
-                                id="chr_save"
+                                id="randl_save"
                                 onClick={() => {
-                                    setLoaderId("chr_save");
+                                    setLoaderId("randl_save");
                                     handleSubmit(null);
                                 }}
                                 loading={
                                     alertMessageType === "loading" &&
-                                    loaderId === "chr_save"
+                                    loaderId === "randl_save"
                                 }
                             >
                                 Save Settings

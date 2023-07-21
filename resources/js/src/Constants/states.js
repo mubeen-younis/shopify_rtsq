@@ -12,6 +12,7 @@ const STATES = {
         auto_detected_residential_addresses_Lfg: false,
         weight_of_handling_unit: "",
         max_weight_per_handling_unit: "",
+        weight_threshold_limit: 150,
         handling_fee: "",
         quote_details: 1,
     },

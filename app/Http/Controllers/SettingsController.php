@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\CustomClasses\RANDL\RANDL;
 use App\Http\Traits\PlansTrait;
 use App\Models\InstalledProviderCarrier;
 use App\Models\InstalledProviders;
@@ -91,6 +92,13 @@ class SettingsController extends Controller
     {
         // Calling Provider CLass to save,update, or test connection settings
         return 'App\\CustomClasses\\' . $provider . '\\' . $provider;
+    }
+
+
+    public static function getPalletsRANDL(Request $request)
+    {
+        return RANDL::getAccountPallets($request->all());
+
     }
 
 }
