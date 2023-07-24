@@ -226,15 +226,11 @@ if (!function_exists('removeAllSpaces')) {
 if (!function_exists('arrayKeyReplace')) {
     function arrayKeyReplace($item, $replaceWith, array $array)
     {
-        $updatedArray = [];
         foreach ($array as $key => $value) {
-            if (!is_array($value) && $key == $item) {
-                $updatedArray = array_merge($updatedArray, [$replaceWith => $value]);
-                continue;
-            }
-            $updatedArray = array_merge($updatedArray, [$key => $value]);
+            $array[$key][$replaceWith]=$value[$item];
+            unset($array[$key][$item]);
         }
-        return $updatedArray;
+        return $array;
     }
 }
 

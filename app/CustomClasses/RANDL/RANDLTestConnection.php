@@ -64,6 +64,10 @@ class RANDLTestConnection
 
     }
 
+    /**
+     * @param $params
+     * @return array
+     */
     public function getPalletsOfAccount($params)
     {
         $request = self::getRequest($params, "getPallets");
@@ -73,12 +77,19 @@ class RANDLTestConnection
         Log::info('RANDL Get pallets Request ' . jsonEncode($request));
         Log::info('RANDL Get pallets Response ' . jsonEncode($providerResp));
         if ((isset($providerResp['severity'])) && $providerResp['severity'] == "success" && !empty($providerResp['pallets'])) {
-            return [];
+            $pallets=arrayKeyReplace('Code','value',$providerResp['pallets']);
+            $pallets=arrayKeyReplace('Description','label',$pallets);
+            return $pallets;
         }
         return [];
     }
 
 
+    /**
+     * @param $params
+     * @param $type
+     * @return array
+     */
     public static function getRequestParams($params, $type)
     {
         return [

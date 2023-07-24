@@ -41,6 +41,16 @@ class RANDL extends CarrierProviders
         return responseContent($response);
     }
 
+    public static function getProviderQuoteRequest($provSett, $objectData)
+    {
+        return (new RANDLCompileQuotes())->getQuotesRequest($provSett, $objectData);
+    }
+
+    public static function getProviderRatesResponse($response, $providerId, $objectData)
+    {
+        return FedexCompileResults::getRatesResponse($response, $providerId, $objectData);
+    }
+
     public static function getAccountPallets($request)
     {
         $settings = InstalledProviders::getProviderConnSettings($request['uuid']);
@@ -49,8 +59,7 @@ class RANDL extends CarrierProviders
         }
         $pallets = (new RANDLTestConnection())->getPalletsOfAccount((array)$settings);
         Log::info('Conn settings ' . jsonEncode($settings));
-        $data = [['label' => 'dqqq', 'value' => "333"]];
-        return responseContent(arrayOfResponse(false, '', $data));
+        return responseContent(arrayOfResponse(false, '', $pallets));
     }
 
 

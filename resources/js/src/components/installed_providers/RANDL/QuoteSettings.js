@@ -36,7 +36,6 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
     const [palletOptions, setPalletOptions] = useState([
         { label: "No Pallet Selected", value: "" },
     ]);
-    console.log("state", state);
     const getStorePallets = async () => {
         try {
             const { data } = await axios.get(
