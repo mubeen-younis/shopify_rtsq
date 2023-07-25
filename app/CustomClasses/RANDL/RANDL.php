@@ -41,14 +41,25 @@ class RANDL extends CarrierProviders
         return responseContent($response);
     }
 
+    /**
+     * @param $provSett
+     * @param $objectData
+     * @return array
+     */
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
         return (new RANDLCompileQuotes())->getQuotesRequest($provSett, $objectData);
     }
 
+    /**
+     * @param $response
+     * @param $providerId
+     * @param $objectData
+     * @return array|mixed
+     */
     public static function getProviderRatesResponse($response, $providerId, $objectData)
     {
-        return FedexCompileResults::getRatesResponse($response, $providerId, $objectData);
+        return RANDLCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
     public static function getAccountPallets($request)

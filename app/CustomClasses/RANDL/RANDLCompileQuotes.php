@@ -6,8 +6,6 @@ namespace App\CustomClasses\RANDL;
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
-use App\Http\Traits\ProvidersHelperTrait;
-use Illuminate\Support\Facades\Log;
 
 class RANDLCompileQuotes extends LtlCompileQuotes
 {
@@ -60,13 +58,13 @@ class RANDLCompileQuotes extends LtlCompileQuotes
             'carrierName' => 'rnl',
             'carrier_mode' => 'pro',
             'QuoteType' => 'Domestic',
-            'collectOnDeliveryAmount' => '0', //TODO
-            'DeclaredValue' => '20000', //TODO
-            'overDimensionPcs' => '0', //TODO
-            'residentialDelivery' => self::$isResidential == true ? 'Y' : 'N',
-            'liftgateDelivery' => self::$isLiftgateEnabled == true ? 'Y' : 'N',
-            'insideDelAsAnOption' => self::$isLiftgateEnabled == true ? '1' : '0',
-            'hazmat' => self::$isHazardous == true ? 'Y' : 'N',
+            'collectOnDeliveryAmount' => '0',
+            'DeclaredValue' => '0',
+            'overDimensionPcs' => '0',
+            'residentialDelivery' => self::$isResidential ? 'Y' : 'N',
+            'liftgateDelivery' => self::$isLiftgateEnabled ? 'Y' : 'N',
+            'insideDelAsAnOption' => self::$isLiftgateEnabled ? '1' : '0',
+            'hazmat' => self::$isHazardous ? 'Y' : 'N',
             'senderCity' => $locationInfo['city'] ?? '',
             'senderState' => $locationInfo['state'] ?? '',
             'senderZip' => $locationInfo['zip_code'] ?? '',
@@ -96,24 +94,12 @@ class RANDLCompileQuotes extends LtlCompileQuotes
         if (isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit'])) {
             $data['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
         }
-        dd(333, $data);
 
         return CarrierProviders::getRequestArray($endPoint, $data, []);
 
 
     }
 
-    /**
-     * Returns Version of API
-     * @return string[]
-     */
-    public static function getVersion()
-    {
-        return [
-
-            'Minor' => '0',
-        ];
-    }
 
     /**
      * Returns Line Item Details
@@ -174,7 +160,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
             }
             $packedItemsInBoxes[$key]['price'] = $totalLineItemPriceInBox;
         }
-        $wsItemInfo['handlingUnitDetails']= $packedItemsInBoxes;
+        $wsItemInfo['handlingUnitDetails'] = $packedItemsInBoxes;
         return $wsItemInfo;
     }
 
