@@ -71,7 +71,6 @@ class RANDLCompileResults extends RANDL
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception $exception) {
-            dd(333, $exception);
             Log::info('Exception on compiling RANDL Ltl Rates ' . jsonEncode($exception->getTrace()));
             return [];
         }
@@ -105,6 +104,7 @@ class RANDLCompileResults extends RANDL
         if (count($originsRatesresponse) > 1) {
             $this->isMultiShipment = true;
         }
+
 
 
         foreach ($originsRatesresponse as $locId => $xmlResponse) {
@@ -174,6 +174,7 @@ class RANDLCompileResults extends RANDL
         } else {
             $this->rates = $this->singleShipmentRates($serviceArr);
         }
+
         $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl', $this->isMultiShipment);
         return $this->rates;
 
@@ -292,6 +293,7 @@ class RANDLCompileResults extends RANDL
 
         $serviceArr['normal']['accessorials'] = $this->getAccessorials();
         $serviceArr['normal']['scac'] = $serviceType;
+        $serviceArr['normal']['suffix'] = $suffix;
         $serviceArr['normal']['transit'] = $this->isAutoResidential ? $this->transit . $suffix : $this->transit;
         // For Order Widget
         $serviceArr['normal']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['normal'], $locId, $originAndItems);
@@ -310,12 +312,14 @@ class RANDLCompileResults extends RANDL
     {
         $serviceArr['insideDel'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'ID', $this->currency);
         $serviceArr['insideDel']['total_price'] = $this->addHandlingFee($serviceArr['insideDel']['total_price'], $this->quoteSettings['handling_fee']);
+        $suffix = $this->isAutoResidential ? ' (R|I)' : ' (I)';
         if ($serviceArr['insideDel']['service_name'] != Constant::FREE_SHIPPING) {
-            $serviceArr['insideDel']['service_name'] = $this->isAutoResidential ? $serviceArr['insideDel']['service_name'] . ' (R|I)' : $serviceArr['insideDel']['service_name'] . ' (I)';
+            $serviceArr['insideDel']['service_name'] = $serviceArr['insideDel']['service_name'] . $suffix;
         }
         $serviceArr['insideDel']['description'] = $this->isAutoResidential ? ' with residential and inside delivery' : 'with inside delivery';
         $serviceArr['insideDel']['accessorials'] = $this->isResidential ? ['R', 'I'] : ['I'];
         $serviceArr['insideDel']['scac'] = $serviceType;
+        $serviceArr['insideDel']['suffix'] = $suffix;
         $serviceArr['insideDel']['transit'] = $this->isAutoResidential ? $this->transit . ' (R|I)' : $this->transit . ' (I)';
 
         // For Order Widget
@@ -335,12 +339,14 @@ class RANDLCompileResults extends RANDL
     {
         $serviceArr['insideDelWithLfg'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'ID', $this->currency);
         $serviceArr['insideDelWithLfg']['total_price'] = $this->addHandlingFee($serviceArr['insideDelWithLfg']['total_price'], $this->quoteSettings['handling_fee']);
+        $suffix = $this->isAutoResidential ? ' (R|L|I)' : ' (L|I)';
         if ($serviceArr['insideDelWithLfg']['service_name'] != Constant::FREE_SHIPPING) {
-            $serviceArr['insideDelWithLfg']['service_name'] = $this->isAutoResidential ? $serviceArr['insideDelWithLfg']['service_name'] . ' (R|L|I)' : $serviceArr['insideDelWithLfg']['service_name'] . ' (L|I)';
+            $serviceArr['insideDelWithLfg']['service_name'] = $serviceArr['insideDelWithLfg']['service_name'] . $suffix;
         }
         $serviceArr['insideDelWithLfg']['description'] = $this->isAutoResidential ? ' with residential,liftgate and inside delivery' : ' with liftgate and inside delivery';
         $serviceArr['insideDelWithLfg']['accessorials'] = $this->isResidential ? ['R', 'L', 'I'] : ['L', 'I'];
         $serviceArr['insideDelWithLfg']['scac'] = $serviceType;
+        $serviceArr['insideDelWithLfg']['suffix'] = $suffix;
         $serviceArr['insideDelWithLfg']['transit'] = $this->isAutoResidential ? $this->transit . ' (R|L|I)' : $this->transit . ' (L|I)';
 
         // For Order Widget
@@ -361,13 +367,14 @@ class RANDLCompileResults extends RANDL
     {
         $serviceArr['liftgate'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'lfg', $this->currency);
         $serviceArr['liftgate']['total_price'] = $this->addHandlingFee($serviceArr['liftgate']['total_price'], $this->quoteSettings['handling_fee']);
-
+        $suffix = $this->isAutoResidential ? ' (R|L)' : ' (L)';
         if ($serviceArr['liftgate']['service_name'] != Constant::FREE_SHIPPING) {
-            $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'] . ' (R|L)' : $serviceArr['liftgate']['service_name'] . ' (L)';
+            $serviceArr['liftgate']['service_name'] = $serviceArr['liftgate']['service_name'] . $suffix;
         }
         $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
         $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
         $serviceArr['liftgate']['scac'] = $serviceType;
+        $serviceArr['liftgate']['suffix'] = $suffix;
         $serviceArr['liftgate']['transit'] = $this->isAutoResidential ? $this->transit . ' (R|L)' : $this->transit . ' (L)';
         // For Order Widget
         $serviceArr['liftgate']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['liftgate'], $locId, $originAndItems);
@@ -429,6 +436,7 @@ class RANDLCompileResults extends RANDL
         $serviceArr['hold_at_term']['description'] = $holdTerminal['description'];
         $serviceArr['hold_at_term']['accessorials'] = ['T'];
         $serviceArr['hold_at_term']['scac'] = $serviceType;
+        $serviceArr['hold_at_term']['suffix'] = ' (T)';
         $serviceArr['hold_at_term']['transit'] = $holdTerminal['service_name'];
 
         // For Order Widget
@@ -462,116 +470,58 @@ class RANDLCompileResults extends RANDL
     }
 
 
+    /**
+     * @param $groups
+     * @return array
+     */
     public function sumServiceRatesForMultiSHip($groups)
     {
-        /*
-         * Grouping Services According to Service Type
-         *
-         * e.g fedex_freight_priority
-         * */
-        $filteredArray = [];
+        $multiResp = [];
+        $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
+
+        $cheapestRates = [];
         foreach ($groups as $locId => $services) {
             foreach ($services as $serviceType => $rates) {
-                $filteredArray[$serviceType][] = $rates;
+                $collectionOfRates = collect($rates);
+                $cheapest = $collectionOfRates->where('total_price', $collectionOfRates->min('total_price'))->values()->all();
+                $cheapestRates[$serviceType][$locId] = reset($cheapest);
             }
 
         }
-        $multiResp = [];
-        $normalPrioritySum = 0;
-        $liftgatePrioritySum = 0;
-        $holdAtTermPrioritySum = 0;
-        $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
-        /*
-         * Checking if customer enabled fedex priority and fedex priority is there in results
-         *
-         * Making SUm of all priorities service types e.g normal,liftgate,hold at terminal
-         * */
-        if (isset($filteredArray['fedex_freight_priority'])) {
-            $priorityArray = $filteredArray['fedex_freight_priority'];
-            $normalPrioritySum = self::sumQuoteTypes($priorityArray, 'normal', 'total_price');
 
-            $normalArr = array_column($priorityArray, 'normal');
-            $normalOrderWidgetDet = call_user_func_array('array_merge', array_column($normalArr, 'order_widget_details'));
-            $multiResp['normal'] = $this->getServiceArray($multiLabel, '', $normalPrioritySum, 1, 'ms', $this->currency);
-            $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
-            if ($normalPrioritySum <= 0) {
-                $multiResp['normal']['service_name'] = Constant::FREE_SHIPPING;
-                $multiResp['normal']['description'] = '';
-                $multiResp['normal']['accessorials'] = [];
-            } else {
-                $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'] . $suffix : $multiResp['normal']['service_name'];
-                $multiResp['normal']['description'] = $this->isAutoResidential ? $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
-                $multiResp['normal']['accessorials'] = $this->getAccessorials();
-            }
-
-            $multiResp['normal']['order_widget_details'] = $normalOrderWidgetDet;
-
-            $liftgatePrioritySum = self::sumQuoteTypes($priorityArray, 'liftgate', 'total_price');
-            if ($liftgatePrioritySum > 0 && $this->lfgAsOptionEnable) {
-                $liftgateArr = array_column($priorityArray, 'liftgate');
-                $liftgateOrderWidgetDet = call_user_func_array('array_merge', array_column($liftgateArr, 'order_widget_details'));
-                $multiResp['liftgate'] = $this->getServiceArray($multiLabel, '', $liftgatePrioritySum, 1, 'ms', $this->currency);
-                $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'] . ' (R|L)' : $multiResp['liftgate']['service_name'] . ' (L)';
-                $multiResp['liftgate']['description'] = $this->isAutoResidential ? 'with residential and liftgate delivery' : 'with liftgate delivery';
-                $multiResp['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
-                $multiResp['liftgate']['order_widget_details'] = $liftgateOrderWidgetDet;
-            }
-
-
-            $holdAtTermPrioritySum = self::sumQuoteTypes($priorityArray, 'hold_at_term', 'total_price');
-            if ($holdAtTermPrioritySum > 0 && $this->holdAtTerminal) {
-                $holdAtTermArr = array_column($priorityArray, 'hold_at_term');
-                $holdAtTermOrderWidgetDet = call_user_func_array('array_merge', array_column($holdAtTermArr, 'order_widget_details'));
-                $multiResp['hold_at_term'] = $this->getServiceArray($multiLabel, '', $holdAtTermPrioritySum, 1, 'ms', $this->currency);
-                $multiResp['hold_at_term']['service_name'] = $multiResp['hold_at_term']['service_name'] . ' (T)';
-                $multiResp['hold_at_term']['description'] = '';
-                $multiResp['hold_at_term']['accessorials'] = ['T'];
-                $multiResp['hold_at_term']['order_widget_details'] = $holdAtTermOrderWidgetDet;
-            }
+        if (blank($cheapestRates)) {
+            return [];
         }
-        /*
-         * Checking if RANDL Economy Service is there
-         *
-         *
-         * if fedex economies normal service sum is less than fedex priorities normal service sum then overriding the data of multiresponse of normal
-            * if fedex economies liftgate service sum is less than fedex priorities liftgate service sum then overriding the data of multiresponse of liftgate
 
-         * */
-        if (isset($filteredArray['fedex_freight_economy'])) {
-            $economyArray = $filteredArray['fedex_freight_economy'];
-            $normalEconomySum = self::sumQuoteTypes($economyArray, 'normal', 'total_price');
-            if ($normalEconomySum > 0 && ($normalPrioritySum == 0 || $normalPrioritySum > $normalEconomySum)) {
-                $normalArr = array_column($economyArray, 'normal');
-                $normalOrderWidgetDet = call_user_func_array('array_merge', array_column($normalArr, 'order_widget_details'));
-                $multiResp['normal'] = $this->getServiceArray($multiLabel, '', $normalEconomySum, 1, 'ms', $this->currency);
-                $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
-                $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'] . $suffix : $multiResp['normal']['service_name'];
-                $multiResp['normal']['description'] = $this->isAutoResidential ? $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
-                $multiResp['normal']['accessorials'] = $this->getAccessorials();
-                $multiResp['normal']['order_widget_details'] = $normalOrderWidgetDet;
-            }
-            $liftgateEconomySum = self::sumQuoteTypes($economyArray, 'liftgate', 'total_price');
-            if (($liftgateEconomySum > 0 && $this->lfgAsOptionEnable) && ($liftgatePrioritySum == 0 || $liftgatePrioritySum > $liftgateEconomySum)) {
-                $liftgateArr = array_column($economyArray, 'liftgate');
-                $liftgateOrderWidgetDet = call_user_func_array('array_merge', array_column($liftgateArr, 'order_widget_details'));
-                $multiResp['liftgate'] = $this->getServiceArray($multiLabel, '', $liftgateEconomySum, 1, 'ms', $this->currency);
-                $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'] . ' (R|L)' : $multiResp['liftgate']['service_name'] . ' (L)';
-                $multiResp['liftgate']['description'] = $this->isAutoResidential ? 'with residential and liftgate delivery' : 'with liftgate delivery';
-                $multiResp['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
-                $multiResp['liftgate']['order_widget_details'] = $liftgateOrderWidgetDet;
-            }
-            $holdAtTermEconomySum = self::sumQuoteTypes($economyArray, 'hold_at_term', 'total_price');
-            if (($holdAtTermEconomySum > 0 && $this->holdAtTerminal) && ($holdAtTermPrioritySum == 0 || $holdAtTermPrioritySum > $holdAtTermEconomySum)) {
-                $holdAtTermArr = array_column($economyArray, 'hold_at_term');
-                $holdAtTermOrderWidgetDet = call_user_func_array('array_merge', array_column($holdAtTermArr, 'order_widget_details'));
-                $multiResp['hold_at_term'] = $this->getServiceArray($multiLabel, '', $holdAtTermEconomySum, 1, 'ms', $this->currency);
-                $multiResp['hold_at_term']['service_name'] = $multiResp['hold_at_term']['service_name'] . ' (T)';
-                $multiResp['hold_at_term']['description'] = '';
-                $multiResp['hold_at_term']['accessorials'] = ['T'];
-                $multiResp['hold_at_term']['order_widget_details'] = $holdAtTermOrderWidgetDet;
-            }
+        foreach ($cheapestRates as $rates) {
+            $rates = array_values($rates);
+            $sumOfRates = collect($rates)->sum('total_price');
+            $suffix = $rates[0]['suffix'] ?? "";
+            $accessorials = $rates[0]['accessorials'] ?? "";
+            $description = $rates[0]['description'] ?? "";
+            $ordWidgetDetails = call_user_func_array('array_merge', array_column($rates, 'order_widget_details'));
+            $multiResp[] = $this->getMultiRateArray($multiLabel . $suffix, $sumOfRates, $description, $accessorials, $ordWidgetDetails);
         }
         return array_values($multiResp);
+    }
+
+    /**
+     * @param $serviceName
+     * @param $price
+     * @param $description
+     * @param $accessorials
+     * @param $orderWidget
+     * @return array
+     */
+    public function getMultiRateArray($serviceName, $price, $description, $accessorials, $orderWidget)
+    {
+        $multiResp=$this->getServiceArray($serviceName, '', $price, 1, 'ms', $this->currency);
+        $multiResp['service_name'] = $serviceName;
+        $multiResp['total_price'] = $price;
+        $multiResp['description'] = $description;
+        $multiResp['accessorials'] = $accessorials;
+        $multiResp['order_widget_details'] = $orderWidget;
+        return $multiResp;
     }
 
     public static function sumQuoteTypes($array, $column, $toSumColumn)

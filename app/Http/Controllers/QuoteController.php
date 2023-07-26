@@ -446,6 +446,8 @@ class QuoteController extends Controller
             Log::info('Simple Multi Rates response After compiling' . jsonEncode($ratesResponse));
 
         }
+
+
         if (!empty($ratesResponse)) {
             $packagingId = null;
             $ratesResponse = CarrierProviders::removeMultiPrefix($ratesResponse);

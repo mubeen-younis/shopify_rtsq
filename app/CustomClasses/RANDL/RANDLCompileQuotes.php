@@ -23,9 +23,10 @@ class RANDLCompileQuotes extends LtlCompileQuotes
     {
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
+        $quoteSettings = jsonDecode($settings['quote_settings'], true);
         foreach ($originWithItems as $locId => $itemDetails) {
             // Checking if shipment is ltl then setting request
-            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails)) {
+            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails, $quoteSettings['weight_threshold_limit'] ?? "")) {
                 continue;
             }
             self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
