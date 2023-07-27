@@ -74,25 +74,32 @@ class RANDL extends CarrierProviders
     }
 
 
+    /**
+     * @return array
+     */
     public static function defaultQuoteSettings()
     {
         return array_merge(self::getProvidersCommonQuoteSettings(),
             array(
-                'label_as' => 'Fedex',
+                'label_as' => 'RANDL',
                 'show_delivery_estimate' => true,
-                'fedex_select_all' => false,
-                'fedex_freight_economy' => true,
-                'fedex_freight_priority' => false,
+                'randl_select_all' => true,
+                'randl_standard_service' => true,
+                'randl_guaranteed_am' => true,
+                'randl_guaranteed_pm' => true,
+                'randl_hourly_window' => true,
                 'always_quote_lift_gate_delivery' => false,
                 'offer_lift_gate_delivery' => false,
                 'auto_detected_residential_addresses_Lfg' => false,
+                'inside_delivery_as_option' => false,
                 'hold_at_terminal' => false,
                 'hold_at_terminal_price' => '',
                 'weight_of_handling_unit' => '',
                 'max_weight_per_handling_unit' => '',
                 'handling_fee' => '',
-                'account_discount' => 1,
-                'incentive_discount_percentage' => '',
+                'selected_pallet' => '',
+                'max_weight_per_pallet' => '',
+                'weight_threshold_limit'=>150,
                 'quote_details' => 1,
             )
         );

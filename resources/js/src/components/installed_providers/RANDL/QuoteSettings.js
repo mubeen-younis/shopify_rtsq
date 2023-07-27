@@ -27,8 +27,6 @@ const randlSettings = {
     inside_delivery_as_option: false,
     hold_at_terminal: false,
     hold_at_terminal_price: "",
-    account_discount: 1,
-    incentive_discount_percentage: "",
 };
 
 function Settings({ state, setQuoteSettingsState, handleChange, id }) {
