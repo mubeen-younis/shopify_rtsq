@@ -6,9 +6,12 @@ namespace App\CustomClasses\RANDL;
 
 use App\Constants\Constant;
 use App\CustomClasses\CarrierProviders;
+use App\CustomClasses\Fedex\FedexCompileOrderWidget;
 use App\Models\InstalledProviders;
 use App\Models\QuoteSettings;
 use App\Models\Store;
+use Illuminate\Contracts\Routing\ResponseFactory;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 
@@ -25,7 +28,6 @@ class RANDL extends CarrierProviders
      * @param $request
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      */
-
     public static function saveConnectionSettings($request)
     {
         if (isset($request['testType']) && $request['testType'] == Constant::TEST_TYPE) {
@@ -62,6 +64,31 @@ class RANDL extends CarrierProviders
         return RANDLCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
+    /**
+     * @param $orderData
+     * @param $extraParams
+     * @return array
+     */
+    public static function getProviderOrderWidgetData($orderData, $extraParams = [])
+    {
+        return RANDLOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
+    }
+
+    /**
+     * @param $shipments
+     * @param $extraParams
+     * @return array
+     */
+    public static function getProviderOrderDetails($shipments, $extraParams)
+    {
+        return RANDLOrderWidget::formatOrderDetail($shipments, $extraParams);
+
+    }
+
+    /**
+     * @param $request
+     * @return ResponseFactory|Response
+     */
     public static function getAccountPallets($request)
     {
         $settings = InstalledProviders::getProviderConnSettings($request['uuid']);
