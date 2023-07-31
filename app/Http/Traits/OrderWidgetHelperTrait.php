@@ -133,7 +133,7 @@ trait OrderWidgetHelperTrait
             'resPickup' => 'Residential Pickup',
             'lfgPickup' => 'Lift Gate Pickup',
             'tailgate' => 'Tailgate Delivery',
-            'insideDelivery' => 'Inside Delivery',
+            'I' => 'Inside Delivery',
             'T' => ''
         ];
 
