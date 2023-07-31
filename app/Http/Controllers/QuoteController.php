@@ -78,6 +78,7 @@ class QuoteController extends Controller
         $this->requestPayload = $request->all();
         $this->shop = $this->requestPayload['shop'];
         $this->shopId = Store::getStoreIdFromShop($this->shop);
+        $this->currency = $this->requestPayload['rate']['currency'];
         // If No Store Found
         if (blank($this->shopId)) {
             Log::info('No Shop Found');
