@@ -191,6 +191,7 @@ class FedexSmallCompileResults extends FedexSmall
             $this->currency != $service->ShipmentRateDetail->TotalBaseCharge->Currency) {
             $this->currency = $service->ShipmentRateDetail->TotalBaseCharge->Currency;
         }
+        Log::info('Currency after fedex check '.$this->currency);
 
         //  $skipService = false then we dont need to skip this service
         //  if there is no any error and we dont need to skip this service
