@@ -293,7 +293,7 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
             $transitDate = $this->getDeliveryEstimates($serviceDetail);
             $description = null;
 
-            $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
+            $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price,"","",$this->currency);
             $serviceArr['description'] = $description;
             $serviceArr['accessorials'] = [];
             $serviceArr['canada_post_service_code'] = $serviceCode;

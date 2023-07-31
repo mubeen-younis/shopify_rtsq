@@ -227,7 +227,7 @@ class FedexSmallCompileResults extends FedexSmall
                     $description = $this->isAutoResidential ? " with residential delivery" : "";
                 }
 
-                $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
+                $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price,"","",$this->currency);
                 /*Auto residential means that the request has sent to address checker to check address vaidity*/
                 $suffix = $this->isAutoResidential ? " (R)" : "";
                 if (!$price <= 0) {
