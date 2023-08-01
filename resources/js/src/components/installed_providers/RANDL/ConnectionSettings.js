@@ -82,7 +82,7 @@ function ConnectionSettinngs() {
                 <div style={{ marginLeft: "2rem" }}>
                     <Thumbnail
                         source="../../images/rlca.png"
-                        alt="R&L Carriers"
+                        alt="RL Carriers"
                         size="large"
                     />
                 </div>
