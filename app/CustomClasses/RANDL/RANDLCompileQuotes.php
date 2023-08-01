@@ -48,6 +48,8 @@ class RANDLCompileQuotes extends LtlCompileQuotes
         self::$isLiftgateEnabled = !empty(self::$quoteSettings) &&
         (self::$quoteSettings['always_quote_lift_gate_delivery'] || self::$quoteSettings['offer_lift_gate_delivery']) ||
         (self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
+        self::$insideDeliveryAsOption = !empty(self::$quoteSettings) &&
+        self::$quoteSettings['inside_delivery_as_option']  ? true : false;
         $endPoint = self::$protocol . Endpoints::getRANDLEndpoint();
         $data = array(
             'UserName' => $connectionSettings['user_name'] ?? '',
@@ -64,7 +66,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
             'overDimensionPcs' => '0',
             'residentialDelivery' => self::$isResidential ? 'Y' : 'N',
             'liftgateDelivery' => self::$isLiftgateEnabled ? 'Y' : 'N',
-            'insideDelAsAnOption' => self::$isLiftgateEnabled ? '1' : '0',
+            'insideDelAsAnOption' => self::$insideDeliveryAsOption ? '1' : '0',
             'hazmat' => self::$isHazardous ? 'Y' : 'N',
             'senderCity' => $locationInfo['city'] ?? '',
             'senderState' => $locationInfo['state'] ?? '',

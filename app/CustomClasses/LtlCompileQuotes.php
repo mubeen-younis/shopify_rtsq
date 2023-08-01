@@ -39,6 +39,7 @@ class LtlCompileQuotes
      */
     protected static $shipDays;
     protected static $itemsPalletPackaging;
+    protected static $insideDeliveryAsOption;
 
     public function __construct()
     {
@@ -56,6 +57,7 @@ class LtlCompileQuotes
         self::$shipDays = [];
         self::$insurance = false;
         self::$itemsPalletPackaging = [];
+        self::$insideDeliveryAsOption = false;
     }
 
 
