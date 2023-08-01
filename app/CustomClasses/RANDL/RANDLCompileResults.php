@@ -106,7 +106,6 @@ class RANDLCompileResults extends RANDL
         }
 
 
-
         foreach ($originsRatesresponse as $locId => $xmlResponse) {
             Log::info('RANDL Rates Response : Provider ' . $providerId . ' Response ' . $xmlResponse);
 
@@ -216,7 +215,7 @@ class RANDLCompileResults extends RANDL
             $priceWithoutLfg = $this->getPricewdLfg($price, $liftGate);
             $serviceType = $service->Code;
             $this->transit = $this->getDeliveryEstimates($service);
-            $this->label = $service->Title;
+            $this->label = $this->getRANDLServiceNameByType($serviceType);
 
             $normalPrice = $this->isAlwaysLfg ? $price : ($this->isLfgResidential ? $price : $priceWithoutLfg);
             $serviceArr['normal'][$index] = $this->getNormalRates($normalPrice, $serviceType, $locId, $originAndItems);
@@ -515,7 +514,7 @@ class RANDLCompileResults extends RANDL
      */
     public function getMultiRateArray($serviceName, $price, $description, $accessorials, $orderWidget)
     {
-        $multiResp=$this->getServiceArray($serviceName, '', $price, 1, 'ms', $this->currency);
+        $multiResp = $this->getServiceArray($serviceName, '', $price, 1, 'ms', $this->currency);
         $multiResp['service_name'] = $serviceName;
         $multiResp['total_price'] = $price;
         $multiResp['description'] = $description;
@@ -533,20 +532,19 @@ class RANDLCompileResults extends RANDL
 
     }
 
-    public function getRANDLServiceType($serviceName)
+    /**
+     * @param $code
+     * @return string
+     */
+    public function getRANDLServiceNameByType($code)
     {
-        $serviceTitle = '';
-        switch (strtoupper($serviceName)) {
-            case 'FEDEX_FREIGHT_ECONOMY':
-                $serviceTitle = 'Economy';
-                break;
-            case 'FEDEX_FREIGHT_PRIORITY':
-                $serviceTitle = 'Priority';
-                break;
-            default:
-                $serviceTitle = ucwords(str_replace("_", " ", $serviceName));
-        }
-        return $serviceTitle;
+        $serviceNameArr = [
+            'STD' => 'Standard Service',
+            'GSDS' => 'Guaranteed PM',
+            'GSAM' => 'Guaranteed AM',
+            'GSHW' => 'Guaranteed Hourly Window',
+        ];
+        return $serviceNameArr[$code] ?? "";
     }
 
 
