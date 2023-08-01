@@ -64,10 +64,10 @@ function ConnectionSettinngs() {
     return connectionSettings ? (
         <Fragment>
             <Banner status="info">
-                <b>Note!</b> Note! You must have an R+L Carriers account to use
-                this application. If you do not have one, contact R+L Carriers
-                at 800-543-5589, or request that someone contact you by filling
-                out this{" "}
+                <b>Note!</b> You must have an R+L Carriers account to use this
+                application. If you do not have one, contact R+L Carriers at
+                800-543-5589, or request that someone contact you by filling out
+                this{" "}
                 <a
                     href="https://www2.rlcarriers.com/contact/contact-form"
                     target="_blank"

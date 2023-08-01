@@ -13,7 +13,7 @@ import LiftGate from "./../../../components/LiftGate";
 import HoldAtTerminal from "./../../../components/HoldAtTerminal";
 import { nonNegaiveValue } from "../../../utils/helper";
 import { useSelector } from "react-redux";
-import axios from "axios";
+import axios from "../../../index";
 
 const randlSettings = {
     randl_select_all: false,
@@ -204,13 +204,16 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                     <FormLayout>
                         <TextField
                             label="Maximum weight per pallet"
-                            type="number"
-                            inputProps={{ step: "0.10", lang: "en-US" }}
+                            type="text"
+                            maxLength={5}
+                            pattern="[0-9+.?(0-9){2}?]+$"
                             helpText="Enter in pounds the maximum weight that can be placed on the Pallet.."
                             value={state.max_weight_per_pallet}
-                            onChange={(val) =>
-                                handleChange(val, "max_weight_per_pallet")
-                            }
+                            onChange={(val) => {
+                                if (!isNaN(val)) {
+                                    handleChange(val, "max_weight_per_pallet");
+                                }
+                            }}
                         />
                     </FormLayout>
                 </Card.Section>
