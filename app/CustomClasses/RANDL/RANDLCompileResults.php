@@ -399,7 +399,7 @@ class RANDLCompileResults extends RANDL
         // Check for the errors.
         $holdTerService = $holdAtTerminalResponse->serviceLevels->{$serviceCode};
 
-        $milesText = !empty((array)$holdAtTerminalResponse->distance->text) ? $holdAtTerminalResponse->distance->text : '';
+        $milesText = !empty($holdAtTerminalResponse->distance->text) ? $holdAtTerminalResponse->distance->text : '';
 
         // Only get numbers (miles) from the string
         $miles = (float)$milesText;
