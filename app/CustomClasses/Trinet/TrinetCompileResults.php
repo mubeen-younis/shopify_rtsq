@@ -130,7 +130,7 @@ class TrinetCompileResults extends Trinet
         $shipmentsSum = collect($this->cheapestRateFromShipment)->sum('total_price');
         $orderWidgetDet = call_user_func_array('array_merge', array_column($this->cheapestRateFromShipment, 'order_widget_details'));
 
-        $multiResp['multi'] = $this->getServiceArray(Constant::SMALL_MULTI_LABEL, '', $shipmentsSum);
+        $multiResp['multi'] = $this->getServiceArray(Constant::SMALL_MULTI_LABEL, '', $shipmentsSum,"","",$this->currency);
         $multiResp['multi']['description'] = $this->isAutoResidential ? ' with residential delivery' : '';
         $multiResp['multi']['accessorials'] = $this->isAutoResidential || $this->isResidential ? ['R'] : [];
         $multiResp['multi']['order_widget_details'] = $orderWidgetDet;
@@ -188,7 +188,7 @@ class TrinetCompileResults extends Trinet
                 $nameCond['type'] = $params['req_type'];
                 $serviceName = $this->trinetServiceNames($serviceDetail->shipping_service, $nameCond);
                 $transitDate = $this->getDeliveryEstimates($serviceDetail);
-                $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
+                $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price,"","",$this->currency);
 
                 /*Auto residential means that the request has sent to address checker to check address vaidity*/
                 $description = $this->isAutoResidential ? " with residential delivery" : "";

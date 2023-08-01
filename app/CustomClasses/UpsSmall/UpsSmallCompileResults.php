@@ -135,7 +135,7 @@ class UpsSmallCompileResults extends UpsSmall
     {
         $shipmentsSum = collect($this->cheapestRateFromShipment)->sum('total_price');
         $orderWidgetDet = call_user_func_array('array_merge', array_column($this->cheapestRateFromShipment, 'order_widget_details'));
-        $multiResp['multi'] = $this->getServiceArray(Constant::SMALL_MULTI_LABEL, '', $shipmentsSum);
+        $multiResp['multi'] = $this->getServiceArray(Constant::SMALL_MULTI_LABEL, '', $shipmentsSum,"","",$this->currency);
         $multiResp['multi']['description'] = $this->isAutoResidential ? ' with residential delivery' : '';
         $multiResp['multi']['accessorials'] = $this->isAutoResidential || $this->isResidential ? ['R'] : [];
         $multiResp['multi']['order_widget_details'] = $orderWidgetDet;
@@ -182,7 +182,7 @@ class UpsSmallCompileResults extends UpsSmall
             $serviceName = $this->getServiceName($serviceCode);
             $price = $this->addHandlingFee($price, $this->quoteSettings['handling_fee'] ?? 0);
             $transitDate = $this->getDeliveryEstimates($serviceDetail);
-            $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
+            $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price,"","",$this->currency);
 
             /*Auto residential means that the request has sent to address checker to check address vaidity*/
             $description = $this->isAutoResidential ? " with residential delivery" : "";

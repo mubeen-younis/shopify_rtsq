@@ -182,8 +182,8 @@ class UPSShipEngineCompileResults extends UPSShipEngine
 
             $price = $this->addHandlingFee($price, $this->quoteSettings['handling_fee'] ?? 0);
             $transitDate = $this->getDeliveryEstimates($serviceDetail);
-            
-            $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
+
+            $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price,"","",$this->currency);
             /*Auto residential means that the request has sent to address checker to check address vaidity*/
             $description = $this->isAutoResidential ? " with residential delivery" : "";
             $suffix = $this->isAutoResidential ? " (R)" : "";
