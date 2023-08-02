@@ -17,7 +17,7 @@ function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
         nickname: "",
         randl_account_number: "",
-        user_name: "",
+        username: "",
         password: "",
         authentication_key: "",
     });

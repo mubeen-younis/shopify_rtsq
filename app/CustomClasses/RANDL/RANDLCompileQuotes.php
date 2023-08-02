@@ -53,7 +53,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
         self::$quoteSettings['inside_delivery_as_option'] ? true : false;
         $endPoint = self::$protocol . Endpoints::getRANDLEndpoint();
         $data = array(
-            'UserName' => $connectionSettings['user_name'] ?? '',
+            'UserName' => $connectionSettings['username'] ?? '',
             'Password' => $connectionSettings['password'] ?? '',
             'APIKey' => $connectionSettings['authentication_key'] ?? '',
             'AccountNumber' => $connectionSettings['randl_account_number'] ?? '',
