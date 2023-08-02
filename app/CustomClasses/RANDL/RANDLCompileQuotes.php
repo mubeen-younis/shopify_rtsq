@@ -68,7 +68,6 @@ class RANDLCompileQuotes extends LtlCompileQuotes
             'residentialDelivery' => self::$isResidential ? 'Y' : 'N',
             'liftgateDelivery' => self::$isLiftgateEnabled ? 'Y' : 'N',
             'insideDelAsAnOption' => self::$insideDeliveryAsOption ? '1' : '0',
-            'hazmat' => self::$isHazardous ? 'Y' : 'N',
             'senderCity' => $locationInfo['city'] ?? '',
             'senderState' => $locationInfo['state'] ?? '',
             'senderZip' => $locationInfo['zip_code'] ?? '',
@@ -89,6 +88,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
             'commdityDetails' => self::getCommodityDetails($itemsArr, $locId),
             'unique_key' => md5(time()),
             'serverName' => self::$shop,
+            'hazmat' => self::$isHazardous ? 'Y' : 'N',
             'holdAtTerminal' => self::$quoteSettings['hold_at_terminal'] ?? false
         );
 
