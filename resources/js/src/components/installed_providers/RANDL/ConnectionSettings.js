@@ -81,7 +81,7 @@ function ConnectionSettinngs() {
             <div className={"row align-items-center mt-3"}>
                 <div style={{ marginLeft: "2rem" }}>
                     <Thumbnail
-                        source="../../images/rlca.png"
+                        source="../../images/rl.png"
                         alt="RL Carriers"
                         size="large"
                     />
