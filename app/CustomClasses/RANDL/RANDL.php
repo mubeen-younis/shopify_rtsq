@@ -108,7 +108,7 @@ class RANDL extends CarrierProviders
     {
         return array_merge(self::getProvidersCommonQuoteSettings(),
             array(
-                'label_as' => 'RANDL',
+                'label_as' => '',
                 'show_delivery_estimate' => true,
                 'randl_select_all' => true,
                 'randl_standard_service' => true,
@@ -126,7 +126,7 @@ class RANDL extends CarrierProviders
                 'handling_fee' => '',
                 'selected_pallet' => '',
                 'max_weight_per_pallet' => '',
-                'weight_threshold_limit'=>150,
+                'weight_threshold_limit'=>'150',
                 'quote_details' => 1,
             )
         );

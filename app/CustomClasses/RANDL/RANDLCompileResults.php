@@ -194,6 +194,7 @@ class RANDLCompileResults extends RANDL
         $additionalCharges = $params['additionalCharges'];
         $insideDeliveryAdditionalCharges = $params['insideDeliveryAdditionalCharges'];
         $insideDeliveryResponse = $params['insideDeliveryResponse'];
+        $prefixedLabel = $this->quoteSettings['label_as'] ?? "";
 
         $liftGate = $this->getAdditionalCharge('LIFT', $additionalCharges);
 
@@ -215,7 +216,7 @@ class RANDLCompileResults extends RANDL
             $priceWithoutLfg = $this->getPricewdLfg($price, $liftGate);
             $serviceType = $service->Code;
             $this->transit = $this->getDeliveryEstimates($service);
-            $this->label = $this->getRANDLServiceNameByType($serviceType);
+            $this->label = $prefixedLabel . " " . $this->getRANDLServiceNameByType($serviceType);
 
             $normalPrice = $this->isAlwaysLfg ? $price : ($this->isLfgResidential ? $price : $priceWithoutLfg);
             $serviceArr['normal'][$index] = $this->getNormalRates($normalPrice, $serviceType, $locId, $originAndItems);
@@ -638,18 +639,19 @@ class RANDLCompileResults extends RANDL
          * delivery_estimate_options == 2 means Display estimated number of days.
          * delivery_estimate_options == 3 means Display estimated delivery date.
          */
-        $deliveryEstimates = '';
-        if ($this->quoteSettings['delivery_estimate_options'] == 3) {
-            try {
-                $dateTimeObj = new \DateTime($ratesResponse->deliveryDate);
-                $deliveryEstimates = " (Estimated transit date " . $dateTimeObj->format('Y-m-d \b\y h:i A') . ")";
-            } catch (\Exception $e) {
-                return '';
+        try {
+            $deliveryEstimates = '';
+            if ($this->quoteSettings['delivery_estimate_options'] == 3) {
+                $deliveryEstimates = " (" . Constant::DELIVERY_DATE_LABEL . " " . date('h:i A m-d-Y', strtotime($ratesResponse->estimated_delivery_date)) . ")";
+
+            } elseif ($this->quoteSettings['delivery_estimate_options'] == 2) {
+                $deliveryEstimates = " (" . Constant::DELIVERY_DAYS_LABEL . " " . $ratesResponse->totalTransitTimeInDays . ")";
             }
-        } elseif ($this->quoteSettings['delivery_estimate_options'] == 2) {
-            $deliveryEstimates = " (Estimated transit time of " . $ratesResponse->totalTransitTimeInDays . " business days.)";
+            return $deliveryEstimates;
+        } catch (\Exception $exception) {
+            return "";
         }
-        return $deliveryEstimates;
+
     }
 
 

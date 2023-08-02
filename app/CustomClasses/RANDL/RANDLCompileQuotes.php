@@ -6,6 +6,7 @@ namespace App\CustomClasses\RANDL;
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
+use Illuminate\Support\Facades\Log;
 
 class RANDLCompileQuotes extends LtlCompileQuotes
 {
@@ -49,7 +50,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
         (self::$quoteSettings['always_quote_lift_gate_delivery'] || self::$quoteSettings['offer_lift_gate_delivery']) ||
         (self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
         self::$insideDeliveryAsOption = !empty(self::$quoteSettings) &&
-        self::$quoteSettings['inside_delivery_as_option']  ? true : false;
+        self::$quoteSettings['inside_delivery_as_option'] ? true : false;
         $endPoint = self::$protocol . Endpoints::getRANDLEndpoint();
         $data = array(
             'UserName' => $connectionSettings['user_name'] ?? '',
@@ -98,6 +99,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
             $data['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
         }
 
+        Log::info('RandL Request ' . jsonEncode($data));
         return CarrierProviders::getRequestArray($endPoint, $data, []);
 
 
