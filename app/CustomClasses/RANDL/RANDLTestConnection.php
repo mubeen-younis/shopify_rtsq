@@ -100,7 +100,7 @@ class RANDLTestConnection
             'plateform' => 'Shopify',
             'carrier_mode' => $type,
             'APIKey' => $params['authentication_key'] ?? '',
-            'UserName' => $params['username'] ?? '',
+            'UserName' => $params['usernameFixe'] ?? '',
             'Password' => $params['password'] ?? '',
         ];
     }
