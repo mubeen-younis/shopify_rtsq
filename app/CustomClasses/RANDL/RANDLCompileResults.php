@@ -223,7 +223,7 @@ class RANDLCompileResults extends RANDL
 
 
             if ($this->insideDeliveryAsOption && !empty($insideDeliveryCharge)) {
-                
+
                 // Adding this if in case always lfg is enabled or the liftgate to be added in case of address residential
                 $insidePrice = $priceWithoutLfg;
                 if (!$this->lfgAsOptionEnable) {
@@ -329,7 +329,7 @@ class RANDLCompileResults extends RANDL
 
         // Adding this if in case always lfg is enabled or the liftgate to be added in case of address residential
         if (!$this->lfgAsOptionEnable && ($this->isAlwaysLfg || $this->isLfgResidential)) {
-            $serviceArr['insideDel']['accessorials'][] = ['L'];
+            $serviceArr['insideDel']['accessorials'][] = 'L';
         }
 
         $serviceArr['insideDel']['scac'] = $serviceType;
