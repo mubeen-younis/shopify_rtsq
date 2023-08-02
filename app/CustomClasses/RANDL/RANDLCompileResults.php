@@ -223,7 +223,15 @@ class RANDLCompileResults extends RANDL
 
 
             if ($this->insideDeliveryAsOption && !empty($insideDeliveryCharge)) {
-                $serviceArr['insideDel'][$index] = $this->getInsideDeliveryAsOption($insideDeliveryCharge + $priceWithoutLfg, $serviceType, $locId, $originAndItems);
+                
+                // Adding this if in case always lfg is enabled or the liftgate to be added in case of address residential
+                $insidePrice = $priceWithoutLfg;
+                if (!$this->lfgAsOptionEnable) {
+                    $insidePrice = $this->isAlwaysLfg ? $price : ($this->isLfgResidential ? $price : $priceWithoutLfg);
+                }
+                //-----------------//
+
+                $serviceArr['insideDel'][$index] = $this->getInsideDeliveryAsOption($insideDeliveryCharge + $insidePrice, $serviceType, $locId, $originAndItems);
             }
             /* Liftgate
              * Checking if Liftgate as an option selected
@@ -318,6 +326,12 @@ class RANDLCompileResults extends RANDL
         }
         $serviceArr['insideDel']['description'] = $this->isAutoResidential ? ' with residential and inside delivery' : 'with inside delivery';
         $serviceArr['insideDel']['accessorials'] = $this->isResidential ? ['R', 'I'] : ['I'];
+
+        // Adding this if in case always lfg is enabled or the liftgate to be added in case of address residential
+        if (!$this->lfgAsOptionEnable && ($this->isAlwaysLfg || $this->isLfgResidential)) {
+            $serviceArr['insideDel']['accessorials'][] = ['L'];
+        }
+
         $serviceArr['insideDel']['scac'] = $serviceType;
         $serviceArr['insideDel']['suffix'] = $suffix;
         $serviceArr['insideDel']['transit'] = $this->isAutoResidential ? $this->transit . ' (R|I)' : $this->transit . ' (I)';

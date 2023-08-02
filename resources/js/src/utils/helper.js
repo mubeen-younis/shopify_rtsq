@@ -1,44 +1,63 @@
 function disambiguateLabel(key, value) {
-  switch (key) {
-    case 'taggedWith':
-      return `Tagged with ${value}`;
-    default:
-      return value;
-  }
+    switch (key) {
+        case "taggedWith":
+            return `Tagged with ${value}`;
+        default:
+            return value;
+    }
 }
 
 function isEmpty(value) {
-  if (Array.isArray(value)) {
-    return value.length === 0;
-  } else {
-    return value === '' || value == null;
-  }
+    if (Array.isArray(value)) {
+        return value.length === 0;
+    } else {
+        return value === "" || value == null;
+    }
 }
 
 function nonDecimalValue(val) {
-  return val.replace(/[^0-9]/g, '');
+    return val.replace(/[^0-9]/g, "");
 }
 
 function nonNegaiveValue(val) {
-  if (isNaN(val)) {
-    return false;
-  }
-  return true;
+    if (isNaN(val)) {
+        return false;
+    }
+    return true;
 }
 
 function percentageValue(e) {
-  let re = /^-?\d*\.?\d{0,6}$/;
-  var isValid = e.match(re) !== null;
-  if (isValid || e[e.length - 1] === '%') {
-    return true;
-  }
-  return false;
+    let re = /^-?\d*\.?\d{0,6}$/;
+    var isValid = e.match(re) !== null;
+    if (isValid || e[e.length - 1] === "%") {
+        return true;
+    }
+    return false;
+}
+
+function escapeRegExp(input) {
+    return input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function searchWithWildcard(input) {
+    console.log("input", input);
+
+    // Escape any special characters in the user input
+    const escapedInput = escapeRegExp(input);
+
+    // Construct the regular expression using the dynamic input
+    const regexString = `.*${escapedInput}.*`;
+    const regex = new RegExp(regexString, "gi");
+
+    // Perform the search with the dynamic regular expression
+    return input.match(regex) ? true : false;
 }
 
 export {
-  disambiguateLabel,
-  isEmpty,
-  nonNegaiveValue,
-  percentageValue,
-  nonDecimalValue,
+    disambiguateLabel,
+    isEmpty,
+    nonNegaiveValue,
+    percentageValue,
+    nonDecimalValue,
+    searchWithWildcard,
 };
