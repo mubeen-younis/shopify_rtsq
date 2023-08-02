@@ -76,7 +76,6 @@ class RANDLCompileQuotes extends LtlCompileQuotes
             'palletCode' => self::$quoteSettings['selected_pallet'] ?? '',
             'palletWeight' => self::$quoteSettings['max_weight_per_pallet'] ?? '',
             //----------------------------
-            'doNesting' => '0',
 
             'requestKey' => md5(time()),
             'receiverLineAddress' => self::$destination['address1'] ?? '',
