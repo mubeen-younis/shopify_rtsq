@@ -114,11 +114,11 @@ function ConnectionSettinngs() {
                         label="Account Number"
                     />
                     <TextField
-                        value={settingsState.user_name}
+                        value={settingsState.username}
                         onChange={(value) =>
                             setSettingsState({
                                 ...settingsState,
-                                user_name: value,
+                                username: value,
                             })
                         }
                         label="Username"
