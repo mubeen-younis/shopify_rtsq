@@ -40,8 +40,6 @@ function escapeRegExp(input) {
 }
 
 function searchWithWildcard(input) {
-    console.log("input", input);
-
     // Escape any special characters in the user input
     const escapedInput = escapeRegExp(input);
 
