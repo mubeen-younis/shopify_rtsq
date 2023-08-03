@@ -287,7 +287,7 @@ class Boxing
         $request['params'] = $canadaPostRequest ? $this->getCanadaPostCommonParameters() : $this->getCommonParmeters();
         $request['bins'] = $this->getBins($specifiedBoxes);
         if ($provider == null) {
-            $items = $this->getItems($itemsDetail['items'], $locId, $canadaPostRequest ?: null);
+            $items = $this->getItems($itemsDetail['items'], $locId, $canadaPostRequest);
         } else {
             $items = $this->getProviderItems($itemsDetail['items'], $locId, $provider);
         }
@@ -409,7 +409,7 @@ class Boxing
      * @param null $provider
      * @return array
      */
-    public function getItems($itemsDetail, $locId, $provider = null)
+    public function getItems($itemsDetail, $locId, $canadaPostRequest = false)
     {
         $items = [];
         foreach ($itemsDetail as $item) {
@@ -418,7 +418,7 @@ class Boxing
                 ($item['width'] == null || $item['width'] == 0) ||
                 ($item['height'] == null || $item['height'] == 0)
             ) {
-                $this->setOwnPackagedItem($item, $locId, 'weight_based');
+                $this->setOwnPackagedItem($item, $locId, 'weight_based', $canadaPostRequest);
             } else {
                 /*
                  * If item ship as ==0
@@ -432,13 +432,13 @@ class Boxing
                 * Means ON product settings customer have selected item as own package
                     */
                 } elseif ($item['item_ship_as'] == 1) {
-                    $this->setOwnPackagedItem($item, $locId);
+                    $this->setOwnPackagedItem($item, $locId, '', $canadaPostRequest);
                     /*
                * If item ship as ==2
                * Means ON product settings customer have selected item as multi package
                    */
                 } elseif ($item['item_ship_as'] == 2) {
-                    $this->setMultiPackagedItem($item, $locId);
+                    $this->setMultiPackagedItem($item, $locId, $canadaPostRequest);
                 }
 
             }
@@ -536,7 +536,7 @@ class Boxing
      * @param $locId
      * * @param $type
      */
-    public function setOwnPackagedItem($item, $locId, $type = null)
+    public function setOwnPackagedItem($item, $locId, $type = null, $canadaPostRequest = false)
     {
         for ($i = 0; $i < $item['quantity']; $i++) {
             $boxDetail['length'] = $item['length'] ?? '';
@@ -549,18 +549,24 @@ class Boxing
             $itemDetail = $boxDetail;
             $itemDetail['id'] = $item['id'] ?? '';
             $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
-            $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
-            $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
+             /*
+              * Date: Jul 31
+              * Bug: Adding multiple items in finalboxes array in case of canada post enabled
+              * Ticket# 1792031587
+              * Now we have added a parameter of canada post and when it is enabled we are only passing items in that array*/
 
-            if ($this->canadaPostPackagingEligible) {
+            if ($canadaPostRequest) {
                 $this->finalBoxesForWs[$locId]['canada_post']['boxes'][] = $detail;
                 $this->finalBoxesForWs[$locId]['canada_post']['unpacked'][] = $detail;
+            } else {
+                $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
+                $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
             }
         }
     }
 
 
-    public function setMultiPackagedItem($item, $locId)
+    public function setMultiPackagedItem($item, $locId, $canadaPostRequest = false)
     {
         $productBoxes = BoxSizes::getBoxesOfProductWithId($item['id']);
         if (blank($productBoxes)) {
@@ -579,8 +585,6 @@ class Boxing
                 for ($z = 0; $z < $boxQuantity; $z++) {
                     $boxDetail = ['length' => $box['length'] ?? '', 'width' => $box['width'] ?? '', 'height' => $box['height'] ?? '', 'weight' => $box['max_weight'] ?? 0, 'id' => $box['id'] ?? ''];
                     $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
-                    $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
-                    $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
                     /*
                      * Added this condition for canada post multi packaged product
                      * As canada post has different packaging than other carriers
@@ -588,9 +592,12 @@ class Boxing
                      * So it's index is also different and customer reported an issue of rates coming on multi packaged product item
                      * Ticket#1684077896
                      * */
-                    if ($this->canadaPostPackagingEligible) {
+                    if ($canadaPostRequest) {
                         $this->finalBoxesForWs[$locId]['canada_post']['boxes'][] = $detail;
                         $this->finalBoxesForWs[$locId]['canada_post']['unpacked'][] = $detail;
+                    } else {
+                        $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
+                        $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
                     }
                 }
 

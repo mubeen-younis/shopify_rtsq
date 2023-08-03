@@ -130,7 +130,7 @@ class UspsCompileResults extends Usps
     {
         $shipmentsSum = collect($this->cheapestRateFromShipment)->sum('total_price');
         $orderWidgetDet = call_user_func_array('array_merge', array_column($this->cheapestRateFromShipment, 'order_widget_details'));
-        $multiResp['multi'] = $this->getServiceArray(Constant::SMALL_MULTI_LABEL, '', $shipmentsSum);
+        $multiResp['multi'] = $this->getServiceArray(Constant::SMALL_MULTI_LABEL, '', $shipmentsSum,"","",$this->currency);
         $multiResp['multi']['description'] = $this->isAutoResidential ? ' with residential delivery' : '';
         $multiResp['multi']['accessorials'] = $this->isAutoResidential ? ['R'] : [];
         $multiResp['multi']['order_widget_details'] = $orderWidgetDet;
@@ -194,15 +194,15 @@ class UspsCompileResults extends Usps
 
                 $nameCond['type'] = $params['req_type'];
                 $serviceName = $this->UspsSmallServiceNames($serviceDetail->serviceId, $nameCond);
-                // $transitDate = $this->getDeliveryEstimates($serviceDetail);
-                $transitDate = '';
-                // if the service description is note set then
-                // check for the autodetect residential.
-                if (empty($description)) {
-                    $description = $this->isAutoResidential ? 'with residential delivery' : null;
+
+                $serviceArr = $this->getServiceArray($serviceName, '', $price,"","",$this->currency);
+                /*Auto residential means that the request has sent to address checker to check address vaidity*/
+                $description = $this->isAutoResidential ? " with residential delivery" : "";
+                $suffix = $this->isAutoResidential ? " (R)" : "";
+                if (!$price <= 0) {
+                    $serviceArr['service_name'] = $serviceArr['service_name'] . $suffix;
                 }
 
-                $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
                 $serviceArr['description'] = $description;
                 $serviceArr['accessorials'] = $this->isAutoResidential ? ['R'] : [];
                 $serviceArr['service_type'] = $this->getBoxCodeFromService($params['req_type']) ?? null;

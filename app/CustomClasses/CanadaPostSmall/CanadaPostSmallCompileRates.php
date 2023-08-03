@@ -292,8 +292,11 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
             $price = $this->addHandlingFee($price, $this->quoteSettings['handling_fee'] ?? 0);
             $transitDate = $this->getDeliveryEstimates($serviceDetail);
             $description = null;
-
-            $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
+            /*
+             * Date: Jul 31
+             * Ticket# 1792031587
+             * passing currency in service array*/
+            $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price, "", "", $this->currency);
             $serviceArr['description'] = $description;
             $serviceArr['accessorials'] = [];
             $serviceArr['canada_post_service_code'] = $serviceCode;
@@ -331,7 +334,7 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
      */
     public function getCurrencyCode($serviceDetail)
     {
-        $currencyCode = $serviceDetail['price-details']->currency ?? "USD";
+        $currencyCode = $serviceDetail['price-details']->currency ?? $this->currency;
 
         return $currencyCode;
     }

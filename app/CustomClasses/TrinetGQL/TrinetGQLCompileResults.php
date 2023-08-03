@@ -161,7 +161,7 @@ class TrinetGQLCompileResults extends TrinetGQL
         $shipmentsSum = collect($this->cheapestRateFromShipment)->sum('total_price');
         $orderWidgetDet = call_user_func_array('array_merge', array_column($this->cheapestRateFromShipment, 'order_widget_details'));
 
-        $multiResp['multi'] = $this->getServiceArray('Shipping', '', $shipmentsSum);
+        $multiResp['multi'] = $this->getServiceArray('Shipping', '', $shipmentsSum,"","",$this->currency);
         $multiResp['multi']['description'] = $this->isResidential ? ' with residential delivery' : '';
         $multiResp['multi']['accessorials'] = $this->isAutoResidential || $this->isResidential ? ['R'] : [];
         $multiResp['multi']['order_widget_details'] = $orderWidgetDet;
@@ -241,7 +241,7 @@ class TrinetGQLCompileResults extends TrinetGQL
                 $transitDate = $this->getDeliveryEstimates($serviceDetail);
                 // if the service description is not set then
 
-                $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
+                $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price,"","",$this->currency);
                 $serviceArr['description'] = "";
                 $serviceArr['accessorials'] = [];
                 $serviceArr['service_type'] = $params['req_type'] ?? '';
@@ -380,9 +380,9 @@ class TrinetGQLCompileResults extends TrinetGQL
 
    /**
     * It's a function that gets the boxes fee from the packaging
-    * 
+    *
     * @param locId The location ID of the shipment.
-    * 
+    *
     * @return The return value is the sum of the box fees for the boxes in the shipment.
     */
     public function getBoxesFeeFromPackaging($locId)

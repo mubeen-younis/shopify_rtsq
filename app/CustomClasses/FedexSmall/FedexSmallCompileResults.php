@@ -124,12 +124,16 @@ class FedexSmallCompileResults extends FedexSmall
         return $rates;
     }
 
+    /**
+     * Returns multishipment rates
+     * @return array
+     */
     public function multiShipmentRates()
     {
         $shipmentsSum = collect($this->cheapestRateFromShipment)->sum('total_price');
         $orderWidgetDet = call_user_func_array('array_merge', array_column($this->cheapestRateFromShipment, 'order_widget_details'));
         $multiResp['multi'] = $this->getServiceArray(Constant::SMALL_MULTI_LABEL, '', $shipmentsSum);
-        $multiResp['multi']['description'] = $this->isResidential ? ' with residential delivery' : '';
+        $multiResp['multi']['description'] = $this->isAutoResidential ? ' with residential delivery' : '';
         $multiResp['multi']['accessorials'] = $this->isAutoResidential || $this->isResidential ? ['R'] : [];
         $multiResp['multi']['order_widget_details'] = $orderWidgetDet;
         return array_values($multiResp);
@@ -187,6 +191,7 @@ class FedexSmallCompileResults extends FedexSmall
             $this->currency != $service->ShipmentRateDetail->TotalBaseCharge->Currency) {
             $this->currency = $service->ShipmentRateDetail->TotalBaseCharge->Currency;
         }
+        Log::info('Currency after fedex check '.$this->currency);
 
         //  $skipService = false then we dont need to skip this service
         //  if there is no any error and we dont need to skip this service
@@ -216,13 +221,19 @@ class FedexSmallCompileResults extends FedexSmall
                  * Set the description line for the international services
                  */
                 $description = $this->getIntServiceDescLine();
-                // if the service description is note set then
+                // if the service description is not set then
                 // check for the autodetect residential.
                 if (empty($description)) {
-                    $description = $this->isResidential ? 'with residential delivery' : null;
+                    $description = $this->isAutoResidential ? " with residential delivery" : "";
                 }
 
-                $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price);
+                $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price,"","",$this->currency);
+                /*Auto residential means that the request has sent to address checker to check address vaidity*/
+                $suffix = $this->isAutoResidential ? " (R)" : "";
+                if (!$price <= 0) {
+                    $serviceArr['service_name'] = $serviceArr['service_name'] . $suffix;
+                }
+
                 $serviceArr['description'] = $description;
                 $serviceArr['accessorials'] = $this->isAutoResidential || $this->isResidential ? ['R'] : [];
                 $serviceArr['service_type'] = $params['req_type'] ?? '';
