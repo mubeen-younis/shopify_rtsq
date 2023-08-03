@@ -252,8 +252,8 @@ class Endpoints
     {
         if (App::environment('local')) {
             return 'rtsq-api.eniture-dev3.com/approveCharge';
-        } elseif (App::environment('local_amr')) {
-            return 'rtsq-api.eniture-dev3.com/approveCharge';
+        } elseif (App::environment('migration_test')) {
+            return 'rtsq-api-migration-test.eniture-qa.com/approveCharge';
         } elseif (App::environment('staging')) {
             return 'rtsq-api.eniture-qa.com/approveCharge';
         } else {
