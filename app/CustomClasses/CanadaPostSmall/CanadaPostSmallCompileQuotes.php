@@ -82,7 +82,7 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
             'password' => self::$connectionSettings['password'] ?? '', // Required
 
             'customerNumber' => self::$connectionSettings['customer_number'] ?? '', // Required
-            'contractId' => '', // Optional
+            'contractId' => self::$connectionSettings['contract_id'] ?? '', // Optional
             // 'test' for sandbox key number(username & password) or 'pro' production for key number(username & password)
             // production endpoint will be used if this is not provided
             'accessLevel' => 'pro',
