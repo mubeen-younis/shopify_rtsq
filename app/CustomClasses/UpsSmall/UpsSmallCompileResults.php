@@ -135,7 +135,7 @@ class UpsSmallCompileResults extends UpsSmall
     {
         $shipmentsSum = collect($this->cheapestRateFromShipment)->sum('total_price');
         $orderWidgetDet = call_user_func_array('array_merge', array_column($this->cheapestRateFromShipment, 'order_widget_details'));
-        $multiResp['multi'] = $this->getServiceArray(Constant::SMALL_MULTI_LABEL, '', $shipmentsSum,"","",$this->currency);
+        $multiResp['multi'] = $this->getServiceArray(Constant::SMALL_MULTI_LABEL, '', $shipmentsSum, "", "", $this->currency);
         $multiResp['multi']['description'] = $this->isAutoResidential ? ' with residential delivery' : '';
         $multiResp['multi']['accessorials'] = $this->isAutoResidential || $this->isResidential ? ['R'] : [];
         $multiResp['multi']['order_widget_details'] = $orderWidgetDet;
@@ -182,7 +182,7 @@ class UpsSmallCompileResults extends UpsSmall
             $serviceName = $this->getServiceName($serviceCode);
             $price = $this->addHandlingFee($price, $this->quoteSettings['handling_fee'] ?? 0);
             $transitDate = $this->getDeliveryEstimates($serviceDetail);
-            $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price,"","",$this->currency);
+            $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price, "", "", $this->currency);
 
             /*Auto residential means that the request has sent to address checker to check address vaidity*/
             $description = $this->isAutoResidential ? " with residential delivery" : "";
@@ -256,22 +256,26 @@ class UpsSmallCompileResults extends UpsSmall
      */
     public function getCurrencyCode($serviceCode, $serviceDetail)
     {
-        $currencyCode = "USD";
-        if ($serviceCode != 'GFP') {
-            $currencyCode = (
-            isset($serviceDetail->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->CurrencyCode))
-            &&
-            (isset($this->quoteSettings['negotiated_rates']) && $this->quoteSettings['negotiated_rates'] == 1)
-                ? $serviceDetail->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->CurrencyCode :
-                ($serviceDetail->RatedShipment->TotalCharges->CurrencyCode ?? $currencyCode);
+        $currencyCode = $this->currency;
+        try {
+            if ($serviceCode != 'GFP') {
+                $currencyCode = (
+                isset($serviceDetail->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->CurrencyCode))
+                &&
+                (isset($this->quoteSettings['negotiated_rates']) && $this->quoteSettings['negotiated_rates'] == 1)
+                    ? $serviceDetail->RatedShipment->NegotiatedRates->NetSummaryCharges->GrandTotal->CurrencyCode :
+                    ($serviceDetail->RatedShipment->TotalCharges->CurrencyCode ?? $currencyCode);
 
-        } elseif ($serviceCode == 'GFP') {
-            /* UPS Ground with Freight Pricing */
-            if (isset($serviceDetail->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges)) {
-                $currencyCode = optional($serviceDetail)->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges->rateCurrencyCode ?? $currencyCode;
+            } elseif ($serviceCode == 'GFP') {
+                /* UPS Ground with Freight Pricing */
+                if (isset($serviceDetail->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges)) {
+                    $currencyCode = optional($serviceDetail)->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges->rateCurrencyCode ?? $currencyCode;
+                }
             }
+            return $currencyCode;
+        } catch (\Exception $exception) {
+            return $currencyCode;
         }
-        return $currencyCode;
     }
 
     /**
@@ -282,22 +286,27 @@ class UpsSmallCompileResults extends UpsSmall
      */
     public function getCurrencyCodeNewApi($serviceCode, $serviceDetail)
     {
-        $currencyCode = "USD";
-        if ($serviceCode != 'GFP') {
-            $currencyCode = (
-            isset($serviceDetail->NegotiatedRateCharges->TotalCharge->CurrencyCode))
-            &&
-            (isset($this->quoteSettings['negotiated_rates']) && $this->quoteSettings['negotiated_rates'] == 1)
-                ? $serviceDetail->NegotiatedRateCharges->TotalCharge->CurrencyCode :
-                ($serviceDetail->TotalCharges->MonetaryValue ?? $currencyCode);
+        $currencyCode = $this->currency;
+        try {
+            if ($serviceCode != 'GFP') {
+                $currencyCode = (
+                isset($serviceDetail->NegotiatedRateCharges->TotalCharge->CurrencyCode))
+                &&
+                (isset($this->quoteSettings['negotiated_rates']) && $this->quoteSettings['negotiated_rates'] == 1)
+                    ? $serviceDetail->NegotiatedRateCharges->TotalCharge->CurrencyCode :
+                    $currencyCode;
 
-        } elseif ($serviceCode == 'GFP') {
-            /* UPS Ground with Freight Pricing */
-            if (isset($serviceDetail->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges)) {
-                $currencyCode = optional($serviceDetail)->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges->rateCurrencyCode ?? $currencyCode;
+            } elseif ($serviceCode == 'GFP') {
+                /* UPS Ground with Freight Pricing */
+                if (isset($serviceDetail->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges)) {
+                    $currencyCode = optional($serviceDetail)->soapenvBody->rateRateResponse->rateRatedShipment->rateTotalCharges->rateCurrencyCode ?? $currencyCode;
+                }
             }
+            return $currencyCode;
+        } catch (\Exception $exception) {
+            return $currencyCode;
         }
-        return $currencyCode;
+
     }
 
     public function getServiceName($serviceCode)
