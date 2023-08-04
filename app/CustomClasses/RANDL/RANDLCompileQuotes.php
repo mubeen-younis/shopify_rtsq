@@ -6,6 +6,7 @@ namespace App\CustomClasses\RANDL;
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
+use App\Http\Traits\ProvidersHelperTrait;
 use Illuminate\Support\Facades\Log;
 
 class RANDLCompileQuotes extends LtlCompileQuotes
@@ -90,6 +91,13 @@ class RANDLCompileQuotes extends LtlCompileQuotes
             'hazmat' => self::$isHazardous ? 'Y' : 'N',
             'holdAtTerminal' => self::$quoteSettings['hold_at_terminal'] ?? false
         );
+
+        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        self::whatDaysStoreShipOrder();
+        if (self::$shipAllDays === false) {
+            $data['shipmentWeekDays'] = self::$shipDays;
+        }
+        $data = array_merge($data, $cutOffDetails);
 
         if (isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit'])) {
             $data['handlingUnitWeight'] = self::$quoteSettings['weight_of_handling_unit'];
@@ -190,6 +198,35 @@ class RANDLCompileQuotes extends LtlCompileQuotes
                 break;
         }
         return $countryCode;
+    }
+
+
+    /**
+     * @param $settings
+     * @return array
+     */
+    public static function getShipDateTime($settings)
+    {
+        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
+
+    }
+
+
+    /**
+     * @return void
+     */
+    public static function whatDaysStoreShipOrder()
+    {
+        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
+            self::$shipAllDays = true;
+        } else {
+            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
+            if (!blank(self::$shipDays)) {
+                self::$shipAllDays = false;
+            } else {
+                self::$shipAllDays = true;
+            }
+        }
     }
 
 
