@@ -105,7 +105,6 @@ class RANDLCompileQuotes extends LtlCompileQuotes
         if (isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit'])) {
             $data['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
         }
-
         Log::info('RandL Request ' . jsonEncode($data));
         return CarrierProviders::getRequestArray($endPoint, $data, []);
 
