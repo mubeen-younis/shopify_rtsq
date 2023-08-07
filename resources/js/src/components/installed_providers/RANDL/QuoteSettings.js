@@ -97,6 +97,7 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                                 state?.week_days.includes(i + 1)) ||
                             false
                         }
+                        disabled={state.delivery_estimate_options === 1}
                         onChange={(checked) => {
                             const wd = state?.week_days;
                             const dayIndex = wd.indexOf(i + 1);
@@ -119,7 +120,11 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                     />
                 )
             ),
-        [setQuoteSettingsState, state.week_days]
+        [
+            setQuoteSettingsState,
+            state.week_days,
+            state.delivery_estimate_options,
+        ]
     );
 
     const selectAllWeekDays = useCallback(
@@ -247,6 +252,7 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             helpText="Enter the cut off time (e.g. 2:00) for orders. Orders placed after this time will
 							be quoted as shipping the next business day."
                             value={state.order_cut_off_time}
+                            disabled={state.delivery_estimate_options === 1}
                             onChange={(val) =>
                                 handleChange(val, "order_cut_off_time")
                             }
@@ -263,6 +269,7 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             value={state.fulfillment_offset_days}
                             min={1}
                             max={8}
+                            disabled={state.delivery_estimate_options === 1}
                             onChange={(val) => {
                                 if (nonNegaiveValue(val))
                                     handleChange(
@@ -283,6 +290,10 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                                     <Checkbox
                                         label="Select all"
                                         checked={state.all_week_days_select}
+                                        disabled={
+                                            state.delivery_estimate_options ===
+                                            1
+                                        }
                                         onChange={(checked) =>
                                             selectAllWeekDays(checked)
                                         }
