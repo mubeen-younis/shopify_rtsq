@@ -15,6 +15,12 @@ class OrderWidgetService extends Model
 
     public static function getOrderWidgetData($uuidCode)
     {
+        /*
+         * Ticket# 1804798734
+         * Date 10-08-23
+         * Added this condition because if customer ups registered shipping code was matching "03"
+         * Now we are checking that is a valid uuid then proceed next else return empty
+         * */
         if (!Str::isUuid($uuidCode)) {
             return [];
         }
