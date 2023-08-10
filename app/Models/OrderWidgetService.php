@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class OrderWidgetService extends Model
 {
@@ -14,6 +15,9 @@ class OrderWidgetService extends Model
 
     public static function getOrderWidgetData($uuidCode)
     {
+        if (!Str::isUuid($uuidCode)) {
+            return [];
+        }
         return optional(self::where('uuid', $uuidCode)->first())->toArray();
     }
 
