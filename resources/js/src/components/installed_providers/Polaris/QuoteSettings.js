@@ -15,7 +15,129 @@ import { nonNegaiveValue } from "../../../utils/helper";
 import { useSelector } from "react-redux";
 import axios from "../../../index";
 
+const randlSettings = {
+    randl_select_all: false,
+    randl_standard_service: false,
+    randl_guaranteed_am: false,
+    randl_guaranteed_pm: false,
+    randl_hourly_window: false,
+    delivery_estimate_options: 1,
+    order_cut_off_time: "",
+    all_week_days_select: true,
+    week_days: [1, 2, 3, 4, 5],
+    selected_pallet: "",
+    max_weight_per_pallet: "",
+    inside_delivery_as_option: false,
+    hold_at_terminal: false,
+    hold_at_terminal_price: "",
+};
 
+function Settings({ state, setQuoteSettingsState, handleChange, id }) {
+    const { shopOrigin } = useSelector((state) => state.app);
+    const [palletOptions, setPalletOptions] = useState([
+        { label: "No Pallet Selected", value: "" },
+    ]);
+    const getStorePallets = async () => {
+        try {
+            const { data } = await axios.get(
+                `/get_pallets_randl?store_url=${shopOrigin}&uuid=${id}`
+            );
+            if (data?.data && data.data?.length && !data?.error) {
+                setPalletOptions((current) => [...current, ...data.data]);
+            }
+        } catch (err) {}
+    };
+
+    useEffect(() => {
+        getStorePallets();
+        setQuoteSettingsState((prevState) => ({
+            ...randlSettings,
+            ...prevState,
+        }));
+    }, [setQuoteSettingsState]);
+
+    const selectAllQuoteOptions = useCallback(
+        (checked) => {
+            handleChange(checked, "randl_select_all");
+
+            if (checked) {
+                handleChange(true, "randl_standard_service");
+                handleChange(true, "randl_guaranteed_am");
+                handleChange(true, "randl_guaranteed_pm");
+                handleChange(true, "randl_hourly_window");
+            } else {
+                handleChange(false, "randl_standard_service");
+                handleChange(false, "randl_guaranteed_am");
+                handleChange(false, "randl_guaranteed_pm");
+                handleChange(false, "randl_hourly_window");
+            }
+        },
+        [handleChange]
+    );
+
+    const toggleOptions = useCallback(
+        (checked, field) => {
+            if (checked && state[field] === true) {
+                handleChange(checked, "randl_select_all");
+            } else {
+                handleChange(false, "randl_select_all");
+            }
+        },
+        [handleChange, state]
+    );
+
+    const weekDaysMarkup = useCallback(
+        () =>
+            ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].map(
+                (day, i) => (
+                    <Checkbox
+                        label={day}
+                        checked={
+                            (state.week_days &&
+                                state?.week_days.includes(i + 1)) ||
+                            false
+                        }
+                        disabled={state.delivery_estimate_options === 1}
+                        onChange={(checked) => {
+                            const wd = state?.week_days;
+                            const dayIndex = wd.indexOf(i + 1);
+
+                            if (dayIndex < 0 && checked) {
+                                wd.push(i + 1);
+                            }
+
+                            if (dayIndex >= 0 && !checked) {
+                                wd.splice(dayIndex, 1);
+                            }
+
+                            setQuoteSettingsState((prevState) => ({
+                                ...prevState,
+                                week_days: wd.sort(),
+                                all_week_days_select:
+                                    wd?.length === 5 ? true : false,
+                            }));
+                        }}
+                    />
+                )
+            ),
+        [
+            setQuoteSettingsState,
+            state.week_days,
+            state.delivery_estimate_options,
+        ]
+    );
+
+    const selectAllWeekDays = useCallback(
+        (checked) => {
+            handleChange(checked, "all_week_days_select");
+
+            setQuoteSettingsState((prevState) => ({
+                ...prevState,
+                week_days: checked ? [1, 2, 3, 4, 5] : [],
+            }));
+        },
+        [handleChange, setQuoteSettingsState]
+    );
     return (
         <>
             <Layout.AnnotatedSection
