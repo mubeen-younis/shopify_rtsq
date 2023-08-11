@@ -35,7 +35,7 @@ class Polaris extends CarrierProviders
     public static function saveConnectionSettings($request)
     {
         if (isset($request['testType']) && $request['testType'] == Constant::TEST_TYPE) {
-            return RANDLTestConnection::testConnection($request);
+            return PolarisTestConnection::testConnection($request);
         }
         // Removing Extra data from request
         $toRemoveKeys = removeCommonKeys();
@@ -54,7 +54,7 @@ class Polaris extends CarrierProviders
      */
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
-        return (new RANDLCompileQuotes())->getQuotesRequest($provSett, $objectData);
+        return (new PolarisCompileQuotes())->getQuotesRequest($provSett, $objectData);
     }
 
     /**
@@ -118,13 +118,9 @@ class Polaris extends CarrierProviders
                 'offer_lift_gate_delivery' => false,
                 'auto_detected_residential_addresses_Lfg' => false,
                 'inside_delivery_as_option' => false,
-                'hold_at_terminal' => false,
-                'hold_at_terminal_price' => '',
                 'weight_of_handling_unit' => '',
                 'max_weight_per_handling_unit' => '',
                 'handling_fee' => '',
-                'selected_pallet' => '',
-                'max_weight_per_pallet' => '',
                 'weight_threshold_limit'=>'150',
                 'quote_details' => 1,
             )

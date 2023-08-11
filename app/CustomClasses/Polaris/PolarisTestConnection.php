@@ -36,8 +36,8 @@ class PolarisTestConnection
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
         $providerResp = jsonDecode($providerResp['response'], true);
-        Log::info('RANDL Test Request ' . jsonEncode($request));
-        Log::info('RANDL Test Response ' . jsonEncode($providerResp));
+        Log::info('Polaris Transport Test Request ' . jsonEncode($request));
+        Log::info('Polaris Transport Test Response ' . jsonEncode($providerResp));
         if ((isset($providerResp['error'])) || blank($providerResp)) {
             $message = /*$providerResp['Message'] ??*/
                 Constant::INVALID_CREDS_MSG;
@@ -50,10 +50,10 @@ class PolarisTestConnection
      * @param $params
      * @return array
      */
-    public static function getRequest($params, $type = "test")
+    public static function getRequest($params)
     {
-        $endPoint = self::$protocol . Endpoints::getRANDLEndpoint();
-        $data = self::getRequestParams($params, $type);
+        $endPoint = self::$protocol . Endpoints::getPolarisEndpoint();
+        $data = self::getRequestParams($params);
         $requestData = http_build_query($data);
         return ['endpoint' => $endPoint,
             'request' => $requestData,
@@ -64,25 +64,6 @@ class PolarisTestConnection
 
     }
 
-    /**
-     * @param $params
-     * @return array
-     */
-    public function getPalletsOfAccount($params)
-    {
-        $request = self::getRequest($params, "getPallets");
-        $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
-            $request['request'], $request['headers'], $request['method'], false);
-        $providerResp = jsonDecode($providerResp['response'], true);
-        Log::info('RANDL Get pallets Request ' . jsonEncode($request));
-        Log::info('RANDL Get pallets Response ' . jsonEncode($providerResp));
-        if ((isset($providerResp['severity'])) && $providerResp['severity'] == "success" && !empty($providerResp['pallets'])) {
-            $pallets=arrayKeyReplace('Code','value',$providerResp['pallets']);
-            $pallets=arrayKeyReplace('Description','label',$pallets);
-            return $pallets;
-        }
-        return [];
-    }
 
 
     /**
@@ -90,18 +71,15 @@ class PolarisTestConnection
      * @param $type
      * @return array
      */
-    public static function getRequestParams($params, $type)
+    public static function getRequestParams($params)
     {
         return [
-            //'licence_key' => 'V4ILPNNU-1EO5VA9K-3OWYO3BC-N4D3RNLT',
             'sever_name' => $params['store_url'] ?? '',
             'dont_auth' => '1',
-            'carrierName' => 'polaris',
-            'plateform' => 'Shopify',
-            'carrier_mode' => $type,
-            'APIKey' => $params['authentication_key'] ?? '',
-            'UserName' => $params['usernameFixe'] ?? '',
-            'Password' => $params['password'] ?? '',
+            'carrierName' => 'polarisTransport',
+            'platform' => 'Shopify',
+            'carrier_mode' => 'test',
+            'apiKey' => $params['api_key'] ?? '',
         ];
     }
 }
