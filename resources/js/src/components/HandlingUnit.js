@@ -91,7 +91,7 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
                 </Layout.AnnotatedSection>
 
                 {/* Need to add carriers which will support weight threshold */}
-                {[SLUGS.RANDL_SLUG].includes(slug) && (
+                {[SLUGS.RANDL_SLUG || SLUGS.POLARIS_SLUG].includes(slug) && (
                     <Layout.AnnotatedSection title="Weight threshold (lbs)">
                         <Card.Section>
                             <FormLayout>

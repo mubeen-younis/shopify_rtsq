@@ -13,7 +13,7 @@ import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
 import { dispatchAlert } from "./../../../Actions/Locations";
 import useSubmit from "./../../../Hooks/useSubmit";
 
-function ConnectionSettinngs() {
+function ConnectionSettings() {
     const [settingsState, setSettingsState] = useState({
         nickname: "",
         api_key: "",
@@ -169,4 +169,4 @@ function ConnectionSettinngs() {
     );
 }
 
-export default memo(ConnectionSettinngs);
+export default memo(ConnectionSettings);

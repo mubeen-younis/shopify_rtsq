@@ -38,7 +38,7 @@ class PolarisTestConnection
         $providerResp = jsonDecode($providerResp['response'], true);
         Log::info('Polaris Transport Test Request ' . jsonEncode($request));
         Log::info('Polaris Transport Test Response ' . jsonEncode($providerResp));
-        if ((isset($providerResp['error'])) || blank($providerResp)) {
+        if ((isset($providerResp['severity']) && $providerResp['severity']=="ERROR") || blank($providerResp)) {
             $message = /*$providerResp['Message'] ??*/
                 Constant::INVALID_CREDS_MSG;
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));

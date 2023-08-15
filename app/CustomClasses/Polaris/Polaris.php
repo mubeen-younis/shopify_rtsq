@@ -65,44 +65,9 @@ class Polaris extends CarrierProviders
      */
     public static function getProviderRatesResponse($response, $providerId, $objectData)
     {
-        return RANDLCompileResults::getRatesResponse($response, $providerId, $objectData);
+        return PolarisCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
-    /**
-     * @param $orderData
-     * @param $extraParams
-     * @return array
-     */
-    public static function getProviderOrderWidgetData($orderData, $extraParams = [])
-    {
-        return RANDLOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
-    }
-
-    /**
-     * @param $shipments
-     * @param $extraParams
-     * @return array
-     */
-    public static function getProviderOrderDetails($shipments, $extraParams)
-    {
-        return RANDLOrderWidget::formatOrderDetail($shipments, $extraParams);
-
-    }
-
-    /**
-     * @param $request
-     * @return ResponseFactory|Response
-     */
-    public static function getAccountPallets($request)
-    {
-        $settings = InstalledProviders::getProviderConnSettings($request['uuid']);
-        if (blank($settings)){
-            return responseContent(arrayOfResponse(true, ''));
-        }
-        $pallets = (new RANDLTestConnection())->getPalletsOfAccount((array)$settings);
-        Log::info('Conn settings ' . jsonEncode($settings));
-        return responseContent(arrayOfResponse(false, '', $pallets));
-    }
 
 
     /**
@@ -112,7 +77,7 @@ class Polaris extends CarrierProviders
     {
         return array_merge(self::getProvidersCommonQuoteSettings(),
             array(
-                'label_as' => '',
+                'label_as' => 'Polaris',
                 'show_delivery_estimate' => true,
                 'always_quote_lift_gate_delivery' => false,
                 'offer_lift_gate_delivery' => false,

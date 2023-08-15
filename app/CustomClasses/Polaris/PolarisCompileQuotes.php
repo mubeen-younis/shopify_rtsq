@@ -52,31 +52,20 @@ class PolarisCompileQuotes extends LtlCompileQuotes
         (self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
         self::$insideDeliveryAsOption = !empty(self::$quoteSettings) &&
         self::$quoteSettings['inside_delivery_as_option'] ? true : false;
-        $endPoint = self::$protocol . Endpoints::getRANDLEndpoint();
+        $endPoint = self::$protocol . Endpoints::getPolarisEndpoint();
         $data = array(
-            'UserName' => $connectionSettings['username'] ?? '',
-            'Password' => $connectionSettings['password'] ?? '',
-            'APIKey' => $connectionSettings['authentication_key'] ?? '',
-            'AccountNumber' => $connectionSettings['randl_account_number'] ?? '',
+            'apiKey' => $connectionSettings['api_key'] ?? '',
             'dont_auth' => '1',
             'platform' => 'shopify',
-            'carrierName' => 'rnl',
+            'carrierName' => 'polarisTransport',
             'carrier_mode' => 'pro',
-            'QuoteType' => 'Domestic',
-            'collectOnDeliveryAmount' => '0',
-            'DeclaredValue' => '0',
-            'overDimensionPcs' => '0',
             'residentialDelivery' => self::$isResidential ? 'Y' : 'N',
             'liftgateDelivery' => self::$isLiftgateEnabled ? 'Y' : 'N',
-            'insideDelAsAnOption' => self::$insideDeliveryAsOption ? '1' : '0',
+            'insideDelivery' => self::$insideDeliveryAsOption ? 'Y' : 'N',
             'senderCity' => $locationInfo['city'] ?? '',
             'senderState' => $locationInfo['state'] ?? '',
             'senderZip' => $locationInfo['zip_code'] ?? '',
             'senderCountryCode' => !empty($locationInfo['country']) ? self::getCountryCode($locationInfo['country']) : '',
-            // pallet parameters from settings.
-            'palletCode' => self::$quoteSettings['selected_pallet'] ?? '',
-            'palletWeight' => self::$quoteSettings['max_weight_per_pallet'] ?? '',
-            //----------------------------
 
             'requestKey' => md5(time()),
             'receiverLineAddress' => self::$destination['address1'] ?? '',
@@ -89,7 +78,6 @@ class PolarisCompileQuotes extends LtlCompileQuotes
             'unique_key' => md5(time()),
             'serverName' => self::$shop,
             'hazmat' => self::$isHazardous ? 'Y' : 'N',
-            'holdAtTerminal' => self::$quoteSettings['hold_at_terminal'] ?? false
         );
 
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
@@ -105,7 +93,7 @@ class PolarisCompileQuotes extends LtlCompileQuotes
         if (isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit'])) {
             $data['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
         }
-        Log::info('RandL Request ' . jsonEncode($data));
+        Log::info('Polaris Request ' . jsonEncode($data));
         return CarrierProviders::getRequestArray($endPoint, $data, []);
 
 
@@ -125,7 +113,6 @@ class PolarisCompileQuotes extends LtlCompileQuotes
             return self::packagedItemsFrom3dBin($locId, $items);
         }
         $lineItems = [];
-        $wsItemInfo = [];
         foreach ($items as $key => $item) {
             $lineItems[$key]['piecesOfLineItem'] = $item['quantity'] ?? '';
             $lineItems[$key]['lineItemDescription'] = $item['name'] ?? '';
@@ -140,8 +127,7 @@ class PolarisCompileQuotes extends LtlCompileQuotes
                 }
             }
         }
-        $wsItemInfo['handlingUnitDetails'] = $lineItems;
-        return $wsItemInfo;
+        return $lineItems;
 
     }
 
@@ -171,8 +157,7 @@ class PolarisCompileQuotes extends LtlCompileQuotes
             }
             $packedItemsInBoxes[$key]['price'] = $totalLineItemPriceInBox;
         }
-        $wsItemInfo['handlingUnitDetails'] = $packedItemsInBoxes;
-        return $wsItemInfo;
+        return $packedItemsInBoxes;
     }
 
     /**
@@ -183,9 +168,6 @@ class PolarisCompileQuotes extends LtlCompileQuotes
     {
         $country = strtolower($country);
         switch ($country) {
-            case 'us':
-                $countryCode = 'USA';
-                break;
             case 'canada':
             case 'can':
                 $countryCode = 'CA';

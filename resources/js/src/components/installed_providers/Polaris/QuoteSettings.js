@@ -185,38 +185,6 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                 </Card.Section>
             </Layout.AnnotatedSection>
 
-            <Layout.AnnotatedSection title="Pallet rates">
-                <Card.Section>
-                    <FormLayout>
-                        <Select
-                            label="I have pallet rates for the following pallet size"
-                            helpText="Please verify your API credentials,if pallets are not listed."
-                            options={palletOptions}
-                            onChange={(val) =>
-                                handleChange(val, "selected_pallet")
-                            }
-                            value={state.selected_pallet}
-                        />
-                    </FormLayout>
-                    <br />
-                    <FormLayout>
-                        <TextField
-                            label="Maximum weight per pallet"
-                            type="text"
-                            maxLength={5}
-                            pattern="[0-9+.?(0-9){2}?]+$"
-                            helpText="Enter in pounds the maximum weight that can be placed on the Pallet.."
-                            value={state.max_weight_per_pallet}
-                            onChange={(val) => {
-                                if (!isNaN(val)) {
-                                    handleChange(val, "max_weight_per_pallet");
-                                }
-                            }}
-                        />
-                    </FormLayout>
-                </Card.Section>
-            </Layout.AnnotatedSection>
-
             <LiftGate state={state} handleChange={handleChange} />
             <Layout.AnnotatedSection
                 title="Inside delivery settings"
