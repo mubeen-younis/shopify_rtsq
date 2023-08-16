@@ -215,6 +215,25 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                         />
                     </FormLayout>
                 </Card.Section>
+                <Card.Section>
+                    <FormLayout>
+                        <TextField
+                            label="Handling fee / markup"
+                            type="text"
+                            maxLength={5}
+                            // pattern='[0-9+.?(0-9){2}?]+%?$'
+                            helpText="Amount excluding tax. Enter an amount e.g 3.75, or a percentage, e.g, 5%.
+									Leave blank to disable."
+                            value={quoteSettingsState.handling_fee}
+                            onChange={(e) => {
+                                let re = /^-?\d*\.?\d{0,6}$/;
+                                var isValid = e.match(re) !== null;
+                                if (isValid || e[e.length - 1] === "%")
+                                    handleStateChange(e, "handling_fee");
+                            }}
+                        />
+                    </FormLayout>
+                </Card.Section>
             </Layout.AnnotatedSection>
             <Layout.AnnotatedSection
                 title="Inside delivery settings"
