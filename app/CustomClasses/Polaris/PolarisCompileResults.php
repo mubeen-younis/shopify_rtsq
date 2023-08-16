@@ -67,17 +67,16 @@ class PolarisCompileResults extends Polaris
     public static function getRatesResponse($response, $providerId, $objectData)
     {
         try {
-            dd(33, $response);
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception $exception) {
-            Log::info('Exception on compiling RANDL Ltl Rates ' . jsonEncode($exception->getTrace()));
+            Log::info('Exception on compiling Polaris Ltl Rates ' . jsonEncode($exception->getTrace()));
             return [];
         }
     }
 
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
-        Log::info('RANDL Rates Response: Provider Id : ' . $providerId . ' Response : ' . jsonEncode($originsRatesresponse));
+        Log::info('Polaris Rates Response: Provider Id : ' . $providerId . ' Response : ' . jsonEncode($originsRatesresponse));
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
@@ -106,56 +105,23 @@ class PolarisCompileResults extends Polaris
 
 
         foreach ($originsRatesresponse as $locId => $xmlResponse) {
-            Log::info('RANDL Rates Response : Provider ' . $providerId . ' Response ' . $xmlResponse);
+            Log::info('Polaris Rates Response : Provider ' . $providerId . ' Response ' . $xmlResponse);
 
             $xmlResponse = jsonDecode($xmlResponse);
             if (blank($xmlResponse) || isset($xmlResponse->severity) && $xmlResponse->severity == "ERROR") {
                 return [];
             }
 
-            $ratesResponse = [];
-            $insideDeliveryResponse = [];
-            $insideDeliveryAdditionalCharges = null;
             $this->lfgStatus = isset($xmlResponse->liftGateStatus) && $xmlResponse->liftGateStatus == "l" ? True : false;
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $this->orderWidgetDetails[$locId] = $originAndItems;
 
             // Checking if no rates returned
-            if (optional($xmlResponse)->q->soapBody->GetRateQuoteResponse->GetRateQuoteResult->WasSuccess == 'true') {
-
-                $additionalCharges = $xmlResponse->q->soapBody->GetRateQuoteResponse->GetRateQuoteResult->Result->Charges->Charge ?? 0;
-                //Checking if the services returned in form of array
-                if (is_array($xmlResponse->q->soapBody->GetRateQuoteResponse->GetRateQuoteResult->Result->ServiceLevels->ServiceLevel)) {
-                    $ratesResponse = $xmlResponse->q->soapBody->GetRateQuoteResponse->GetRateQuoteResult->Result->ServiceLevels->ServiceLevel;
-                } else {
-                    $ratesResponse[] = $xmlResponse->q->soapBody->GetRateQuoteResponse->GetRateQuoteResult->Result->ServiceLevels->ServiceLevel;
-                }
+            $ratesResponse[] = optional($xmlResponse)->q->ClassRateResponse ?? null;
+            $this->currency = optional($xmlResponse)->q->ClassRateResponse->Currency ?? $this->currency;
 
 
-                $holdAtTerminalResponse = isset($xmlResponse->holdAtTerminalResponse) ? $xmlResponse->holdAtTerminalResponse : null;
-
-
-                if (isset($xmlResponse->quotesWithInsideDel) && $xmlResponse->quotesWithInsideDel->soapBody->
-                    GetRateQuoteResponse->GetRateQuoteResult->WasSuccess == 'true') {
-
-                    if (isset($xmlResponse->quotesWithInsideDel->soapBody->GetRateQuoteResponse->
-                        GetRateQuoteResult->Result)) {
-                        // inside delivery response
-                        $insideDeliveryResponse = $xmlResponse->quotesWithInsideDel->soapBody->GetRateQuoteResponse->
-                        GetRateQuoteResult->Result;
-                        $insideDeliveryAdditionalCharges = $insideDeliveryResponse->Charges->Charge;
-                    }
-                }
-            } else {
-                return [];
-            }
-
-
-            $params = ['holdAtTerminalResponse' => $holdAtTerminalResponse,
-                'additionalCharges' => $additionalCharges,
-                'insideDeliveryAdditionalCharges' => $insideDeliveryAdditionalCharges ?? "",
-                'insideDeliveryResponse' => $insideDeliveryResponse ?? [],
-            ];
+            $params = [];
 
             $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems, $params);
 
@@ -189,44 +155,38 @@ class PolarisCompileResults extends Polaris
     {
         $this->priceDetails = [];
         $serviceArr = [];
-        $holdAtTerminalResponse = $params['holdAtTerminalResponse'];
-        $additionalCharges = $params['additionalCharges'];
-        $insideDeliveryAdditionalCharges = $params['insideDeliveryAdditionalCharges'];
-        $insideDeliveryResponse = $params['insideDeliveryResponse'];
-        $prefixedLabel = $this->quoteSettings['label_as'] ?? "";
-
-        $liftGate = $this->getAdditionalCharge('LIFT', $additionalCharges);
-
-        // if the inside delivery is enabled and API returned the inside delivery rates
-        $insideDeliveryCharge = 0;
-        if ($this->insideDeliveryAsOption && !empty($insideDeliveryAdditionalCharges)) {
-            $insideDeliveryCharge = $this->getAdditionalCharge('ID', $insideDeliveryAdditionalCharges);
-        }
-
 
         foreach ($ratesResponse as $index => $service) {
-            if ($this->skipService($service->Code, $this->quoteSettings)) {
-                continue;
+            $additionalCharges = $service->Additional_Services ?? [];
+
+            $liftgate = $this->getAdditionalCharge('LIFTGATE ON DELIVERY', $additionalCharges);
+
+            // if the inside delivery is enabled and API returned the inside delivery rates
+            $insideDeliveryCharge = 0;
+            if ($this->insideDeliveryAsOption) {
+                $insideDeliveryCharge = $this->getAdditionalCharge('INSIDE DELIVERY', $additionalCharges);
             }
-            $index = $service->Code;
 
-            $price = $this->currencyFilter($service->NetCharge);
-            //price without lift-gate
-            $priceWithoutLfg = $this->getPricewdLfg($price, $liftGate);
-            $serviceType = $service->Code;
+            $price = $this->currencyFilter($service->Total_Charge);
+            //Price without lift-gate and inside delivery charge
+            $priceWithoutLfgAndIns = $this->getPricewdLfgAndInside($price, $liftgate, $insideDeliveryCharge);
+            // Price With Liftgate
+            $priceWithLfg = $priceWithoutLfgAndIns + $liftgate;
+            $serviceType = "polaris";
             $this->transit = $this->getDeliveryEstimates($service);
-            $this->label = $prefixedLabel . " " . $this->getRANDLServiceNameByType($serviceType);
+            $this->label = $this->quoteSettings['label_as'] ?? Constant::LTL_MULTI_LABEL;
 
-            $normalPrice = $this->isAlwaysLfg ? $price : ($this->isLfgResidential ? $price : $priceWithoutLfg);
+
+            $normalPrice = $this->isAlwaysLfg ? $priceWithLfg : ($this->isLfgResidential ? $priceWithLfg : $priceWithoutLfgAndIns);
             $serviceArr['normal'][$index] = $this->getNormalRates($normalPrice, $serviceType, $locId, $originAndItems);
 
 
             if ($this->insideDeliveryAsOption && !empty($insideDeliveryCharge)) {
 
                 // Adding this if in case always lfg is enabled or the liftgate to be added in case of address residential
-                $insidePrice = $priceWithoutLfg;
+                $insidePrice = $priceWithoutLfgAndIns;
                 if (!$this->lfgAsOptionEnable) {
-                    $insidePrice = $this->isAlwaysLfg ? $price : ($this->isLfgResidential ? $price : $priceWithoutLfg);
+                    $insidePrice = $this->isAlwaysLfg ? $priceWithLfg : ($this->isLfgResidential ? $priceWithLfg : $priceWithoutLfgAndIns);
                 }
                 //-----------------//
 
@@ -236,24 +196,10 @@ class PolarisCompileResults extends Polaris
              * Checking if Liftgate as an option selected
             * */
             if ($this->lfgAsOptionEnable) {
-                $serviceArr['liftgate'][$index] = $this->getLiftgateAsOption($price, $serviceType, $locId, $originAndItems);
+                $serviceArr['liftgate'][$index] = $this->getLiftgateAsOption($priceWithLfg, $serviceType, $locId, $originAndItems);
 
                 if ($this->insideDeliveryAsOption && !empty($insideDeliveryCharge)) {
-                    $serviceArr['insideDelWithLfg'][$index] = $this->getInsideDeliveryAndLfgAsOption($price + $insideDeliveryCharge, $serviceType, $locId, $originAndItems);
-                }
-
-            }
-
-            /* Hold At Terminal
-             * Checking if hold at terminal is enabled and Ws returned hold at termianl response
-             * */
-
-            if ($this->holdAtTerminal && !empty($holdAtTerminalResponse)) {
-                $holdAtTermResp = $this->formatHoldAtTerminalResponse($holdAtTerminalResponse, $serviceType, $locId, $serviceType, $originAndItems);
-                if (!empty($holdAtTermResp)) {
-                    $serviceArr['hold_at_term'][$index] = $holdAtTermResp;
-
-                    /////
+                    $serviceArr['insideDelWithLfg'][$index] = $this->getInsideDeliveryAndLfgAsOption($price, $serviceType, $locId, $originAndItems);
                 }
 
             }
@@ -395,71 +341,6 @@ class PolarisCompileResults extends Polaris
     }
 
 
-    public function getLabelByType($fedexServiceType)
-    {
-        if ($fedexServiceType == "Economy") {
-            $label = isset($this->quoteSettings['economy_label']) && trim($this->quoteSettings['economy_label']) != null ? $this->quoteSettings['economy_label'] . ' ' : 'FedEx Freight Economy ';
-        } else {
-            $label = isset($this->quoteSettings['priority_label']) && trim($this->quoteSettings['priority_label']) != null ? $this->quoteSettings['priority_label'] . ' ' : 'FedEx Freight Priority ';
-        }
-        return $label;
-
-    }
-
-    public function formatHoldAtTerminalResponse($holdAtTerminalResponse, $serviceCode, $locId, $serviceType, $originAndItems)
-    {
-        // Initialize the hold at terminal empty array
-        $holdTerminal = [];
-        // Check for the errors.
-        $holdTerService = $holdAtTerminalResponse->serviceLevels->{$serviceCode};
-
-        $milesText = !empty($holdAtTerminalResponse->distance->text) ? $holdAtTerminalResponse->distance->text : '';
-
-        // Only get numbers (miles) from the string
-        $miles = (float)$milesText;
-
-        // Initialize the empty address string
-        $address = '';
-
-        // Concatenate all the info to make the complete string. This string will be used as a description for the
-        // service on the checkout page.
-        $holdDescription = $miles . ' miles away | '; // miles
-        $address .= !empty((array)$holdAtTerminalResponse->address->Address1) ? $holdAtTerminalResponse->address->Address1 . ', ' : '';
-        if (!empty((array)$holdAtTerminalResponse->address->City) && !empty((array)$holdAtTerminalResponse->address->State)) {
-            $address .= !empty((array)$holdAtTerminalResponse->address->City) ? $holdAtTerminalResponse->address->City . ', ' : '';
-            $address .= !empty((array)$holdAtTerminalResponse->address->State) ? $holdAtTerminalResponse->address->State . ', ' : '';
-        } else {
-            $address .= !empty((array)$holdAtTerminalResponse->address->Location) ? $holdAtTerminalResponse->address->Location . ', ' : '';
-        }
-
-        $address .= !empty((array)$holdAtTerminalResponse->address->ZipCode) ? $holdAtTerminalResponse->address->ZipCode : '';
-        $phone = !empty((array)$holdAtTerminalResponse->address->Phone) ? $holdAtTerminalResponse->address->Phone : '';
-
-        $description = $holdDescription . $address . ' | T: ' . $phone;
-
-        $holdTerminal = [
-            'service_name' => $this->label . $this->transit . ' (T)',
-            'total_price' => $holdTerService->totalNetCharge,
-            'description' => 'Hold at terminal | ' . $description
-        ];
-
-        $serviceArr['hold_at_term'] = $this->getServiceArray($holdTerminal['service_name'], '', $holdTerminal['total_price'], 1, 'htm', $this->currency);
-        $serviceArr['hold_at_term']['total_price'] = $this->addHandlingFee($serviceArr['hold_at_term']['total_price'], $this->quoteSettings['hold_at_terminal_price'] ?? 0);
-
-        $serviceArr['hold_at_term']['description'] = $holdTerminal['description'];
-        $serviceArr['hold_at_term']['accessorials'] = ['T'];
-        $serviceArr['hold_at_term']['scac'] = $serviceType;
-        $serviceArr['hold_at_term']['suffix'] = ' (T)';
-        $serviceArr['hold_at_term']['transit'] = $holdTerminal['service_name'];
-
-        // For Order Widget
-        $holdAtTermOrdWid['order_widget_details'][$locId] = $originAndItems;
-        $holdAtTermOrdWid['order_widget_details'][$locId]['service'] = $serviceArr['hold_at_term'];
-        $serviceArr['hold_at_term']['order_widget_details'] = $holdAtTermOrdWid['order_widget_details'];
-
-        return $serviceArr['hold_at_term'];
-    }
-
     public function getAccessorials()
     {
         $accessorialsArray = [];
@@ -537,60 +418,6 @@ class PolarisCompileResults extends Polaris
         return $multiResp;
     }
 
-    public static function sumQuoteTypes($array, $column, $toSumColumn)
-    {
-
-        $sum = collect(array_column($array, $column));
-        return $sum->sum($toSumColumn);
-
-
-    }
-
-    /**
-     * @param $code
-     * @return string
-     */
-    public function getRANDLServiceNameByType($code)
-    {
-        $serviceNameArr = [
-            'STD' => 'Standard Service',
-            'GSDS' => 'Guaranteed PM',
-            'GSAM' => 'Guaranteed AM',
-            'GSHW' => 'Guaranteed Hourly Window',
-        ];
-        return $serviceNameArr[$code] ?? "";
-    }
-
-
-    /**
-     * Check that the service needs to skipped
-     *
-     * @param $code
-     * @param $settings
-     *
-     * @return bool
-     */
-    public function skipService($code, $settings)
-    {
-        $skip = false;
-        switch ($code) {
-            case 'STD':
-                $skip = $settings['randl_standard_service'] != 1;
-                break;
-            case 'GSDS':
-                $skip = $settings['randl_guaranteed_pm'] != 1;
-                break;
-            case 'GSAM':
-                $skip = $settings['randl_guaranteed_am'] != 1;
-                break;
-            case 'GSHW':
-                $skip = $settings['randl_hourly_window'] != 1;
-                break;
-        }
-
-        return $skip;
-    }
-
     /**
      * Gets the Additional charges based on the type.
      *
@@ -602,7 +429,7 @@ class PolarisCompileResults extends Polaris
     public function getAdditionalCharge($type, $charges)
     {
         $charge = array_filter($charges, function ($ar) use ($type) {
-            return ($ar->Type == $type && !empty($ar->Amount) && is_string($ar->Amount));
+            return ($ar->Charge == $type && !empty($ar->Charge_Amount) && is_string($ar->Charge_Amount));
         });
 
         if (!empty($charge)) {
@@ -610,10 +437,10 @@ class PolarisCompileResults extends Polaris
             $charge = current($charge);
 
             // Remove the dollar sign ($)
-            $charge = $this->currencyFilter($charge->Amount);
+            return $this->currencyFilter($charge->Charge_Amount);
         }
 
-        return $charge;
+        return 0;
     }
 
     /**
@@ -634,14 +461,26 @@ class PolarisCompileResults extends Polaris
         return $filtered;
     }
 
-    protected function getPricewdLfg($servicePrice, $lfgPrice)
+    /**
+     * @param $servicePrice
+     * @param $lfgPrice
+     * @param $insidePrice
+     * @return mixed
+     */
+    protected function getPricewdLfgAndInside($servicePrice, $lfgPrice, $insidePrice)
     {
-        $servicePrice = ($this->lfgAsOptionEnable == 1 && isset($lfgPrice)) ?
+        $servicePrice = ($this->lfgAsOptionEnable == 1 && !empty($lfgPrice)) ?
             $servicePrice - $lfgPrice : $servicePrice;
+        $servicePrice = ($this->insideDeliveryAsOption == 1 && !empty($insidePrice)) ?
+            $servicePrice - $insidePrice : $servicePrice;
 
         return $servicePrice;
     }
 
+    /**
+     * @param $ratesResponse
+     * @return string
+     */
     public function getDeliveryEstimates($ratesResponse)
     {
         /**
@@ -655,7 +494,7 @@ class PolarisCompileResults extends Polaris
         try {
             $deliveryEstimates = '';
             if ($this->quoteSettings['delivery_estimate_options'] == 3) {
-                $deliveryEstimates = " (" . Constant::DELIVERY_DATE_LABEL . " " . date('h:i A m-d-Y', strtotime($ratesResponse->deliveryDate)) . ")";
+                $deliveryEstimates = " (" . Constant::DELIVERY_DATE_LABEL . " " . date('h:i A m-d-Y', strtotime($ratesResponse->Delivery_Date)) . ")";
 
             } elseif ($this->quoteSettings['delivery_estimate_options'] == 2) {
                 $deliveryEstimates = " (" . Constant::DELIVERY_DAYS_LABEL . " " . $ratesResponse->totalTransitTimeInDays . ")";

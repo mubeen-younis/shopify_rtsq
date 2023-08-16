@@ -186,6 +186,36 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
             </Layout.AnnotatedSection>
 
             <LiftGate state={state} handleChange={handleChange} />
+
+            <Layout.AnnotatedSection
+                title="Inside delivery settings"
+                description={
+                    <>
+                        <p>
+                            <b>Offer inside delivey as an option</b> - When
+                            checked, an additional option will be presented to
+                            the shopper that will include the inside delivery
+                            fee. The shopper will be able to choose between
+                            options that exclude or include inside delivery.
+                        </p>
+                    </>
+                }
+            >
+                <Card.Section>
+                    <FormLayout>
+                        <Checkbox
+                            label="Offer inside delivery as an option"
+                            checked={state.inside_delivery_as_option}
+                            onChange={(checked) => {
+                                handleChange(
+                                    checked,
+                                    "inside_delivery_as_option"
+                                );
+                            }}
+                        />
+                    </FormLayout>
+                </Card.Section>
+            </Layout.AnnotatedSection>
             <Layout.AnnotatedSection
                 title="Inside delivery settings"
                 description={

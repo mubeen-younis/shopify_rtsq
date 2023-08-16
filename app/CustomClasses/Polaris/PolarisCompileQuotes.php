@@ -60,7 +60,7 @@ class PolarisCompileQuotes extends LtlCompileQuotes
             'carrierName' => 'polarisTransport',
             'carrier_mode' => 'pro',
             'residentialDelivery' => self::$isResidential ? 'Y' : 'N',
-            'liftgateDelivery' => self::$isLiftgateEnabled ? 'Y' : 'N',
+            'lifgateDelivery' => self::$isLiftgateEnabled ? 'Y' : 'N',
             'insideDelivery' => self::$insideDeliveryAsOption ? 'Y' : 'N',
             'senderCity' => $locationInfo['city'] ?? '',
             'senderState' => $locationInfo['state'] ?? '',
