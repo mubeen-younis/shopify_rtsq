@@ -62,11 +62,11 @@ function ConnectionSettings() {
         <Fragment>
             <Banner status="info">
                 <b>Note!</b> You must have Polaris account to use this
-                application. If you do not have one, contact Polaris Carriers at
-                800-543-5589, or request that someone contact you by filling out
+                application. If you do not have one, contact Polaris at
+                800-409-2269, or request that someone contact you by filling out
                 this{" "}
                 <a
-                    href="https://www2.rlcarriers.com/contact/contact-form"
+                    href="https://www.polaristransport.com/en/open-an-account.php"
                     target="_blank"
                     rel="noreferrer"
                 >
@@ -125,12 +125,12 @@ function ConnectionSettings() {
                                 primary
                                 id="chr_test"
                                 onClick={() => {
-                                    setLoaderId("randl_test");
+                                    setLoaderId("polaris_test");
                                     handleSubmit(1);
                                 }}
                                 loading={
                                     alertMessageType === "loading" &&
-                                    loaderId === "randl_test"
+                                    loaderId === "polaris_test"
                                 }
                             >
                                 Test Connection
@@ -145,14 +145,14 @@ function ConnectionSettings() {
                             </span>
                             <Button
                                 primary
-                                id="randl_save"
+                                id="polaris_save"
                                 onClick={() => {
-                                    setLoaderId("randl_save");
+                                    setLoaderId("polaris_save");
                                     handleSubmit(null);
                                 }}
                                 loading={
                                     alertMessageType === "loading" &&
-                                    loaderId === "randl_save"
+                                    loaderId === "polaris_save"
                                 }
                             >
                                 Save Settings

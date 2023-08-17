@@ -7,7 +7,6 @@ import {
     RadioButton,
     Card,
     Stack,
-    Select,
 } from "@shopify/polaris";
 import LiftGate from "./../../../components/LiftGate";
 import { nonNegaiveValue } from "../../../utils/helper";
@@ -186,55 +185,6 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
             </Layout.AnnotatedSection>
 
             <LiftGate state={state} handleChange={handleChange} />
-
-            <Layout.AnnotatedSection
-                title="Inside delivery settings"
-                description={
-                    <>
-                        <p>
-                            <b>Offer inside delivey as an option</b> - When
-                            checked, an additional option will be presented to
-                            the shopper that will include the inside delivery
-                            fee. The shopper will be able to choose between
-                            options that exclude or include inside delivery.
-                        </p>
-                    </>
-                }
-            >
-                <Card.Section>
-                    <FormLayout>
-                        <Checkbox
-                            label="Offer inside delivery as an option"
-                            checked={state.inside_delivery_as_option}
-                            onChange={(checked) => {
-                                handleChange(
-                                    checked,
-                                    "inside_delivery_as_option"
-                                );
-                            }}
-                        />
-                    </FormLayout>
-                </Card.Section>
-                <Card.Section>
-                    <FormLayout>
-                        <TextField
-                            label="Handling fee / markup"
-                            type="text"
-                            maxLength={5}
-                            // pattern='[0-9+.?(0-9){2}?]+%?$'
-                            helpText="Amount excluding tax. Enter an amount e.g 3.75, or a percentage, e.g, 5%.
-									Leave blank to disable."
-                            value={quoteSettingsState.handling_fee}
-                            onChange={(e) => {
-                                let re = /^-?\d*\.?\d{0,6}$/;
-                                var isValid = e.match(re) !== null;
-                                if (isValid || e[e.length - 1] === "%")
-                                    handleStateChange(e, "handling_fee");
-                            }}
-                        />
-                    </FormLayout>
-                </Card.Section>
-            </Layout.AnnotatedSection>
             <Layout.AnnotatedSection
                 title="Inside delivery settings"
                 description={

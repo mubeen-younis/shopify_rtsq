@@ -69,6 +69,27 @@ class Polaris extends CarrierProviders
     }
 
 
+    /**
+     * @param $orderData
+     * @param $extraParams
+     * @return array
+     */
+    public static function getProviderOrderWidgetData($orderData, $extraParams = [])
+    {
+        return PolarisOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
+    }
+
+    /**
+     * @param $shipments
+     * @param $extraParams
+     * @return array
+     */
+    public static function getProviderOrderDetails($shipments, $extraParams)
+    {
+        return PolarisOrderWidget::formatOrderDetail($shipments, $extraParams);
+
+    }
+
 
     /**
      * @return array

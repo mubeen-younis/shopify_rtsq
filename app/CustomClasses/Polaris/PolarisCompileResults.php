@@ -64,6 +64,12 @@ class PolarisCompileResults extends Polaris
 
     }
 
+    /**
+     * @param $response
+     * @param $providerId
+     * @param $objectData
+     * @return array|mixed
+     */
     public static function getRatesResponse($response, $providerId, $objectData)
     {
         try {
@@ -74,6 +80,12 @@ class PolarisCompileResults extends Polaris
         }
     }
 
+    /**
+     * @param $originsRatesresponse
+     * @param $providerId
+     * @param $objectData
+     * @return array|mixed
+     */
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
         Log::info('Polaris Rates Response: Provider Id : ' . $providerId . ' Response : ' . jsonEncode($originsRatesresponse));
@@ -144,6 +156,10 @@ class PolarisCompileResults extends Polaris
 
     }
 
+    /**
+     * @param $rates
+     * @return array
+     */
     public function singleShipmentRates($rates)
     {
         $collection = collect($rates);
@@ -151,6 +167,13 @@ class PolarisCompileResults extends Polaris
         return $services->values()->all();
     }
 
+    /**
+     * @param $ratesResponse
+     * @param $locId
+     * @param $originAndItems
+     * @param $params
+     * @return array
+     */
     public function getRatesServiceArray($ratesResponse, $locId, $originAndItems, $params)
     {
         $this->priceDetails = [];
@@ -341,6 +364,9 @@ class PolarisCompileResults extends Polaris
     }
 
 
+    /**
+     * @return array
+     */
     public function getAccessorials()
     {
         $accessorialsArray = [];
@@ -353,15 +379,6 @@ class PolarisCompileResults extends Polaris
         return $accessorialsArray;
     }
 
-    public function getLiftgatePrice($surchargeDetail)
-    {
-        foreach ($surchargeDetail as $accessor) {
-            if ($accessor->SurchargeType == 'LIFTGATE_DELIVERY' && !empty($accessor->Amount->Amount)) {
-                $this->priceDetails['liftgate'] = $accessor->Amount->Amount;
-                $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $accessor->Amount->Amount;
-            }
-        }
-    }
 
 
     /**
