@@ -253,12 +253,12 @@ class UspsCompileQuotes extends SmallCompileQuotes
     public static function setUspsServices()
     {
         return [
-            'FCM' => [
-                'title' => 'First Class Mail',
-                'box_type' => 'customBoxes',
-            ],
+//            'FCM' => [
+//                'title' => 'First Class Mail',
+//                'box_type' => 'customBoxes',
+//            ],
             'RG' => [
-                'title' => 'Retail Ground',
+                'title' => 'Ground Advantage',
                 'box_type' => 'customBoxes',
             ],
             'FCPIS' => [
@@ -297,7 +297,7 @@ class UspsCompileQuotes extends SmallCompileQuotes
     public static function setUspsServicesWithBoxType()
     {
         return [
-            'customBoxes' => ['FCM' => 'First Class Mail', 'RG' => 'Retail Ground', 'FCPIS' => 'First-Class Package International Service'],
+            'customBoxes' => [/*'FCM' => 'First Class Mail',*/ 'RG' => 'Ground Advantage', 'FCPIS' => 'First-Class Package International Service'],
             'UMEB' => ['PME' => 'Priority Mail Express', 'PMIE' => 'Priority Mail International Express'],
             'UPMB' => ['PM' => 'Priority Mail', 'PMI' => 'Priority Mail International'],
             'UFLAT' => ['PMFR' => 'Priority Mail Flat Rate', 'PMIFRB' => 'Priority Mail International Flat Rate Box']];

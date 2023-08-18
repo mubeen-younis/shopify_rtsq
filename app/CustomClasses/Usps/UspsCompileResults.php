@@ -362,6 +362,7 @@ class UspsCompileResults extends Usps
     {
         switch ($rawService) {
             case 'Retail Ground':
+            case 'Ground Advantage':
             case 'First Class Package International Service':
             case 'First Class Mail':
                 $boxCode = 'customBoxes';
