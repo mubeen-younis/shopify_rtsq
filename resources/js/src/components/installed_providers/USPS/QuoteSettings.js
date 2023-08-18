@@ -29,7 +29,7 @@ const initialSettings = {
         international: {},
     },
     markups,
-    pricing_level: "",
+    pricing_level: "retail",
     handling_fee: "",
 };
 

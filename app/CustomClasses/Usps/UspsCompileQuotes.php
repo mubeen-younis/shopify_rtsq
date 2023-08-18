@@ -194,34 +194,48 @@ class UspsCompileQuotes extends SmallCompileQuotes
         self::setEnabledServicesByTypes($allServicesByType, $serviceType);
     }
 
-    public static function setEnabledServicesByTypes($enabledServices, $serviceType)
+    /**
+     * @param $services
+     * @param $serviceType
+     * @return void
+     */
+//    public static function setEnabledServicesByTypes($services, $serviceType)
+//    {
+//        // Get all services
+//        $allUSPSServices = self::$allUSPSServices;
+//
+//        dd(33,$services,$allUSPSServices,self::$quoteSettings['services']);
+//
+//        // Verifies the services by box type.
+//        foreach ($services as $key => $service) {
+//            if (!isset($allUSPSServices[$key])) {
+//                continue;
+//            }
+//
+//            $service = $allUSPSServices[$key];
+//            self::$enabledServiceByTypes[$serviceType][] = $service['title'];
+//        }
+//
+//    }
+
+    /**
+     * @param $services
+     * @param $serviceType
+     * @return void
+     */
+    public static function setEnabledServicesByTypes($services, $serviceType)
     {
-        // Get all services
-        $allUSPSServices = self::$allUSPSServices;
 
         // Verifies the services by box type.
-        foreach ($enabledServices as $key => $service) {
-            if (!isset($allUSPSServices[$key])) {
-                continue;
+        foreach (self::$allUSPSServices as $service) {
+            $serviceIndex = $service['index'];
+            if (isset($services[$serviceIndex]) && $services[$serviceIndex]) {
+                self::$enabledServiceByTypes[$serviceType][] = $service['title'];
             }
-
-            $service = $allUSPSServices[$key];
-            self::$enabledServiceByTypes[$serviceType][] = $service['title'];
-        }
-    }
-
-    public static function getAccessorials()
-    {
-        $accessorials = [];
-        if (self::$isLiftgateEnabled) {
-            $accessorials[] = 'LIFTGATE_DELIVERY';
         }
 
-        return $accessorials;
-        /* 'accessorials' => array(
-    'LIFTGATE_DELIVERY',
-    ),*/
     }
+
 
     public static function getStateCode($state)
     {
@@ -260,36 +274,44 @@ class UspsCompileQuotes extends SmallCompileQuotes
             'RG' => [
                 'title' => 'Ground Advantage',
                 'box_type' => 'customBoxes',
+                'index' => 'Retail_Ground'
             ],
             'FCPIS' => [
                 'title' => 'First-Class Package International Service',
                 'box_type' => 'customBoxes',
+                'index' => 'First-Class_Package_International_Service'
             ],
 
             'PME' => [
                 'title' => 'Priority Mail Express',
                 'box_type' => 'UMEB',
+                'index' => 'Priority_Mail_Express'
             ],
             'PMIE' => [
                 'title' => 'Priority Mail International Express',
                 'box_type' => 'UMEB',
+                'index' => 'Priority_Mail_International_Express'
             ],
             'PM' => [
                 'title' => 'Priority Mail',
                 'box_type' => 'UPMB',
+                'index' => 'Priority_Mail'
             ],
             'PMI' => [
                 'title' => 'Priority Mail International',
                 'box_type' => 'UPMB',
+                'index' => 'Priority_Mail_International'
             ],
 
             'PMFR' => [
                 'title' => 'Priority Mail Flat Rate',
                 'box_type' => 'UFLAT',
+                'index' => 'Priority_Mail_Flat_Rate'
             ],
             'PMIFRB' => [
                 'title' => 'Priority Mail International Flat Rate Box',
                 'box_type' => 'UFLAT',
+                'index' => 'Priority_Mail_International_Flat_Rate_Box'
             ],
         ];
     }

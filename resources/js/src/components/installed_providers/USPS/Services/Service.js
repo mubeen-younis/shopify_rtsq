@@ -1,167 +1,183 @@
-import { useCallback, useEffect } from 'react'
-import { Stack, Checkbox, TextField } from '@shopify/polaris'
-import { markups } from '../QuoteSettings'
+import { useCallback, useEffect } from "react";
+import { Stack, Checkbox, TextField } from "@shopify/polaris";
+import { markups } from "../QuoteSettings";
 
-const helpText = 'Markup (e.g Currency 1.00 or percentage 5%)',
-	placeholder = 'Markup'
+const helpText = "Markup (e.g Currency 1.00 or percentage 5%)",
+    placeholder = "Markup";
 
 const Service = ({
-	services,
-	service_type,
-	selectAll,
-	state,
-	setQuoteSettingsState,
-	selectAllText,
+    services,
+    service_type,
+    selectAll,
+    state,
+    setQuoteSettingsState,
+    selectAllText,
 }) => {
-	useEffect(() => {
-		setQuoteSettingsState(prevState => {
-			const servicesInitialState = {},
-				type = service_type.toLowerCase()
+    useEffect(() => {
+        setQuoteSettingsState((prevState) => {
+            const servicesInitialState = {},
+                type = service_type.toLowerCase();
 
-			for (let s of services) {
-				servicesInitialState[s.index] = false
-			}
+            for (let s of services) {
+                servicesInitialState[s.index] = false;
+            }
 
-			if (prevState.services) {
-				return {
-					...prevState,
-					services: {
-						...prevState?.services,
-						[type]: {
-							...servicesInitialState,
-							...prevState?.services[type],
-						},
-					},
-					markups: {
-						...markups,
-						...prevState?.markups,
-					},
-				}
-			}
+            console.log("servicesInitialState", servicesInitialState);
 
-			return {
-				...prevState,
-				services: {
-					[type]: servicesInitialState,
-				},
-				markups,
-			}
-		})
-	}, [service_type, services, setQuoteSettingsState])
+            if (prevState.services) {
+                return {
+                    ...prevState,
+                    services: {
+                        ...prevState?.services,
+                        [type]: {
+                            ...servicesInitialState,
+                            ...prevState?.services[type],
+                        },
+                    },
+                    markups: {
+                        ...markups,
+                        ...prevState?.markups,
+                    },
+                };
+            }
 
-	const handleStateChange = useCallback(
-		(name, val, markup = false) => {
-			const type = service_type.toLowerCase()
+            return {
+                ...prevState,
+                services: {
+                    [type]: servicesInitialState,
+                },
+                markups,
+            };
+        });
+    }, [service_type, services, setQuoteSettingsState]);
 
-			if (markup) {
-				setQuoteSettingsState(prevState => ({
-					...prevState,
-					markups: {
-						...prevState?.markups,
-						[name]: val,
-					},
-				}))
-			} else {
-				const allChecks = services
-					.filter(s => s.index !== name)
-					.map(s => s.index)
-					.every(s => state?.services[type][s])
+    const handleStateChange = useCallback(
+        (name, val, markup = false) => {
+            const type = service_type.toLowerCase();
 
-				allChecks && val
-					? setQuoteSettingsState(prevState => ({
-							...prevState,
-							[selectAll]: true,
-					  }))
-					: setQuoteSettingsState(prevState => ({
-							...prevState,
-							[selectAll]: false,
-					  }))
+            if (markup) {
+                setQuoteSettingsState((prevState) => ({
+                    ...prevState,
+                    markups: {
+                        ...prevState?.markups,
+                        [name]: val,
+                    },
+                }));
+            } else {
+                const allChecks = services
+                    .filter((s) => s.index !== name)
+                    .map((s) => s.index)
+                    .every((s) => state?.services[type][s]);
 
-				setQuoteSettingsState(prevState => ({
-					...prevState,
-					services: {
-						...prevState?.services,
-						[type]: {
-							...prevState?.services[type],
-							[name]: val,
-						},
-					},
-				}))
-			}
-		},
-		[selectAll, service_type, services, setQuoteSettingsState, state]
-	)
+                allChecks && val
+                    ? setQuoteSettingsState((prevState) => ({
+                          ...prevState,
+                          [selectAll]: true,
+                      }))
+                    : setQuoteSettingsState((prevState) => ({
+                          ...prevState,
+                          [selectAll]: false,
+                      }));
 
-	const servicesMarkup = useCallback(() => {
-		return services.map(({ label, index, markup }) => (
-			<Stack key={label}>
-				<Stack.Item fill>
-					<TextField
-						label={label}
-						helpText={helpText}
-						placeholder={placeholder}
-						value={(state.markups && state?.markups[markup]) || ''}
-						onChange={value => handleStateChange(markup, value, true)}
-					/>
-				</Stack.Item>
-				<Checkbox
-					checked={
-						(state.services &&
-							state?.services[service_type.toLowerCase()][index]) ||
-						false
-					}
-					onChange={checked => handleStateChange(index, checked, false)}
-				/>
-			</Stack>
-		))
-	}, [handleStateChange, service_type, services, state.markups, state.services])
+                setQuoteSettingsState((prevState) => ({
+                    ...prevState,
+                    services: {
+                        ...prevState?.services,
+                        [type]: {
+                            ...prevState?.services[type],
+                            [name]: val,
+                        },
+                    },
+                }));
+            }
+        },
+        [selectAll, service_type, services, setQuoteSettingsState, state]
+    );
 
-	const selectAllServices = useCallback(
-		checked => {
-			setQuoteSettingsState(prevState => ({
-				...prevState,
-				[selectAll]: checked,
-			}))
+    const servicesMarkup = useCallback(() => {
+        return services.map(({ label, index, markup }) => (
+            <Stack key={label}>
+                <Stack.Item fill>
+                    <TextField
+                        label={label}
+                        helpText={helpText}
+                        placeholder={placeholder}
+                        value={(state.markups && state?.markups[markup]) || ""}
+                        onChange={(value) =>
+                            handleStateChange(markup, value, true)
+                        }
+                    />
+                </Stack.Item>
+                <Checkbox
+                    checked={
+                        (state.services &&
+                            state?.services[service_type.toLowerCase()][
+                                index
+                            ]) ||
+                        false
+                    }
+                    onChange={(checked) =>
+                        handleStateChange(index, checked, false)
+                    }
+                />
+            </Stack>
+        ));
+    }, [
+        handleStateChange,
+        service_type,
+        services,
+        state.markups,
+        state.services,
+    ]);
 
-			services.map(service =>
-				setQuoteSettingsState(prevState => ({
-					...prevState,
-					services: {
-						...prevState?.services,
-						[service_type.toLowerCase()]: {
-							...prevState?.services[service_type.toLowerCase()],
-							[service.index]: checked,
-						},
-					},
-				}))
-			)
-		},
-		[selectAll, service_type, services, setQuoteSettingsState]
-	)
+    const selectAllServices = useCallback(
+        (checked) => {
+            setQuoteSettingsState((prevState) => ({
+                ...prevState,
+                [selectAll]: checked,
+            }));
 
-	return (
-		<>
-			<Stack vertical>
-				<Stack distribution='center'>
-					<p>{service_type} services</p>
-				</Stack>
+            services.map((service) =>
+                setQuoteSettingsState((prevState) => ({
+                    ...prevState,
+                    services: {
+                        ...prevState?.services,
+                        [service_type.toLowerCase()]: {
+                            ...prevState?.services[service_type.toLowerCase()],
+                            [service.index]: checked,
+                        },
+                    },
+                }))
+            );
+        },
+        [selectAll, service_type, services, setQuoteSettingsState]
+    );
 
-				<Stack>
-					<Stack.Item fill>
-						<label className='Polaris-Label__Text'>{selectAllText}</label>
-					</Stack.Item>
-					<Checkbox
-						checked={state[selectAll]}
-						onChange={checked => {
-							selectAllServices(checked)
-						}}
-					/>
-				</Stack>
+    return (
+        <>
+            <Stack vertical>
+                <Stack distribution="center">
+                    <p>{service_type} services</p>
+                </Stack>
 
-				{servicesMarkup()}
-			</Stack>
-		</>
-	)
-}
+                <Stack>
+                    <Stack.Item fill>
+                        <label className="Polaris-Label__Text">
+                            {selectAllText}
+                        </label>
+                    </Stack.Item>
+                    <Checkbox
+                        checked={state[selectAll]}
+                        onChange={(checked) => {
+                            selectAllServices(checked);
+                        }}
+                    />
+                </Stack>
 
-export default Service
+                {servicesMarkup()}
+            </Stack>
+        </>
+    );
+};
+
+export default Service;
