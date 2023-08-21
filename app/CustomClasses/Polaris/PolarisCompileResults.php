@@ -178,7 +178,6 @@ class PolarisCompileResults extends Polaris
     {
         $this->priceDetails = [];
         $serviceArr = [];
-
         foreach ($ratesResponse as $index => $service) {
             $additionalCharges = $service->Additional_Services ?? [];
 
@@ -191,30 +190,32 @@ class PolarisCompileResults extends Polaris
             }
 
             $price = $this->currencyFilter($service->Total_Charge);
+
             //Price without lift-gate and inside delivery charge
-            $priceWithoutLfgAndIns = $this->getPricewdLfgAndInside($price, $liftgate, $insideDeliveryCharge);
+            $priceWithoutAccessorialFee = $price - $liftgate - $insideDeliveryCharge;
+
+
             // Price With Liftgate
-            $priceWithLfg = $priceWithoutLfgAndIns + $liftgate;
+            $priceWithLfg = $priceWithoutAccessorialFee + $liftgate;
             $serviceType = "polaris";
             $this->transit = $this->getDeliveryEstimates($service);
             $this->label = $this->quoteSettings['label_as'] ?? Constant::LTL_MULTI_LABEL;
 
 
-            $normalPrice = $this->isAlwaysLfg ? $priceWithLfg : ($this->isLfgResidential ? $priceWithLfg : $priceWithoutLfgAndIns);
+            $normalPrice = $this->isAlwaysLfg ? $priceWithLfg : ($this->isLfgResidential ? $priceWithLfg : $priceWithoutAccessorialFee);
             $serviceArr['normal'][$index] = $this->getNormalRates($normalPrice, $serviceType, $locId, $originAndItems);
 
 
             if ($this->insideDeliveryAsOption && !empty($insideDeliveryCharge)) {
-
                 // Adding this if in case always lfg is enabled or the liftgate to be added in case of address residential
-                $insidePrice = $priceWithoutLfgAndIns;
+                $insidePrice = $priceWithoutAccessorialFee + $insideDeliveryCharge;
                 if (!$this->lfgAsOptionEnable) {
-                    $insidePrice = $this->isAlwaysLfg ? $priceWithLfg : ($this->isLfgResidential ? $priceWithLfg : $priceWithoutLfgAndIns);
+                    $insidePrice = $this->isAlwaysLfg ? $insidePrice + $liftgate : ($this->isLfgResidential ? $insidePrice + $liftgate : $insidePrice);
                 }
                 //-----------------//
-
-                $serviceArr['insideDel'][$index] = $this->getInsideDeliveryAsOption($insideDeliveryCharge + $insidePrice, $serviceType, $locId, $originAndItems);
+                $serviceArr['insideDel'][$index] = $this->getInsideDeliveryAsOption($insidePrice, $serviceType, $locId, $originAndItems);
             }
+
             /* Liftgate
              * Checking if Liftgate as an option selected
             * */
@@ -380,7 +381,6 @@ class PolarisCompileResults extends Polaris
     }
 
 
-
     /**
      * @param $groups
      * @return array
@@ -511,7 +511,7 @@ class PolarisCompileResults extends Polaris
         try {
             $deliveryEstimates = '';
             if ($this->quoteSettings['delivery_estimate_options'] == 3) {
-                $deliveryEstimates = " (" . Constant::DELIVERY_DATE_LABEL . " " . date('h:i A m-d-Y', strtotime($ratesResponse->Delivery_Date)) . ")";
+                $deliveryEstimates = " (" . Constant::DELIVERY_DATE_LABEL . " " . date('m-d-Y', strtotime($ratesResponse->Delivery_Date)) . ")";
 
             } elseif ($this->quoteSettings['delivery_estimate_options'] == 2) {
                 $deliveryEstimates = " (" . Constant::DELIVERY_DAYS_LABEL . " " . $ratesResponse->totalTransitTimeInDays . ")";
