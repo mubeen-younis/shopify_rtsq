@@ -105,7 +105,10 @@ class SaiaCompileResults extends Saia
             }
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $this->orderWidgetDetails[$locId] = $originAndItems;
-            $ratesResponse = $ratesResponse->q;
+            $ratesResponse = optional($ratesResponse)->q ?? null;
+            if (blank($ratesResponse)) {
+                return [];
+            }
             $responsePrice = $ratesResponse->totalNetCharge;
             $this->priceDetails['total_price'] = str_replace(',', '', $responsePrice);
             if ($this->lfgAsOptionEnable) {

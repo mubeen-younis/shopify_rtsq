@@ -77,13 +77,7 @@ class Endpoints
 
     public static function getTmsLogEndpoint()
     {
-        if (App::environment('local')) {
-            return self::$wsQaEndpoint;
-        } elseif (App::environment('staging')) {
-            return 'ws088tms.eniture.com';
-        } else {
-            return 'ws088tms.eniture.com';
-        }
+        return 'ws088tms.eniture.com';
     }
 
     public static function getTqlEndpoint()
