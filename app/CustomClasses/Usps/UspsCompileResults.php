@@ -201,9 +201,11 @@ class UspsCompileResults extends Usps
 //            $nameCond = array();
 //            $nameCond['type'] = $params['req_type'];
 //              $serviceName = $this->UspsSmallServiceNames($serviceDetail->serviceId, $nameCond);
-            $serviceName = str_contains($serviceDetail->serviceName, "<sup") ?
+            /*$serviceName = str_contains($serviceDetail->serviceName, "<sup") ?
                 explode('<', $serviceDetail->serviceName)[0] :
-                explode('&', $serviceDetail->serviceName)[0];
+                explode('&', $serviceDetail->serviceName)[0];*/
+
+            $serviceName = $this->getServiceName($serviceDetail->serviceName);
 
             if (blank($serviceName)) {
                 return [];
@@ -230,6 +232,23 @@ class UspsCompileResults extends Usps
         }
 
         return [];
+    }
+
+    /**
+     * @param $serviceName
+     * @return array|mixed|string|string[]
+     */
+    public function getServiceName($serviceName)
+    {
+        if (str_contains($serviceName, "<sup")) {
+            $serviceName = str_replace('<sup>®</sup>', "", $serviceName);
+            $serviceName = explode('<', $serviceDetail->serviceName)[0] ?? $serviceName;
+        } else {
+            $serviceName = str_replace('&lt;sup&gt;&#174;&lt;\/sup&gt;', "", $serviceName);
+            $serviceName = explode('&', $serviceDetail->serviceName)[0] ?? $serviceName;
+        }
+        return $serviceName;
+
     }
 
 
