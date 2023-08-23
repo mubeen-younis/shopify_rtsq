@@ -240,6 +240,7 @@ class UspsCompileResults extends Usps
      */
     public function getServiceName($serviceName)
     {
+        Log::info('Service Name ' . $serviceName);
         if (str_contains($serviceName, "<sup")) {
             $serviceName = str_replace('<sup>®</sup>', "", $serviceName);
             $serviceName = explode('<', $serviceName)[0] ?? $serviceName;
