@@ -142,7 +142,7 @@ class UspsCompileQuotes extends SmallCompileQuotes
             $WslineItems['lineItemWidth'] = strval($width);
             $WslineItems['lineItemLength'] = strval($length);
             $prodWeight = $weight * strval($item['quantity']);
-            $WslineItems['lineItemPrice'] = $price > 0 ? $price / 100 : 0;
+            $WslineItems['lineItemPrice'] = $price;
             $WslineItems['lineItemWeight'] = $weight;
             $WslineItems['lineItemCount'] = strval($item['quantity']);
             $lineItems[$item['id']] = $WslineItems;
