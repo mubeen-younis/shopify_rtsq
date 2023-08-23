@@ -242,10 +242,10 @@ class UspsCompileResults extends Usps
     {
         if (str_contains($serviceName, "<sup")) {
             $serviceName = str_replace('<sup>®</sup>', "", $serviceName);
-            $serviceName = explode('<', $serviceDetail->serviceName)[0] ?? $serviceName;
+            $serviceName = explode('<', $serviceName)[0] ?? $serviceName;
         } else {
             $serviceName = str_replace('&lt;sup&gt;&#174;&lt;\/sup&gt;', "", $serviceName);
-            $serviceName = explode('&', $serviceDetail->serviceName)[0] ?? $serviceName;
+            $serviceName = explode('&', $serviceName)[0] ?? $serviceName;
         }
         return $serviceName;
 
