@@ -198,13 +198,6 @@ class UspsCompileResults extends Usps
             $price = $this->addBoxFeeinQuotes($price, $boxType, $params['boxesFee']);
             $price = $this->addHandlingFee($price, $this->quoteSettings['handling_fee'] ?? 0);
 
-//            $nameCond = array();
-//            $nameCond['type'] = $params['req_type'];
-//              $serviceName = $this->UspsSmallServiceNames($serviceDetail->serviceId, $nameCond);
-            /*$serviceName = str_contains($serviceDetail->serviceName, "<sup") ?
-                explode('<', $serviceDetail->serviceName)[0] :
-                explode('&', $serviceDetail->serviceName)[0];*/
-
             $serviceName = $this->getServiceName($serviceDetail->serviceName);
 
             if (blank($serviceName)) {

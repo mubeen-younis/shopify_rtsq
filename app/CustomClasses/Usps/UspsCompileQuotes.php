@@ -199,30 +199,6 @@ class UspsCompileQuotes extends SmallCompileQuotes
      * @param $serviceType
      * @return void
      */
-//    public static function setEnabledServicesByTypes($services, $serviceType)
-//    {
-//        // Get all services
-//        $allUSPSServices = self::$allUSPSServices;
-//
-//        dd(33,$services,$allUSPSServices,self::$quoteSettings['services']);
-//
-//        // Verifies the services by box type.
-//        foreach ($services as $key => $service) {
-//            if (!isset($allUSPSServices[$key])) {
-//                continue;
-//            }
-//
-//            $service = $allUSPSServices[$key];
-//            self::$enabledServiceByTypes[$serviceType][] = $service['title'];
-//        }
-//
-//    }
-
-    /**
-     * @param $services
-     * @param $serviceType
-     * @return void
-     */
     public static function setEnabledServicesByTypes($services, $serviceType)
     {
 
@@ -267,10 +243,6 @@ class UspsCompileQuotes extends SmallCompileQuotes
     public static function setUspsServices()
     {
         return [
-//            'FCM' => [
-//                'title' => 'First Class Mail',
-//                'box_type' => 'customBoxes',
-//            ],
             'RG' => [
                 'title' => 'Ground Advantage',
                 'box_type' => 'customBoxes',
@@ -319,7 +291,7 @@ class UspsCompileQuotes extends SmallCompileQuotes
     public static function setUspsServicesWithBoxType()
     {
         return [
-            'customBoxes' => [/*'FCM' => 'First Class Mail',*/ 'RG' => 'Ground Advantage', 'FCPIS' => 'First-Class Package International Service'],
+            'customBoxes' => ['RG' => 'Ground Advantage', 'FCPIS' => 'First-Class Package International Service'],
             'UMEB' => ['PME' => 'Priority Mail Express', 'PMIE' => 'Priority Mail International Express'],
             'UPMB' => ['PM' => 'Priority Mail', 'PMI' => 'Priority Mail International'],
             'UFLAT' => ['PMFR' => 'Priority Mail Flat Rate', 'PMIFRB' => 'Priority Mail International Flat Rate Box']];

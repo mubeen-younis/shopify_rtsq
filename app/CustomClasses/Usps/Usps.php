@@ -93,15 +93,6 @@ class Usps extends CarrierProviders
                 ),
             ),
             'markups' => array(
-//                'FCM_mark' => null,
-//                'PME_mark' => null,
-//                'PM_mark' => null,
-//                'PMFR_mark' => null,
-//                'RG_mark' => null,
-//                'PMIE_INT_mark' => null,
-//                'PMI_INT_mark' => null,
-//                'PMIFRB_INT_mark' => null,
-//                'FCPIS_INT_mark' => null,
                 // Added after that Ground Advantage change
                 'Priority_Mail_Express_mark' => null,
                 'Priority_Mail_mark' => null,
