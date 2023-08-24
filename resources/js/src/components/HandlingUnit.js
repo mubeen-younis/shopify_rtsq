@@ -65,6 +65,7 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
                         </FormLayout>
                     </Card.Section>
                 </Layout.AnnotatedSection>
+
                 <Layout.AnnotatedSection
                     title="Handling fee / markup"
                     description={<p>{DESCRIPTIONS.handling_fee}</p>}
@@ -75,7 +76,6 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
                                 label="Handling fee / markup"
                                 type="text"
                                 maxLength={5}
-                                // pattern='[0-9+.?(0-9){2}?]+%?$'
                                 helpText="Amount excluding tax. Enter an amount e.g 3.75, or a percentage, e.g, 5%.
 									Leave blank to disable."
                                 value={quoteSettingsState.handling_fee}
@@ -91,7 +91,7 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
                 </Layout.AnnotatedSection>
 
                 {/* Need to add carriers which will support weight threshold */}
-                {[SLUGS.RANDL_SLUG].includes(slug) && (
+                {[SLUGS.RANDL_SLUG, SLUGS.POLARIS_SLUG].includes(slug) && (
                     <Layout.AnnotatedSection title="Weight threshold (lbs)">
                         <Card.Section>
                             <FormLayout>
