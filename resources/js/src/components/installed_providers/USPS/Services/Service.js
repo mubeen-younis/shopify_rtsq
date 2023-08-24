@@ -22,8 +22,6 @@ const Service = ({
                 servicesInitialState[s.index] = false;
             }
 
-            console.log("servicesInitialState", servicesInitialState);
-
             if (prevState.services) {
                 return {
                     ...prevState,
