@@ -19,6 +19,7 @@ import PriorityQuoteSettings from "../components/installed_providers/Priority/Qu
 import FreightQuoteChrQuoteSettings from "../components/installed_providers/FreightQuoteChr/QuoteSettings";
 import UPSShipEngineQuoteSettings from "../components/installed_providers/UPSShipEngine/QuoteSettings";
 import RANDLQuoteSettings from "../components/installed_providers/RANDL/QuoteSettings";
+import XPOQuoteSettings from "../components/installed_providers/XPO/QuoteSettings";
 
 import SLUGS from "../Constants/constants";
 
@@ -79,6 +80,8 @@ const useLoadComponent = () => {
                     return <UPSShipEngineQuoteSettings {...componentProps} />;
                 case SLUGS.RANDL_SLUG:
                     return <RANDLQuoteSettings {...componentProps} />;
+                case SLUGS.XPO_SLUG:
+                    return <XPOQuoteSettings {...componentProps} />;
                 default:
                     break;
             }

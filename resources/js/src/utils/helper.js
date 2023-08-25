@@ -51,6 +51,10 @@ function searchWithWildcard(input) {
     return input.match(regex) ? true : false;
 }
 
+function capitalizeString(str) {
+    return str[0].toUpperCase() + str.substring(1);
+}
+
 export {
     disambiguateLabel,
     isEmpty,
@@ -58,4 +62,5 @@ export {
     percentageValue,
     nonDecimalValue,
     searchWithWildcard,
+    capitalizeString,
 };

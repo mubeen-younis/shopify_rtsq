@@ -8,18 +8,25 @@ import {
     Button,
     Thumbnail,
     Spinner,
+    RadioButton,
+    Stack,
 } from "@shopify/polaris";
 import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
 import { dispatchAlert } from "./../../../Actions/Locations";
 import useSubmit from "./../../../Hooks/useSubmit";
+import { capitalizeString } from "../../../utils/helper";
 
 function ConnectionSettinngs() {
+    const { shopOrigin } = useSelector((state) => state.app);
     const [settingsState, setSettingsState] = useState({
         nickname: "",
-        randl_account_number: "",
+        customer_account_number: "",
         username: "",
         password: "",
-        authentication_key: "",
+        billing_postal_code: "",
+        bill_to_account_number: "",
+        api_key: "",
+        test_account_number: "1",
     });
     const [loaderId, setLoaderId] = useState();
     const submitHandler = useSubmit();
@@ -40,7 +47,9 @@ function ConnectionSettinngs() {
 
     const handleSubmit = useCallback(
         (testType) => {
-            const { settings, error, message } = submitHandler(
+            console.log("settingsState", settingsState);
+
+            const { settings, error, message } = handleValidationXPO(
                 settingsState,
                 testType
             );
@@ -61,11 +70,84 @@ function ConnectionSettinngs() {
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
 
+    const handleValidationXPO = (connection_settings, testType) => {
+        console.log("connection_settings", connection_settings);
+        if (
+            connection_settings.test_account_number == "2" &&
+            testType == 1 &&
+            connection_settings.bill_to_account_number == ""
+        ) {
+            return {
+                settings: connection_settings,
+                error: true,
+                message: "Third party account number is required",
+            };
+        }
+
+        const keys = Object.keys(connection_settings);
+        for (const key of keys) {
+            let field = key,
+                str = "";
+
+            if (
+                connection_settings[key] === null ||
+                (connection_settings[key] === "" &&
+                    key !== "bill_to_account_number" &&
+                    key !== "api_key")
+            ) {
+                if (field.indexOf("_") > 0) {
+                    field = field.split("_");
+                    str = capitalizeString(field[0]);
+                    field.shift();
+
+                    for (const f of field) str += " " + f;
+                } else if (!field.toLowerCase().includes("api"))
+                    str = capitalizeString(field);
+
+                // Removes nickname required in case of test connection
+                if (str == "Nickname" && testType == 1) {
+                    continue;
+                }
+
+                return {
+                    settings: connection_settings,
+                    error: true,
+                    message: str + " is required.",
+                };
+            }
+        }
+
+        let settings = {
+            ...connection_settings,
+            store_url: shopOrigin,
+        };
+
+        if (testType === 1) {
+            delete settings?.installed_provider_id;
+            settings = { ...settings, testType };
+        }
+
+        if (testType === null) {
+            settings.provider_id = providerRoute.id;
+
+            if (providerRoute?.installed_provider_id) {
+                settings.installed_provider_id =
+                    providerRoute.installed_provider_id;
+                settings.action = "edit_provider";
+            }
+        }
+
+        return {
+            settings,
+            error: false,
+        };
+    };
+
     return connectionSettings ? (
         <Fragment>
             <Banner status="info">
-                <b>Note!</b> You must have an R+L Carriers account to use this
-                application. If you do not have one, contact R+L Carriers at
+                <b>Note!</b> You must have XPO Carriers account to use this
+                application. If you do not have one, contact XPO Carriers at
                 800-543-5589, or request that someone contact you by filling out
                 this{" "}
                 <a
@@ -81,8 +163,8 @@ function ConnectionSettinngs() {
             <div className={"row align-items-center mt-3"}>
                 <div style={{ marginLeft: "2rem" }}>
                     <Thumbnail
-                        source="../../images/rl.png"
-                        alt="RL Carriers"
+                        source="../../images/xpo.png"
+                        alt="XPO"
                         size="large"
                     />
                 </div>
@@ -104,14 +186,14 @@ function ConnectionSettinngs() {
                     />
 
                     <TextField
-                        value={settingsState.randl_account_number}
+                        value={settingsState.customer_account_number}
                         onChange={(value) =>
                             setSettingsState({
                                 ...settingsState,
-                                randl_account_number: value,
+                                customer_account_number: value,
                             })
                         }
-                        label="Account Number"
+                        label="Pickup/Delivery Account Number"
                     />
                     <TextField
                         value={settingsState.username}
@@ -136,16 +218,59 @@ function ConnectionSettinngs() {
                         requiredIndicator
                     />
                     <TextField
-                        value={settingsState.authentication_key}
+                        value={settingsState.billing_postal_code}
                         onChange={(value) =>
                             setSettingsState({
                                 ...settingsState,
-                                authentication_key: value,
+                                billing_postal_code: value,
                             })
                         }
-                        label="Authentication Key"
+                        label="Pickup/Delivery Postal Code"
                         requiredIndicator
                     />
+                    <TextField
+                        value={settingsState.bill_to_account_number}
+                        onChange={(value) =>
+                            setSettingsState({
+                                ...settingsState,
+                                bill_to_account_number: value,
+                            })
+                        }
+                        label="Bill To Account Number"
+                    />
+                    <TextField
+                        value={settingsState.api_key}
+                        onChange={(value) =>
+                            setSettingsState({
+                                ...settingsState,
+                                api_key: value,
+                            })
+                        }
+                        label="API Key"
+                    />
+                    <Stack alignment="center">
+                        <RadioButton
+                            label="Test Account Number"
+                            checked={settingsState.test_account_number == 1}
+                            onChange={() =>
+                                setSettingsState({
+                                    ...settingsState,
+                                    test_account_number: 1,
+                                })
+                            }
+                        />
+
+                        <RadioButton
+                            label="Test Bill To Account Number"
+                            checked={settingsState.test_account_number == 2}
+                            onChange={() =>
+                                setSettingsState({
+                                    ...settingsState,
+                                    test_account_number: 2,
+                                })
+                            }
+                        />
+                    </Stack>
 
                     <FormLayout.Group>
                         <div
