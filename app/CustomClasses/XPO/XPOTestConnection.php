@@ -50,10 +50,10 @@ class XPOTestConnection
      * @param $params
      * @return array
      */
-    public static function getRequest($params, $type = "test")
+    public static function getRequest($params)
     {
         $endPoint = self::$protocol . Endpoints::getRANDLEndpoint();
-        $data = self::getRequestParams($params, $type);
+        $data = self::getRequestParams($params);
         $requestData = http_build_query($data);
         return ['endpoint' => $endPoint,
             'request' => $requestData,
@@ -64,44 +64,73 @@ class XPOTestConnection
 
     }
 
-    /**
-     * @param $params
-     * @return array
-     */
-    public function getPalletsOfAccount($params)
-    {
-        $request = self::getRequest($params, "getPallets");
-        $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
-            $request['request'], $request['headers'], $request['method'], false);
-        $providerResp = jsonDecode($providerResp['response'], true);
-        Log::info('RANDL Get pallets Request ' . jsonEncode($request));
-        Log::info('RANDL Get pallets Response ' . jsonEncode($providerResp));
-        if ((isset($providerResp['severity'])) && $providerResp['severity'] == "success" && !empty($providerResp['pallets'])) {
-            $pallets=arrayKeyReplace('Code','value',$providerResp['pallets']);
-            $pallets=arrayKeyReplace('Description','label',$pallets);
-            return $pallets;
-        }
-        return [];
-    }
-
 
     /**
      * @param $params
      * @param $type
      * @return array
      */
-    public static function getRequestParams($params, $type)
+    public static function getRequestParams($params)
     {
-        return [
-            //'licence_key' => 'V4ILPNNU-1EO5VA9K-3OWYO3BC-N4D3RNLT',
-            'sever_name' => $params['store_url'] ?? '',
+        $data = array(
+
+            'carrierName' => 'xpoLogistics',
+            'carrier_mode' => 'test', // use test / pro
+
+            /*
+              comment "dont_auth" if you want Authentication.
+              Uncomment "dont_auth" and set 1 if you don't want Authentication for license key and domain name etc.
+             */
             'dont_auth' => '1',
-            'carrierName' => 'rnl',
-            'plateform' => 'Shopify',
-            'carrier_mode' => $type,
-            'APIKey' => $params['authentication_key'] ?? '',
-            'UserName' => $params['usernameFixe'] ?? '',
-            'Password' => $params['password'] ?? '',
-        ];
+            'platform' => 'shopify',
+            'sever_name' => $params['store_url'],//'https://wwesmallpackages.eniture.com/',
+            // -------------Carrier Credentials------------- //
+            'UserName' => $params['username'], //'tortiz2',
+            'Password' => $params['password'], //'Funtimes1',
+            'CUSTNMBR' => $params['customer_account_number'],
+            // -------------Sender Address------------- //
+            'senderCity' => 'Houston',
+            'senderState' => 'TX',
+            'senderZip' => '77009',
+            'senderCountryCode' => 'US',
+            // -------------Receiver Address------------- //
+            'receiverCity' => 'Chicago',
+            'receiverState' => 'IL',
+            'receiverZip' => '60701',
+
+            'thirdPartyAccountNumber' => $params['bill_to_account_number'],
+            'requestType' => $params['test_account_number']==2 ? "thirdParty" : "shipper",
+            'Accessorial' =>
+                array(
+                    'DLG' => '',
+                    'RSD' => '',
+                ),
+            'physicalZipCode' => $params['billing_postal_code'],
+            'commdityDetails' =>
+                array(
+                    'is11FeetShipment' => '',
+                    'handlingUnitDetails' =>
+                        array(
+                            0 =>
+                                array(
+                                    'lineItemClass' => 'DensityBased',
+                                    'lineItemWeight' => '100',
+                                    'lineItemLength' => '7',
+                                    'lineItemWidth' => '9',
+                                    'lineItemHeight' => '8',
+                                    'lineItemDescription' => 'Pc Table',
+                                    'lineItemQuantity' => '1',
+                                ),
+                        ),
+                ),
+        );
+
+        if (!empty($params['api_key'])) {
+            $data['basicAccessToken'] = $params['api_key'];
+            $data['xpoApiVersion'] = '1.0';
+
+        }
+
+        return $data;
     }
 }
