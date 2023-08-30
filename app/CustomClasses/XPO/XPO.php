@@ -35,7 +35,7 @@ class XPO extends CarrierProviders
     public static function saveConnectionSettings($request)
     {
         if (isset($request['testType']) && $request['testType'] == Constant::TEST_TYPE) {
-            return RANDLTestConnection::testConnection($request);
+            return XPOTestConnection::testConnection($request);
         }
         // Removing Extra data from request
         $toRemoveKeys = removeCommonKeys();
@@ -54,7 +54,7 @@ class XPO extends CarrierProviders
      */
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
-        return (new RANDLCompileQuotes())->getQuotesRequest($provSett, $objectData);
+        return (new XPOCompileQuotes())->getQuotesRequest($provSett, $objectData);
     }
 
     /**
@@ -65,7 +65,7 @@ class XPO extends CarrierProviders
      */
     public static function getProviderRatesResponse($response, $providerId, $objectData)
     {
-        return RANDLCompileResults::getRatesResponse($response, $providerId, $objectData);
+        return XPOCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
     /**
@@ -89,21 +89,6 @@ class XPO extends CarrierProviders
 
     }
 
-    /**
-     * @param $request
-     * @return ResponseFactory|Response
-     */
-    public static function getAccountPallets($request)
-    {
-        $settings = InstalledProviders::getProviderConnSettings($request['uuid']);
-        if (blank($settings)){
-            return responseContent(arrayOfResponse(true, ''));
-        }
-        $pallets = (new RANDLTestConnection())->getPalletsOfAccount((array)$settings);
-        Log::info('Conn settings ' . jsonEncode($settings));
-        return responseContent(arrayOfResponse(false, '', $pallets));
-    }
-
 
     /**
      * @return array
@@ -112,13 +97,8 @@ class XPO extends CarrierProviders
     {
         return array_merge(self::getProvidersCommonQuoteSettings(),
             array(
-                'label_as' => '',
+                'label_as' => 'XPO',
                 'show_delivery_estimate' => true,
-                'randl_select_all' => true,
-                'randl_standard_service' => true,
-                'randl_guaranteed_am' => true,
-                'randl_guaranteed_pm' => true,
-                'randl_hourly_window' => true,
                 'always_quote_lift_gate_delivery' => false,
                 'offer_lift_gate_delivery' => false,
                 'auto_detected_residential_addresses_Lfg' => false,
@@ -128,9 +108,7 @@ class XPO extends CarrierProviders
                 'weight_of_handling_unit' => '',
                 'max_weight_per_handling_unit' => '',
                 'handling_fee' => '',
-                'selected_pallet' => '',
-                'max_weight_per_pallet' => '',
-                'weight_threshold_limit'=>'150',
+                'weight_threshold_limit' => '150',
                 'quote_details' => 1,
             )
         );

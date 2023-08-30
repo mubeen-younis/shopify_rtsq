@@ -16,11 +16,6 @@ import { useSelector } from "react-redux";
 import axios from "../../../index";
 
 const randlSettings = {
-    randl_select_all: false,
-    randl_standard_service: false,
-    randl_guaranteed_am: false,
-    randl_guaranteed_pm: false,
-    randl_hourly_window: false,
     delivery_estimate_options: 1,
     order_cut_off_time: "",
     all_week_days_select: true,
@@ -33,58 +28,12 @@ const randlSettings = {
 };
 
 function Settings({ state, setQuoteSettingsState, handleChange, id }) {
-    const { shopOrigin } = useSelector((state) => state.app);
-    const [palletOptions, setPalletOptions] = useState([
-        { label: "No Pallet Selected", value: "" },
-    ]);
-    const getStorePallets = async () => {
-        try {
-            const { data } = await axios.get(
-                `/get_pallets_randl?store_url=${shopOrigin}&uuid=${id}`
-            );
-            if (data?.data && data.data?.length && !data?.error) {
-                setPalletOptions((current) => [...current, ...data.data]);
-            }
-        } catch (err) {}
-    };
-
     useEffect(() => {
-        getStorePallets();
         setQuoteSettingsState((prevState) => ({
             ...randlSettings,
             ...prevState,
         }));
     }, [setQuoteSettingsState]);
-
-    const selectAllQuoteOptions = useCallback(
-        (checked) => {
-            handleChange(checked, "randl_select_all");
-
-            if (checked) {
-                handleChange(true, "randl_standard_service");
-                handleChange(true, "randl_guaranteed_am");
-                handleChange(true, "randl_guaranteed_pm");
-                handleChange(true, "randl_hourly_window");
-            } else {
-                handleChange(false, "randl_standard_service");
-                handleChange(false, "randl_guaranteed_am");
-                handleChange(false, "randl_guaranteed_pm");
-                handleChange(false, "randl_hourly_window");
-            }
-        },
-        [handleChange]
-    );
-
-    const toggleOptions = useCallback(
-        (checked, field) => {
-            if (checked && state[field] === true) {
-                handleChange(checked, "randl_select_all");
-            } else {
-                handleChange(false, "randl_select_all");
-            }
-        },
-        [handleChange, state]
-    );
 
     const weekDaysMarkup = useCallback(
         () =>
@@ -141,68 +90,6 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
 
     return (
         <>
-            <Layout.AnnotatedSection
-                title="Quote service options"
-                description={<p></p>}
-            >
-                <Card.Section>
-                    <FormLayout>
-                        <Checkbox
-                            label="Select all"
-                            checked={state.randl_select_all}
-                            onChange={(checked) =>
-                                selectAllQuoteOptions(checked)
-                            }
-                        />
-                    </FormLayout>
-
-                    <FormLayout>
-                        <Checkbox
-                            label="Standard Service"
-                            checked={state.randl_standard_service}
-                            onChange={(checked) => {
-                                handleChange(checked, "randl_standard_service");
-                                toggleOptions(
-                                    checked,
-                                    "randl_standard_service"
-                                );
-                            }}
-                        />
-                    </FormLayout>
-
-                    <FormLayout>
-                        <Checkbox
-                            label="Guaranteed PM"
-                            checked={state.randl_guaranteed_pm}
-                            onChange={(checked) => {
-                                handleChange(checked, "randl_guaranteed_pm");
-                                toggleOptions(checked, "randl_guaranteed_pm");
-                            }}
-                        />
-                    </FormLayout>
-                    <FormLayout>
-                        <Checkbox
-                            label="Guaranteed AM"
-                            checked={state.randl_guaranteed_am}
-                            onChange={(checked) => {
-                                handleChange(checked, "randl_guaranteed_am");
-                                toggleOptions(checked, "randl_guaranteed_am");
-                            }}
-                        />
-                    </FormLayout>
-                    <FormLayout>
-                        <Checkbox
-                            label="Guaranteed Hourly Window"
-                            checked={state.randl_hourly_window}
-                            onChange={(checked) => {
-                                handleChange(checked, "randl_hourly_window");
-                                toggleOptions(checked, "randl_hourly_window");
-                            }}
-                        />
-                    </FormLayout>
-                </Card.Section>
-            </Layout.AnnotatedSection>
-
             <Layout.AnnotatedSection title="Delivery estimate options">
                 <Card.Section>
                     <FormLayout>
@@ -302,38 +189,6 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                                 </Stack>
                             </Stack.Item>
                         </Stack>
-                    </FormLayout>
-                </Card.Section>
-            </Layout.AnnotatedSection>
-
-            <Layout.AnnotatedSection title="Pallet rates">
-                <Card.Section>
-                    <FormLayout>
-                        <Select
-                            label="I have pallet rates for the following pallet size"
-                            helpText="Please verify your API credentials,if pallets are not listed."
-                            options={palletOptions}
-                            onChange={(val) =>
-                                handleChange(val, "selected_pallet")
-                            }
-                            value={state.selected_pallet}
-                        />
-                    </FormLayout>
-                    <br />
-                    <FormLayout>
-                        <TextField
-                            label="Maximum weight per pallet"
-                            type="text"
-                            maxLength={5}
-                            pattern="[0-9+.?(0-9){2}?]+$"
-                            helpText="Enter in pounds the maximum weight that can be placed on the Pallet.."
-                            value={state.max_weight_per_pallet}
-                            onChange={(val) => {
-                                if (!isNaN(val)) {
-                                    handleChange(val, "max_weight_per_pallet");
-                                }
-                            }}
-                        />
                     </FormLayout>
                 </Card.Section>
             </Layout.AnnotatedSection>

@@ -146,6 +146,16 @@ class Endpoints
     }
 
 
+    /**
+     * Return Redhawk Endpoint
+     * @return string
+     */
+    public static function getXPOEndpoint()
+    {
+        return 'eniture.com/ws/index.php';
+    }
+
+
     public static function getEchoEndpoint()
     {
         if (App::environment('local')) {
@@ -180,7 +190,8 @@ class Endpoints
         }
         return 'ws015.eniture.com/s/ups/ups_quotes.php';
     }
-     /**
+
+    /**
      * Returns ups small shipengine endpoint
      * @return string
      */

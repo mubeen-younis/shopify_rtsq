@@ -52,32 +52,24 @@ class XPOCompileQuotes extends LtlCompileQuotes
         (self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
         self::$insideDeliveryAsOption = !empty(self::$quoteSettings) &&
         self::$quoteSettings['inside_delivery_as_option'] ? true : false;
-        $endPoint = self::$protocol . Endpoints::getRANDLEndpoint();
+        $endPoint = self::$protocol . Endpoints::getXPOEndpoint();
         $data = array(
-            'UserName' => $connectionSettings['username'] ?? '',
-            'Password' => $connectionSettings['password'] ?? '',
-            'APIKey' => $connectionSettings['authentication_key'] ?? '',
-            'AccountNumber' => $connectionSettings['randl_account_number'] ?? '',
+            'UserName' => $connectionSettings['username'],
+            'Password' => $connectionSettings['password'],
+            'CUSTNMBR' => $connectionSettings['customer_account_number'],
+            'thirdPartyAccountNumber' => $connectionSettings['bill_to_account_number'],
+            'requestType' => $connectionSettings['test_account_number'] == 2 ? "thirdParty" : "shipper",
+            'physicalZipCode' => $connectionSettings['billing_postal_code'],
             'dont_auth' => '1',
             'platform' => 'shopify',
-            'carrierName' => 'rnl',
+            'carrierName' => 'xpoLogistics',
             'carrier_mode' => 'pro',
-            'QuoteType' => 'Domestic',
-            'collectOnDeliveryAmount' => '0',
-            'DeclaredValue' => '0',
-            'overDimensionPcs' => '0',
-            'residentialDelivery' => self::$isResidential ? 'Y' : 'N',
-            'liftgateDelivery' => self::$isLiftgateEnabled ? 'Y' : 'N',
-            'insideDelAsAnOption' => self::$insideDeliveryAsOption ? '1' : '0',
+            'Accessorial' => self::getAccessorialArray(),
+            'insideDelAsAnOption' => self::$insideDeliveryAsOption ? '1' : '0', // TODO: Need to confirm
             'senderCity' => $locationInfo['city'] ?? '',
             'senderState' => $locationInfo['state'] ?? '',
             'senderZip' => $locationInfo['zip_code'] ?? '',
             'senderCountryCode' => !empty($locationInfo['country']) ? self::getCountryCode($locationInfo['country']) : '',
-            // pallet parameters from settings.
-            'palletCode' => self::$quoteSettings['selected_pallet'] ?? '',
-            'palletWeight' => self::$quoteSettings['max_weight_per_pallet'] ?? '',
-            //----------------------------
-
             'requestKey' => md5(time()),
             'receiverLineAddress' => self::$destination['address1'] ?? '',
             'receiverCity' => self::$destination['city'] ?? '',
@@ -87,10 +79,16 @@ class XPOCompileQuotes extends LtlCompileQuotes
             'shipmentDate' => date("d/m/Y"),
             'commdityDetails' => self::getCommodityDetails($itemsArr, $locId),
             'unique_key' => md5(time()),
-            'serverName' => self::$shop,
+            'sever_name' => self::$shop,
             'hazmat' => self::$isHazardous ? 'Y' : 'N',
             'holdAtTerminal' => self::$quoteSettings['hold_at_terminal'] ?? false
         );
+
+        if (!empty($connectionSettings['api_key'])) {
+            $data['basicAccessToken'] = $connectionSettings['api_key'];
+            $data['xpoApiVersion'] = '1.0';
+
+        }
 
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
         self::whatDaysStoreShipOrder();
@@ -105,6 +103,7 @@ class XPOCompileQuotes extends LtlCompileQuotes
         if (isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit'])) {
             $data['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
         }
+
         Log::info('RandL Request ' . jsonEncode($data));
         return CarrierProviders::getRequestArray($endPoint, $data, []);
 
@@ -127,7 +126,7 @@ class XPOCompileQuotes extends LtlCompileQuotes
         $lineItems = [];
         $wsItemInfo = [];
         foreach ($items as $key => $item) {
-            $lineItems[$key]['piecesOfLineItem'] = $item['quantity'] ?? '';
+            $lineItems[$key]['lineItemQuantity'] = $item['quantity'] ?? '';
             $lineItems[$key]['lineItemDescription'] = $item['name'] ?? '';
             $lineItems[$key]['lineItemClass'] = $item['freight_class'] ?? '';
             $lineItems[$key]['lineItemWeight'] = $item['weight'] ?? '';
@@ -156,7 +155,7 @@ class XPOCompileQuotes extends LtlCompileQuotes
         $packedItemsInBoxes = [];
         foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
             $boxDetail = $box['pallet_data'];
-            $packedItemsInBoxes[$key]['piecesOfLineItem'] = 1;
+            $packedItemsInBoxes[$key]['lineItemQuantity'] = 1;
             $packedItemsInBoxes[$key]['lineItemClass'] = '';
             $packedItemsInBoxes[$key]['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
             $packedItemsInBoxes[$key]['lineItemWidth'] = $boxDetail['w'] ?? '';
@@ -175,6 +174,27 @@ class XPOCompileQuotes extends LtlCompileQuotes
         return $wsItemInfo;
     }
 
+
+    /**
+     * @return array
+     */
+    public static function getAccessorialArray()
+    {
+        $accsArr = [];
+        if (self::$isLiftgateEnabled) {
+            $accsArr['DLG'] = "Y";
+        }
+        if (self::$insideDeliveryAsOption) {
+            $accsArr['DID'] = "Y";
+
+        }
+        if (self::$isResidential) {
+            $accsArr['RSD'] = "Y";
+
+        }
+        return $accsArr;
+    }
+
     /**
      * @param $country
      * @return string
@@ -183,9 +203,6 @@ class XPOCompileQuotes extends LtlCompileQuotes
     {
         $country = strtolower($country);
         switch ($country) {
-            case 'us':
-                $countryCode = 'USA';
-                break;
             case 'can':
                 $countryCode = 'CA';
                 break;

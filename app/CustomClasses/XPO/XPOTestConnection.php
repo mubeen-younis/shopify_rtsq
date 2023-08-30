@@ -36,8 +36,8 @@ class XPOTestConnection
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
         $providerResp = jsonDecode($providerResp['response'], true);
-        Log::info('RANDL Test Request ' . jsonEncode($request));
-        Log::info('RANDL Test Response ' . jsonEncode($providerResp));
+        Log::info('XPO Test Request ' . jsonEncode($request));
+        Log::info('XPO Test Response ' . jsonEncode($providerResp));
         if ((isset($providerResp['error'])) || blank($providerResp)) {
             $message = /*$providerResp['Message'] ??*/
                 Constant::INVALID_CREDS_MSG;
@@ -52,7 +52,7 @@ class XPOTestConnection
      */
     public static function getRequest($params)
     {
-        $endPoint = self::$protocol . Endpoints::getRANDLEndpoint();
+        $endPoint = self::$protocol . Endpoints::getXPOEndpoint();
         $data = self::getRequestParams($params);
         $requestData = http_build_query($data);
         return ['endpoint' => $endPoint,
@@ -88,6 +88,10 @@ class XPOTestConnection
             'UserName' => $params['username'], //'tortiz2',
             'Password' => $params['password'], //'Funtimes1',
             'CUSTNMBR' => $params['customer_account_number'],
+            'physicalZipCode' => $params['billing_postal_code'],
+            'requestType' => $params['test_account_number']==2 ? "thirdParty" : "shipper",
+            'thirdPartyAccountNumber' => $params['bill_to_account_number'],
+
             // -------------Sender Address------------- //
             'senderCity' => 'Houston',
             'senderState' => 'TX',
@@ -98,14 +102,11 @@ class XPOTestConnection
             'receiverState' => 'IL',
             'receiverZip' => '60701',
 
-            'thirdPartyAccountNumber' => $params['bill_to_account_number'],
-            'requestType' => $params['test_account_number']==2 ? "thirdParty" : "shipper",
             'Accessorial' =>
                 array(
                     'DLG' => '',
                     'RSD' => '',
                 ),
-            'physicalZipCode' => $params['billing_postal_code'],
             'commdityDetails' =>
                 array(
                     'is11FeetShipment' => '',
