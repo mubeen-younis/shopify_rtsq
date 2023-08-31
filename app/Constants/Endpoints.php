@@ -230,6 +230,17 @@ class Endpoints
         return 'ws021.eniture.com';
     }
 
+    /**
+     * @return string
+     */
+    public static function getPolarisEndpoint()
+    {
+        if (App::environment('local', 'staging')) {
+            return 'ws001.eniture-qa.com/index.php';
+        }
+        return 'ws001.eniture.com/index.php';
+    }
+
     public static function smartyEndpoint()
     {
         return 'https://api.smartystreets.com/street-address';

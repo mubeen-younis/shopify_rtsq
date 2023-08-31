@@ -122,43 +122,14 @@ class XPOCompileResults extends XPO
             $this->orderWidgetDetails[$locId] = $originAndItems;
 
             // Checking if no rates returned
-            if (optional($xmlResponse)->q->soapBody->GetRateQuoteResponse->GetRateQuoteResult->WasSuccess == 'true') {
-
-                $additionalCharges = $xmlResponse->q->soapBody->GetRateQuoteResponse->GetRateQuoteResult->Result->Charges->Charge ?? 0;
-                //Checking if the services returned in form of array
-                if (is_array($xmlResponse->q->soapBody->GetRateQuoteResponse->GetRateQuoteResult->Result->ServiceLevels->ServiceLevel)) {
-                    $ratesResponse = $xmlResponse->q->soapBody->GetRateQuoteResponse->GetRateQuoteResult->Result->ServiceLevels->ServiceLevel;
-                } else {
-                    $ratesResponse[] = $xmlResponse->q->soapBody->GetRateQuoteResponse->GetRateQuoteResult->Result->ServiceLevels->ServiceLevel;
-                }
+            $formattedResponse = $this->formattedApiTypeResponse($xmlResponse);
 
 
-                $holdAtTerminalResponse = isset($xmlResponse->holdAtTerminalResponse) ? $xmlResponse->holdAtTerminalResponse : null;
-
-
-                if (isset($xmlResponse->quotesWithInsideDel) && $xmlResponse->quotesWithInsideDel->soapBody->
-                    GetRateQuoteResponse->GetRateQuoteResult->WasSuccess == 'true') {
-
-                    if (isset($xmlResponse->quotesWithInsideDel->soapBody->GetRateQuoteResponse->
-                        GetRateQuoteResult->Result)) {
-                        // inside delivery response
-                        $insideDeliveryResponse = $xmlResponse->quotesWithInsideDel->soapBody->GetRateQuoteResponse->
-                        GetRateQuoteResult->Result;
-                        $insideDeliveryAdditionalCharges = $insideDeliveryResponse->Charges->Charge;
-                    }
-                }
-            } else {
-                return [];
-            }
-
-
-            $params = ['holdAtTerminalResponse' => $holdAtTerminalResponse,
-                'additionalCharges' => $additionalCharges,
-                'insideDeliveryAdditionalCharges' => $insideDeliveryAdditionalCharges ?? "",
-                'insideDeliveryResponse' => $insideDeliveryResponse ?? [],
+            $params = ['holdAtTerminalResponse' => $formattedResponse['holdAtTerminalResponse'],
+                'additionalCharges' => $formattedResponse['additionalCharges'],
             ];
 
-            $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems, $params);
+            $serviceArr = $this->getRatesServiceArray($formattedResponse['response'], $locId, $originAndItems, $params);
 
             if (blank($serviceArr)) {
                 continue;
@@ -179,6 +150,36 @@ class XPOCompileResults extends XPO
 
     }
 
+
+    public function formattedApiTypeResponse($response)
+    {
+        if (!blank($this->connectionSettings['api_key'])) {
+            $formattedResponse = $this->formatAccTokApiResp();
+        } else {
+            $formattedResponse = $this->formatSimpleCredsApiResp();
+
+        }
+        return $formattedResponse;
+
+    }
+
+    public function formatAccTokApiResp()
+    {
+        $params = ['holdAtTerminalResponse',
+            'additionalCharges' => '',
+            'formattedResponse' => '',
+        ];
+    }
+
+    public function formatSimpleCredsApiResp()
+    {
+        $params = ['holdAtTerminalResponse',
+            'additionalCharges' => '',
+            'formattedResponse' => '',
+        ];
+
+    }
+
     public function singleShipmentRates($rates)
     {
         $collection = collect($rates);
@@ -192,9 +193,6 @@ class XPOCompileResults extends XPO
         $serviceArr = [];
         $holdAtTerminalResponse = $params['holdAtTerminalResponse'];
         $additionalCharges = $params['additionalCharges'];
-        $insideDeliveryAdditionalCharges = $params['insideDeliveryAdditionalCharges'];
-        $insideDeliveryResponse = $params['insideDeliveryResponse'];
-        $prefixedLabel = $this->quoteSettings['label_as'] ?? "";
 
         $liftGate = $this->getAdditionalCharge('LIFT', $additionalCharges);
 

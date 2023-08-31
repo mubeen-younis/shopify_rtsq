@@ -82,10 +82,11 @@ class UspsCompileResults extends Usps
             $this->isMultiShipment = true;
         }
 
+
         foreach ($originsRatesresponse as $locId => $types) {
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $this->isShipmentHazardous = data_get($allOriginAndItems, $locId . '.location_info.is_hazardous', false);
-            $activeServices = $this->getActiveDomesticOrInternationalServices($originAndItems);
+            // $activeServices = $this->getActiveDomesticOrInternationalServices($originAndItems);
             $servicesArr = [];
 
             $types = jsonDecode($types);
@@ -95,7 +96,7 @@ class UspsCompileResults extends Usps
                 return [];
             }
 
-            $serviceTypeArr = $this->getServicesRates($ratesResponse, $activeServices, $locId, $originAndItems);
+            $serviceTypeArr = $this->getServicesRates($ratesResponse, $locId, $originAndItems);
 
             if (!blank($serviceTypeArr)) {
                 $servicesArr = array_merge($servicesArr, $serviceTypeArr);
@@ -130,14 +131,20 @@ class UspsCompileResults extends Usps
     {
         $shipmentsSum = collect($this->cheapestRateFromShipment)->sum('total_price');
         $orderWidgetDet = call_user_func_array('array_merge', array_column($this->cheapestRateFromShipment, 'order_widget_details'));
-        $multiResp['multi'] = $this->getServiceArray(Constant::SMALL_MULTI_LABEL, '', $shipmentsSum,"","",$this->currency);
+        $multiResp['multi'] = $this->getServiceArray(Constant::SMALL_MULTI_LABEL, '', $shipmentsSum, "", "", $this->currency);
         $multiResp['multi']['description'] = $this->isAutoResidential ? ' with residential delivery' : '';
         $multiResp['multi']['accessorials'] = $this->isAutoResidential ? ['R'] : [];
         $multiResp['multi']['order_widget_details'] = $orderWidgetDet;
         return array_values($multiResp);
     }
 
-    public function getServicesRates($ratesResponse, $activeServices, $locId, $originAndItems)
+    /**
+     * @param $ratesResponse
+     * @param $locId
+     * @param $originAndItems
+     * @return array
+     */
+    public function getServicesRates($ratesResponse, $locId, $originAndItems)
     {
         Log::info('Usps Express Response  : ' . jsonEncode($ratesResponse));
         $shipmentRates = [];
@@ -153,7 +160,7 @@ class UspsCompileResults extends Usps
                 continue;
             }
 
-            $rate = $this->setServiceRates($servicesResponse, $activeServices, $requestParams);
+            $rate = $this->setServiceRates($servicesResponse, $requestParams);
 
             if (!blank($rate)) {
                 $shipmentRates[] = $rate;
@@ -162,7 +169,12 @@ class UspsCompileResults extends Usps
         return $shipmentRates;
     }
 
-    public function setServiceRates($serviceDetail, $activeServices, $params = array())
+    /**
+     * @param $serviceDetail
+     * @param $params
+     * @return array
+     */
+    public function setServiceRates($serviceDetail, $params = array())
     {
         $locId = $params['locId'];
         $originAndItems = $params['originAndItems'];
@@ -177,70 +189,62 @@ class UspsCompileResults extends Usps
             $this->currency = $serviceDetail->currency;
         }
 
-        //  $skipService = false then we dont need to skip this service
-        //  if there is no any error and we dont need to skip this service
-        $skipService = $this->skipService($serviceDetail);
 
         if (!isset($monetaryValue['error']) && isset($serviceDetail->serviceId)
-            && !blank($activeServices) && !$skipService && !empty($serviceDetail->totalNetCharge)) {
+            && !empty($serviceDetail->totalNetCharge)) {
             $markuppedPrice = $this->addCarrierServiceMarkupVal($monetaryValue, $serviceDetail->serviceId);
             $price = $this->addHazardousFee($serviceDetail->serviceId, $markuppedPrice, $this->isShipmentHazardous, $this->quoteSettings);
             $boxType = $this->getBoxCodeFromService($params['req_type']) ?? null;
             $price = $this->addBoxFeeinQuotes($price, $boxType, $params['boxesFee']);
             $price = $this->addHandlingFee($price, $this->quoteSettings['handling_fee'] ?? 0);
 
-            if ($this->isServiceEnabled($serviceDetail->serviceId, $activeServices)) {
-                $nameCond = array();
+            $serviceName = $this->getServiceName($serviceDetail->serviceName);
 
-                $nameCond['type'] = $params['req_type'];
-                $serviceName = $this->UspsSmallServiceNames($serviceDetail->serviceId, $nameCond);
-
-                $serviceArr = $this->getServiceArray($serviceName, '', $price,"","",$this->currency);
-                /*Auto residential means that the request has sent to address checker to check address vaidity*/
-                $description = $this->isAutoResidential ? " with residential delivery" : "";
-                $suffix = $this->isAutoResidential ? " (R)" : "";
-                if (!$price <= 0) {
-                    $serviceArr['service_name'] = $serviceArr['service_name'] . $suffix;
-                }
-
-                $serviceArr['description'] = $description;
-                $serviceArr['accessorials'] = $this->isAutoResidential ? ['R'] : [];
-                $serviceArr['service_type'] = $this->getBoxCodeFromService($params['req_type']) ?? null;
-
-                // For Order Widget
-                $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
-                $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr;
-                $serviceArr['order_widget_details'] = $normOrdWidDet['order_widget_details'];
-
-                return $serviceArr;
+            if (blank($serviceName)) {
+                return [];
             }
+
+            $serviceArr = $this->getServiceArray($serviceName, '', $price, "", "", $this->currency);
+            /*Auto residential means that the request has sent to address checker to check address vaidity*/
+            $description = $this->isAutoResidential ? " with residential delivery" : "";
+            $suffix = $this->isAutoResidential ? " (R)" : "";
+            if (!$price <= 0) {
+                $serviceArr['service_name'] = $serviceArr['service_name'] . $suffix;
+            }
+
+            $serviceArr['description'] = $description;
+            $serviceArr['accessorials'] = $this->isAutoResidential ? ['R'] : [];
+            $serviceArr['service_type'] = $this->getBoxCodeFromService($params['req_type']) ?? null;
+
+            // For Order Widget
+            $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
+            $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr;
+            $serviceArr['order_widget_details'] = $normOrdWidDet['order_widget_details'];
+
+            return $serviceArr;
         }
+
         return [];
     }
 
     /**
-     * checks if we need this skip this service for any reason
-     *
-     * @param object $service
-     *
-     * @return boolean true if we need to skip service
+     * @param $serviceName
+     * @return array|mixed|string|string[]
      */
-    public function skipService($service)
+    public function getServiceName($serviceName)
     {
-        $skip = false;
-        //if we need to skip service on the basis of max transit days
-        $groundServices = array(
-            'RETAIL_GROUND',
-        );
+        Log::info('Service Name ' . $serviceName);
+        if (str_contains($serviceName, "<sup")) {
+            $serviceName = str_replace('<sup>®</sup>', "", $serviceName);
+            $serviceName = explode('<', $serviceName)[0] ?? $serviceName;
+        } else {
+            $serviceName = str_replace('&lt;sup&gt;&#174;&lt;/sup&gt;', "", $serviceName);
+            $serviceName = explode('&', $serviceName)[0] ?? $serviceName;
+        }
+        return $serviceName;
 
-        // if (!empty($this->quoteSettings['number_of_transit_days']) && in_array($service->ServiceType, $groundServices)) {
-        //     $transitDays = ($this->quoteSettings['ground_transit_time_restriction'] == 2) ? (isset($service->CalenderDaysInTransit) ? $service->CalenderDaysInTransit : 0) : (isset($service->TransitTimeInDays) ? $service->TransitTimeInDays : 0);
-        //     if (!empty($this->quoteSettings['number_of_transit_days']) && in_array($service->ServiceType, $groundServices) && $transitDays > 0 && $transitDays > $this->quoteSettings['number_of_transit_days']) {
-        //         $skip = true;
-        //     }
-        // }
-        return $skip;
     }
+
 
     public function getActiveDomesticOrInternationalServices($originAndItems)
     {
@@ -250,12 +254,14 @@ class UspsCompileResults extends Usps
          * */
         $this->isShipmentInternational = $originAndItems['origin']['country'] != $this->destination['country'];
 
-        $activeServices = $this->isShipmentInternational ? (!empty($this->quoteSettings['services']['international']) ? $this->quoteSettings['services']['international'] : array()) : (!empty($this->quoteSettings['services']['domestic']) ? $this->quoteSettings['services']['domestic'] : array());
+        $activeServices = $this->isShipmentInternational ? (!empty($this->quoteSettings['services']['international']) ? $this->quoteSettings['services']['international'] : array()) :
+            (!empty($this->quoteSettings['services']['domestic']) ? $this->quoteSettings['services']['domestic'] : array());
         return ProvidersHelperTrait::getEnabledServices($activeServices);
     }
 
     public function addCarrierServiceMarkupVal($monetaryValue, $serviceType)
     {
+        $serviceType = $serviceType == 'Ground Advantage' ? 'Retail Ground' : $serviceType;
         $markupVal = $this->getCarrierServiceMarkupVal($serviceType, $this->quoteSettings['markups']);
         if (isset($markupVal) && $markupVal != null) {
             $price = $this->addMarkUpFee($monetaryValue, $markupVal);
@@ -362,6 +368,7 @@ class UspsCompileResults extends Usps
     {
         switch ($rawService) {
             case 'Retail Ground':
+            case 'Ground Advantage':
             case 'First Class Package International Service':
             case 'First Class Mail':
                 $boxCode = 'customBoxes';

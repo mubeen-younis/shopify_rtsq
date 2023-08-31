@@ -64,31 +64,46 @@ class Usps extends CarrierProviders
             'international_select_all' => true,
             'services' => array(
                 'domestic' => array(
+                    // These are for checkbox to be checked
                     'FCM' => true,
                     'PME' => true,
                     'PM' => true,
                     'PMFR' => true,
                     'RG' => true,
+                    //-------///
+                    'Priority_Mail_Express' => true,
+                    'Priority_Mail' => true,
+                    'Priority_Mail_Flat_Rate' => true,
+                    'Retail_Ground' => true,
+
                 ),
 
                 'international' => array(
+                    // These are for checkbox to be checked
                     'PMIE' => true,
                     'PMI' => true,
                     'PMIFRB' => true,
                     'FCPIS' => true,
+                    //-------///
+
+                    'Priority_Mail_International_Express' => true,
+                    'Priority_Mail_International' => true,
+                    'Priority_Mail_International_Flat_Rate_Box' => true,
+                    'First-Class_Package_International_Service' => true,
                 ),
             ),
             'markups' => array(
-                'FCM_mark' => null,
-                'PME_mark' => null,
-                'PM_mark' => null,
-                'PMFR_mark' => null,
-                'RG_mark' => null,
-                'PMIE_INT_mark' => null,
-                'PMI_INT_mark' => null,
-                'PMIFRB_INT_mark' => null,
-                'FCPIS_INT_mark' => null,
+                // Added after that Ground Advantage change
+                'Priority_Mail_Express_mark' => null,
+                'Priority_Mail_mark' => null,
+                'Priority_Mail_Flat_Rate_mark' => null,
+                'Retail_Ground_mark' => null,
+                'Priority_Mail_International_Express_INT_mark' => null,
+                'Priority_Mail_International_INT_mark' => null,
+                'Priority_Mail_International_Flat_Rate_Box_INT_mark' => null,
+                'Class_Package_International_Service_INT_mark' => null,
             ),
+            'pricing_level' => "retail",
             'handling_fee' => '',
             'quote_details' => 1,
         );

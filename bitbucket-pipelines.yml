@@ -21,17 +21,17 @@ pipelines:
                 MODE: 'command'
                 COMMAND: '/home/eniture/public_html/real-time-shipping-quotes-api/remote-script.sh'
 
-    staging:
+    usps-ground-advantage:
       - step:
           caches:
             - composer
           script:
             - pipe: atlassian/ssh-run:0.2.2
               variables:
-                SSH_USER: 'apx-sp-01'
-                SERVER: '54.165.5.4'
+                SSH_USER: 'apx-sprt-01'
+                SERVER: '52.87.17.243'
                 MODE: 'command'
-                COMMAND: '/home/apx-sp-01/html/real-time-shipping-quotes-api/remote-script.sh'
+                COMMAND: '/home/apx-sprt-01/html/real-time-shipping-quotes-api/remote-script.sh'
 
     master:
       - step:

@@ -142,7 +142,7 @@ class UspsCompileQuotes extends SmallCompileQuotes
             $WslineItems['lineItemWidth'] = strval($width);
             $WslineItems['lineItemLength'] = strval($length);
             $prodWeight = $weight * strval($item['quantity']);
-            $WslineItems['lineItemPrice'] = $price > 0 ? $price / 100 : 0;
+            $WslineItems['lineItemPrice'] = $price;
             $WslineItems['lineItemWeight'] = $weight;
             $WslineItems['lineItemCount'] = strval($item['quantity']);
             $lineItems[$item['id']] = $WslineItems;
@@ -194,34 +194,24 @@ class UspsCompileQuotes extends SmallCompileQuotes
         self::setEnabledServicesByTypes($allServicesByType, $serviceType);
     }
 
-    public static function setEnabledServicesByTypes($enabledServices, $serviceType)
+    /**
+     * @param $services
+     * @param $serviceType
+     * @return void
+     */
+    public static function setEnabledServicesByTypes($services, $serviceType)
     {
-        // Get all services
-        $allUSPSServices = self::$allUSPSServices;
 
         // Verifies the services by box type.
-        foreach ($enabledServices as $key => $service) {
-            if (!isset($allUSPSServices[$key])) {
-                continue;
+        foreach (self::$allUSPSServices as $service) {
+            $serviceIndex = $service['index'];
+            if (isset($services[$serviceIndex]) && $services[$serviceIndex]) {
+                self::$enabledServiceByTypes[$serviceType][] = $service['title'];
             }
-
-            $service = $allUSPSServices[$key];
-            self::$enabledServiceByTypes[$serviceType][] = $service['title'];
-        }
-    }
-
-    public static function getAccessorials()
-    {
-        $accessorials = [];
-        if (self::$isLiftgateEnabled) {
-            $accessorials[] = 'LIFTGATE_DELIVERY';
         }
 
-        return $accessorials;
-        /* 'accessorials' => array(
-    'LIFTGATE_DELIVERY',
-    ),*/
     }
+
 
     public static function getStateCode($state)
     {
@@ -253,43 +243,47 @@ class UspsCompileQuotes extends SmallCompileQuotes
     public static function setUspsServices()
     {
         return [
-            'FCM' => [
-                'title' => 'First Class Mail',
-                'box_type' => 'customBoxes',
-            ],
             'RG' => [
-                'title' => 'Retail Ground',
+                'title' => 'Ground Advantage',
                 'box_type' => 'customBoxes',
+                'index' => 'Retail_Ground'
             ],
             'FCPIS' => [
                 'title' => 'First-Class Package International Service',
                 'box_type' => 'customBoxes',
+                'index' => 'First-Class_Package_International_Service'
             ],
 
             'PME' => [
                 'title' => 'Priority Mail Express',
                 'box_type' => 'UMEB',
+                'index' => 'Priority_Mail_Express'
             ],
             'PMIE' => [
                 'title' => 'Priority Mail International Express',
                 'box_type' => 'UMEB',
+                'index' => 'Priority_Mail_International_Express'
             ],
             'PM' => [
                 'title' => 'Priority Mail',
                 'box_type' => 'UPMB',
+                'index' => 'Priority_Mail'
             ],
             'PMI' => [
                 'title' => 'Priority Mail International',
                 'box_type' => 'UPMB',
+                'index' => 'Priority_Mail_International'
             ],
 
             'PMFR' => [
                 'title' => 'Priority Mail Flat Rate',
                 'box_type' => 'UFLAT',
+                'index' => 'Priority_Mail_Flat_Rate'
             ],
             'PMIFRB' => [
                 'title' => 'Priority Mail International Flat Rate Box',
                 'box_type' => 'UFLAT',
+                'index' => 'Priority_Mail_International_Flat_Rate_Box'
             ],
         ];
     }
@@ -297,7 +291,7 @@ class UspsCompileQuotes extends SmallCompileQuotes
     public static function setUspsServicesWithBoxType()
     {
         return [
-            'customBoxes' => ['FCM' => 'First Class Mail', 'RG' => 'Retail Ground', 'FCPIS' => 'First-Class Package International Service'],
+            'customBoxes' => ['RG' => 'Ground Advantage', 'FCPIS' => 'First-Class Package International Service'],
             'UMEB' => ['PME' => 'Priority Mail Express', 'PMIE' => 'Priority Mail International Express'],
             'UPMB' => ['PM' => 'Priority Mail', 'PMI' => 'Priority Mail International'],
             'UFLAT' => ['PMFR' => 'Priority Mail Flat Rate', 'PMIFRB' => 'Priority Mail International Flat Rate Box']];
