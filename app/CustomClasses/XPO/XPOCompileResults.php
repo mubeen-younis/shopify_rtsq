@@ -171,12 +171,63 @@ class XPOCompileResults extends XPO
         ];
     }
 
-    public function formatSimpleCredsApiResp()
+    public function formatSimpleCredsApiResp($xmlResponse)
     {
-        $params = ['holdAtTerminalResponse',
+        $params = ['holdAtTerminalResponse' => '',
             'additionalCharges' => '',
             'formattedResponse' => '',
         ];
+
+        dd(33, $xmlResponse);
+        
+
+        if (!isset($xmlResponse->q) || !isset($xmlResponse->q->NetCharge) || (!(array)($xmlResponse->q->NetCharge) && (count($xmlResponse->q->NetCharge) < 1))) {
+            return $params;
+        }
+
+        $xmlResponse = $xmlResponse->q;
+        $priceDetail = $this->priceWithCurrency($xmlResponse->NetCharge);
+
+        $params['formattedResponse']['price'] = $priceDetail['price'];
+        $params['formattedResponse']['deliveryDate'] = $priceDetail['price'];
+        $params['formattedResponse']['totalTransitDays'] = $priceDetail['price'];
+        $params['additionalCharges']['liftgateFee'] = $xmlResponse->AccessorialCharges->OtherAccessorialChargesFormated->DLG ?? 0;
+        $params['additionalCharges']['insideDeliveryCharge'] = 0;
+        $params['holdAtTerminalResponse'] = [];
+
+        return $params;
+
+
+    }
+
+
+    public function priceWithCurrency($charges)
+    {
+        $result = array();
+        //  error_log('$this->currencyin: '.$this->acsObj->currency_val);
+        if (count((array)$charges) > 2) {
+            $allRates = array();
+
+            foreach ($charges as $charge) {
+                if (empty($charge->{'0'})) {
+                    continue;
+                }
+
+
+//                if(!empty($charge->{'0'})){
+                $allRates[$charge->currency]['price'] = $charge->{'0'};
+                $allRates[$charge->currency]['currency'] = $charge->currency;
+//                    $result['price'] = $charge->{'0'};
+//                    $result['currency'] = $charge->currency;
+//                }
+            }
+            $result = (array_key_exists($this->acsObj->currency_val, $allRates)) ? $allRates[$this->acsObj->currency_val] : reset($allRates);
+        } else if (count((array)$charges) == 2) {
+            // error_log('$this->currencyin: '.$this->acsObj->currency_val);
+            $result = array('price' => $charges->{'0'}, 'currency' => $charges->currency);
+        }
+        $this->acsObj->currency_val = $result['currency'];
+        return $result;
 
     }
 
@@ -194,58 +245,54 @@ class XPOCompileResults extends XPO
         $holdAtTerminalResponse = $params['holdAtTerminalResponse'];
         $additionalCharges = $params['additionalCharges'];
 
-        $liftGate = $this->getAdditionalCharge('LIFT', $additionalCharges);
-
-        // if the inside delivery is enabled and API returned the inside delivery rates
-        $insideDeliveryCharge = 0;
-        if ($this->insideDeliveryAsOption && !empty($insideDeliveryAdditionalCharges)) {
-            $insideDeliveryCharge = $this->getAdditionalCharge('ID', $insideDeliveryAdditionalCharges);
-        }
+        $liftgate = $additionalCharges['liftgateFee'] ?? 0;
+        $insideDeliveryCharge = $additionalCharges['insideDeliveryCharge'] ?? 0;
 
 
         foreach ($ratesResponse as $index => $service) {
-            if ($this->skipService($service->Code, $this->quoteSettings)) {
-                continue;
-            }
-            $index = $service->Code;
 
-            $price = $this->currencyFilter($service->NetCharge);
-            //price without lift-gate
-            $priceWithoutLfg = $this->getPricewdLfg($price, $liftGate);
-            $serviceType = $service->Code;
-            $this->transit = $this->getDeliveryEstimates($service);
-            $this->label = $prefixedLabel . " " . $this->getXPOServiceNameByType($serviceType);
 
-            $normalPrice = $this->isAlwaysLfg ? $price : ($this->isLfgResidential ? $price : $priceWithoutLfg);
+            $price = $this->currencyFilter($service['price']);
+
+            //Price without lift-gate and inside delivery charge
+            $priceWithoutAccessorialFee = $price - $liftgate - $insideDeliveryCharge;
+
+            // Price With Liftgate
+            $priceWithLfg = $priceWithoutAccessorialFee + $liftgate;
+            $serviceType = "xpo";
+            $this->transit = $this->getDeliveryEstimates((object)$service);
+            $this->label = $this->quoteSettings['label_as'] ?? Constant::LTL_MULTI_LABEL;
+
+
+            $normalPrice = $this->isAlwaysLfg ? $priceWithLfg : ($this->isLfgResidential ? $priceWithLfg : $priceWithoutAccessorialFee);
             $serviceArr['normal'][$index] = $this->getNormalRates($normalPrice, $serviceType, $locId, $originAndItems);
 
 
             if ($this->insideDeliveryAsOption && !empty($insideDeliveryCharge)) {
-
                 // Adding this if in case always lfg is enabled or the liftgate to be added in case of address residential
-                $insidePrice = $priceWithoutLfg;
+                $insidePrice = $priceWithoutAccessorialFee + $insideDeliveryCharge;
                 if (!$this->lfgAsOptionEnable) {
-                    $insidePrice = $this->isAlwaysLfg ? $price : ($this->isLfgResidential ? $price : $priceWithoutLfg);
+                    $insidePrice = $this->isAlwaysLfg ? $insidePrice + $liftgate : ($this->isLfgResidential ? $insidePrice + $liftgate : $insidePrice);
                 }
                 //-----------------//
-
-                $serviceArr['insideDel'][$index] = $this->getInsideDeliveryAsOption($insideDeliveryCharge + $insidePrice, $serviceType, $locId, $originAndItems);
+                $serviceArr['insideDel'][$index] = $this->getInsideDeliveryAsOption($insidePrice, $serviceType, $locId, $originAndItems);
             }
+
             /* Liftgate
              * Checking if Liftgate as an option selected
             * */
             if ($this->lfgAsOptionEnable) {
-                $serviceArr['liftgate'][$index] = $this->getLiftgateAsOption($price, $serviceType, $locId, $originAndItems);
+                $serviceArr['liftgate'][$index] = $this->getLiftgateAsOption($priceWithLfg, $serviceType, $locId, $originAndItems);
 
                 if ($this->insideDeliveryAsOption && !empty($insideDeliveryCharge)) {
-                    $serviceArr['insideDelWithLfg'][$index] = $this->getInsideDeliveryAndLfgAsOption($price + $insideDeliveryCharge, $serviceType, $locId, $originAndItems);
+                    $serviceArr['insideDelWithLfg'][$index] = $this->getInsideDeliveryAndLfgAsOption($price, $serviceType, $locId, $originAndItems);
                 }
 
             }
 
             /* Hold At Terminal
-             * Checking if hold at terminal is enabled and Ws returned hold at termianl response
-             * */
+         * Checking if hold at terminal is enabled and Ws returned hold at termianl response
+           * */
 
             if ($this->holdAtTerminal && !empty($holdAtTerminalResponse)) {
                 $holdAtTermResp = $this->formatHoldAtTerminalResponse($holdAtTerminalResponse, $serviceType, $locId, $serviceType, $originAndItems);
