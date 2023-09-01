@@ -182,14 +182,14 @@ class XPOCompileQuotes extends LtlCompileQuotes
     {
         $accsArr = [];
         if (self::$isLiftgateEnabled) {
-            $accsArr['DLG'] = "Y";
+            $accsArr['DLG'] = "DLG";
         }
         if (self::$insideDeliveryAsOption) {
-            $accsArr['DID'] = "Y";
+            $accsArr['DID'] = "DID";
 
         }
         if (self::$isResidential) {
-            $accsArr['RSD'] = "Y";
+            $accsArr['RSD'] = "RSD";
 
         }
         return $accsArr;
