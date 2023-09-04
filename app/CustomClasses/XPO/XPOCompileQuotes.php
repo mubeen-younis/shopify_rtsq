@@ -65,7 +65,6 @@ class XPOCompileQuotes extends LtlCompileQuotes
             'carrierName' => 'xpoLogistics',
             'carrier_mode' => 'pro',
             'Accessorial' => self::getAccessorialArray(),
-            'insideDelAsAnOption' => self::$insideDeliveryAsOption ? '1' : '0', // TODO: Need to confirm
             'senderCity' => $locationInfo['city'] ?? '',
             'senderState' => $locationInfo['state'] ?? '',
             'senderZip' => $locationInfo['zip_code'] ?? '',

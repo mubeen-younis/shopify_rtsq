@@ -152,7 +152,12 @@ class Endpoints
      */
     public static function getXPOEndpoint()
     {
-        return 'eniture.com/ws/index.php';
+        if (App::environment('local', 'staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'eniture.com/ws/index.php';
+        }
+
     }
 
 

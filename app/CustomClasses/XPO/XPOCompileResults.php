@@ -176,7 +176,7 @@ class XPOCompileResults extends XPO
      */
     public function formatAccTokApiResp($xmlResponse)
     {
-        if (!isset($xmlResponse->q) || !isset($xmlResponse->q->totalNetCharge)) {
+        if (!isset($xmlResponse->q) || !isset($xmlResponse->q->totalNetCharge) || blank($xmlResponse)) {
             return [];
         }
 
@@ -187,7 +187,7 @@ class XPOCompileResults extends XPO
         $params['formattedResponse'][0]['deliveryDate'] = $xmlResponse->deliveryTimestamp;
         $params['formattedResponse'][0]['totalTransitDays'] = $xmlResponse->totalTransitTimeInDays;
         $params['additionalCharges']['liftgateFee'] = optional($xmlResponse)->surcharges->liftgateFee ?? 0;
-        $params['additionalCharges']['insideDeliveryCharge'] = optional($xmlResponse)->surcharges->liftgateFeev ?? 0; //TODO Need to check parameter of inside
+        $params['additionalCharges']['insideDeliveryCharge'] = optional($xmlResponse)->surcharges->insideDeliveryFee ?? 0;
         $params['holdAtTerminalResponse'] = $xmlResponse->holdAtTerminalResponse;
         return $params;
     }
@@ -276,6 +276,13 @@ class XPOCompileResults extends XPO
         return $services->values()->all();
     }
 
+    /**
+     * @param $ratesResponse
+     * @param $locId
+     * @param $originAndItems
+     * @param $params
+     * @return array
+     */
     public function getRatesServiceArray($ratesResponse, $locId, $originAndItems, $params)
     {
         $this->priceDetails = [];
