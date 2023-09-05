@@ -194,6 +194,7 @@ function ConnectionSettinngs() {
                             })
                         }
                         label="Pickup/Delivery Account Number"
+                        requiredIndicator
                     />
                     <TextField
                         value={settingsState.username}
