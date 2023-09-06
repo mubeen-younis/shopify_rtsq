@@ -188,7 +188,7 @@ class XPOCompileResults extends XPO
         $params['formattedResponse'][0]['totalTransitDays'] = $xmlResponse->totalTransitTimeInDays;
         $params['additionalCharges']['liftgateFee'] = optional($xmlResponse)->surcharges->liftgateFee ?? 0;
         $params['additionalCharges']['insideDeliveryCharge'] = optional($xmlResponse)->surcharges->insideDeliveryFee ?? 0;
-        $params['holdAtTerminalResponse'] = $xmlResponse->holdAtTerminalResponse;
+        $params['holdAtTerminalResponse'] = $xmlResponse->holdAtTerminalResponse ?? [];
         return $params;
     }
 
