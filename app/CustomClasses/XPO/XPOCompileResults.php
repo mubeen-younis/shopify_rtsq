@@ -760,7 +760,7 @@ class XPOCompileResults extends XPO
                 $deliveryEstimates = " (" . Constant::DELIVERY_DATE_LABEL . " " . date('h:i A m-d-Y', strtotime($ratesResponse->deliveryDate)) . ")";
 
             } elseif ($this->quoteSettings['delivery_estimate_options'] == 2) {
-                $deliveryEstimates = " (" . Constant::DELIVERY_DAYS_LABEL . " " . $ratesResponse->totalTransitTimeInDays . ")";
+                $deliveryEstimates = " (" . Constant::DELIVERY_DAYS_LABEL . " " . $ratesResponse->totalTransitDays . ")";
             }
             return $deliveryEstimates;
         } catch (\Exception $exception) {
