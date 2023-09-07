@@ -764,7 +764,7 @@ class XPOCompileResults extends XPO
             }
             return $deliveryEstimates;
         } catch (\Exception $exception) {
-            Log::info('Exception on getting estimates XPO ' . json_encode($exception));
+            Log::info('Exception on getting estimates XPO :' . json_encode($ratesResponse) . " : " . json_encode([$exception->getMessage(), $exception->getLine()]));
             return "";
         }
 
