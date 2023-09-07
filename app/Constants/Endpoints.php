@@ -72,7 +72,7 @@ class Endpoints
 
     public static function getCdnLogEndpoint()
     {
-        return 'eniture.com/ws/index.php';
+        return 'ws080.eniture.com';
     }
 
     public static function getTmsLogEndpoint()
@@ -154,14 +154,7 @@ class Endpoints
 
     public static function getEchoEndpoint()
     {
-        if (App::environment('local')) {
-            return self::$wsQaEndpoint;
-        } elseif (App::environment('staging')) {
-            return self::$wsQaEndpoint;
-        } else {
-            // TODO: Need to add
-            return 'eniture.com/ws/index.php';
-        }
+        return 'ws080.eniture.com';
     }
 
 
@@ -276,7 +269,7 @@ class Endpoints
     public static function hubspotUrl()
     {
         if (App::environment('production')) {
-            return 'https://eniture.com/ws/eniture/hubspot/hubspot.php';
+            return 'https://ws080.eniture.com/eniture/hubspot/hubspot.php';
         } else {
             return 'https://eniture-dev3.com/ws/eniture/hubspot/hubspot.php';
         }
