@@ -100,6 +100,40 @@ const STATES = {
         notification_email_address: "",
         opt_mode: "bins_utilization",
     },
+    shippingRules: {
+        rule_name: "",
+        rule_type: "hidemethods",
+        apply_to: "shipment",
+        filter_name: "",
+        available: true,
+
+        filter_by_weight_check: false,
+        filter_by_weight_from: null,
+        filter_by_weight_to: null,
+
+        filter_by_price_check: false,
+        filter_by_price_from: null,
+        filter_by_price_to: null,
+
+        filter_by_quantity_check: false,
+        filter_by_quantity_from: null,
+        filter_by_quantity_to: null,
+
+        filter_by_vendor_check: false,
+        filter_by_vendor_value: null,
+
+        filter_by_product_tag_check: false,
+        filter_by_product_tag_value: null,
+
+        //For surcharge type and discount
+        dicount_or_surcharge_amount: null,
+
+        //For override rates
+        display_as: null,
+        description: null,
+        flat_rate: null,
+        suppress_rate: false,
+    },
 };
 
 export default STATES;

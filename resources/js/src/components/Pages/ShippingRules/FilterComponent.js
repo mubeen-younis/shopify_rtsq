@@ -1,0 +1,169 @@
+import { Checkbox, FormLayout, TextField } from "@shopify/polaris";
+import React from "react";
+
+function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
+    return (
+        <FormLayout>
+            <FormLayout.Group>
+                <Checkbox
+                    label="Filter by weight"
+                    checked={shippingRuleState.filter_by_weight_check || false}
+                    onChange={(val) =>
+                        handleShippingRuleStateChange(
+                            "filter_by_weight_check",
+                            val
+                        )
+                    }
+                />
+            </FormLayout.Group>
+
+            <FormLayout.Group>
+                <TextField
+                    label="From"
+                    value={shippingRuleState.filter_by_weight_from}
+                    onChange={(val) =>
+                        handleShippingRuleStateChange(
+                            "filter_by_weight_from",
+                            val
+                        )
+                    }
+                />
+                <TextField
+                    label="To"
+                    value={shippingRuleState.filter_by_weight_to}
+                    onChange={(val) =>
+                        handleShippingRuleStateChange(
+                            "filter_by_weight_to",
+                            val
+                        )
+                    }
+                />
+            </FormLayout.Group>
+
+            <FormLayout.Group>
+                <Checkbox
+                    label="Filter by price"
+                    checked={shippingRuleState.filter_by_price_check || false}
+                    onChange={(val) =>
+                        handleShippingRuleStateChange(
+                            "filter_by_price_check",
+                            val
+                        )
+                    }
+                />
+            </FormLayout.Group>
+
+            <FormLayout.Group>
+                <TextField
+                    label="From"
+                    value={shippingRuleState.filter_by_price_from}
+                    onChange={(val) =>
+                        handleShippingRuleStateChange(
+                            "filter_by_price_from",
+                            val
+                        )
+                    }
+                />
+                <TextField
+                    label="To"
+                    value={shippingRuleState.filter_by_price_to}
+                    onChange={(val) =>
+                        handleShippingRuleStateChange("filter_by_price_to", val)
+                    }
+                />
+            </FormLayout.Group>
+
+            <FormLayout.Group>
+                <Checkbox
+                    label="Filter by quantity"
+                    checked={
+                        shippingRuleState.filter_by_quantity_check || false
+                    }
+                    onChange={(val) =>
+                        handleShippingRuleStateChange(
+                            "filter_by_quantity_check",
+                            val
+                        )
+                    }
+                />
+            </FormLayout.Group>
+
+            <FormLayout.Group>
+                <TextField
+                    label="From"
+                    value={shippingRuleState.filter_by_quantity_from}
+                    onChange={(val) =>
+                        handleShippingRuleStateChange(
+                            "filter_by_quantity_from",
+                            val
+                        )
+                    }
+                />
+                <TextField
+                    label="To"
+                    value={shippingRuleState.filter_by_quantity_to}
+                    onChange={(val) =>
+                        handleShippingRuleStateChange(
+                            "filter_by_quantity_to",
+                            val
+                        )
+                    }
+                />
+            </FormLayout.Group>
+
+            <FormLayout.Group>
+                <Checkbox
+                    label="Filter by vendor"
+                    checked={shippingRuleState.filter_by_vendor_check || false}
+                    onChange={(val) =>
+                        handleShippingRuleStateChange(
+                            "filter_by_vendor_check",
+                            val
+                        )
+                    }
+                />
+            </FormLayout.Group>
+
+            <FormLayout.Group>
+                <TextField
+                    value={shippingRuleState.filter_by_vendor_value}
+                    onChange={(val) =>
+                        handleShippingRuleStateChange(
+                            "filter_by_vendor_value",
+                            val
+                        )
+                    }
+                />
+            </FormLayout.Group>
+
+            <FormLayout.Group>
+                <Checkbox
+                    label="Filter by product tag"
+                    checked={
+                        shippingRuleState.filter_by_product_tag_check || false
+                    }
+                    onChange={(val) =>
+                        handleShippingRuleStateChange(
+                            "filter_by_product_tag_check",
+                            val
+                        )
+                    }
+                />
+            </FormLayout.Group>
+
+            <FormLayout.Group>
+                <TextField
+                    value={shippingRuleState.filter_by_product_tag_value}
+                    onChange={(val) =>
+                        handleShippingRuleStateChange(
+                            "filter_by_product_tag_value",
+                            val
+                        )
+                    }
+                />
+            </FormLayout.Group>
+        </FormLayout>
+    );
+}
+
+export default FilterComponent;
