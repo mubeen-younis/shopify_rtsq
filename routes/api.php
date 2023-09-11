@@ -126,6 +126,13 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         Route::post('/delete_box', [\App\Http\Controllers\SbsController::class, 'deleteBox']);
         Route::post('/update_box_status', [\App\Http\Controllers\SbsController::class, 'updateBoxStatus']);
 
+        /// Shipping Rules
+        Route::get('/get_store_shipping_rules', [\App\Http\Controllers\ShippingRulesController::class, 'getShippingRules']);
+        Route::post('/add_or_update_shipping_rule', [\App\Http\Controllers\ShippingRulesController::class, 'addOrUpdateShippingRule']);
+        Route::get('/get_shipping_rule', [\App\Http\Controllers\ShippingRulesController::class, 'getShippingRuleDetail']);
+        Route::post('/delete_shipping_rule', [\App\Http\Controllers\ShippingRulesController::class, 'deleteShippingRule']);
+        Route::post('/update_shipping_rule_status', [\App\Http\Controllers\ShippingRulesController::class, 'updateBoxStatus']);
+
         // Shopify Sync Route
         Route::post('/sync_products', [\App\Http\Controllers\ProductSyncController::class, 'syncProducts']);
         Route::get('/is_eniture_app_installed', [\App\Http\Controllers\InstallationController::class, 'isEnitureAppInstalled']);

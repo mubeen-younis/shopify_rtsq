@@ -2,6 +2,7 @@ import types from "../redux/types";
 
 const initialState = {
     shippingRules: null,
+    shippingRuleInfo: null,
 };
 
 const shippingRulesReducer = (state = initialState, action) => {
@@ -30,27 +31,29 @@ const shippingRulesReducer = (state = initialState, action) => {
         case types.SET_SHIPPING_RULE_ID: {
             return {
                 ...state,
-                boxSizeInfo: action.payload,
+                shippingRuleInfo: action.payload,
             };
         }
 
         case types.UPDATE_SHIPPING_RULE: {
-            const { id, type, shipping_rule } = action.payload;
-
+            const { id, shipping_rule } = action.payload;
+            console.log("state", state);
             return {
                 ...state,
-                [type]: state[type].map((bs) =>
+                shippingRules: state["shippingRules"].map((bs) =>
                     bs.uuid === id ? shipping_rule : bs
                 ),
             };
         }
 
         case types.REMOVE_SHIPPING_RULE: {
-            const { id, type } = action.payload;
+            const { id } = action.payload;
 
             return {
                 ...state,
-                [type]: state[type].filter((bs) => bs.uuid !== id),
+                shippingRules: state["shippingRules"].filter(
+                    (bs) => bs.uuid !== id
+                ),
             };
         }
 

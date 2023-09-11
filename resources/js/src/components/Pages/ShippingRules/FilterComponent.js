@@ -5,6 +5,17 @@ function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
     return (
         <FormLayout>
             <FormLayout.Group>
+                <TextField
+                    label="Filter Name"
+                    value={shippingRuleState.filter_name}
+                    onChange={(val) =>
+                        handleShippingRuleStateChange("filter_name", val)
+                    }
+                    requiredIndicator
+                />
+            </FormLayout.Group>
+
+            <FormLayout.Group>
                 <Checkbox
                     label="Filter by weight"
                     checked={shippingRuleState.filter_by_weight_check || false}
@@ -159,6 +170,16 @@ function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
                             "filter_by_product_tag_value",
                             val
                         )
+                    }
+                />
+            </FormLayout.Group>
+
+            <FormLayout.Group>
+                <Checkbox
+                    label="Available"
+                    checked={shippingRuleState.available || false}
+                    onChange={(val) =>
+                        handleShippingRuleStateChange("available", val)
                     }
                 />
             </FormLayout.Group>

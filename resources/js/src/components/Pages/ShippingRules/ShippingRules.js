@@ -63,7 +63,7 @@ const ShippingRules = () => {
     //     }
     // }, [dispatch, host, shopOrigin, state, validateCappedAmount]);
 
-    const editShippingRuleSize = useCallback(
+    const editShippingRule = useCallback(
         async (shippingRule_uuid) => {
             setShippingRuleState(null);
 
@@ -80,7 +80,7 @@ const ShippingRules = () => {
                 if (!data.error) {
                     setShippingRuleState({
                         ...STATES.shippingRules,
-                        ...data.data.shippingRule_detail,
+                        ...data.data.shipping_rule_detail,
                     });
                 }
 
@@ -110,10 +110,9 @@ const ShippingRules = () => {
                             type: "SET_SHIPPING_RULE_ID",
                             payload: {
                                 id: shippingRule_uuid,
-                                type,
                             },
                         });
-                        editShippingRuleSize(shippingRule_uuid);
+                        editShippingRule(shippingRule_uuid);
 
                         dispatch(
                             toggleModalDisplay(true, "SHIPPING_RULE_MODAL")
@@ -132,7 +131,7 @@ const ShippingRules = () => {
                         );
                         dispatch({
                             type: "SET_SHIPPING_RULE_ID",
-                            payload: { id: shippingRule_uuid, type },
+                            payload: { id: shippingRule_uuid },
                         });
                     }}
                 >
@@ -140,39 +139,47 @@ const ShippingRules = () => {
                 </Button>
             </div>
         ),
-        [dispatch, editShippingRuleSize]
+        [dispatch, editShippingRule]
     );
 
     const formatRowsData = useCallback(
         (type, product_id = null) => {
-            return shippingRules && shippingRules.map
-                ? ({ rule_name, rule_type, filters, available }) => [
-                      rule_name,
-                      rule_type,
-                      filters,
+            return shippingRules && shippingRules.length > 0
+                ? shippingRules.map(
+                      ({
+                          rule_name,
+                          rule_type,
+                          filter_name,
+                          available,
+                          uuid,
+                      }) => [
+                          rule_name,
+                          rule_type,
+                          filter_name,
 
-                      <Button
-                          plain
-                          onClick={() => {
-                              setLoaderId(uuid);
-                              dispatch(
-                                  toggleShippingRulesAvailability(
-                                      uuid,
-                                      available ? false : true,
-                                      shopOrigin
-                                  )
-                              );
-                          }}
-                          loading={
-                              !modal.open &&
-                              alertMessageType === "loading" &&
-                              loaderId === uuid
-                          }
-                      >
-                          {available ? "Yes" : "No"}
-                      </Button>,
-                      listActions("shippingRules", uuid),
-                  ]
+                          <Button
+                              plain
+                              onClick={() => {
+                                  setLoaderId(uuid);
+                                  dispatch(
+                                      toggleShippingRulesAvailability(
+                                          uuid,
+                                          available ? false : true,
+                                          shopOrigin
+                                      )
+                                  );
+                              }}
+                              loading={
+                                  !modal.open &&
+                                  alertMessageType === "loading" &&
+                                  loaderId === uuid
+                              }
+                          >
+                              {available ? "Yes" : "No"}
+                          </Button>,
+                          listActions("shippingRules", uuid),
+                      ]
+                  )
                 : [];
         },
         [

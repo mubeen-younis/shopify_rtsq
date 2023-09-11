@@ -7,10 +7,9 @@ export const getShippingRules = (store_url) => async (dispatch) => {
     try {
         dispatch(dispatchAlert(false, null, "loading"));
 
-        const { data } = await axios.get("get_store_boxes_and_sbs_details", {
+        const { data } = await axios.get("get_store_shipping_rules", {
             params: {
                 store_url,
-                pallet: 1,
             },
         });
 
@@ -38,123 +37,74 @@ export const getShippingRules = (store_url) => async (dispatch) => {
     }
 };
 
-export const saveShippingRulesSettings =
-    (settings, store_url, host) => async (dispatch) => {
+export const addShippingRules =
+    (shipping_rule, store_url) => async (dispatch) => {
         try {
             dispatch(dispatchAlert(false, null, "loading"));
 
-            let sbs_details = {
-                status: settings.status,
-                capped_amount: settings.capped_amount,
-                notification_email_address: settings.notification_email_address,
-                store_url,
-                pallet: 1,
-            };
-
-            const { data } = await axios.post(
-                "add_or_update_sbs_settings",
-                sbs_details
-            );
-
-            if (!data.error) {
-                dispatch({
-                    type: "SAVE_SHIPPING_RULES_SETTINGS",
-                    payload: settings,
-                });
-
-                const url = data?.data?.update_capped_amount_url;
-
-                if (url) {
-                    setTimeout(() => {
-                        if (window.top === window.self) {
-                            window.location.assign(url);
-                        } else {
-                            appBridgeRedirect(
-                                { shop: store_url, host },
-                                "REMOTE",
-                                url
-                            );
-                        }
-                    }, 1000);
-                } else {
-                    dispatch(dispatchAlert(true, data.message, "success"));
-                }
-            } else {
-                dispatch(dispatchAlert(data.error, data.message, "error"));
+            if (shipping_rule["uuid"]) {
+                shipping_rule["shipping_rule_uuid"] = shipping_rule["uuid"];
+                delete shipping_rule["uuid"];
             }
+
+            const { data } = await axios.post("add_or_update_shipping_rule", {
+                ...shipping_rule,
+                store_url,
+            });
+            console.log("data?.data?", data?.data);
+            if (!data.error) {
+                if (data?.data?.save === 1) {
+                    dispatch({
+                        type: "ADD_SHIPPING_RULE",
+                        payload: {
+                            ...shipping_rule,
+                            uuid: data?.data?.shipping_rule_uuid,
+                        },
+                    });
+                } else {
+                    dispatch({
+                        type: "UPDATE_SHIPPING_RULE",
+                        payload: {
+                            shipping_rule: {
+                                ...shipping_rule,
+                                uuid: data?.data?.shipping_rule_uuid,
+                            },
+                            id: data?.data?.shipping_rule_uuid,
+                        },
+                    });
+                }
+
+                dispatch(toggleModalDisplay(false, ""));
+            }
+
+            dispatch(
+                dispatchAlert(
+                    true,
+                    data.message,
+                    data.error ? "error" : "success"
+                )
+            );
         } catch (err) {
+            console.error(err);
             dispatch(dispatchAlert(false, null, null));
         }
     };
 
-export const addShippingRules = (box_size, store_url) => async (dispatch) => {
-    try {
-        dispatch(dispatchAlert(false, null, "loading"));
-
-        delete box_size["quantity"];
-        delete box_size["product_id"];
-
-        if (box_size["uuid"]) {
-            box_size["box_uuid"] = box_size["uuid"];
-            delete box_size["uuid"];
-        }
-
-        const { data } = await axios.post("add_or_update_box", {
-            ...box_size,
-            store_url,
-            pallet: 1,
-        });
-
-        if (!data.error) {
-            if (data?.data?.save === 1) {
-                dispatch({
-                    type: "ADD_SHIPPING_RULES",
-                    payload: {
-                        ...box_size,
-                        uuid: data?.data?.installed_provider_uuid,
-                    },
-                });
-            } else {
-                dispatch({
-                    type: "UPDATE_SHIPPING_RULES",
-                    payload: {
-                        box_size: {
-                            ...box_size,
-                            uuid: data?.data?.installed_provider_uuid,
-                        },
-                        id: data?.data?.installed_provider_uuid,
-                        type: "pallets",
-                    },
-                });
-            }
-
-            dispatch(toggleModalDisplay(false, ""));
-        }
-
-        dispatch(
-            dispatchAlert(true, data.message, data.error ? "error" : "success")
-        );
-    } catch (err) {
-        console.error(err);
-        dispatch(dispatchAlert(false, null, null));
-    }
-};
-
 export const deleteShippingRules =
-    ({ id, type }, store_url) =>
+    ({ id }, store_url) =>
     async (dispatch) => {
         try {
             dispatch(dispatchAlert(false, null, "loading"));
 
-            const { data } = await axios.post("delete_box", {
-                box_uuid: id,
+            const { data } = await axios.post("delete_shipping_rule", {
+                shippingRule_uuid: id,
                 store_url,
             });
 
             if (!data.error) {
                 dispatch({
-                    type: "REMOVE_SHIPPING_RULES",
-                    payload: { id, type },
+                    type: "REMOVE_SHIPPING_RULE",
+                    payload: { id },
                 });
                 dispatch(toggleModalDisplay(false, ""));
             }
@@ -172,30 +122,22 @@ export const deleteShippingRules =
         }
     };
 
-export const updateShippingRules =
-    (box_size, store_url) => async (dispatch) => {
-        try {
-        } catch (err) {
-            console.error(err);
-        }
-    };
-
 export const toggleShippingRulesAvailability =
-    (box_uuid, available, store_url) => async (dispatch) => {
+    (shippingRule_uuid, available, store_url) => async (dispatch) => {
         try {
             dispatch(dispatchAlert(false, null, "loading"));
 
-            const { data } = await axios.post("update_box_status", {
-                box_uuid,
+            const { data } = await axios.post("update_shipping_rule_status", {
+                shippingRule_uuid,
                 available,
                 store_url,
             });
 
             if (!data.error) {
                 dispatch({
-                    type: "TOGGLE_SHIPPING_RULES_AVAILABILITY",
+                    type: "TOGGLE_SHIPPING_RULE_AVAILABILITY",
                     payload: {
-                        id: box_uuid,
+                        id: shippingRule_uuid,
                         available,
                     },
                 });

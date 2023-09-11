@@ -23,13 +23,15 @@ import {
     deleteShippingRules,
 } from "../../../Actions/ShippingRulesAction";
 import FilterComponent from "./FilterComponent";
+import SurchargeDiscount from "./SurchargeDiscount";
+import OverrideRates from "./OverrideRates";
 
 const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
     const { modal, alertMessageType, shopOrigin } = useSelector(
         (state) => state.app
     );
 
-    const [ruleTypes, setRuleTypes] = useState([
+    const [ruleTypes] = useState([
         {
             label: "Hide Methods",
             value: "hidemethods",
@@ -47,7 +49,7 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
             value: "overriderates",
         },
     ]);
-    const { boxSizeInfo, boxesType } = useSelector((state) => state.boxSizes);
+    const { shippingRuleInfo } = useSelector((state) => state.shippingRules);
     const dispatch = useDispatch();
 
     const handleShippingRuleStateChange = useCallback(
@@ -58,32 +60,6 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
             }));
         },
         [setShippingRuleState]
-    );
-
-    const populateBoxValues = useCallback(
-        (value) => {
-            const option = boxesType.find((type) => type.id === +value);
-
-            if (option) {
-                setShippingRuleState((prevState) => ({
-                    ...prevState,
-                    name: option.box_code === "MDB" ? "" : option.name,
-                    length: option.length,
-                    width: option.width,
-                    height: option.height,
-                    max_weight: option.max_weight,
-                    box_weight: option.box_weight,
-                }));
-            } else {
-                setShippingRuleState((prevState) => ({
-                    ...STATES.boxSizesBoxes,
-                    ...prevState,
-                    fee: prevState.fee,
-                    available: prevState.available,
-                }));
-            }
-        },
-        [boxesType, setShippingRuleState]
     );
 
     const validateFields = useCallback(
@@ -185,21 +161,20 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
 
     const addShippingRule = useCallback(
         (box_type) => {
-            if (box_type === "common") {
-                const fields = [
-                    "Name",
-                    "Length",
-                    "Width",
-                    "Height",
-                    "Max height",
-                    "Max weight",
-                    "Box weight",
-                    "fee",
-                ];
+            const fields = [
+                "Name",
+                "Length",
+                "Width",
+                "Height",
+                "Max height",
+                "Max weight",
+                "Box weight",
+                "fee",
+            ];
 
-                if (!validateFields(fields, box_type))
-                    dispatch(addShippingRules(shippingRuleState, shopOrigin));
-            }
+            // if (!validateFields(fields, box_type))
+            dispatch(addShippingRules(shippingRuleState, shopOrigin));
+            //  }
         },
         [shippingRuleState, dispatch, shopOrigin, validateFields]
     );
@@ -278,25 +253,25 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                                         onChange={(val) => {
                                             handleShippingRuleStateChange(
                                                 "apply_to",
-                                                val
+                                                val[0] ?? "cart"
                                             );
                                         }}
                                     />
                                 </FormLayout.Group>
 
-                                <FormLayout.Group>
-                                    <TextField
-                                        label="Filter Name"
-                                        value={shippingRuleState.filter_name}
-                                        onChange={(val) =>
-                                            handleShippingRuleStateChange(
-                                                "filter_name",
-                                                val
-                                            )
-                                        }
-                                        requiredIndicator
-                                    />
-                                </FormLayout.Group>
+                                <SurchargeDiscount
+                                    handleShippingRuleStateChange={
+                                        handleShippingRuleStateChange
+                                    }
+                                    shippingRuleState={shippingRuleState}
+                                />
+
+                                <OverrideRates
+                                    handleShippingRuleStateChange={
+                                        handleShippingRuleStateChange
+                                    }
+                                    shippingRuleState={shippingRuleState}
+                                />
 
                                 <FilterComponent
                                     handleShippingRuleStateChange={
@@ -304,21 +279,6 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                                     }
                                     shippingRuleState={shippingRuleState}
                                 />
-
-                                <FormLayout.Group>
-                                    <Checkbox
-                                        label="Available"
-                                        checked={
-                                            shippingRuleState.available || false
-                                        }
-                                        onChange={(val) =>
-                                            handleShippingRuleStateChange(
-                                                "available",
-                                                val
-                                            )
-                                        }
-                                    />
-                                </FormLayout.Group>
                             </FormLayout>
                         </Form>
                     ) : (
@@ -331,12 +291,14 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
 
             {/* Delete Confirmation Modal */}
             <ModalWrapper
-                title="Delete Pallet"
+                title="Delete Shipping Rule"
                 open={modal.open && modal.type === "SHIPPING_RULE_DELETE"}
                 primaryAction={{
                     content: "Confirm",
                     onAction: () =>
-                        dispatch(deleteShippingRules(boxSizeInfo, shopOrigin)),
+                        dispatch(
+                            deleteShippingRules(shippingRuleInfo, shopOrigin)
+                        ),
                     loading:
                         alertMessageType === "loading" &&
                         modal.open &&
