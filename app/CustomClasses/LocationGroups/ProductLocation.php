@@ -36,7 +36,6 @@ class ProductLocation
 
 
         foreach ($items as $item) {
-            dd(4444, $item['price']);
             $productSettings = optional(collect(ProductSettings::getProductVariant($item['product_id'], $item['variant_id']))->except(['settings',
                 'created_at',
                 'updated_at', 'store_id', 'name']))->toArray();
@@ -45,10 +44,10 @@ class ProductLocation
             }
             $item = array_merge($productSettings, $item);
             $item['price_dols'] = $item['price'];
-            // if items weight greater then 150 will be treat as ltl
+            // if items weight greater than 150 will be treated as ltl
             if ($item['quote_as_parcel']) {
                 // $item['quote_as_ltl'] = ($item['weight'] * $item['quantity']) > 150 ? true : false;
-                $item['quote_as_ltl'] = ($item['weight']) > 150 ? true : false;
+                $item['quote_as_ltl'] = ($item['weight']) > 150;
 
             }
 
@@ -98,6 +97,7 @@ class ProductLocation
                 $groupedItems['w' . $nearestAddr['id']]['location_info']['is_hazardous'] = self::$warehouseHazardous;
             }
         }
+
 // Checking if Ltl Item Exists IN SHipment then treating whole shipment as ltl
         foreach ($groupedItems as $locID => $itemDetails) {
             if (self::checkLtlItemExists($itemDetails['items'])) {
@@ -117,6 +117,7 @@ class ProductLocation
         }
         return $groupedItems;
     }
+
 
 
     public static function attachTagsWithItems($items, $shop)

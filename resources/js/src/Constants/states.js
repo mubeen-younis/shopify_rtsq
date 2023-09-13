@@ -126,7 +126,7 @@ const STATES = {
         filter_by_product_tag_value: null,
 
         //For surcharge type and discount
-        dicount_or_surcharge_amount: null,
+        discount_or_surcharge_amount: null,
 
         //For override rates
         display_as: null,

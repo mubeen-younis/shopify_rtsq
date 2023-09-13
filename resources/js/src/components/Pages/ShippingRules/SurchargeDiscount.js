@@ -11,10 +11,10 @@ function SurchargeDiscount({
             <FormLayout.Group>
                 <TextField
                     label="Discount/Surcharge Amount"
-                    value={shippingRuleState.dicount_or_surcharge_amount}
+                    value={shippingRuleState.discount_or_surcharge_amount}
                     onChange={(val) =>
                         handleShippingRuleStateChange(
-                            "dicount_or_surcharge_amount",
+                            "discount_or_surcharge_amount",
                             val
                         )
                     }

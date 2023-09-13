@@ -16,6 +16,7 @@ use App\Models\InstalledProviders;
 use App\Models\OrderWidgetService;
 use App\Models\PackagingDetail;
 use App\Models\ResidentialSettings;
+use App\Models\ShippingRule;
 use App\Models\Store;
 use App\Models\StoreAddons;
 use App\Models\StoreQuoteRequest;
@@ -68,9 +69,9 @@ class QuoteController extends Controller
     public $storeDateTime = null;
     public $shippingOriginIdsAndType = [];
 
-    public $shippingRules = [];
+    public $shippingRulesFiltersDetail = [];
+    public $shippingRulesByType = [];
 
-    public $hideMethods = false;
 
     /**
      * @param Request $request
@@ -197,7 +198,16 @@ class QuoteController extends Controller
 
     public function setShippingRulesSettings()
     {
-      
+        foreach ($this->originWithItems as $locID => $itemDetails) {
+            $this->shippingRulesFiltersDetail['shipment'][$locID] = ShippingRule::shippingRulesShipmentDetail($itemDetails['items']);
+        }
+        $this->shippingRulesFiltersDetail['cart'] = ShippingRule::shippingRulesCartDetail($this->shippingRulesFiltersDetail['shipment']);
+        $shippingRules = ShippingRule::groupShippingRulesByType($this->shopId);
+
+
+
+        dd(334, $this->shippingRulesFiltersDetail);
+
     }
 
 
