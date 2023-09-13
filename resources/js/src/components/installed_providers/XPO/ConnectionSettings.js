@@ -38,6 +38,7 @@ function ConnectionSettinngs() {
 
     useEffect(() => {
         if (connectionSettings) {
+            console.log("connectionSettings", connectionSettings);
             setSettingsState((prevState) => ({
                 ...prevState,
                 ...connectionSettings,
@@ -75,7 +76,8 @@ function ConnectionSettinngs() {
         if (
             connection_settings.test_account_number == "2" &&
             testType == 1 &&
-            connection_settings.bill_to_account_number == ""
+            (connection_settings.bill_to_account_number == "" ||
+                connection_settings.bill_to_account_number == null)
         ) {
             return {
                 settings: connection_settings,

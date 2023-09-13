@@ -45,6 +45,7 @@ class XPOCompileQuotes extends LtlCompileQuotes
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
+
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::$isLiftgateEnabled = !empty(self::$quoteSettings) &&
@@ -58,7 +59,7 @@ class XPOCompileQuotes extends LtlCompileQuotes
             'Password' => $connectionSettings['password'],
             'CUSTNMBR' => $connectionSettings['customer_account_number'],
             'thirdPartyAccountNumber' => $connectionSettings['bill_to_account_number'],
-            'requestType' => $connectionSettings['test_account_number'] == 2 ? "thirdParty" : "shipper",
+            'requestType' => $locationInfo['zip_code'] !== $connectionSettings['billing_postal_code'] ? "thirdParty" : "shipper",
             'physicalZipCode' => $connectionSettings['billing_postal_code'],
             'dont_auth' => '1',
             'platform' => 'shopify',
@@ -190,7 +191,7 @@ class XPOCompileQuotes extends LtlCompileQuotes
             $accsArr['RSD'] = "RSD";
 
         }
-        
+
         if (self::$isHazardous) {
             $accsArr['ZHM'] = "ZHM";
 
