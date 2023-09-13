@@ -267,7 +267,7 @@ class XPOCompileResults extends XPO
             }
             $result = (array_key_exists($this->currency, $allRates)) ? $allRates[$this->currency] : reset($allRates);
         } else if (count((array)$charges) == 2) {
-            $result = array('price' => $charges->{'0'} ?? 0, 'currency' => $charges->currency ?? "");
+            $result = array('price' => $charges->{'0'} ?? $charges[0]->{'0'} ?? "", 'currency' => $charges->currency ?? $charges[0]->currency ?? "USD");
         }
 
         return $result;
