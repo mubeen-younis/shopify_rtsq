@@ -5,9 +5,13 @@ namespace App\CustomClasses\LocationGroups;
 
 
 use App\Constants\Constant;
+use App\CustomClasses\CurlRequest;
+use App\CustomClasses\ShopifyFunctions;
+use App\Models\BoxSizes;
 use App\Models\Locations;
 use App\Models\ProductSettings;
 use App\CustomClasses\LocationGroups\GetDistance;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
 
@@ -22,8 +26,15 @@ class ProductLocation
         $items = $objectData['items'];
         $destination = (object)$objectData['destination'];
 
+        dd(33,$shopId);
+
+        $items = self::attachProductDetailsWithItems($items);
+
+
         $dropShipLocationIds = [];
         $dropShipLocations = [];
+
+        dd(33, $items);
 
 
         foreach ($items as $item) {
@@ -106,6 +117,46 @@ class ProductLocation
             dump($groupedItems);
         }
         return $groupedItems;
+    }
+
+
+    public static function attachProductDetailsWithItems($items)
+    {
+        $productIDs = Arr::pluck($items, 'product_id');
+
+        $productIDs = implode(',', $productIDs);
+        $queryString = 'limit=250&fields=id,title,variants&ids=' . $productIDs;
+        $details = (new ShopifyFunctions())->getStoreProducts($shop, $queryString);
+        $shopifyResponse = (new CurlRequest())->enSingleCurlRequest($details['endpoint'], $details['request'],
+            $details['headers'], $details['method'], false);
+        $shopifyResponse = jsonDecode($shopifyResponse['response'], true);
+
+        $shopifyProductsResponse = collect($shopifyResponse['products'] ?? []);
+
+        foreach ($multiBoxProducts as $index => $prodSettings) {
+            $sourceProductId = $prodSettings['source_product_id'];
+            $variantIdDb = $prodSettings['variant_id'];
+            $product = $shopifyProductsResponse->where('id', $sourceProductId)->first();
+
+            if (blank($product)) {
+                continue;
+            }
+
+            $variantDetail = collect($product['variants'])->where('id', $variantIdDb)->first();
+
+            if (!blank($variantDetail)) {
+                $name = blank($variantDetail['title']) || $variantDetail['title'] == "Default Title" ? $product['title'] : $variantDetail['title'];
+                if (count($product['variants']) > 1) {
+                    $name = $product['title'] . " - " . $variantDetail['title'];
+                }
+            }
+
+
+            $multiBoxProductsArr[$index]['name'] = $name;
+            $multiBoxProductsArr[$index]['sku'] = $variantDetail['sku'] ?? $prodSettings['sku'] ?? null;
+            $multiBoxProductsArr[$index]['product_id'] = $prodSettings['id'];
+            $multiBoxProductsArr[$index]['boxes'] = BoxSizes::getBoxesFromProductSettingsId($prodSettings['id']);
+        }
     }
 
     public static function checkHazardous($productSettings)

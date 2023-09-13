@@ -68,6 +68,10 @@ class QuoteController extends Controller
     public $storeDateTime = null;
     public $shippingOriginIdsAndType = [];
 
+    public $shippingRules = [];
+
+    public $hideMethods = false;
+
     /**
      * @param Request $request
      * @return array|\Illuminate\Http\JsonResponse
@@ -123,6 +127,8 @@ class QuoteController extends Controller
             Log::info('Empty origin and items array: ' . $this->shopId);
             return [];
         }
+
+        $this->setShippingRulesSettings();
 
         $this->shippingOriginIdsAndType = ProvidersHelperTrait::setOriginIdsAndTypes($this->originWithItems);
 
@@ -186,6 +192,12 @@ class QuoteController extends Controller
         $locationGroupsAndHaz = ProductLocation::groupProductsLocation(getObjectData($this, []));
         $this->originWithItems = $locationGroupsAndHaz;
         $this->setIsBothLtlAndSmallShipment();
+    }
+
+
+    public function setShippingRulesSettings()
+    {
+
     }
 
 
