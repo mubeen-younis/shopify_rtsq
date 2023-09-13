@@ -23,21 +23,20 @@ class ProductLocation
     {
         $groupedItems = [];
         $shopId = $objectData['shopId'];
+        $shop = $objectData['shop'];
         $items = $objectData['items'];
         $destination = (object)$objectData['destination'];
 
-        dd(33,$shopId);
 
-        $items = self::attachProductDetailsWithItems($items);
+        $items = self::attachTagsWithItems($items, $shop);
 
 
         $dropShipLocationIds = [];
         $dropShipLocations = [];
 
-        dd(33, $items);
-
 
         foreach ($items as $item) {
+            dd(4444, $item['price']);
             $productSettings = optional(collect(ProductSettings::getProductVariant($item['product_id'], $item['variant_id']))->except(['settings',
                 'created_at',
                 'updated_at', 'store_id', 'name']))->toArray();
@@ -45,7 +44,7 @@ class ProductLocation
                 continue;
             }
             $item = array_merge($productSettings, $item);
-            $item['price_dols'] = !empty($item['price']) && $item['price'] != 0 ? $item['price'] / 100 : $item['price'];
+            $item['price_dols'] = $item['price'];
             // if items weight greater then 150 will be treat as ltl
             if ($item['quote_as_parcel']) {
                 // $item['quote_as_ltl'] = ($item['weight'] * $item['quantity']) > 150 ? true : false;
@@ -120,43 +119,27 @@ class ProductLocation
     }
 
 
-    public static function attachProductDetailsWithItems($items)
+    public static function attachTagsWithItems($items, $shop)
     {
-        $productIDs = Arr::pluck($items, 'product_id');
+        try {
+            $productIDs = Arr::pluck($items, 'product_id');
+            $productIDs = implode(',', $productIDs);
+            $queryString = 'limit=250&fields=id,title,tags&ids=' . $productIDs;
+            $details = (new ShopifyFunctions())->getStoreProducts($shop, $queryString);
+            $shopifyResponse = (new CurlRequest())->enSingleCurlRequest($details['endpoint'], $details['request'],
+                $details['headers'], $details['method'], false);
+            $shopifyResponse = jsonDecode($shopifyResponse['response'], true);
+            $shopifyProductsResponse = collect($shopifyResponse['products'] ?? []);
 
-        $productIDs = implode(',', $productIDs);
-        $queryString = 'limit=250&fields=id,title,variants&ids=' . $productIDs;
-        $details = (new ShopifyFunctions())->getStoreProducts($shop, $queryString);
-        $shopifyResponse = (new CurlRequest())->enSingleCurlRequest($details['endpoint'], $details['request'],
-            $details['headers'], $details['method'], false);
-        $shopifyResponse = jsonDecode($shopifyResponse['response'], true);
-
-        $shopifyProductsResponse = collect($shopifyResponse['products'] ?? []);
-
-        foreach ($multiBoxProducts as $index => $prodSettings) {
-            $sourceProductId = $prodSettings['source_product_id'];
-            $variantIdDb = $prodSettings['variant_id'];
-            $product = $shopifyProductsResponse->where('id', $sourceProductId)->first();
-
-            if (blank($product)) {
-                continue;
+            foreach ($items as $index => $item) {
+                $sourceProductId = $item['product_id'];
+                $product = $shopifyProductsResponse->where('id', $sourceProductId)->first();
+                $items[$index]['tags'] = $product['tags'] ?? null;
             }
-
-            $variantDetail = collect($product['variants'])->where('id', $variantIdDb)->first();
-
-            if (!blank($variantDetail)) {
-                $name = blank($variantDetail['title']) || $variantDetail['title'] == "Default Title" ? $product['title'] : $variantDetail['title'];
-                if (count($product['variants']) > 1) {
-                    $name = $product['title'] . " - " . $variantDetail['title'];
-                }
-            }
-
-
-            $multiBoxProductsArr[$index]['name'] = $name;
-            $multiBoxProductsArr[$index]['sku'] = $variantDetail['sku'] ?? $prodSettings['sku'] ?? null;
-            $multiBoxProductsArr[$index]['product_id'] = $prodSettings['id'];
-            $multiBoxProductsArr[$index]['boxes'] = BoxSizes::getBoxesFromProductSettingsId($prodSettings['id']);
+        } catch (\Exception $exception) {
+            Log::info('Exception on getting tags ', jsonEncode([$exception->getMessage(), $exception->getLine()]));
         }
+        return $items;
     }
 
     public static function checkHazardous($productSettings)
