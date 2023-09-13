@@ -35,14 +35,17 @@ class XPOTestConnection
         $request = self::getRequest($params);
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
-        $providerResp = jsonDecode($providerResp['response'], true);
+        $providerResp = jsonDecode($providerResp['response']);
         Log::info('XPO Test Request ' . jsonEncode($request));
         Log::info('XPO Test Response ' . jsonEncode($providerResp));
-        if ((isset($providerResp['severity']) && $providerResp['severity'] == "ERROR") || blank($providerResp)) {
-            $message = Constant::INVALID_CREDS_MSG;
-            return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
+
+        if (isset(optional($providerResp)->q->NetCharge) || isset($providerResp->q->severity) && $providerResp->q->severity == 'SUCCESS') {
+            return responseContent(arrayOfResponse(false, Constant::TEST_CONN_SUCCESS_MSG, ['type' => 1]));
         }
-        return responseContent(arrayOfResponse(false, Constant::TEST_CONN_SUCCESS_MSG, ['type' => 1]));
+
+        $message = Constant::INVALID_CREDS_MSG;
+        return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
+
     }
 
     /**
