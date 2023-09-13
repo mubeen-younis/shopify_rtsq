@@ -510,7 +510,7 @@ class XPOCompileResults extends XPO
     public function formatHoldAtTerminalResponse($holdAtTerminalResponse, $serviceCode, $locId, $serviceType, $originAndItems)
     {
         try {
-            if (!isset($holdAtTerminalResponse->severity) && $holdAtTerminalResponse->severity != 'ERROR') {
+            if (isset($holdAtTerminalResponse->totalNetCharge)) {
 
                 // Get the miles text form the response.
                 $milesText = $holdAtTerminalResponse->distance->text;
