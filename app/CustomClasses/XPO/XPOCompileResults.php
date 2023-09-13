@@ -525,8 +525,8 @@ class XPOCompileResults extends XPO
                 $holdDescription = 'Hold at terminal | ';
                 $holdDescription .= $miles . ' miles away | ';
                 $address .= $holdAtTerminalResponse->address->addressLine2 . ', ';
-                $address .= $holdAtTerminalResponse->address->cityName . ' ';
-                $address .= $holdAtTerminalResponse->address->stateCd . ' ';
+                $address .= $holdAtTerminalResponse->address->cityName . ', ';
+                $address .= $holdAtTerminalResponse->address->stateCd . ', ';
                 $address .= $holdAtTerminalResponse->address->postalCd;
                 $phone = $holdAtTerminalResponse->custServicePhoneNbr;
                 $description = $holdDescription . $address . ' | T: ' . $phone;
