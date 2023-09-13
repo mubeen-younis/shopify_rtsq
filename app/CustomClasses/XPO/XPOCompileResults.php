@@ -534,7 +534,7 @@ class XPOCompileResults extends XPO
                 $holdTerminal = [
                     'service_name' => $this->label . $this->transit . ' (T)',
                     'total_price' => $holdAtTerminalResponse->totalNetCharge,
-                    'description' => 'Hold at terminal | ' . $description
+                    'description' => $description
                 ];
 
                 $serviceArr['hold_at_term'] = $this->getServiceArray($holdTerminal['service_name'], '', $holdTerminal['total_price'], 1, 'htm', $this->currency);
