@@ -509,58 +509,55 @@ class XPOCompileResults extends XPO
      */
     public function formatHoldAtTerminalResponse($holdAtTerminalResponse, $serviceCode, $locId, $serviceType, $originAndItems)
     {
-        if (blank($holdAtTerminalResponse) || isset($holdAtTerminalResponse->severity)) {
+        try {
+            if (!isset($holdAtTerminalResponse->severity) && $holdAtTerminalResponse->severity != 'ERROR') {
+
+                // Get the miles text form the response.
+                $milesText = $holdAtTerminalResponse->distance->text;
+                $miles = explode(' ', $milesText);
+                $miles = $miles[0];
+
+                // Initialize the empty address string
+                $address = '';
+
+                // Concatenate all the info to make the complete string. This string will be used as a description for the
+                // service on the checkout page.
+                $holdDescription = 'Hold at terminal | ';
+                $holdDescription .= $miles . ' miles away | ';
+                $address .= $holdAtTerminalResponse->address->addressLine2 . ', ';
+                $address .= $holdAtTerminalResponse->address->cityName . ' ';
+                $address .= $holdAtTerminalResponse->address->stateCd . ' ';
+                $address .= $holdAtTerminalResponse->address->postalCd;
+                $phone = $holdAtTerminalResponse->custServicePhoneNbr;
+                $description = $holdDescription . $address . ' | T: ' . $phone;
+
+                $holdTerminal = [
+                    'service_name' => $this->label . $this->transit . ' (T)',
+                    'total_price' => $holdAtTerminalResponse->totalNetCharge,
+                    'description' => 'Hold at terminal | ' . $description
+                ];
+
+                $serviceArr['hold_at_term'] = $this->getServiceArray($holdTerminal['service_name'], '', $holdTerminal['total_price'], 1, 'htm', $this->currency);
+                $serviceArr['hold_at_term']['total_price'] = $this->addHandlingFee($serviceArr['hold_at_term']['total_price'], $this->quoteSettings['hold_at_terminal_price'] ?? 0);
+
+                $serviceArr['hold_at_term']['description'] = $holdTerminal['description'];
+                $serviceArr['hold_at_term']['accessorials'] = ['T'];
+                $serviceArr['hold_at_term']['scac'] = $serviceType;
+                $serviceArr['hold_at_term']['suffix'] = ' (T)';
+                $serviceArr['hold_at_term']['transit'] = $holdTerminal['service_name'];
+
+                // For Order Widget
+                $holdAtTermOrdWid['order_widget_details'][$locId] = $originAndItems;
+                $holdAtTermOrdWid['order_widget_details'][$locId]['service'] = $serviceArr['hold_at_term'];
+                $serviceArr['hold_at_term']['order_widget_details'] = $holdAtTermOrdWid['order_widget_details'];
+
+                return $serviceArr['hold_at_term'];
+            }
             return [];
+        } catch (\Exception $exception) {
+            Log::info('Exception on compiling hold at terminal quotes for XPO ' . jsonEncode([$exception->getMessage(), $exception->getLine()]));
         }
 
-        // Check for the errors.
-        $holdTerService = $holdAtTerminalResponse->serviceLevels->{$serviceCode};
-
-        $milesText = !empty($holdAtTerminalResponse->distance->text) ? $holdAtTerminalResponse->distance->text : '';
-
-        // Only get numbers (miles) from the string
-        $miles = (float)$milesText;
-
-        // Initialize the empty address string
-        $address = '';
-
-        // Concatenate all the info to make the complete string. This string will be used as a description for the
-        // service on the checkout page.
-        $holdDescription = $miles . ' miles away | '; // miles
-        $address .= !empty((array)$holdAtTerminalResponse->address->Address1) ? $holdAtTerminalResponse->address->Address1 . ', ' : '';
-        if (!empty((array)$holdAtTerminalResponse->address->City) && !empty((array)$holdAtTerminalResponse->address->State)) {
-            $address .= !empty((array)$holdAtTerminalResponse->address->City) ? $holdAtTerminalResponse->address->City . ', ' : '';
-            $address .= !empty((array)$holdAtTerminalResponse->address->State) ? $holdAtTerminalResponse->address->State . ', ' : '';
-        } else {
-            $address .= !empty((array)$holdAtTerminalResponse->address->Location) ? $holdAtTerminalResponse->address->Location . ', ' : '';
-        }
-
-        $address .= !empty((array)$holdAtTerminalResponse->address->ZipCode) ? $holdAtTerminalResponse->address->ZipCode : '';
-        $phone = !empty((array)$holdAtTerminalResponse->address->Phone) ? $holdAtTerminalResponse->address->Phone : '';
-
-        $description = $holdDescription . $address . ' | T: ' . $phone;
-
-        $holdTerminal = [
-            'service_name' => $this->label . $this->transit . ' (T)',
-            'total_price' => $holdTerService->totalNetCharge,
-            'description' => 'Hold at terminal | ' . $description
-        ];
-
-        $serviceArr['hold_at_term'] = $this->getServiceArray($holdTerminal['service_name'], '', $holdTerminal['total_price'], 1, 'htm', $this->currency);
-        $serviceArr['hold_at_term']['total_price'] = $this->addHandlingFee($serviceArr['hold_at_term']['total_price'], $this->quoteSettings['hold_at_terminal_price'] ?? 0);
-
-        $serviceArr['hold_at_term']['description'] = $holdTerminal['description'];
-        $serviceArr['hold_at_term']['accessorials'] = ['T'];
-        $serviceArr['hold_at_term']['scac'] = $serviceType;
-        $serviceArr['hold_at_term']['suffix'] = ' (T)';
-        $serviceArr['hold_at_term']['transit'] = $holdTerminal['service_name'];
-
-        // For Order Widget
-        $holdAtTermOrdWid['order_widget_details'][$locId] = $originAndItems;
-        $holdAtTermOrdWid['order_widget_details'][$locId]['service'] = $serviceArr['hold_at_term'];
-        $serviceArr['hold_at_term']['order_widget_details'] = $holdAtTermOrdWid['order_widget_details'];
-
-        return $serviceArr['hold_at_term'];
     }
 
     public function getAccessorials()
