@@ -147,7 +147,7 @@ function ConnectionSettinngs() {
             <Banner status="info">
                 <b>Note!</b> You must have an XPO account to use this
                 application. If you do not have one, contact XPO at
-                800-755-2728, or
+                800-755-2728, or{" "}
                 <a
                     href="https://ltl.xpo.com/webapp/membership_app/membershipSignupCompanySearch.do"
                     target="_blank"
