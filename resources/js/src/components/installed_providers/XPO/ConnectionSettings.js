@@ -88,12 +88,11 @@ function ConnectionSettinngs() {
         for (const key of keys) {
             let field = key,
                 str = "";
-
             if (
-                connection_settings[key] === null ||
-                (connection_settings[key] === "" &&
-                    key !== "bill_to_account_number" &&
-                    key !== "api_key")
+                (connection_settings[key] === null ||
+                    connection_settings[key] === "") &&
+                key !== "bill_to_account_number" &&
+                key !== "api_key"
             ) {
                 if (field.indexOf("_") > 0) {
                     field = field.split("_");
@@ -146,16 +145,15 @@ function ConnectionSettinngs() {
     return connectionSettings ? (
         <Fragment>
             <Banner status="info">
-                <b>Note!</b> You must have XPO Carriers account to use this
-                application. If you do not have one, contact XPO Carriers at
-                800-543-5589, or request that someone contact you by filling out
-                this{" "}
+                <b>Note!</b> You must have an XPO account to use this
+                application. If you do not have one, contact XPO at
+                800-755-2728, or
                 <a
-                    href="https://www2.rlcarriers.com/contact/contact-form"
+                    href="https://ltl.xpo.com/webapp/membership_app/membershipSignupCompanySearch.do"
                     target="_blank"
                     rel="noreferrer"
                 >
-                    form
+                    Create an LTL.XPO.com Account
                 </a>
                 .
             </Banner>
@@ -163,7 +161,7 @@ function ConnectionSettinngs() {
             <div className={"row align-items-center mt-3"}>
                 <div style={{ marginLeft: "2rem" }}>
                     <Thumbnail
-                        source="../../images/xpo.png"
+                        source="../../images/xpo-logistics.png"
                         alt="XPO"
                         size="large"
                     />

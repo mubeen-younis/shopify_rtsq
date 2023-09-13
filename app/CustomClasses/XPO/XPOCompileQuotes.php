@@ -64,7 +64,6 @@ class XPOCompileQuotes extends LtlCompileQuotes
             'platform' => 'shopify',
             'carrierName' => 'xpoLogistics',
             'carrier_mode' => 'pro',
-            'Accessorial' => self::getAccessorialArray(),
             'senderCity' => $locationInfo['city'] ?? '',
             'senderState' => $locationInfo['state'] ?? '',
             'senderZip' => $locationInfo['zip_code'] ?? '',
@@ -77,9 +76,9 @@ class XPOCompileQuotes extends LtlCompileQuotes
             'receiverCountryCode' => !empty(self::$destination['country']) ? self::getCountryCode(self::$destination['country']) : '',
             'shipmentDate' => date("d/m/Y"),
             'commdityDetails' => self::getCommodityDetails($itemsArr, $locId),
+            'Accessorial' => self::getAccessorialArray(),
             'unique_key' => md5(time()),
             'sever_name' => self::$shop,
-            'hazmat' => self::$isHazardous ? 'Y' : 'N',
             'holdAtTerminal' => self::$quoteSettings['hold_at_terminal'] ?? false
         );
 
@@ -103,7 +102,7 @@ class XPOCompileQuotes extends LtlCompileQuotes
             $data['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
         }
 
-        Log::info('RandL Request ' . jsonEncode($data));
+        Log::info('XPO Request ' . jsonEncode($data));
         return CarrierProviders::getRequestArray($endPoint, $data, []);
 
 
@@ -189,6 +188,11 @@ class XPOCompileQuotes extends LtlCompileQuotes
         }
         if (self::$isResidential) {
             $accsArr['RSD'] = "RSD";
+
+        }
+        
+        if (self::$isHazardous) {
+            $accsArr['ZHM'] = "ZHM";
 
         }
         return $accsArr;

@@ -38,9 +38,8 @@ class XPOTestConnection
         $providerResp = jsonDecode($providerResp['response'], true);
         Log::info('XPO Test Request ' . jsonEncode($request));
         Log::info('XPO Test Response ' . jsonEncode($providerResp));
-        if ((isset($providerResp['error'])) || blank($providerResp)) {
-            $message = /*$providerResp['Message'] ??*/
-                Constant::INVALID_CREDS_MSG;
+        if ((isset($providerResp['severity']) && $providerResp['severity'] == "ERROR") || blank($providerResp)) {
+            $message = Constant::INVALID_CREDS_MSG;
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
         }
         return responseContent(arrayOfResponse(false, Constant::TEST_CONN_SUCCESS_MSG, ['type' => 1]));
@@ -89,7 +88,7 @@ class XPOTestConnection
             'Password' => $params['password'], //'Funtimes1',
             'CUSTNMBR' => $params['customer_account_number'],
             'physicalZipCode' => $params['billing_postal_code'],
-            'requestType' => $params['test_account_number']==2 ? "thirdParty" : "shipper",
+            'requestType' => $params['test_account_number'] == 2 ? "thirdParty" : "shipper",
             'thirdPartyAccountNumber' => $params['bill_to_account_number'],
 
             // -------------Sender Address------------- //

@@ -128,9 +128,12 @@ class XPOCompileResults extends XPO
 
             // Checking if no rates returned
             $formattedResponse = $this->formattedApiTypeResponse($xmlResponse);
+            if (blank($formattedResponse)) {
+                return [];
+            }
 
-            $params = ['holdAtTerminalResponse' => $formattedResponse['holdAtTerminalResponse'],
-                'additionalCharges' => $formattedResponse['additionalCharges'],
+            $params = ['holdAtTerminalResponse' => $formattedResponse['holdAtTerminalResponse'] ?? [],
+                'additionalCharges' => $formattedResponse['additionalCharges'] ?? [],
             ];
 
             $serviceArr = $this->getRatesServiceArray($formattedResponse['formattedResponse'], $locId, $originAndItems, $params);
@@ -219,8 +222,6 @@ class XPOCompileResults extends XPO
 
     public function formatSimpleCredsApiResp($xmlResponse)
     {
-
-
         if (!isset($xmlResponse->q) || !isset($xmlResponse->q->NetCharge) || (!(array)($xmlResponse->q->NetCharge) && (count($xmlResponse->q->NetCharge) < 1))) {
             return [];
         }
@@ -247,6 +248,7 @@ class XPOCompileResults extends XPO
      */
     public function priceWithCurrency($charges)
     {
+
         $result = [];
         if (count((array)$charges) > 2) {
             $allRates = [];
@@ -262,7 +264,7 @@ class XPOCompileResults extends XPO
             }
             $result = (array_key_exists($this->currency, $allRates)) ? $allRates[$this->currency] : reset($allRates);
         } else if (count((array)$charges) == 2) {
-            $result = array('price' => $charges->{'0'}, 'currency' => $charges->currency);
+            $result = array('price' => $charges[0]->{'0'}, 'currency' => $charges[0]->currency);
         }
 
         return $result;
@@ -757,7 +759,7 @@ class XPOCompileResults extends XPO
         try {
             $deliveryEstimates = '';
             if ($this->quoteSettings['delivery_estimate_options'] == 3) {
-                $deliveryEstimates = " (" . Constant::DELIVERY_DATE_LABEL . " " . date('h:i A m-d-Y', strtotime($ratesResponse->deliveryDate)) . ")";
+                $deliveryEstimates = " (" . Constant::DELIVERY_DATE_LABEL . " " . date('m-d-Y', strtotime($ratesResponse->deliveryDate)) . ")";
 
             } elseif ($this->quoteSettings['delivery_estimate_options'] == 2) {
                 $deliveryEstimates = " (" . Constant::DELIVERY_DAYS_LABEL . " " . $ratesResponse->totalTransitDays . ")";
