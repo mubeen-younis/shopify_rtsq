@@ -228,6 +228,9 @@ class XPOCompileResults extends XPO
 
         $xmlResponse = $xmlResponse->q;
         $priceDetail = $this->priceWithCurrency($xmlResponse->NetCharge);
+        if (empty($priceDetail['price'])) {
+            return [];
+        }
 
         $params['formattedResponse'][0]['price'] = $priceDetail['price'];
         $params['formattedResponse'][0]['deliveryDate'] = $xmlResponse->deliveryDate;
@@ -264,7 +267,7 @@ class XPOCompileResults extends XPO
             }
             $result = (array_key_exists($this->currency, $allRates)) ? $allRates[$this->currency] : reset($allRates);
         } else if (count((array)$charges) == 2) {
-            $result = array('price' => $charges[0]->{'0'}, 'currency' => $charges[0]->currency);
+            $result = array('price' => $charges->{'0'} ?? 0, 'currency' => $charges->currency ?? "");
         }
 
         return $result;
