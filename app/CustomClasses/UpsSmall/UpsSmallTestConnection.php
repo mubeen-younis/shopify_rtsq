@@ -55,13 +55,13 @@ class UpsSmallTestConnection
         $data = [
             // -------------Carrier Credentials------------- //
             'requestKey' => md5(time()),
-            'sever_name' => $params['store_url'] ?? '',
+            'ups_domain_name' => $params['store_url'] ?? '',
             'dont_auth' => '1',
             'platform' => 'shopify',
         ];
         $data = array_merge($data, self::getAPICreds($params));
 
-        Log::info('Ups Small Test Request : Parmas : ' . jsonEncode($params) . 'Request' . jsonEncode($data));
+        Log::info('Ups Small Test Request : Parmas : ' . jsonEncode($params) . 'Request' . jsonEncode($data) . jsonEncode($endPoint));
 //
         $requestData = http_build_query($data);
 

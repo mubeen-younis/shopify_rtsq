@@ -208,9 +208,6 @@ class Endpoints
      */
     public static function getUpsSmallTestEndpoint()
     {
-        if (App::environment('local', 'staging')) {
-            return 'ws001.eniture-qa.com/s/ups/auth.php';
-        }
         return 'ws015.eniture.com/s/ups/auth.php';
     }
 

@@ -51,8 +51,9 @@ class EchoTestConnection
             'carrierType' => 'LTL',
             'carrierName' => 'echoLogistics',
             'carrier_mode' => 'test', // use test / pro
-            'apiKey' =>$params['api_key'] ?? '' ,
+            'apiKey' => $params['api_key'] ?? '',
             'accountNumber' => $params['account_number'] ?? '',
+            'serverName' => $params['store_url'] ?? '',
             'addressLine' => '165 Fieldstone Way',
             'receiverCity' => 'Fayetteville',
             'receiverState' => 'GA',
@@ -94,13 +95,13 @@ class EchoTestConnection
 
             $lineItem[] = array(
                 // The item national motor freight standard freight classification code
-                'lineItemClass' =>'70', //(required) string
-                'lineItemHeight' =>'10',
-                'lineItemLength' =>'10',
-                'lineItemWidth' =>'10',
+                'lineItemClass' => '70', //(required) string
+                'lineItemHeight' => '10',
+                'lineItemLength' => '10',
+                'lineItemWidth' => '10',
 
                 // The item weight measured in pounds or kilograms. Must be a positive integer.
-                'lineItemWeight' =>'600',  //(required) int
+                'lineItemWeight' => '600',  //(required) int
                 'piecesOfLineItem' => '1',
             );
         }
