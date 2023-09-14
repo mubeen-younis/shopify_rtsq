@@ -38,7 +38,6 @@ function ConnectionSettinngs() {
 
     useEffect(() => {
         if (connectionSettings) {
-            console.log("connectionSettings", connectionSettings);
             setSettingsState((prevState) => ({
                 ...prevState,
                 ...connectionSettings,
@@ -48,8 +47,6 @@ function ConnectionSettinngs() {
 
     const handleSubmit = useCallback(
         (testType) => {
-            console.log("settingsState", settingsState);
-
             const { settings, error, message } = handleValidationXPO(
                 settingsState,
                 testType
@@ -72,7 +69,6 @@ function ConnectionSettinngs() {
     );
 
     const handleValidationXPO = (connection_settings, testType) => {
-        console.log("connection_settings", connection_settings);
         if (
             connection_settings.test_account_number == "2" &&
             testType == 1 &&

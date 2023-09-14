@@ -155,12 +155,15 @@ class Endpoints
         if (App::environment('local', 'staging')) {
             return self::$wsQaEndpoint;
         } else {
-            return 'eniture.com/ws/index.php';
+            return 'ws009.eniture.com';
         }
 
     }
 
 
+    /**
+     * @return string
+     */
     public static function getEchoEndpoint()
     {
         return 'ws080.eniture.com';
