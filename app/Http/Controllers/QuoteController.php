@@ -202,8 +202,7 @@ class QuoteController extends Controller
             $this->shippingRulesFiltersDetail['shipment'][$locID] = ShippingRule::shippingRulesShipmentDetail($itemDetails['items']);
         }
         $this->shippingRulesFiltersDetail['cart'] = ShippingRule::shippingRulesCartDetail($this->shippingRulesFiltersDetail['shipment']);
-        $shippingRules = ShippingRule::groupShippingRulesByType($this->shopId);
-
+        $shippingRules = ShippingRule::groupShippingRulesByType($this->shippingRulesFiltersDetail, $this->shopId);
 
 
         dd(334, $this->shippingRulesFiltersDetail);
