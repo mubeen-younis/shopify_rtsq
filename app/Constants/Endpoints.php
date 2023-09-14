@@ -77,13 +77,7 @@ class Endpoints
 
     public static function getTmsLogEndpoint()
     {
-        if (App::environment('local')) {
-            return self::$wsQaEndpoint;
-        } elseif (App::environment('staging')) {
-            return 'ws088tms.eniture.com';
-        } else {
-            return 'ws088tms.eniture.com';
-        }
+        return 'ws088tms.eniture.com';
     }
 
     public static function getTqlEndpoint()
@@ -152,6 +146,24 @@ class Endpoints
     }
 
 
+    /**
+     * Return Redhawk Endpoint
+     * @return string
+     */
+    public static function getXPOEndpoint()
+    {
+        if (App::environment('local', 'staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'ws009.eniture.com';
+        }
+
+    }
+
+
+    /**
+     * @return string
+     */
     public static function getEchoEndpoint()
     {
         return 'ws080.eniture.com';

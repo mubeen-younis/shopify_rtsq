@@ -103,7 +103,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
             if (blank($serviceArr)) {
                 continue;
             }
-            $serviceArr = $this->applyRatingMethods($serviceArr,$locId);
+            $serviceArr = $this->applyRatingMethods($serviceArr, $locId);
             $groups[$locId] = $serviceArr;
         }
         if (blank($serviceArr)) {
@@ -194,14 +194,14 @@ class TmsLogisticsCompileResults extends TmsLogistics
 
     public static function isErrorExists($ratesResponse)
     {
-        if (isset($ratesResponse->severity) && $ratesResponse->severity == "ERROR") {
+        if (isset($ratesResponse->error) || (isset($ratesResponse->severity) && $ratesResponse->severity == "ERROR")) {
             Log::info('Tms Rates Error ' . jsonEncode($ratesResponse->Message));
             return true;
         }
         return false;
     }
 
-    public function applyRatingMethods($rates,$locId)
+    public function applyRatingMethods($rates, $locId)
     {
         $applyRatMethRates = [];
         // 1 fpr cheapest, 2 for cheapest options , 3 for average
@@ -216,7 +216,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
                 $applyRatMethRates = $this->getAverage($rates);
                 break;
         }
-        return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0,$locId);
+        return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0, $locId);
     }
 
     public function getCheapest($rates)
