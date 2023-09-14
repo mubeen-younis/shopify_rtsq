@@ -241,36 +241,48 @@ class ShippingRule extends Model
             if (empty($rule['filters']['discount_or_surcharge_amount'])) {
                 continue;
             }
+            self::setSurchargeOrDiscount($rule, 'surcharge');
 
-            if ($rule['apply_to'] == "cart") {
-
-                if (self::fallInFilters(self::$shippingRulesFilterDetail['cart'])) {
-                    $surchargeCart = self::$shippingRulesByType['surcharge']['cart'] ?? 0;
-                    $surchargeAmount = $surchargeCart + $rule['filters']['discount_or_surcharge_amount'];
-                    self::$shippingRulesByType['surcharge']['cart'] = $surchargeAmount;
-                }
-
-            } else {
-
-                foreach (self::$shippingRulesFilterDetail['shipment'] as $shipmentDetail) {
-                    if (self::fallInFilters($shipmentDetail)) {
-                        $surchargeCart = self::$shippingRulesByType['surcharge']['cart'] ?? 0;
-                        $surchargeAmount = $surchargeCart + $rule['filters']['discount_or_surcharge_amount'];
-                        self::$shippingRulesByType['surcharge']['cart'] = $surchargeAmount;
-                    }
-                }
-
-            }
-            dd(11, $rule);
-            dd(333, self::$shippingRulesFilterDetail);
-            if (self::fallInFilters())
-                dd(331, $rule);
         }
+        dd(11, self::$shippingRulesByType);
+
     }
 
     public static function discount($rules)
     {
         foreach ($rules as $rule) {
+            if (empty($rule['filters']['discount_or_surcharge_amount'])) {
+                continue;
+            }
+            self::setSurchargeOrDiscount($rule, 'discount');
+
+        }
+    }
+
+    /**
+     * @param $rule
+     * @param $type
+     * @return void
+     */
+    public static function setSurchargeOrDiscount($rule, $type)
+    {
+        if ($rule['apply_to'] == "cart") {
+
+            if (self::fallInFilters(self::$shippingRulesFilterDetail['cart'], $rule)) {
+                $surchargeOrDiscCart = self::$shippingRulesByType[$type]['cart'] ?? 0;
+                $surchargeOrDiscAmount = $surchargeOrDiscCart + $rule['filters']['discount_or_surcharge_amount'];
+                self::$shippingRulesByType[$type]['cart'] = $surchargeOrDiscAmount;
+            }
+
+        } else {
+
+            foreach (self::$shippingRulesFilterDetail['shipment'] as $locID => $shipmentDetail) {
+                if (self::fallInFilters($shipmentDetail, $rule)) {
+                    $surchargeOrDiscShipment = self::$shippingRulesByType[$type]['shipment'][$locID] ?? 0;
+                    $surchargeOrDiscAmount = $surchargeOrDiscShipment + $rule['filters']['discount_or_surcharge_amount'];
+                    self::$shippingRulesByType[$type]['shipment'][$locID] = $surchargeOrDiscAmount;
+                }
+            }
 
         }
     }
@@ -283,10 +295,80 @@ class ShippingRule extends Model
     }
 
 
-    public static function fallInFilters($detail)
+    /**
+     * @param $detail
+     * @param $rule
+     * @return bool
+     */
+    public static function fallInFilters($detail, $rule)
     {
+        $anyFilterApplied = false;
+        $detail['tags'] = array_filter($detail['tags']);
+        $detail['vendor'] = array_filter($detail['vendor']);
+        $filters = $rule['filters'];
 
-        dd(4444, $detail);
+        $betweenFilters = [
+            'filter_by_price_check' => ['from' => 'filter_by_price_from', 'to' => 'filter_by_price_to', 'match' => 'price'],
+            'filter_by_quantity_check' => ['from' => 'filter_by_quantity_from', 'to' => 'filter_by_quantity_to', 'match' => 'quantity'],
+            'filter_by_weight_check' => ['from' => 'filter_by_weight_from', 'to' => 'filter_by_weight_to', 'match' => 'weight'],
+        ];
+
+        $stringMatchFilters = [
+            'filter_by_product_tag_check' => ['index' => 'filter_by_product_tag_value', 'match' => 'tags'],
+            'filter_by_vendor_check' => ['index' => 'filter_by_vendor_value', 'match' => 'vendor']
+        ];
+
+        foreach ($betweenFilters as $filterKey => $filter) {
+            if (!empty($filters[$filterKey])) {
+                $anyFilterApplied = true;
+
+                $from = $filters[$filter['from']] ?? null;
+                $to = $filters[$filter['to']] ?? null;
+                $match = $detail[$filter['match']] ?? null;
+
+                if (blank($from) || blank($to) || blank($match)) {
+                    return false;
+                }
+
+                if ($match >= $from && $match <= $to) {
+                    continue;
+                } else {
+                    // Not matching enabled filter criteria, so we don't have to apply any other filter to check the rule
+                    return false;
+                }
+
+            }
+        }
+
+        /*
+         * Matching string comparison filters*/
+        foreach ($stringMatchFilters as $filterKey => $filter) {
+
+            if (!empty($filters[$filterKey])) {
+                $anyFilterApplied = true;
+
+                $index = $filters[$filter['index']] ?? null;
+                $match = $detail[$filter['match']] ?? null;
+
+                if (blank($index) || blank($match) || !is_array($match)) {
+                    return false;
+                }
+
+                if (in_array($index, $match)) {
+                    continue;
+                } else {
+                    // Not matching enabled filter criteria, so we don't have to apply any other filter to check the rule
+                    return false;
+                }
+
+            }
+
+        }
+
+        // it means that it has passed every check if any of the filter was true
+        // if no filter was enabled in that rule then we will pass false to not apply that filter
+        return $anyFilterApplied;
+
     }
 
 
