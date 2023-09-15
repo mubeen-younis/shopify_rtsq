@@ -195,10 +195,11 @@ class ShippingRule extends Model
             unset($groupedRules[$ruleType][$key]['filter_settings']);
         }
 
-        $filters = self::manageFiltersByType($groupedRules);
+        self::manageFiltersByType($groupedRules);
 
+        dd(44, self::$shippingRulesByType);
 
-        dd(44, $groupedRules);
+        return self::$shippingRulesByType;
 
 
     }
@@ -213,28 +214,56 @@ class ShippingRule extends Model
                     self::hideMethods($rules);
                     break;
                 case "surcharge":
-                    self::surcharge($rules);
+                    if (empty(self::$shippingRulesByType['hidemethods'])) {
+                        self::surcharge($rules);
+                    }
                     break;
                 case "discount":
-                    self::discount($rules);
+                    if (empty(self::$shippingRulesByType['hidemethods'])) {
+                        self::discount($rules);
+                    }
                     break;
                 case "overriderates":
-                    self::overrideRates($rules);
+                    if (empty(self::$shippingRulesByType['hidemethods'])) {
+                        self::overrideRates($rules);
+                    }
                     break;
             }
         }
+
+        dd(112, self::$shippingRulesByType);
     }
 
 
+    /**
+     * @param $rules
+     * @return false|void
+     */
     public static function hidemethods($rules)
     {
         foreach ($rules as $rule) {
+            if (self::fallInFilters(self::$shippingRulesFilterDetail['cart'], $rule)) {
+                self::$shippingRulesByType['hidemethods'] = true;
+                return false;
+            } else {
 
+                foreach (self::$shippingRulesFilterDetail['shipment'] as $locID => $shipmentDetail) {
+                    if (self::fallInFilters($shipmentDetail, $rule)) {
+                        self::$shippingRulesByType['hidemethods'] = true;
+                        return false;
+                    }
+                }
+
+            }
 
         }
 
     }
 
+    /**
+     * @param $rules
+     * @return void
+     */
     public static function surcharge($rules)
     {
         foreach ($rules as $rule) {
@@ -244,10 +273,14 @@ class ShippingRule extends Model
             self::setSurchargeOrDiscount($rule, 'surcharge');
 
         }
-        dd(11, self::$shippingRulesByType);
+
 
     }
 
+    /**
+     * @param $rules
+     * @return void
+     */
     public static function discount($rules)
     {
         foreach ($rules as $rule) {
@@ -287,10 +320,40 @@ class ShippingRule extends Model
         }
     }
 
+    /**
+     * @param $rules
+     * @return void
+     */
     public static function overrideRates($rules)
     {
         foreach ($rules as $rule) {
+            $label = $rule['filters']['display_as'] ?? "Flat Rate";
+            $rate = $rule['filters']['flat_rate'] ?? 0;
+            $description = $rule['filters']['description'] ?? "";
+            $suppressRates = $rule['filters']['suppress_rate'] ?? false;
 
+            if ($rule['apply_to'] == "cart") {
+
+                if (self::fallInFilters(self::$shippingRulesFilterDetail['cart'], $rule)) {
+                    self::$shippingRulesByType['overriderates']['cart'][] = shopifyServicesArray($label, $rate, 'USD', $description);
+
+                    if (empty(self::$shippingRulesByType['suppressRates']['cart'])) {
+                        self::$shippingRulesByType['suppressRates']['cart'] = $suppressRates;
+                    }
+                }
+
+            } else {
+                foreach (self::$shippingRulesFilterDetail['shipment'] as $locID => $shipmentDetail) {
+                    if (self::fallInFilters($shipmentDetail, $rule)) {
+                        self::$shippingRulesByType['overriderates']['shipment'][$locID][] = shopifyServicesArray($label, $rate, 'USD', $description);
+
+                        if (empty(self::$shippingRulesByType['suppressRates']['shipment'][$locID])) {
+                            self::$shippingRulesByType['suppressRates']['shipment'][$locID] = $suppressRates;
+                        }
+                    }
+                }
+
+            }
         }
     }
 

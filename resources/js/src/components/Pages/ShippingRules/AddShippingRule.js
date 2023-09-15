@@ -49,6 +49,37 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
             value: "overriderates",
         },
     ]);
+
+    const betweenFilters = [
+        {
+            index: "filter_by_weight_check",
+            from: "filter_by_weight_from",
+            to: "filter_by_weight_to",
+            less_than_message:
+                "Filter by weight from value should be greater than Filter by weight to value.",
+            from_required: "Filter by weight from value is required.",
+            to_required: "Filter by weight to value is required.",
+        },
+        {
+            index: "filter_by_price_check",
+            from: "filter_by_price_from",
+            to: "filter_by_price_to",
+            less_than_message:
+                "Filter by price from value should be greater than Filter by price to value.",
+            from_required: "Filter by price from value is required.",
+            to_required: "Filter by price to value is required.",
+        },
+        {
+            index: "filter_by_quantity_check",
+            from: "filter_by_quantity_from",
+            to: "filter_by_quantity_to",
+            less_than_message:
+                "Filter by quantity from value should be greater than Filter by quantity to value.",
+            from_required: "Filter by quantity from value is required.",
+            to_required: "Filter by quantity to value is required.",
+        },
+    ];
+
     const { shippingRuleInfo } = useSelector((state) => state.shippingRules);
     const dispatch = useDispatch();
 
@@ -62,119 +93,128 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
         [setShippingRuleState]
     );
 
-    const validateFields = useCallback(
-        (fields = [], type = "") => {
-            for (let f of fields) {
-                let str = "",
-                    msg = "";
+    const validateFields = useCallback(() => {
+        console.log("shippingRuleState", shippingRuleState);
 
-                if (type === "product_box" && f === "Weight") {
-                    f = "Max weight";
-                    str = f.toLowerCase().trim().replaceAll(" ", "_");
-                    f = "Weight";
-                } else str = f.toLowerCase().trim().replaceAll(" ", "_");
+        if (fieldNull("rule_name")) {
+            dispatchAnError("Rule name is required.");
+            return false;
+        }
 
-                if (
-                    !shippingRuleState[str] ||
-                    shippingRuleState[str] === null ||
-                    shippingRuleState[str] === ""
-                ) {
-                    if (f !== "fee") {
-                        if (f === "Name") f = "Nickname";
-                        if (f === "Box weight") f = "Pallet weight";
+        if (
+            (shippingRuleState["rule_type"] == "surcharge" ||
+                shippingRuleState["rule_type"] == "discount") &&
+            fieldNull("discount_or_surcharge_amount")
+        ) {
+            dispatchAnError("Discount/Surcharge amount is required.");
+            return false;
+        }
 
-                        msg = f + " is required.";
-                        dispatch(dispatchAlert(true, msg, "error"));
+        if (
+            shippingRuleState["rule_type"] == "overriderates" &&
+            fieldNull("flat_rate")
+        ) {
+            dispatchAnError("Flat rate amount is required.");
+            return false;
+        }
 
-                        setTimeout(() => {
-                            dispatch(dispatchAlert(false, msg, "error"));
-                        }, 2000);
-                        return true;
-                    }
+        if (fieldNull("filter_name")) {
+            dispatchAnError("Filter name is required.");
+            return false;
+        }
+
+        let error = false;
+        betweenFilters.forEach((filter) => {
+            if (shippingRuleState[filter.index]) {
+                if (fieldNull(filter.from)) {
+                    dispatchAnError(filter.from_required);
+                    error = true;
+                } else if (fieldNull(filter.to)) {
+                    dispatchAnError(filter.to_required);
+                    error = true;
                 } else if (
-                    shippingRuleState[str] &&
-                    typeof +shippingRuleState[str] === "number" &&
-                    shippingRuleState[str] <= 0
+                    parseFloat(shippingRuleState[filter.from]) >
+                    parseFloat(shippingRuleState[filter.to])
                 ) {
-                    msg = f + " must be greater than 0.";
-                    dispatch(dispatchAlert(true, msg, "error"));
-
-                    setTimeout(() => {
-                        dispatch(dispatchAlert(false, msg, "error"));
-                    }, 2000);
-                    return true;
+                    dispatchAnError(filter.less_than_message);
+                    error = true;
                 }
             }
-
-            if (
-                parseFloat(shippingRuleState["max_height"]) <
-                parseFloat(shippingRuleState["height"])
-            ) {
-                dispatch(
-                    dispatchAlert(
-                        true,
-                        "Max height must be greater than pallet height.",
-                        "error"
-                    )
-                );
-
-                setTimeout(() => {
-                    dispatch(
-                        dispatchAlert(
-                            false,
-                            "Max height must be greater than pallet height.",
-                            "error"
-                        )
-                    );
-                }, 2000);
-                return true;
-            }
-
-            if (
-                parseFloat(shippingRuleState["max_weight"]) <
-                parseFloat(shippingRuleState["box_weight"])
-            ) {
-                dispatch(
-                    dispatchAlert(
-                        true,
-                        "Max weight must be greater than pallet weight.",
-                        "error"
-                    )
-                );
-
-                setTimeout(() => {
-                    dispatch(
-                        dispatchAlert(
-                            false,
-                            "Max weight must be greater than pallet weight.",
-                            "error"
-                        )
-                    );
-                }, 2000);
-                return true;
-            }
-
+        });
+        if (error) {
             return false;
-        },
-        [shippingRuleState, dispatch]
-    );
+        }
+
+        if (
+            shippingRuleState["filter_by_vendor_check"] &&
+            fieldNull("filter_by_vendor_value")
+        ) {
+            dispatchAnError("Filter by vendor value is required.");
+            return false;
+        }
+
+        if (
+            shippingRuleState["filter_by_product_tag_check"] &&
+            fieldNull("filter_by_product_tag_value")
+        ) {
+            dispatchAnError("Filter by product tag value is required.");
+            return false;
+        }
+
+        return true;
+    }, [shippingRuleState, dispatch]);
+
+    const dispatchAnError = (message) => {
+        dispatch(dispatchAlert(true, message, "error"));
+    };
+
+    <div class="ds-text-tight-m ds-font-regular ds-flex ds-px-3 ds-py-2 lg:ds-px-4 lg:ds-py-[10px] ds-items-start ds-select-none lg:ds-select-auto">
+        <div class="lg:ds-flex lg:ds-items-center lg:ds-px-2">
+            <span class="ds-text-tight-s ds-font-regular ds-mb-1 lg:ds-mb-0 lg:ds-mr-3 ds-block ds-text-center ds-text-typo-mid1">
+                7.3
+            </span>
+            <div class="ds-flex ds-items-center ds-justify-center ds-rounded ds-overflow-hidden ds-bg-raw-green02 ds-text-raw-white">
+                <div class="ds-text-tight-s ds-font-bold ds-flex ds-items-center ds-justify-center ds-text-center ds-w-6 ds-h-6 ds-text-raw-white">
+                    <span>4</span>
+                </div>
+            </div>
+        </div>
+        <div class="xl:ds-w-[730px]">
+            <div>
+                <div class="ds-ml-4 lg:ds-ml-3 ds-text-typo-mid1">
+                    <div class="ds-leading-none ds-mb-0.5">
+                        <span>
+                            Nasum to Gill, <span>FOUR runs</span>
+                        </span>
+                    </div>
+                    <div
+                        itemprop="articleBody"
+                        class="first-letter:ds-capitalize"
+                    >
+                        <p class="ci-html-content">
+                            well, perhaps Nasum is anticipating that too as he
+                            shortens the length a touch. It is enough for Gill
+                            to go back and late-cut it between backward point
+                            and cover-point
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>;
+
+    const fieldNull = (field_name) => {
+        return (
+            shippingRuleState[field_name] == "" ||
+            shippingRuleState[field_name] == null
+        );
+    };
 
     const addShippingRule = useCallback(
         (box_type) => {
-            const fields = [
-                "Name",
-                "Length",
-                "Width",
-                "Height",
-                "Max height",
-                "Max weight",
-                "Box weight",
-                "fee",
-            ];
-
-            // if (!validateFields(fields, box_type))
-            dispatch(addShippingRules(shippingRuleState, shopOrigin));
-            //  }
+            if (validateFields()) {
+                dispatch(addShippingRules(shippingRuleState, shopOrigin));
+            }
         },
         [shippingRuleState, dispatch, shopOrigin, validateFields]
     );
@@ -212,6 +252,7 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                                     <TextField
                                         label="Rule Name"
                                         value={shippingRuleState.rule_name}
+                                        maxLength={50}
                                         onChange={(val) =>
                                             handleShippingRuleStateChange(
                                                 "rule_name",

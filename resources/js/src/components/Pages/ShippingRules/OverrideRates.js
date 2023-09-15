@@ -26,9 +26,11 @@ function OverrideRates({ shippingRuleState, handleShippingRuleStateChange }) {
                 <TextField
                     label="Flat rate"
                     value={shippingRuleState.flat_rate}
-                    onChange={(val) =>
-                        handleShippingRuleStateChange("flat_rate", val)
-                    }
+                    onChange={(val) => {
+                        if (!isNaN(val)) {
+                            handleShippingRuleStateChange("flat_rate", val);
+                        }
+                    }}
                     requiredIndicator
                 />
             </FormLayout.Group>

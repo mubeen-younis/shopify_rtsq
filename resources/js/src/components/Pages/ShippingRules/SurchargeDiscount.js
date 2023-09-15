@@ -11,13 +11,16 @@ function SurchargeDiscount({
             <FormLayout.Group>
                 <TextField
                     label="Discount/Surcharge Amount"
+                    maxLength={6}
                     value={shippingRuleState.discount_or_surcharge_amount}
-                    onChange={(val) =>
-                        handleShippingRuleStateChange(
-                            "discount_or_surcharge_amount",
-                            val
-                        )
-                    }
+                    onChange={(val) => {
+                        if (!isNaN(val)) {
+                            handleShippingRuleStateChange(
+                                "discount_or_surcharge_amount",
+                                val
+                            );
+                        }
+                    }}
                     requiredIndicator
                 />
             </FormLayout.Group>

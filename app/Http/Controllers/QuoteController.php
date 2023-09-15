@@ -131,6 +131,11 @@ class QuoteController extends Controller
 
         $this->setShippingRulesSettings();
 
+        if (!empty($this->shippingRulesByType['hidemethods'])) {
+            Log::info('Hiding method because of filters fall for hide method rule ' . jsonEncode($this->shippingRulesFiltersDetail));
+            return [];
+        }
+
         $this->shippingOriginIdsAndType = ProvidersHelperTrait::setOriginIdsAndTypes($this->originWithItems);
 
         // Setting Instore And Local Delivery Details
@@ -202,10 +207,8 @@ class QuoteController extends Controller
             $this->shippingRulesFiltersDetail['shipment'][$locID] = ShippingRule::shippingRulesShipmentDetail($itemDetails['items']);
         }
         $this->shippingRulesFiltersDetail['cart'] = ShippingRule::shippingRulesCartDetail($this->shippingRulesFiltersDetail['shipment']);
-        $shippingRules = ShippingRule::groupShippingRulesByType($this->shippingRulesFiltersDetail, $this->shopId);
+        $this->shippingRulesByType = ShippingRule::groupShippingRulesByType($this->shippingRulesFiltersDetail, $this->shopId);
 
-
-        dd(334, $this->shippingRulesFiltersDetail);
 
     }
 

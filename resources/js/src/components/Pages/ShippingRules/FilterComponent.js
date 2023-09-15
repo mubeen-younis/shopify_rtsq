@@ -8,6 +8,7 @@ function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
                 <TextField
                     label="Filter Name"
                     value={shippingRuleState.filter_name}
+                    maxLength={50}
                     onChange={(val) =>
                         handleShippingRuleStateChange("filter_name", val)
                     }
@@ -32,22 +33,28 @@ function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
                 <TextField
                     label="From"
                     value={shippingRuleState.filter_by_weight_from}
-                    onChange={(val) =>
-                        handleShippingRuleStateChange(
-                            "filter_by_weight_from",
-                            val
-                        )
-                    }
+                    maxLength={6}
+                    onChange={(val) => {
+                        if (!isNaN(val)) {
+                            handleShippingRuleStateChange(
+                                "filter_by_weight_from",
+                                val
+                            );
+                        }
+                    }}
                 />
                 <TextField
                     label="To"
                     value={shippingRuleState.filter_by_weight_to}
-                    onChange={(val) =>
-                        handleShippingRuleStateChange(
-                            "filter_by_weight_to",
-                            val
-                        )
-                    }
+                    maxLength={6}
+                    onChange={(val) => {
+                        if (!isNaN(val)) {
+                            handleShippingRuleStateChange(
+                                "filter_by_weight_to",
+                                val
+                            );
+                        }
+                    }}
                 />
             </FormLayout.Group>
 
@@ -68,19 +75,28 @@ function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
                 <TextField
                     label="From"
                     value={shippingRuleState.filter_by_price_from}
-                    onChange={(val) =>
-                        handleShippingRuleStateChange(
-                            "filter_by_price_from",
-                            val
-                        )
-                    }
+                    maxLength={6}
+                    onChange={(val) => {
+                        if (!isNaN(val)) {
+                            handleShippingRuleStateChange(
+                                "filter_by_price_from",
+                                val
+                            );
+                        }
+                    }}
                 />
                 <TextField
                     label="To"
                     value={shippingRuleState.filter_by_price_to}
-                    onChange={(val) =>
-                        handleShippingRuleStateChange("filter_by_price_to", val)
-                    }
+                    maxLength={6}
+                    onChange={(val) => {
+                        if (!isNaN(val)) {
+                            handleShippingRuleStateChange(
+                                "filter_by_price_to",
+                                val
+                            );
+                        }
+                    }}
                 />
             </FormLayout.Group>
 
@@ -103,22 +119,28 @@ function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
                 <TextField
                     label="From"
                     value={shippingRuleState.filter_by_quantity_from}
-                    onChange={(val) =>
-                        handleShippingRuleStateChange(
-                            "filter_by_quantity_from",
-                            val
-                        )
-                    }
+                    maxLength={6}
+                    onChange={(val) => {
+                        if (!isNaN(val)) {
+                            handleShippingRuleStateChange(
+                                "filter_by_quantity_from",
+                                val
+                            );
+                        }
+                    }}
                 />
                 <TextField
                     label="To"
                     value={shippingRuleState.filter_by_quantity_to}
-                    onChange={(val) =>
-                        handleShippingRuleStateChange(
-                            "filter_by_quantity_to",
-                            val
-                        )
-                    }
+                    maxLength={6}
+                    onChange={(val) => {
+                        if (!isNaN(val)) {
+                            handleShippingRuleStateChange(
+                                "filter_by_quantity_to",
+                                val
+                            );
+                        }
+                    }}
                 />
             </FormLayout.Group>
 

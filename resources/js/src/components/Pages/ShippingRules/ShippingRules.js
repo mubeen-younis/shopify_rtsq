@@ -46,23 +46,6 @@ const ShippingRules = () => {
         }
     }, [shippingRules, dispatch, shopOrigin]);
 
-    // const handleStateChange = useCallback((name, val) => {
-    //     setState((prevState) => ({
-    //         ...prevState,
-    //         [name]: val,
-    //     }));
-    // }, []);
-
-    // const shippingRuleSizeSubmit = useCallback(() => {
-    //     if (validateCappedAmount()) {
-    //         dispatch({
-    //             type: "TOGGLE_BOX_SIZE_STATUS",
-    //             payload: state.status === 1 ? true : false,
-    //         });
-    //         dispatch(saveShippingRulesSettings(state, shopOrigin, host));
-    //     }
-    // }, [dispatch, host, shopOrigin, state, validateCappedAmount]);
-
     const editShippingRule = useCallback(
         async (shippingRule_uuid) => {
             setShippingRuleState(null);
