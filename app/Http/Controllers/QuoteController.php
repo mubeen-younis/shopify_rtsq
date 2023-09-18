@@ -129,12 +129,6 @@ class QuoteController extends Controller
             return [];
         }
 
-        $this->setShippingRulesSettings();
-
-        if (!empty($this->shippingRulesByType['hidemethods'])) {
-            Log::info('Hiding method because of filters fall for hide method rule ' . jsonEncode($this->shippingRulesFiltersDetail));
-            return [];
-        }
 
         $this->shippingOriginIdsAndType = ProvidersHelperTrait::setOriginIdsAndTypes($this->originWithItems);
 
@@ -143,6 +137,18 @@ class QuoteController extends Controller
         if ($this->suppressRates && !empty($this->locDelRates)) {
             Log::info('Suppressed Rates : ' . $this->shopId);
             return $this->suppressedRates();
+        }
+
+        $this->setShippingRulesSettings();
+        if (!empty($this->shippingRulesByType['hidemethods'])) {
+            Log::info('Hiding method because of filters fall for hide method rule ' . jsonEncode($this->shippingRulesFiltersDetail));
+            return [];
+        }
+        if (!empty($this->shippingRulesByType['suppressRates']['cart']) &&
+            !empty($this->shippingRulesByType['overriderates']['cart'])) {
+
+            $rates = array_merge($this->inStoreRates, $this->locDelRates, $this->shippingRulesByType['overriderates']['cart']);
+            return response()->json(['rates' => $rates]);
         }
 
         /*Charge Transactions
@@ -207,7 +213,7 @@ class QuoteController extends Controller
             $this->shippingRulesFiltersDetail['shipment'][$locID] = ShippingRule::shippingRulesShipmentDetail($itemDetails['items']);
         }
         $this->shippingRulesFiltersDetail['cart'] = ShippingRule::shippingRulesCartDetail($this->shippingRulesFiltersDetail['shipment']);
-        $this->shippingRulesByType = ShippingRule::groupShippingRulesByType($this->shippingRulesFiltersDetail, $this->shopId);
+        $this->shippingRulesByType = ShippingRule::groupShippingRulesByType($this->shippingRulesFiltersDetail, $this->originWithItems, $this->shopId);
 
 
     }
@@ -475,6 +481,9 @@ class QuoteController extends Controller
         }
 
 
+        $ratesResponse = $this->applyShippingRulesToRates($ratesResponse);
+
+
         if (!empty($ratesResponse)) {
             $packagingId = null;
             $ratesResponse = CarrierProviders::removeMultiPrefix($ratesResponse);
@@ -492,6 +501,42 @@ class QuoteController extends Controller
             return $ratesResponse;
         }
         return [];
+    }
+
+
+    /**
+     * @param $ratesResponse
+     * @return mixed
+     */
+    public function applyShippingRulesToRates($ratesResponse)
+    {
+        $ratesResponse = $this->applyShipmentLevelRules($ratesResponse);
+        return $this->applyCartLevelRules($ratesResponse);
+    }
+
+
+    /**
+     * @param $ratesResponse
+     * @return mixed
+     */
+    public function applyShipmentLevelRules($ratesResponse)
+    {
+        foreach ($ratesResponse as $rate) {
+            dd(33, $rate);
+        }
+        dd(222, $this->shippingRulesByType);
+        return $ratesResponse;
+
+    }
+
+    /**
+     * @param $ratesResponse
+     * @return mixed
+     */
+    public function applyCartLevelRules($ratesResponse)
+    {
+        return $ratesResponse;
+
     }
 
 
