@@ -233,9 +233,6 @@ class Endpoints
      */
     public static function getPolarisEndpoint()
     {
-        if (App::environment('local', 'staging')) {
-            return 'ws001.eniture-qa.com/index.php';
-        }
         return 'ws001.eniture.com/index.php';
     }
 

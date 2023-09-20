@@ -120,7 +120,11 @@ class PolarisCompileResults extends Polaris
             Log::info('Polaris Rates Response : Provider ' . $providerId . ' Response ' . $xmlResponse);
 
             $xmlResponse = jsonDecode($xmlResponse);
-            if (blank($xmlResponse) || isset($xmlResponse->severity) && $xmlResponse->severity == "ERROR") {
+
+            if (blank($xmlResponse) ||
+                (isset($xmlResponse->severity) && $xmlResponse->severity == "ERROR")
+                || (isset($xmlResponse->Error) && $xmlResponse->Error == "Y")
+            ) {
                 return [];
             }
 
@@ -179,6 +183,15 @@ class PolarisCompileResults extends Polaris
         $this->priceDetails = [];
         $serviceArr = [];
         foreach ($ratesResponse as $index => $service) {
+            /*
+             * Ticket# 1915939120
+             * We have added a fail-safe condition here if in case the base charge is less than zero
+             * */
+
+            if (isset($service->Base_Charge) && $service->Base_Charge <= 0) {
+                return [];
+            }
+
             $additionalCharges = $service->Additional_Services ?? [];
 
             $liftgate = $this->getAdditionalCharge('LIFTGATE ON DELIVERY', $additionalCharges);
