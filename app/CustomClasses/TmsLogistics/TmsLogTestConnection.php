@@ -34,7 +34,7 @@ class TmsLogTestConnection
             $request['request'], $request['headers'], $request['method'], false);
         Log::info('TMS Test Connection Response- ' . jsonEncode($providerResp));
         $providerResp = jsonDecode($providerResp['response'], true);
-        if ((isset($providerResp['severity']) && $providerResp['severity'] == "ERROR") || blank($providerResp)) {
+        if ((isset($providerResp['error'])) || blank($providerResp)) {
             $message = /*$providerResp['Message'] ??*/
                 Constant::INVALID_CREDS_MSG;
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));

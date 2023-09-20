@@ -66,18 +66,12 @@ class Endpoints
 
     public static function getCdnLogEndpoint()
     {
-        return 'eniture.com/ws/index.php';
+        return 'ws080.eniture.com';
     }
 
     public static function getTmsLogEndpoint()
     {
-        if (App::environment('local')) {
-            return self::$wsQaEndpoint;
-        } elseif (App::environment('staging')) {
-            return 'ws088tms.eniture.com';
-        } else {
-            return 'ws088tms.eniture.com';
-        }
+        return 'ws088tms.eniture.com';
     }
 
     public static function getTqlEndpoint()
@@ -146,16 +140,27 @@ class Endpoints
     }
 
 
-    public static function getEchoEndpoint()
+    /**
+     * Return Redhawk Endpoint
+     * @return string
+     */
+    public static function getXPOEndpoint()
     {
-        if (App::environment('local')) {
-            return self::$wsQaEndpoint;
-        } elseif (App::environment('staging')) {
+        if (App::environment('local', 'staging')) {
             return self::$wsQaEndpoint;
         } else {
-            // TODO: Need to add
-            return 'eniture.com/ws/index.php';
+            return 'ws009.eniture.com';
         }
+
+    }
+
+
+    /**
+     * @return string
+     */
+    public static function getEchoEndpoint()
+    {
+        return 'ws080.eniture.com';
     }
 
 
@@ -180,7 +185,8 @@ class Endpoints
         }
         return 'ws015.eniture.com/s/ups/ups_quotes.php';
     }
-     /**
+
+    /**
      * Returns ups small shipengine endpoint
      * @return string
      */
@@ -199,9 +205,6 @@ class Endpoints
      */
     public static function getUpsSmallTestEndpoint()
     {
-        if (App::environment('local', 'staging')) {
-            return 'ws001.eniture-qa.com/s/ups/auth.php';
-        }
         return 'ws015.eniture.com/s/ups/auth.php';
     }
 
@@ -224,9 +227,6 @@ class Endpoints
      */
     public static function getPolarisEndpoint()
     {
-        if (App::environment('local', 'staging')) {
-            return 'ws001.eniture-qa.com/index.php';
-        }
         return 'ws001.eniture.com/index.php';
     }
 
@@ -270,7 +270,7 @@ class Endpoints
     public static function hubspotUrl()
     {
         if (App::environment('production')) {
-            return 'https://eniture.com/ws/eniture/hubspot/hubspot.php';
+            return 'https://ws080.eniture.com/eniture/hubspot/hubspot.php';
         } else {
             return 'https://eniture-dev3.com/ws/eniture/hubspot/hubspot.php';
         }

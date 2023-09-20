@@ -1,12 +1,9 @@
 import { useCallback } from "react";
 import { useSelector } from "react-redux";
+import { capitalizeString } from "../utils/helper";
 
 const useSubmit = () => {
     const { providerRoute, shopOrigin } = useSelector((state) => state.app);
-
-    const capitalizeString = useCallback((str) => {
-        return str[0].toUpperCase() + str.substring(1);
-    }, []);
 
     const handleSubmit = useCallback(
         (connection_settings, testType) => {

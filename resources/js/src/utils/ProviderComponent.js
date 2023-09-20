@@ -19,6 +19,7 @@ import FreightQuoteChrConnectionSettings from "../components/installed_providers
 import UPSShipEngineConnectionSettings from "../components/installed_providers/UPSShipEngine/ConnectionSettings";
 import RANDLConnectionSettings from "../components/installed_providers/RANDL/ConnectionSettings";
 import PolarisConnectionSettings from "../components/installed_providers/Polaris/ConnectionSettings";
+import XPOConnectionSettings from "../components/installed_providers/XPO/ConnectionSettings";
 
 import slugs from "../Constants/constants";
 
@@ -45,6 +46,7 @@ export const providerComponent = (slug) => {
         <UPSShipEngineConnectionSettings />,
         <RANDLConnectionSettings />,
         <PolarisConnectionSettings />,
+        <XPOConnectionSettings />,
     ];
 
     return providerComponents[Object.values(slugs).indexOf(slug)];

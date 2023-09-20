@@ -20,6 +20,7 @@ const slugs = {
     UPSShipEngine_SLUG: "UPSShipEngine",
     RANDL_SLUG: "RANDL",
     POLARIS_SLUG: "Polaris",
+    XPO_SLUG: "XPO",
 };
 
 export const MARKUP_REGEX = /^[1-9]{1}(\d{1,2})?(\.\d{2})?%?$/;
