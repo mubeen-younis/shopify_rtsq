@@ -521,9 +521,64 @@ class QuoteController extends Controller
      */
     public function applyShipmentLevelRules($ratesResponse)
     {
-        foreach ($ratesResponse as $rate) {
 
+        // Applying surcharge
+
+        if (!empty($this->shippingRulesByType['surcharge']['shipment'])) {
+            foreach ($ratesResponse as $key => $rate) {
+                $surchargeOverallPrice = 0;
+                if (!empty($rate['order_widget_details'])) {
+
+                    foreach ($rate['order_widget_details'] as $locID => $orderWidgetDetail) {
+                        $surchargePrice = $this->shippingRulesByType['surcharge']['shipment'][$locID] ?? null;
+                        if (blank($surchargePrice)) {
+                            continue;
+                        }
+                        $totalPrice = $ratesResponse[$key]['order_widget_details'][$locID]['service']['total_price'] ?? 0;
+                        $ratesResponse[$key]['order_widget_details'][$locID]['service']['total_price'] = $totalPrice + $surchargePrice;
+                        $ratesResponse[$key]['order_widget_details'][$locID]['service']['surcharge_price'] = $surchargePrice;
+                        $surchargeOverallPrice += $surchargePrice;
+
+                    }
+                }
+
+                $ratesResponse[$key]['total_price'] = $ratesResponse[$key]['total_price'] + $surchargeOverallPrice;
+
+            }
         }
+
+
+        // Applying Shipment level discount
+        if (!empty($this->shippingRulesByType['discount']['shipment'])) {
+            foreach ($ratesResponse as $key => $rate) {
+                $discountOverallPrice = 0;
+                if (!empty($rate['order_widget_details'])) {
+
+                    foreach ($rate['order_widget_details'] as $locID => $orderWidgetDetail) {
+                        $discountPrice = $this->shippingRulesByType['discount']['shipment'][$locID] ?? null;
+                        if (blank($discountPrice)) {
+                            continue;
+                        }
+                        $totalPrice = $ratesResponse[$key]['order_widget_details'][$locID]['service']['total_price'] ?? 0;
+                        $price = $totalPrice - $discountPrice;
+                        $ratesResponse[$key]['order_widget_details'][$locID]['service']['total_price'] = $price < 0 ? 0 : $price;
+                        $ratesResponse[$key]['order_widget_details'][$locID]['service']['discount_price'] = $discountPrice;
+                        $discountOverallPrice += $discountPrice;
+
+                    }
+
+                }
+                $price = $ratesResponse[$key]['total_price'] - $discountOverallPrice;
+                $ratesResponse[$key]['total_price'] = $price;
+
+                if ($price < 0) {
+                    unset($ratesResponse[$key]);
+                }
+
+
+            }
+        }
+
 
         // Implementing override rates
         $ratesResponse = array_values($ratesResponse);
@@ -541,10 +596,8 @@ class QuoteController extends Controller
         if (!$isMulti && !empty($suppressRates[0]) && !empty($overrideRates[0])) {
             $ratesResponse = $overrideRates[0];
         }
+        
 
-        dd(333, $ratesResponse);
-
-        dd(222, $this->shippingRulesByType);
         return $ratesResponse;
 
     }
@@ -555,6 +608,78 @@ class QuoteController extends Controller
      */
     public function applyCartLevelRules($ratesResponse)
     {
+
+        //Applying cart level surcharge
+        if (!empty($this->shippingRulesByType['surcharge']['cart']) && $this->shippingRulesByType['surcharge']['cart'] > 0) {
+            $surchargePrice = $this->shippingRulesByType['surcharge']['cart'];
+
+            foreach ($ratesResponse as $key => $rate) {
+
+                $ratesResponse[$key]['total_price'] = $ratesResponse[$key]['total_price'] + $surchargePrice;
+
+                if (!$rate['is_multi_shipment']) {
+
+                    foreach ($rate['order_widget_details'] as $locID => $orderWidgetDetail) {
+
+                        $totalPrice = $ratesResponse[$key]['order_widget_details'][$locID]['service']['total_price'] ?? 0;
+
+                        $ratesResponse[$key]['order_widget_details'][$locID]['service']['total_price'] = $totalPrice + $surchargePrice;
+                        $ratesResponse[$key]['order_widget_details'][$locID]['service']['surcharge_price'] = $surchargePrice;
+
+                    }
+                }
+
+
+            }
+
+
+        }
+
+
+        // Applying Cart level discount
+        if (!empty($this->shippingRulesByType['discount']['cart']) && $this->shippingRulesByType['discount']['cart'] > 0) {
+
+            $discountPrice = $this->shippingRulesByType['discount']['cart'];
+
+            foreach ($ratesResponse as $key => $rate) {
+
+                $ratesResponse[$key]['total_price'] = $ratesResponse[$key]['total_price'] - $discountPrice;
+
+                if ($ratesResponse[$key]['total_price'] < 0) {
+                    unset($ratesResponse[$key]);
+                    continue;
+                }
+
+                if (!$rate['is_multi_shipment']) {
+
+                    foreach ($rate['order_widget_details'] as $locID => $orderWidgetDetail) {
+
+                        $totalPrice = $ratesResponse[$key]['order_widget_details'][$locID]['service']['total_price'] ?? 0;
+
+                        $ratesResponse[$key]['order_widget_details'][$locID]['service']['total_price'] = $totalPrice - $discountPrice;
+                        $ratesResponse[$key]['order_widget_details'][$locID]['service']['discount_price'] = $discountPrice;
+
+                    }
+                }
+
+
+            }
+
+
+        }
+
+
+        // Implementing override rates
+
+        if (!empty($this->shippingRulesByType['overriderates']['cart'])) {
+            $ratesResponse = array_merge($ratesResponse, $this->shippingRulesByType['overriderates']['cart']);
+        }
+
+        if (!empty($this->shippingRulesByType['suppressRates']['cart']) && !empty($this->shippingRulesByType['overriderates']['cart'])) {
+            $ratesResponse = $this->shippingRulesByType['overriderates']['cart'];
+        }
+
+
         return $ratesResponse;
 
     }
