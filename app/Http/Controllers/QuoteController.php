@@ -522,8 +522,28 @@ class QuoteController extends Controller
     public function applyShipmentLevelRules($ratesResponse)
     {
         foreach ($ratesResponse as $rate) {
-            dd(33, $rate);
+
         }
+
+        // Implementing override rates
+        $ratesResponse = array_values($ratesResponse);
+        $isMulti = $ratesResponse[0]['is_multi_shipment'] ?? false;
+        $overrideRates = !empty($this->shippingRulesByType['overriderates']['shipment']) ? array_values($this->shippingRulesByType['overriderates']['shipment']) : [];
+
+
+        if (!$isMulti && !empty($overrideRates[0])) {
+            $ratesResponse = array_merge($ratesResponse, $overrideRates[0]);
+        }
+
+
+        $suppressRates = !empty($this->shippingRulesByType['suppressRates']['shipment']) ? array_values($this->shippingRulesByType['suppressRates']['shipment']) : [];
+
+        if (!$isMulti && !empty($suppressRates[0]) && !empty($overrideRates[0])) {
+            $ratesResponse = $overrideRates[0];
+        }
+
+        dd(333, $ratesResponse);
+
         dd(222, $this->shippingRulesByType);
         return $ratesResponse;
 
