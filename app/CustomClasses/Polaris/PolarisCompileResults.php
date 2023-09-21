@@ -219,6 +219,8 @@ class PolarisCompileResults extends Polaris
 
             // Price With Liftgate
             $priceWithLfg = $priceWithoutAccessorialFee + $liftgate;
+
+            Log::info('Price with LFG' . $priceWithLfg);
             $serviceType = "polaris";
             $this->transit = $this->getDeliveryEstimates($service);
             $this->label = $this->quoteSettings['label_as'] ?? Constant::LTL_MULTI_LABEL;
