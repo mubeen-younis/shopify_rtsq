@@ -103,6 +103,7 @@ class PolarisCompileResults extends Polaris
         $this->isAlwaysLfg = ($this->quoteSettings['always_quote_lift_gate_delivery']) ?
             true : false;
 
+
         $this->isLfgResidential = ($this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
 
         // Checking if liftgate as an option is enabled
@@ -196,6 +197,8 @@ class PolarisCompileResults extends Polaris
 
             $liftgate = $this->getAdditionalCharge('LIFTGATE ON DELIVERY', $additionalCharges);
 
+            Log::info('Liftgate fee Polaris' . $liftgate);
+
             // if the inside delivery is enabled and API returned the inside delivery rates
             $insideDeliveryCharge = 0;
             if ($this->insideDeliveryAsOption) {
@@ -204,8 +207,14 @@ class PolarisCompileResults extends Polaris
 
             $price = $this->currencyFilter($service->Total_Charge);
 
+            Log::info('Total Charge' . $price);
+
             //Price without lift-gate and inside delivery charge
             $priceWithoutAccessorialFee = $price - $liftgate - $insideDeliveryCharge;
+
+            Log::info('Price without accessorial fee' . $priceWithoutAccessorialFee);
+
+            Log::info('Quote settings' . jsonEncode($this->quoteSettings));
 
 
             // Price With Liftgate
