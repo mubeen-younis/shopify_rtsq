@@ -139,17 +139,22 @@ class QuoteController extends Controller
             return $this->suppressedRates();
         }
 
+        // Shipping Rules implementation
         $this->setShippingRulesSettings();
+
         if (!empty($this->shippingRulesByType['hidemethods'])) {
             Log::info('Hiding method because of filters fall for hide method rule ' . jsonEncode($this->shippingRulesFiltersDetail));
             return [];
         }
+
         if (!empty($this->shippingRulesByType['suppressRates']['cart']) &&
             !empty($this->shippingRulesByType['overriderates']['cart'])) {
 
             $rates = array_merge($this->inStoreRates, $this->locDelRates, $this->shippingRulesByType['overriderates']['cart']);
             return response()->json(['rates' => $rates]);
         }
+        //------------------------///
+
 
         /*Charge Transactions
           Usage Base Charge From SHopify
@@ -596,7 +601,7 @@ class QuoteController extends Controller
         if (!$isMulti && !empty($suppressRates[0]) && !empty($overrideRates[0])) {
             $ratesResponse = $overrideRates[0];
         }
-        
+
 
         return $ratesResponse;
 

@@ -186,7 +186,7 @@ class ShippingRule extends Model
         self::$shippingRulesByType = [];
         self::$shippingRulesFilterDetail = $shippingRulesFiltersDetail;
         self::$originsWithItems = $originsWithItems;
-        $shippingRules = optional(self::where('store_id', $shopID)->get())->toArray() ?? [];
+        $shippingRules = optional(self::where('store_id', $shopID)->where('available', 1)->get())->toArray() ?? [];
         if (blank($shippingRules)) {
             return [];
         }
@@ -197,6 +197,7 @@ class ShippingRule extends Model
             $groupedRules[$ruleType][$key]['filters'] = jsonDecode($shippingRule['filter_settings'], true);
             unset($groupedRules[$ruleType][$key]['filter_settings']);
         }
+        
 
         self::manageFiltersByType($groupedRules);
 
@@ -346,8 +347,8 @@ class ShippingRule extends Model
             } else {
                 foreach (self::$shippingRulesFilterDetail['shipment'] as $locID => $shipmentDetail) {
                     if (self::fallInFilters($shipmentDetail, $rule)) {
-                      //  $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locID, self::$originsWithItems);
-                        self::$shippingRulesByType['overriderates']['shipment'][$locID][]= shopifyServicesArray($label, $rate, 'USD', $description);
+                        //  $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locID, self::$originsWithItems);
+                        self::$shippingRulesByType['overriderates']['shipment'][$locID][] = shopifyServicesArray($label, $rate, 'USD', $description);
 //                        $serviceArr['currency'] = "USD";
 //                        $serviceArr['shipping_rule_applied'] = "overriderates";
 //                        // For Order Widget
