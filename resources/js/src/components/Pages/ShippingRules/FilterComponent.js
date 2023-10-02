@@ -12,7 +12,6 @@ function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
                     onChange={(val) =>
                         handleShippingRuleStateChange("filter_name", val)
                     }
-                    requiredIndicator
                 />
             </FormLayout.Group>
 

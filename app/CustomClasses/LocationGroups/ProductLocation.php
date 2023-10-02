@@ -30,7 +30,6 @@ class ProductLocation
 
         $items = self::attachTagsWithItems($items, $shop);
 
-
         $dropShipLocationIds = [];
         $dropShipLocations = [];
 
@@ -119,7 +118,6 @@ class ProductLocation
     }
 
 
-
     public static function attachTagsWithItems($items, $shop)
     {
         try {
@@ -131,6 +129,7 @@ class ProductLocation
                 $details['headers'], $details['method'], false);
             $shopifyResponse = jsonDecode($shopifyResponse['response'], true);
             $shopifyProductsResponse = collect($shopifyResponse['products'] ?? []);
+
 
             foreach ($items as $index => $item) {
                 $sourceProductId = $item['product_id'];

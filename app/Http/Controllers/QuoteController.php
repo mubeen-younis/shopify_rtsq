@@ -150,7 +150,8 @@ class QuoteController extends Controller
         if (!empty($this->shippingRulesByType['suppressRates']['cart']) &&
             !empty($this->shippingRulesByType['overriderates']['cart'])) {
 
-            $rates = array_merge($this->inStoreRates, $this->locDelRates, $this->shippingRulesByType['overriderates']['cart']);
+            $rates = array_merge($this->inStoreRates, $this->locDelRates,
+                ShippingRule::convertCartOverideRatesToCents($this->shippingRulesByType['overriderates']['cart']));
             return response()->json(['rates' => $rates]);
         }
         //------------------------///
@@ -218,6 +219,7 @@ class QuoteController extends Controller
             $this->shippingRulesFiltersDetail['shipment'][$locID] = ShippingRule::shippingRulesShipmentDetail($itemDetails['items']);
         }
         $this->shippingRulesFiltersDetail['cart'] = ShippingRule::shippingRulesCartDetail($this->shippingRulesFiltersDetail['shipment']);
+
         $this->shippingRulesByType = ShippingRule::groupShippingRulesByType($this->shippingRulesFiltersDetail, $this->originWithItems, $this->shopId);
 
 
@@ -485,7 +487,7 @@ class QuoteController extends Controller
 
         }
 
-
+        /*Applying shipping rules to rates*/
         $ratesResponse = $this->applyShippingRulesToRates($ratesResponse);
 
 
@@ -535,13 +537,19 @@ class QuoteController extends Controller
                 if (!empty($rate['order_widget_details'])) {
 
                     foreach ($rate['order_widget_details'] as $locID => $orderWidgetDetail) {
-                        $surchargePrice = $this->shippingRulesByType['surcharge']['shipment'][$locID] ?? null;
-                        if (blank($surchargePrice)) {
+
+                        $surchargePriceArr = $this->shippingRulesByType['surcharge']['shipment'][$locID] ?? [];
+                        if (blank($surchargePriceArr)) {
                             continue;
                         }
                         $totalPrice = $ratesResponse[$key]['order_widget_details'][$locID]['service']['total_price'] ?? 0;
+
+                        $surchargePrice = ShippingRule::getSurchargeOrDiscPriceFromArr($totalPrice, $surchargePriceArr);
+
+
                         $ratesResponse[$key]['order_widget_details'][$locID]['service']['total_price'] = $totalPrice + $surchargePrice;
                         $ratesResponse[$key]['order_widget_details'][$locID]['service']['surcharge_price'] = $surchargePrice;
+
                         $surchargeOverallPrice += $surchargePrice;
 
                     }
@@ -560,11 +568,14 @@ class QuoteController extends Controller
                 if (!empty($rate['order_widget_details'])) {
 
                     foreach ($rate['order_widget_details'] as $locID => $orderWidgetDetail) {
-                        $discountPrice = $this->shippingRulesByType['discount']['shipment'][$locID] ?? null;
-                        if (blank($discountPrice)) {
+                        $discountPriceArr = $this->shippingRulesByType['discount']['shipment'][$locID] ?? null;
+                        if (blank($discountPriceArr)) {
                             continue;
                         }
                         $totalPrice = $ratesResponse[$key]['order_widget_details'][$locID]['service']['total_price'] ?? 0;
+
+                        $discountPrice = ShippingRule::getSurchargeOrDiscPriceFromArr($totalPrice, $discountPriceArr);
+
                         $price = $totalPrice - $discountPrice;
                         $ratesResponse[$key]['order_widget_details'][$locID]['service']['total_price'] = $price < 0 ? 0 : $price;
                         $ratesResponse[$key]['order_widget_details'][$locID]['service']['discount_price'] = $discountPrice;
@@ -616,9 +627,10 @@ class QuoteController extends Controller
 
         //Applying cart level surcharge
         if (!empty($this->shippingRulesByType['surcharge']['cart']) && $this->shippingRulesByType['surcharge']['cart'] > 0) {
-            $surchargePrice = $this->shippingRulesByType['surcharge']['cart'];
+            $surchargePriceArr = $this->shippingRulesByType['surcharge']['cart'];
 
             foreach ($ratesResponse as $key => $rate) {
+                $surchargePrice = ShippingRule::getSurchargeOrDiscPriceFromArr($ratesResponse[$key]['total_price'], $surchargePriceArr);
 
                 $ratesResponse[$key]['total_price'] = $ratesResponse[$key]['total_price'] + $surchargePrice;
 
@@ -644,9 +656,10 @@ class QuoteController extends Controller
         // Applying Cart level discount
         if (!empty($this->shippingRulesByType['discount']['cart']) && $this->shippingRulesByType['discount']['cart'] > 0) {
 
-            $discountPrice = $this->shippingRulesByType['discount']['cart'];
+            $discountPriceArr = $this->shippingRulesByType['discount']['cart'];
 
             foreach ($ratesResponse as $key => $rate) {
+                $discountPrice = ShippingRule::getSurchargeOrDiscPriceFromArr($ratesResponse[$key]['total_price'], $discountPriceArr);
 
                 $ratesResponse[$key]['total_price'] = $ratesResponse[$key]['total_price'] - $discountPrice;
 

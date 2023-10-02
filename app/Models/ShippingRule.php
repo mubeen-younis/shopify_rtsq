@@ -25,6 +25,8 @@ class ShippingRule extends Model
     protected static $originsWithItems;
     protected static $shippingRulesFilterDetail;
 
+    protected static $currency;
+
 
     /**
      * Returns Sbs Boxes
@@ -145,8 +147,9 @@ class ShippingRule extends Model
         $shipmentLevelDetail['quantity'] = $quantity;
         $shipmentLevelDetail['price'] = $price;
         $shipmentLevelDetail['weight'] = $weight;
-        $shipmentLevelDetail['tags'] = explode(',', $tags);
-        $shipmentLevelDetail['vendor'] = explode(',', $vendor);
+        
+        $shipmentLevelDetail['tags'] = array_map('trim', explode(',', $tags));
+        $shipmentLevelDetail['vendor'] = array_map('trim', explode(',', $vendor));
         return $shipmentLevelDetail;
     }
 
@@ -180,11 +183,12 @@ class ShippingRule extends Model
     }
 
 
-    public static function groupShippingRulesByType($shippingRulesFiltersDetail, $originsWithItems, $shopID)
+    public static function groupShippingRulesByType($shippingRulesFiltersDetail, $originsWithItems, $shopID, $currency = "USD")
     {
         $groupedRules = [];
         self::$shippingRulesByType = [];
         self::$shippingRulesFilterDetail = $shippingRulesFiltersDetail;
+        self::$currency = $currency;
         self::$originsWithItems = $originsWithItems;
         $shippingRules = optional(self::where('store_id', $shopID)->where('available', 1)->get())->toArray() ?? [];
         if (blank($shippingRules)) {
@@ -197,7 +201,7 @@ class ShippingRule extends Model
             $groupedRules[$ruleType][$key]['filters'] = jsonDecode($shippingRule['filter_settings'], true);
             unset($groupedRules[$ruleType][$key]['filter_settings']);
         }
-        
+
 
         self::manageFiltersByType($groupedRules);
 
@@ -208,9 +212,12 @@ class ShippingRule extends Model
     }
 
 
+    /**
+     * @param $groupedRules
+     * @return void
+     */
     public static function manageFiltersByType($groupedRules)
     {
-
         foreach ($groupedRules as $type => $rules) {
             switch ($type) {
                 case "hidemethods":
@@ -244,19 +251,20 @@ class ShippingRule extends Model
     public static function hidemethods($rules)
     {
         foreach ($rules as $rule) {
-            if (self::fallInFilters(self::$shippingRulesFilterDetail['cart'], $rule)) {
-                self::$shippingRulesByType['hidemethods'] = true;
-                return false;
+            if ($rule['apply_to'] == "cart") {
+                if (self::fallInFilters(self::$shippingRulesFilterDetail['cart'], $rule)) {
+                    self::$shippingRulesByType['hidemethods'] = true;
+                    return false;
+                }
             } else {
-
                 foreach (self::$shippingRulesFilterDetail['shipment'] as $locID => $shipmentDetail) {
                     if (self::fallInFilters($shipmentDetail, $rule)) {
                         self::$shippingRulesByType['hidemethods'] = true;
                         return false;
                     }
                 }
-
             }
+
 
         }
 
@@ -304,18 +312,18 @@ class ShippingRule extends Model
         if ($rule['apply_to'] == "cart") {
 
             if (self::fallInFilters(self::$shippingRulesFilterDetail['cart'], $rule)) {
-                $surchargeOrDiscCart = self::$shippingRulesByType[$type]['cart'] ?? 0;
-                $surchargeOrDiscAmount = $surchargeOrDiscCart + $rule['filters']['discount_or_surcharge_amount'];
-                self::$shippingRulesByType[$type]['cart'] = $surchargeOrDiscAmount;
+//                $surchargeOrDiscCart = self::$shippingRulesByType[$type]['cart'] ?? [];
+//                $surchargeOrDiscArr = $surchargeOrDiscCart + $rule['filters']['discount_or_surcharge_amount'];
+                self::$shippingRulesByType[$type]['cart'][] = $rule['filters']['discount_or_surcharge_amount'];
             }
 
         } else {
 
             foreach (self::$shippingRulesFilterDetail['shipment'] as $locID => $shipmentDetail) {
                 if (self::fallInFilters($shipmentDetail, $rule)) {
-                    $surchargeOrDiscShipment = self::$shippingRulesByType[$type]['shipment'][$locID] ?? 0;
-                    $surchargeOrDiscAmount = $surchargeOrDiscShipment + $rule['filters']['discount_or_surcharge_amount'];
-                    self::$shippingRulesByType[$type]['shipment'][$locID] = $surchargeOrDiscAmount;
+//                    $surchargeOrDiscShipment = self::$shippingRulesByType[$type]['shipment'][$locID] ?? [];
+//                    $surchargeOrDiscArr = $surchargeOrDiscShipment + $rule['filters']['discount_or_surcharge_amount'];
+                    self::$shippingRulesByType[$type]['shipment'][$locID][] = $rule['filters']['discount_or_surcharge_amount'];
                 }
             }
 
@@ -337,7 +345,7 @@ class ShippingRule extends Model
             if ($rule['apply_to'] == "cart") {
 
                 if (self::fallInFilters(self::$shippingRulesFilterDetail['cart'], $rule)) {
-                    self::$shippingRulesByType['overriderates']['cart'][] = shopifyServicesArray($label, $rate, 'USD', $description);
+                    self::$shippingRulesByType['overriderates']['cart'][] = shopifyServicesArray($label, $rate, self::$currency, $description, false);
 
                     if (empty(self::$shippingRulesByType['suppressRates']['cart'])) {
                         self::$shippingRulesByType['suppressRates']['cart'] = $suppressRates;
@@ -348,7 +356,7 @@ class ShippingRule extends Model
                 foreach (self::$shippingRulesFilterDetail['shipment'] as $locID => $shipmentDetail) {
                     if (self::fallInFilters($shipmentDetail, $rule)) {
                         //  $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locID, self::$originsWithItems);
-                        self::$shippingRulesByType['overriderates']['shipment'][$locID][] = shopifyServicesArray($label, $rate, 'USD', $description);
+                        self::$shippingRulesByType['overriderates']['shipment'][$locID][] = shopifyServicesArray($label, $rate, self::$currency, $description, false);
 //                        $serviceArr['currency'] = "USD";
 //                        $serviceArr['shipping_rule_applied'] = "overriderates";
 //                        // For Order Widget
@@ -366,6 +374,7 @@ class ShippingRule extends Model
 
             }
         }
+
     }
 
 
@@ -404,7 +413,7 @@ class ShippingRule extends Model
                     return false;
                 }
 
-                if ($match >= $from && $match <= $to) {
+                if ($match >= $from && $match < $to) {
                     continue;
                 } else {
                     // Not matching enabled filter criteria, so we don't have to apply any other filter to check the rule
@@ -442,6 +451,49 @@ class ShippingRule extends Model
         // it means that it has passed every check if any of the filter was true
         // if no filter was enabled in that rule then we will pass false to not apply that filter
         return $anyFilterApplied;
+
+    }
+
+    /**
+     * @param $price
+     * @param $priceArr
+     * @return float|int
+     */
+    public static function getSurchargeOrDiscPriceFromArr($price, $priceArr)
+    {
+        $totalPrice = 0;
+
+        foreach ($priceArr as $value) {
+            if (strrchr($value, "%")) {
+//                $calculatePercent = true;
+//                $negative = (bool)strrchr($value, "-");
+                $percentageAmount = (float)str_replace("-", "", $value);
+                $amount = (float)$price / 100 * $percentageAmount;
+                //$amount = (float)$negative ? "-" . $amount : $amount;
+            } else {
+                $amount = (float)$value;
+            }
+
+//            if (!empty($calculatePercent)  && $negative && (isset($percentageAmount) && $percentageAmount >= 100)) {
+//                $price = 0.00;
+//            } else {
+//                $price = $amount;
+//            }
+
+            $totalPrice = $totalPrice + $amount;
+        }
+
+        return $totalPrice;
+
+    }
+
+    public static function convertCartOverideRatesToCents($overrideRates)
+    {
+
+        foreach ($overrideRates as $key => $overrideRate) {
+            $overrideRates[$key]['total_price'] = numberFormat(convertDolsToCents($overrideRate['total_price']));
+        }
+        return $overrideRates;
 
     }
 

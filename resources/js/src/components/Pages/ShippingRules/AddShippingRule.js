@@ -45,7 +45,7 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
             value: "discount",
         },
         {
-            label: "override Rates",
+            label: "Override Rates",
             value: "overriderates",
         },
     ]);
@@ -118,10 +118,10 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
             return false;
         }
 
-        if (fieldNull("filter_name")) {
-            dispatchAnError("Filter name is required.");
-            return false;
-        }
+        // if (fieldNull("filter_name")) {
+        //     dispatchAnError("Filter name is required.");
+        //     return false;
+        // }
 
         let error = false;
         betweenFilters.forEach((filter) => {

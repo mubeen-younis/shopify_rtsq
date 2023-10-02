@@ -125,6 +125,18 @@ const ShippingRules = () => {
         [dispatch, editShippingRule]
     );
 
+    const getFormattedFilterName = useCallback((rule_type) => {
+        const formattedNames = {
+            hidemethods: "Hide Methods",
+            surcharge: "Surcharge",
+            discount: "Discount",
+            overriderates: "Override Rates",
+        };
+        console.log("filter_name", rule_type);
+
+        return formattedNames[rule_type] ?? "";
+    }, []);
+
     const formatRowsData = useCallback(
         (type, product_id = null) => {
             return shippingRules && shippingRules.length > 0
@@ -137,7 +149,7 @@ const ShippingRules = () => {
                           uuid,
                       }) => [
                           rule_name,
-                          rule_type,
+                          getFormattedFilterName(rule_type),
                           filter_name,
 
                           <Button
