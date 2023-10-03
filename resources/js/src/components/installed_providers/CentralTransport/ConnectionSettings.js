@@ -16,7 +16,8 @@ import useSubmit from "./../../../Hooks/useSubmit";
 function ConnectionSettings() {
     const [settingsState, setSettingsState] = useState({
         nickname: "",
-        api_key: "",
+        access_code: "",
+        customer_number: "",
     });
     const [loaderId, setLoaderId] = useState();
     const submitHandler = useSubmit();
@@ -101,14 +102,26 @@ function ConnectionSettings() {
                     />
 
                     <TextField
-                        value={settingsState.api_key}
+                        value={settingsState.customer_number}
                         onChange={(value) =>
                             setSettingsState({
                                 ...settingsState,
-                                api_key: value,
+                                customer_number: value,
                             })
                         }
-                        label="API key"
+                        label="Customer Number"
+                        requiredIndicator
+                    />
+
+                    <TextField
+                        value={settingsState.access_code}
+                        onChange={(value) =>
+                            setSettingsState({
+                                ...settingsState,
+                                access_code: value,
+                            })
+                        }
+                        label="Access Code"
                         requiredIndicator
                     />
 
