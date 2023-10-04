@@ -94,8 +94,6 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
     );
 
     const validateFields = useCallback(() => {
-        console.log("shippingRuleState", shippingRuleState);
-
         if (fieldNull("rule_name")) {
             dispatchAnError("Rule name is required.");
             return false;

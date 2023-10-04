@@ -147,7 +147,7 @@ class ShippingRule extends Model
         $shipmentLevelDetail['quantity'] = $quantity;
         $shipmentLevelDetail['price'] = $price;
         $shipmentLevelDetail['weight'] = $weight;
-        
+
         $shipmentLevelDetail['tags'] = array_map('trim', explode(',', $tags));
         $shipmentLevelDetail['vendor'] = array_map('trim', explode(',', $vendor));
         return $shipmentLevelDetail;
@@ -312,8 +312,7 @@ class ShippingRule extends Model
         if ($rule['apply_to'] == "cart") {
 
             if (self::fallInFilters(self::$shippingRulesFilterDetail['cart'], $rule)) {
-//                $surchargeOrDiscCart = self::$shippingRulesByType[$type]['cart'] ?? [];
-//                $surchargeOrDiscArr = $surchargeOrDiscCart + $rule['filters']['discount_or_surcharge_amount'];
+
                 self::$shippingRulesByType[$type]['cart'][] = $rule['filters']['discount_or_surcharge_amount'];
             }
 
@@ -321,8 +320,6 @@ class ShippingRule extends Model
 
             foreach (self::$shippingRulesFilterDetail['shipment'] as $locID => $shipmentDetail) {
                 if (self::fallInFilters($shipmentDetail, $rule)) {
-//                    $surchargeOrDiscShipment = self::$shippingRulesByType[$type]['shipment'][$locID] ?? [];
-//                    $surchargeOrDiscArr = $surchargeOrDiscShipment + $rule['filters']['discount_or_surcharge_amount'];
                     self::$shippingRulesByType[$type]['shipment'][$locID][] = $rule['filters']['discount_or_surcharge_amount'];
                 }
             }
@@ -355,16 +352,7 @@ class ShippingRule extends Model
             } else {
                 foreach (self::$shippingRulesFilterDetail['shipment'] as $locID => $shipmentDetail) {
                     if (self::fallInFilters($shipmentDetail, $rule)) {
-                        //  $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locID, self::$originsWithItems);
                         self::$shippingRulesByType['overriderates']['shipment'][$locID][] = shopifyServicesArray($label, $rate, self::$currency, $description, false);
-//                        $serviceArr['currency'] = "USD";
-//                        $serviceArr['shipping_rule_applied'] = "overriderates";
-//                        // For Order Widget
-//                        $normOrdWidDet['order_widget_details'][$locID] = $originAndItems;
-//                        $normOrdWidDet['order_widget_details'][$locID]['service'] = $serviceArr;
-//                        $serviceArr['order_widget_details'] = $normOrdWidDet['order_widget_details'];
-//                        self::$shippingRulesByType['overriderates']['shipment'][$locID][] = $serviceArr;
-
 
                         if (empty(self::$shippingRulesByType['suppressRates']['shipment'][$locID])) {
                             self::$shippingRulesByType['suppressRates']['shipment'][$locID] = $suppressRates;
@@ -465,20 +453,14 @@ class ShippingRule extends Model
 
         foreach ($priceArr as $value) {
             if (strrchr($value, "%")) {
-//                $calculatePercent = true;
-//                $negative = (bool)strrchr($value, "-");
+
                 $percentageAmount = (float)str_replace("-", "", $value);
                 $amount = (float)$price / 100 * $percentageAmount;
-                //$amount = (float)$negative ? "-" . $amount : $amount;
+
             } else {
                 $amount = (float)$value;
             }
 
-//            if (!empty($calculatePercent)  && $negative && (isset($percentageAmount) && $percentageAmount >= 100)) {
-//                $price = 0.00;
-//            } else {
-//                $price = $amount;
-//            }
 
             $totalPrice = $totalPrice + $amount;
         }
@@ -487,6 +469,10 @@ class ShippingRule extends Model
 
     }
 
+    /**
+     * @param $overrideRates
+     * @return array
+     */
     public static function convertCartOverideRatesToCents($overrideRates)
     {
 

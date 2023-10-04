@@ -81,7 +81,7 @@ function Providers() {
                             store_url: shopOrigin,
                         }
                     );
-                    console.log(data, slug, providerComponent(slug));
+
                     if (!data.error) setComponent(providerComponent(slug));
 
                     dispatch(

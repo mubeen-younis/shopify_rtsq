@@ -132,7 +132,6 @@ const ShippingRules = () => {
             discount: "Discount",
             overriderates: "Override Rates",
         };
-        console.log("filter_name", rule_type);
 
         return formattedNames[rule_type] ?? "";
     }, []);

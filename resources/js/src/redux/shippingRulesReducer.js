@@ -37,7 +37,7 @@ const shippingRulesReducer = (state = initialState, action) => {
 
         case types.UPDATE_SHIPPING_RULE: {
             const { id, shipping_rule } = action.payload;
-            console.log("state", state);
+
             return {
                 ...state,
                 shippingRules: state["shippingRules"].map((bs) =>

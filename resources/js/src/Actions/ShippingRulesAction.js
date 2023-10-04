@@ -51,7 +51,7 @@ export const addShippingRules =
                 ...shipping_rule,
                 store_url,
             });
-            console.log("data?.data?", data?.data);
+
             if (!data.error) {
                 if (data?.data?.save === 1) {
                     dispatch({
