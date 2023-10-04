@@ -5,9 +5,13 @@ namespace App\CustomClasses\LocationGroups;
 
 
 use App\Constants\Constant;
+use App\CustomClasses\CurlRequest;
+use App\CustomClasses\ShopifyFunctions;
+use App\Models\BoxSizes;
 use App\Models\Locations;
 use App\Models\ProductSettings;
 use App\CustomClasses\LocationGroups\GetDistance;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
 
@@ -19,8 +23,12 @@ class ProductLocation
     {
         $groupedItems = [];
         $shopId = $objectData['shopId'];
+        $shop = $objectData['shop'];
         $items = $objectData['items'];
         $destination = (object)$objectData['destination'];
+
+
+        $items = self::attachTagsWithItems($items, $shop);
 
         $dropShipLocationIds = [];
         $dropShipLocations = [];
@@ -34,11 +42,11 @@ class ProductLocation
                 continue;
             }
             $item = array_merge($productSettings, $item);
-            $item['price_dols'] = !empty($item['price']) && $item['price'] != 0 ? $item['price'] / 100 : $item['price'];
-            // if items weight greater then 150 will be treat as ltl
+            $item['price_dols'] = $item['price'];
+            // if items weight greater than 150 will be treated as ltl
             if ($item['quote_as_parcel']) {
                 // $item['quote_as_ltl'] = ($item['weight'] * $item['quantity']) > 150 ? true : false;
-                $item['quote_as_ltl'] = ($item['weight']) > 150 ? true : false;
+                $item['quote_as_ltl'] = ($item['weight']) > 150;
 
             }
 
@@ -88,6 +96,7 @@ class ProductLocation
                 $groupedItems['w' . $nearestAddr['id']]['location_info']['is_hazardous'] = self::$warehouseHazardous;
             }
         }
+
 // Checking if Ltl Item Exists IN SHipment then treating whole shipment as ltl
         foreach ($groupedItems as $locID => $itemDetails) {
             if (self::checkLtlItemExists($itemDetails['items'])) {
@@ -106,6 +115,31 @@ class ProductLocation
             dump($groupedItems);
         }
         return $groupedItems;
+    }
+
+
+    public static function attachTagsWithItems($items, $shop)
+    {
+        try {
+            $productIDs = Arr::pluck($items, 'product_id');
+            $productIDs = implode(',', $productIDs);
+            $queryString = 'limit=250&fields=id,title,tags&ids=' . $productIDs;
+            $details = (new ShopifyFunctions())->getStoreProducts($shop, $queryString);
+            $shopifyResponse = (new CurlRequest())->enSingleCurlRequest($details['endpoint'], $details['request'],
+                $details['headers'], $details['method'], false);
+            $shopifyResponse = jsonDecode($shopifyResponse['response'], true);
+            $shopifyProductsResponse = collect($shopifyResponse['products'] ?? []);
+
+
+            foreach ($items as $index => $item) {
+                $sourceProductId = $item['product_id'];
+                $product = $shopifyProductsResponse->where('id', $sourceProductId)->first();
+                $items[$index]['tags'] = $product['tags'] ?? null;
+            }
+        } catch (\Exception $exception) {
+            Log::info('Exception on getting tags ', jsonEncode([$exception->getMessage(), $exception->getLine()]));
+        }
+        return $items;
     }
 
     public static function checkHazardous($productSettings)

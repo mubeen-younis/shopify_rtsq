@@ -37,13 +37,7 @@ class Endpoints
 
     public static function getDaylightEndpoint()
     {
-        if (App::environment('local')) {
-            return self::$wsDevEndpoint;
-        } elseif (App::environment('staging')) {
-            return 'ws090.eniture.com';
-        } else {
-            return 'ws090.eniture.com';
-        }
+        return 'ws090.eniture.com';
     }
 
     public static function getUspsEndpoint()

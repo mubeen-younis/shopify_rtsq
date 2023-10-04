@@ -1,0 +1,488 @@
+<?php
+
+namespace App\Models;
+
+use App\Http\Traits\ProvidersHelperTrait;
+use Illuminate\Contracts\Routing\ResponseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+
+class ShippingRule extends Model
+{
+    use HasFactory;
+
+    /**
+     * @var array|mixed
+     */
+    protected $table = 'shipping_rules';
+
+    protected $fillable = ['available'];
+
+    protected static $shippingRulesByType;
+    protected static $originsWithItems;
+    protected static $shippingRulesFilterDetail;
+
+    protected static $currency;
+
+
+    /**
+     * Returns Sbs Boxes
+     * @param $storeId
+     * @return array
+     */
+    public static function getStoreShippingRules($storeId)
+    {
+        return optional(self::where('store_id', $storeId)->get()->makeHidden(['id']))->toArray() ?? [];
+    }
+
+    /**
+     * @param $shippingRuleUuid
+     * @return array
+     */
+    public static function getShipRuleDetailByUuid($shippingRuleUuid)
+    {
+        return optional(self::where(['uuid' => $shippingRuleUuid])->first()->makeHidden(['id']))->toArray() ?? [];
+    }
+
+    /**
+     * @param $shippingRuleUuid
+     * @return array
+     */
+    public static function deleteShippingRuleByUuid($shippingRuleUuid)
+    {
+        $detail = self::where(['uuid' => $shippingRuleUuid])->first();
+        if (!blank($detail)) {
+            self::where(['uuid' => $shippingRuleUuid])->delete();
+            return arrayOfResponse(false, 'Shipping rule deleted successfully');
+        }
+        return arrayOfResponse(true, 'Shipping rule not found');
+
+    }
+
+    /**
+     * @param $shippingRuleUuid
+     * @param $status
+     * @return array
+     */
+    public static function updateShippingRuleStatus($shippingRuleUuid, $status)
+    {
+        try {
+            self::where(['uuid' => $shippingRuleUuid])->update(['available' => $status]);
+            return arrayOfResponse(false, 'Shipping rule updated successfully');
+        } catch (\Exception $exception) {
+            return arrayOfResponse(true, $exception->getMessage());
+        }
+    }
+
+
+    /**
+     * @param $params
+     * @return array|ResponseFactory|Response
+     */
+    public static function addOrUpdateShippingRule($params)
+    {
+        try {
+            $messageType = "Shipping rule";
+            if (isset($params['shipping_rule_uuid']) && !blank($params['shipping_rule_uuid'])) {
+                $shippingRule = self::where('uuid', $params['shipping_rule_uuid'])->first();
+                if (blank($shippingRule)) {
+                    return responseContent(['error' => true, 'message' => $messageType . ' not found']);
+                }
+                $message = $messageType . ' updated successfully';
+                $save = 0;
+            } else {
+                $shippingRule = new self();
+                $shippingRule->uuid = Str::orderedUuid()->toString();
+                $message = $messageType . ' added successfully';
+                $save = 1;
+            }
+            $shippingRule->rule_name = $params['rule_name'];
+            $shippingRule->rule_type = $params['rule_type'];
+            $shippingRule->filter_name = $params['filter_name'] ?? null;
+            $shippingRule->apply_to = $params['apply_to'] ?? null;
+            $shippingRule->available = $params['available'] ?? 1;
+            $shippingRule->filter_settings = jsonEncode(removeKeyValues(['rule_name', 'rule_type', 'apply_to', 'filter_name', 'available'], $params));
+
+            $shippingRule->store_id = $params['store_id'] ?? null;
+            $shippingRule->save();
+
+            //Removing all cached response of store from DB
+            PackagingCache::deleteAllPackingCacheOfStore($params['store_id'] ?? "");
+
+            return arrayOfResponse(false, $message, ['save' => $save, 'shipping_rule_uuid' => $shippingRule->uuid]);
+        } catch (\Exception $exception) {
+            Log::info('Exception on saving  ' . $messageType . jsonEncode($exception));
+            return arrayOfResponse(true, 'Something went wrong');
+        }
+
+    }
+
+    /**
+     * @param $itemDetails
+     * @return array
+     */
+    public static function shippingRulesShipmentDetail($itemDetails)
+    {
+        $quantity = 0;
+        $price = 0;
+        $weight = 0;
+        $tags = "";
+        $vendor = "";
+
+        foreach ($itemDetails as $key => $item1) {
+            $quantityPrice = $item1['quantity'] * $item1['price_dols'];
+            $quantityWeight = $item1['weight'] * $item1['quantity'];
+
+            $quantity += $item1['quantity'];
+            $price += $quantityPrice;
+            $weight += $quantityWeight;
+            $tags .= $key != 0 ? ',' . $item1['tags'] : $item1['tags'];
+            $vendor .= $key != 0 ? ',' . $item1['vendor'] : $item1['vendor'];
+        }
+
+
+        $shipmentLevelDetail['quantity'] = $quantity;
+        $shipmentLevelDetail['price'] = $price;
+        $shipmentLevelDetail['weight'] = $weight;
+
+        $shipmentLevelDetail['tags'] = array_map('trim', explode(',', $tags));
+        $shipmentLevelDetail['vendor'] = array_map('trim', explode(',', $vendor));
+        return $shipmentLevelDetail;
+    }
+
+    /**
+     * @param $shipmentFilters
+     * @return array
+     */
+    public static function shippingRulesCartDetail($shipmentFilters)
+    {
+        $quantity = 0;
+        $price = 0;
+        $weight = 0;
+        $tags = [];
+        $vendor = [];
+
+        foreach ($shipmentFilters as $shipmentFilter) {
+            $quantity += $shipmentFilter['quantity'];
+            $price += $shipmentFilter['price'];
+            $weight += $shipmentFilter['weight'];
+            $tags = array_merge($tags, $shipmentFilter['tags']);
+            $vendor = array_merge($vendor, $shipmentFilter['vendor']);
+        }
+
+
+        $cartLevelDetail['quantity'] = $quantity;
+        $cartLevelDetail['price'] = $price;
+        $cartLevelDetail['weight'] = $weight;
+        $cartLevelDetail['tags'] = $tags;
+        $cartLevelDetail['vendor'] = $vendor;
+        return $cartLevelDetail;
+    }
+
+
+    public static function groupShippingRulesByType($shippingRulesFiltersDetail, $originsWithItems, $shopID, $currency = "USD")
+    {
+        $groupedRules = [];
+        self::$shippingRulesByType = [];
+        self::$shippingRulesFilterDetail = $shippingRulesFiltersDetail;
+        self::$currency = $currency;
+        self::$originsWithItems = $originsWithItems;
+        $shippingRules = optional(self::where('store_id', $shopID)->where('available', 1)->get())->toArray() ?? [];
+        if (blank($shippingRules)) {
+            return [];
+        }
+
+        foreach ($shippingRules as $key => $shippingRule) {
+            $ruleType = $shippingRule['rule_type'];
+            $groupedRules[$ruleType][$key] = $shippingRule;
+            $groupedRules[$ruleType][$key]['filters'] = jsonDecode($shippingRule['filter_settings'], true);
+            unset($groupedRules[$ruleType][$key]['filter_settings']);
+        }
+
+
+        self::manageFiltersByType($groupedRules);
+
+
+        return self::$shippingRulesByType;
+
+
+    }
+
+
+    /**
+     * @param $groupedRules
+     * @return void
+     */
+    public static function manageFiltersByType($groupedRules)
+    {
+        foreach ($groupedRules as $type => $rules) {
+            switch ($type) {
+                case "hidemethods":
+                    self::hideMethods($rules);
+                    break;
+                case "surcharge":
+                    if (empty(self::$shippingRulesByType['hidemethods'])) {
+                        self::surcharge($rules);
+                    }
+                    break;
+                case "discount":
+                    if (empty(self::$shippingRulesByType['hidemethods'])) {
+                        self::discount($rules);
+                    }
+                    break;
+                case "overriderates":
+                    if (empty(self::$shippingRulesByType['hidemethods'])) {
+                        self::overrideRates($rules);
+                    }
+                    break;
+            }
+        }
+
+    }
+
+
+    /**
+     * @param $rules
+     * @return false|void
+     */
+    public static function hidemethods($rules)
+    {
+        foreach ($rules as $rule) {
+            if ($rule['apply_to'] == "cart") {
+                if (self::fallInFilters(self::$shippingRulesFilterDetail['cart'], $rule)) {
+                    self::$shippingRulesByType['hidemethods'] = true;
+                    return false;
+                }
+            } else {
+                foreach (self::$shippingRulesFilterDetail['shipment'] as $locID => $shipmentDetail) {
+                    if (self::fallInFilters($shipmentDetail, $rule)) {
+                        self::$shippingRulesByType['hidemethods'] = true;
+                        return false;
+                    }
+                }
+            }
+
+
+        }
+
+    }
+
+    /**
+     * @param $rules
+     * @return void
+     */
+    public static function surcharge($rules)
+    {
+        foreach ($rules as $rule) {
+            if (empty($rule['filters']['discount_or_surcharge_amount'])) {
+                continue;
+            }
+            self::setSurchargeOrDiscount($rule, 'surcharge');
+
+        }
+
+
+    }
+
+    /**
+     * @param $rules
+     * @return void
+     */
+    public static function discount($rules)
+    {
+        foreach ($rules as $rule) {
+            if (empty($rule['filters']['discount_or_surcharge_amount'])) {
+                continue;
+            }
+            self::setSurchargeOrDiscount($rule, 'discount');
+
+        }
+    }
+
+    /**
+     * @param $rule
+     * @param $type
+     * @return void
+     */
+    public static function setSurchargeOrDiscount($rule, $type)
+    {
+        if ($rule['apply_to'] == "cart") {
+
+            if (self::fallInFilters(self::$shippingRulesFilterDetail['cart'], $rule)) {
+
+                self::$shippingRulesByType[$type]['cart'][] = $rule['filters']['discount_or_surcharge_amount'];
+            }
+
+        } else {
+
+            foreach (self::$shippingRulesFilterDetail['shipment'] as $locID => $shipmentDetail) {
+                if (self::fallInFilters($shipmentDetail, $rule)) {
+                    self::$shippingRulesByType[$type]['shipment'][$locID][] = $rule['filters']['discount_or_surcharge_amount'];
+                }
+            }
+
+        }
+    }
+
+    /**
+     * @param $rules
+     * @return void
+     */
+    public static function overrideRates($rules)
+    {
+        foreach ($rules as $rule) {
+            $label = $rule['filters']['display_as'] ?? "Flat Rate";
+            $rate = $rule['filters']['flat_rate'] ?? 0;
+            $description = $rule['filters']['description'] ?? "";
+            $suppressRates = $rule['filters']['suppress_rate'] ?? false;
+
+            if ($rule['apply_to'] == "cart") {
+
+                if (self::fallInFilters(self::$shippingRulesFilterDetail['cart'], $rule)) {
+                    self::$shippingRulesByType['overriderates']['cart'][] = shopifyServicesArray($label, $rate, self::$currency, $description, false);
+
+                    if (empty(self::$shippingRulesByType['suppressRates']['cart'])) {
+                        self::$shippingRulesByType['suppressRates']['cart'] = $suppressRates;
+                    }
+                }
+
+            } else {
+                foreach (self::$shippingRulesFilterDetail['shipment'] as $locID => $shipmentDetail) {
+                    if (self::fallInFilters($shipmentDetail, $rule)) {
+                        self::$shippingRulesByType['overriderates']['shipment'][$locID][] = shopifyServicesArray($label, $rate, self::$currency, $description, false);
+
+                        if (empty(self::$shippingRulesByType['suppressRates']['shipment'][$locID])) {
+                            self::$shippingRulesByType['suppressRates']['shipment'][$locID] = $suppressRates;
+                        }
+                    }
+                }
+
+            }
+        }
+
+    }
+
+
+    /**
+     * @param $detail
+     * @param $rule
+     * @return bool
+     */
+    public static function fallInFilters($detail, $rule)
+    {
+        $anyFilterApplied = false;
+        $detail['tags'] = array_filter($detail['tags']);
+        $detail['vendor'] = array_filter($detail['vendor']);
+        $filters = $rule['filters'];
+
+        $betweenFilters = [
+            'filter_by_price_check' => ['from' => 'filter_by_price_from', 'to' => 'filter_by_price_to', 'match' => 'price'],
+            'filter_by_quantity_check' => ['from' => 'filter_by_quantity_from', 'to' => 'filter_by_quantity_to', 'match' => 'quantity'],
+            'filter_by_weight_check' => ['from' => 'filter_by_weight_from', 'to' => 'filter_by_weight_to', 'match' => 'weight'],
+        ];
+
+        $stringMatchFilters = [
+            'filter_by_product_tag_check' => ['index' => 'filter_by_product_tag_value', 'match' => 'tags'],
+            'filter_by_vendor_check' => ['index' => 'filter_by_vendor_value', 'match' => 'vendor']
+        ];
+
+        foreach ($betweenFilters as $filterKey => $filter) {
+            if (!empty($filters[$filterKey])) {
+                $anyFilterApplied = true;
+
+                $from = $filters[$filter['from']] ?? null;
+                $to = $filters[$filter['to']] ?? null;
+                $match = $detail[$filter['match']] ?? null;
+
+                if (blank($from) || blank($to) || blank($match)) {
+                    return false;
+                }
+
+                if ($match >= $from && $match < $to) {
+                    continue;
+                } else {
+                    // Not matching enabled filter criteria, so we don't have to apply any other filter to check the rule
+                    return false;
+                }
+
+            }
+        }
+
+        /*
+         * Matching string comparison filters*/
+        foreach ($stringMatchFilters as $filterKey => $filter) {
+
+            if (!empty($filters[$filterKey])) {
+                $anyFilterApplied = true;
+
+                $index = $filters[$filter['index']] ?? null;
+                $match = $detail[$filter['match']] ?? null;
+
+                if (blank($index) || blank($match) || !is_array($match)) {
+                    return false;
+                }
+
+                if (in_array($index, $match)) {
+                    continue;
+                } else {
+                    // Not matching enabled filter criteria, so we don't have to apply any other filter to check the rule
+                    return false;
+                }
+
+            }
+
+        }
+
+        // it means that it has passed every check if any of the filter was true
+        // if no filter was enabled in that rule then we will pass false to not apply that filter
+        return $anyFilterApplied;
+
+    }
+
+    /**
+     * @param $price
+     * @param $priceArr
+     * @return float|int
+     */
+    public static function getSurchargeOrDiscPriceFromArr($price, $priceArr)
+    {
+        $totalPrice = 0;
+
+        foreach ($priceArr as $value) {
+            if (strrchr($value, "%")) {
+
+                $percentageAmount = (float)str_replace("-", "", $value);
+                $amount = (float)$price / 100 * $percentageAmount;
+
+            } else {
+                $amount = (float)$value;
+            }
+
+
+            $totalPrice = $totalPrice + $amount;
+        }
+
+        return $totalPrice;
+
+    }
+
+    /**
+     * @param $overrideRates
+     * @return array
+     */
+    public static function convertCartOverideRatesToCents($overrideRates)
+    {
+
+        foreach ($overrideRates as $key => $overrideRate) {
+            $overrideRates[$key]['total_price'] = numberFormat(convertDolsToCents($overrideRate['total_price']));
+        }
+        return $overrideRates;
+
+    }
+
+
+}
+
