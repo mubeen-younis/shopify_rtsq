@@ -62,10 +62,10 @@ function ConnectionSettings() {
     return connectionSettings ? (
         <Fragment>
             <Banner status="info">
-                <b>Note!</b> You must have Polaris account to use this
-                application. If you do not have one, contact Polaris at
-                800-409-2269, or request that someone contact you by filling out
-                this{" "}
+                <b>Note!</b> You must have Central Transport account to use this
+                application. If you do not have one, contact Central Transport
+                at 800-409-2269, or request that someone contact you by filling
+                out this{" "}
                 <a
                     href="https://www.polaristransport.com/en/open-an-account.php"
                     target="_blank"
@@ -79,8 +79,8 @@ function ConnectionSettings() {
             <div className={"row align-items-center mt-3"}>
                 <div style={{ marginLeft: "2rem" }}>
                     <Thumbnail
-                        source="../../images/polaris.png"
-                        alt="Polaris"
+                        source="../../images/ct.png"
+                        alt="Central Transport"
                         size="large"
                     />
                 </div>
@@ -138,12 +138,12 @@ function ConnectionSettings() {
                                 primary
                                 id="chr_test"
                                 onClick={() => {
-                                    setLoaderId("polaris_test");
+                                    setLoaderId("ct_test");
                                     handleSubmit(1);
                                 }}
                                 loading={
                                     alertMessageType === "loading" &&
-                                    loaderId === "polaris_test"
+                                    loaderId === "ct_test"
                                 }
                             >
                                 Test Connection
@@ -158,14 +158,14 @@ function ConnectionSettings() {
                             </span>
                             <Button
                                 primary
-                                id="polaris_save"
+                                id="ct_save"
                                 onClick={() => {
-                                    setLoaderId("polaris_save");
+                                    setLoaderId("ct_save");
                                     handleSubmit(null);
                                 }}
                                 loading={
                                     alertMessageType === "loading" &&
-                                    loaderId === "polaris_save"
+                                    loaderId === "ct_save"
                                 }
                             >
                                 Save Settings

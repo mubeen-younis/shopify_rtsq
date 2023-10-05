@@ -39,7 +39,7 @@ class CentralTransport extends CarrierProviders
     public static function saveConnectionSettings($request)
     {
         if (isset($request['testType']) && $request['testType'] == Constant::TEST_TYPE) {
-            return PolarisTestConnection::testConnection($request);
+            return CentralTransportConnection::testConnection($request);
         }
         // Removing Extra data from request
         $toRemoveKeys = removeCommonKeys();
@@ -58,7 +58,7 @@ class CentralTransport extends CarrierProviders
      */
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
-        return (new PolarisCompileQuotes())->getQuotesRequest($provSett, $objectData);
+        return (new CentralTransportCompileQuotes())->getQuotesRequest($provSett, $objectData);
     }
 
     /**
@@ -69,7 +69,7 @@ class CentralTransport extends CarrierProviders
      */
     public static function getProviderRatesResponse($response, $providerId, $objectData)
     {
-        return PolarisCompileResults::getRatesResponse($response, $providerId, $objectData);
+        return CentralTransportCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
 
@@ -102,7 +102,7 @@ class CentralTransport extends CarrierProviders
     {
         return array_merge(self::getProvidersCommonQuoteSettings(),
             array(
-                'label_as' => 'Polaris',
+                'label_as' => 'Central Transport',
                 'show_delivery_estimate' => true,
                 'always_quote_lift_gate_delivery' => false,
                 'offer_lift_gate_delivery' => false,

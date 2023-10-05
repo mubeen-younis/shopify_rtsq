@@ -236,6 +236,17 @@ class Endpoints
         return 'ws001.eniture.com/index.php';
     }
 
+    /**
+     * @return string
+     */
+    public static function getCentralTransportEndpoint()
+    {
+        if (App::environment('local', 'staging')) {
+            return self::$wsQaEndpoint;
+        }
+        return 'ws001.eniture.com/index.php';
+    }
+
     public static function smartyEndpoint()
     {
         return 'https://api.smartystreets.com/street-address';

@@ -159,6 +159,28 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             }}
                         />
 
+<FormLayout>
+                        <TextField
+                            label="Fulfillment offset days"
+                            type="text"
+                            helpText="The number of days the ship date needs to be moved to allow for the processing of
+							the order."
+                            placeholder="Fulfillment Offset days e.g. 2"
+                            value={state.fulfillment_offset_days}
+                            min={1}
+                            max={8}
+                            disabled={state.delivery_estimate_options === 1}
+                            onChange={(val) => {
+                                if (nonNegaiveValue(val))
+                                    handleChange(
+                                        val,
+                                        "fulfillment_offset_days"
+                                    );
+                            }}
+                        />
+
+
+
                         <Stack vertical>
                             <Stack.Item>
                                 <label className="Polaris-Label__Text">

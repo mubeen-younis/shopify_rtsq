@@ -36,9 +36,9 @@ class CentralTransportConnection
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
         $providerResp = jsonDecode($providerResp['response'], true);
-        Log::info('Polaris Transport Test Request ' . jsonEncode($request));
-        Log::info('Polaris Transport Test Response ' . jsonEncode($providerResp));
-        if ((isset($providerResp['severity']) && $providerResp['severity']=="ERROR") || blank($providerResp)) {
+        Log::info('CentralTransport Transport Test Request ' . jsonEncode($request));
+        Log::info('CentralTransport Transport Test Response ' . jsonEncode($providerResp));
+        if ((isset($providerResp['severity']) && $providerResp['severity'] == "ERROR") || blank($providerResp)) {
             $message = /*$providerResp['Message'] ??*/
                 Constant::INVALID_CREDS_MSG;
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
@@ -52,7 +52,7 @@ class CentralTransportConnection
      */
     public static function getRequest($params)
     {
-        $endPoint = self::$protocol . Endpoints::getPolarisEndpoint();
+        $endPoint = self::$protocol . Endpoints::getCentralTransportEndpoint();
         $data = self::getRequestParams($params);
         $requestData = http_build_query($data);
         return ['endpoint' => $endPoint,
@@ -65,7 +65,6 @@ class CentralTransportConnection
     }
 
 
-
     /**
      * @param $params
      * @param $type
@@ -76,10 +75,11 @@ class CentralTransportConnection
         return [
             'sever_name' => $params['store_url'] ?? '',
             'dont_auth' => '1',
-            'carrierName' => 'polarisTransport',
+            'carrierName' => 'centralTransport',
             'platform' => 'Shopify',
             'carrier_mode' => 'test',
-            'apiKey' => $params['api_key'] ?? '',
+            'accessCode' => $params['access_code'] ?? '',
+            'customerNumber' => $params['customer_number'] ?? '',
         ];
     }
 }

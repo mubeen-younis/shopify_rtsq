@@ -91,7 +91,7 @@ class CentralTransportCompileResults extends CentralTransport
         Log::info('Polaris Rates Response: Provider Id : ' . $providerId . ' Response : ' . jsonEncode($originsRatesresponse));
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
-        $this->currency = $objectData['currency'] ?? 'USD';
+        $this->currency = 'USD';
         $quoteSettings = optional(QuoteSettings::getQuoteSettingsByInsId($providerId))->toArray();
         if (blank($quoteSettings)) {
             return [];
@@ -128,14 +128,13 @@ class CentralTransportCompileResults extends CentralTransport
                 return [];
             }
 
+
             $this->lfgStatus = isset($xmlResponse->liftGateStatus) && $xmlResponse->liftGateStatus == "l" ? True : false;
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $this->orderWidgetDetails[$locId] = $originAndItems;
 
             // Checking if no rates returned
-            $ratesResponse[] = optional($xmlResponse)->q->ClassRateResponse ?? null;
-            $this->currency = optional($xmlResponse)->q->ClassRateResponse->Currency ?? $this->currency;
-
+            $ratesResponse[] = optional($xmlResponse)->q ?? null;
 
             $params = [];
 
@@ -188,21 +187,21 @@ class CentralTransportCompileResults extends CentralTransport
              * We have added a fail-safe condition here if in case the base charge is less than zero
              * */
 
-            if (isset($service->Base_Charge) && $service->Base_Charge <= 0) {
+            if (isset($service->RateTotal) && $service->RateTotal <= 0) {
                 return [];
             }
 
-            $additionalCharges = $service->Additional_Services ?? [];
+            $additionalCharges = optional($service)->Details->DetailLine ?? [];
 
-            $liftgate = $this->getAdditionalCharge('LIFTGATE ON DELIVERY', $additionalCharges);
+            $liftgate = $this->getAdditionalCharge('10018', $additionalCharges);
 
             // if the inside delivery is enabled and API returned the inside delivery rates
             $insideDeliveryCharge = 0;
             if ($this->insideDeliveryAsOption) {
-                $insideDeliveryCharge = $this->getAdditionalCharge('INSIDE DELIVERY', $additionalCharges);
+                $insideDeliveryCharge = $this->getAdditionalCharge('10002', $additionalCharges);
             }
 
-            $price = $this->currencyFilter($service->Total_Charge);
+            $price = $this->currencyFilter($service->RateTotal);
 
             //Price without lift-gate and inside delivery charge
             $priceWithoutAccessorialFee = $price - $liftgate - $insideDeliveryCharge;
@@ -210,7 +209,7 @@ class CentralTransportCompileResults extends CentralTransport
 
             // Price With Liftgate
             $priceWithLfg = $priceWithoutAccessorialFee + $liftgate;
-            $serviceType = "polaris";
+            $serviceType = "centralTransport";
             $this->transit = $this->getDeliveryEstimates($service);
             $this->label = $this->quoteSettings['label_as'] ?? Constant::LTL_MULTI_LABEL;
 
@@ -459,7 +458,7 @@ class CentralTransportCompileResults extends CentralTransport
     public function getAdditionalCharge($type, $charges)
     {
         $charge = array_filter($charges, function ($ar) use ($type) {
-            return ($ar->Charge == $type && !empty($ar->Charge_Amount) && is_string($ar->Charge_Amount));
+            return ($ar->ChargeTypeKey == $type && !empty($ar->Charge) && is_string($ar->Charge));
         });
 
         if (!empty($charge)) {
@@ -467,7 +466,7 @@ class CentralTransportCompileResults extends CentralTransport
             $charge = current($charge);
 
             // Remove the dollar sign ($)
-            return $this->currencyFilter($charge->Charge_Amount);
+            return $this->currencyFilter($charge->Charge);
         }
 
         return 0;
@@ -491,7 +490,50 @@ class CentralTransportCompileResults extends CentralTransport
         return $filtered;
     }
 
+    /**
+     * @param $servicePrice
+     * @param $lfgPrice
+     * @param $insidePrice
+     * @return mixed
+     */
+    protected function getPricewdLfgAndInside($servicePrice, $lfgPrice, $insidePrice)
+    {
+        $servicePrice = ($this->lfgAsOptionEnable == 1 && !empty($lfgPrice)) ?
+            $servicePrice - $lfgPrice : $servicePrice;
+        $servicePrice = ($this->insideDeliveryAsOption == 1 && !empty($insidePrice)) ?
+            $servicePrice - $insidePrice : $servicePrice;
 
+        return $servicePrice;
+    }
+
+    /**
+     * @param $ratesResponse
+     * @return string
+     */
+    public function getDeliveryEstimates($ratesResponse)
+    {
+        /**
+         * Delivery estimation changed to date from days count
+         *
+         *
+         * delivery_estimate_options == 1 means Don't display delivery estimates.
+         * delivery_estimate_options == 2 means Display estimated number of days.
+         * delivery_estimate_options == 3 means Display estimated delivery date.
+         */
+        try {
+            $deliveryEstimates = '';
+            if ($this->quoteSettings['delivery_estimate_options'] == 3) {
+                $deliveryEstimates = " (" . Constant::DELIVERY_DATE_LABEL . " " . date('m-d-Y', strtotime($ratesResponse->deliveryDate)) . ")";
+
+            } elseif ($this->quoteSettings['delivery_estimate_options'] == 2) {
+                $deliveryEstimates = " (" . Constant::DELIVERY_DAYS_LABEL . " " . $ratesResponse->totalTransitTimeInDays . ")";
+            }
+            return $deliveryEstimates;
+        } catch (\Exception $exception) {
+            return "";
+        }
+
+    }
 
 
 }

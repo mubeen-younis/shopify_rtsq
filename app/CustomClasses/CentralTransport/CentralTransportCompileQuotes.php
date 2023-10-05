@@ -52,16 +52,15 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
         (self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
         self::$insideDeliveryAsOption = !empty(self::$quoteSettings) &&
         self::$quoteSettings['inside_delivery_as_option'] ? true : false;
-        $endPoint = self::$protocol . Endpoints::getPolarisEndpoint();
+        $endPoint = self::$protocol . Endpoints::getCentralTransportEndpoint();
         $data = array(
-            'apiKey' => $connectionSettings['api_key'] ?? '',
+            'accessCode' => $connectionSettings['access_code'] ?? '',
+            'customerNumber' => $connectionSettings['customer_number'] ?? '',
             'dont_auth' => '1',
             'platform' => 'shopify',
-            'carrierName' => 'polarisTransport',
+            'carrierName' => 'centralTransport',
             'carrier_mode' => 'pro',
-            'residentialDelivery' => self::$isResidential ? 'Y' : 'N',
-            'lifgateDelivery' => self::$isLiftgateEnabled ? 'Y' : 'N',
-            'insideDelivery' => self::$insideDeliveryAsOption ? 'Y' : 'N',
+
             'senderCity' => $locationInfo['city'] ?? '',
             'senderState' => $locationInfo['state'] ?? '',
             'senderZip' => $locationInfo['zip_code'] ?? '',
@@ -75,9 +74,9 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
             'receiverCountryCode' => !empty(self::$destination['country']) ? self::getCountryCode(self::$destination['country']) : '',
             'shipmentDate' => date("d/m/Y"),
             'commdityDetails' => self::getCommodityDetails($itemsArr, $locId),
+            'accessorial' => self::getAccessorialArray(),
             'unique_key' => md5(time()),
             'serverName' => self::$shop,
-            'hazmat' => self::$isHazardous ? 'Y' : 'N',
         );
 
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
@@ -93,7 +92,8 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
         if (isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit'])) {
             $data['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
         }
-        Log::info('Polaris Request ' . jsonEncode($data));
+
+        Log::info('Central Transport Request ' . jsonEncode($data));
         return CarrierProviders::getRequestArray($endPoint, $data, []);
 
 
@@ -127,6 +127,7 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
                 }
             }
         }
+
         return $lineItems;
 
     }
@@ -158,6 +159,32 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
             $packedItemsInBoxes[$key]['price'] = $totalLineItemPriceInBox;
         }
         return $packedItemsInBoxes;
+    }
+
+
+    /**
+     * @return array
+     */
+    public static function getAccessorialArray()
+    {
+        $accsArr = [];
+        if (self::$isLiftgateEnabled) {
+            $accsArr['LIFTGATE'] = "LIFTGATE";
+        }
+        if (self::$insideDeliveryAsOption) {
+            $accsArr['INSIDEDELIVERY'] = "INSIDEDELIVERY";
+
+        }
+        if (self::$isResidential) {
+            $accsArr['RESIDENTIALPICKUPDELIVERY'] = "RESIDENTIALPICKUPDELIVERY";
+
+        }
+
+        if (self::$isHazardous) {
+            $accsArr['HAZARDOUSMATERIALS'] = "HAZARDOUSMATERIALS";
+
+        }
+        return $accsArr;
     }
 
     /**
