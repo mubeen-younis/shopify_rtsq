@@ -423,8 +423,12 @@ class Boxing
                 /*
                  * If item ship as ==0
                  * Means ON product settings customer havent selected item
-                 * as ship own package or ship as multi pacakage*/
-                if ($item['item_ship_as'] == 0) {
+                 * as ship own package or ship as multi pacakage
+                 * Added a new change for ticket#
+                 * */
+                if ($item['item_ship_as'] == 3 && count($itemsDetail) < 2) {
+                    $this->setOwnPackagedItem($item, $locId, '', $canadaPostRequest);
+                } elseif ($item['item_ship_as'] == 0) {
                     $productSettingsId = $item['id'];
                     $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
                     /*
@@ -549,11 +553,11 @@ class Boxing
             $itemDetail = $boxDetail;
             $itemDetail['id'] = $item['id'] ?? '';
             $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
-             /*
-              * Date: Jul 31
-              * Bug: Adding multiple items in finalboxes array in case of canada post enabled
-              * Ticket# 1792031587
-              * Now we have added a parameter of canada post and when it is enabled we are only passing items in that array*/
+            /*
+             * Date: Jul 31
+             * Bug: Adding multiple items in finalboxes array in case of canada post enabled
+             * Ticket# 1792031587
+             * Now we have added a parameter of canada post and when it is enabled we are only passing items in that array*/
 
             if ($canadaPostRequest) {
                 $this->finalBoxesForWs[$locId]['canada_post']['boxes'][] = $detail;

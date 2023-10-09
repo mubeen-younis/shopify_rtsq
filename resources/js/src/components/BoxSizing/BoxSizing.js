@@ -413,7 +413,7 @@ const BoxSizing = () => {
                                 <Stack.Item>
                                     <RadioButton
                                         label="Maximize space utilization"
-                                        helpText="Will utilize maximum space from the box during packaging."
+                                        helpText="Prioritizes the choice of box(es) to minimize the amount of unused space."
                                         checked={
                                             state?.opt_mode ===
                                             "bins_utilization"
@@ -429,7 +429,7 @@ const BoxSizing = () => {
                                     />
                                     <RadioButton
                                         label="Minimize the number of packages"
-                                        helpText="Minimize the number of packages made during packaging."
+                                        helpText="Use the fewest number of boxes for the packaging solution."
                                         id="bins_number"
                                         name="opt_mode"
                                         checked={

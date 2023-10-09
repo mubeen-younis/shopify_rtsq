@@ -178,7 +178,7 @@ class ImportProducts
                 }
                 if ($itemShipAsIndex != -1) {
                     $itemShipAs = trim($this->getIndexValue($line, $itemShipAsIndex));
-                    $filteredArray['item_ship_as'] = !empty($itemShipAs) && $itemShipAs == 1 ? 1 : ($itemShipAs == 2 ? 2 : 0);
+                    $filteredArray['item_ship_as'] = !empty($itemShipAs) && $itemShipAs == 1 ? 1 : ($itemShipAs == 2 ? 2 : ($itemShipAs == 3 ? 3 : 0));
                 }
                 if ($allowVerticallyIndex != -1) {
                     $allowVertically = trim($this->getIndexValue($line, $allowVerticallyIndex));
