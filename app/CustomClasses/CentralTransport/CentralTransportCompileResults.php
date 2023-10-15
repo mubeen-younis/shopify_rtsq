@@ -132,7 +132,7 @@ class CentralTransportCompileResults extends CentralTransport
             $this->lfgStatus = isset($xmlResponse->liftGateStatus) && $xmlResponse->liftGateStatus == "l" ? True : false;
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $this->orderWidgetDetails[$locId] = $originAndItems;
-
+            $ratesResponse = [];
             // Checking if no rates returned
             $ratesResponse[] = optional($xmlResponse)->q ?? null;
 

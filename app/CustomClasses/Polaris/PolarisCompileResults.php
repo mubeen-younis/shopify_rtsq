@@ -131,7 +131,7 @@ class PolarisCompileResults extends Polaris
             $this->lfgStatus = isset($xmlResponse->liftGateStatus) && $xmlResponse->liftGateStatus == "l" ? True : false;
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $this->orderWidgetDetails[$locId] = $originAndItems;
-
+            $ratesResponse=[];
             // Checking if no rates returned
             $ratesResponse[] = optional($xmlResponse)->q->ClassRateResponse ?? null;
             $this->currency = optional($xmlResponse)->q->ClassRateResponse->Currency ?? $this->currency;

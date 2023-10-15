@@ -64,14 +64,9 @@ function ConnectionSettings() {
             <Banner status="info">
                 <b>Note!</b> You must have Central Transport account to use this
                 application. If you do not have one, contact Central Transport
-                at 800-409-2269, or request that someone contact you by filling
-                out this{" "}
-                <a
-                    href="https://www.polaristransport.com/en/open-an-account.php"
-                    target="_blank"
-                    rel="noreferrer"
-                >
-                    form
+                at (586) 467-1900, or Email{" "}
+                <a href="mailto:cs.ratequotes@centraltransport.com">
+                    cs.ratequotes@centraltransport.com
                 </a>
                 .
             </Banner>
@@ -79,7 +74,7 @@ function ConnectionSettings() {
             <div className={"row align-items-center mt-3"}>
                 <div style={{ marginLeft: "2rem" }}>
                     <Thumbnail
-                        source="../../images/ct.png"
+                        source="../../images/ctii.png"
                         alt="Central Transport"
                         size="large"
                     />
