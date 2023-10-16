@@ -64,7 +64,7 @@ function ConnectionSettings() {
             <Banner status="info">
                 <b>Note!</b> You must have Central Transport account to use this
                 application. If you do not have one, contact Central Transport
-                at (586) 467-1900 or
+                at (586) 467-1900 or{" "}
                 <a
                     href="https://www.centraltransport.com/company/my-central-account"
                     target="_blank"
