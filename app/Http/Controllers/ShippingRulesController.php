@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\PackagingCache;
+use App\Models\ShippingRule;
+use Illuminate\Contracts\Routing\ResponseFactory;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+
+
+class ShippingRulesController extends Controller
+{
+    public $storeId;
+
+    /**
+     * @param Request $request
+     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     */
+    public function getShippingRules(Request $request)
+    {
+        $this->storeId = $request->store_id;
+        $shippingRules = ShippingRule::getStoreShippingRules($this->storeId);
+        return responseContent(arrayOfResponse(false, '', [
+            'shippingRules' => $shippingRules]));
+    }
+
+
+    /**
+     * @param Request $request
+     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     */
+    public function addOrUpdateShippingRule(Request $request)
+    {
+        $response = ShippingRule::addOrUpdateShippingRule($request->all());
+        return responseContent($response);
+    }
+
+
+    /**
+     * @param Request $request
+     * @return ResponseFactory|Response
+     */
+    public function getShippingRuleDetail(Request $request)
+    {
+        $shippingRuleDetail = ShippingRule::getShipRuleDetailByUuid($request->shippingRule_uuid);
+        if (blank($shippingRuleDetail)) {
+            return responseContent(arrayOfResponse(true, 'Shipping rule not found'));
+        }
+        $filteredSettings = jsonDecode($shippingRuleDetail['filter_settings'], true);
+
+        $shippingRuleDetail = array_merge($shippingRuleDetail, $filteredSettings);
+        unset($shippingRuleDetail['filter_settings']);
+        unset($shippingRuleDetail['store_id']);
+
+        return responseContent(arrayOfResponse(false, '', ['shipping_rule_detail' => $shippingRuleDetail]));
+    }
+
+
+    /**
+     * @param Request $request
+     * @return ResponseFactory|Response
+     */
+    public function deleteShippingRule(Request $request)
+    {
+        $boxDetail = ShippingRule::deleteShippingRuleByUuid($request->shippingRule_uuid);
+        //Removing all cached response of store from DB
+        PackagingCache::deleteAllPackingCacheOfStore($request['store_id'] ?? "");
+        return responseContent($boxDetail);
+    }
+
+
+    /**
+     * @param Request $request
+     * @return ResponseFactory|Response
+     */
+    public function updateBoxStatus(Request $request)
+    {
+        $response = ShippingRule::updateShippingRuleStatus($request->shippingRule_uuid, $request->available);
+        //Removing all cached response of store from DB
+        PackagingCache::deleteAllPackingCacheOfStore($request['store_id'] ?? "");
+        return responseContent($response);
+    }
+
+
+}

@@ -37,6 +37,8 @@ trait OrderWidgetHelperTrait
         if (isset($origin['is_hazardous']) && $origin['is_hazardous'] == true) {
             $textString .= $this->getHazmatString();
         }
+
+        
         return $textString;
     }
 

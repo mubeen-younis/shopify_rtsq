@@ -12,6 +12,7 @@ import {
     DomainNewMajor,
     AddProductMajor,
     AppExtensionMinor,
+    CartMajor,
 } from "@shopify/polaris-icons";
 import { useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
@@ -54,6 +55,11 @@ const Sidebar = (props) => {
                 label: "Address Type Settings",
                 url: "/rad?" + shopifyRequestParams,
                 icon: UpdateInventoryMajor,
+            },
+            {
+                label: "Shipping Rules",
+                url: "/shipping_rules?" + shopifyRequestParams,
+                icon: CartMajor,
             },
             {
                 label: "Box Sizes",
