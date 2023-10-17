@@ -6,22 +6,8 @@ namespace App\CustomClasses\CentralTransport;
 
 use App\Constants\Constant;
 use App\CustomClasses\CarrierProviders;
-use App\CustomClasses\Fedex\FedexCompileOrderWidget;
-use App\CustomClasses\Polaris\PolarisCompileQuotes;
-use App\CustomClasses\Polaris\PolarisCompileResults;
-use App\CustomClasses\Polaris\PolarisOrderWidget;
-use App\CustomClasses\Polaris\PolarisTestConnection;
-use App\CustomClasses\RANDL\RANDLCompileQuotes;
-use App\CustomClasses\RANDL\RANDLCompileResults;
-use App\CustomClasses\RANDL\RANDLOrderWidget;
-use App\CustomClasses\RANDL\RANDLTestConnection;
 use App\Models\InstalledProviders;
 use App\Models\QuoteSettings;
-use App\Models\Store;
-use Illuminate\Contracts\Routing\ResponseFactory;
-use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\URL;
 
 class CentralTransport extends CarrierProviders
 {
@@ -80,7 +66,7 @@ class CentralTransport extends CarrierProviders
      */
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return PolarisOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
+        return CentralTransportOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
     }
 
     /**
@@ -90,7 +76,7 @@ class CentralTransport extends CarrierProviders
      */
     public static function getProviderOrderDetails($shipments, $extraParams)
     {
-        return PolarisOrderWidget::formatOrderDetail($shipments, $extraParams);
+        return CentralTransportOrderWidget::formatOrderDetail($shipments, $extraParams);
 
     }
 

@@ -4,7 +4,6 @@
 namespace App\CustomClasses\CentralTransport;
 
 use App\Constants\Constant;
-use App\CustomClasses\Polaris\Polaris;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\QuoteSettings;
 use Illuminate\Support\Facades\Log;
@@ -75,7 +74,7 @@ class CentralTransportCompileResults extends CentralTransport
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception $exception) {
-            Log::info('Exception on compiling Polaris Ltl Rates ' . jsonEncode($exception->getTrace()));
+            Log::info('Exception on compiling CentralTransport Ltl Rates ' . jsonEncode($exception->getTrace()));
             return [];
         }
     }
@@ -88,7 +87,7 @@ class CentralTransportCompileResults extends CentralTransport
      */
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
-        Log::info('Polaris Rates Response: Provider Id : ' . $providerId . ' Response : ' . jsonEncode($originsRatesresponse));
+        Log::info('CentralTransport Rates Response: Provider Id : ' . $providerId . ' Response : ' . jsonEncode($originsRatesresponse));
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->currency = 'USD';
@@ -117,7 +116,7 @@ class CentralTransportCompileResults extends CentralTransport
 
 
         foreach ($originsRatesresponse as $locId => $xmlResponse) {
-            Log::info('Polaris Rates Response : Provider ' . $providerId . ' Response ' . $xmlResponse);
+            Log::info('CentralTransport Rates Response : Provider ' . $providerId . ' Response ' . $xmlResponse);
 
             $xmlResponse = jsonDecode($xmlResponse);
 
@@ -147,7 +146,7 @@ class CentralTransportCompileResults extends CentralTransport
         }
 
 
-        // Checking if responses and groups are greater then 1 then treating as multi shipment
+        // Checking if responses and groups are greater than 1 then treating as multi shipment
         if ($this->isMultiShipment && count($groups) > 1) {
             $this->rates = $this->sumServiceRatesForMultiSHip($groups);
         } else {
@@ -182,10 +181,6 @@ class CentralTransportCompileResults extends CentralTransport
         $this->priceDetails = [];
         $serviceArr = [];
         foreach ($ratesResponse as $index => $service) {
-            /*
-             * Ticket# 1915939120
-             * We have added a fail-safe condition here if in case the base charge is less than zero
-             * */
 
             if (isset($service->RateTotal) && $service->RateTotal <= 0) {
                 return [];
