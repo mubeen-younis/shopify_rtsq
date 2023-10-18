@@ -444,7 +444,7 @@ class Boxing
                      * as ship own package or ship as multi pacakage
                      * Added a new change for ticket#
                      * */
-                    if ($item['item_ship_as'] == 0) {
+                    if ($item['item_ship_as'] == 0 || $item['item_ship_as'] == 3) {
                         $productSettingsId = $item['id'];
                         $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
                         /*
