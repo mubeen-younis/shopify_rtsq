@@ -187,7 +187,7 @@ class SbsController extends Controller
             }
 
 
-            $multiBoxProductsArr[$index]['name'] = $name;
+            $multiBoxProductsArr[$index]['name'] = $name ?? "";
             $multiBoxProductsArr[$index]['sku'] = $variantDetail['sku'] ?? $prodSettings['sku'] ?? null;
             $multiBoxProductsArr[$index]['product_id'] = $prodSettings['id'];
             $multiBoxProductsArr[$index]['boxes'] = BoxSizes::getBoxesFromProductSettingsId($prodSettings['id']);

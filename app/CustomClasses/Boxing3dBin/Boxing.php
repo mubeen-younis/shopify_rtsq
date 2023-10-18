@@ -412,41 +412,58 @@ class Boxing
     public function getItems($itemsDetail, $locId, $canadaPostRequest = false)
     {
         $items = [];
+
+        /*
+         * Ticket#1679630086
+         * Added this conditon to check if item ship as 3
+         * Then we need to check if we have to go through packaging or not*/
+        $itemAloneForSbs = false;
         foreach ($itemsDetail as $item) {
-
-            if (($item['length'] == null || $item['length'] == 0) ||
-                ($item['width'] == null || $item['width'] == 0) ||
-                ($item['height'] == null || $item['height'] == 0)
-            ) {
-                $this->setOwnPackagedItem($item, $locId, 'weight_based', $canadaPostRequest);
-            } else {
-                /*
-                 * If item ship as ==0
-                 * Means ON product settings customer havent selected item
-                 * as ship own package or ship as multi pacakage
-                 * Added a new change for ticket#
-                 * */
-                if ($item['item_ship_as'] == 3 && count($itemsDetail) < 2) {
-                    $this->setOwnPackagedItem($item, $locId, '', $canadaPostRequest);
-                } elseif ($item['item_ship_as'] == 0) {
-                    $productSettingsId = $item['id'];
-                    $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
-                    /*
-                * If item ship as ==1
-                * Means ON product settings customer have selected item as own package
-                    */
-                } elseif ($item['item_ship_as'] == 1) {
-                    $this->setOwnPackagedItem($item, $locId, '', $canadaPostRequest);
-                    /*
-               * If item ship as ==2
-               * Means ON product settings customer have selected item as multi package
-                   */
-                } elseif ($item['item_ship_as'] == 2) {
-                    $this->setMultiPackagedItem($item, $locId, $canadaPostRequest);
-                }
-
+            if ($item['item_ship_as'] == 3) {
+                $itemAloneForSbs = true;
+                break;
             }
         }
+
+
+        if ($itemAloneForSbs && count($itemsDetail) < 2) {
+            $this->setOwnPackagedItem($item, $locId, '', $canadaPostRequest);
+        } else {
+            foreach ($itemsDetail as $item) {
+
+                if (($item['length'] == null || $item['length'] == 0) ||
+                    ($item['width'] == null || $item['width'] == 0) ||
+                    ($item['height'] == null || $item['height'] == 0)
+                ) {
+                    $this->setOwnPackagedItem($item, $locId, 'weight_based', $canadaPostRequest);
+                } else {
+                    /*
+                     * If item ship as ==0
+                     * Means ON product settings customer havent selected item
+                     * as ship own package or ship as multi pacakage
+                     * Added a new change for ticket#
+                     * */
+                    if ($item['item_ship_as'] == 0) {
+                        $productSettingsId = $item['id'];
+                        $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
+                        /*
+                    * If item ship as ==1
+                    * Means ON product settings customer have selected item as own package
+                        */
+                    } elseif ($item['item_ship_as'] == 1) {
+                        $this->setOwnPackagedItem($item, $locId, '', $canadaPostRequest);
+                        /*
+                   * If item ship as ==2
+                   * Means ON product settings customer have selected item as multi package
+                       */
+                    } elseif ($item['item_ship_as'] == 2) {
+                        $this->setMultiPackagedItem($item, $locId, $canadaPostRequest);
+                    }
+
+                }
+            }
+        }
+
 
         return $items;
     }
