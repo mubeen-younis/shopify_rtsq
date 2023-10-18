@@ -21,6 +21,7 @@ import UPSShipEngineQuoteSettings from "../components/installed_providers/UPSShi
 import RANDLQuoteSettings from "../components/installed_providers/RANDL/QuoteSettings";
 import PolarisQuoteSettings from "../components/installed_providers/Polaris/QuoteSettings";
 import XPOQuoteSettings from "../components/installed_providers/XPO/QuoteSettings";
+import CentralTransportQuoteSettings from "../components/installed_providers/CentralTransport/QuoteSettings";
 
 import SLUGS from "../Constants/constants";
 
@@ -85,6 +86,10 @@ const useLoadComponent = () => {
                     return <PolarisQuoteSettings {...componentProps} />;
                 case SLUGS.XPO_SLUG:
                     return <XPOQuoteSettings {...componentProps} />;
+                case SLUGS.CENTRAL_TRANSPORT_SLUG:
+                    return (
+                        <CentralTransportQuoteSettings {...componentProps} />
+                    );
                 default:
                     break;
             }
