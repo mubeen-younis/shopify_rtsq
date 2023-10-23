@@ -12,6 +12,7 @@ use App\CustomClasses\LtlCompileQuotes;
 class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
 {
     private static $truckloadCarriers;
+
     /**
      * If the parent class has a constructor, call it, otherwise do nothing.
      */
@@ -118,6 +119,13 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
 
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
         $requestData = array_merge($requestData, $cutOffDetails);
+
+        if (isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit'])) {
+            $requestData['handlingUnitWeight'] = self::$quoteSettings['weight_of_handling_unit'];
+        }
+        if (isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit'])) {
+            $requestData['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
+        }
 
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }

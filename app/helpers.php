@@ -161,6 +161,30 @@ if (!function_exists('numberFormat')) {
 
     }
 }
+if (!function_exists('numberFormatForCSV')) {
+    function numberFormatForCSV($number)
+    {
+        if (empty($number)) {
+            return $number;
+        }
+        try {
+            // Determine the number of decimal places
+            $decimalPlaces = strlen(substr(strrchr($number, "."), 1));
+
+            // Format the number accordingly
+            if ($decimalPlaces > 3) {
+                $formattedNumber = number_format($number, 3, '.');
+            } else {
+                $formattedNumber = number_format($number, 2, '.');
+            }
+
+            return $formattedNumber;
+        } catch (\Exception $exception) {
+            return $number;
+        }
+
+    }
+}
 if (!function_exists('removeHttp')) {
     function removeHttp($url)
     {
@@ -227,7 +251,7 @@ if (!function_exists('arrayKeyReplace')) {
     function arrayKeyReplace($item, $replaceWith, array $array)
     {
         foreach ($array as $key => $value) {
-            $array[$key][$replaceWith]=$value[$item];
+            $array[$key][$replaceWith] = $value[$item];
             unset($array[$key][$item]);
         }
         return $array;

@@ -5,6 +5,7 @@ namespace App\CustomClasses\Product;
 
 
 use App\Mail\ImportProductsConfirmationMail;
+use App\Mail\ImportProductsExceptionMail;
 use App\Models\ImportCsvFiles;
 use App\Models\Locations;
 use App\Models\ProductSettings;
@@ -77,6 +78,7 @@ class ImportProducts
             return true;
         } catch (\Exception $exception) {
             Log::info('Products Import Exception: UUID: ' . $uuid . ' Exception  ' . jsonEncode($exception));
+            $this->sendImportExceptionMail($exception->getMessage());
         }
     }
 
@@ -138,19 +140,19 @@ class ImportProducts
                 }
 
                 if ($lengthIndex != -1) {
-                    $filteredArray['length'] = $this->getIndexValue($line, $lengthIndex);
+                    $filteredArray['length'] = numberFormatForCSV($this->getIndexValue($line, $lengthIndex));
                 }
 
                 if ($widthIndex != -1) {
-                    $filteredArray['width'] = $this->getIndexValue($line, $widthIndex);
+                    $filteredArray['width'] = numberFormatForCSV($this->getIndexValue($line, $widthIndex));
                 }
 
                 if ($heightIndex != -1) {
-                    $filteredArray['height'] = $this->getIndexValue($line, $heightIndex);
+                    $filteredArray['height'] = numberFormatForCSV($this->getIndexValue($line, $heightIndex));
                 }
 
                 if ($weightIndex != -1) {
-                    $filteredArray['weight'] = $this->getIndexValue($line, $weightIndex);
+                    $filteredArray['weight'] = numberFormatForCSV($this->getIndexValue($line, $weightIndex));
                 }
 
                 if ($quoteMethodIndex != -1) {
@@ -318,6 +320,11 @@ class ImportProducts
     public function sendConfirmationMail()
     {
         Mail::to($this->recieverEmail)->send(new ImportProductsConfirmationMail());
+    }
+
+    public function sendImportExceptionMail($exceptionMessage)
+    {
+        Mail::to($this->recieverEmail)->send(new ImportProductsExceptionMail($exceptionMessage));
     }
 
 

@@ -163,31 +163,6 @@ function Settings(props) {
                 <DeliveryEstimateOptions {...props} />
                 <CutOffTime {...props} />
                 <LiftGate {...props} />
-
-                <Layout.AnnotatedSection
-                    title="Handling fee / markup"
-                    description={<p>{descriptions.handling_fee}</p>}
-                >
-                    <Card.Section>
-                        <FormLayout>
-                            <TextField
-                                label="Handling fee / markup"
-                                type="text"
-                                maxLength={5}
-                                helpText="Amount excluding tax. Enter an amount e.g 3.75, or a percentage, e.g, 5%.
-									Leave blank to disable."
-                                value={state.handling_fee}
-                                onChange={(e) => {
-                                    const re = /^-?\d*\.?\d{0,6}$/,
-                                        isValid = e.match(re) !== null;
-
-                                    if (isValid || e[e.length - 1] === "%")
-                                        handleChange(e, "handling_fee");
-                                }}
-                            />
-                        </FormLayout>
-                    </Card.Section>
-                </Layout.AnnotatedSection>
             </>
         )
     );
