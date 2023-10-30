@@ -1,0 +1,383 @@
+import { useState, useCallback, memo, Fragment, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import {
+    Form,
+    FormLayout,
+    TextField,
+    Banner,
+    Button,
+    Thumbnail,
+    Spinner,
+    Select,
+} from "@shopify/polaris";
+import { saveProviderConnectionSettings } from "../../../Actions/Providers";
+import { dispatchAlert } from "../../../Actions/Locations";
+import useSubmit from "../../../Hooks/useSubmit";
+import ShopifyShipping from "./ShopifyShipping";
+
+const shopifyShippingInitialState = {
+    discounts: {
+        domestic_services: {
+            "01_p": "42.0",
+            "13_p": "42.0",
+            "02_p": "42.0",
+            "12_p": "30.0",
+            "12_c": "10.63",
+            "03_p": "10.0",
+            "03_c": "7.57",
+        },
+        international_services: {
+            "07_p": "46.0",
+            "65_p": "46.0",
+            "08_p": "46.0",
+            "11_p": "13.0",
+            "11_c": "19.96",
+        },
+    },
+    shopify_plan: "1",
+};
+
+function ConnectionSettinngs() {
+    const [settingsState, setSettingsState] = useState({
+        rate_source: "2",
+        nickname: "",
+        account_number: "",
+        username: "",
+        password: "",
+        api_access_key: "",
+        ups_account_number: "",
+        ups_client_id: "",
+        ups_client_secret: "",
+    });
+
+    const [loaderId, setLoaderId] = useState("");
+    const [formType, setFormType] = useState(1);
+    const submitHandler = useSubmit();
+
+    const dispatch = useDispatch();
+    const { connectionSettings, providerRoute, alertMessageType, shopOrigin } =
+        useSelector((state) => state.app);
+
+    useEffect(() => {
+        if (connectionSettings) {
+            setSettingsState((prevState) => ({
+                ...prevState,
+                ...connectionSettings,
+            }));
+
+            setFormType(connectionSettings?.rate_source || 2);
+        }
+    }, [connectionSettings]);
+
+    const handleSubmit = useCallback(
+        (testType) => {
+            let data = {};
+            if (formType == 1) {
+                const {
+                    nickname,
+                    account_number,
+                    username,
+                    password,
+                    api_access_key,
+                } = settingsState;
+
+                data = {
+                    nickname,
+                    account_number,
+                    username,
+                    password,
+                    api_access_key,
+                    rate_source: "1",
+                };
+            } else {
+                const {
+                    ups_client_secret,
+                    ups_client_id,
+                    ups_account_number,
+                    nickname,
+                } = settingsState;
+
+                data = {
+                    nickname,
+                    ups_account_number,
+                    ups_client_id,
+                    ups_client_secret,
+                    rate_source: "2",
+                };
+            }
+            const { settings, error, message } = submitHandler(data, testType);
+
+            if (error) {
+                dispatch(dispatchAlert(true, message, "error"));
+
+                setTimeout(() => {
+                    dispatch(dispatchAlert(false, message, "error"));
+                }, 3000);
+                return;
+            }
+
+            dispatch(
+                saveProviderConnectionSettings(
+                    {
+                        ...connectionSettings,
+                        ...settings,
+                    },
+                    providerRoute?.route
+                )
+            );
+        },
+        [
+            formType,
+            submitHandler,
+            settingsState,
+            dispatch,
+            connectionSettings,
+            providerRoute?.route,
+        ]
+    );
+
+    const selectStyles = {
+        marginBottom: "20px !important",
+    };
+
+    const afterNickname = {
+        marginTop: "2em",
+    };
+
+    return connectionSettings ? (
+        <Fragment>
+            <Banner status="info">
+                <b>Note! </b>
+
+                <>
+                    You must have a UPS Small account to use this application.
+                    If you do not have one contact UPS at 800-742-5877 or{" "}
+                    <a
+                        href="www.ups.com/one-to-one/login"
+                        target="_blank"
+                        rel="noreferrer"
+                    >
+                        register online.
+                    </a>
+                </>
+            </Banner>
+            <br />
+            <div className={"row align-items-center mt-3"}>
+                <div
+                    style={{
+                        marginLeft: "2rem",
+                    }}
+                >
+                    <Thumbnail
+                        source="../../images/ups-small.png"
+                        alt="UPS Small"
+                        size="large"
+                    />
+                </div>
+            </div>
+            <br />
+            <Form onSubmit={handleSubmit}>
+                <FormLayout>
+                    <Select
+                        label="Source of UPS rates"
+                        value={settingsState.rate_source}
+                        options={[
+                            {
+                                label: "Legacy API",
+                                value: "1",
+                            },
+                            {
+                                label: "New API",
+                                value: "2",
+                            },
+                        ]}
+                        onChange={(value) => {
+                            setSettingsState({
+                                ...settingsState,
+                                rate_source: value,
+                            });
+                            setFormType(value);
+                        }}
+                        style={selectStyles}
+                    />
+
+                    <TextField
+                        value={settingsState.nickname}
+                        onChange={(value) =>
+                            setSettingsState({
+                                ...settingsState,
+                                nickname: value,
+                            })
+                        }
+                        label="Nickname"
+                        type="text"
+                        requiredIndicator
+                    />
+
+                    {formType == 1 && (
+                        <FormLayout>
+                            <div style={afterNickname}>
+                                <TextField
+                                    value={settingsState.account_number}
+                                    onChange={(value) =>
+                                        setSettingsState({
+                                            ...settingsState,
+                                            account_number: value,
+                                        })
+                                    }
+                                    label="Account number"
+                                    type="text"
+                                    requiredIndicator
+                                />
+                            </div>
+
+                            <FormLayout.Group condensed>
+                                <TextField
+                                    value={settingsState.username}
+                                    onChange={(value) =>
+                                        setSettingsState({
+                                            ...settingsState,
+                                            username: value,
+                                        })
+                                    }
+                                    label="Username"
+                                    type="text"
+                                    requiredIndicator
+                                />
+
+                                <TextField
+                                    value={settingsState.password}
+                                    onChange={(value) =>
+                                        setSettingsState({
+                                            ...settingsState,
+                                            password: value,
+                                        })
+                                    }
+                                    label="Password"
+                                    type="password"
+                                    requiredIndicator
+                                />
+                            </FormLayout.Group>
+
+                            <TextField
+                                value={settingsState.api_access_key}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        api_access_key: value,
+                                    })
+                                }
+                                label="API access key"
+                                type="text"
+                                requiredIndicator
+                            />
+                        </FormLayout>
+                    )}
+
+                    {formType == 2 && (
+                        <FormLayout>
+                            <div style={afterNickname}>
+                                <TextField
+                                    value={settingsState.ups_account_number}
+                                    onChange={(value) =>
+                                        setSettingsState({
+                                            ...settingsState,
+                                            ups_account_number: value,
+                                        })
+                                    }
+                                    label="Account number"
+                                    type="text"
+                                    maxLength={8}
+                                    requiredIndicator
+                                />
+                            </div>
+
+                            <TextField
+                                value={settingsState.ups_client_id}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        ups_client_id: value,
+                                    })
+                                }
+                                label="Client ID"
+                                type="text"
+                                maxLength={100}
+                                requiredIndicator
+                            />
+
+                            <TextField
+                                value={settingsState.ups_client_secret}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        ups_client_secret: value,
+                                    })
+                                }
+                                label="Client secret"
+                                type="text"
+                                maxLength={100}
+                                requiredIndicator
+                            />
+                        </FormLayout>
+                    )}
+
+                    <FormLayout.Group>
+                        <div
+                            style={{
+                                display: "flex",
+                                justifyContent: "flex-end",
+                                alignItems: "center",
+                                marginTop: "5px",
+                            }}
+                        >
+                            <Button
+                                primary
+                                id="ups_test"
+                                onClick={() => {
+                                    setLoaderId("ups_test");
+                                    handleSubmit(1);
+                                }}
+                                loading={
+                                    alertMessageType === "loading" &&
+                                    loaderId === "ups_test"
+                                }
+                            >
+                                Test Connection
+                            </Button>
+
+                            <span
+                                style={{
+                                    display: "inline-block",
+                                    width: "5px",
+                                }}
+                            >
+                                {" "}
+                            </span>
+                            <Button
+                                primary
+                                id="cdn_save"
+                                onClick={() => {
+                                    setLoaderId("ups_save");
+                                    handleSubmit(null);
+                                }}
+                                loading={
+                                    alertMessageType === "loading" &&
+                                    loaderId === "ups_save"
+                                }
+                            >
+                                Save Settings
+                            </Button>
+                        </div>
+                    </FormLayout.Group>
+                </FormLayout>
+            </Form>
+        </Fragment>
+    ) : (
+        <div style={{ textAlign: "center" }}>
+            <Spinner />
+        </div>
+    );
+}
+
+export default memo(ConnectionSettinngs);
