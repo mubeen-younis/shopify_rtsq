@@ -1,41 +1,36 @@
 import Service from "./Service";
 
-const ups = "UPS ",
-    prefix = "shopify_shipeng_ups_",
+const ups = "FedEx ",
+    prefix = "shopify_fedex_chr_",
     services = [
         {
-            label: ups + "Worldwide Express®",
-            index: prefix + "worldwide_express",
-            markup: prefix + "worldwide_express_mark",
+            label: ups + "International First",
+            index: prefix + "international_first",
+            markup: prefix + "international_first_mark",
         },
         {
-            label: ups + "Worldwide Expedited®",
-            index: prefix + "worldwide_expedited",
-            markup: prefix + "worldwide_expedited_mark",
+            label: ups + "International Priority Express",
+            index: prefix + "international_priority_express",
+            markup: prefix + "international_priority_express_mark",
         },
         {
-            label: ups + "Worldwide Saver®",
-            index: prefix + "worldwide_saver",
-            markup: prefix + "worldwide_saver_mark",
+            label: ups + "International Priority",
+            index: prefix + "international_priority",
+            markup: prefix + "international_priority_mark",
         },
         {
-            label: ups + "Standard®",
-            index: prefix + "standard_international",
-            markup: prefix + "standard_international_mark",
+            label: ups + "International Economy",
+            index: prefix + "international_economy",
+            markup: prefix + "international_economy_mark",
         },
         {
-            label: ups + "Ground® (International)",
-            index: prefix + "ground_international",
-            markup: prefix + "ground_international_mark",
-        },
-        {
-            label: ups + "Worldwide Express Plus®",
-            index: prefix + "worldwide_express_plus",
-            markup: prefix + "worldwide_express_plus_mark",
+            label: ups + "International Ground",
+            index: prefix + "international_ground",
+            markup: prefix + "international_ground_mark",
         },
     ];
 
-const InternationalServices = ({state, setQuoteSettingsState}) => (
+const InternationalServices = ({ state, setQuoteSettingsState }) => (
     <Service
         state={state}
         setQuoteSettingsState={setQuoteSettingsState}

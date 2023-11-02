@@ -19,20 +19,17 @@ const prefix = "shopify_fedex_chr_";
 
 export const markups = {
     [prefix + "ground_mark"]: "",
-    [prefix + "2nd_day_air_mark"]: "",
-    [prefix + "next_day_air_saver_mark"]: "",
-    [prefix + "next_day_air_mark"]: "",
-    [prefix + "standard_mark"]: "",
-    [prefix + "next_day_air_early_am_mark"]: "",
-    [prefix + "2nd_day_air_am_mark"]: "",
-    [prefix + "3_day_select_mark"]: "",
-    [prefix + "worldwide_express_mark"]: "",
-    [prefix + "worldwide_expedited_mark"]: "",
-    [prefix + "worldwide_saver_mark"]: "",
-    [prefix + "worldwide_express_plus_mark"]: "",
-    [prefix + "standard_international_mark"]: "",
-    [prefix + "ground_international_mark"]: "",
-    [prefix + "worldwide_express_plus_mark"]: "",
+    [prefix + "ground_home_delivery_mark"]: "",
+    [prefix + "first_overnight_mark"]: "",
+    [prefix + "priority_overnight_mark"]: "",
+    [prefix + "standard_overnight_mark"]: "",
+    [prefix + "express_saver_mark"]: "",
+    [prefix + "2_day_am_mark"]: "",
+    [prefix + "international_first_mark"]: "",
+    [prefix + "international_priority_express_mark"]: "",
+    [prefix + "international_priority_mark"]: "",
+    [prefix + "international_economy_mark"]: "",
+    [prefix + "international_ground_mark"]: "",
 };
 
 const initialSettings = {
