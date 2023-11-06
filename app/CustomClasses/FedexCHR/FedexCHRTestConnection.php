@@ -37,7 +37,7 @@ class FedexCHRTestConnection
             $request['request'], $request['headers'], $request['method'], false);
         $providerResp = jsonDecode($providerResp['response'], true);
         Log::info('Fedex CHR Test Response ' . jsonEncode($providerResp));
-        if (isset($providerResp['error']) || isset($providerResp['HighestSeverity']) || blank($providerResp)) {
+        if ((isset($providerResp['severity']) && $providerResp['severity'] == "ERROR") || blank($providerResp)) {
             $message = /*$providerResp['Message'] ??*/
                 'Invalid Credentials';
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
@@ -51,7 +51,7 @@ class FedexCHRTestConnection
      */
     public static function getRequest($params)
     {
-        $endPoint = self::$protocol . Endpoints::getUpsSmallTestEndpoint();
+        $endPoint = self::$protocol . Endpoints::getFedexViaChrEndpoint();
         $data = [
             // -------------Carrier Credentials------------- //
             'requestKey' => md5(time()),

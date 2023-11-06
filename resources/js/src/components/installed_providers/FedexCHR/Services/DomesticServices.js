@@ -38,6 +38,11 @@ const ups = "FedEx ",
             index: prefix + "2_day_am",
             markup: prefix + "2_day_am_mark",
         },
+        {
+            label: ups + "2 Day",
+            index: prefix + "2_day",
+            markup: prefix + "2_day_mark",
+        },
     ];
 
 const DomesticServices = ({ state, setQuoteSettingsState }) => (

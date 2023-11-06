@@ -56,13 +56,15 @@ class FedexCHRCompileQuotes extends SmallCompileQuotes
         self::setHazardousFlag($locationInfo);
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::$connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
-        $endPoint = self::$protocol . Endpoints::getUpsSmallViaShipEngineEndpoint();
+        $endPoint = self::$protocol . Endpoints::getFedexViaChrEndpoint();
         $requestData = array(
             // -------------Carrier type and Status------------- //
 
-            'carrierName' => 'shipEngine',
+            'carrierName' => 'CHR-FedEx',
             'carrier_mode' => 'pro', // use test / pro
-            'server_name' => self::$shop, // use test / pro
+            'server_name' => self::$shop,
+            'apiKey' => self::$connectionSettings['access_code'] ?? '',
+            'customerCode' => self::$connectionSettings['customer_number'] ?? '',
 
             /*
               comment "dont_auth" if you want Authentication.
@@ -109,25 +111,6 @@ class FedexCHRCompileQuotes extends SmallCompileQuotes
 
     }
 
-    public static function getCredentialDetails()
-    {
-        $cred = [];
-        if (self::$connectionSettings['rate_source'] == 2) {
-            $cred['ups_small_pkg_username'] = 'pbirkhead';
-            $cred['ups_small_pkg_password'] = '3n1Tur3#1';
-            $cred['ups_small_pkg_authentication_key'] = 'FD01386C3AEBAFB5';
-            $cred['ups_small_pkg_account_number'] = 'Y26R65';
-        } else {
-
-            // -------------Carrier Credentials------------- //
-            $cred['ups_small_pkg_username'] = self::$connectionSettings['username'] ?? '';
-            $cred['ups_small_pkg_password'] = self::$connectionSettings['password'] ?? '';
-            $cred['ups_small_pkg_authentication_key'] = self::$connectionSettings['api_access_key'] ?? '';
-            $cred['ups_small_pkg_account_number'] = self::$connectionSettings['account_number'] ?? '';
-        }
-        return $cred;
-    }
-
 
     public static function whatDaysStoreShipOrder()
     {
@@ -145,6 +128,11 @@ class FedexCHRCompileQuotes extends SmallCompileQuotes
     }
 
 
+    /**
+     * @param $items
+     * @param $locId
+     * @return array
+     */
     public static function getLineItemsAndSetInsuranceDetails($items, $locId)
     {
         if (self::isPackagingExist($locId)) {
@@ -160,6 +148,7 @@ class FedexCHRCompileQuotes extends SmallCompileQuotes
             $width = $item['width'] ?? 0;
             $height = $item['height'] ?? 0;
             $weight = $item['weight'] ?? 0;
+
             $lineItems['ship_item_alone'] = 0;
             $lineItems['lineItemHeight'] = strval($height);
             $lineItems['lineItemWidth'] = strval($width);

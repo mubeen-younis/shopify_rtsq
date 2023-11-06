@@ -4,6 +4,7 @@
 namespace App\CustomClasses\FedexCHR;
 
 
+use App\Constants\Constant;
 use App\CustomClasses\CarrierProviders;
 
 use App\CustomClasses\UPSShipEngine\UPSShipEngineCompileOrderWidget;
@@ -50,7 +51,7 @@ class FedexCHR extends CarrierProviders
      */
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
-        return UPSShipEngineCompileQuotes::getQuotesRequest($provSett, $objectData);
+        return FedexCHRCompileQuotes::getQuotesRequest($provSett, $objectData);
     }
 
 
@@ -63,7 +64,7 @@ class FedexCHR extends CarrierProviders
      */
     public static function getProviderRatesResponse($response, $providerId, $objectData)
     {
-        return UPSShipEngineCompileResults::getRatesResponse($response, $providerId, $objectData);
+        return FedexCHRCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
     /**
@@ -103,6 +104,7 @@ class FedexCHR extends CarrierProviders
                         'shopify_fedex_chr_standard_overnight_mark' => NULL,
                         'shopify_fedex_chr_express_saver_mark' => NULL,
                         'shopify_fedex_chr_2_day_am_mark' => NULL,
+                        'shopify_fedex_chr_2_day_mark' => NULL,
                         'shopify_fedex_chr_international_first_mark' => NULL,
                         'shopify_fedex_chr_international_priority_express_mark' => NULL,
                         'shopify_fedex_chr_international_priority_mark' => NULL,
@@ -123,6 +125,7 @@ class FedexCHR extends CarrierProviders
                                 'shopify_fedex_chr_standard_overnight' => true,
                                 'shopify_fedex_chr_express_saver' => true,
                                 'shopify_fedex_chr_2_day_am' => true,
+                                'shopify_fedex_chr_2_day' => true,
 
                             ),
                         'international' =>
