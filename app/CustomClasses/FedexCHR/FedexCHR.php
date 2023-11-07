@@ -75,7 +75,7 @@ class FedexCHR extends CarrierProviders
      */
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return UPSShipEngineCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
+        return FedexCHRCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
     }
 
 
@@ -87,7 +87,7 @@ class FedexCHR extends CarrierProviders
      */
     public static function getProviderOrderDetails($shipments, $extraParams)
     {
-        return UPSShipEngineCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
+        return FedexCHRCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
 
     }
 
