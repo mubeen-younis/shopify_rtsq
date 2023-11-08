@@ -75,7 +75,7 @@ class ResidentialSettings extends Model
                 $smartyAddressCacheType = SmartyAddressCache::getArrangedAddressType($arrangedAddress);
 
                 if (blank($smartyAddressCacheType)) {
-                    $type = $smartStreetObj->validateAddress($arrangedAddress); // Returns 'r' if address is residential.
+                    [$type, $zipTypePOBox] = $smartStreetObj->validateAddress($arrangedAddress); // Returns 'r' if address is residential.
                     // Saving cached address type in DB
                     SmartyAddressCache::saveArrangedAddressType($arrangedAddress, $type);
                 } else {
