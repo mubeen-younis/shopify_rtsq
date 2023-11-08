@@ -263,10 +263,11 @@ class FedexCHRCompileResults extends FedexCHR
             return true;
         }
 
+
         if (!empty($this->quoteSettings['number_of_transit_days']) && in_array($serviceCode, $groundServices)) {
             $transitDays = ($this->quoteSettings['ground_transit_time_restriction'] == 2) ?
-                ($service->totalTransitTimeInDays ?? 0) :
-                ($service->delivery_days ?? 0);
+                ($service->transit->totalTransitTimeInDays ?? 0) :
+                ($service->transit->CalenderDaysInTransit ?? 0);
             if ($transitDays > 0 && $transitDays > $this->quoteSettings['number_of_transit_days']) {
                 $skip = true;
             }

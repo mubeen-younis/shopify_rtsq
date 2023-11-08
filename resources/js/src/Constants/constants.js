@@ -25,9 +25,12 @@ const slugs = {
     FEDEX_CHR_SLUG: "FedexCHR",
 };
 
-export const MARKUP_REGEX = /^[1-9]{1}(\d{1,2})?(\.\d{2})?%?$/;
+//export const MARKUP_REGEX = /^[1-9]{1}(\d{1,2})?(\.\d{2})?%?$/;
 export const MARKUP_ERROR =
     "Markup value format should be like 100.22 or 10%, only 2 decimal places are allowed & a max of 7 characters are allowed.";
+export const MARKUP_REGEX = /^[-+]?\d{1,7}(?:\.\d+)?%?$/;
+//export const MARKUP_ERROR =("Markup value format should be like 100.22/-100.22 or 10%/-10%, only 2 decimal places are allowed & a max of 7 characters are allowed.");
+
 export const HAZARDOUS_FEE_REGEX = /^[1-9]{1}(\d{1,2})?(\.\d{2})?$/;
 export const HAZARDOUS_FEE_ERROR =
     "Hazardous fee format should be 100 or 100.20 and only 2 digits are allowed after the decimal point.";
