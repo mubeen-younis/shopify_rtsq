@@ -253,9 +253,9 @@ class FedexCHRCompileResults extends FedexCHR
         $skip = false;
         //if we need to skip service on the basis of max transit days
         $groundServices = array(
-            'Ground',
-            'Ground Home Delivery',
-            'International Ground'
+            'ground',
+            'ground_home_delivery',
+            'international_ground'
         );
         // If only quote ground service if shipment is hazardous enabled
 
