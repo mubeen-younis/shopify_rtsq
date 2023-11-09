@@ -64,9 +64,9 @@ function ConnectionSettings() {
             <Banner status="info">
                 <b>Note!</b> You must have FedEx via CHR account to use this
                 application. If you do not have one, contact FedEx via CHR at
-                (586) 467-1900 or{" "}
+                1-855-229-6128 or{" "}
                 <a
-                    href="https://www.centraltransport.com/company/my-central-account"
+                    href="https://www.chrobinson.com/en-us/shippers/freight-services/ltl/fed-ex-chr-parcel/"
                     target="_blank"
                 >
                     register online
