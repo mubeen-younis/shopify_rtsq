@@ -221,24 +221,6 @@ class FedexCHRCompileResults extends FedexCHR
     }
 
 
-    public function getCurrencyCode($serviceDetail)
-    {
-        return !empty(optional($serviceDetail)->shipping_amount->currency) ? strtoupper($serviceDetail->shipping_amount->currency) : "USD";
-
-    }
-
-
-    function getDiscountForShopifyShipping($price, $carRatedShipmentServiceCode)
-    {
-        $minimumPrice = (isset($this->connectionSettings['discounts']['domestic_services'][$carRatedShipmentServiceCode . '_c'])) ?
-            $this->connectionSettings['discounts']['domestic_services'][$carRatedShipmentServiceCode . '_c']
-            : ($this->connectionSettings['discounts']['international_services'][$carRatedShipmentServiceCode . '_c'] ?? null
-            );
-        if (!blank($minimumPrice)) {
-            $price = ($price >= $minimumPrice) ? $price : $minimumPrice;
-        }
-        return $price;
-    }
 
 
     /**

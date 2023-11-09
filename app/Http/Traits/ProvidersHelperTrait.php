@@ -128,6 +128,7 @@ trait ProvidersHelperTrait
 
     public function addHazardousFee($code, $price, $hazardous, $quoteSettings)
     {
+
         $shortCodes = array('air' => array(14, 01, 13, 59, 02, 12, 'ups_2nd_day_air_am', 'ups_next_day_air_early_am', 'ups_next_day_air',
             'ups_next_day_air_saver', 'ups_2nd_day_air', 'ups_3_day_select', '1DA', '1DM',
             '1DP', '3DS', 'ND', 'ND4', 'ND5', 'SC', 'SC3', 'SC25', 'SND', 'SND5',
@@ -138,7 +139,8 @@ trait ProvidersHelperTrait
             'PRIORITY_OVERNIGHT', 'FIRST_OVERNIGHT', 'INTERNATIONAL_FIRST', 'INTERNATIONAL_PRIORITY',
             'INTERNATIONAL_ECONOMY', 'PurolatorExpress', 'PurolatorExpressU.S.',
             'PurolatorExpressU.S.9AM', 'PurolatorExpressU.S.10:30AM',
-            'PurolatorExpress10:30AM', 'PurolatorExpress9AM', 'PuroloatorExpressU.S.9AM', 'PurolatorExpressInternational', 'PurolatorExpressInternational12:00'));
+            'PurolatorExpress10:30AM', 'PurolatorExpress9AM', 'PuroloatorExpressU.S.9AM', 'PurolatorExpressInternational', 'PurolatorExpressInternational12:00',
+            'first_overnight', 'standard_overnight', '2_day_am', '2_day', 'express_saver', 'international_first', 'international_priority_express', 'international_priority'));
         $onlyQuoteGroundHazardous = $quoteSettings['hazardous_enabled'] ?? 0;
         $airHazardousFee = $quoteSettings['air_hazardous_material_fee'] ?? 0;
         $price = floatval($price);
