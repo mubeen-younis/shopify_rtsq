@@ -72,7 +72,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                     <FormLayout>
                         <Stack vertical>
                             <h3>
-                                <b>FedEx via CHR Services</b>
+                                <b>FedEx By CH Robinson Services</b>
                             </h3>
                             <p>
                                 The services selected will display in the cart

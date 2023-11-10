@@ -61,8 +61,8 @@ class FedexCHRTestConnection
             'server_name' => $params['store_url'] ?? '', // $_SERVER['SERVER_NAME'];
 
             // -------------------------Carrier Credentials--------------
-            'apiKey' => $params['access_code'] ?? '',
-            'customerCode' => $params['customer_number'] ?? '',
+            'apiKey' => $params['api_key'] ?? '',
+            'customerCode' => $params['customer_code'] ?? '',
             //-----------------------------------------------------------
             /*
              *  carrierName is mandatory to get quotes for specific Carrier.

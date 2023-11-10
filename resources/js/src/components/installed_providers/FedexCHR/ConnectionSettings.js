@@ -16,8 +16,8 @@ import useSubmit from "./../../../Hooks/useSubmit";
 function ConnectionSettings() {
     const [settingsState, setSettingsState] = useState({
         nickname: "",
-        access_code: "",
-        customer_number: "",
+        customer_code: "",
+        api_key: "",
     });
     const [loaderId, setLoaderId] = useState();
     const submitHandler = useSubmit();
@@ -62,9 +62,9 @@ function ConnectionSettings() {
     return connectionSettings ? (
         <Fragment>
             <Banner status="info">
-                <b>Note!</b> You must have FedEx via CHR account to use this
-                application. If you do not have one, contact FedEx via CHR at
-                1-855-229-6128 or{" "}
+                <b>Note!</b> You must have FedEx By CH Robinson account to use
+                this application. If you do not have one, contact FedEx By CH
+                Robinson at 1-855-229-6128 or{" "}
                 <a
                     href="https://www.chrobinson.com/en-us/shippers/freight-services/ltl/fed-ex-chr-parcel/"
                     target="_blank"
@@ -78,7 +78,7 @@ function ConnectionSettings() {
                 <div style={{ marginLeft: "2rem" }}>
                     <Thumbnail
                         source="../../images/fedex-small.png"
-                        alt="FedEx Via CHR"
+                        alt="FedEx By CH Robinson"
                         size="large"
                     />
                 </div>
@@ -100,26 +100,26 @@ function ConnectionSettings() {
                     />
 
                     <TextField
-                        value={settingsState.customer_number}
+                        value={settingsState.customer_code}
                         onChange={(value) =>
                             setSettingsState({
                                 ...settingsState,
-                                customer_number: value,
+                                customer_code: value,
                             })
                         }
-                        label="Customer Number"
+                        label="Customer code"
                         requiredIndicator
                     />
 
                     <TextField
-                        value={settingsState.access_code}
+                        value={settingsState.api_key}
                         onChange={(value) =>
                             setSettingsState({
                                 ...settingsState,
-                                access_code: value,
+                                api_key: value,
                             })
                         }
-                        label="Access Code"
+                        label="API key"
                         requiredIndicator
                     />
 

@@ -63,8 +63,8 @@ class FedexCHRCompileQuotes extends SmallCompileQuotes
             'carrierName' => 'CHR-FedEx',
             'carrier_mode' => 'pro', // use test / pro
             'server_name' => self::$shop,
-            'apiKey' => self::$connectionSettings['access_code'] ?? '',
-            'customerCode' => self::$connectionSettings['customer_number'] ?? '',
+            'apiKey' => self::$connectionSettings['api_key'] ?? '',
+            'customerCode' => self::$connectionSettings['customer_code'] ?? '',
 
             /*
               comment "dont_auth" if you want Authentication.
