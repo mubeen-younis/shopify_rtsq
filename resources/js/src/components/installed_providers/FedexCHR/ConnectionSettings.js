@@ -62,8 +62,8 @@ function ConnectionSettings() {
     return connectionSettings ? (
         <Fragment>
             <Banner status="info">
-                <b>Note!</b> You must have FedEx By CH Robinson account to use
-                this application. If you do not have one, contact FedEx By CH
+                <b>Note!</b> You must have FedEx via CH Robinson account to use
+                this application. If you do not have one, contact FedEx via CH
                 Robinson at 1-855-229-6128 or{" "}
                 <a
                     href="https://www.chrobinson.com/en-us/shippers/freight-services/ltl/fed-ex-chr-parcel/"
@@ -78,7 +78,7 @@ function ConnectionSettings() {
                 <div style={{ marginLeft: "2rem" }}>
                     <Thumbnail
                         source="../../images/fedex-small.png"
-                        alt="FedEx By CH Robinson"
+                        alt="FedEx via CH Robinson"
                         size="large"
                     />
                 </div>

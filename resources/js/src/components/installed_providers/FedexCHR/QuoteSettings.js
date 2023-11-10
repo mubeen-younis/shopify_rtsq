@@ -72,14 +72,13 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                     <FormLayout>
                         <Stack vertical>
                             <h3>
-                                <b>FedEx By CH Robinson Services</b>
+                                <b>FedEx via CH Robinson Services</b>
                             </h3>
                             <p>
-                                The services selected will display in the cart
-                                if they are available for the origin and
-                                destination addresses, and if the FedEx Small
-                                Package Quotes API has been enabled for the
-                                corresponding shipping zone.
+                                The services selected will be offered to
+                                visitors as options if they are available for
+                                the origin and destination addresses and the app
+                                is enabled in the corresponding shipping zone.
                             </p>
                         </Stack>
 
