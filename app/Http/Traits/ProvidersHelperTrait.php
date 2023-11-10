@@ -140,7 +140,7 @@ trait ProvidersHelperTrait
             'INTERNATIONAL_ECONOMY', 'PurolatorExpress', 'PurolatorExpressU.S.',
             'PurolatorExpressU.S.9AM', 'PurolatorExpressU.S.10:30AM',
             'PurolatorExpress10:30AM', 'PurolatorExpress9AM', 'PuroloatorExpressU.S.9AM', 'PurolatorExpressInternational', 'PurolatorExpressInternational12:00',
-            'first_overnight', 'standard_overnight', '2_day_am', '2_day', 'express_saver', 'international_first', 'international_priority_express', 'international_priority'));
+            'first_overnight', 'standard_overnight', 'priority_overnight','2_day_am', '2_day', 'express_saver', 'international_first', 'international_priority_express', 'international_priority'));
         $onlyQuoteGroundHazardous = $quoteSettings['hazardous_enabled'] ?? 0;
         $airHazardousFee = $quoteSettings['air_hazardous_material_fee'] ?? 0;
         $price = floatval($price);
