@@ -137,7 +137,8 @@ class RedhawkCompileResults extends Redhawk
         $enabledCarriersId = collect(jsonDecode($enabledCarriersJson, true))->pluck('id')->toArray();
         $enabledCarrierDetail = MultiCarrierProvider::getCarrierDetails($enabledCarriersId);
         $enabledCarriersScac = collect($enabledCarrierDetail)->pluck('scac')->toArray();
-        return array_change_key_case(array_flip($enabledCarriersScac), CASE_LOWER);
+        return array_map('strtolower', $enabledCarriersScac);
+        // return array_change_key_case(array_flip($enabledCarriersScac), CASE_LOWER);
     }
 
     public function getRatesServiceArray($redhawkRatesResponse, $locId, $originAndItems)
@@ -200,10 +201,14 @@ class RedhawkCompileResults extends Redhawk
 
     public function skipService($service)
     {
-        if (!isset($this->enabledCarriers[strtolower(str_replace(' ', '_', $service->carrierName))])) {
-            return true;
-        }
-        return false;
+//        if (!isset($this->enabledCarriers[strtolower(str_replace(' ', '_', $service->carrierName))])) {
+//            return true;
+//        }
+//        return false;
+        $carrierScac = strtolower(str_replace(' ', '_', $service->carrierScac));
+        return !in_array($carrierScac, $this->enabledCarriers);
+
+
     }
 
 
