@@ -136,12 +136,7 @@ class Endpoints
      */
     public static function getRedhawkEndpoint()
     {
-        if (App::environment('local', 'staging')) {
-            return self::$wsQaEndpoint;
-        } else {
-            return 'ws077.eniture.com';
-
-        }
+        return 'ws077.eniture.com';
     }
 
 
