@@ -132,6 +132,10 @@ class RedhawkCompileResults extends Redhawk
     }
 
 
+    /**
+     * @param $providerId
+     * @return array
+     */
     public function getEnabledCarriers($providerId)
     {
         $enabledCarriersJson = InstalledProviderCarrier::getInstCarriersFromInstProviderId($providerId);
@@ -142,7 +146,6 @@ class RedhawkCompileResults extends Redhawk
         $enabledCarrierDetail = MultiCarrierProvider::getCarrierDetails($enabledCarriersId);
         $enabledCarriersScac = collect($enabledCarrierDetail)->pluck('scac', 'carrier_name')->toArray();
         return array_map('strtolower', $enabledCarriersScac);
-        // return array_change_key_case(array_flip($enabledCarriersScac), CASE_LOWER);
     }
 
     public function getRatesServiceArray($redhawkRatesResponse, $locId, $originAndItems)
@@ -167,7 +170,6 @@ class RedhawkCompileResults extends Redhawk
             $transit = $this->getDeliveryEstimates($ratesResponse);
             $label = $this->carrierNameFromScac[strtolower($ratesResponse->carrierScac)] ?? $ratesResponse->carrierName;
 
-            // $label = $ratesResponse->carrierName ?? 'Freight ';
             $serviceArr['normal'] = $this->getServiceArray3pl($label, $transit, $this->priceDetails['total_price_without_liftgate'], $serviceLevel, $this->currency);
             $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
             $serviceArr['normal']['service_name'] = $this->isAutoResidential ?
@@ -205,12 +207,12 @@ class RedhawkCompileResults extends Redhawk
         return $servicesWithLevel;
     }
 
+    /**
+     * @param $service
+     * @return bool
+     */
     public function skipService($service)
     {
-//        if (!isset($this->enabledCarriers[strtolower(str_replace(' ', '_', $service->carrierName))])) {
-//            return true;
-//        }
-//        return false;
         $carrierScac = strtolower(str_replace(' ', '_', $service->carrierScac));
         return !in_array($carrierScac, $this->enabledCarriers);
 
@@ -439,14 +441,6 @@ class RedhawkCompileResults extends Redhawk
         return $services->values()->all();
     }
 
-
-//    public function getDeliveryEstimates($serviceDetail)
-//    {
-//        $date = $serviceDetail->deliveryTimestamp ?? null;
-//        $days = $serviceDetail->totalCalenderDaysInTransit ?? null;
-//        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
-//
-//    }
 
     /**
      * @param $ratesResponse
