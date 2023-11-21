@@ -4,29 +4,29 @@ import {
 	Form,
 	FormLayout,
 	TextField,
-	Banner,
-	Button,
 	Thumbnail,
+	Button,
 	Spinner,
+	Banner,
 } from '@shopify/polaris'
-import { saveProviderConnectionSettings } from './../../../Actions/Providers'
-import { dispatchAlert } from './../../../Actions/Locations'
+import { saveProviderConnectionSettings } from '../../../Actions/Providers'
+import { dispatchAlert } from '../../../Actions/Locations'
 import useSubmit from './../../../Hooks/useSubmit'
 
 function ConnectionSettinngs() {
 	const [settingsState, setSettingsState] = useState({
 		nickname: '',
-		customer_number: '',
+		account_number: '',
 		username: '',
 		password: '',
 	})
 	const [loaderId, setLoaderId] = useState()
-	const submitHandler = useSubmit()
 
 	const dispatch = useDispatch()
 	const { connectionSettings, providerRoute, alertMessageType } = useSelector(
 		state => state.app
 	)
+	const submitHandler = useSubmit()
 
 	useEffect(() => {
 		if (connectionSettings) {
@@ -36,10 +36,7 @@ function ConnectionSettinngs() {
 
 	const handleSubmit = useCallback(
 		testType => {
-			const { settings, error, message } = submitHandler(
-				settingsState,
-				testType
-			)
+			const { settings, error, message } = submitHandler(settingsState, testType)
 
 			if (error) {
 				dispatch(dispatchAlert(true, message, 'error'))
@@ -58,30 +55,28 @@ function ConnectionSettinngs() {
 	return connectionSettings ? (
 		<Fragment>
 			<Banner status='info'>
-				<b>Note!</b> You must have Estes Express account to use this
-				application. If you don't have one, call Estes Express at
-				866-378-3748, or email{' '}
-				<a
-					href='mailto:customercare@estes-express.com'
-					target='_blank'
-					rel='noreferrer'>
-					customercare@estes-express.com
+				<b>Note!</b> You must have a Daylight LTL Freight account to use this
+				application. if you don't have one, contact Daylight LTL Freight at +1
+				1-800-468-9999 , or email{' '}
+				<a href='mailto:clientservices@dylt.com' target='_blank' rel='noreferrer'>
+					clientservices@dylt.com
 				</a>
 				.
 			</Banner>
 			<br />
 			<div className={'row align-items-center mt-3'}>
-				<div className={'col-xl-1'}>
+				<div style={{ marginLeft: '2rem' }}>
 					<Thumbnail
-						source='/carrier_logos/exla.png'
-						alt='Estes Express'
+						source='../../carrier_logos/dylt.png'
+						alt='Saia'
+						size='large'
 					/>
 				</div>
-				<div className={'col-xl-11 text-left'}>
+				{/* <div className={'col-xl-11 text-left'}>
 					<span className='Polaris-TextStyle--variationStrong'>
-						Estes Express
+						Fedex Small
 					</span>
-				</div>
+				</div> */}
 			</div>
 			<br />
 			<Form onSubmit={handleSubmit}>
@@ -97,37 +92,43 @@ function ConnectionSettinngs() {
 					/>
 
 					<TextField
-						value={settingsState.customer_number}
+						label='Account number'
+						type='number'
+						min={1}
+						value={settingsState.account_number}
 						onChange={value =>
 							setSettingsState({
 								...settingsState,
-								customer_number: value,
+								account_number: value,
 							})
 						}
-						label='Customer number'
-						type='text'
 						requiredIndicator
 					/>
 
-					<TextField
-						value={settingsState.username}
-						onChange={value =>
-							setSettingsState({ ...settingsState, username: value })
-						}
-						label='Username'
-						type='text'
-						requiredIndicator
-					/>
+					<FormLayout.Group>
+						<TextField
+							label='Username'
+							type='text'
+							value={settingsState.username}
+							onChange={value =>
+								setSettingsState({
+									...settingsState,
+									username: value,
+								})
+							}
+							requiredIndicator
+						/>
 
-					<TextField
-						value={settingsState.password}
-						onChange={value =>
-							setSettingsState({ ...settingsState, password: value })
-						}
-						label='Password'
-						type='password'
-						requiredIndicator
-					/>
+						<TextField
+							label='Password'
+							type='password'
+							value={settingsState.password}
+							onChange={value =>
+								setSettingsState({ ...settingsState, password: value })
+							}
+							requiredIndicator
+						/>
+					</FormLayout.Group>
 
 					<FormLayout.Group>
 						<div
@@ -139,14 +140,14 @@ function ConnectionSettinngs() {
 							}}>
 							<Button
 								primary
-								id='estes_test'
+								id='fx_test'
 								onClick={() => {
-									setLoaderId('estes_test')
+									setLoaderId('fx_test')
 									handleSubmit(1)
 								}}
 								loading={
 									alertMessageType === 'loading' &&
-									loaderId === 'estes_test'
+									loaderId === 'fx_test'
 								}>
 								Test Connection
 							</Button>
@@ -155,14 +156,14 @@ function ConnectionSettinngs() {
 							</span>
 							<Button
 								primary
-								id='estes_save'
+								id='fx_save'
 								onClick={() => {
-									setLoaderId('estes_save')
+									setLoaderId('fx_save')
 									handleSubmit(null)
 								}}
 								loading={
 									alertMessageType === 'loading' &&
-									loaderId === 'estes_save'
+									loaderId === 'fx_save'
 								}>
 								Save Settings
 							</Button>
