@@ -147,6 +147,9 @@ class RANDLCompileResults extends RANDL
                         $insideDeliveryAdditionalCharges = $insideDeliveryResponse->Charges->Charge;
                     }
                 }
+
+
+
             } else {
                 return [];
             }
@@ -205,10 +208,12 @@ class RANDLCompileResults extends RANDL
         }
 
 
-        foreach ($ratesResponse as $index => $service) {
+        foreach ($ratesResponse as  $service) {
+
             if ($this->skipService($service->Code, $this->quoteSettings)) {
                 continue;
             }
+
             $index = $service->Code;
 
             $price = $this->currencyFilter($service->NetCharge);
