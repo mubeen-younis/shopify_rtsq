@@ -24,7 +24,7 @@ class Estes extends CarrierProviders
     public static function saveConnectionSettings($request)
     {
         if (isset($request['testType']) && $request['testType'] == Constant::TEST_TYPE) {
-            return DaylightTestConnection::testConnection($request);
+            return EstesTestConnection::testConnection($request);
         }
         // Removing Extra data from request
         $toRemoveKeys = removeCommonKeys();
@@ -38,13 +38,13 @@ class Estes extends CarrierProviders
 
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
-        return (new DaylightCompileQuotes())->getQuotesRequest($provSett, $objectData);
+        return (new EstesCompileQuotes())->getQuotesRequest($provSett, $objectData);
 
     }
 
     public static function getProviderRatesResponse($response, $providerId, $objectData)
     {
-        return DaylightCompileResults::getRatesResponse($response, $providerId, $objectData);
+        return EstesCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
@@ -61,7 +61,7 @@ class Estes extends CarrierProviders
     public static function defaultQuoteSettings()
     {
         return array(
-            'label_as' => 'Daylight',
+            'label_as' => 'Estes',
             'delivery_estimate_options' => 2,
             'order_cut_off_time' => '',
             'fulfillment_offset_days' => '',

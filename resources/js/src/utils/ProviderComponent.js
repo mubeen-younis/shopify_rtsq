@@ -1,7 +1,6 @@
 import CDNConnectionSettings from "../components/installed_providers/CDN/ConnectionSettings";
 import FedexConnectionSettings from "../components/installed_providers/Fedex/ConnectionSettings";
 import TMSConnectionSettings from "../components/installed_providers/GainConsulting/ConnectionSettings";
-import EstesConnectionSettings from "../components/installed_providers/Estes/ConnectionSettings";
 import FedexSmallConnectionSettings from "../components/installed_providers/FedexSmall/ConnectionSettings";
 import SaiaConnectionSettings from "../components/installed_providers/Saia/ConnectionSettings";
 import DayLightConnectionSettings from "../components/installed_providers/DayLight/ConnectionSettings";
@@ -22,6 +21,7 @@ import PolarisConnectionSettings from "../components/installed_providers/Polaris
 import XPOConnectionSettings from "../components/installed_providers/XPO/ConnectionSettings";
 import CentralTransportConnectionSettings from "../components/installed_providers/CentralTransport/ConnectionSettings";
 import FedexCHRConnectionSettings from "../components/installed_providers/FedexCHR/ConnectionSettings";
+import EstesConnectionSettings from "../components/installed_providers/Estes/ConnectionSettings";
 
 import slugs from "../Constants/constants";
 
