@@ -77,6 +77,7 @@ class CheckAddress
             Log::info('Smarty API response ' . jsonEncode($response));
             $data = jsonDecode($response, true);
 
+
             /*
              * Ticket# 1568887096
              * Date: 26-04-2023
@@ -85,6 +86,7 @@ class CheckAddress
              * */
 
             $res = 'n';
+            $zipTypePOBox = false;
             if (!empty($data)) {
                 if (isset($data[0]['metadata']['rdi']) && $data[0]['metadata']['rdi'] == 'Commercial') {
                     //Address is Commercial
@@ -93,14 +95,19 @@ class CheckAddress
                     //Address is Residential
                     $res = 'r';
                 }
+
+                if (isset($data[0]['metadata']['zip_type']) && $data[0]['metadata']['zip_type'] == 'POBox') {
+                    $zipTypePOBox = true;
+                }
+
             }
 
-            return $res;
+            return [$res, $zipTypePOBox];
 
         } catch (\Exception $exception) {
             Log::info('Exception on parsing smarty street address ' . jsonEncode(['line' => $exception->getLine(), 'message' => $exception->getMessage(),
                     'request' => $req]));
-            return 'n';
+            return ['n', false];
         }
 
 
