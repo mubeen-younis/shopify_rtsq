@@ -55,7 +55,12 @@ class EstesCompileQuotes extends LtlCompileQuotes
             'carrierName' => 'estes',
             'carrier_mode' => 'pro',
             'dont_auth' => '1',
+            'version' => '2.0',
             'platform' => 'shopify',
+            'Role' => 'S', //S= Shipper, C=  Consignee, T= ThirdParty
+            'PaymentType' => 'P',
+
+
             'CUSTNMBR' => $connectionSettings['customer_number'],
             'UserName' => $connectionSettings['username'],
             'Password' => $connectionSettings['password'],
@@ -71,12 +76,14 @@ class EstesCompileQuotes extends LtlCompileQuotes
             'receiverCountryCode' => self::$destination['country'] ?? '',
 
             'commdityDetails' => self::getCommodityDetails($itemsArr, $locId),
-            'accessorials' => self::getAccessorialArray($locationInfo),
+            'accessorials' => self::getAccessorialArray(),
 
             'handlingUnitWeight' => isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit']) ? self::$quoteSettings['weight_of_handling_unit'] : '',
             'maxWeightPerHandlingUnit' => isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit']) ? self::$quoteSettings['max_weight_per_handling_unit'] : '',
             'unique_key' => md5(time()),
             'serverName' => self::$shop,
+
+            'holdAtTerminal' => self::$quoteSettings['hold_at_terminal'] ?? false
         );
         self::whatDaysStoreShipOrder();
         if (self::$shipAllDays === false) {
@@ -89,7 +96,10 @@ class EstesCompileQuotes extends LtlCompileQuotes
     }
 
 
-    public static function getAccessorialArray($locationInfo)
+    /**
+     * @return array
+     */
+    public static function getAccessorialArray()
     {
         $accsArr = [];
         if (self::$isLiftgateEnabled) {

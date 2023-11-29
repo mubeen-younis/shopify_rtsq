@@ -257,9 +257,6 @@ class Endpoints
      */
     public static function getEstesEndpoint()
     {
-        if (App::environment('local', 'staging')) {
-            return self::$wsQaEndpoint;
-        }
         return 'ws001.eniture.com/index.php';
     }
 
