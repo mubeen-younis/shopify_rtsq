@@ -66,21 +66,4 @@ class EstesTestConnection
         ];
     }
 
-    public static function getLineItems()
-    {
-        $lineItems = [];
-        for ($i = 0; $i < 1; $i++) {
-            $lineItems[] = array(
-                'piecesOfLineItem' => '2', // required
-                'lineItemClass' => '92', // required
-                'lineItemWeight' => '1100', // required
-                'lineItemWidth' => '35',
-                'lineItemHeight' => '50',
-                'lineItemLength' => '25',
-                'lineItemDescription' => 'tes product', // oprional
-                'hazardous' => '0' // optional
-            );
-        }
-        return $lineItems;
-    }
 }
