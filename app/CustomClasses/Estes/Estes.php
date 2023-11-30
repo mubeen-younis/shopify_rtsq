@@ -47,14 +47,24 @@ class Estes extends CarrierProviders
         return EstesCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
+    /**
+     * @param $orderData
+     * @param $extraParams
+     * @return array
+     */
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return DaylightCompileOrderWidget::formatOrderWidgetNotes($orderData,$extraParams);
+        return EstesCompileOrderWidget::formatOrderWidgetNotes($orderData,$extraParams);
     }
 
+    /**
+     * @param $shipments
+     * @param $extraParams
+     * @return array
+     */
     public static function getProviderOrderDetails($shipments, $extraParams)
     {
-        return DaylightCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
+        return EstesCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
 
     }
 
