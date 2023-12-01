@@ -323,8 +323,6 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                             />
                         </div>
 
-                        {/* <br /> */}
-
                         <Checkbox
                             label="FedEx freight priority"
                             checked={state.fedex_freight_priority_htm}

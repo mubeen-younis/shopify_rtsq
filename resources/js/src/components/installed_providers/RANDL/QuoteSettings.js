@@ -30,7 +30,23 @@ const randlSettings = {
     inside_delivery_as_option: false,
     hold_at_terminal: false,
     hold_at_terminal_price: "",
-    hold_at_terminal_label: "",
+
+    randl_standard_service_htm: false,
+    randl_standard_service_htm_label: "",
+
+    randl_guaranteed_am_htm: false,
+    randl_guaranteed_am_htm_label: "",
+
+    randl_guaranteed_pm_htm: false,
+    randl_guaranteed_pm_htm_label: "",
+
+    randl_hourly_window_htm: false,
+    randl_hourly_window_htm_label: "",
+};
+
+const style = {
+    marginTop: "-12px",
+    marginLeft: "2em",
 };
 
 function Settings({ state, setQuoteSettingsState, handleChange, id }) {
@@ -369,7 +385,136 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                     </FormLayout>
                 </Card.Section>
             </Layout.AnnotatedSection>
-            <HoldAtTerminal state={state} handleChange={handleChange} />
+            <Layout.AnnotatedSection title="Hold at terminal">
+                <Card.Section>
+                    <FormLayout>
+                        <Checkbox
+                            label="Standard Service"
+                            checked={state.randl_standard_service_htm}
+                            onChange={(checked) => {
+                                handleChange(
+                                    checked,
+                                    "randl_standard_service_htm"
+                                );
+                            }}
+                        />
+                        <div style={style}>
+                            <TextField
+                                label="Label as"
+                                helpText='What the user sees during checkout, e.g. "Freight". If left blank will default
+								to service name.'
+                                value={state.randl_standard_service_htm_label}
+                                disabled={!state.randl_standard_service_htm}
+                                onChange={(val) =>
+                                    handleChange(
+                                        val,
+                                        "randl_standard_service_htm_label"
+                                    )
+                                }
+                            />
+                        </div>
+
+                        <Checkbox
+                            label="Guaranteed PM"
+                            checked={state.randl_guaranteed_pm_htm}
+                            onChange={(checked) => {
+                                handleChange(
+                                    checked,
+                                    "randl_guaranteed_pm_htm"
+                                );
+                            }}
+                        />
+                        <div style={style}>
+                            <TextField
+                                label="Label as"
+                                helpText='What the user sees during checkout, e.g. "Freight". If left blank will default
+								to service name.'
+                                value={state.randl_guaranteed_pm_htm_label}
+                                disabled={!state.randl_guaranteed_pm_htm}
+                                onChange={(val) =>
+                                    handleChange(
+                                        val,
+                                        "randl_guaranteed_pm_htm_label"
+                                    )
+                                }
+                            />
+                        </div>
+
+                        <Checkbox
+                            label="Guaranteed AM"
+                            checked={state.randl_guaranteed_am_htm}
+                            onChange={(checked) => {
+                                handleChange(
+                                    checked,
+                                    "randl_guaranteed_am_htm"
+                                );
+                            }}
+                        />
+                        <div style={style}>
+                            <TextField
+                                label="Label as"
+                                helpText='What the user sees during checkout, e.g. "Freight". If left blank will default
+								to service name.'
+                                value={state.randl_guaranteed_am_htm_label}
+                                disabled={!state.randl_guaranteed_am_htm}
+                                onChange={(val) =>
+                                    handleChange(
+                                        val,
+                                        "randl_guaranteed_am_htm_label"
+                                    )
+                                }
+                            />
+                        </div>
+
+                        <Checkbox
+                            label="Guaranteed Hourly Window"
+                            checked={state.randl_hourly_window_htm}
+                            onChange={(checked) => {
+                                handleChange(
+                                    checked,
+                                    "randl_hourly_window_htm"
+                                );
+                            }}
+                        />
+                        <div style={style}>
+                            <TextField
+                                label="Label as"
+                                helpText='What the user sees during checkout, e.g. "Freight". If left blank will default
+								to service name.'
+                                value={state.randl_hourly_window_htm_label}
+                                disabled={!state.randl_hourly_window_htm}
+                                onChange={(val) =>
+                                    handleChange(
+                                        val,
+                                        "randl_hourly_window_htm_label"
+                                    )
+                                }
+                            />
+                        </div>
+                        <div
+                            style={{
+                                marginLeft: "2em",
+                            }}
+                        >
+                            <TextField
+                                label="Markup for hold at terminal option"
+                                helpText="Adjust the price of the Hold At Terminal option. Enter an amount, e.g. 3.75, or a
+						percentage, e.g. 5%. Leave blank to use the price returned by the carrier. "
+                                maxLength={7}
+                                pattern="[0-9+.?(0-9){4}?]+%?$"
+                                value={state.hold_at_terminal_price}
+                                onChange={(e) => {
+                                    if (!isNaN(e) || e[e.length - 1] === "%")
+                                        handleChange(
+                                            e,
+                                            "hold_at_terminal_price"
+                                        );
+                                }}
+                            />
+                        </div>
+                    </FormLayout>
+                </Card.Section>
+            </Layout.AnnotatedSection>
         </>
     );
 }

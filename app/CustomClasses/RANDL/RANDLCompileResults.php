@@ -97,7 +97,12 @@ class RANDLCompileResults extends RANDL
 
         // Checking if liftgate as an option is enabled
         $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery']) ? true : false;
-        $this->holdAtTerminal = $this->quoteSettings['hold_at_terminal'] ?? false;
+        $this->holdAtTerminal = (isset($this->quoteSettings['hold_at_terminal']) && $this->quoteSettings['hold_at_terminal']) ||
+            (isset($this->quoteSettings['randl_standard_service_htm']) && $this->quoteSettings['randl_standard_service_htm']) ||
+            (isset($this->quoteSettings['randl_guaranteed_am_htm']) && $this->quoteSettings['randl_guaranteed_am_htm'])
+            (isset($this->quoteSettings['randl_guaranteed_pm_htm']) && $this->quoteSettings['randl_guaranteed_pm_htm']) ||
+            (isset($this->quoteSettings['randl_hourly_window_htm']) && $this->quoteSettings['randl_hourly_window_htm']);
+
         $this->insideDeliveryAsOption = $this->quoteSettings['inside_delivery_as_option'] ?? false;
 
         // Checking count of responses
@@ -147,7 +152,6 @@ class RANDLCompileResults extends RANDL
                         $insideDeliveryAdditionalCharges = $insideDeliveryResponse->Charges->Charge;
                     }
                 }
-
 
 
             } else {
@@ -207,8 +211,7 @@ class RANDLCompileResults extends RANDL
             $insideDeliveryCharge = $this->getAdditionalCharge('ID', $insideDeliveryAdditionalCharges);
         }
 
-
-        foreach ($ratesResponse as  $service) {
+        foreach ($ratesResponse as $service) {
 
             if ($this->skipService($service->Code, $this->quoteSettings)) {
                 continue;
@@ -255,7 +258,7 @@ class RANDLCompileResults extends RANDL
              * */
 
             if ($this->holdAtTerminal && !empty($holdAtTerminalResponse)) {
-                $holdAtTermResp = $this->formatHoldAtTerminalResponse($holdAtTerminalResponse, $serviceType, $locId, $serviceType, $originAndItems);
+                $holdAtTermResp = $this->formatHoldAtTerminalResponse($holdAtTerminalResponse, $serviceType, $locId, $originAndItems);
                 if (!empty($holdAtTermResp)) {
                     $serviceArr['hold_at_term'][$index] = $holdAtTermResp;
 
@@ -412,12 +415,15 @@ class RANDLCompileResults extends RANDL
 
     }
 
-    public function formatHoldAtTerminalResponse($holdAtTerminalResponse, $serviceCode, $locId, $serviceType, $originAndItems)
+    public function formatHoldAtTerminalResponse($holdAtTerminalResponse, $serviceType, $locId, $originAndItems)
     {
+        if ($this->skipServiceHoldAtTerm($serviceType)) {
+            return [];
+        }
         // Initialize the hold at terminal empty array
         $holdTerminal = [];
         // Check for the errors.
-        $holdTerService = $holdAtTerminalResponse->serviceLevels->{$serviceCode};
+        $holdTerService = $holdAtTerminalResponse->serviceLevels->{$serviceType};
 
         $milesText = !empty($holdAtTerminalResponse->distance->text) ? $holdAtTerminalResponse->distance->text : '';
 
@@ -671,6 +677,35 @@ class RANDLCompileResults extends RANDL
             return "";
         }
 
+    }
+
+    /**
+     * Check that the service needs to skipped
+     *
+     * @param $code
+     * @param $settings
+     *
+     * @return bool
+     */
+    public function skipServiceHoldAtTerm($code)
+    {
+        $skip = false;
+        switch ($code) {
+            case 'STD':
+                $skip = $this->quoteSettings['randl_standard_service_htm'] != 1;
+                break;
+            case 'GSDS':
+                $skip = $this->quoteSettings['randl_guaranteed_pm_htm'] != 1;
+                break;
+            case 'GSAM':
+                $skip = $this->quoteSettings['randl_guaranteed_am_htm'] != 1;
+                break;
+            case 'GSHW':
+                $skip = $this->quoteSettings['randl_hourly_window_htm'] != 1;
+                break;
+        }
+
+        return $skip;
     }
 
 
