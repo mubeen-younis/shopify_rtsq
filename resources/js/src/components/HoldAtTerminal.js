@@ -18,8 +18,19 @@ const HoldAtTerminal = ({ state, handleChange }) => {
                             handleChange(checked, "hold_at_terminal")
                         }
                     />
+                    <TextField
+                        label="Label for hold at terminal option"
+                        helpText={`What the user sees during checkout, e.g. "Freight". Leave blank to display the carrier's name for the service.`}
+                        maxLength={50}
+                        value={state?.hold_at_terminal_label}
+                        onChange={(e) => {
+                            handleChange(e, "hold_at_terminal_label");
+                        }}
+                        disabled={!state.hold_at_terminal}
+                    />
 
                     <TextField
+                        label="Markup for hold at terminal option"
                         helpText="Adjust the price of the Hold At Terminal option. Enter an amount, e.g. 3.75, or a
 						percentage, e.g. 5%. Leave blank to use the price returned by the carrier. "
                         maxLength={7}
