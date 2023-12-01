@@ -424,6 +424,7 @@ class Boxing
                 break;
             }
         }
+
         Log::info('Item alone for sbs ' . $itemAloneForSbs . ":  Items count " . count($itemsDetail));
 
 
