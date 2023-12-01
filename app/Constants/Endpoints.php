@@ -42,13 +42,9 @@ class Endpoints
 
     public static function getUspsEndpoint()
     {
-        if (App::environment('local')) {
-            return self::$wsQaEndpoint;
-        } elseif (App::environment('staging')) {
-            return self::$wsQaEndpoint;
-        } else {
-            return 'ws060.eniture.com';
-        }
+
+        return 'ws060.eniture.com';
+
     }
 
 
