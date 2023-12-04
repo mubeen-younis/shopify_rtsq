@@ -41,6 +41,6 @@ pipelines:
             - pipe: atlassian/ssh-run:0.2.2
               variables:
                 SSH_USER: 'ec2-user'
-                SERVER: '34.197.114.149'
+                SERVER: '44.212.100.153'
                 MODE: 'command'
                 COMMAND: '/var/www/html/real-time-shipping-quotes-api/remote-script.sh'
