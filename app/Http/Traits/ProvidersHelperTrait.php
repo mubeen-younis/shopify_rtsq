@@ -140,7 +140,7 @@ trait ProvidersHelperTrait
             'INTERNATIONAL_ECONOMY', 'PurolatorExpress', 'PurolatorExpressU.S.',
             'PurolatorExpressU.S.9AM', 'PurolatorExpressU.S.10:30AM',
             'PurolatorExpress10:30AM', 'PurolatorExpress9AM', 'PuroloatorExpressU.S.9AM', 'PurolatorExpressInternational', 'PurolatorExpressInternational12:00',
-            'first_overnight', 'standard_overnight', 'priority_overnight','2_day_am', '2_day', 'express_saver', 'international_first', 'international_priority_express', 'international_priority'));
+            'first_overnight', 'standard_overnight', 'priority_overnight', '2_day_am', '2_day', 'express_saver', 'international_first', 'international_priority_express', 'international_priority'));
         $onlyQuoteGroundHazardous = $quoteSettings['hazardous_enabled'] ?? 0;
         $airHazardousFee = $quoteSettings['air_hazardous_material_fee'] ?? 0;
         $price = floatval($price);
@@ -230,7 +230,7 @@ trait ProvidersHelperTrait
          */
         $deliveryEstimates = "";
         if (isset($quoteSettings['delivery_estimate_options']) && $quoteSettings['delivery_estimate_options'] == 2) {
-            $deliveryEstimates = !blank($days) ? " (Estimated number of days until delivery is " . $days . ")" : "";
+            $deliveryEstimates = !blank($days) ? " (" . Constant::DELIVERY_DAYS_LABEL . " " . $days . ")" : "";
         } elseif (isset($quoteSettings['delivery_estimate_options']) && $quoteSettings['delivery_estimate_options'] == 3) {
             $deliveryEstimates = !blank($date) ? " (Estimated delivery date is " . date('m-d-Y \b\y h:i A', strtotime($date)) . ")" : "";
         }

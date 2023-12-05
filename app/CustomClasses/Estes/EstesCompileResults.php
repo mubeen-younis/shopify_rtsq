@@ -265,7 +265,7 @@ class EstesCompileResults extends Estes
             return [];
         }
 
-        
+
         // Get the miles text form the response.
         $milesText = $terminalInfo->distance->value;
 
@@ -352,9 +352,14 @@ class EstesCompileResults extends Estes
      */
     public function getDeliveryEstimates($serviceDetail)
     {
-        $date = $serviceDetail->ratdate ?? null;
-        $days = $serviceDetail->totalTransitTimeInDays ?? null;
-        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
+        try {
+            $date = $serviceDetail->ratdate . " " . $serviceDetail->rattime;
+            $days = $serviceDetail->totalTransitTimeInDays ?? null;
+            return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
+        } catch (\Exception $exception) {
+            return "";
+        }
+
 
     }
 
