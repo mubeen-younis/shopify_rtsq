@@ -99,7 +99,7 @@ class RANDLCompileResults extends RANDL
         $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery']) ? true : false;
         $this->holdAtTerminal = (isset($this->quoteSettings['hold_at_terminal']) && $this->quoteSettings['hold_at_terminal']) ||
             (isset($this->quoteSettings['randl_standard_service_htm']) && $this->quoteSettings['randl_standard_service_htm']) ||
-            (isset($this->quoteSettings['randl_guaranteed_am_htm']) && $this->quoteSettings['randl_guaranteed_am_htm'])
+            (isset($this->quoteSettings['randl_guaranteed_am_htm']) && $this->quoteSettings['randl_guaranteed_am_htm']) ||
             (isset($this->quoteSettings['randl_guaranteed_pm_htm']) && $this->quoteSettings['randl_guaranteed_pm_htm']) ||
             (isset($this->quoteSettings['randl_hourly_window_htm']) && $this->quoteSettings['randl_hourly_window_htm']);
 
