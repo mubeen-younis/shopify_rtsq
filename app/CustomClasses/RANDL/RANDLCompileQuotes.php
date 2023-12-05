@@ -55,7 +55,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
 
         $holdAtTerminal = (isset(self::$quoteSettings['hold_at_terminal']) && self::$quoteSettings['hold_at_terminal']) ||
             (isset(self::$quoteSettings['randl_standard_service_htm']) && self::$quoteSettings['randl_standard_service_htm']) ||
-            (isset(self::$quoteSettings['randl_guaranteed_am_htm']) && self::$quoteSettings['randl_guaranteed_am_htm'])
+            (isset(self::$quoteSettings['randl_guaranteed_am_htm']) && self::$quoteSettings['randl_guaranteed_am_htm']) ||
             (isset(self::$quoteSettings['randl_guaranteed_pm_htm']) && self::$quoteSettings['randl_guaranteed_pm_htm']) ||
             (isset(self::$quoteSettings['randl_hourly_window_htm']) && self::$quoteSettings['randl_hourly_window_htm']);
 
