@@ -449,8 +449,12 @@ class RANDLCompileResults extends RANDL
 
         $description = $holdDescription . $address . ' | T: ' . $phone;
 
+        $indexCode = $this->htmIndexByServiceCode($serviceType);
+        $holdAtTermLabel = $this->quoteSettings[$indexCode . '_label'] ?? "";
+        $serviceLabel = empty($holdAtTermLabel) ? $this->label . $this->transit . ' (T)' : $holdAtTermLabel;
+
         $holdTerminal = [
-            'service_name' => $this->label . $this->transit . ' (T)',
+            'service_name' => $serviceLabel,
             'total_price' => $holdTerService->totalNetCharge,
             'description' => 'Hold at terminal | ' . $description
         ];
@@ -689,23 +693,27 @@ class RANDLCompileResults extends RANDL
      */
     public function skipServiceHoldAtTerm($code)
     {
-        $skip = false;
-        switch ($code) {
-            case 'STD':
-                $skip = $this->quoteSettings['randl_standard_service_htm'] != 1;
-                break;
-            case 'GSDS':
-                $skip = $this->quoteSettings['randl_guaranteed_pm_htm'] != 1;
-                break;
-            case 'GSAM':
-                $skip = $this->quoteSettings['randl_guaranteed_am_htm'] != 1;
-                break;
-            case 'GSHW':
-                $skip = $this->quoteSettings['randl_hourly_window_htm'] != 1;
-                break;
+        $index = $this->htmIndexByServiceCode($code);
+        if (blank($index)) {
+            return true;
         }
+        return !$this->quoteSettings[$index];
+    }
 
-        return $skip;
+    /**
+     * @param $code
+     * @return string|null
+     */
+    public function htmIndexByServiceCode($code)
+    {
+        $arr = [
+            'STD' => 'randl_standard_service_htm',
+            'GSDS' => 'randl_guaranteed_pm_htm',
+            'GSAM' => 'randl_guaranteed_am_htm',
+            'GSHW' => 'randl_hourly_window_htm',
+
+        ];
+        return $arr[$code] ?? null;
     }
 
 
