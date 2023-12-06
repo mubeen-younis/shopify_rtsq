@@ -71,14 +71,14 @@ class RANDLCompileResults extends RANDL
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception $exception) {
-            Log::info('Exception on compiling RANDL Ltl Rates ' . jsonEncode($exception->getTrace()));
+            Log::info('Exception on compiling RANDL Ltl Rates ' . jsonEncode(['file' => $exception->getFile(),
+                    'line' => $exception->getLine(), 'message' => $exception->getMessage()]));
             return [];
         }
     }
 
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
-        Log::info('RANDL Rates Response: Provider Id : ' . $providerId . ' Response : ' . jsonEncode($originsRatesresponse));
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
