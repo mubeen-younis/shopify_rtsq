@@ -702,7 +702,7 @@ class RANDLCompileResults extends RANDL
             if (blank($index)) {
                 return true;
             }
-            return !isset($this->quoteSettings[$index]) ? $this->quoteSettings[$index] : false;
+            return !($this->quoteSettings[$index] ?? false);
         } catch (\Exception $exception) {
             Log::info('Exception on skip service hold at term');
             return true;
