@@ -212,9 +212,12 @@ class RANDLCompileResults extends RANDL
         }
 
         Log::info('Quote settings ' . jsonEncode($this->quoteSettings));
+
+        Log::info('Rates Response ' . jsonEncode($ratesResponse));
         foreach ($ratesResponse as $service) {
             Log::info('Service Code ' . $service->Code);
             if ($this->skipService($service->Code, $this->quoteSettings)) {
+                Log::info('Skipped service ' . jsonEncode($service->Code));
                 continue;
             }
 
