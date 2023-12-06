@@ -274,6 +274,7 @@ class EstesCompileResults extends Estes
         // Get transit date or days according to quoteSettings
         $transit = $this->getDeliveryEstimates($holdStandardResponse->ratdelivery);
 
+
         // Initialize the empty address string
         $address = '';
 
