@@ -286,7 +286,7 @@ class EstesCompileResults extends Estes
         $address .= $terminalInfo->address->trancity . ' ';
         $address .= $terminalInfo->address->transtateProvince . ' ';
         $address .= $terminalInfo->address->tranpostalCode;
-        $phone = $terminalInfo->phoneNumber->transubscriber;
+        $phone = $terminalInfo->phoneNumber->trancountry.'-'.$terminalInfo->phoneNumber->tranareaCode.'-'.$terminalInfo->phoneNumber->transubscriber;
         $description = $holdDescription . $address . ' | T: ' . $phone;
         $totalPrice = $this->addHandlingFee((str_replace(',', '', $holdStandardResponse->ratpricing->rattotalPrice)),
             $this->quoteSettings['hold_at_terminal_price'] ?? 0);
