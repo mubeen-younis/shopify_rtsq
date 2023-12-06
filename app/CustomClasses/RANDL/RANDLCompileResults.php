@@ -211,8 +211,9 @@ class RANDLCompileResults extends RANDL
             $insideDeliveryCharge = $this->getAdditionalCharge('ID', $insideDeliveryAdditionalCharges);
         }
 
+        Log::info('Quote settings ' . jsonEncode($this->quoteSettings));
         foreach ($ratesResponse as $service) {
-
+            Log::info('Service Code ' . $service->Code);
             if ($this->skipService($service->Code, $this->quoteSettings)) {
                 continue;
             }
