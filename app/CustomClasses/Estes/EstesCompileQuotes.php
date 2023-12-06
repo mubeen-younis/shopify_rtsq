@@ -86,7 +86,7 @@ class EstesCompileQuotes extends LtlCompileQuotes
             'holdAtTerminal' => self::$quoteSettings['hold_at_terminal'] ?? false
         );
         self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
+        if (self::$shipAllDays === false && self::$quoteSettings['delivery_estimate_options'] != 1) {
             $requestData['shipmentWeekDays'] = self::$shipDays;
         }
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
