@@ -54,7 +54,7 @@ class Estes extends CarrierProviders
      */
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return EstesCompileOrderWidget::formatOrderWidgetNotes($orderData,$extraParams);
+        return EstesCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
     }
 
     /**
@@ -82,6 +82,8 @@ class Estes extends CarrierProviders
             'auto_detected_residential_addresses_Lfg' => false,
             'weight_of_handling_unit' => '',
             'max_weight_per_handling_unit' => '',
+            'hold_at_terminal' => false,
+            'hold_at_terminal_label' => '',
             'handling_fee' => '',
             'quote_details' => 1
         );

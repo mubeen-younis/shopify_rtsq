@@ -267,7 +267,7 @@ class EstesCompileResults extends Estes
 
 
         // Get the miles text form the response.
-        $milesText = $terminalInfo->distance->value;
+        $milesText = $terminalInfo->distance->text;
 
         // Only get numbers (miles) from the string
         $miles = (float)$milesText;
@@ -289,8 +289,12 @@ class EstesCompileResults extends Estes
         $description = $holdDescription . $address . ' | T: ' . $phone;
         $totalPrice = $this->addHandlingFee((str_replace(',', '', $holdStandardResponse->ratpricing->rattotalPrice)),
             $this->quoteSettings['hold_at_terminal_price'] ?? 0);
+
+        $holdAtTermLabel = $this->quoteSettings['hold_at_terminal_label'] ?? "";
+        $serviceLabel = empty($holdAtTermLabel) ? $label . $transit . ' (T)' : $holdAtTermLabel;
+
         $holdTerminal = [
-            'service_name' => $label . $transit . ' (T)',
+            'service_name' => $serviceLabel,
             'total_price' => $totalPrice,
             'description' => 'Hold at terminal | ' . $description
         ];
