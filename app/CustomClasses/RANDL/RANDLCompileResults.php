@@ -697,11 +697,16 @@ class RANDLCompileResults extends RANDL
      */
     public function skipServiceHoldAtTerm($code)
     {
-        $index = $this->htmIndexByServiceCode($code);
-        if (blank($index)) {
+        try {
+            $index = $this->htmIndexByServiceCode($code);
+            if (blank($index)) {
+                return true;
+            }
+            return !isset($this->quoteSettings[$index]) ? $this->quoteSettings[$index] : false;
+        } catch (\Exception $exception) {
+            Log::info('Exception on skip service hold at term');
             return true;
         }
-        return !$this->quoteSettings[$index] ?? true;
     }
 
     /**
