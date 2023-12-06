@@ -74,6 +74,12 @@ class Fedex extends CarrierProviders
                 'offer_lift_gate_delivery' => false,
                 'auto_detected_residential_addresses_Lfg' => false,
                 'hold_at_terminal' => false,
+
+                'fedex_freight_economy_htm' => false,
+                'fedex_freight_economy_htm_label' => '',
+                'fedex_freight_priority_htm' => false,
+                'fedex_freight_priority_htm_label' => '',
+
                 'hold_at_terminal_price' => '',
                 'weight_of_handling_unit' => '',
                 'max_weight_per_handling_unit' => '',
