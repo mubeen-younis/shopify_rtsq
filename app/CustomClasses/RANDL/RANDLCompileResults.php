@@ -701,7 +701,7 @@ class RANDLCompileResults extends RANDL
         if (blank($index)) {
             return true;
         }
-        return !$this->quoteSettings[$index];
+        return !$this->quoteSettings[$index] ?? true;
     }
 
     /**
