@@ -92,7 +92,7 @@ class RANDL extends CarrierProviders
     public static function getAccountPallets($request)
     {
         $settings = InstalledProviders::getProviderConnSettings($request['uuid']);
-        if (blank($settings)){
+        if (blank($settings)) {
             return responseContent(arrayOfResponse(true, ''));
         }
         $pallets = (new RANDLTestConnection())->getPalletsOfAccount((array)$settings);
@@ -120,13 +120,27 @@ class RANDL extends CarrierProviders
                 'auto_detected_residential_addresses_Lfg' => false,
                 'inside_delivery_as_option' => false,
                 'hold_at_terminal' => false,
+
+                'randl_standard_service_htm' => false,
+                'randl_standard_service_htm_label' => "",
+
+                'randl_guaranteed_am_htm' => false,
+                'randl_guaranteed_am_htm_label' => "",
+
+                'randl_guaranteed_pm_htm' => false,
+                'randl_guaranteed_pm_htm_label' => "",
+
+                'randl_hourly_window_htm' => false,
+                'randl_hourly_window_htm_label' => "",
+
+
                 'hold_at_terminal_price' => '',
                 'weight_of_handling_unit' => '',
                 'max_weight_per_handling_unit' => '',
                 'handling_fee' => '',
                 'selected_pallet' => '',
                 'max_weight_per_pallet' => '',
-                'weight_threshold_limit'=>'150',
+                'weight_threshold_limit' => '150',
                 'quote_details' => 1,
             )
         );

@@ -57,6 +57,11 @@ class FedexCompileQuotes extends LtlCompileQuotes
         //$billingCountry = strtoupper($billingCountry) == "US" ? "USA" : (strtoupper($billingCountry) == "CA" ? "CAN" : $billingCountry);
         $physicalCountry = $locationInfo['country'] ?? null;
         //$physicalCountry = strtoupper($physicalCountry) == "US" ? "USA" : (strtoupper($physicalCountry) == "CA" ? "CAN" : $physicalCountry);
+
+        $holdAtTerminal = (isset(self::$quoteSettings['hold_at_terminal']) && self::$quoteSettings['hold_at_terminal']) ||
+            (isset(self::$quoteSettings['fedex_freight_economy_htm']) && self::$quoteSettings['fedex_freight_economy_htm']) ||
+            (isset(self::$quoteSettings['fedex_freight_priority_htm']) && self::$quoteSettings['fedex_freight_priority_htm']);
+        
         $data = array(
             'requestKey' => md5(time()),
             'carrierName' => 'fedex',
@@ -98,7 +103,7 @@ class FedexCompileQuotes extends LtlCompileQuotes
             'RESIDENTIAL_DELIVERY' => self::$isResidential == true ? 'Y' : 'N', // 'Y' or 'N'
             'unique_key' => md5(time()),
             'serverName' => self::$shop,
-            'holdAtTerminal' => self::$quoteSettings['hold_at_terminal'] ?? false
+            'holdAtTerminal' => $holdAtTerminal
         );
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
         self::whatDaysStoreShipOrder();

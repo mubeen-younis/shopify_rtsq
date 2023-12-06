@@ -25,6 +25,7 @@ const randlSettings = {
     inside_delivery_as_option: false,
     hold_at_terminal: false,
     hold_at_terminal_price: "",
+    hold_at_terminal_label: "",
 };
 
 function Settings({ state, setQuoteSettingsState, handleChange, id }) {

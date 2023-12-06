@@ -11,15 +11,12 @@ class Endpoints
     protected static $wsDevEndpoint = 'ws001.eniture-qa.com/index.php';
 
 
+    /**
+     * @return string
+     */
     public static function getFedexEndpoint()
     {
-        if (App::environment('local')) {
-            return self::$wsDevEndpoint;
-        } elseif (App::environment('staging')) {
-            return self::$wsQaEndpoint;
-        } else {
-            return 'ws021.eniture.com';
-        }
+        return 'ws021.eniture.com';
     }
 
 
@@ -42,13 +39,9 @@ class Endpoints
 
     public static function getUspsEndpoint()
     {
-        if (App::environment('local')) {
-            return self::$wsQaEndpoint;
-        } elseif (App::environment('staging')) {
-            return self::$wsQaEndpoint;
-        } else {
-            return 'ws060.eniture.com';
-        }
+
+        return 'ws060.eniture.com';
+
     }
 
 

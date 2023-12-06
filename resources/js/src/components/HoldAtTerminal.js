@@ -1,31 +1,50 @@
-import { Layout, Card, FormLayout, TextField, Checkbox } from '@shopify/polaris'
+import {
+    Layout,
+    Card,
+    FormLayout,
+    TextField,
+    Checkbox,
+} from "@shopify/polaris";
 
 const HoldAtTerminal = ({ state, handleChange }) => {
-	return (
-		<Layout.AnnotatedSection title='Hold at terminal'>
-			<Card.Section>
-				<FormLayout>
-					<Checkbox
-						label='Offer hold at terminal as an option'
-						checked={state.hold_at_terminal}
-						onChange={checked => handleChange(checked, 'hold_at_terminal')}
-					/>
+    return (
+        <Layout.AnnotatedSection title="Hold at terminal">
+            <Card.Section>
+                <FormLayout>
+                    <Checkbox
+                        label="Offer hold at terminal as an option"
+                        checked={state.hold_at_terminal}
+                        onChange={(checked) =>
+                            handleChange(checked, "hold_at_terminal")
+                        }
+                    />
+                    <TextField
+                        label="Label for hold at terminal option"
+                        helpText={`What the user sees during checkout, e.g. "Freight". Leave blank to display the carrier's name for the service.`}
+                        maxLength={50}
+                        value={state?.hold_at_terminal_label}
+                        onChange={(e) => {
+                            handleChange(e, "hold_at_terminal_label");
+                        }}
+                        disabled={!state.hold_at_terminal}
+                    />
 
-					<TextField
-						helpText='Adjust the price of the Hold At Terminal option. Enter an amount, e.g. 3.75, or a
-						percentage, e.g. 5%. Leave blank to use the price returned by the carrier. '
-						maxLength={7}
-						pattern='[0-9+.?(0-9){4}?]+%?$'
-						value={state.hold_at_terminal_price}
-						onChange={e => {
-							if (!isNaN(e) || e[e.length - 1] === '%')
-								handleChange(e, 'hold_at_terminal_price')
-						}}
-					/>
-				</FormLayout>
-			</Card.Section>
-		</Layout.AnnotatedSection>
-	)
-}
+                    <TextField
+                        label="Markup for hold at terminal option"
+                        helpText="Adjust the price of the Hold At Terminal option. Enter an amount, e.g. 3.75, or a
+						percentage, e.g. 5%. Leave blank to use the price returned by the carrier. "
+                        maxLength={7}
+                        pattern="[0-9+.?(0-9){4}?]+%?$"
+                        value={state.hold_at_terminal_price}
+                        onChange={(e) => {
+                            if (!isNaN(e) || e[e.length - 1] === "%")
+                                handleChange(e, "hold_at_terminal_price");
+                        }}
+                    />
+                </FormLayout>
+            </Card.Section>
+        </Layout.AnnotatedSection>
+    );
+};
 
-export default HoldAtTerminal
+export default HoldAtTerminal;

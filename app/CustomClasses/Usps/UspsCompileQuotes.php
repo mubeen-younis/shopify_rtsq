@@ -46,6 +46,7 @@ class UspsCompileQuotes extends SmallCompileQuotes
             if (!$itemDetails['is_shipment_parcel'] || !blank($isItemMultiPacked)) {
                 continue;
             }
+
             if (self::multiBoxItemExist($itemDetails)) {
                 continue;
             }
@@ -102,6 +103,7 @@ class UspsCompileQuotes extends SmallCompileQuotes
         $requestData = array_merge($requestData, ['activeServices' => self::$enabledServiceByTypes]);
         $requestData['binResponse'] = self::getSbsPackedBoxes($locId);
         $requestData['binsReqArr'] = ProvidersHelperTrait::getGroupedUSPSBoxes(self::$shopId);
+
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
 

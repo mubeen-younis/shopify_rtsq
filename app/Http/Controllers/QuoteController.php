@@ -8,6 +8,7 @@ use App\CustomClasses\Cache\RequestCache;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LocationGroups\ProductLocation;
 use App\CustomClasses\PalletPackaging\PalletPackaging;
+use App\CustomClasses\Smarty\CheckAddress;
 use App\CustomClasses\Webhooks\Webhooks;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\AddonTransactions;
@@ -760,12 +761,26 @@ class QuoteController extends Controller
      */
     public function destinationIsPOBox()
     {
-        return strpos(strtolower($this->destination['address1']), 'po box') !== false
-            || strpos(strtolower($this->destination['address1']), 'post office box') !== false
-            || strpos(strtolower($this->destination['address1']), 'p.o. box') !== false
-            || strpos(strtolower($this->destination['address2']), 'po box') !== false
-            || strpos(strtolower($this->destination['address2']), 'post office box') !== false
-            || strpos(strtolower($this->destination['address2']), 'po box') !== false;
+        if ($this->destination['country'] == "US") {
+
+            $smartStreetObj = new CheckAddress();
+            $arrangedAddress = $smartStreetObj->setAddress($this->destination['address1'],
+                $this->destination['city'], $this->destination['province'], $this->destination['postal_code']);
+
+            [$type, $zipTypePOBox] = $smartStreetObj->validateAddress($arrangedAddress);
+            return $zipTypePOBox;
+
+        } else {
+
+            return strpos(strtolower($this->destination['address1']), 'po box') !== false
+                || strpos(strtolower($this->destination['address1']), 'post office box') !== false
+                || strpos(strtolower($this->destination['address1']), 'p.o. box') !== false
+                || strpos(strtolower($this->destination['address2']), 'po box') !== false
+                || strpos(strtolower($this->destination['address2']), 'post office box') !== false
+                || strpos(strtolower($this->destination['address2']), 'po box') !== false;
+            
+        }
+
     }
 
 

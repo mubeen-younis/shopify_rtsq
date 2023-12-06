@@ -531,8 +531,11 @@ class XPOCompileResults extends XPO
                 $phone = $holdAtTerminalResponse->custServicePhoneNbr;
                 $description = $holdDescription . $address . ' | T: ' . $phone;
 
+                $holdAtTermLabel = $this->quoteSettings['hold_at_terminal_label'] ?? "";
+                $serviceLabel = empty($holdAtTermLabel) ? $this->label . $this->transit . ' (T)' : $holdAtTermLabel;
+
                 $holdTerminal = [
-                    'service_name' => $this->label . $this->transit . ' (T)',
+                    'service_name' => $serviceLabel,
                     'total_price' => $holdAtTerminalResponse->totalNetCharge,
                     'description' => $description
                 ];

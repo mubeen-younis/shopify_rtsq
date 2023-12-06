@@ -89,7 +89,9 @@ class FedexCompileResults extends Fedex
 
         // Checking if liftgate as an option is enabled
         $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery']) ? true : false;
-        $this->holdAtTerminal = $this->quoteSettings['hold_at_terminal'] ?? false;
+        $this->holdAtTerminal = (isset($this->quoteSettings['hold_at_terminal']) && $this->quoteSettings['hold_at_terminal']) ||
+            (isset($this->quoteSettings['fedex_freight_economy_htm']) && $this->quoteSettings['fedex_freight_economy_htm']) ||
+            (isset($this->quoteSettings['fedex_freight_priority_htm']) && $this->quoteSettings['fedex_freight_priority_htm']);
 
         // Checking count of responses
         if (count($originsRatesresponse) > 1) {
@@ -98,6 +100,7 @@ class FedexCompileResults extends Fedex
         foreach ($originsRatesresponse as $locId => $ratesResponse) {
             Log::info('Fedex Rates Response : Provider ' . $providerId . ' Response ' . $ratesResponse);
             $ratesResponse = jsonDecode($ratesResponse);
+
             // Checking if no rates returned
             if (self::isErrorExists($ratesResponse)) {
                 // continue;
@@ -196,7 +199,7 @@ class FedexCompileResults extends Fedex
          * */
 
         if ($this->holdAtTerminal && isset($ratesResponse->holdAtTerminalResponse)) {
-            $holdAtTermResp = $this->formatHoldAtTerminalResponse($ratesResponse->holdAtTerminalResponse, $label);
+            $holdAtTermResp = $this->formatHoldAtTerminalResponse($ratesResponse->holdAtTerminalResponse, $label, $serviceType);
             if (!empty($holdAtTermResp)) {
                 $serviceArr['hold_at_term'] = $this->getServiceArray($holdAtTermResp['service_name'], '', $holdAtTermResp['total_price'], 1, 'htm', $this->currency);
                 $serviceArr['hold_at_term']['description'] = $holdAtTermResp['description'];
@@ -228,12 +231,12 @@ class FedexCompileResults extends Fedex
 
     }
 
-    public function formatHoldAtTerminalResponse($holdAtTerminalResponse, $label)
+
+    public function formatHoldAtTerminalResponse($holdAtTerminalResponse, $label, $serviceType)
     {
-        // Initialize the hold at terminal empty array
-        $holdTerminal = [];
-        // Check for the errors.
-        if (isset($holdAtTerminalResponse->severity)) {
+        $serviceType = strtolower($serviceType);
+        $serviceCheck = $serviceType . '_htm';
+        if (!isset($this->quoteSettings[$serviceCheck]) || $this->quoteSettings[$serviceCheck] == false || isset($holdAtTerminalResponse->severity)) {
             return [];
         }
 
@@ -244,6 +247,7 @@ class FedexCompileResults extends Fedex
         $miles = (float)$milesText;
         // Get transit date or days according to quoteSettings
         $transit = $this->getDeliveryEstimates($holdAtTerminalResponse);
+
 
         // Initialize the empty address string
         $address = '';
@@ -260,8 +264,12 @@ class FedexCompileResults extends Fedex
         $description = $holdDescription . $address . ' | T: ' . $phone;
         $totalPrice = $this->addHandlingFee((str_replace(',', '', $holdAtTerminalResponse->totalNetCharge)),
             $this->quoteSettings['hold_at_terminal_price'] ?? 0);
+
+        $holdAtTermLabel = $this->quoteSettings[$serviceType . '_htm_label'] ?? "";
+        $serviceLabel = empty($holdAtTermLabel) ? $label . $transit . ' (T)' : $holdAtTermLabel;
+
         $holdTerminal = [
-            'service_name' => $label . $transit . ' (T)',
+            'service_name' => $serviceLabel,
             'total_price' => $totalPrice,
             'description' => 'Hold at terminal | ' . $description
         ];

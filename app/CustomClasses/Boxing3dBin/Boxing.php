@@ -109,7 +109,7 @@ class Boxing
                 'store_id' => $this->shopId,
             ]);
         }
-
+        
         Log::info('Final response of boxes ' . jsonEncode($this->finalBoxesForWs));
 
 
@@ -424,6 +424,7 @@ class Boxing
                 break;
             }
         }
+
         Log::info('Item alone for sbs ' . $itemAloneForSbs . ":  Items count " . count($itemsDetail));
 
 
@@ -492,20 +493,16 @@ class Boxing
     public function getOneRateItems($itemsDetail)
     {
         $items = [];
+        $itemsCount = count($itemsDetail);
         foreach ($itemsDetail as $item) {
             /*Not ELigible FOr ONe Rate*/
-            if ($item['item_ship_as'] == 1 || $item['item_ship_as'] == 2) {
+            if ($item['item_ship_as'] == 1 || $item['item_ship_as'] == 2 || ($itemsCount == 1 && $item['item_ship_as'] == 3)) {
                 return [];
             }
-            /*
-             * If item ship as ==0
-             * Means ON product settings customer havent selected item
-             * as ship own package or ship as multi pacakage*/
-            if ($item['item_ship_as'] == 0) {
-                $productSettingsId = $item['id'];
-                $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
 
-            }
+            $productSettingsId = $item['id'];
+            $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
+
 
         }
         return $items;
@@ -515,22 +512,28 @@ class Boxing
     public function getUspsItems($itemsDetail)
     {
         $items = [];
+        $itemsCount = count($itemsDetail);
         foreach ($itemsDetail as $item) {
-            /*Not ELigible FOr ONe Rate*/
-            if ($item['item_ship_as'] == 1 || $item['item_ship_as'] == 2) {
+
+            /*Not ELigible FOr USPS Packaging*/
+            /*Date- 01 Dec 2023
+            Ticket- 2124218228
+            Added condition because of item excluding This item ships as its own package if it is the only item in the cart
+*/
+            if ($item['item_ship_as'] == 1 || $item['item_ship_as'] == 2 || ($itemsCount == 1 && $item['item_ship_as'] == 3)) {
                 return [];
             }
             /*
              * If item ship as ==0
              * Means ON product settings customer havent selected item
              * as ship own package or ship as multi pacakage*/
-            if ($item['item_ship_as'] == 0) {
-                $productSettingsId = $item['id'];
-                $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
 
-            }
+            $productSettingsId = $item['id'];
+            $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
+
 
         }
+
         return $items;
     }
 

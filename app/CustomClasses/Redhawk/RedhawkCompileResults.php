@@ -39,6 +39,7 @@ class RedhawkCompileResults extends Redhawk
     public $isLfgResidential;
 
     public $enabledCarriers;
+    public $carrierNameFromScac;
     public $cheapestRateFromShipment;
 
 
@@ -52,6 +53,7 @@ class RedhawkCompileResults extends Redhawk
         $this->quoteSettings = [];
         $this->orderWidgetDetails = [];
         $this->enabledCarriers = [];
+        $this->carrierNameFromScac = [];
         $this->cheapestRateFromShipment = [];
 
     }
@@ -78,6 +80,7 @@ class RedhawkCompileResults extends Redhawk
         }
         $this->quoteSettings = jsonDecode($quoteSettings['settings'], true);
         $this->enabledCarriers = $this->getEnabledCarriers($providerId);
+        $this->carrierNameFromScac = array_flip($this->enabledCarriers);
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
         $this->isAlwaysLfg = ($this->quoteSettings['always_quote_lift_gate_delivery']) ?
@@ -91,6 +94,7 @@ class RedhawkCompileResults extends Redhawk
         if (count($originsRatesresponse) > 1) {
             $this->isMultiShipment = true;
         }
+
         foreach ($originsRatesresponse as $locId => $rhCarrierRates) {
             $rhCarrierRates = jsonDecode($rhCarrierRates);
             Log::info('Redhawk Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($rhCarrierRates));
@@ -128,6 +132,10 @@ class RedhawkCompileResults extends Redhawk
     }
 
 
+    /**
+     * @param $providerId
+     * @return array
+     */
     public function getEnabledCarriers($providerId)
     {
         $enabledCarriersJson = InstalledProviderCarrier::getInstCarriersFromInstProviderId($providerId);
@@ -136,8 +144,8 @@ class RedhawkCompileResults extends Redhawk
         }
         $enabledCarriersId = collect(jsonDecode($enabledCarriersJson, true))->pluck('id')->toArray();
         $enabledCarrierDetail = MultiCarrierProvider::getCarrierDetails($enabledCarriersId);
-        $enabledCarriersScac = collect($enabledCarrierDetail)->pluck('scac')->toArray();
-        return array_change_key_case(array_flip($enabledCarriersScac), CASE_LOWER);
+        $enabledCarriersScac = collect($enabledCarrierDetail)->pluck('scac', 'carrier_name')->toArray();
+        return array_map('strtolower', $enabledCarriersScac);
     }
 
     public function getRatesServiceArray($redhawkRatesResponse, $locId, $originAndItems)
@@ -160,7 +168,8 @@ class RedhawkCompileResults extends Redhawk
             }
 
             $transit = $this->getDeliveryEstimates($ratesResponse);
-            $label = $ratesResponse->carrierName ?? 'Freight ';
+            $label = $this->carrierNameFromScac[strtolower($ratesResponse->carrierScac)] ?? $ratesResponse->carrierName;
+
             $serviceArr['normal'] = $this->getServiceArray3pl($label, $transit, $this->priceDetails['total_price_without_liftgate'], $serviceLevel, $this->currency);
             $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
             $serviceArr['normal']['service_name'] = $this->isAutoResidential ?
@@ -198,12 +207,16 @@ class RedhawkCompileResults extends Redhawk
         return $servicesWithLevel;
     }
 
+    /**
+     * @param $service
+     * @return bool
+     */
     public function skipService($service)
     {
-        if (!isset($this->enabledCarriers[strtolower(str_replace(' ', '_', $service->carrierName))])) {
-            return true;
-        }
-        return false;
+        $carrierScac = strtolower(str_replace(' ', '_', $service->carrierScac));
+        return !in_array($carrierScac, $this->enabledCarriers);
+
+
     }
 
 
@@ -429,11 +442,32 @@ class RedhawkCompileResults extends Redhawk
     }
 
 
-    public function getDeliveryEstimates($serviceDetail)
+    /**
+     * @param $ratesResponse
+     * @return string
+     */
+    public function getDeliveryEstimates($ratesResponse)
     {
-        $date = $serviceDetail->deliveryTimestamp ?? null;
-        $days = $serviceDetail->totalCalenderDaysInTransit ?? null;
-        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
+        /**
+         * Delivery estimation changed to date from days count
+         *
+         *
+         * delivery_estimate_options == 1 means Don't display delivery estimates.
+         * delivery_estimate_options == 2 means Display estimated number of days.
+         * delivery_estimate_options == 3 means Display estimated delivery date.
+         */
+        try {
+            $deliveryEstimates = '';
+            if ($this->quoteSettings['delivery_estimate_options'] == 3) {
+                $deliveryEstimates = " (" . Constant::DELIVERY_DATE_LABEL . " " . date('m-d-Y', strtotime($ratesResponse->deliveryTimestamp)) . ")";
+
+            } elseif ($this->quoteSettings['delivery_estimate_options'] == 2) {
+                $deliveryEstimates = " (" . Constant::DELIVERY_DAYS_LABEL . " " . $ratesResponse->totalCalenderDaysInTransit . ")";
+            }
+            return $deliveryEstimates;
+        } catch (\Exception $exception) {
+            return "";
+        }
 
     }
 

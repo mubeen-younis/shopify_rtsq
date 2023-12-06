@@ -52,6 +52,13 @@ class RANDLCompileQuotes extends LtlCompileQuotes
         (self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
         self::$insideDeliveryAsOption = !empty(self::$quoteSettings) &&
         self::$quoteSettings['inside_delivery_as_option'] ? true : false;
+
+        $holdAtTerminal = (isset(self::$quoteSettings['hold_at_terminal']) && self::$quoteSettings['hold_at_terminal']) ||
+            (isset(self::$quoteSettings['randl_standard_service_htm']) && self::$quoteSettings['randl_standard_service_htm']) ||
+            (isset(self::$quoteSettings['randl_guaranteed_am_htm']) && self::$quoteSettings['randl_guaranteed_am_htm']) ||
+            (isset(self::$quoteSettings['randl_guaranteed_pm_htm']) && self::$quoteSettings['randl_guaranteed_pm_htm']) ||
+            (isset(self::$quoteSettings['randl_hourly_window_htm']) && self::$quoteSettings['randl_hourly_window_htm']);
+
         $endPoint = self::$protocol . Endpoints::getRANDLEndpoint();
         $data = array(
             'UserName' => $connectionSettings['username'] ?? '',
@@ -89,7 +96,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
             'unique_key' => md5(time()),
             'serverName' => self::$shop,
             'hazmat' => self::$isHazardous ? 'Y' : 'N',
-            'holdAtTerminal' => self::$quoteSettings['hold_at_terminal'] ?? false
+            'holdAtTerminal' => $holdAtTerminal
         );
 
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
