@@ -63,9 +63,9 @@ function ConnectionSettinngs() {
     return connectionSettings ? (
         <Fragment>
             <Banner status="info">
-                <b>Note!</b> You must have an Estes Express account to use this
-                application. If you do not have one, contact Estes Express at
-                866-378-3748, or email{" "}
+                <b>Note!</b> You must have an Estes Express Lines account to use
+                this application. If you do not have one, contact Estes Express
+                Lines at 866-378-3748, or email{" "}
                 <a
                     href="mailto:customercare@estes-express.com"
                     target="_parent"
