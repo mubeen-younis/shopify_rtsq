@@ -5,10 +5,6 @@ namespace App\CustomClasses\Estes;
 
 use App\Constants\Constant;
 use App\CustomClasses\CarrierProviders;
-use App\CustomClasses\Daylight\DaylightCompileOrderWidget;
-use App\CustomClasses\Daylight\DaylightCompileQuotes;
-use App\CustomClasses\Daylight\DaylightCompileResults;
-use App\CustomClasses\Daylight\DaylightTestConnection;
 use App\Models\InstalledProviders;
 use App\Models\QuoteSettings;
 
