@@ -37,9 +37,10 @@ class UpsSmallTestConnection
             $request['request'], $request['headers'], $request['method'], false);
         $providerResp = jsonDecode($providerResp['response'], true);
         Log::info('Ups Small Test Response ' . jsonEncode($providerResp));
-        if (isset($providerResp['error']) || isset($providerResp['HighestSeverity']) || blank($providerResp)) {
-            $message = /*$providerResp['Message'] ??*/
-                'Invalid Credentials';
+        if (isset($providerResp['error']) || isset($providerResp['HighestSeverity']) ||
+            (isset($providerResp['severity']) && $providerResp['severity'] == "ERROR")
+            || blank($providerResp)) {
+            $message = 'Invalid Credentials';
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
         }
         return responseContent(arrayOfResponse(false, Constant::TEST_CONN_SUCCESS_MSG, ['type' => 1]));
