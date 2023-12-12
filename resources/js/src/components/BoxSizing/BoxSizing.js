@@ -446,6 +446,76 @@ const BoxSizing = () => {
                             </Stack>
                         </div>
 
+                        <div style={{ marginTop: "3rem" }}>
+                            <Stack distribution="leading" alignment="baseline">
+                                <Stack.Item>
+                                    Package rating method when Standard Box
+                                    Sizes isn't in use
+                                </Stack.Item>
+                            </Stack>
+
+                            <div style={{ marginTop: "1rem" }}></div>
+
+                            <Stack distribution="leading" alignment="baseline">
+                                <Stack.Item>
+                                    <RadioButton
+                                        label="Quote each item as shipping as its own package"
+                                        checked={
+                                            state?.sbs_disabled_mode ===
+                                            "ship_alone"
+                                        }
+                                        id="ship_alone"
+                                        name="sbs_disabled_mode"
+                                        onChange={() =>
+                                            handleStateChange(
+                                                "sbs_disabled_mode",
+                                                "ship_alone"
+                                            )
+                                        }
+                                    />
+                                </Stack.Item>
+                            </Stack>
+
+                            <Stack distribution="leading" alignment="baseline">
+                                <Stack.Item>
+                                    <RadioButton
+                                        label="Combine the weight of all items without dimensions and quote them as one package while quoting each item with dimensions as shipping as its own package"
+                                        id="ship_combine_and_alone"
+                                        name="sbs_disabled_mode"
+                                        checked={
+                                            state?.sbs_disabled_mode ===
+                                            "ship_combine_and_alone"
+                                        }
+                                        onChange={() =>
+                                            handleStateChange(
+                                                "sbs_disabled_mode",
+                                                "ship_combine_and_alone"
+                                            )
+                                        }
+                                    />
+                                </Stack.Item>
+                            </Stack>
+                            <Stack distribution="leading" alignment="baseline">
+                                <Stack.Item>
+                                    <RadioButton
+                                        label="Use the default Eniture packaging algorithm"
+                                        id="eniture_packaging"
+                                        name="sbs_disabled_mode"
+                                        checked={
+                                            state?.sbs_disabled_mode ===
+                                            "eniture_packaging"
+                                        }
+                                        onChange={() =>
+                                            handleStateChange(
+                                                "sbs_disabled_mode",
+                                                "eniture_packaging"
+                                            )
+                                        }
+                                    />
+                                </Stack.Item>
+                            </Stack>
+                        </div>
+
                         <Stack distribution="trailing" alignment="center">
                             <Button
                                 primary

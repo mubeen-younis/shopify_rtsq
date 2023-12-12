@@ -67,6 +67,7 @@ class SbsController extends Controller
     public function getDetailsForSbs()
     {
         $defaultMode = Constant::DEF_PKGING_MODE;
+        $defaultModeSBSDisabled = Constant::DEF_PKGING_MODE_SBS_DISABLED;
         $sbsDetails = optional(Addons::join('store_addons', 'store_addons.addon_id', 'addons.id')
             ->where(['addons.code' => 'mbp', 'store_addons.store_id' => $this->storeId])
             ->select('addons.usage_charge', 'addons.usage_charge_desc', 'addons.code', 'store_addons.uuid', 'store_addons.status', 'store_addons.notification_email_address'
@@ -76,6 +77,7 @@ class SbsController extends Controller
         if (!blank($sbsDetails)) {
             $additionalSettings = jsonDecode($sbsDetails['additional_settings'], true);
             $sbsDetails['opt_mode'] = !empty($additionalSettings['opt_mode']) ? $additionalSettings['opt_mode'] : $defaultMode; // Default mode for sbs packaging
+            $sbsDetails['sbs_disabled_mode'] = !empty($additionalSettings['sbs_disabled_mode']) ? $additionalSettings['sbs_disabled_mode'] : $defaultMode; // Default mode for sbs packaging
 
         }
 
@@ -86,6 +88,7 @@ class SbsController extends Controller
             $sbsDetails['status'] = 0;
             $sbsDetails['notification_email_address'] = null;
             $sbsDetails['opt_mode'] = $defaultMode; // Default mode for sbs packaging
+            $sbsDetails['sbs_disabled_mode'] = $defaultModeSBSDisabled; // Default mode for sbs packaging disabled
             $sbsDetails['uuid'] = null;
         }
         return $sbsDetails;

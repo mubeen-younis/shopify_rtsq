@@ -34,6 +34,7 @@ class StoreAddons extends Model
             }
 
             $additionalSettings['opt_mode'] = $params['opt_mode'] ?? Constant::DEF_PKGING_MODE;
+            $additionalSettings['sbs_disabled_mode'] = $params['sbs_disabled_mode'] ?? Constant::DEF_PKGING_MODE_SBS_DISABLED;
 
             if (blank($sbsAddOn)) {
                 $sbsAddOn = new self();

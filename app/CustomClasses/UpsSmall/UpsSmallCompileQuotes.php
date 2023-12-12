@@ -108,6 +108,10 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
             $requestData['shipmentWeekDays'] = self::$shipDays;
         }
 
+        if (!self::$packagingEnabled) {
+            $requestData['packagesType'] = self::$packagingDisabledMode;
+        }
+
 
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
         $requestData = array_merge($requestData, $cutOffDetails);
