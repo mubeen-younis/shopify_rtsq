@@ -77,7 +77,7 @@ class SbsController extends Controller
         if (!blank($sbsDetails)) {
             $additionalSettings = jsonDecode($sbsDetails['additional_settings'], true);
             $sbsDetails['opt_mode'] = !empty($additionalSettings['opt_mode']) ? $additionalSettings['opt_mode'] : $defaultMode; // Default mode for sbs packaging
-            $sbsDetails['sbs_disabled_mode'] = !empty($additionalSettings['sbs_disabled_mode']) ? $additionalSettings['sbs_disabled_mode'] : $defaultMode; // Default mode for sbs packaging
+            $sbsDetails['sbs_disabled_mode'] = !empty($additionalSettings['sbs_disabled_mode']) ? $additionalSettings['sbs_disabled_mode'] : $defaultModeSBSDisabled; // Default mode for sbs packaging
 
         }
 
