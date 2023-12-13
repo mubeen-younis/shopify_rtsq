@@ -104,6 +104,11 @@ class TrinetCompileQuotes extends SmallCompileQuotes
         if (self::$shipAllDays === false) {
             $requestData['shipmentWeekDays'] = self::$shipDays;
         }
+
+        if (!self::$packagingEnabled) {
+            $requestData['packagesType'] = self::$packagingDisabledMode;
+        }
+        
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
         $requestData = array_merge($requestData, $cutOffDetails);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);

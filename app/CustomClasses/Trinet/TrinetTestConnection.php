@@ -85,7 +85,7 @@ class TrinetTestConnection
             'sever_name' => $params['store_url'] ?? '', //'https://wwesmallpackages.eniture.com/',
         ];
 
-        Log::info('Trinet Express Test Request ' . jsonEncode($data));
+        Log::info('Trinet Express Test Request ' . jsonEncode($data)."Endpoint : ".jsonEncode($endPoint));
         // convert array to build query
         $requestData = http_build_query($data);
 
