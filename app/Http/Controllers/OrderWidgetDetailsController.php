@@ -516,7 +516,7 @@ class OrderWidgetDetailsController extends Controller
                                 array(
                                     'id' => 3928921505963,
                                     'carrier_identifier' => '5d1eba8f1de384e91fcb746274144b5d',
-                                    'code' => '9ae0623a-a09f-4e0a-834d-4b54c8c2075b',
+                                    'code' => '9ae079c5-899d-4201-9c81-bbc267a92601',
                                     'delivery_category' => NULL,
                                     'discounted_price' => '328.16',
                                     'discounted_price_set' =>

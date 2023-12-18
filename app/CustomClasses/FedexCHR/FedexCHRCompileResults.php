@@ -156,6 +156,12 @@ class FedexCHRCompileResults extends FedexCHR
     }
 
 
+    /**
+     * @param $serviceDetail
+     * @param $activeServices
+     * @param $params
+     * @return array
+     */
     public function setServiceRates($serviceDetail, $activeServices, $params = array())
     {
         $locId = $params['locId'];
@@ -198,10 +204,12 @@ class FedexCHRCompileResults extends FedexCHR
             $serviceArr['accessorials'] = $this->isAutoResidential || $this->isResidential ? ['R'] : [];
             $serviceArr['ups_service_code'] = $serviceCode;
             $serviceArr['currency'] = $currencyCode;
+            $serviceArr['quote_id'] = $serviceDetail->quoteId ?? "";
             // For Order Widget
             $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
             $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr;
             $serviceArr['order_widget_details'] = $normOrdWidDet['order_widget_details'];
+            
             return $serviceArr;
 
         }
@@ -219,8 +227,6 @@ class FedexCHRCompileResults extends FedexCHR
         return optional($serviceDetail)->totalCharge ?? 0;
 
     }
-
-
 
 
     /**
