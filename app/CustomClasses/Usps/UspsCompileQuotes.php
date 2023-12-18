@@ -102,10 +102,6 @@ class UspsCompileQuotes extends SmallCompileQuotes
         self::setActiveServicesArray(['origin_country' => $requestData['senderCountry'], 'destination_country' => $requestData['receiverCountry']]);
         $requestData = array_merge($requestData, ['activeServices' => self::$enabledServiceByTypes]);
 
-        if (!self::$packagingEnabled) {
-            $requestData['packagesType'] = self::$packagingDisabledMode;
-        }
-
         $requestData['binResponse'] = self::getSbsPackedBoxes($locId);
         $requestData['binsReqArr'] = ProvidersHelperTrait::getGroupedUSPSBoxes(self::$shopId);
 
