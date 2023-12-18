@@ -162,20 +162,29 @@ class UpsSmallCompileResults extends UpsSmall
     {
         $locId = $params['locId'];
         $originAndItems = $params['originAndItems'];
+
         $serviceCode = $params['code'];
         $boxesFee = $params['boxesFee'] ?? 0;
+        $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
         $rateSource = $this->connectionSettings['rate_source'] ?? 1;
+
 
         $skipService = $this->skipService($serviceDetail, $serviceCode, $this->isShipmentHazardous);//we dont need to skip this service
         if ($skipService) {
             return [];
         }
+
         $price = $rateSource == 2 ? $this->getPriceNewApi($serviceCode, $serviceDetail) : $this->getPrice($serviceCode, $serviceDetail);
         $currencyCode = $rateSource == 2 ? $this->getCurrencyCodeNewApi($serviceCode, $serviceDetail) : $this->getCurrencyCode($serviceCode, $serviceDetail);
+
+        /*Adding boxes fee and product markup  in quotes*/
+        $price = $price + $productMarkup;
+
         $price = $this->addCarrierServiceMarkupVal($price, $serviceCode);
         /*Adding boxes fee in quotes*/
         $price = $price + $boxesFee;
         $price = $serviceCode != 'GFP' ? $this->addHazardousFee($serviceCode, $price, $this->isShipmentHazardous, $this->quoteSettings) : $price;
+
 
         if (in_array($serviceCode, $activeServices)) {
 
@@ -187,6 +196,7 @@ class UpsSmallCompileResults extends UpsSmall
             /*Auto residential means that the request has sent to address checker to check address vaidity*/
             $description = $this->isAutoResidential ? " with residential delivery" : "";
             $suffix = $this->isAutoResidential ? " (R)" : "";
+
             if (!$price <= 0) {
                 $serviceArr['service_name'] = $serviceArr['service_name'] . $suffix;
             }
@@ -199,6 +209,7 @@ class UpsSmallCompileResults extends UpsSmall
             $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
             $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr;
             $serviceArr['order_widget_details'] = $normOrdWidDet['order_widget_details'];
+
             return $serviceArr;
 
         }

@@ -7,6 +7,7 @@ namespace App\CustomClasses\LocationGroups;
 use App\Constants\Constant;
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
+use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\BoxSizes;
 use App\Models\Locations;
 use App\Models\ProductSettings;
@@ -106,6 +107,11 @@ class ProductLocation
                 $groupedItems[$locID]['is_ltl'] = 0;
                 $groupedItems[$locID]['is_shipment_parcel'] = 1;
             }
+            
+            // Combining shipments product markups wo we can add later
+            $groupedItems[$locID]['location_info']['product_markup'] = ProvidersHelperTrait::addProductLevelMarkup($itemDetails['items']);
+
+
         }
 
 

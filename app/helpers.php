@@ -258,6 +258,18 @@ if (!function_exists('arrayKeyReplace')) {
     }
 }
 
+if (!function_exists('markupValidate')) {
+    function markupValidate($value)
+    {
+        // Define a regular expression pattern to match the desired formats
+        $pattern = '/^(-?\d+|-?\d+%?)$/';
+        // Use preg_match to check if the value matches the pattern
+
+        return preg_match($pattern, $value);
+
+    }
+}
+
 
 
 
