@@ -449,8 +449,8 @@ const BoxSizing = () => {
                         <div style={{ marginTop: "3rem" }}>
                             <Stack distribution="leading" alignment="baseline">
                                 <Stack.Item>
-                                    Package rating method when Standard Box
-                                    Sizes isn't in use
+                                    Packaging method when standard box sizes is
+                                    disabled
                                 </Stack.Item>
                             </Stack>
 
@@ -475,6 +475,25 @@ const BoxSizing = () => {
                                     />
                                 </Stack.Item>
                             </Stack>
+                            <Stack distribution="leading" alignment="baseline">
+                                <Stack.Item>
+                                    <RadioButton
+                                        label="Quote shipping as all items are in one package"
+                                        id="eniture_packaging"
+                                        name="sbs_disabled_mode"
+                                        checked={
+                                            state?.sbs_disabled_mode ===
+                                            "eniture_packaging"
+                                        }
+                                        onChange={() =>
+                                            handleStateChange(
+                                                "sbs_disabled_mode",
+                                                "eniture_packaging"
+                                            )
+                                        }
+                                    />
+                                </Stack.Item>
+                            </Stack>
 
                             <Stack distribution="leading" alignment="baseline">
                                 <Stack.Item>
@@ -490,25 +509,6 @@ const BoxSizing = () => {
                                             handleStateChange(
                                                 "sbs_disabled_mode",
                                                 "ship_combine_and_alone"
-                                            )
-                                        }
-                                    />
-                                </Stack.Item>
-                            </Stack>
-                            <Stack distribution="leading" alignment="baseline">
-                                <Stack.Item>
-                                    <RadioButton
-                                        label="Use the default Eniture packaging algorithm"
-                                        id="eniture_packaging"
-                                        name="sbs_disabled_mode"
-                                        checked={
-                                            state?.sbs_disabled_mode ===
-                                            "eniture_packaging"
-                                        }
-                                        onChange={() =>
-                                            handleStateChange(
-                                                "sbs_disabled_mode",
-                                                "eniture_packaging"
                                             )
                                         }
                                     />
