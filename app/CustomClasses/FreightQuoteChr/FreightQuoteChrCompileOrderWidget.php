@@ -37,15 +37,15 @@ class FreightQuoteChrCompileOrderWidget
 
         Log::info('Order widget shipments ' . jsonEncode($shipments));
 
+
         if (!empty($shipments)) {
             $packagingDetail = $this->getPalletPackagingDetail($extraParams);
             foreach ($shipments as $key => $shipment) {
-                $shipmentCount = (int) array_search($key, array_keys($shipments));
-                $textString = $this->get3plCarrierString($key, $shipment, false);
+                $shipmentCount = (int)array_search($key, array_keys($shipments));
+                $textString = $this->get3plCarrierString($key, $shipment);
                 $notes = array_merge($notes, $this->finalizeNotes($shipmentCount, $shipment, $textString, $key, $packagingDetail));
             }
         }
-
         Log::info('Order widget notes ' . jsonEncode($notes));
 
         return $notes;
@@ -91,6 +91,7 @@ class FreightQuoteChrCompileOrderWidget
                 $accessorials = array_merge($accessorials, $hazardous);
                 $items = $this->formatLtlItems($shipment['items'], $key, $packagingDetail);
 
+                $shipment['quote_ids'] = $this->getQuoteIds($shipment);
                 $shipment['origin'] = $origin;
                 $shipment['service'] = $serviceName;
                 $shipment['accessorial'] = $accessorials;
@@ -107,22 +108,73 @@ class FreightQuoteChrCompileOrderWidget
         return [];
     }
 
+
     /**
-     * It takes an array of arrays, and returns a string of the values of the 'quote_id' key of each array
-     *
-     * @param ratingServices
-     *
-     * @return The quote_id's of the services.
+     * @param $shipment
+     * @return false|mixed|string
      */
-    public function getQuoteIds($ratingServices)
+    public function getQuoteIds($shipment)
     {
         $quoteIds = "";
+        if (isset($shipment['rating_method'])) {
 
-        foreach ($ratingServices['services'] as $key => $service) {
-            $quoteIds .= $service['quote_id'] . ' | ';
+            foreach ($shipment['rating_method']['services'] as $key => $service) {
+                $quoteIds .= $service['quote_id'] . ' | ';
+            }
+            $quoteIds = substr($quoteIds, 0, -3);
+        } elseif (isset($shipment['truckload_service']) && isset($shipment['service']['quote_id'])) {
+            $quoteIds = $shipment['service']['quote_id'];
         }
 
-        return substr($quoteIds, 0, -3);
+        return $quoteIds;
+
+    }
+
+    /**
+     * Format Rating method to string
+     *
+     * @param $items
+     *
+     * @return string
+     */
+    public function formatRatingMethod($shipment)
+    {
+        $ratingStr = '';
+        $ratingMethod = $shipment['rating_method'] ?? '';
+        $truckLoadService = $shipment['truckload_service'] ?? false;
+
+        if (isset($ratingMethod) && !empty($ratingMethod)) {
+            $ratingStr .= $this->displayRatingMethodServices($ratingMethod);
+        }
+
+        if ($truckLoadService) {
+            $ratingStr .= $this->displayTruckLoadQuoteID($shipment);
+        }
+        return $ratingStr;
+    }
+
+    // This method will be used to display rating method services if they are present in the array .
+    public function displayRatingMethodServices($ratingMethod)
+    {
+        $ratingServStr = '';
+        $ratingMethod['services'] = $ratingMethod['services'] ?? '';
+        if (is_array($ratingMethod['services'])) {
+            $ratingServStr = ' | Quote ID :';
+            foreach ($ratingMethod['services'] as $service) {
+                $ratingServ = $service['quote_id'];
+                $ratingServStr .= Str::start($ratingServ, ' | ');
+            }
+        }
+        return $ratingServStr;
+    }
+
+    /**
+     * @param $shipment
+     * @return string
+     */
+    public function displayTruckLoadQuoteID($shipment)
+    {
+        return isset($shipment['service']['quote_id']) ? ' | Quote ID : ' . $shipment['service']['quote_id'] : '';
     }
 
 }

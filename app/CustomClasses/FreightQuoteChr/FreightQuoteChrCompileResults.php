@@ -73,7 +73,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception$exception) {
             Log::info('Exception on compiling Freight Quote Rates ' . jsonEncode(['line' => $exception->getLine(),
-                    'file' => $exception->getFile()]));
+                    'file' => $exception->getFile(), 'message' => $exception->getMessage()]));
 
             return [];
         }
@@ -316,6 +316,10 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         $servicesWithLevel = [];
 
         foreach ($truckloadRatesResponse as $key => $ratesResponse) {
+            if (!isset($ratesResponse->totalNetCharge)) {
+                continue;
+            }
+
 
             $this->priceDetails = [];
             $responsePrice = $ratesResponse->totalNetCharge ?? 0;
@@ -323,7 +327,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             $this->priceDetails['total_price'] = $responsePrice;
 
             $transit = $this->getDeliveryEstimates($ratesResponse);
-            $label = isset($this->quoteSettings['truckload_label_as']) && !empty($this->quoteSettings['truckload_label_as']) ? $this->quoteSettings['truckload_label_as'] : ($ratesResponse->serviceDesc ? $ratesResponse->serviceDesc . ' ' . Constant::TRUCKLOAD_MULTI_LABEL : ' ');
+            $label = isset($this->quoteSettings['truckload_label_as']) && !empty($this->quoteSettings['truckload_label_as']) ? $this->quoteSettings['truckload_label_as'] : (isset($ratesResponse->serviceDesc) ? $ratesResponse->serviceDesc . ' ' . Constant::TRUCKLOAD_MULTI_LABEL : ' ');
 
             $serviceArr['truckload'] = $this->getServiceArray3pl($label, $transit, $this->priceDetails['total_price'], $serviceLevel, $this->currency);
             $serviceArr['truckload']['description'] = '';
@@ -455,8 +459,15 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         $cheapestNormalService = $normalArr->where('total_price', $normalArr->min('total_price'))->first();
 
         //Setting the service name for displaying on checkout
-        $checkoutLabel = $this->quoteSettings['label_as'] . $cheapestNormalService['transit'];
-        $cheapestNormalService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestNormalService['service_name'];
+//        $checkoutLabel = $this->quoteSettings['label_as'] . $cheapestNormalService['transit'];
+//        $cheapestNormalService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestNormalService['service_name'];
+//        $serviceArr['normal'][] = $cheapestNormalService;
+
+        // Changing Label of service name in order widget details
+        data_set($cheapestNormalService, 'order_widget_details.*.service.service_name', $cheapestNormalService['service_name']);
+        // This if for order widget to show quote id for tql
+        $ratingMethodServiceNormal[] = Arr::except($cheapestNormalService, 'order_widget_details');
+        data_fill($cheapestNormalService, 'order_widget_details.*.rating_method.services', $ratingMethodServiceNormal);
         $serviceArr['normal'][] = $cheapestNormalService;
 
         if ($this->lfgAsOptionEnable) {
@@ -485,16 +496,37 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         $rates = collect($rates)->flatten(1)->toArray();
         $normalArr = collect(array_column($rates, 'normal'));
         $sorted = $normalArr->sortBy('total_price');
-        $serviceArr['normal'] = $sorted->take($numberOfOptions)->all();
+        $optionsTaken = $sorted->take($numberOfOptions)->all();
+
+        // For Order WIdget
+        // Adding rating_method in order widget details
+        $servicesWithRatingMethodDetNormal = [];
+        foreach ($optionsTaken as $serviceDetail) {
+            $detailWithoutOrderWidget[0] = Arr::except($serviceDetail, 'order_widget_details');
+            data_fill($serviceDetail, 'order_widget_details.*.rating_method.name', 'Cheapest Options');
+            data_fill($serviceDetail, 'order_widget_details.*.rating_method.services', $detailWithoutOrderWidget);
+            $servicesWithRatingMethodDetNormal[] = $serviceDetail;
+        }
+        /////
+
+        $serviceArr['normal'] = $servicesWithRatingMethodDetNormal;
 
         if ($this->lfgAsOptionEnable) {
             $liftgateArr = collect(array_column($rates, 'liftgate'));
             $sorted = $liftgateArr->sortBy('total_price');
-            $serviceArr['liftgate'] = $sorted->take($numberOfOptions)->all();
+            $optionsTaken = $sorted->take($numberOfOptions)->all();
+            // For Order WIdget
+            // Adding rating_method in order widget details
+            $servicesWithRatingMethodDetLiftgate = [];
+            foreach ($optionsTaken as $serviceDetail) {
+                $detailWithoutOrderWidget[0] = Arr::except($serviceDetail, 'order_widget_details');
+                data_fill($serviceDetail, 'order_widget_details.*.rating_method.name', 'Cheapest Options');
+                data_fill($serviceDetail, 'order_widget_details.*.rating_method.services', $detailWithoutOrderWidget);
+                $servicesWithRatingMethodDetLiftgate[] = $serviceDetail;
+            }
+            /////
+            $serviceArr['liftgate'] = $servicesWithRatingMethodDetLiftgate;
         }
-
-        // Adding rating_method in order widget details
-        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Cheapest Options');
 
         return $serviceArr;
     }
@@ -524,13 +556,10 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         $locId = key($originAndItems);
         unset($originAndItems[$locId]['service']);
         $originAndItems = reset($originAndItems);
-
         // Creating Normal Service Array
         $serviceArr['normal'][] = $this->getShopifyServiceArr($label, '', $normalAvgPrice, '', $locId, $originAndItems, 'normal');
-
         //Adding the services used to calculate the average rate for odw
         data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', array_values($filteredNormalOdwServices->all()));
-
         // Creating Liftgate Service Array
         if ($this->lfgAsOptionEnable) {
             $liftgateArr = collect(array_column($rates, 'liftgate'));
@@ -540,15 +569,11 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             $filteredLfgOdwServices = $optionsTaken->map(function ($item, $key) {
                 return Arr::except($item, 'order_widget_details');
             });
-
             $serviceArr['liftgate'][] = $this->getShopifyServiceArr($label, '', $liftgateAvgPrice, '', $locId, $originAndItems, 'liftgate');
-
             data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', array_values($filteredLfgOdwServices->all()));
         }
-
         // Adding rating_method in order widget details
         data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Average Rate');
-
         return $serviceArr;
     }
 
@@ -662,7 +687,9 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         $minRate['order_widget_details'][$locId]['service']['total_price'] = $minRate['total_price'];
 
         // For average rate services
-        $ratingMethodServices = isset($minRate['order_widget_details'][$locId]['rating_method']) && isset($minRate['order_widget_details'][$locId]['rating_method']['services']) && !blank($minRate['order_widget_details'][$locId]['rating_method']['services']);
+        $ratingMethodServices = isset($minRate['order_widget_details'][$locId]['rating_method']) &&
+            isset($minRate['order_widget_details'][$locId]['rating_method']['services']) &&
+            !blank($minRate['order_widget_details'][$locId]['rating_method']['services']);
 
         if ($ratingMethodServices) {
             $updatedServices = $minRate['order_widget_details'][$locId]['rating_method']['services'] ?? [];
