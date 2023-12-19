@@ -95,6 +95,7 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
         $requestData = array_merge($requestData, self::getCredentialDetails());
         $lineItems = self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId);
         $requestData = array_merge($requestData, $lineItems);
+
         $requestData['product_insurance_active'] = self::$insuranceEnabled ?? false;
         if (self::$insuranceEnabled) {
             $requestData['includeInsuranceValue'] = 1;
@@ -217,12 +218,13 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
             $lineItems['ups_small_pkg_product_weight'][] = $weight;
             $lineItems['ups_small_pkg_product_quantity'][] = strval($item['quantity']);
             $lineItems['ups_small_pkg_post_title'][] = $item['name'] ?? null;
+            $lineItems['ups_small_pkg_product_price'][] = $item['price'] ?? 0;
 
             // Insurance Filter
             if ($item['insurance'] == 1) {
                 self::$insuranceEnabled = true;
                 self::$insuredItems['is_insurance_active'][] = 1;
-                self::$insuredItems['insured_price'][] = strval($item['price']) / 100;
+                self::$insuredItems['insured_price'][] = $item['price'];
             } else {
                 self::$insuredItems['is_insurance_active'][] = 0;
                 self::$insuredItems['insured_price'][] = 0;
@@ -259,6 +261,7 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
             $packedItemsInBoxes['ups_small_pkg_post_title'][] = '';
             $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
             $packedItemsInBoxes['price'][] = $totalLineItemPriceInBox;
+            $packedItemsInBoxes['ups_small_pkg_product_price'][] = $totalLineItemPriceInBox;
             if (self::$insuranceEnabled) {
                 self::$insuredItems['is_insurance_active'][] = 1;
                 self::$insuredItems['insured_price'][] = $totalLineItemPriceInBox > 0 ? $totalLineItemPriceInBox / 100 : 0;
