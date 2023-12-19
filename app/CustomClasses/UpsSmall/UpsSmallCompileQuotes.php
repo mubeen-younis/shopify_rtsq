@@ -264,7 +264,7 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
             $packedItemsInBoxes['ups_small_pkg_product_price'][] = $totalLineItemPriceInBox;
             if (self::$insuranceEnabled) {
                 self::$insuredItems['is_insurance_active'][] = 1;
-                self::$insuredItems['insured_price'][] = $totalLineItemPriceInBox > 0 ? $totalLineItemPriceInBox / 100 : 0;
+                self::$insuredItems['insured_price'][] = $totalLineItemPriceInBox > 0 ? $totalLineItemPriceInBox : 0;
             } else {
                 self::$insuredItems['is_insurance_active'][] = 0;
                 self::$insuredItems['insured_price'][] = 0;
