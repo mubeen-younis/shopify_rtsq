@@ -257,7 +257,8 @@ class FedexCompileResults extends Fedex
             // service on the checkout page.
             //$holdDescription = 'Hold at terminal | ';
             $holdDescription = $miles . ' miles away | ';
-            $address .= $holdAtTerminalResponse->address->StreetLines . ', ';
+            $address .= (is_array($holdAtTerminalResponse->address->StreetLines) ? $holdAtTerminalResponse->address->StreetLines[0]
+                    : $holdAtTerminalResponse->address->StreetLines) . ', ';
             $address .= $holdAtTerminalResponse->address->City . ' ';
             $address .= $holdAtTerminalResponse->address->StateOrProvinceCode . ' ';
             $address .= $holdAtTerminalResponse->address->PostalCode;
