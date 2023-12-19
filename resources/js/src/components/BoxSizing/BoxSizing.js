@@ -410,43 +410,44 @@ const BoxSizing = () => {
                         <div style={{ marginTop: "3rem" }}>
                             <Stack distribution="leading" alignment="baseline">
                                 <Stack.Item>Optimization mode</Stack.Item>
-                                <Stack.Item>
-                                    <RadioButton
-                                        label="Maximize space utilization"
-                                        helpText="Prioritizes the choice of box(es) to minimize the amount of unused space."
-                                        checked={
-                                            state?.opt_mode ===
-                                            "bins_utilization"
-                                        }
-                                        id="bins_utilization"
-                                        name="opt_mode"
-                                        onChange={() =>
-                                            handleStateChange(
-                                                "opt_mode",
-                                                "bins_utilization"
-                                            )
-                                        }
-                                    />
-                                    <RadioButton
-                                        label="Minimize the number of packages"
-                                        helpText="Use the fewest number of boxes for the packaging solution."
-                                        id="bins_number"
-                                        name="opt_mode"
-                                        checked={
-                                            state?.opt_mode === "bins_number"
-                                        }
-                                        onChange={() =>
-                                            handleStateChange(
-                                                "opt_mode",
-                                                "bins_number"
-                                            )
-                                        }
-                                    />
-                                </Stack.Item>
                             </Stack>
                         </div>
+                        {/* <div style={{ marginTop: "1rem" }}></div> */}
 
-                        <div style={{ marginTop: "3rem" }}>
+                        <Stack distribution="leading" alignment="baseline">
+                            <Stack.Item>
+                                <RadioButton
+                                    label="Maximize space utilization"
+                                    helpText="Prioritizes the choice of box(es) to minimize the amount of unused space."
+                                    checked={
+                                        state?.opt_mode === "bins_utilization"
+                                    }
+                                    id="bins_utilization"
+                                    name="opt_mode"
+                                    onChange={() =>
+                                        handleStateChange(
+                                            "opt_mode",
+                                            "bins_utilization"
+                                        )
+                                    }
+                                />
+                                <RadioButton
+                                    label="Minimize the number of packages"
+                                    helpText="Use the fewest number of boxes for the packaging solution."
+                                    id="bins_number"
+                                    name="opt_mode"
+                                    checked={state?.opt_mode === "bins_number"}
+                                    onChange={() =>
+                                        handleStateChange(
+                                            "opt_mode",
+                                            "bins_number"
+                                        )
+                                    }
+                                />
+                            </Stack.Item>
+                        </Stack>
+
+                        <div style={{ marginTop: "2rem" }}>
                             <Stack distribution="leading" alignment="baseline">
                                 <Stack.Item>
                                     Packaging method when standard box sizes is

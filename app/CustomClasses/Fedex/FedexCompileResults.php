@@ -234,47 +234,52 @@ class FedexCompileResults extends Fedex
 
     public function formatHoldAtTerminalResponse($holdAtTerminalResponse, $label, $serviceType)
     {
-        $serviceType = strtolower($serviceType);
-        $serviceCheck = $serviceType . '_htm';
-        if (!isset($this->quoteSettings[$serviceCheck]) || $this->quoteSettings[$serviceCheck] == false || isset($holdAtTerminalResponse->severity)) {
+        try {
+            $serviceType = strtolower($serviceType);
+            $serviceCheck = $serviceType . '_htm';
+            if (!isset($this->quoteSettings[$serviceCheck]) || $this->quoteSettings[$serviceCheck] == false || isset($holdAtTerminalResponse->severity)) {
+                return [];
+            }
+
+            // Get the miles text form the response.
+            $milesText = $holdAtTerminalResponse->distance->Value;
+
+            // Only get numbers (miles) from the string
+            $miles = (float)$milesText;
+            // Get transit date or days according to quoteSettings
+            $transit = $this->getDeliveryEstimates($holdAtTerminalResponse);
+
+
+            // Initialize the empty address string
+            $address = '';
+
+            // Concatenate all the info to make the complete string. This string will be used as a description for the
+            // service on the checkout page.
+            //$holdDescription = 'Hold at terminal | ';
+            $holdDescription = $miles . ' miles away | ';
+            $address .= $holdAtTerminalResponse->address->StreetLines . ', ';
+            $address .= $holdAtTerminalResponse->address->City . ' ';
+            $address .= $holdAtTerminalResponse->address->StateOrProvinceCode . ' ';
+            $address .= $holdAtTerminalResponse->address->PostalCode;
+            $phone = $holdAtTerminalResponse->custServicePhoneNbr->PhoneNumber;
+            $description = $holdDescription . $address . ' | T: ' . $phone;
+            $totalPrice = $this->addHandlingFee((str_replace(',', '', $holdAtTerminalResponse->totalNetCharge)),
+                $this->quoteSettings['hold_at_terminal_price'] ?? 0);
+
+            $holdAtTermLabel = $this->quoteSettings[$serviceType . '_htm_label'] ?? "";
+            $serviceLabel = empty($holdAtTermLabel) ? $label . $transit . ' (T)' : $holdAtTermLabel;
+
+            $holdTerminal = [
+                'service_name' => $serviceLabel,
+                'total_price' => $totalPrice,
+                'description' => 'Hold at terminal | ' . $description
+            ];
+
+            return $holdTerminal;
+        } catch (\Exception $exception) {
             return [];
         }
 
-        // Get the miles text form the response.
-        $milesText = $holdAtTerminalResponse->distance->Value;
-
-        // Only get numbers (miles) from the string
-        $miles = (float)$milesText;
-        // Get transit date or days according to quoteSettings
-        $transit = $this->getDeliveryEstimates($holdAtTerminalResponse);
-
-
-        // Initialize the empty address string
-        $address = '';
-
-        // Concatenate all the info to make the complete string. This string will be used as a description for the
-        // service on the checkout page.
-        //$holdDescription = 'Hold at terminal | ';
-        $holdDescription = $miles . ' miles away | ';
-        $address .= $holdAtTerminalResponse->address->StreetLines . ', ';
-        $address .= $holdAtTerminalResponse->address->City . ' ';
-        $address .= $holdAtTerminalResponse->address->StateOrProvinceCode . ' ';
-        $address .= $holdAtTerminalResponse->address->PostalCode;
-        $phone = $holdAtTerminalResponse->custServicePhoneNbr->PhoneNumber;
-        $description = $holdDescription . $address . ' | T: ' . $phone;
-        $totalPrice = $this->addHandlingFee((str_replace(',', '', $holdAtTerminalResponse->totalNetCharge)),
-            $this->quoteSettings['hold_at_terminal_price'] ?? 0);
-
-        $holdAtTermLabel = $this->quoteSettings[$serviceType . '_htm_label'] ?? "";
-        $serviceLabel = empty($holdAtTermLabel) ? $label . $transit . ' (T)' : $holdAtTermLabel;
-
-        $holdTerminal = [
-            'service_name' => $serviceLabel,
-            'total_price' => $totalPrice,
-            'description' => 'Hold at terminal | ' . $description
-        ];
-
-        return $holdTerminal;
     }
 
     public function getAccessorials()
