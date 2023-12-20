@@ -139,6 +139,8 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             $ratesResponse = optional($chrCarrierRates)->q ?? null;
             $truckloadRatesResponse = optional($chrCarrierRates)->Truckload ?? null;
 
+            $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
+
             if (isset($ratesResponse->severity) && $ratesResponse->severity === 'ERROR') {
                 $ratesResponse = [];
             }
@@ -155,7 +157,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             $trcukloadServiceArr = $this->getTruckloadServiceArray($truckloadRatesResponse, $locId, $originAndItems);
 
             if (!blank($serviceArr)) {
-                $serviceArr = $this->applyRatingMethods($serviceArr, $locId);
+                $serviceArr = $this->applyRatingMethods($serviceArr, $locId, $productMarkup);
             } else {
                 $serviceArr = [];
             }
@@ -419,7 +421,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
      * @param rates array of rates
      * @param locId The location ID of the lcoation that the order is being shipped from.
      */
-    public function applyRatingMethods($rates, $locId)
+    public function applyRatingMethods($rates, $locId, $productMarkup = 0)
     {
         $applyRatMethRates = [];
         $ratingMethod = $this->quoteSettings['rating_method'] ?? 1;
@@ -436,6 +438,8 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
                 $applyRatMethRates = $this->getAverage($rates);
                 break;
         }
+
+        $applyRatMethRates = $this->addProductMarkup3pl($applyRatMethRates, $productMarkup, $locId);
 
         return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0, $locId);
     }

@@ -47,25 +47,66 @@ trait ProvidersHelperTrait
      * @param $handlingFee
      * @return array
      */
-    public function addHandlingAmount3pl($rates, $handlingFee, $locId = null)
+    public function addProductMarkup3pl($rates, $productMarkup, $locId = null)
     {
-        foreach ($rates as $rateType => $serviceRates) {
-            foreach ($serviceRates as $key => $rate) {
-                $price = $this->addHandlingFee($rate['total_price'], $handlingFee);
-                $rates[$rateType][$key]['total_price'] = $price < 0 ? 0 : $price;
-                if (!blank($locId)) {
-                    $rates[$rateType][$key]['order_widget_details'][$locId]['service']['total_price'] = $price < 0 ? 0 : $price;
-                }
-                if ($price <= 0) {
-                    $title = Constant::FREE_SHIPPING;
-                    $rates[$rateType][$key]['service_name'] = $title;
+        try {
+            foreach ($rates as $rateType => $serviceRates) {
+                foreach ($serviceRates as $key => $rate) {
+                    $price = $rates[$rateType][$key]['total_price'] + ($productMarkup);
+
+                    $rates[$rateType][$key]['total_price'] = $price;
+
                     if (!blank($locId)) {
-                        $rates[$rateType][$key]['order_widget_details'][$locId]['service']['service_name'] = $title;
+                        $rates[$rateType][$key]['order_widget_details'][$locId]['service']['total_price'] = $price < 0 ? 0 : $price;
                     }
+
                 }
             }
+            
+            return $rates;
+        } catch (\Exception $exception) {
+            Log::info('Exception on adding product markup in 3pl carrier ' . jsonEncode(getExceptionLogArr($exception)));
+            return $rates;
         }
-        return $rates;
+
+    }
+
+    /**
+     * @param $rates
+     * @param $handlingFee
+     * @return array
+     */
+    public function addHandlingAmount3pl($rates, $handlingFee, $locId = null)
+    {
+        try {
+            foreach ($rates as $rateType => $serviceRates) {
+                foreach ($serviceRates as $key => $rate) {
+
+                    $price = $this->addHandlingFee($rate['total_price'], $handlingFee);
+                    $rates[$rateType][$key]['total_price'] = $price < 0 ? 0 : $price;
+
+                    if (!blank($locId)) {
+                        $rates[$rateType][$key]['order_widget_details'][$locId]['service']['total_price'] = $price < 0 ? 0 : $price;
+                    }
+
+                    if ($price <= 0) {
+                        $title = Constant::FREE_SHIPPING;
+                        $rates[$rateType][$key]['service_name'] = $title;
+                        if (!blank($locId)) {
+                            $rates[$rateType][$key]['order_widget_details'][$locId]['service']['service_name'] = $title;
+                        }
+                    }
+
+                }
+            }
+
+            return $rates;
+
+        } catch (\Exception $exception) {
+            Log::info('Exception on adding handling fee in 3pl carrier ' . jsonEncode(getExceptionLogArr($exception)));
+            return $rates;
+        }
+
     }
 
 
@@ -171,7 +212,7 @@ trait ProvidersHelperTrait
             $price = (float)self::getFloatPrice($price);
 
             if (strrchr($itemMarkup, "%")) {
-               
+
                 $negative = (bool)strrchr($itemMarkup, "-");
                 $prcnt = (float)str_replace("-", "", $itemMarkup);
                 $handelFeeAmt = (float)$price / 100 * $prcnt;

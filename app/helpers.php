@@ -270,6 +270,15 @@ if (!function_exists('markupValidate')) {
     }
 }
 
+if (!function_exists('getExceptionLogArr')) {
+    function getExceptionLogArr($exception)
+    {
+        return ['message' => $exception->getMessage(), 'line' => $exception->getLine(), 'file' => $exception->getFile()];
+
+    }
+}
+
+
 
 
 
