@@ -105,11 +105,12 @@ class TqlCompileResults extends Tql
             }
             $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
             if (!blank($serviceArr)) {
-                $serviceArr = $this->applyRatingMethods($serviceArr,$locId);
+                $serviceArr = $this->applyRatingMethods($serviceArr, $locId);
                 $this->setCheapestForMultiShipment($locId, $serviceArr);
             } else {
                 $serviceArr = [];
             }
+
             $groups[$locId] = $serviceArr;
         }
         if (blank($serviceArr)) {
@@ -246,7 +247,7 @@ class TqlCompileResults extends Tql
         return false;
     }
 
-    public function applyRatingMethods($rates,$locId)
+    public function applyRatingMethods($rates, $locId)
     {
         $applyRatMethRates = [];
         // 1 fpr cheapest, 2 for cheapest options , 3 for average
@@ -270,7 +271,7 @@ class TqlCompileResults extends Tql
                 $applyRatMethRates = $this->getAverageFromEachServiceLevel($rates);
                 break;
         }
-        return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0,$locId);
+        return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0, $locId);
     }
 
     public function getCheapest($rates)
@@ -529,7 +530,7 @@ class TqlCompileResults extends Tql
 
     public function getShopifyServiceArr($label, $transit, $price, $scac, $locId, $originAndItems, $rateType)
     {
-        $serviceArr[$rateType] = $this->getServiceArray3pl($label, $transit, $price,'', $this->currency);
+        $serviceArr[$rateType] = $this->getServiceArray3pl($label, $transit, $price, '', $this->currency);
         if ($rateType == 'normal') {
             $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
             $serviceArr[$rateType]['service_name'] = $this->isAutoResidential ?
