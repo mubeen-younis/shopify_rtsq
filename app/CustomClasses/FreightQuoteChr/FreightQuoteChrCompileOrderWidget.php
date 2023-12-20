@@ -115,18 +115,23 @@ class FreightQuoteChrCompileOrderWidget
      */
     public function getQuoteIds($shipment)
     {
-        $quoteIds = "";
-        if (isset($shipment['rating_method'])) {
+        try {
+            $quoteIds = "";
+            if (isset($shipment['rating_method'])) {
 
-            foreach ($shipment['rating_method']['services'] as $key => $service) {
-                $quoteIds .= $service['quote_id'] . ' | ';
+                foreach ($shipment['rating_method']['services'] as $key => $service) {
+                    $quoteIds .= $service['quote_id'] . ' | ';
+                }
+                $quoteIds = substr($quoteIds, 0, -3);
+            } elseif (isset($shipment['truckload_service']) && isset($shipment['service']['quote_id'])) {
+                $quoteIds = $shipment['service']['quote_id'];
             }
-            $quoteIds = substr($quoteIds, 0, -3);
-        } elseif (isset($shipment['truckload_service']) && isset($shipment['service']['quote_id'])) {
-            $quoteIds = $shipment['service']['quote_id'];
+
+            return $quoteIds;
+        } catch (\Exception $exception) {
+            return "";
         }
 
-        return $quoteIds;
 
     }
 
