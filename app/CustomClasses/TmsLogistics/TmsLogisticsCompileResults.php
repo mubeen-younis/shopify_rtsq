@@ -90,6 +90,8 @@ class TmsLogisticsCompileResults extends TmsLogistics
                 return [];
             }
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
+            $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
+
             $serviceArr = [];
             $tmsCarrierRates = collect($tmsCarrierRates)->except(['residentialStatus', 'liftGateStatus', 'debug']);
 
@@ -103,7 +105,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
             if (blank($serviceArr)) {
                 continue;
             }
-            $serviceArr = $this->applyRatingMethods($serviceArr, $locId);
+            $serviceArr = $this->applyRatingMethods($serviceArr, $locId, $productMarkup);
             $groups[$locId] = $serviceArr;
         }
         if (blank($serviceArr)) {
@@ -127,7 +129,9 @@ class TmsLogisticsCompileResults extends TmsLogistics
         $this->priceDetails = [];
         $serviceArr = [];
         $responsePrice = $ratesResponse->total_cost;
+
         $this->priceDetails['total_price'] = $responsePrice;
+
         if ($this->lfgAsOptionEnable) {
             $this->getLiftgatePrice($ratesResponse->accessorials);
         } else {
@@ -201,7 +205,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
         return false;
     }
 
-    public function applyRatingMethods($rates, $locId)
+    public function applyRatingMethods($rates, $locId, $productMarkup = 0)
     {
         $applyRatMethRates = [];
         // 1 fpr cheapest, 2 for cheapest options , 3 for average
@@ -216,6 +220,9 @@ class TmsLogisticsCompileResults extends TmsLogistics
                 $applyRatMethRates = $this->getAverage($rates);
                 break;
         }
+        
+        $applyRatMethRates = $this->addProductMarkup3pl($applyRatMethRates, $productMarkup, $locId);
+
         return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0, $locId);
     }
 

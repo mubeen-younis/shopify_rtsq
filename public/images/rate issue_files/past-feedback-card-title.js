@@ -1,0 +1,2 @@
+(window.webpackJsonp=window.webpackJsonp||[]).push([["past-feedback-card-title"],{fQIA:function(e,t,a){"use strict";a.r(t);var c=a("QgEn"),s=a("VfuR"),o=a.n(s),n=a("oxA8");const r=({countObject:{count:e=1,hasMore:t=!1}})=>{const a=t?"pastFeedbackCard.FEEDBACK.titleHasMore":"pastFeedbackCard.FEEDBACK.title";return Object(c.jsx)("span",{className:"word-break-break-word",children:Object(c.jsx)(n.a,{message:a,options:{count:e}})})};r.propTypes={countObject:o.a.object};t.default=r}}]);
+//# sourceMappingURL=past-feedback-card-title.js.map

@@ -102,6 +102,7 @@ class RedhawkCompileResults extends Redhawk
                 return [];
             }
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
+            $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
             $serviceArr = [];
             $ratesResponse = optional($rhCarrierRates)->q ?? null;
             if (blank($ratesResponse)) {
@@ -109,7 +110,7 @@ class RedhawkCompileResults extends Redhawk
             }
             $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
             if (!blank($serviceArr)) {
-                $serviceArr = $this->applyRatingMethods($serviceArr, $locId);
+                $serviceArr = $this->applyRatingMethods($serviceArr, $locId, $productMarkup);
                 $this->setCheapestForMultiShipment($locId, $serviceArr);
             } else {
                 $serviceArr = [];
@@ -255,23 +256,26 @@ class RedhawkCompileResults extends Redhawk
         return false;
     }
 
-    public function applyRatingMethods($rates, $locId)
+    public function applyRatingMethods($rates, $locId, $productMarkup = 0)
     {
-        $applRatMethRates = [];
+        $applyRatMethRates = [];
         $ratingMethod = $this->quoteSettings['rating_method'] ?? 1;
         // 1 fpr cheapest, 2 for cheapest options , 3 for average
         switch ($ratingMethod) {
             case 1:
-                $applRatMethRates = $this->getCheapest($rates);
+                $applyRatMethRates = $this->getCheapest($rates);
                 break;
             case 2:
-                $applRatMethRates = $this->getCheapestOptions($rates);
+                $applyRatMethRates = $this->getCheapestOptions($rates);
                 break;
             case 3:
-                $applRatMethRates = $this->getAverage($rates);
+                $applyRatMethRates = $this->getAverage($rates);
                 break;
         }
-        return $this->addHandlingAmount3pl($applRatMethRates, $this->quoteSettings['handling_fee'] ?? 0, $locId);
+
+        $applyRatMethRates = $this->addProductMarkup3pl($applyRatMethRates, $productMarkup, $locId);
+
+        return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0, $locId);
     }
 
 

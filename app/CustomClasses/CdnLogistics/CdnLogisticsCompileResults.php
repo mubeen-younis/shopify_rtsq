@@ -102,6 +102,7 @@ class CdnLogisticsCompileResults extends CdnLogistics
                 return [];
             }
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
+            $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
             $this->orderWidgetDetails[$locId] = $originAndItems;
             $ratesResponse = optional($ratesResponse)->q ?? [];
             if (blank($ratesResponse)) {
@@ -109,6 +110,8 @@ class CdnLogisticsCompileResults extends CdnLogistics
             }
 
             $responsePrice = $ratesResponse->quotetotal;
+            $responsePrice = $responsePrice + $productMarkup;
+            
             $this->priceDetails['total_price'] = str_replace(',', '', $responsePrice);
             if ($this->lfgAsOptionEnable) {
                 $this->getLiftgatePrice($ratesResponse->ratequoteline);

@@ -50,19 +50,22 @@ trait ProvidersHelperTrait
     public function addProductMarkup3pl($rates, $productMarkup, $locId = null)
     {
         try {
-            foreach ($rates as $rateType => $serviceRates) {
-                foreach ($serviceRates as $key => $rate) {
-                    $price = $rates[$rateType][$key]['total_price'] + ($productMarkup);
+            if ($productMarkup != 0) {
 
-                    $rates[$rateType][$key]['total_price'] = $price;
+                foreach ($rates as $rateType => $serviceRates) {
+                    foreach ($serviceRates as $key => $rate) {
+                        $price = $rates[$rateType][$key]['total_price'] + ($productMarkup);
 
-                    if (!blank($locId)) {
-                        $rates[$rateType][$key]['order_widget_details'][$locId]['service']['total_price'] = $price < 0 ? 0 : $price;
+                        $rates[$rateType][$key]['total_price'] = $price;
+
+                        if (!blank($locId)) {
+                            $rates[$rateType][$key]['order_widget_details'][$locId]['service']['total_price'] = $price < 0 ? 0 : $price;
+                        }
+
                     }
-
                 }
             }
-            
+
             return $rates;
         } catch (\Exception $exception) {
             Log::info('Exception on adding product markup in 3pl carrier ' . jsonEncode(getExceptionLogArr($exception)));
