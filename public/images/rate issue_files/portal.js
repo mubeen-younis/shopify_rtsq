@@ -1,2 +1,0 @@
-(window.webpackJsonp=window.webpackJsonp||[]).push([["portal"],{MkMt:function(t,e,n){"use strict";n.r(e);n.d(e,"default",(function(){return r}));var c=n("r1tY"),o=n("Ktcs");function r({children:t}){const[e,n]=Object(o.useState)(null);Object(o.useEffect)(()=>{const t=document.createElement("div");n(t);document.body.appendChild(t);return()=>{document.body.removeChild(t)}},[]);return e&&Object(c.createPortal)(t,e)}}}]);
-//# sourceMappingURL=portal.js.map
