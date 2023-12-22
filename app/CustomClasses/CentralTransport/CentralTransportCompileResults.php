@@ -243,6 +243,13 @@ class CentralTransportCompileResults extends CentralTransport
 
         }
 
+//        //Adding product markup indexes for order widget details
+//        if (!empty($serviceArr)) {
+//            data_fill($serviceArr, '*.*.product_markup', $productMarkup);
+//            data_fill($serviceArr, '*.*.order_widget_details.*.service.product_markup', $productMarkup);
+//        }
+        
+
         return $serviceArr;
     }
 

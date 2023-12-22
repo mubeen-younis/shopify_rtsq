@@ -28,6 +28,11 @@ class OrderWidgetDetailsController extends Controller
             // Now we will get details of order from shopify
             $orderDetails = $this->getOrderDetailsFromShopify($orderId, $shop);
 
+            if ((!empty($request->dev_mode) && $request->dev_mode == "on")
+                && !empty($request->code)) {
+                $orderDetails = $this->testOrderDetails($request->code);
+            }
+
             if (!isset($orderDetails['errors'])) {
                 $uuidCode = $orderDetails['order']['shipping_lines'][0]['code'] ?? null;
                 $orderName = $orderDetails['order']['name'] ?? null;
@@ -89,7 +94,7 @@ class OrderWidgetDetailsController extends Controller
     }
 
 
-    public function testOrderDetails()
+    public function testOrderDetails($code)
     {
         return array(
             'order' =>
@@ -510,7 +515,7 @@ class OrderWidgetDetailsController extends Controller
                                 array(
                                     'id' => 3928921505963,
                                     'carrier_identifier' => '5d1eba8f1de384e91fcb746274144b5d',
-                                    'code' => '9ae079c5-899d-4201-9c81-bbc267a92601',
+                                    'code' => $code,
                                     'delivery_category' => NULL,
                                     'discounted_price' => '328.16',
                                     'discounted_price_set' =>
