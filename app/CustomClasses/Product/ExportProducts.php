@@ -267,7 +267,7 @@ class ExportProducts
         $variantDetail['quote_method'] = !empty($variantDbDetail) ? ($variantDbDetail['quote_as_ltl'] == 1 ? 'L' : ($variantDbDetail['quote_as_parcel'] == 1 ? 'S' : null)) : null;
         $variantDetail['freight_class'] = $variantDbDetail['freight_class'] ?? null;
         $variantDetail['nmfc'] = $variantDbDetail['nmfc'] ?? null;
-        
+
         $variantDetail['weight'] = !empty($variantDbDetail['weight']) ? numberFormatForCSV($variantDbDetail['weight']) : null;
         $variantDetail['length'] = !empty($variantDbDetail['length']) ? numberFormatForCSV($variantDbDetail['length']) : null;
         $variantDetail['width'] = !empty($variantDbDetail['width']) ? numberFormatForCSV($variantDbDetail['width']) : null;
@@ -281,6 +281,7 @@ class ExportProducts
         $variantDetail['dropship_state'] = $dropshipDetail['state'] ?? null;
         $variantDetail['dropship_country'] = $dropshipDetail['country'] ?? null;
         $variantDetail['hazardous_enabled'] = $variantDbDetail['hazardous_enabled'] ?? 0;
+        $variantDetail['markup'] = $variantDbDetail['markup'] ?? 0;
         $variantDetail['ships_alone'] = $variantDbDetail['item_ship_as'] ?? 0;
         $variantDetail['allow_vertically'] = $variantDbDetail['allow_vertically'] ?? 0;
         $variantDetail['insurance'] = $variantDbDetail['insurance'] ?? 0;
