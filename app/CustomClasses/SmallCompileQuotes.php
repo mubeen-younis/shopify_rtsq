@@ -2,6 +2,8 @@
 
 namespace App\CustomClasses;
 
+use App\Constants\Constant;
+
 class SmallCompileQuotes
 {
 
@@ -39,6 +41,7 @@ class SmallCompileQuotes
     protected static $packagingEnabled;
     protected static $itemsPackaging;
     protected static $isEligibleForOneRate;
+    protected static $packagingDisabledMode;
 
 
     public function __construct()
@@ -81,6 +84,8 @@ class SmallCompileQuotes
         self::$isAutoResidential = $objectData['autoResidential'] ?? false;
         self::$packagingEnabled = $objectData['packagingEnabled'] ?? false;
         self::$itemsPackaging = $objectData['itemsPackaging'] ?? [];
+        self::$packagingDisabledMode = $objectData['installedAddons']['sbs']['sbs_disabled_mode'] ?? Constant::DEF_PKGING_MODE_SBS_DISABLED;
+
     }
 
 }

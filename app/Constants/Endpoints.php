@@ -236,9 +236,6 @@ class Endpoints
      */
     public static function getFedexViaChrEndpoint()
     {
-        if (App::environment('local', 'staging')) {
-            return self::$wsQaEndpoint;
-        }
         return 'ws001.eniture.com/index.php';
     }
 

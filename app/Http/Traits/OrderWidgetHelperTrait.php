@@ -43,6 +43,11 @@ trait OrderWidgetHelperTrait
     }
 
 
+    /**
+     * @param $key
+     * @param $shipment
+     * @return string
+     */
     public function getNormalCarrierString($key, $shipment)
     {
         $textString = '';
@@ -54,6 +59,10 @@ trait OrderWidgetHelperTrait
         if (isset($origin['is_hazardous']) && $origin['is_hazardous'] == true) {
             $textString .= $this->getHazmatString();
         }
+        if (!empty($service['quote_id'])) {
+            $textString .= " | Quote ID : " . $service['quote_id'];
+        }
+
         return $textString;
     }
 

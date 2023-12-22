@@ -252,6 +252,9 @@ class QuoteController extends Controller
     public function setPackagingEnabled()
     {
         $sbsDetails = StoreAddons::getSbsAddonDetails($this->shopId);
+        
+        $this->installedAddons['sbs'] = $sbsDetails;
+
         if (blank($sbsDetails)) {
             $this->packagingEnabled = false;
             return null;
@@ -277,7 +280,6 @@ class QuoteController extends Controller
             return null;
         }
         $this->packagingEnabled = true;
-        $this->installedAddons['sbs'] = $sbsDetails;
     }
 
 
@@ -778,7 +780,7 @@ class QuoteController extends Controller
                 || strpos(strtolower($this->destination['address2']), 'po box') !== false
                 || strpos(strtolower($this->destination['address2']), 'post office box') !== false
                 || strpos(strtolower($this->destination['address2']), 'po box') !== false;
-            
+
         }
 
     }

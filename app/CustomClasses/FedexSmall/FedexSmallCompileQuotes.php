@@ -137,6 +137,11 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
             $requestData['one_rate_packages'] = $packagesAndType['packages'];
             $requestData['one_rate_package_type'] = $packagesAndType['type'];
         }
+
+        if (!self::$packagingEnabled) {
+            $requestData['packagesType'] = self::$packagingDisabledMode;
+        }
+        
         $requestData = self::getRequestByTypes($requestData, $endPoint);
         return $requestData;
 

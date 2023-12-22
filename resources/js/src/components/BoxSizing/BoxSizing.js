@@ -410,35 +410,106 @@ const BoxSizing = () => {
                         <div style={{ marginTop: "3rem" }}>
                             <Stack distribution="leading" alignment="baseline">
                                 <Stack.Item>Optimization mode</Stack.Item>
+                            </Stack>
+                        </div>
+                        {/* <div style={{ marginTop: "1rem" }}></div> */}
+
+                        <Stack distribution="leading" alignment="baseline">
+                            <Stack.Item>
+                                <RadioButton
+                                    label="Maximize space utilization"
+                                    helpText="Prioritizes the choice of box(es) to minimize the amount of unused space."
+                                    checked={
+                                        state?.opt_mode === "bins_utilization"
+                                    }
+                                    id="bins_utilization"
+                                    name="opt_mode"
+                                    onChange={() =>
+                                        handleStateChange(
+                                            "opt_mode",
+                                            "bins_utilization"
+                                        )
+                                    }
+                                />
+                                <RadioButton
+                                    label="Minimize the number of packages"
+                                    helpText="Use the fewest number of boxes for the packaging solution."
+                                    id="bins_number"
+                                    name="opt_mode"
+                                    checked={state?.opt_mode === "bins_number"}
+                                    onChange={() =>
+                                        handleStateChange(
+                                            "opt_mode",
+                                            "bins_number"
+                                        )
+                                    }
+                                />
+                            </Stack.Item>
+                        </Stack>
+
+                        <div style={{ marginTop: "2rem" }}>
+                            <Stack distribution="leading" alignment="baseline">
+                                <Stack.Item>
+                                    Packaging method when standard box sizes is
+                                    disabled
+                                </Stack.Item>
+                            </Stack>
+
+                            <div style={{ marginTop: "1rem" }}></div>
+
+                            <Stack distribution="leading" alignment="baseline">
                                 <Stack.Item>
                                     <RadioButton
-                                        label="Maximize space utilization"
-                                        helpText="Prioritizes the choice of box(es) to minimize the amount of unused space."
+                                        label="Quote each item as shipping as its own package"
                                         checked={
-                                            state?.opt_mode ===
-                                            "bins_utilization"
+                                            state?.sbs_disabled_mode ===
+                                            "ship_alone"
                                         }
-                                        id="bins_utilization"
-                                        name="opt_mode"
+                                        id="ship_alone"
+                                        name="sbs_disabled_mode"
                                         onChange={() =>
                                             handleStateChange(
-                                                "opt_mode",
-                                                "bins_utilization"
+                                                "sbs_disabled_mode",
+                                                "ship_alone"
                                             )
                                         }
                                     />
+                                </Stack.Item>
+                            </Stack>
+                            <Stack distribution="leading" alignment="baseline">
+                                <Stack.Item>
                                     <RadioButton
-                                        label="Minimize the number of packages"
-                                        helpText="Use the fewest number of boxes for the packaging solution."
-                                        id="bins_number"
-                                        name="opt_mode"
+                                        label="Quote shipping as all items are in one package"
+                                        id="eniture_packaging"
+                                        name="sbs_disabled_mode"
                                         checked={
-                                            state?.opt_mode === "bins_number"
+                                            state?.sbs_disabled_mode ===
+                                            "eniture_packaging"
                                         }
                                         onChange={() =>
                                             handleStateChange(
-                                                "opt_mode",
-                                                "bins_number"
+                                                "sbs_disabled_mode",
+                                                "eniture_packaging"
+                                            )
+                                        }
+                                    />
+                                </Stack.Item>
+                            </Stack>
+
+                            <Stack distribution="leading" alignment="baseline">
+                                <Stack.Item>
+                                    <RadioButton
+                                        label="Combine the weight of all items without dimensions and quote them as one package while quoting each item with dimensions as shipping as its own package"
+                                        id="ship_combine_and_alone"
+                                        name="sbs_disabled_mode"
+                                        checked={
+                                            state?.sbs_disabled_mode ===
+                                            "ship_combine_and_alone"
+                                        }
+                                        onChange={() =>
+                                            handleStateChange(
+                                                "sbs_disabled_mode",
+                                                "ship_combine_and_alone"
                                             )
                                         }
                                     />

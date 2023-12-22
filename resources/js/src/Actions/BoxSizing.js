@@ -48,6 +48,7 @@ export const saveBoxSizesSettings =
                 notification_email_address: settings.notification_email_address,
                 store_url,
                 opt_mode: settings?.opt_mode,
+                sbs_disabled_mode: settings?.sbs_disabled_mode,
             };
 
             const { data } = await axios.post(

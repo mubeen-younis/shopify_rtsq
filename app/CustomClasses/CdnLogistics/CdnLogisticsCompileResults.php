@@ -110,8 +110,9 @@ class CdnLogisticsCompileResults extends CdnLogistics
             }
 
             $responsePrice = $ratesResponse->quotetotal;
+
             $responsePrice = $responsePrice + $productMarkup;
-            
+
             $this->priceDetails['total_price'] = str_replace(',', '', $responsePrice);
             if ($this->lfgAsOptionEnable) {
                 $this->getLiftgatePrice($ratesResponse->ratequoteline);
@@ -124,6 +125,7 @@ class CdnLogisticsCompileResults extends CdnLogistics
             $label = ($this->quoteSettings['label_as'] == '') ? 'Freight ' : $this->quoteSettings['label_as'] . ' ';
 
             $normalPrice = $this->isAlwaysLfg ? $this->priceDetails['total_price'] : ($this->isLfgResidential ? $this->priceDetails['total_price'] : $this->priceDetails['total_price_without_liftgate']);
+
             // Adding Handling fee
             $normalPrice = $this->addHandlingFee($normalPrice, $this->quoteSettings['handling_fee']);
             $serviceArr['normal'] = $this->getServiceArray($label, $transit, $normalPrice, 1, 'nrm', $this->currency);

@@ -86,7 +86,11 @@ class FedexCHRCompileOrderWidget
                 $accessorials = $this->getAccessorials($service);
                 $accessorials = array_merge($accessorials, $hazardous);
                 $items = $this->formatSmallItems($shipment, $locId, $packagingDetail, $serviceType);
+                
+                if (!empty($shipment['service']['quote_id'])) {
+                    $shipment['quote_ids'] = $shipment['service']['quote_id'];
 
+                }
                 $shipment['origin'] = $origin;
                 $shipment['service'] = $serviceName;
                 $shipment['accessorial'] = $accessorials;
