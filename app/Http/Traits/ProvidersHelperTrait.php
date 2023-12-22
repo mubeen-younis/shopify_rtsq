@@ -191,8 +191,8 @@ trait ProvidersHelperTrait
                     continue;
                 }
 
-                $markupValue += $quantity * self::calculateMarkup($price, $itemMarkup);
-
+                $markupValue += ($quantity * self::calculateMarkup($price, $itemMarkup));
+                
             }
 
             return numberFormat($markupValue);
