@@ -38,7 +38,7 @@ trait OrderWidgetHelperTrait
             $textString .= $this->getHazmatString();
         }
 
-        
+
         return $textString;
     }
 

@@ -192,7 +192,7 @@ trait ProvidersHelperTrait
                 }
 
                 $markupValue += ($quantity * self::calculateMarkup($price, $itemMarkup));
-                
+
             }
 
             return numberFormat($markupValue);

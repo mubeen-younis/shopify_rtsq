@@ -205,6 +205,7 @@ class UpsSmallCompileResults extends UpsSmall
             $serviceArr['accessorials'] = $this->isAutoResidential || $this->isResidential ? ['R'] : [];
             $serviceArr['ups_service_code'] = $serviceCode;
             $serviceArr['currency'] = $currencyCode;
+            $serviceArr['product_markup'] = $productMarkup;
             // For Order Widget
             $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
             $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr;
