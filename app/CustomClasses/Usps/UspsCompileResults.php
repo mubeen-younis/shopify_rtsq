@@ -179,6 +179,9 @@ class UspsCompileResults extends Usps
         $locId = $params['locId'];
         $originAndItems = $params['originAndItems'];
 
+        $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
+
+
         $monetaryValue = (isset($serviceDetail->totalNetCharge)) ?
             $serviceDetail->totalNetCharge : array('error' => 'error');
 
@@ -192,6 +195,7 @@ class UspsCompileResults extends Usps
 
         if (!isset($monetaryValue['error']) && isset($serviceDetail->serviceId)
             && !empty($serviceDetail->totalNetCharge)) {
+            $monetaryValue = $monetaryValue + $productMarkup;
             $markuppedPrice = $this->addCarrierServiceMarkupVal($monetaryValue, $serviceDetail->serviceId);
             $price = $this->addHazardousFee($serviceDetail->serviceId, $markuppedPrice, $this->isShipmentHazardous, $this->quoteSettings);
             $boxType = $this->getBoxCodeFromService($params['req_type']) ?? null;

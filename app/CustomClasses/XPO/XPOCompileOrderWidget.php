@@ -80,6 +80,9 @@ class XPOCompileOrderWidget
                 $origin = $origin ? $this->formatAddressString($locId, $origin) : '';
                 $service = $shipment['service'];
                 $serviceName = $service['service_name'] . ' ' . $this->formatPriceString($service);
+
+                $service['product_markup'] = $shipment['origin']['product_markup'] ?? 0;
+
                 $accessorials = $this->getAccessorials($service);
                 $accessorials = array_merge($accessorials, $hazardous);
                 $items = $this->formatSmallItems($shipment, $locId, $packagingDetail, $serviceType);

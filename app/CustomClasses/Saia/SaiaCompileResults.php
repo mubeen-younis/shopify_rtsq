@@ -104,12 +104,17 @@ class SaiaCompileResults extends Saia
                 return [];
             }
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
+            $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
+
             $this->orderWidgetDetails[$locId] = $originAndItems;
             $ratesResponse = optional($ratesResponse)->q ?? null;
             if (blank($ratesResponse)) {
                 return [];
             }
             $responsePrice = $ratesResponse->totalNetCharge;
+
+            $responsePrice = $responsePrice + $productMarkup;
+            
             $this->priceDetails['total_price'] = str_replace(',', '', $responsePrice);
             if ($this->lfgAsOptionEnable) {
                 $this->getLiftgatePrice($ratesResponse->surcharges);

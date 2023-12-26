@@ -291,6 +291,8 @@ class XPOCompileResults extends XPO
     public function getRatesServiceArray($ratesResponse, $locId, $originAndItems, $params)
     {
         $this->priceDetails = [];
+        $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
+
         $serviceArr = [];
         $holdAtTerminalResponse = $params['holdAtTerminalResponse'];
         $additionalCharges = $params['additionalCharges'];
@@ -302,6 +304,7 @@ class XPOCompileResults extends XPO
         foreach ($ratesResponse as $index => $service) {
 
             $price = $service['price'];
+            $price = $price + $productMarkup;
             //Price without lift-gate and inside delivery charge
             $priceWithoutAccessorialFee = $price - $liftgate - $insideDeliveryCharge;
 

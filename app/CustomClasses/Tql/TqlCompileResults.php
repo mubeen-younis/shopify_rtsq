@@ -98,6 +98,8 @@ class TqlCompileResults extends Tql
                 return [];
             }
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
+            $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
+
             $serviceArr = [];
             $ratesResponse = optional($tqlCarrierRates)->q ?? null;
             if (blank($ratesResponse)) {
@@ -105,7 +107,7 @@ class TqlCompileResults extends Tql
             }
             $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
             if (!blank($serviceArr)) {
-                $serviceArr = $this->applyRatingMethods($serviceArr, $locId);
+                $serviceArr = $this->applyRatingMethods($serviceArr, $locId, $productMarkup);
                 $this->setCheapestForMultiShipment($locId, $serviceArr);
             } else {
                 $serviceArr = [];
@@ -247,7 +249,7 @@ class TqlCompileResults extends Tql
         return false;
     }
 
-    public function applyRatingMethods($rates, $locId)
+    public function applyRatingMethods($rates, $locId, $productMarkup = 0)
     {
         $applyRatMethRates = [];
         // 1 fpr cheapest, 2 for cheapest options , 3 for average
@@ -271,6 +273,9 @@ class TqlCompileResults extends Tql
                 $applyRatMethRates = $this->getAverageFromEachServiceLevel($rates);
                 break;
         }
+
+        $applyRatMethRates = $this->addProductMarkup3pl($applyRatMethRates, $productMarkup, $locId);
+        
         return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0, $locId);
     }
 
