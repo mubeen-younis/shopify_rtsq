@@ -96,6 +96,8 @@ class EchoCompileResults extends EchoLogistics
                 return [];
             }
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
+
+            $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
             $serviceArr = [];
             $ratesResponse = optional($echoCarrierRates)->q ?? null;
             if (blank($ratesResponse)) {
@@ -103,7 +105,7 @@ class EchoCompileResults extends EchoLogistics
             }
             $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
             if (!blank($serviceArr)) {
-                $serviceArr = $this->applyRatingMethods($serviceArr, $locId);
+                $serviceArr = $this->applyRatingMethods($serviceArr, $locId, $productMarkup);
                 $this->setCheapestForMultiShipment($locId, $serviceArr);
             } else {
                 $serviceArr = [];
@@ -250,7 +252,7 @@ class EchoCompileResults extends EchoLogistics
         return false;
     }
 
-    public function applyRatingMethods($rates, $locId)
+    public function applyRatingMethods($rates, $locId, $productMarkup = 0)
     {
         $applyRatMethRates = [];
         $ratingMethod = $this->quoteSettings['rating_method'] ?? 1;
@@ -266,6 +268,9 @@ class EchoCompileResults extends EchoLogistics
                 $applyRatMethRates = $this->getAverage($rates);
                 break;
         }
+        
+        $applyRatMethRates = $this->addProductMarkup3pl($applyRatMethRates, $productMarkup, $locId);
+
         return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0, $locId);
     }
 

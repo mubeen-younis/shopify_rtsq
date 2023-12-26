@@ -42,7 +42,7 @@ class CanadaPostSmallCompileOrderWidget
 
         if (!empty($shipments)) {
             foreach ($shipments as $locId => $shipment) {
-                $shipmentCount = isset($extraParams['shipment_count']) ? $extraParams['shipment_count'] - 1 : (int) array_search($locId, array_keys($shipments));
+                $shipmentCount = isset($extraParams['shipment_count']) ? $extraParams['shipment_count'] - 1 : (int)array_search($locId, array_keys($shipments));
                 $textString = $this->getNormalCarrierString($locId, $shipment);
                 $notes = array_merge($notes, $this->finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail));
             }
@@ -91,6 +91,9 @@ class CanadaPostSmallCompileOrderWidget
                 $origin = $origin ? $this->formatAddressString($locId, $origin) : '';
                 $service = $shipment['service'];
                 $serviceName = $service['service_name'] . ' ' . $this->formatPriceString($service);
+
+                $service['product_markup'] = $shipment['origin']['product_markup'] ?? 0;
+                
                 $accessorials = $this->getAccessorials($service);
                 $accessorials = array_merge($accessorials, $hazardous);
                 $items = $this->formatSmallItems($shipment, $locId, $packagingDetail, $serviceType);
