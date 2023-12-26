@@ -62,6 +62,7 @@ class ExportProducts
         "Dropship State",
         "Dropship Country",
         "Hazmat",
+        "Markup",
         "Ships Alone",
         "Vertical Rotation",
         "Insurance"
