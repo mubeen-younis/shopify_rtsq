@@ -178,6 +178,7 @@ class FedexSmallCompileResults extends FedexSmall
     {
         $locId = $params['locId'];
         $originAndItems = $params['originAndItems'];
+        $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
         $boxesFee = $params['boxesFee'] ?? [];
         $service = isset($serviceDetail->RatedShipmentDetails) ? $serviceDetail->RatedShipmentDetails : array('error' => 'error');
         $service = $this->ratedShipmentDetails($service);
@@ -191,7 +192,7 @@ class FedexSmallCompileResults extends FedexSmall
             $this->currency != $service->ShipmentRateDetail->TotalBaseCharge->Currency) {
             $this->currency = $service->ShipmentRateDetail->TotalBaseCharge->Currency;
         }
-        Log::info('Currency after fedex check '.$this->currency);
+        Log::info('Currency after fedex check ' . $this->currency);
 
         //  $skipService = false then we dont need to skip this service
         //  if there is no any error and we dont need to skip this service
@@ -200,7 +201,9 @@ class FedexSmallCompileResults extends FedexSmall
             $activeServices = $this->getOneRateServices();
         }
 
+
         if (!isset($monetaryValue['error']) && isset($serviceDetail->ServiceType) && !blank($activeServices) && !$skipService) {
+            $monetaryValue = $monetaryValue + ($productMarkup);
             $markuppedPrice = $this->addCarrierServiceMarkupVal($monetaryValue, $serviceDetail->ServiceType);
             $price = $this->addHazardousFee($serviceDetail->ServiceType, $markuppedPrice, $this->isShipmentHazardous, $this->quoteSettings);
             $price = $this->addBoxFeeinQuotes($price, $params['req_type'], $boxesFee);
@@ -227,7 +230,7 @@ class FedexSmallCompileResults extends FedexSmall
                     $description = $this->isAutoResidential ? " with residential delivery" : "";
                 }
 
-                $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price,"","",$this->currency);
+                $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price, "", "", $this->currency);
                 /*Auto residential means that the request has sent to address checker to check address vaidity*/
                 $suffix = $this->isAutoResidential ? " (R)" : "";
                 if (!$price <= 0) {

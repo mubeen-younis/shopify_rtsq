@@ -166,6 +166,7 @@ class FedexCHRCompileResults extends FedexCHR
     {
         $locId = $params['locId'];
         $originAndItems = $params['originAndItems'];
+        $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
         $serviceName = $serviceDetail->serviceLevelType ?? null;
         $serviceCode = $this->fedexChrServiceCodeByName($serviceName);
         if (blank($serviceCode) || blank($serviceName)) {
@@ -182,6 +183,8 @@ class FedexCHRCompileResults extends FedexCHR
         }
 
         $price = $this->getPrice($serviceDetail);
+        //Adding product level markup
+        $price = $price + $productMarkup;
         // $currencyCode = $this->getCurrencyCode($serviceCode);
         $currencyCode = "USD";
         $price = $this->addCarrierServiceMarkupVal($price, $prefixedCode);
@@ -209,7 +212,7 @@ class FedexCHRCompileResults extends FedexCHR
             $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
             $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr;
             $serviceArr['order_widget_details'] = $normOrdWidDet['order_widget_details'];
-            
+
             return $serviceArr;
 
         }
