@@ -167,9 +167,9 @@ class FreightQuoteChrCompileOrderWidget
         $ratingMethod['services'] = $ratingMethod['services'] ?? '';
         if (is_array($ratingMethod['services'])) {
             $ratingServStr = ' | Quote ID :';
-            foreach ($ratingMethod['services'] as $service) {
+            foreach ($ratingMethod['services'] as $key => $service) {
                 $ratingServ = $service['quote_id'];
-                $ratingServStr .= Str::start($ratingServ, ' | ');
+                $ratingServStr .= $key == 0 ? $ratingServ : Str::start($ratingServ, ' | ');
             }
         }
         return $ratingServStr;

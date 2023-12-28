@@ -262,7 +262,7 @@ if (!function_exists('markupValidate')) {
     function markupValidate($value)
     {
         // Define a regular expression pattern to match the desired formats
-        $pattern = '/^(-?\d+|-?\d+%?)$/';
+        $pattern = '/^[-+]?\d{1,7}(?:\.\d{1,2})?%?$/';
         // Use preg_match to check if the value matches the pattern
 
         return preg_match($pattern, $value);

@@ -241,7 +241,7 @@ function VariantComponent({
                         helpText="Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave
 							blank to disable."
                         type="text"
-                        maxLength={5}
+                        maxLength={7}
                         value={productSettings?.markup}
                         onChange={(val) => {
                             if (percentageValue(val))
