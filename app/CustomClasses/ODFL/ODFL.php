@@ -24,7 +24,7 @@ class ODFL extends CarrierProviders
     public static function saveConnectionSettings($request)
     {
         if (isset($request['testType']) && $request['testType'] == Constant::TEST_TYPE) {
-            return DaylightTestConnection::testConnection($request);
+            return ODFLTestConnection::testConnection($request);
         }
         // Removing Extra data from request
         $toRemoveKeys = removeCommonKeys();

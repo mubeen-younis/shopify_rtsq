@@ -24,6 +24,7 @@ import XPOQuoteSettings from "../components/installed_providers/XPO/QuoteSetting
 import CentralTransportQuoteSettings from "../components/installed_providers/CentralTransport/QuoteSettings";
 import FedexCHRQuoteSettings from "../components/installed_providers/FedexCHR/QuoteSettings";
 import EstesQuoteSettings from "../components/installed_providers/Estes/QuoteSettings";
+import ODFLQuoteSettings from "../components/installed_providers/ODFL/QuoteSettings";
 
 import SLUGS from "../Constants/constants";
 
@@ -96,6 +97,8 @@ const useLoadComponent = () => {
                     return <FedexCHRQuoteSettings {...componentProps} />;
                 case SLUGS.ESTES_SLUG:
                     return <EstesQuoteSettings {...componentProps} />;
+                case SLUGS.ODFL_SLUG:
+                    return <ODFLQuoteSettings {...componentProps} />;
                 default:
                     break;
             }
