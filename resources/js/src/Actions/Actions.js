@@ -130,6 +130,8 @@ export const completeCharge = async (params, host) => {
         const res = await axios.post("/update_billing_status", params);
 
         if (!res.data.error && res.data.url) {
+            console.log("res.data.url", res.data.url);
+            alert(333);
             window.location.assign(res.data.url);
             //appBridgeRedirect({ shop: params.shop, host }, "APP", "/");
         }
