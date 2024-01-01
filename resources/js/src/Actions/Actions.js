@@ -131,8 +131,6 @@ export const completeCharge = async (params, host) => {
 
         console.log("res", res);
         if (!res.data.error && res.data.url) {
-            console.log("res.data.url", res.data.url);
-            alert(333);
             window.location.assign(res.data.url);
             //appBridgeRedirect({ shop: params.shop, host }, "APP", "/");
         }
