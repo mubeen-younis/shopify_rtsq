@@ -129,6 +129,7 @@ export const completeCharge = async (params, host) => {
     try {
         const res = await axios.post("/update_billing_status", params);
 
+        console.log("res", res);
         if (!res.data.error && res.data.url) {
             console.log("res.data.url", res.data.url);
             alert(333);
