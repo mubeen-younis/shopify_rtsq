@@ -52,23 +52,26 @@ class ODFLCompileQuotes extends LtlCompileQuotes
         (self::$quoteSettings['always_quote_lift_gate_delivery'] || self::$quoteSettings['offer_lift_gate_delivery'] || self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
         $requestData = array(
             'requestKey' => md5(time()),
-            'carrierName' => 'daylight',
+            'carrierName' => 'odfl4me',
             'carrier_mode' => 'pro',
             'dont_auth' => '1',
             'platform' => 'shopify',
-            'accountNumber' => $connectionSettings['account_number'],
-            'userName' => $connectionSettings['username'],
-            'password' => $connectionSettings['password'],
-            'originCity' => $locationInfo['city'] ?? '',
-            'originState' => $locationInfo['state'] ?? '',
-            'originPostalCode' => $locationInfo['zip_code'] ?? '',
-            'originCountry' => $locationInfo['country'] ?? '',
+
+            'odflCustomerAccount' => $connectionSettings['account_number'],
+            'odflUserName' => $connectionSettings['username'],
+            'odflPassword' => $connectionSettings['password'],
+
+            'senderCity' => $locationInfo['city'] ?? '',
+            'senderState' => $locationInfo['state'] ?? '',
+            'senderZip' => $locationInfo['zip_code'] ?? '',
+            'senderCountryCode' => self::getCountryCode($locationInfo['country'] ?? ''),
+
             'receiverCity' => self::$destination['city'] ?? '',
             'receiverState' => self::$destination['province'] ?? '',
             'receiverZip' => self::$destination['postal_code'] ?? '',
-            'receiverCountryCode' => self::$destination['country'] ?? '',
-            'accessorial' => self::getAccessorialArray($locationInfo),
+            'receiverCountryCode' => self::getCountryCode(self::$destination['country'] ?? ''),
             'commdityDetails' => self::getCommodityDetails($itemsArr, $locId),
+            'accessorial' => self::getAccessorialArray(),
             'handlingUnitWeight' => isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit']) ? self::$quoteSettings['weight_of_handling_unit'] : '',
             'maxWeightPerHandlingUnit' => isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit']) ? self::$quoteSettings['max_weight_per_handling_unit'] : '',
             'unique_key' => md5(time()),
@@ -80,31 +83,50 @@ class ODFLCompileQuotes extends LtlCompileQuotes
         }
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
         $requestData = array_merge($requestData, $cutOffDetails);
+        dd(333, $requestData);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
     }
 
 
-    public static function getAccessorialArray($locationInfo)
+    /**
+     * @return array
+     */
+    public static function getAccessorialArray()
     {
-        $accsArr = [];
+        $accArr = [];
+
         if (self::$isLiftgateEnabled) {
-            $accsArr['LIFT'] = 'Lift Gate Delivery';
+            $accArr['HYD'] = 'HYD';
         }
+
         if (self::$isResidential) {
-            $accsArr['RESDEL'] = 'Residential Delivery';
+            $accArr['RDC'] = 'RDC';
         }
-        return array_values($accsArr);
+
+        if (self::$isHazardous) {
+            $accArr['HAZ'] = 'HAZ';
+        }
+        return array_values($accArr);
     }
 
 
+    /**
+     * @param $items
+     * @param $locId
+     * @return array
+     */
     public static function getCommodityDetails($items, $locId)
     {
         if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
             return self::packagedItemsFrom3dBin($locId, $items);
         }
+
         $lineItems = [];
+        $wsItemsInfo = [];
+
         foreach ($items as $key => $item) {
+
             $lineItems[$key]['piecesOfLineItem'] = $item['quantity'] ?? '';
             $lineItems[$key]['lineItemDescription'] = $item['name'] ?? '';
             $lineItems[$key]['lineItemClass'] = $item['freight_class'] ?? '';
@@ -112,11 +134,16 @@ class ODFLCompileQuotes extends LtlCompileQuotes
             $lineItems[$key]['lineItemWidth'] = $item['width'] ?? '';
             $lineItems[$key]['lineItemHeight'] = $item['height'] ?? '';
             $lineItems[$key]['lineItemLength'] = $item['length'] ?? '';
-            $lineItems[$key]['lineItemNMFC'] = $item['nmfc'] ?? '';
-            $lineItems[$key]['handlingUnitLengthCode'] = 'IN';
-            $lineItems[$key]['hazardous'] = $item['hazardous_enabled'] == 1 ? '1' : '0'; // optional
+            $lineItems[$key]['lineItemPackageCode'] = 'PALLET';
+
+            if ($item['hazardous_enabled'] && $item['hazardous_enabled'] == 1) {
+                self::$isHazardous = true;
+            }
+
         }
-        return $lineItems;
+
+        $wsItemsInfo['handlingUnitDetails'] = $lineItems;
+        return $wsItemsInfo;
 
     }
 
@@ -130,6 +157,7 @@ class ODFLCompileQuotes extends LtlCompileQuotes
     {
         $packedItemsInBoxes = [];
         foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
+
             $boxDetail = $box['pallet_data'];
             $packedItemsInBoxes[$key]['piecesOfLineItem'] = 1;
             $packedItemsInBoxes[$key]['lineItemDescription'] = '';
@@ -139,16 +167,21 @@ class ODFLCompileQuotes extends LtlCompileQuotes
             $packedItemsInBoxes[$key]['lineItemHeight'] = $boxDetail['h'] ?? '';
             $packedItemsInBoxes[$key]['lineItemLength'] = $boxDetail['d'] ?? '';
             [$totalLineItemPriceInBox, $insuranceEnabled, $hazardousEnabled] = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+
             if (!self::$insurance) {
                 self::$insurance = $insuranceEnabled;
             }
+
             if (!self::$isHazardous) {
-                self::$isHazardous = $hazardousEnabled ? 'Y' : 'N';
+                self::$isHazardous = $hazardousEnabled;
             }
+
             $packedItemsInBoxes[$key]['price'] = $totalLineItemPriceInBox;
 
         }
-        return $packedItemsInBoxes;
+
+        $wsItemsInfo['handlingUnitDetails'] = $packedItemsInBoxes;
+        return $wsItemsInfo;
     }
 
     /**
@@ -168,6 +201,28 @@ class ODFLCompileQuotes extends LtlCompileQuotes
                 self::$shipAllDays = true;
             }
         }
+    }
+
+    /**
+     * Gets Country Code
+     * @param $country
+     * @return string
+     */
+    public static function getCountryCode($country)
+    {
+        $country = strtolower($country);
+        switch ($country) {
+            case 'us':
+                $countryCode = 'USA';
+                break;
+            case 'ca':
+                $countryCode = 'CAN';
+                break;
+            default:
+                $countryCode = strtoupper($country);
+                break;
+        }
+        return $countryCode;
     }
 
 

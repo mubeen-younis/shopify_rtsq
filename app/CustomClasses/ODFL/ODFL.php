@@ -36,9 +36,14 @@ class ODFL extends CarrierProviders
         return responseContent($response);
     }
 
+    /**
+     * @param $provSett
+     * @param $objectData
+     * @return array
+     */
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
-        return (new DaylightCompileQuotes())->getQuotesRequest($provSett, $objectData);
+        return (new ODFLCompileQuotes())->getQuotesRequest($provSett, $objectData);
 
     }
 
@@ -49,7 +54,7 @@ class ODFL extends CarrierProviders
 
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return DaylightCompileOrderWidget::formatOrderWidgetNotes($orderData,$extraParams);
+        return DaylightCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
     }
 
     public static function getProviderOrderDetails($shipments, $extraParams)

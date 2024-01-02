@@ -30,13 +30,17 @@ class ODFLTestConnection
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
         Log::info('ODFL Test Connection Resp ' . $providerResp['response']);
+
         $providerResp = jsonDecode($providerResp['response'], true);
-        if ((isset($providerResp['severity']) && $providerResp['severity'] == "SUCCESS")) {
-            return responseContent(arrayOfResponse(false, Constant::TEST_CONN_SUCCESS_MSG, ['type' => 1]));
+
+        if (isset($providerResp['soapenvBody']['ns2getLTLRateEstimateResponse']['return']['errorMessages'])) {
+            $message = Constant::INVALID_CREDS_MSG;
+            return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
         }
-        $message = /*$providerResp['error_desc'][0] ??*/
-            Constant::INVALID_CREDS_MSG;
-        return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
+
+        return responseContent(arrayOfResponse(false, Constant::TEST_CONN_SUCCESS_MSG, ['type' => 1]));
+
+
     }
 
     public static function getRequest($params)
@@ -57,7 +61,7 @@ class ODFLTestConnection
             // -------------Sender Address------------- //
             'senderCity' => 'Henderson',
             'senderState' => 'NV',
-            'senderZip' => '89011',
+            'senderZip' => $params['odfl_post_code'],
             'senderCountryCode' => 'USA',
             'receiverCity' => 'Chicago',
             'receiverZip' => '30214',

@@ -19,6 +19,7 @@ function ConnectionSettinngs() {
         account_number: "",
         username: "",
         password: "",
+        odfl_post_code: "",
     });
     const [loaderId, setLoaderId] = useState();
 
@@ -138,6 +139,18 @@ function ConnectionSettinngs() {
                             requiredIndicator
                         />
                     </FormLayout.Group>
+
+                    <TextField
+                        label="Billing postal code"
+                        type="number"
+                        value={settingsState.odfl_post_code}
+                        onChange={(value) =>
+                            setSettingsState({
+                                ...settingsState,
+                                odfl_post_code: value,
+                            })
+                        }
+                    />
 
                     <FormLayout.Group>
                         <div
