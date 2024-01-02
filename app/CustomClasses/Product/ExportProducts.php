@@ -267,7 +267,7 @@ class ExportProducts
         $variantDetail['quote_method'] = !empty($variantDbDetail) ? ($variantDbDetail['quote_as_ltl'] == 1 ? 'L' : ($variantDbDetail['quote_as_parcel'] == 1 ? 'S' : null)) : null;
         $variantDetail['freight_class'] = $variantDbDetail['freight_class'] ?? null;
         $variantDetail['nmfc'] = $variantDbDetail['nmfc'] ?? null;
-        
+
         $variantDetail['weight'] = !empty($variantDbDetail['weight']) ? numberFormatForCSV($variantDbDetail['weight']) : null;
         $variantDetail['length'] = !empty($variantDbDetail['length']) ? numberFormatForCSV($variantDbDetail['length']) : null;
         $variantDetail['width'] = !empty($variantDbDetail['width']) ? numberFormatForCSV($variantDbDetail['width']) : null;

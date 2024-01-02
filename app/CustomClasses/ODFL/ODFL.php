@@ -47,9 +47,15 @@ class ODFL extends CarrierProviders
 
     }
 
+    /**
+     * @param $response
+     * @param $providerId
+     * @param $objectData
+     * @return array|mixed
+     */
     public static function getProviderRatesResponse($response, $providerId, $objectData)
     {
-        return DaylightCompileResults::getRatesResponse($response, $providerId, $objectData);
+        return ODFLCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
@@ -66,7 +72,7 @@ class ODFL extends CarrierProviders
     public static function defaultQuoteSettings()
     {
         return array(
-            'label_as' => 'Daylight',
+            'label_as' => 'ODFL',
             'delivery_estimate_options' => 2,
             'order_cut_off_time' => '',
             'fulfillment_offset_days' => '',
