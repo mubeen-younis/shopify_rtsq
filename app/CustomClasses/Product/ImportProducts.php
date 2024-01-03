@@ -76,7 +76,7 @@ class ImportProducts
             ImportCsvFiles::updateStatus($uuid);
             Log::info('Products Imported ' . $uuid);
             return true;
-        } catch (\Exception $exception) {
+        } catch (\Exception|\Throwable $exception) {
             Log::info('Products Import Exception: UUID: ' . $uuid . ' Exception  ' . jsonEncode($exception));
             $this->sendImportExceptionMail($exception->getMessage());
         }

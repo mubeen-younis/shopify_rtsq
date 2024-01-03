@@ -128,9 +128,9 @@ export const chargePlan = (plan_id, shop, host) => async (dispatch) => {
 export const completeCharge = async (params, host) => {
     try {
         const res = await axios.post("/update_billing_status", params);
-
-        if (!res.data.error) {
-            appBridgeRedirect({ shop: params.shop, host }, "APP", "/");
+        if (!res.data.error && res.data.url) {
+            window.location.assign(res.data.url);
+            //appBridgeRedirect({ shop: params.shop, host }, "APP", "/");
         }
     } catch (err) {
         console.error(err);

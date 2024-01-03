@@ -107,6 +107,8 @@ class EstesCompileResults extends Estes
                 return [];
             }
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
+            $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
+
             $this->orderWidgetDetails[$locId] = $originAndItems;
 
             $holdAtTerminalResponse = $estesRates->holdAtTerminalResponse ?? [];
@@ -128,6 +130,8 @@ class EstesCompileResults extends Estes
 
 
             $responsePrice = $ratesResponse->ratpricing->rattotalPrice;
+            //Adding product level markup
+            $responsePrice = $responsePrice + $productMarkup;
             // Adding Handling fee
             $this->priceDetails['total_price'] = str_replace(',', '', $responsePrice);
             if ($this->lfgAsOptionEnable) {
@@ -286,7 +290,7 @@ class EstesCompileResults extends Estes
         $address .= $terminalInfo->address->trancity . ' ';
         $address .= $terminalInfo->address->transtateProvince . ' ';
         $address .= $terminalInfo->address->tranpostalCode;
-        $phone = $terminalInfo->phoneNumber->trancountry.'-'.$terminalInfo->phoneNumber->tranareaCode.'-'.$terminalInfo->phoneNumber->transubscriber;
+        $phone = $terminalInfo->phoneNumber->trancountry . '-' . $terminalInfo->phoneNumber->tranareaCode . '-' . $terminalInfo->phoneNumber->transubscriber;
         $description = $holdDescription . $address . ' | T: ' . $phone;
         $totalPrice = $this->addHandlingFee((str_replace(',', '', $holdStandardResponse->ratpricing->rattotalPrice)),
             $this->quoteSettings['hold_at_terminal_price'] ?? 0);

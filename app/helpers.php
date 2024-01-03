@@ -280,6 +280,15 @@ if (!function_exists('getExceptionLogArr')) {
     }
 }
 
+if (!function_exists('removeThousandSeperator')) {
+    function removeThousandSeperator($number)
+    {
+        return str_replace(',', '', $number);
+
+
+    }
+}
+
 
 
 
