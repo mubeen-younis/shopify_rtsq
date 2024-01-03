@@ -167,6 +167,7 @@ if (!function_exists('numberFormatForCSV')) {
         if (empty($number)) {
             return $number;
         }
+
         try {
             // Determine the number of decimal places
             $decimalPlaces = strlen(substr(strrchr($number, "."), 1));
@@ -179,7 +180,8 @@ if (!function_exists('numberFormatForCSV')) {
             }
 
             return $formattedNumber;
-        } catch (\Exception $exception) {
+        } catch (\Exception|Throwable $exception) {
+            \Illuminate\Support\Facades\Log::info('Exception in numberFormatForCSV : ' . $number);
             return $number;
         }
 
