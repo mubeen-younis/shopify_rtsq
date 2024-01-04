@@ -42,6 +42,9 @@ class ProductLocation
             if (blank($productSettings)) {
                 continue;
             }
+
+            $item['weight'] = removeThousandSeperator($item['weight']);
+
             $item = array_merge($productSettings, $item);
             $item['price_dols'] = $item['price'];
             // if items weight greater than 150 will be treated as ltl
