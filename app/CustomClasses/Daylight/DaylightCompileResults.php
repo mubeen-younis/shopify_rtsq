@@ -102,10 +102,15 @@ class DaylightCompileResults extends Daylight
                 return [];
             }
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
+            $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
+
             $this->orderWidgetDetails[$locId] = $originAndItems;
             $ratesResponse = $ratesResponse->q;
             $responsePrice = $ratesResponse->totalNetCharge;
-            // Adding Handling fee
+
+            //Adding product level markup
+            $responsePrice = $responsePrice + $productMarkup;
+           
             $this->priceDetails['total_price'] = str_replace(',', '', $responsePrice);
             if ($this->lfgAsOptionEnable) {
                 $this->getLiftgatePrice($ratesResponse->surcharges);

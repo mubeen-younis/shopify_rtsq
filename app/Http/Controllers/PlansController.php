@@ -115,7 +115,11 @@ class PlansController extends Controller
             /*Updating Notifed Flag Of Capped AMount Usage*/
             StoreAddons::updateCappedAmountNotification($storeId, false);
 
-            return responseContent(['error' => false, 'message' => 'Billing Successfully Updated']);
+            /*
+             * This url variable is added because app was going nowhere after reaching on approve charge page*/
+            $url = 'https://' . $shop . '/admin/apps/' . config('app.SHOPIFY_CLIENT_ID');
+
+            return responseContent(['error' => false, 'message' => 'Billing Successfully Updated', 'url' => $url]);
         } else {
             return responseContent(['error' => true, 'message' => 'Something went wrong on updating charge details']);
         }
