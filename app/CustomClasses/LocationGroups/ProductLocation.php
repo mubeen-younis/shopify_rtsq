@@ -42,6 +42,9 @@ class ProductLocation
             if (blank($productSettings)) {
                 continue;
             }
+
+            $item['weight'] = removeThousandSeperator($productSettings['weight']);
+
             $item = array_merge($productSettings, $item);
             $item['price_dols'] = $item['price'];
             // if items weight greater than 150 will be treated as ltl
@@ -52,6 +55,7 @@ class ProductLocation
             }
 
             $item['total_weight'] = (float)self::calculateTotalWeight($item);
+
             /*  if (!self::$isHazardous) {
                   self::checkHazardous($productSettings);
               }*/
