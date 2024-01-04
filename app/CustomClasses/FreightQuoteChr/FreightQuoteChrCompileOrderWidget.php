@@ -87,6 +87,8 @@ class FreightQuoteChrCompileOrderWidget
                 $origin = $origin ? $this->formatAddressString($key, $origin) : '';
                 $service = $shipment['service'];
                 $serviceName = $service['service_name'] . ' ' . $this->formatPriceString($service);
+
+                $service['product_markup'] = $shipment['origin']['product_markup'] ?? 0;
                 $accessorials = $this->getAccessorials($service);
                 $accessorials = array_merge($accessorials, $hazardous);
                 $items = $this->formatLtlItems($shipment['items'], $key, $packagingDetail);
@@ -165,9 +167,9 @@ class FreightQuoteChrCompileOrderWidget
         $ratingMethod['services'] = $ratingMethod['services'] ?? '';
         if (is_array($ratingMethod['services'])) {
             $ratingServStr = ' | Quote ID :';
-            foreach ($ratingMethod['services'] as $service) {
+            foreach ($ratingMethod['services'] as $key => $service) {
                 $ratingServ = $service['quote_id'];
-                $ratingServStr .= Str::start($ratingServ, ' | ');
+                $ratingServStr .= $key == 0 ? $ratingServ : Str::start($ratingServ, ' | ');
             }
         }
         return $ratingServStr;

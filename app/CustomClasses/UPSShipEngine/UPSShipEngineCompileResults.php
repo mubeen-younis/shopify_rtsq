@@ -159,6 +159,7 @@ class UPSShipEngineCompileResults extends UPSShipEngine
         $locId = $params['locId'];
         $originAndItems = $params['originAndItems'];
         $serviceCode = $serviceDetail->service_code ?? null;
+        $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
         $serviceName = $this->upsShipEServiceNameByCode($serviceCode);
         if (blank($serviceCode) || blank($serviceName)) {
             return [];
@@ -173,17 +174,21 @@ class UPSShipEngineCompileResults extends UPSShipEngine
         }
 
         $price = $this->getPrice($serviceDetail);
+        //Addinf product level markup
+        $price = $price + $productMarkup;
+
         $currencyCode = $this->getCurrencyCode($serviceCode);
         $price = $this->addCarrierServiceMarkupVal($price, $prefixedCode);
         /*Adding boxes fee in quotes*/
         $price = $price + $boxesFee;
+        
         $price = $this->addHazardousFee($serviceCode, $price, $this->isShipmentHazardous, $this->quoteSettings);
         if (in_array($prefixedCode, $activeServices)) {
 
             $price = $this->addHandlingFee($price, $this->quoteSettings['handling_fee'] ?? 0);
             $transitDate = $this->getDeliveryEstimates($serviceDetail);
 
-            $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price,"","",$this->currency);
+            $serviceArr = $this->getServiceArray($serviceName, $transitDate, $price, "", "", $this->currency);
             /*Auto residential means that the request has sent to address checker to check address vaidity*/
             $description = $this->isAutoResidential ? " with residential delivery" : "";
             $suffix = $this->isAutoResidential ? " (R)" : "";

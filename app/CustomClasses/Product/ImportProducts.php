@@ -76,7 +76,7 @@ class ImportProducts
             ImportCsvFiles::updateStatus($uuid);
             Log::info('Products Imported ' . $uuid);
             return true;
-        } catch (\Exception $exception) {
+        } catch (\Exception|\Throwable $exception) {
             Log::info('Products Import Exception: UUID: ' . $uuid . ' Exception  ' . jsonEncode($exception));
             $this->sendImportExceptionMail($exception->getMessage());
         }
@@ -113,7 +113,7 @@ class ImportProducts
         }
         [$skuIndex, $nmfcIndex, $lengthIndex, $widthIndex,
             $heightIndex, $weightIndex, $quoteMethodIndex, $freightClassIndex, $hazardousIndex, $itemShipAsIndex,
-            $allowVerticallyIndex, $insuranceIndex
+            $allowVerticallyIndex, $insuranceIndex, $markupIndex
         ] = $this->setMappingVariables();
 
         $filteredArrayVal = [];
@@ -190,6 +190,10 @@ class ImportProducts
                     $insurance = trim($this->getIndexValue($line, $insuranceIndex));
                     $filteredArray['insurance'] = !empty($insurance) && $insurance == 1 ? 1 : 0;
                 }
+                if ($markupIndex != -1) {
+                    $markup = trim($this->getIndexValue($line, $markupIndex));
+                    $filteredArray['markup'] = !empty($markup) && markupValidate($markup) ? $markup : "";
+                }
                 $filteredArray['store_id'] = $this->storeId;
                 $filteredArray['updated_at'] = now();
 
@@ -222,13 +226,18 @@ class ImportProducts
         $itemShipAsIndex = $this->mappings['item_ship_as'] ?? -1;
         $allowVerticallyIndex = $this->mappings['allow_vertically'] ?? -1;
         $insuranceIndex = $this->mappings['insurance'] ?? -1;
+        $markupIndex = $this->mappings['markup'] ?? -1;
         return [$skuIndex, $nmfcIndex, $lengthIndex, $widthIndex,
             $heightIndex, $weightIndex, $quoteMethodIndex, $freightClassIndex, $hazardousIndex, $itemShipAsIndex,
-            $allowVerticallyIndex, $insuranceIndex
+            $allowVerticallyIndex, $insuranceIndex, $markupIndex
         ];
     }
 
 
+    /**
+     * @param $filteredArrayVal
+     * @return void
+     */
     public function insertAndUpdateVariantsInDb($filteredArrayVal)
     {
         $queryChunks = array_chunk($filteredArrayVal, $this->queryChunksLength);

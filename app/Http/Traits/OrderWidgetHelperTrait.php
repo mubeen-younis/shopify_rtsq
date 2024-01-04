@@ -38,6 +38,7 @@ trait OrderWidgetHelperTrait
             $textString .= $this->getHazmatString();
         }
 
+        $textString = $this->getProductLevelString($origin, $textString);
 
         return $textString;
     }
@@ -59,10 +60,26 @@ trait OrderWidgetHelperTrait
         if (isset($origin['is_hazardous']) && $origin['is_hazardous'] == true) {
             $textString .= $this->getHazmatString();
         }
+
         if (!empty($service['quote_id'])) {
             $textString .= " | Quote ID : " . $service['quote_id'];
         }
 
+        $textString = $this->getProductLevelString($origin, $textString);
+
+
+        return $textString;
+    }
+
+    /**
+     * @param $amount
+     * @return string
+     */
+    public function getProductLevelString($origin, $textString = '')
+    {
+        if (isset($origin['product_markup']) && $origin['product_markup'] != 0) {
+            $textString .= " | Product Level Markup $" . $origin['product_markup'];
+        }
         return $textString;
     }
 
@@ -130,6 +147,10 @@ trait OrderWidgetHelperTrait
     }
 
 
+    /**
+     * @param $serviceDetail
+     * @return array
+     */
     public function getAccessorials($serviceDetail)
     {
         $accessorials = isset($serviceDetail['accessorials']) ? $serviceDetail['accessorials'] : [];
@@ -160,6 +181,12 @@ trait OrderWidgetHelperTrait
                 $accessorial[] = $deliveryLabels[trim($value)];
             }
         }
+
+        //Added for product level markup
+        if (isset($serviceDetail['product_markup']) && $serviceDetail['product_markup'] != 0) {
+            $accessorial[] = "Product Level Markup $" . $serviceDetail['product_markup'];
+        }
+
         return $accessorial;
     }
 

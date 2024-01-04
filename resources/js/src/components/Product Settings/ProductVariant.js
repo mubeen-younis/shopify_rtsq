@@ -12,6 +12,7 @@ import {
 import { appBridgeRedirect } from "../../utils/appBridge";
 import SmallBoxSize from "./SmallBoxSize";
 import PalletSettings from "./PalletSettings";
+import { percentageValue } from "../../utils/helper";
 
 function VariantComponent({
     productSettings,
@@ -231,6 +232,21 @@ function VariantComponent({
                         onChange={onChange}
                         index={index}
                         ltlPallet={ltlPallet}
+                    />
+                </FormLayout.Group>
+
+                <FormLayout.Group>
+                    <TextField
+                        label="Markup"
+                        helpText="Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave
+							blank to disable."
+                        type="text"
+                        maxLength={7}
+                        value={productSettings?.markup}
+                        onChange={(val) => {
+                            if (percentageValue(val))
+                                onChange(index, "markup", val);
+                        }}
                     />
                 </FormLayout.Group>
 

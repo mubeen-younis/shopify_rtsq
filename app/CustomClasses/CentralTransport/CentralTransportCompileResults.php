@@ -179,12 +179,14 @@ class CentralTransportCompileResults extends CentralTransport
     public function getRatesServiceArray($ratesResponse, $locId, $originAndItems, $params)
     {
         $this->priceDetails = [];
+        $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
         $serviceArr = [];
         foreach ($ratesResponse as $index => $service) {
 
             if (isset($service->RateTotal) && $service->RateTotal <= 0) {
                 return [];
             }
+
 
             $additionalCharges = optional($service)->Details->DetailLine ?? [];
 
@@ -197,6 +199,9 @@ class CentralTransportCompileResults extends CentralTransport
             }
 
             $price = $this->currencyFilter($service->RateTotal);
+
+            //Addind product level markup in price
+            $price = $price + $productMarkup;
 
             //Price without lift-gate and inside delivery charge
             $priceWithoutAccessorialFee = $price - $liftgate - $insideDeliveryCharge;
@@ -237,6 +242,8 @@ class CentralTransportCompileResults extends CentralTransport
 
 
         }
+
+
 
         return $serviceArr;
     }

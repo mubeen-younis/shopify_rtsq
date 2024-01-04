@@ -47,25 +47,69 @@ trait ProvidersHelperTrait
      * @param $handlingFee
      * @return array
      */
-    public function addHandlingAmount3pl($rates, $handlingFee, $locId = null)
+    public function addProductMarkup3pl($rates, $productMarkup, $locId = null)
     {
-        foreach ($rates as $rateType => $serviceRates) {
-            foreach ($serviceRates as $key => $rate) {
-                $price = $this->addHandlingFee($rate['total_price'], $handlingFee);
-                $rates[$rateType][$key]['total_price'] = $price < 0 ? 0 : $price;
-                if (!blank($locId)) {
-                    $rates[$rateType][$key]['order_widget_details'][$locId]['service']['total_price'] = $price < 0 ? 0 : $price;
-                }
-                if ($price <= 0) {
-                    $title = Constant::FREE_SHIPPING;
-                    $rates[$rateType][$key]['service_name'] = $title;
-                    if (!blank($locId)) {
-                        $rates[$rateType][$key]['order_widget_details'][$locId]['service']['service_name'] = $title;
+        try {
+            if ($productMarkup != 0) {
+
+                foreach ($rates as $rateType => $serviceRates) {
+                    foreach ($serviceRates as $key => $rate) {
+                        $price = $rates[$rateType][$key]['total_price'] + ($productMarkup);
+
+                        $rates[$rateType][$key]['total_price'] = $price;
+
+                        if (!blank($locId)) {
+                            $rates[$rateType][$key]['order_widget_details'][$locId]['service']['total_price'] = $price < 0 ? 0 : $price;
+                        }
+
                     }
                 }
             }
+
+            return $rates;
+        } catch (\Exception $exception) {
+            Log::info('Exception on adding product markup in 3pl carrier ' . jsonEncode(getExceptionLogArr($exception)));
+            return $rates;
         }
-        return $rates;
+
+    }
+
+    /**
+     * @param $rates
+     * @param $handlingFee
+     * @return array
+     */
+    public function addHandlingAmount3pl($rates, $handlingFee, $locId = null)
+    {
+        try {
+            foreach ($rates as $rateType => $serviceRates) {
+                foreach ($serviceRates as $key => $rate) {
+
+                    $price = $this->addHandlingFee($rate['total_price'], $handlingFee);
+                    $rates[$rateType][$key]['total_price'] = $price < 0 ? 0 : $price;
+
+                    if (!blank($locId)) {
+                        $rates[$rateType][$key]['order_widget_details'][$locId]['service']['total_price'] = $price < 0 ? 0 : $price;
+                    }
+
+                    if ($price <= 0) {
+                        $title = Constant::FREE_SHIPPING;
+                        $rates[$rateType][$key]['service_name'] = $title;
+                        if (!blank($locId)) {
+                            $rates[$rateType][$key]['order_widget_details'][$locId]['service']['service_name'] = $title;
+                        }
+                    }
+
+                }
+            }
+
+            return $rates;
+
+        } catch (\Exception $exception) {
+            Log::info('Exception on adding handling fee in 3pl carrier ' . jsonEncode(getExceptionLogArr($exception)));
+            return $rates;
+        }
+
     }
 
 
@@ -75,8 +119,21 @@ trait ProvidersHelperTrait
     }
 
 
+    /**
+     * @param $price
+     * @param $handlingFee
+     * @return float
+     */
     public function addHandlingFee($price, $handlingFee)
     {
+
+        /*Added this condition after product level markup in case if price is negative
+         and handling fee is also negative because it will increase more negativity
+        */
+        if ($price < 0 && strrchr($handlingFee, "-")) {
+            return $price;
+        }
+
         $percent = false;
         $negative = false;
         if ($handlingFee != '' && $handlingFee != 0) {
@@ -113,6 +170,67 @@ trait ProvidersHelperTrait
     public function addMarkupFee($price, $handlingFee)
     {
         return $this->addHandlingFee($price, $handlingFee);
+    }
+
+    /**
+     * @param $items
+     * @return string
+     */
+    public static function addProductLevelMarkup($items)
+    {
+        try {
+
+            $markupValue = 0;
+
+            foreach ($items as $item) {
+                $itemMarkup = $item['markup'] ?? "";
+                $quantity = $item['quantity'] ?? "";
+                $price = $item['price'] ?? "";
+
+                if (blank($itemMarkup) || $price <= 0) {
+                    continue;
+                }
+
+                $markupValue += ($quantity * self::calculateMarkup($price, $itemMarkup));
+
+            }
+
+            return numberFormat($markupValue);
+
+        } catch (\Exception $exception) {
+            return 0;
+        }
+
+
+    }
+
+    /**
+     * @param $price
+     * @param $itemMarkup
+     * @return float|int|string
+     */
+    public static function calculateMarkup($price, $itemMarkup)
+    {
+        try {
+            $price = (float)self::getFloatPrice($price);
+
+            if (strrchr($itemMarkup, "%")) {
+
+                $negative = (bool)strrchr($itemMarkup, "-");
+                $prcnt = (float)str_replace("-", "", $itemMarkup);
+                $handelFeeAmt = (float)$price / 100 * $prcnt;
+                $markupValue = (float)$negative ? "-" . $handelFeeAmt : $handelFeeAmt;
+
+            } else {
+                $markupValue = (float)$itemMarkup;
+            }
+
+            return numberFormat($markupValue);
+        } catch (\Exception $exception) {
+            return 0;
+        }
+
+
     }
 
 
@@ -214,7 +332,7 @@ trait ProvidersHelperTrait
     {
         $items = $originWithItems[$locId]['items'];
         $origin = $originWithItems[$locId]['location_info'];
-        $origin = collect($origin)->only(['city', 'state', 'zip_code', 'country', 'is_hazardous'])->toArray();
+        $origin = collect($origin)->only(['city', 'state', 'zip_code', 'country', 'is_hazardous', 'product_markup'])->toArray();
         return ['origin' => $origin, 'items' => $items];
     }
 

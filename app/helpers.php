@@ -167,6 +167,7 @@ if (!function_exists('numberFormatForCSV')) {
         if (empty($number)) {
             return $number;
         }
+
         try {
             // Determine the number of decimal places
             $decimalPlaces = strlen(substr(strrchr($number, "."), 1));
@@ -179,7 +180,8 @@ if (!function_exists('numberFormatForCSV')) {
             }
 
             return $formattedNumber;
-        } catch (\Exception $exception) {
+        } catch (\Exception|Throwable $exception) {
+            \Illuminate\Support\Facades\Log::info('Exception in numberFormatForCSV : ' . $number);
             return $number;
         }
 
@@ -257,6 +259,36 @@ if (!function_exists('arrayKeyReplace')) {
         return $array;
     }
 }
+
+if (!function_exists('markupValidate')) {
+    function markupValidate($value)
+    {
+        // Define a regular expression pattern to match the desired formats
+        $pattern = '/^[-+]?\d{1,7}(?:\.\d{1,2})?%?$/';
+        // Use preg_match to check if the value matches the pattern
+
+        return preg_match($pattern, $value);
+
+    }
+}
+
+if (!function_exists('getExceptionLogArr')) {
+    function getExceptionLogArr($exception)
+    {
+        return ['message' => $exception->getMessage(), 'line' => $exception->getLine(), 'file' => $exception->getFile()];
+
+    }
+}
+
+if (!function_exists('removeThousandSeperator')) {
+    function removeThousandSeperator($number)
+    {
+        return str_replace(',', '', $number);
+
+
+    }
+}
+
 
 
 

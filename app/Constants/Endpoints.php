@@ -173,9 +173,6 @@ class Endpoints
      */
     public static function getUpsSmallEndpoint()
     {
-        if (App::environment('local', 'staging')) {
-            return 'ws001.eniture-qa.com/s/ups/ups_quotes.php';
-        }
         return 'ws015.eniture.com/s/ups/ups_quotes.php';
     }
 

@@ -7,6 +7,7 @@ namespace App\CustomClasses\LocationGroups;
 use App\Constants\Constant;
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
+use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\BoxSizes;
 use App\Models\Locations;
 use App\Models\ProductSettings;
@@ -41,6 +42,9 @@ class ProductLocation
             if (blank($productSettings)) {
                 continue;
             }
+
+            $item['weight'] = removeThousandSeperator($productSettings['weight']);
+
             $item = array_merge($productSettings, $item);
             $item['price_dols'] = $item['price'];
             // if items weight greater than 150 will be treated as ltl
@@ -51,6 +55,7 @@ class ProductLocation
             }
 
             $item['total_weight'] = (float)self::calculateTotalWeight($item);
+
             /*  if (!self::$isHazardous) {
                   self::checkHazardous($productSettings);
               }*/
@@ -106,6 +111,11 @@ class ProductLocation
                 $groupedItems[$locID]['is_ltl'] = 0;
                 $groupedItems[$locID]['is_shipment_parcel'] = 1;
             }
+
+            // Combining shipments product markups wo we can add later
+            $groupedItems[$locID]['location_info']['product_markup'] = ProvidersHelperTrait::addProductLevelMarkup($itemDetails['items']);
+
+
         }
 
 
@@ -154,7 +164,12 @@ class ProductLocation
      */
     public static function calculateTotalWeight($item)
     {
-        return number_format($item['quantity'] * $item['weight'], 2);
+        try {
+            return number_format($item['quantity'] * $item['weight'], 2);
+        } catch (\Exception $exception) {
+            Log::info('Exception on calculating weight ' . jsonEncode(getExceptionLogArr($exception)));
+            return 0;
+        }
     }
 
     public function getLocationDistance($location, $destination)

@@ -62,6 +62,7 @@ class ExportProducts
         "Dropship State",
         "Dropship Country",
         "Hazmat",
+        "Markup",
         "Ships Alone",
         "Vertical Rotation",
         "Insurance"
@@ -281,6 +282,7 @@ class ExportProducts
         $variantDetail['dropship_state'] = $dropshipDetail['state'] ?? null;
         $variantDetail['dropship_country'] = $dropshipDetail['country'] ?? null;
         $variantDetail['hazardous_enabled'] = $variantDbDetail['hazardous_enabled'] ?? 0;
+        $variantDetail['markup'] = $variantDbDetail['markup'] ?? '';
         $variantDetail['ships_alone'] = $variantDbDetail['item_ship_as'] ?? 0;
         $variantDetail['allow_vertically'] = $variantDbDetail['allow_vertically'] ?? 0;
         $variantDetail['insurance'] = $variantDbDetail['insurance'] ?? 0;

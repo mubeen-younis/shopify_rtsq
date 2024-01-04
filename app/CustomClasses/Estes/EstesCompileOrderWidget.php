@@ -12,7 +12,7 @@ class EstesCompileOrderWidget
 
     public static function formatOrderWidgetNotes($shipments, $extraParams = [])
     {
-        return (new self())->makeOrderWidgetNotes($shipments, $extraParams );
+        return (new self())->makeOrderWidgetNotes($shipments, $extraParams);
     }
 
     public function makeOrderWidgetNotes($shipments, $extraParams)
@@ -52,6 +52,8 @@ class EstesCompileOrderWidget
                 $origin = $origin ? $this->formatAddressString($key, $origin) : '';
                 $service = $shipment['service'];
                 $serviceName = $service['service_name'] . ' ' . $this->formatPriceString($service);
+                $service['product_markup'] = $shipment['origin']['product_markup'] ?? 0;
+
                 $accessorials = $this->getAccessorials($service);
                 $accessorials = array_merge($accessorials, $hazardous);
                 $items = $this->formatLtlItems($shipment['items'], $key, $packagingDetail);

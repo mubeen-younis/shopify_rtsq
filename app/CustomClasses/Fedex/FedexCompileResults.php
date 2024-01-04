@@ -108,6 +108,7 @@ class FedexCompileResults extends Fedex
             }
             $this->lfgStatus = isset($ratesResponse->liftGateStatus) && $ratesResponse->liftGateStatus == "l" ? True : false;
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
+
             $this->orderWidgetDetails[$locId] = $originAndItems;
             $ratesResponse = $ratesResponse->q;
             $serviceArr = [];
@@ -145,8 +146,12 @@ class FedexCompileResults extends Fedex
     public function getRatesServiceArray($ratesResponse, $serviceType, $locId, $originAndItems)
     {
         $this->priceDetails = [];
+        $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
+
         $serviceArr = [];
         $responsePrice = $ratesResponse->totalNetCharge->Amount;
+        //Adding product level markup
+        $responsePrice = $responsePrice + $productMarkup;
         $this->priceDetails['total_price'] = str_replace(',', '', $responsePrice);
         if ($this->lfgStatus) {
             $this->getLiftgatePrice($ratesResponse->surcharges);

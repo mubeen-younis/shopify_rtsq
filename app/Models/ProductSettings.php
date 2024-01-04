@@ -51,7 +51,7 @@ class ProductSettings extends Model
             $product->image_src = $variant['img_src'] ?? null;
             $product->nmfc = $variant['nmfc'] ?? null;
             $product->price = $variant['price'] ?? 0;
-
+            $product->markup = $variant['markup'] ?? null;
             $product->sku = $variant['sku'] ?? null;
             $product->width = $variant['width'] ?? null;
             $product->height = $variant['height'] ?? null;
