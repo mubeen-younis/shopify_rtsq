@@ -43,7 +43,7 @@ class ProductLocation
                 continue;
             }
 
-            $item['weight'] = removeThousandSeperator($item['weight']);
+            $item['weight'] = removeThousandSeperator($productSettings['weight']);
 
             $item = array_merge($productSettings, $item);
             $item['price_dols'] = $item['price'];
@@ -55,6 +55,7 @@ class ProductLocation
             }
 
             $item['total_weight'] = (float)self::calculateTotalWeight($item);
+
             /*  if (!self::$isHazardous) {
                   self::checkHazardous($productSettings);
               }*/
