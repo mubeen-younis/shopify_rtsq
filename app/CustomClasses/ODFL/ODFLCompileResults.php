@@ -42,9 +42,7 @@ class ODFLCompileResults extends ODFL
      *  Flag for hold at terminal
      */
     public $holdAtTerminal;
-
-    public $insideDeliveryAsOption;
-    public $multiShipLabel = "Freight";
+    
 
     public $label = "";
 
@@ -112,40 +110,39 @@ class ODFLCompileResults extends ODFL
             $this->isMultiShipment = true;
         }
 
-        dd(334, $originsRatesresponse);
+
         foreach ($originsRatesresponse as $locId => $xmlResponse) {
             Log::info('ODFL Rates Response : Provider ' . $providerId . ' Response ' . $xmlResponse);
 
             $xmlResponse = jsonDecode($xmlResponse);
 
-            if (blank($xmlResponse) ||
-                (isset($xmlResponse->severity) && $xmlResponse->severity == "ERROR")
-                || (isset($xmlResponse->Error) && $xmlResponse->Error == "Y")
-            ) {
+            if (blank($xmlResponse) || isset($providerResp->soapenvBody->ns2getLTLRateEstimateResponse->return->errorMessages)) {
                 return [];
             }
 
-            $this->lfgStatus = isset($xmlResponse->liftGateStatus) && $xmlResponse->liftGateStatus == "l" ? True : false;
+
+            $this->lfgStatus = isset($xmlResponse->liftGateStatus) && $xmlResponse->liftGateStatus == "l";
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
+
             $this->orderWidgetDetails[$locId] = $originAndItems;
+
             $ratesResponse = [];
             // Checking if no rates returned
-            $ratesResponse[] = optional($xmlResponse)->q->ClassRateResponse ?? null;
-            $this->currency = optional($xmlResponse)->q->ClassRateResponse->Currency ?? $this->currency;
+            $ratesResponse[] = $xmlResponse->soapenvBody->ns2getLTLRateEstimateResponse->return;
+            $this->currency = "USD";
 
 
-            $params = [];
-
-            $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems, $params);
+            $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
 
             if (blank($serviceArr)) {
                 continue;
             }
+
             $groups[$locId] = $serviceArr;
         }
 
 
-        // Checking if responses and groups are greater then 1 then treating as multi shipment
+        // Checking if responses and groups are greater than 1 then treating as multi shipment
         if ($this->isMultiShipment && count($groups) > 1) {
             $this->rates = $this->sumServiceRatesForMultiSHip($groups);
         } else {
@@ -175,67 +172,34 @@ class ODFLCompileResults extends ODFL
      * @param $params
      * @return array
      */
-    public function getRatesServiceArray($ratesResponse, $locId, $originAndItems, $params)
+    public function getRatesServiceArray($ratesResponse, $locId, $originAndItems)
     {
         $this->priceDetails = [];
         $serviceArr = [];
+
         foreach ($ratesResponse as $index => $service) {
-            /*
-             * Ticket# 1915939120
-             * We have added a fail-safe condition here if in case the base charge is less than zero
-             * */
 
-            if (isset($service->Base_Charge) && $service->Base_Charge <= 0) {
-                return [];
-            }
+            $additionalCharges = $service->surcharges ?? [];
 
-            $additionalCharges = $service->Additional_Services ?? [];
+            $liftgateAccsFee = $this->getAdditionalCharge('liftgateFee', $additionalCharges);
 
-            $liftgate = $this->getAdditionalCharge('LIFTGATE ON DELIVERY', $additionalCharges);
-
-            // if the inside delivery is enabled and API returned the inside delivery rates
-            $insideDeliveryCharge = 0;
-            if ($this->insideDeliveryAsOption) {
-                $insideDeliveryCharge = $this->getAdditionalCharge('INSIDE DELIVERY', $additionalCharges);
-            }
-
-            $price = $this->currencyFilter($service->Total_Charge);
-
+            $price = $this->currencyFilter($service->rateEstimate->netFreightCharge);
             //Price without lift-gate and inside delivery charge
-            $priceWithoutAccessorialFee = $price - $liftgate - $insideDeliveryCharge;
+            $priceWithoutAccessorizeFee = $price - $liftgateAccsFee;
 
-
-            // Price With Liftgate
-            $priceWithLfg = $priceWithoutAccessorialFee + $liftgate;
-            $serviceType = "polaris";
+            $serviceType = "odfl";
             $this->transit = $this->getDeliveryEstimates($service);
             $this->label = $this->quoteSettings['label_as'] ?? Constant::LTL_MULTI_LABEL;
 
 
-            $normalPrice = $this->isAlwaysLfg ? $priceWithLfg : ($this->isLfgResidential ? $priceWithLfg : $priceWithoutAccessorialFee);
+            $normalPrice = $this->isAlwaysLfg ? $price : ($this->isLfgResidential ? $price : $priceWithoutAccessorizeFee);
             $serviceArr['normal'][$index] = $this->getNormalRates($normalPrice, $serviceType, $locId, $originAndItems);
-
-
-            if ($this->insideDeliveryAsOption && !empty($insideDeliveryCharge)) {
-                // Adding this if in case always lfg is enabled or the liftgate to be added in case of address residential
-                $insidePrice = $priceWithoutAccessorialFee + $insideDeliveryCharge;
-                if (!$this->lfgAsOptionEnable) {
-                    $insidePrice = $this->isAlwaysLfg ? $insidePrice + $liftgate : ($this->isLfgResidential ? $insidePrice + $liftgate : $insidePrice);
-                }
-                //-----------------//
-                $serviceArr['insideDel'][$index] = $this->getInsideDeliveryAsOption($insidePrice, $serviceType, $locId, $originAndItems);
-            }
 
             /* Liftgate
              * Checking if Liftgate as an option selected
             * */
             if ($this->lfgAsOptionEnable) {
-                $serviceArr['liftgate'][$index] = $this->getLiftgateAsOption($priceWithLfg, $serviceType, $locId, $originAndItems);
-
-                if ($this->insideDeliveryAsOption && !empty($insideDeliveryCharge)) {
-                    $serviceArr['insideDelWithLfg'][$index] = $this->getInsideDeliveryAndLfgAsOption($price, $serviceType, $locId, $originAndItems);
-                }
-
+                $serviceArr['liftgate'][$index] = $this->getLiftgateAsOption($price, $serviceType, $locId, $originAndItems);
             }
 
 
@@ -286,66 +250,6 @@ class ODFLCompileResults extends ODFL
         $serviceArr['normal']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['normal'], $locId, $originAndItems);
 
         return $serviceArr['normal'];
-    }
-
-    /**
-     * @param $price
-     * @param $serviceType
-     * @param $locId
-     * @param $originAndItems
-     * @return array
-     */
-    public function getInsideDeliveryAsOption($price, $serviceType, $locId, $originAndItems)
-    {
-        $serviceArr['insideDel'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'ID', $this->currency);
-        $serviceArr['insideDel']['total_price'] = $this->addHandlingFee($serviceArr['insideDel']['total_price'], $this->quoteSettings['handling_fee']);
-        $suffix = $this->isAutoResidential ? ' (R|I)' : ' (I)';
-        if ($serviceArr['insideDel']['service_name'] != Constant::FREE_SHIPPING) {
-            $serviceArr['insideDel']['service_name'] = $serviceArr['insideDel']['service_name'] . $suffix;
-        }
-        $serviceArr['insideDel']['description'] = $this->isAutoResidential ? ' with residential and inside delivery' : 'with inside delivery';
-        $serviceArr['insideDel']['accessorials'] = $this->isResidential ? ['R', 'I'] : ['I'];
-
-        // Adding this if in case always lfg is enabled or the liftgate to be added in case of address residential
-        if (!$this->lfgAsOptionEnable && ($this->isAlwaysLfg || $this->isLfgResidential)) {
-            $serviceArr['insideDel']['accessorials'][] = 'L';
-        }
-
-        $serviceArr['insideDel']['scac'] = $serviceType;
-        $serviceArr['insideDel']['suffix'] = $suffix;
-        $serviceArr['insideDel']['transit'] = $this->isAutoResidential ? $this->transit . ' (R|I)' : $this->transit . ' (I)';
-
-        // For Order Widget
-        $serviceArr['insideDel']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['insideDel'], $locId, $originAndItems);
-
-        return $serviceArr['insideDel'];
-    }
-
-    /**
-     * @param $price
-     * @param $serviceType
-     * @param $locId
-     * @param $originAndItems
-     * @return array
-     */
-    public function getInsideDeliveryAndLfgAsOption($price, $serviceType, $locId, $originAndItems)
-    {
-        $serviceArr['insideDelWithLfg'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'ID', $this->currency);
-        $serviceArr['insideDelWithLfg']['total_price'] = $this->addHandlingFee($serviceArr['insideDelWithLfg']['total_price'], $this->quoteSettings['handling_fee']);
-        $suffix = $this->isAutoResidential ? ' (R|L|I)' : ' (L|I)';
-        if ($serviceArr['insideDelWithLfg']['service_name'] != Constant::FREE_SHIPPING) {
-            $serviceArr['insideDelWithLfg']['service_name'] = $serviceArr['insideDelWithLfg']['service_name'] . $suffix;
-        }
-        $serviceArr['insideDelWithLfg']['description'] = $this->isAutoResidential ? ' with residential,liftgate and inside delivery' : ' with liftgate and inside delivery';
-        $serviceArr['insideDelWithLfg']['accessorials'] = $this->isResidential ? ['R', 'L', 'I'] : ['L', 'I'];
-        $serviceArr['insideDelWithLfg']['scac'] = $serviceType;
-        $serviceArr['insideDelWithLfg']['suffix'] = $suffix;
-        $serviceArr['insideDelWithLfg']['transit'] = $this->isAutoResidential ? $this->transit . ' (R|L|I)' : $this->transit . ' (L|I)';
-
-        // For Order Widget
-        $serviceArr['insideDelWithLfg']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['insideDelWithLfg'], $locId, $originAndItems);
-
-        return $serviceArr['insideDelWithLfg'];
     }
 
 
@@ -455,19 +359,8 @@ class ODFLCompileResults extends ODFL
      */
     public function getAdditionalCharge($type, $charges)
     {
-        $charge = array_filter($charges, function ($ar) use ($type) {
-            return ($ar->Charge == $type && !empty($ar->Charge_Amount) && is_string($ar->Charge_Amount));
-        });
+        return $charges->{$type} ?? 0;
 
-        if (!empty($charge)) {
-            // Return the current element in an array
-            $charge = current($charge);
-
-            // Remove the dollar sign ($)
-            return $this->currencyFilter($charge->Charge_Amount);
-        }
-
-        return 0;
     }
 
     /**
@@ -488,21 +381,6 @@ class ODFLCompileResults extends ODFL
         return $filtered;
     }
 
-    /**
-     * @param $servicePrice
-     * @param $lfgPrice
-     * @param $insidePrice
-     * @return mixed
-     */
-    protected function getPricewdLfgAndInside($servicePrice, $lfgPrice, $insidePrice)
-    {
-        $servicePrice = ($this->lfgAsOptionEnable == 1 && !empty($lfgPrice)) ?
-            $servicePrice - $lfgPrice : $servicePrice;
-        $servicePrice = ($this->insideDeliveryAsOption == 1 && !empty($insidePrice)) ?
-            $servicePrice - $insidePrice : $servicePrice;
-
-        return $servicePrice;
-    }
 
     /**
      * @param $ratesResponse
@@ -521,7 +399,7 @@ class ODFLCompileResults extends ODFL
         try {
             $deliveryEstimates = '';
             if ($this->quoteSettings['delivery_estimate_options'] == 3) {
-                $deliveryEstimates = " (" . Constant::DELIVERY_DATE_LABEL . " " . date('m-d-Y', strtotime($ratesResponse->Delivery_Date)) . ")";
+                $deliveryEstimates = " (" . Constant::DELIVERY_DATE_LABEL . " " . date('m-d-Y', strtotime($ratesResponse->deliveryDate)) . ")";
 
             } elseif ($this->quoteSettings['delivery_estimate_options'] == 2) {
                 $deliveryEstimates = " (" . Constant::DELIVERY_DAYS_LABEL . " " . $ratesResponse->totalTransitTimeInDays . ")";
