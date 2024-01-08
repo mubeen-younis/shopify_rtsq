@@ -83,7 +83,6 @@ class ODFLCompileQuotes extends LtlCompileQuotes
         }
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
         $requestData = array_merge($requestData, $cutOffDetails);
-        dd(333, $requestData);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
     }
