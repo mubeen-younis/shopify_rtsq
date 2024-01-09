@@ -41,6 +41,12 @@ class ODFLCompileQuotes extends LtlCompileQuotes
     }
 
 
+    /**
+     * @param $settings
+     * @param $items
+     * @param $locId
+     * @return array
+     */
     public static function getRequest($settings, $items, $locId)
     {
         $itemsArr = $items['items'] ?? '';
@@ -49,7 +55,8 @@ class ODFLCompileQuotes extends LtlCompileQuotes
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::$isLiftgateEnabled = !empty(self::$quoteSettings) &&
-        (self::$quoteSettings['always_quote_lift_gate_delivery'] || self::$quoteSettings['offer_lift_gate_delivery'] || self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
+            ((self::$quoteSettings['always_quote_lift_gate_delivery'] || self::$quoteSettings['offer_lift_gate_delivery']) ||
+                (self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']));
         $requestData = array(
             'requestKey' => md5(time()),
             'carrierName' => 'odfl4me',
@@ -77,12 +84,16 @@ class ODFLCompileQuotes extends LtlCompileQuotes
             'unique_key' => md5(time()),
             'serverName' => self::$shop,
         );
+
         self::whatDaysStoreShipOrder();
+
         if (self::$shipAllDays === false) {
             $requestData['shipmentWeekDays'] = self::$shipDays;
         }
+
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
         $requestData = array_merge($requestData, $cutOffDetails);
+
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
     }
@@ -106,6 +117,7 @@ class ODFLCompileQuotes extends LtlCompileQuotes
         if (self::$isHazardous) {
             $accArr['HAZ'] = 'HAZ';
         }
+
         return array_values($accArr);
     }
 
@@ -155,6 +167,7 @@ class ODFLCompileQuotes extends LtlCompileQuotes
     public static function packagedItemsFrom3dBin($locId, $items)
     {
         $packedItemsInBoxes = [];
+        
         foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
 
             $boxDetail = $box['pallet_data'];

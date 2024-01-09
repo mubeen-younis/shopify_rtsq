@@ -42,7 +42,7 @@ class ODFLCompileResults extends ODFL
      *  Flag for hold at terminal
      */
     public $holdAtTerminal;
-    
+
 
     public $label = "";
 
@@ -112,7 +112,6 @@ class ODFLCompileResults extends ODFL
 
 
         foreach ($originsRatesresponse as $locId => $xmlResponse) {
-            Log::info('ODFL Rates Response : Provider ' . $providerId . ' Response ' . $xmlResponse);
 
             $xmlResponse = jsonDecode($xmlResponse);
 
@@ -176,6 +175,8 @@ class ODFLCompileResults extends ODFL
     {
         $this->priceDetails = [];
         $serviceArr = [];
+        $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
+
 
         foreach ($ratesResponse as $index => $service) {
 
@@ -184,6 +185,8 @@ class ODFLCompileResults extends ODFL
             $liftgateAccsFee = $this->getAdditionalCharge('liftgateFee', $additionalCharges);
 
             $price = $this->currencyFilter($service->rateEstimate->netFreightCharge);
+            // Add product level markup
+            $price = $price + ($productMarkup);
             //Price without lift-gate and inside delivery charge
             $priceWithoutAccessorizeFee = $price - $liftgateAccsFee;
 

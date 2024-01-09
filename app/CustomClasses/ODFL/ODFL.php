@@ -5,10 +5,6 @@ namespace App\CustomClasses\ODFL;
 
 use App\Constants\Constant;
 use App\CustomClasses\CarrierProviders;
-use App\CustomClasses\Daylight\DaylightCompileOrderWidget;
-use App\CustomClasses\Daylight\DaylightCompileQuotes;
-use App\CustomClasses\Daylight\DaylightCompileResults;
-use App\CustomClasses\Daylight\DaylightTestConnection;
 use App\Models\InstalledProviders;
 use App\Models\QuoteSettings;
 
@@ -58,17 +54,30 @@ class ODFL extends CarrierProviders
         return ODFLCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
+    /**
+     * @param $orderData
+     * @param $extraParams
+     * @return array
+     */
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return DaylightCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
+        return ODFLCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
     }
 
+    /**
+     * @param $shipments
+     * @param $extraParams
+     * @return array
+     */
     public static function getProviderOrderDetails($shipments, $extraParams)
     {
-        return DaylightCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
+        return ODFLCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
 
     }
 
+    /**
+     * @return array
+     */
     public static function defaultQuoteSettings()
     {
         return array(

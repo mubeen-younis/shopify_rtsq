@@ -6,6 +6,8 @@ namespace App\CustomClasses\ODFL;
 use App\Constants\Constant;
 use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
+use Illuminate\Contracts\Routing\ResponseFactory;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 
 class ODFLTestConnection
@@ -18,17 +20,26 @@ class ODFLTestConnection
         $this->curlRequest = new CurlRequest();
     }
 
+    /**
+     * @param $params
+     * @return ResponseFactory|Response
+     */
     public static function testConnection($params)
     {
         return (new self)->getTestConResponse($params);
 
     }
 
+    /**
+     * @param $params
+     * @return ResponseFactory|Response
+     */
     public function getTestConResponse($params)
     {
         $request = self::getRequest($params);
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
+
         Log::info('ODFL Test Connection Resp ' . $providerResp['response']);
 
         $providerResp = jsonDecode($providerResp['response'], true);
@@ -43,6 +54,10 @@ class ODFLTestConnection
 
     }
 
+    /**
+     * @param $params
+     * @return array
+     */
     public static function getRequest($params)
     {
         $endPoint = self::$protocol . Endpoints::getODFLEndpoint();
@@ -52,9 +67,6 @@ class ODFLTestConnection
             'carrier_mode' => 'test', // use test / pro
             'platform' => 'shopify',
             'dont_auth' => '1',
-            /*    'userName' => 'hardeight',
-                'password' => 'Camaro2009',
-                'accountNumber' => '13285060',*/
             'odflCustomerAccount' => $params['account_number'],
             'odflUserName' => $params['username'],
             'odflPassword' => $params['password'],
@@ -63,6 +75,7 @@ class ODFLTestConnection
             'senderState' => 'NV',
             'senderZip' => $params['odfl_post_code'],
             'senderCountryCode' => 'USA',
+            // -------------Receiver Address------------- //
             'receiverCity' => 'Chicago',
             'receiverZip' => '30214',
             'receiverState' => 'IL',
@@ -71,7 +84,6 @@ class ODFLTestConnection
             // ------------commdityDetails-------------- //
             'commdityDetails' => self::getLineItems()
         );
-
 
         // convert array to build query
         $requestData = http_build_query($data);
