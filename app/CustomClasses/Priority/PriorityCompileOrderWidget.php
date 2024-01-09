@@ -38,7 +38,7 @@ class PriorityCompileOrderWidget
         if (!empty($shipments)) {
             $packagingDetail = $this->getPalletPackagingDetail($extraParams);
             foreach ($shipments as $key => $shipment) {
-                $shipmentCount = (int) array_search($key, array_keys($shipments));
+                $shipmentCount = (int)array_search($key, array_keys($shipments));
                 $textString = $this->get3plCarrierString($key, $shipment);
                 $notes = array_merge($notes, $this->finalizeNotes($shipmentCount, $shipment, $textString, $key, $packagingDetail));
             }
@@ -88,6 +88,9 @@ class PriorityCompileOrderWidget
                 $origin = $origin ? $this->formatAddressString($key, $origin) : '';
                 $service = $shipment['service'];
                 $serviceName = $service['service_name'] . ' ' . $this->formatPriceString($service);
+
+                $service['product_markup'] = $shipment['origin']['product_markup'] ?? 0;
+
                 $accessorials = $this->getAccessorials($service);
                 $accessorials = array_merge($accessorials, $hazardous);
                 $items = $this->formatLtlItems($shipment['items'], $key, $packagingDetail);

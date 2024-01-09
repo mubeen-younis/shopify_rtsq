@@ -98,7 +98,7 @@ class PriorityCompileResults extends Priority
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
         $this->isAlwaysLfg = ($this->quoteSettings['always_quote_lift_gate_delivery']) ?
-        true : false;
+            true : false;
         $this->isLfgResidential = ($this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
 
         // Checking if liftgate as an option is enabled
@@ -119,6 +119,8 @@ class PriorityCompileResults extends Priority
             }
 
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
+            $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
+
             $serviceArr = [];
             $ratesResponse = optional($carrierRates)->q ?? null;
 
@@ -129,7 +131,7 @@ class PriorityCompileResults extends Priority
             $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
 
             if (!blank($serviceArr)) {
-                $serviceArr = $this->applyRatingMethods($serviceArr, $locId);
+                $serviceArr = $this->applyRatingMethods($serviceArr, $locId, $productMarkup);
                 $this->setCheapestForMultiShipment($locId, $serviceArr);
             } else {
                 $serviceArr = [];
@@ -212,7 +214,7 @@ class PriorityCompileResults extends Priority
 
             $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
             $serviceArr['normal']['service_name'] = $this->isAutoResidential ? $serviceArr['normal']['service_name'] . $suffix :
-            $serviceArr['normal']['service_name'];
+                $serviceArr['normal']['service_name'];
 
             $serviceArr['normal']['description'] = $this->isAutoResidential ? ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
 
@@ -329,7 +331,7 @@ class PriorityCompileResults extends Priority
      * @param rates array of rates
      * @param locId The location ID of the warehouse that the order is being shipped from.
      */
-    public function applyRatingMethods($rates, $locId)
+    public function applyRatingMethods($rates, $locId, $productMarkup = 0)
     {
         $applyRatMethRates = [];
         $ratingMethod = $this->quoteSettings['rating_method'] ?? 1;
@@ -346,6 +348,8 @@ class PriorityCompileResults extends Priority
                 $applyRatMethRates = $this->getAverage($rates);
                 break;
         }
+        
+        $applyRatMethRates = $this->addProductMarkup3pl($applyRatMethRates, $productMarkup, $locId);
 
         return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0, $locId);
     }
@@ -480,8 +484,8 @@ class PriorityCompileResults extends Priority
         if ($rateType == 'normal') {
             $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
             $serviceArr[$rateType]['service_name'] = $this->isAutoResidential ?
-            $serviceArr[$rateType]['service_name'] . $suffix :
-            $serviceArr[$rateType]['service_name'];
+                $serviceArr[$rateType]['service_name'] . $suffix :
+                $serviceArr[$rateType]['service_name'];
 
             $serviceArr[$rateType]['accessorials'] = $this->getAccessorials();
             $serviceArr[$rateType]['description'] = $this->isAutoResidential ? ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';

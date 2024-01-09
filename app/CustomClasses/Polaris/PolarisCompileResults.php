@@ -131,7 +131,7 @@ class PolarisCompileResults extends Polaris
             $this->lfgStatus = isset($xmlResponse->liftGateStatus) && $xmlResponse->liftGateStatus == "l" ? True : false;
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $this->orderWidgetDetails[$locId] = $originAndItems;
-            $ratesResponse=[];
+            $ratesResponse = [];
             // Checking if no rates returned
             $ratesResponse[] = optional($xmlResponse)->q->ClassRateResponse ?? null;
             $this->currency = optional($xmlResponse)->q->ClassRateResponse->Currency ?? $this->currency;
@@ -180,6 +180,7 @@ class PolarisCompileResults extends Polaris
      */
     public function getRatesServiceArray($ratesResponse, $locId, $originAndItems, $params)
     {
+        $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
         $this->priceDetails = [];
         $serviceArr = [];
         foreach ($ratesResponse as $index => $service) {
@@ -203,6 +204,9 @@ class PolarisCompileResults extends Polaris
             }
 
             $price = $this->currencyFilter($service->Total_Charge);
+
+            //Adding product level markup
+            $price = $price + $productMarkup;
 
             //Price without lift-gate and inside delivery charge
             $priceWithoutAccessorialFee = $price - $liftgate - $insideDeliveryCharge;

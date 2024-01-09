@@ -85,7 +85,30 @@ class ProductSettingsController extends Controller
                 'shopify_variant_id' => $variantId ?? '',
             ];
             $variantDbInfo = optional(ProductSettings::getProductVariant($productId, $variantId))->toArray() ?? [];
+            if (!empty($variantDbInfo)) {
+                $variantDbInfo = self::removeUnnecessaryFormat($variantDbInfo);
+            }
             self::$variantsInfo[] = array_merge($variantInfo, $variantDbInfo);
         }
+    }
+
+    /**
+     * We are removing a thousand separator comma from the value e.g 2,456.32
+     * @param $variantDbInfo
+     * @return mixed
+     */
+    public static function removeUnnecessaryFormat($variantDbInfo)
+    {
+        try {
+            $variantDbInfo['weight'] = removeThousandSeperator($variantDbInfo['weight']);
+            $variantDbInfo['length'] = removeThousandSeperator($variantDbInfo['length']);
+            $variantDbInfo['width'] = removeThousandSeperator($variantDbInfo['width']);
+            $variantDbInfo['height'] = removeThousandSeperator($variantDbInfo['height']);
+            return $variantDbInfo;
+        } catch (\Throwable $throwable) {
+            Log::info('Exception on removing thousand seperator ' . jsonEncode(getExceptionLogArr($throwable)));
+            return $variantDbInfo;
+        }
+
     }
 }

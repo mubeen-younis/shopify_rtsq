@@ -275,10 +275,14 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
     {
         $locId = $params['locId'];
         $originAndItems = $params['originAndItems'];
+        $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
         $serviceCode = $params['code'];
         $boxesFee = $params['boxesFee'] ?? 0;
 
         $price = $this->getPrice($serviceDetail);
+        //Adding product level markup
+        $price = $price + $productMarkup;
+
         $currencyCode = $this->getCurrencyCode($serviceDetail);
         $price = $this->addCarrierServiceMarkupVal($price, $serviceCode);
 

@@ -196,6 +196,7 @@ class RANDLCompileResults extends RANDL
     public function getRatesServiceArray($ratesResponse, $locId, $originAndItems, $params)
     {
         $this->priceDetails = [];
+        $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
         $serviceArr = [];
         $holdAtTerminalResponse = $params['holdAtTerminalResponse'];
         $additionalCharges = $params['additionalCharges'];
@@ -224,6 +225,8 @@ class RANDLCompileResults extends RANDL
             $index = $service->Code;
 
             $price = $this->currencyFilter($service->NetCharge);
+            //Adding product level markup
+            $price = $price + $productMarkup;
             //price without lift-gate
             $priceWithoutLfg = $this->getPricewdLfg($price, $liftGate);
             $serviceType = $service->Code;
