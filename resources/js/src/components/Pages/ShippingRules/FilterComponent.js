@@ -2,7 +2,7 @@ import { Checkbox, FormLayout, TextField } from "@shopify/polaris";
 import React from "react";
 
 function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
-    return (
+    return shippingRuleState.rule_type != "showcheapest" ? (
         <FormLayout>
             <FormLayout.Group>
                 <TextField
@@ -205,6 +205,8 @@ function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
                 />
             </FormLayout.Group>
         </FormLayout>
+    ) : (
+        ""
     );
 }
 

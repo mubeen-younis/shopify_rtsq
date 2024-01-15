@@ -1,23 +1,18 @@
 import { useCallback, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
-    Checkbox,
     TextField,
     FormLayout,
     Modal,
     Loading,
     Form,
     Select,
-    RadioButton,
-    Stack,
     ChoiceList,
 } from "@shopify/polaris";
 // import { dispatchAlert, toggleModalDisplay } from "../../Actions/Locations";
 import { dispatchAlert, toggleModalDisplay } from "../../../Actions/Locations";
 import ModalWrapper from "../../../utils/ModalComponent";
-import STATES from "../../../Constants/states";
 import PageSkeleton from "../../../components/PageSkeleton";
-import { nonNegaiveValue } from "../../../utils/helper";
 import {
     addShippingRules,
     deleteShippingRules,
@@ -25,6 +20,7 @@ import {
 import FilterComponent from "./FilterComponent";
 import SurchargeDiscount from "./SurchargeDiscount";
 import OverrideRates from "./OverrideRates";
+import ApplyToChoiceList from "./ChoiceList";
 
 const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
     const { modal, alertMessageType, shopOrigin } = useSelector(
@@ -47,6 +43,10 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
         {
             label: "Override Rates",
             value: "overriderates",
+        },
+        {
+            label: "Show Cheapest Rates",
+            value: "showcheapest",
         },
     ]);
 
@@ -85,6 +85,13 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
 
     const handleShippingRuleStateChange = useCallback(
         (name, val) => {
+            if (name === "rule_type") {
+                setShippingRuleState((prevState) => ({
+                    ...prevState,
+                    apply_to: val === "showcheapest" ? "ltl" : "shipment",
+                }));
+            }
+
             setShippingRuleState((prevState) => ({
                 ...prevState,
                 [name]: val,
@@ -115,11 +122,6 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
             dispatchAnError("Flat rate amount is required.");
             return false;
         }
-
-        // if (fieldNull("filter_name")) {
-        //     dispatchAnError("Filter name is required.");
-        //     return false;
-        // }
 
         let error = false;
         betweenFilters.forEach((filter) => {
@@ -165,41 +167,6 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
     const dispatchAnError = (message) => {
         dispatch(dispatchAlert(true, message, "error"));
     };
-
-    <div class="ds-text-tight-m ds-font-regular ds-flex ds-px-3 ds-py-2 lg:ds-px-4 lg:ds-py-[10px] ds-items-start ds-select-none lg:ds-select-auto">
-        <div class="lg:ds-flex lg:ds-items-center lg:ds-px-2">
-            <span class="ds-text-tight-s ds-font-regular ds-mb-1 lg:ds-mb-0 lg:ds-mr-3 ds-block ds-text-center ds-text-typo-mid1">
-                7.3
-            </span>
-            <div class="ds-flex ds-items-center ds-justify-center ds-rounded ds-overflow-hidden ds-bg-raw-green02 ds-text-raw-white">
-                <div class="ds-text-tight-s ds-font-bold ds-flex ds-items-center ds-justify-center ds-text-center ds-w-6 ds-h-6 ds-text-raw-white">
-                    <span>4</span>
-                </div>
-            </div>
-        </div>
-        <div class="xl:ds-w-[730px]">
-            <div>
-                <div class="ds-ml-4 lg:ds-ml-3 ds-text-typo-mid1">
-                    <div class="ds-leading-none ds-mb-0.5">
-                        <span>
-                            Nasum to Gill, <span>FOUR runs</span>
-                        </span>
-                    </div>
-                    <div
-                        itemprop="articleBody"
-                        class="first-letter:ds-capitalize"
-                    >
-                        <p class="ci-html-content">
-                            well, perhaps Nasum is anticipating that too as he
-                            shortens the length a touch. It is enough for Gill
-                            to go back and late-cut it between backward point
-                            and cover-point
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>;
 
     const fieldNull = (field_name) => {
         return (
@@ -275,28 +242,12 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                                     />
                                 </FormLayout.Group>
 
-                                <FormLayout.Group>
-                                    <ChoiceList
-                                        title="Apply to:"
-                                        choices={[
-                                            {
-                                                label: "Cart",
-                                                value: "cart",
-                                            },
-                                            {
-                                                label: "Shipment",
-                                                value: "shipment",
-                                            },
-                                        ]}
-                                        selected={shippingRuleState.apply_to}
-                                        onChange={(val) => {
-                                            handleShippingRuleStateChange(
-                                                "apply_to",
-                                                val[0] ?? "cart"
-                                            );
-                                        }}
-                                    />
-                                </FormLayout.Group>
+                                <ApplyToChoiceList
+                                    handleShippingRuleStateChange={
+                                        handleShippingRuleStateChange
+                                    }
+                                    shippingRuleState={shippingRuleState}
+                                />
 
                                 <SurchargeDiscount
                                     handleShippingRuleStateChange={
