@@ -99,7 +99,7 @@ function ConnectionSettinngs() {
                     />
 
                     <TextField
-                        label="Account number"
+                        label="Customer account number"
                         type="number"
                         min={1}
                         value={settingsState.account_number}
