@@ -192,7 +192,7 @@ class QuoteController extends Controller
      *
      * @param items array of items
      *
-     * @return The items array with the price converted to dollars.
+     * @return array items array with the price converted to dollars.
      */
     public function convertItemsPriceToDols($items)
     {
