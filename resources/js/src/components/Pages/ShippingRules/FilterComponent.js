@@ -194,16 +194,6 @@ function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
                     }
                 />
             </FormLayout.Group>
-
-            <FormLayout.Group>
-                <Checkbox
-                    label="Available"
-                    checked={shippingRuleState.available || false}
-                    onChange={(val) =>
-                        handleShippingRuleStateChange("available", val)
-                    }
-                />
-            </FormLayout.Group>
         </FormLayout>
     ) : (
         ""

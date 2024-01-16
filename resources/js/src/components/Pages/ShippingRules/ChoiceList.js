@@ -46,7 +46,7 @@ function ApplyToChoiceList({
                         },
                         {
                             label: "LTL and parcel providers",
-                            value: "parcelAndLTL",
+                            value: "shipmentTypeBoth",
                         },
                     ]}
                     selected={shippingRuleState.apply_to}

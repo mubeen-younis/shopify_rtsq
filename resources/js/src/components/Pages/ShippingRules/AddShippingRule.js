@@ -1,15 +1,6 @@
 import { useCallback, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {
-    TextField,
-    FormLayout,
-    Modal,
-    Loading,
-    Form,
-    Select,
-    ChoiceList,
-} from "@shopify/polaris";
-// import { dispatchAlert, toggleModalDisplay } from "../../Actions/Locations";
+import { FormLayout, Modal, Loading, Form } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "../../../Actions/Locations";
 import ModalWrapper from "../../../utils/ModalComponent";
 import PageSkeleton from "../../../components/PageSkeleton";
@@ -21,6 +12,8 @@ import FilterComponent from "./FilterComponent";
 import SurchargeDiscount from "./SurchargeDiscount";
 import OverrideRates from "./OverrideRates";
 import ApplyToChoiceList from "./ChoiceList";
+import Available from "./Available";
+import RuleNameAndType from "./RuleNameAndType";
 
 const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
     const { modal, alertMessageType, shopOrigin } = useSelector(
@@ -213,34 +206,13 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                     modal.type === "SHIPPING_RULE_MODAL" ? (
                         <Form>
                             <FormLayout>
-                                <FormLayout.Group>
-                                    <TextField
-                                        label="Rule Name"
-                                        value={shippingRuleState.rule_name}
-                                        maxLength={50}
-                                        onChange={(val) =>
-                                            handleShippingRuleStateChange(
-                                                "rule_name",
-                                                val
-                                            )
-                                        }
-                                        requiredIndicator
-                                    />
-                                </FormLayout.Group>
-
-                                <FormLayout.Group>
-                                    <Select
-                                        label="Type"
-                                        options={ruleTypes}
-                                        onChange={(val) => {
-                                            handleShippingRuleStateChange(
-                                                "rule_type",
-                                                val
-                                            );
-                                        }}
-                                        value={shippingRuleState.rule_type}
-                                    />
-                                </FormLayout.Group>
+                                <RuleNameAndType
+                                    handleShippingRuleStateChange={
+                                        handleShippingRuleStateChange
+                                    }
+                                    shippingRuleState={shippingRuleState}
+                                    ruleTypes={ruleTypes}
+                                />
 
                                 <ApplyToChoiceList
                                     handleShippingRuleStateChange={
@@ -264,6 +236,13 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                                 />
 
                                 <FilterComponent
+                                    handleShippingRuleStateChange={
+                                        handleShippingRuleStateChange
+                                    }
+                                    shippingRuleState={shippingRuleState}
+                                />
+
+                                <Available
                                     handleShippingRuleStateChange={
                                         handleShippingRuleStateChange
                                     }
