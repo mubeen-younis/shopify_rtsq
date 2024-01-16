@@ -115,7 +115,7 @@ class ODFLCompileResults extends ODFL
 
             $xmlResponse = jsonDecode($xmlResponse);
 
-            if (blank($xmlResponse) || isset($providerResp->soapenvBody->ns2getLTLRateEstimateResponse->return->errorMessages)) {
+            if (blank($xmlResponse) || isset($xmlResponse->soapenvBody->ns2getLTLRateEstimateResponse->return->errorMessages)) {
                 return [];
             }
 
@@ -185,6 +185,10 @@ class ODFLCompileResults extends ODFL
             $liftgateAccsFee = $this->getAdditionalCharge('liftgateFee', $additionalCharges);
 
             $price = $this->currencyFilter($service->rateEstimate->netFreightCharge);
+
+            if ($price <= 0) {
+                return [];
+            }
             // Add product level markup
             $price = $price + ($productMarkup);
             //Price without lift-gate and inside delivery charge
