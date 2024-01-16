@@ -241,8 +241,9 @@ class ODFLCompileResults extends ODFL
      */
     public function getNormalRates($price, $serviceType, $locId, $originAndItems)
     {
+        $price = $this->addHandlingFee($price, $this->quoteSettings['handling_fee']);
         $serviceArr['normal'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'nrm', $this->currency);
-        $serviceArr['normal']['total_price'] = $this->addHandlingFee($serviceArr['normal']['total_price'], $this->quoteSettings['handling_fee']);
+        //$serviceArr['normal']['total_price'] = $this->addHandlingFee($serviceArr['normal']['total_price'], $this->quoteSettings['handling_fee']);
         $suffix = $this->isLfgResidential ? ' (R|L)' : ($this->isAutoResidential ? ' (R)' : '');
 
         $serviceArr['normal']['service_name'] = $serviceArr['normal']['service_name'] . $suffix;
@@ -269,12 +270,12 @@ class ODFLCompileResults extends ODFL
      */
     public function getLiftgateAsOption($price, $serviceType, $locId, $originAndItems)
     {
+        $price = $this->addHandlingFee($price, $this->quoteSettings['handling_fee']);
         $serviceArr['liftgate'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'lfg', $this->currency);
-        $serviceArr['liftgate']['total_price'] = $this->addHandlingFee($serviceArr['liftgate']['total_price'], $this->quoteSettings['handling_fee']);
         $suffix = $this->isAutoResidential ? ' (R|L)' : ' (L)';
-        if ($serviceArr['liftgate']['service_name'] != Constant::FREE_SHIPPING) {
-            $serviceArr['liftgate']['service_name'] = $serviceArr['liftgate']['service_name'] . $suffix;
-        }
+
+        $serviceArr['liftgate']['service_name'] = $serviceArr['liftgate']['service_name'] . $suffix;
+
         $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
         $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
         $serviceArr['liftgate']['scac'] = $serviceType;
