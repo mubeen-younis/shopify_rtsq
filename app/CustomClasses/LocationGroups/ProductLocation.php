@@ -43,22 +43,22 @@ class ProductLocation
                 continue;
             }
 
-            $item['weight'] = removeThousandSeperator($productSettings['weight']);
+            $productSettings['weight'] = removeThousandSeperator($productSettings['weight']);
+            $productSettings['length'] = removeThousandSeperator($productSettings['length']);
+            $productSettings['width'] = removeThousandSeperator($productSettings['width']);
+            $productSettings['height'] = removeThousandSeperator($productSettings['height']);
+
 
             $item = array_merge($productSettings, $item);
             $item['price_dols'] = $item['price'];
+
             // if items weight greater than 150 will be treated as ltl
             if ($item['quote_as_parcel']) {
-                // $item['quote_as_ltl'] = ($item['weight'] * $item['quantity']) > 150 ? true : false;
                 $item['quote_as_ltl'] = ($item['weight']) > 150;
-
             }
 
             $item['total_weight'] = (float)self::calculateTotalWeight($item);
 
-            /*  if (!self::$isHazardous) {
-                  self::checkHazardous($productSettings);
-              }*/
 
             /*
              * Here we are first checking if a product is dropship enabled or not.
@@ -82,6 +82,8 @@ class ProductLocation
                     $dropShipLocations[$dropShipLocationId] = $dropShip;
                     $dropShipLocations[$dropShipLocationId]['is_hazardous'] = self::checkHazardous($item);
                 }
+
+
                 $groupedItems['d' . $dropShipLocationId]['items'][] = $item;
                 $groupedItems['d' . $dropShipLocationId]['location_info'] = $dropShipLocations[$dropShipLocationId];
                 //  $groupedItems['d' . $dropShipLocationId]['hazardous'] = ;
@@ -99,17 +101,20 @@ class ProductLocation
                 $groupedItems['w' . $nearestAddr['id']]['items'][] = $item;
                 $groupedItems['w' . $nearestAddr['id']]['location_info'] = $nearestAddr;
                 $groupedItems['w' . $nearestAddr['id']]['location_info']['is_hazardous'] = self::$warehouseHazardous;
+
             }
         }
 
 // Checking if Ltl Item Exists IN SHipment then treating whole shipment as ltl
         foreach ($groupedItems as $locID => $itemDetails) {
+
             if (self::checkLtlItemExists($itemDetails['items'])) {
                 $groupedItems[$locID]['is_ltl'] = 1;
                 $groupedItems[$locID]['is_shipment_parcel'] = 0;
             } else {
                 $groupedItems[$locID]['is_ltl'] = 0;
                 $groupedItems[$locID]['is_shipment_parcel'] = 1;
+
             }
 
             // Combining shipments product markups wo we can add later
@@ -118,12 +123,6 @@ class ProductLocation
 
         }
 
-
-        if (isset($_GET['show_error'])) {
-            echo '<pre>';
-            echo '<============== Location Groups: =====================>';
-            dump($groupedItems);
-        }
         return $groupedItems;
     }
 

@@ -23,6 +23,7 @@ const slugs = {
     XPO_SLUG: "XPO",
     CENTRAL_TRANSPORT_SLUG: "CentralTransport",
     FEDEX_CHR_SLUG: "FedexCHR",
+    ODFL_SLUG: "ODFL",
 };
 
 //export const MARKUP_REGEX = /^[1-9]{1}(\d{1,2})?(\.\d{2})?%?$/;

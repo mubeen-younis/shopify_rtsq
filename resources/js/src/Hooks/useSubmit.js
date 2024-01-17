@@ -36,7 +36,8 @@ const useSubmit = () => {
                     key !== "third_party_account_number" &&
                     key !== "hub_id" &&
                     key !== "client_secret" &&
-                    key !== "randl_account_number"
+                    key !== "randl_account_number" &&
+                    key !== "odfl_post_code"
                 ) {
                     if (field.toLowerCase().includes("api")) {
                         str = field = "API " + field.toLowerCase().substring(3);
