@@ -523,7 +523,9 @@ class QuoteController extends Controller
     {
         $applyRules = new ApplyShippingRule($this->shippingRulesByType);
         $ratesResponse = $applyRules->applyShipmentLevelRules($ratesResponse);
-        return $applyRules->applyCartLevelRules($ratesResponse);
+        $ratesResponse = $applyRules->applyCartLevelRules($ratesResponse);
+
+        return $applyRules->applyCheapestRules($ratesResponse);
     }
 
 
