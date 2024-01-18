@@ -36,7 +36,7 @@ class PriorityTestConnection
             return responseContent(arrayOfResponse(false, Constant::TEST_CONN_SUCCESS_MSG, ['type' => 1]));
         }
 
-        $message = Constant::INVALID_CREDS_MSG;
+        $message = $providerResp['Message'] ?? Constant::INVALID_CREDS_MSG;
 
         return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
     }
