@@ -5,6 +5,7 @@ namespace App\CustomClasses\ShippingRule;
 use App\Constants\Constant;
 use App\Models\ShippingRule;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 
 class ApplyShippingRule
@@ -258,7 +259,25 @@ class ApplyShippingRule
     public function getCheapestParcelRates($ratesResponse)
     {
         try {
-            return $this->getRatesByShipmentType($ratesResponse);
+            $type = "small";
+            $collectionOfRates = $this->makeCollection($ratesResponse);
+
+            $otherRates = $collectionOfRates->where('shipment_type', '!=', $type)->all();
+            $parcelRates = $collectionOfRates->where('shipment_type', $type)->all();
+
+            if (blank($parcelRates)) {
+                return $ratesResponse;
+            }
+
+
+            $parcelRates = $this->makeCollection($parcelRates);
+            $cheapestRate = $parcelRates->where('total_price', $parcelRates->min('total_price'))->all();
+
+            if (blank($cheapestRate)) {
+                return $ratesResponse;
+            }
+
+            return array_merge($cheapestRate, $otherRates);
 
         } catch (\Exception|\Throwable $exception) {
             Log::info('Exception on compiling cheapest Small rates ' . jsonEncode(getExceptionLogArr($exception)));
@@ -275,42 +294,88 @@ class ApplyShippingRule
     public function getCheapestLTLRates($ratesResponse)
     {
         try {
-            dd(22, $ratesResponse);
-            return $this->getRatesByShipmentType($ratesResponse, 'ltl');
+            $type = "ltl";
+            $collectionOfRates = $this->makeCollection($ratesResponse);
+            $otherRates = $collectionOfRates->where('shipment_type', '!=', $type)->all();
+
+            $cheapestLTLRates = $collectionOfRates->where('shipment_type', $type)->all();
+
+            if (blank($cheapestLTLRates)) {
+                return $ratesResponse;
+            }
+
+            $cheapestCombinationRates = $this->getCheapestLtlCombinations($cheapestLTLRates);
+
+            if (blank($cheapestCombinationRates)) {
+                return $ratesResponse;
+            }
+
+            return array_merge($cheapestCombinationRates, $otherRates);
+
 
         } catch (\Exception|\Throwable $exception) {
             Log::info('Exception on compiling cheapest LTL rates ' . jsonEncode(getExceptionLogArr($exception)));
             return $ratesResponse;
-
         }
     }
 
     /**
-     * @param $ratesResponse
-     * @param string $type
-     * @return mixed
+     * @param $cheapestLTLRates
+     * @return array
      */
-    public function getRatesByShipmentType($ratesResponse, string $type = "small")
+    public function getCheapestLtlCombinations($cheapestLTLRates): array
     {
-        $collectionOfRates = collect($ratesResponse);
-        $otherRates = $collectionOfRates->where('shipment_type', '!=', $type)->all();
 
-        $shipmentTypeRates = $collectionOfRates->where('shipment_type', $type)->all();
+        $combinationRates = [];
+        foreach ($cheapestLTLRates as $cheapestLTLRate) {
 
-        if (blank($shipmentTypeRates)) {
-            return $ratesResponse;
+            if (isset($cheapestLTLRate['accessorials']) && is_array($cheapestLTLRate['accessorials'])) {
+                $accessorialString = $this->getAccessorialString($cheapestLTLRate['accessorials']);
+                $combinationRates[$accessorialString][] = $cheapestLTLRate;
+            } else {
+                $combinationRates['normal'][] = $cheapestLTLRates;
+            }
+
         }
 
-        $shipmentTypeRates = collect($shipmentTypeRates);
-        $cheapestRate = $shipmentTypeRates->where('total_price', $shipmentTypeRates->min('total_price'))->all();
-
-        if (blank($cheapestRate)) {
-            return $ratesResponse;
+        if (blank($cheapestLTLRates)) {
+            return [];
         }
 
-        return array_merge($cheapestRate, $otherRates);
+        $cheapestCombinedRates = [];
+        foreach ($combinationRates as $combinationRate) {
+
+            $collectionOfCombinationRate = $this->makeCollection($combinationRate);
+            $cheapestCombinedRates[] = $collectionOfCombinationRate->where('total_price', $collectionOfCombinationRate->min('total_price'))->first();
+
+        }
+
+        return array_values($cheapestCombinedRates);
 
     }
+
+
+    /**
+     * @param $accessorials
+     * @return string
+     */
+    public function getAccessorialString($accessorials): string
+    {
+        sort($accessorials);
+        return implode('', $accessorials);
+    }
+
+    /**
+     * @param $ratesResponse
+     * @return Collection
+     */
+    public function makeCollection($ratesResponse): Collection
+    {
+        return collect($ratesResponse);
+
+    }
+
+
 }
 
 
