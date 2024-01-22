@@ -89,6 +89,57 @@ export const registerCarrierService = (store_url) => async (dispatch) => {
     }
 };
 
+export const getCSVDownloadStatus = (store_url) => async (dispatch) => {
+    try {
+        const res = await instance.get(
+            `/is_csv_download_link_exist?store_url=${store_url}`
+        );
+        dispatch({
+            type: "CSV_DOWNLOAD_LINK",
+            payload: { status: res.data?.error, loader: false },
+        });
+    } catch (error) {
+        dispatch({
+            type: "CSV_DOWNLOAD_LINK",
+            payload: { status: true, loader: false },
+        });
+    }
+};
+
+export const downloadCSV = (store_url) => async (dispatch) => {
+    try {
+        const res = await instance.post(`/download_csv`, {
+            store_url: store_url,
+        });
+        if (!res.data.error) {
+            dispatch({
+                type: "CSV_DOWNLOAD_LINK",
+                payload: { status: true, loader: false },
+            });
+        } else {
+            dispatch({
+                type: "CSV_DOWNLOAD_LINK",
+                payload: { status: false, loader: false },
+            });
+        }
+        dispatch(
+            dispatchAlert(
+                res.data?.error,
+                res.data?.message,
+                res.data?.error ? "error" : "success"
+            )
+        );
+    } catch (error) {
+        dispatch({
+            type: "CSV_DOWNLOAD_LINK",
+            payload: { status: false, loader: false },
+        });
+        dispatch(
+            dispatchAlert(true, "Something went wrong! try again.", "error")
+        );
+    }
+};
+
 export const chargePlan = (plan_id, shop, host) => async (dispatch) => {
     try {
         dispatch(dispatchAlert(false, null, "loading"));

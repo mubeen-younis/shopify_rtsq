@@ -26,6 +26,7 @@ import "./styles/responsive.css";
 import "@shopify/polaris/dist/styles.css";
 import { dispatchAlert } from "./Actions/Locations";
 import CarrierServiceAlert from "./components/CarrierServiceAlert";
+import CSVDownloadBanner from "./components/CSVDownloadBanner";
 
 function App() {
     const {
@@ -36,6 +37,7 @@ function App() {
         plans,
         appStatus,
         isCarrierServiceRegistered,
+        CSVDownloadLinkStatus,
     } = useSelector((state) => state.app);
     const dispatch = useDispatch();
 
@@ -112,6 +114,9 @@ function App() {
                         <div className={"body-main"}>
                             {!isCarrierServiceRegistered.status && (
                                 <CarrierServiceAlert />
+                            )}
+                            {CSVDownloadLinkStatus.status && (
+                                <CSVDownloadBanner />
                             )}
                             <AppRoutes />
                         </div>

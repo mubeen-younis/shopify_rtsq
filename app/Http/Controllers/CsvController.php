@@ -140,4 +140,14 @@ class CsvController extends Controller
         return false;
     }
 
+    public function isCSVDownloadLinkExist()
+    {
+
+    }
+
+    public function downloadCSVfrom()
+    {
+
+    }
+
 }
