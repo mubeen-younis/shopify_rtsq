@@ -11,6 +11,11 @@ export function appBridgeRedirect(params, action, url, newContext = false) {
         options["host"] = params.host;
     }
 
+    console.log("eeelll", {
+        url,
+        newContext: newContext,
+    });
+
     const app = createApp(options);
 
     console.log("eee", {
