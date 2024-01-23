@@ -106,7 +106,7 @@ export const getCSVDownloadStatus = (store_url) => async (dispatch) => {
     }
 };
 
-export const downloadLatestCSV = (store_url) => async (dispatch) => {
+export const downloadLatestCSV = (store_url, host) => async (dispatch) => {
     try {
         const res = await instance.post(`/download_csv`, {
             store_url: store_url,
@@ -118,7 +118,7 @@ export const downloadLatestCSV = (store_url) => async (dispatch) => {
                 res.data?.data?.download_url
             );
             appBridgeRedirect(
-                { shop: store_url },
+                { shop: store_url, host },
                 "REMOTE",
                 res.data?.data?.download_url,
                 true

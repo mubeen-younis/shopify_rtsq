@@ -4,7 +4,7 @@ import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 function CSVDownloadBanner() {
-    const { shopOrigin, CSVDownloadLinkStatus } = useSelector(
+    const { shopOrigin, host, CSVDownloadLinkStatus } = useSelector(
         (state) => state.app
     );
     const dispatch = useDispatch();
@@ -13,7 +13,7 @@ function CSVDownloadBanner() {
             type: "CSV_DOWNLOAD_LINK",
             payload: { status: false, loader: true },
         });
-        dispatch(downloadLatestCSV(shopOrigin));
+        dispatch(downloadLatestCSV(shopOrigin, host));
     };
 
     useEffect(() => {}, [
