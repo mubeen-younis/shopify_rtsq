@@ -14,5 +14,8 @@ export function appBridgeRedirect(params, action, url) {
     const app = createApp(options);
 
     const redirect = Redirect.create(app);
-    redirect.dispatch(Redirect.Action[action], url);
+    redirect.dispatch(Redirect.Action[action], {
+        url,
+        newContext: params?.newContext ? true : false,
+    });
 }

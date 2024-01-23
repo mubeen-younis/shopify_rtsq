@@ -13,7 +13,9 @@ use App\Models\ImportCsvFiles;
 use App\Models\ProductSettings;
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
+use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
@@ -129,6 +131,10 @@ class CsvController extends Controller
         $exportProducts->exportProductsShopify($request->store_url, $request->reciever_email);
     }
 
+    /**
+     * @param $dateB
+     * @return bool
+     */
     public static function checkIsmorethen24Hours($dateB)
     {
         $dateA = date('Y-m-d h:m:s');
@@ -140,13 +146,52 @@ class CsvController extends Controller
         return false;
     }
 
-    public function isCSVDownloadLinkExist()
+    /**
+     * @param Request $request
+     * @return ResponseFactory|Response
+     */
+    public function isCSVDownloadLinkExist(Request $request)
     {
+        $csv = $this->getStoreLatestCSV($request->store_id);
+
+        if (blank($csv)) {
+            return responseContent(arrayOfResponse(false, 'No CSV export file exists.'));
+        }
+
+        if ($csv['is_expired'] == 1 || self::checkIsmorethen24Hours($csv->created_at)) {
+            return responseContent(arrayOfResponse(false, 'CSV export file template is expired.'));
+        }
+
+        // Here we are sending error true as a status which means that CSV exist within 24 hours
+        return responseContent(arrayOfResponse(true, 'CSV export file template exist.'));
+
 
     }
 
-    public function downloadCSVfrom()
+    /**
+     * @param Request $request
+     * @return ResponseFactory|Response
+     */
+    public function downloadCSVFromLink(Request $request)
     {
+        $csv = $this->getStoreLatestCSV($request->store_id);
+        if (blank($csv)) {
+            return responseContent(arrayOfResponse(true, 'No CSV export file exists.'));
+        }
+
+        $downloadURl = URL::to('/download') . '/' . $csv->uuid;
+        return responseContent(arrayOfResponse(false, '', ['download_url' => $downloadURl]));
+
+
+    }
+
+    /**
+     * @param $storeID
+     * @return mixed
+     */
+    public function getStoreLatestCSV($storeID)
+    {
+        return CsvAttachmentLink::where('store_id', $storeID)->latest()->first();
 
     }
 

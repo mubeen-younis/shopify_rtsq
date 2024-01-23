@@ -101,34 +101,40 @@ export const getCSVDownloadStatus = (store_url) => async (dispatch) => {
     } catch (error) {
         dispatch({
             type: "CSV_DOWNLOAD_LINK",
-            payload: { status: true, loader: false },
+            payload: { status: false, loader: false },
         });
     }
 };
 
-export const downloadCSV = (store_url) => async (dispatch) => {
+export const downloadLatestCSV = (store_url) => async (dispatch) => {
     try {
         const res = await instance.post(`/download_csv`, {
             store_url: store_url,
         });
-        if (!res.data.error) {
+
+        if (res.data?.data?.download_url) {
+            console.log(
+                "res.data?.data?.download_url",
+                res.data?.data?.download_url
+            );
+            appBridgeRedirect(
+                { shop: store_url },
+                "REMOTE",
+                data?.data?.download_url
+            );
+        } else {
             dispatch({
                 type: "CSV_DOWNLOAD_LINK",
                 payload: { status: true, loader: false },
             });
-        } else {
-            dispatch({
-                type: "CSV_DOWNLOAD_LINK",
-                payload: { status: false, loader: false },
-            });
+            dispatch(
+                dispatchAlert(
+                    res.data?.error,
+                    res.data?.message,
+                    res.data?.error ? "error" : "success"
+                )
+            );
         }
-        dispatch(
-            dispatchAlert(
-                res.data?.error,
-                res.data?.message,
-                res.data?.error ? "error" : "success"
-            )
-        );
     } catch (error) {
         dispatch({
             type: "CSV_DOWNLOAD_LINK",

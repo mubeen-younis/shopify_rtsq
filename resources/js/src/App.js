@@ -9,6 +9,7 @@ import { getInstalledProviders, getProviders } from "./Actions/Providers";
 import { getRADSettings } from "./Actions/RAD";
 import {
     checkAppStatus,
+    getCSVDownloadStatus,
     getCarrierServiceStatus,
     getPlans,
     setSyncProductsStatus,
@@ -89,6 +90,8 @@ function App() {
             dispatch(getProviders(shopOrigin));
             // For checking is carrier service registered on installing app
             dispatch(getCarrierServiceStatus(shopOrigin));
+            // For checking is CSV link Exist on app initalization
+            dispatch(getCSVDownloadStatus(shopOrigin));
             dispatch(getRADSettings(shopOrigin));
             dispatch(setSyncProductsStatus(shopOrigin));
         }
@@ -115,7 +118,7 @@ function App() {
                             {!isCarrierServiceRegistered.status && (
                                 <CarrierServiceAlert />
                             )}
-                            {CSVDownloadLinkStatus.status && (
+                            {CSVDownloadLinkStatus?.status && (
                                 <CSVDownloadBanner />
                             )}
                             <AppRoutes />

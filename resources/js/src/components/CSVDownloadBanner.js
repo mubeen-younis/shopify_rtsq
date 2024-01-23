@@ -1,5 +1,5 @@
 import { Banner, Page, ProgressBar } from "@shopify/polaris";
-import { registerCarrierService } from "../Actions/Actions";
+import { downloadLatestCSV, registerCarrierService } from "../Actions/Actions";
 import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -13,7 +13,7 @@ function CSVDownloadBanner() {
             type: "CSV_DOWNLOAD_LINK",
             payload: { status: false, loader: true },
         });
-        dispatch(registerCarrierService(shopOrigin));
+        dispatch(downloadLatestCSV(shopOrigin));
     };
 
     useEffect(() => {}, [
@@ -22,7 +22,6 @@ function CSVDownloadBanner() {
     ]);
     return (
         <Page>
-            (
             <Banner
                 title="The import CSV template has finished exporting."
                 status="success"
@@ -31,10 +30,9 @@ function CSVDownloadBanner() {
                     onAction: () => {
                         downloadCSV();
                     },
-                    loading: CSVDownloadLinkStatus.loader,
+                    loading: CSVDownloadLinkStatus?.loader || false,
                 }}
             ></Banner>
-            )
         </Page>
     );
 }
