@@ -113,10 +113,6 @@ export const downloadLatestCSV = (store_url, host) => async (dispatch) => {
         });
 
         if (res.data?.data?.download_url) {
-            console.log(
-                "res.data?.data?.download_url",
-                res.data?.data?.download_url
-            );
             appBridgeRedirect(
                 { shop: store_url, host },
                 "REMOTE",
