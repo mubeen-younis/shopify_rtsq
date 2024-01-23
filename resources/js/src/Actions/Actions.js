@@ -120,14 +120,10 @@ export const downloadLatestCSV = (store_url) => async (dispatch) => {
             appBridgeRedirect(
                 { shop: store_url },
                 "REMOTE",
-                data?.data?.download_url,
+                res.data?.data?.download_url,
                 true
             );
         } else {
-            dispatch({
-                type: "CSV_DOWNLOAD_LINK",
-                payload: { status: true, loader: false },
-            });
             dispatch(
                 dispatchAlert(
                     res.data?.error,
@@ -136,10 +132,14 @@ export const downloadLatestCSV = (store_url) => async (dispatch) => {
                 )
             );
         }
+        dispatch({
+            type: "CSV_DOWNLOAD_LINK",
+            payload: { status: true, loader: false },
+        });
     } catch (error) {
         dispatch({
             type: "CSV_DOWNLOAD_LINK",
-            payload: { status: false, loader: false },
+            payload: { status: true, loader: false },
         });
         dispatch(
             dispatchAlert(true, "Something went wrong! try again.", "error")
