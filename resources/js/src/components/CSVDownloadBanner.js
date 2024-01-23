@@ -1,5 +1,5 @@
-import { Banner, Page, ProgressBar } from "@shopify/polaris";
-import { downloadLatestCSV, registerCarrierService } from "../Actions/Actions";
+import { Banner, Page } from "@shopify/polaris";
+import { downloadLatestCSV } from "../Actions/Actions";
 import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
