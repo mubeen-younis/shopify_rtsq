@@ -32,7 +32,12 @@ function CSVDownloadBanner() {
                     },
                     loading: CSVDownloadLinkStatus?.loader || false,
                 }}
-            ></Banner>
+            >
+                <p>
+                    Note! Download link will automatically disappear after 24
+                    hours.
+                </p>
+            </Banner>
         </Page>
     );
 }
