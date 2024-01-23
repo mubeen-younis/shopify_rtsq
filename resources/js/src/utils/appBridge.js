@@ -13,6 +13,11 @@ export function appBridgeRedirect(params, action, url, newContext = false) {
 
     const app = createApp(options);
 
+    console.log("eee", {
+        url,
+        newContext: newContext,
+    });
+
     const redirect = Redirect.create(app);
     redirect.dispatch(Redirect.Action[action], {
         url,
