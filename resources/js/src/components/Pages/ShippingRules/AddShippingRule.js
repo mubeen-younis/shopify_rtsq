@@ -168,14 +168,11 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
         );
     };
 
-    const addShippingRule = useCallback(
-        (box_type) => {
-            if (validateFields()) {
-                dispatch(addShippingRules(shippingRuleState, shopOrigin));
-            }
-        },
-        [shippingRuleState, dispatch, shopOrigin, validateFields]
-    );
+    const addShippingRule = useCallback(() => {
+        if (validateFields()) {
+            dispatch(addShippingRules(shippingRuleState, shopOrigin));
+        }
+    }, [shippingRuleState, dispatch, shopOrigin, validateFields]);
 
     return (
         <>

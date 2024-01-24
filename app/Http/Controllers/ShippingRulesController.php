@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Constants\Constant;
+use App\Models\InstalledProviders;
 use App\Models\PackagingCache;
 use App\Models\ShippingRule;
 use Illuminate\Contracts\Routing\ResponseFactory;
@@ -32,6 +34,12 @@ class ShippingRulesController extends Controller
      */
     public function addOrUpdateShippingRule(Request $request)
     {
+        if (!empty($request->rule_type) &&
+            $request->rule_type == Constant::CHEAPEST_RULE_TYPE &&
+            InstalledProviders::getStoreInsProvCount($request->store_id) < Constant::MIN_REQUIRE_FOR_CHEAPEST
+        ) {
+            return responseContent(arrayOfResponse(true, ' You must have at least two carriers enable to add the cheapest rates rule.'));
+        }
         $response = ShippingRule::addOrUpdateShippingRule($request->all());
         return responseContent($response);
     }

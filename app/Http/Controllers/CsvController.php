@@ -162,6 +162,10 @@ class CsvController extends Controller
             return responseContent(arrayOfResponse(false, 'CSV export file template is expired.'));
         }
 
+        if (!$csv->show_alert) {
+            return responseContent(arrayOfResponse(false, 'Merchant disabled the CSV banner.'));
+        }
+
         // Here we are sending error true as a status which means that CSV exist within 24 hours
         return responseContent(arrayOfResponse(true, 'CSV export file template exist.'));
 
@@ -182,6 +186,23 @@ class CsvController extends Controller
         $downloadURl = URL::to('/download') . '/' . $csv->uuid;
         return responseContent(arrayOfResponse(false, '', ['download_url' => $downloadURl]));
 
+
+    }
+
+
+    /**
+     * @param Request $request
+     * @return ResponseFactory|Response
+     */
+    public function closeCSVDownloadAlert(Request $request)
+    {
+        $csv = $this->getStoreLatestCSV($request->store_id);
+        if (blank($csv)) {
+            return responseContent(arrayOfResponse(true, 'No CSV export file exists.'));
+        }
+        $csv->show_alert = false;
+        $csv->update();
+        return responseContent(arrayOfResponse(false, 'CSV alert updated.'));
 
     }
 

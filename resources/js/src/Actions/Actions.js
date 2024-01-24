@@ -143,6 +143,24 @@ export const downloadLatestCSV = (store_url, host) => async (dispatch) => {
     }
 };
 
+export const closeCSVDownloadAlert = (store_url) => async (dispatch) => {
+    try {
+        const res = await instance.post(`/close_csv_download_alert`, {
+            store_url: store_url,
+        });
+
+        dispatch({
+            type: "CSV_DOWNLOAD_LINK",
+            payload: { status: false, loader: false },
+        });
+    } catch (error) {
+        dispatch({
+            type: "CSV_DOWNLOAD_LINK",
+            payload: { status: false, loader: false },
+        });
+    }
+};
+
 export const chargePlan = (plan_id, shop, host) => async (dispatch) => {
     try {
         dispatch(dispatchAlert(false, null, "loading"));

@@ -126,7 +126,7 @@ const ShippingRules = () => {
             surcharge: "Surcharge",
             discount: "Discount",
             overriderates: "Override Rates",
-            showcheapest: "Show cheapest Rates",
+            showcheapest: "Show Cheapest Rates",
         };
 
         return formattedNames[rule_type] ?? "";

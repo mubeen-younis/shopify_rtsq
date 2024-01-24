@@ -1,25 +1,27 @@
 import { Banner, Page } from "@shopify/polaris";
-import { downloadLatestCSV } from "../Actions/Actions";
-import React, { useEffect } from "react";
+import { closeCSVDownloadAlert, downloadLatestCSV } from "../Actions/Actions";
+import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 function CSVDownloadBanner() {
-    const { shopOrigin, host, CSVDownloadLinkStatus } = useSelector(
-        (state) => state.app
-    );
+    const { shopOrigin, host } = useSelector((state) => state.app);
     const dispatch = useDispatch();
     const downloadCSV = () => {
         dispatch({
             type: "CSV_DOWNLOAD_LINK",
-            payload: { status: false, loader: true },
+            payload: { status: true, loader: true },
         });
         dispatch(downloadLatestCSV(shopOrigin, host));
     };
 
-    useEffect(() => {}, [
-        CSVDownloadLinkStatus.status,
-        CSVDownloadLinkStatus.loader,
-    ]);
+    const closeCSVDownloadAction = () => {
+        dispatch({
+            type: "CSV_DOWNLOAD_LINK",
+            payload: { status: true, loader: true },
+        });
+        dispatch(closeCSVDownloadAlert(shopOrigin));
+    };
+
     return (
         <Page>
             <Banner
@@ -30,8 +32,9 @@ function CSVDownloadBanner() {
                     onAction: () => {
                         downloadCSV();
                     },
-                    loading: CSVDownloadLinkStatus?.loader || false,
                 }}
+                loader={true}
+                onDismiss={() => closeCSVDownloadAction()}
             >
                 <p>
                     Note! Download link will automatically disappear after 24

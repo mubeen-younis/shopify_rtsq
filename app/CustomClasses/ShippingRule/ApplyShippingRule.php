@@ -3,6 +3,7 @@
 namespace App\CustomClasses\ShippingRule;
 
 use App\Constants\Constant;
+use App\Models\InstalledProviders;
 use App\Models\ShippingRule;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
@@ -206,8 +207,13 @@ class ApplyShippingRule
      * @param $ratesResponse
      * @return mixed
      */
-    public function applyCheapestRules($ratesResponse)
+    public function applyCheapestRules($ratesResponse, $storeID)
     {
+        
+        if (InstalledProviders::getStoreInsProvCount($storeID) < Constant::MIN_REQUIRE_FOR_CHEAPEST) {
+            return $ratesResponse;
+        }
+
         //if there is rule of LTL and parcel providers
         $ltlSmallExist = ShippingRule::where([
             'rule_type' => Constant::CHEAPEST_RULE_TYPE,

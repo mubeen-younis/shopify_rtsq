@@ -77,6 +77,7 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
 
         Route::get('/is_csv_download_link_exist', [\App\Http\Controllers\CsvController::class, 'isCSVDownloadLinkExist']);
         Route::post('/download_csv', [\App\Http\Controllers\CsvController::class, 'downloadCSVFromLink']);
+        Route::post('/close_csv_download_alert', [\App\Http\Controllers\CsvController::class, 'closeCSVDownloadAlert']);
 
         Route::post('/charge_plan', [\App\Http\Controllers\PlansController::class, 'chargePlan']);
         Route::post('/update_ins_prov_status', [\App\Http\Controllers\InstalledProviderController::class, 'updateInstalledProviderStatus']);
