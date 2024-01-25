@@ -76,9 +76,9 @@ class ProductSyncController extends Controller
             $this->sendConfirmationMail();
             Log::info('Successfully executed syncing : Store : ' . $storeUrl);
 
-        } catch (\Exception $exception) {
+        } catch (\Exception|\Throwable $exception) {
             $this->updateSyncStatusDb(false);
-            Log::info('Exception on syncing Product : Store : ' . $storeUrl . 'Issue : ' . $exception->getMessage());
+            Log::info('Exception on syncing Product : Store : ' . $storeUrl . 'Issue : ' . jsonEncode(getExceptionLogArr($exception)));
         }
 
     }
@@ -105,7 +105,7 @@ class ProductSyncController extends Controller
             $filtArr['dropship_enabled'] = $product->dropship_enable ?? 0;
             $filtArr['dropship_location'] = $this->getRtsqDropshipId($product->dropship_location ?? null) ?? null;
             $filtArr['hazardous_enabled'] = $product->hazardous_enable ?? 0;
-            
+
             $additionalSettings = $this->getAdditionalSettings($product->additional_settings);
             $filtArr['insurance'] = $additionalSettings['insurance'] ?? 0;
             $filtArr['item_ship_as'] = $additionalSettings['item_ship_type'] ?? 0;
