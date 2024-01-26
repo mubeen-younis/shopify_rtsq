@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -68,7 +69,7 @@ class ProductSettings extends Model
             $product->pallet_item_ship_as = $variant['pallet_item_ship_as'] ?? 0;
             $product->pallet_allow_vertically = $variant['pallet_allow_vertically'] ?? 0;
             $product->store_id = $storeId;
-            $product->settings = jsonEncode(removeKeyValues(['nmfc', 'price', 'name', 'variant_id'], $variant));
+            $product->settings = jsonEncode(Arr::only($variant, ['offset_days']));
             $product->dropship_location = $variant['dropship_location'] ?? null;
             $product->save();
             return $product->variant_id;

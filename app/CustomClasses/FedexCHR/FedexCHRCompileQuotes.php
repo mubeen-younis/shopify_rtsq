@@ -110,6 +110,13 @@ class FedexCHRCompileQuotes extends SmallCompileQuotes
 
 
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+
+        /*Added this condition to replace product level offset days with quote settings offset days*/
+        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
+        if (!empty($cutOffDetails) && $productLevelOffsetDays > 0) {
+            $cutOffDetails['shipmentOffsetDays'] = $productLevelOffsetDays;
+        }
+
         $requestData = array_merge($requestData, $cutOffDetails);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
@@ -271,6 +278,10 @@ class FedexCHRCompileQuotes extends SmallCompileQuotes
     }
 
 
+    /**
+     * @param $settings
+     * @return array
+     */
     public static function getShipDateTime($settings)
     {
         return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);

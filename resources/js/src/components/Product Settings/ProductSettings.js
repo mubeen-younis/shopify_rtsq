@@ -25,6 +25,7 @@ const ProductSettings = () => {
     const [productImg, setProductImg] = useState("");
     const [isSbs, setIsSbs] = useState(null);
     const [isLtl, setIsLtl] = useState(false);
+    const [isLtlProvEnabled, setIsLtlProvEnabled] = useState(false);
 
     useEffect(() => {
         const params = qs.parse(window.location.search);
@@ -57,6 +58,7 @@ const ProductSettings = () => {
                     setProductImg(data?.data?.image);
                     setIsSbs(data?.data?.is_sbs_enabled);
                     setIsLtl(data?.data?.is_pallet_enabled);
+                    setIsLtlProvEnabled(data?.data?.ltl_provider_enabled);
                 }
             } catch (err) {
                 console.error(err);
@@ -110,6 +112,7 @@ const ProductSettings = () => {
             nmfc,
             insurance,
             markup,
+            offset_days,
         } = first_variant;
 
         const variants_to_change_array = productVariants.slice(1).map((v) => ({
@@ -125,6 +128,7 @@ const ProductSettings = () => {
             nmfc,
             insurance,
             markup,
+            offset_days,
         }));
 
         setProductVariants([first_variant, ...variants_to_change_array]);
@@ -183,6 +187,7 @@ const ProductSettings = () => {
                 name: pv.name?.length > 0 ? pv.name : productTitle,
                 price: pv.price || "",
                 markup: pv.markup || "",
+                offset_days: pv.offset_days || "",
                 quote_as_ltl: pv.quote_as_ltl ?? false,
                 quote_as_parcel: pv.quote_as_parcel ?? false,
                 freight_class: pv.freight_class || "",
@@ -259,6 +264,7 @@ const ProductSettings = () => {
                                     params={qs.parse(window.location.search)}
                                     smallBox={isSbs}
                                     ltlPallet={isLtl}
+                                    isLtlProvEnabled={isLtlProvEnabled}
                                 />
                             ))
                         ) : (

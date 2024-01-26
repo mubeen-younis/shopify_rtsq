@@ -12,7 +12,7 @@ import {
 import { appBridgeRedirect } from "../../utils/appBridge";
 import SmallBoxSize from "./SmallBoxSize";
 import PalletSettings from "./PalletSettings";
-import { percentageValue } from "../../utils/helper";
+import { nonNegaiveValue, percentageValue } from "../../utils/helper";
 
 function VariantComponent({
     productSettings,
@@ -27,6 +27,7 @@ function VariantComponent({
     params,
     smallBox,
     ltlPallet,
+    isLtlProvEnabled,
 }) {
     const decimalPlaces = "0.001";
 
@@ -248,6 +249,20 @@ function VariantComponent({
                                 onChange(index, "markup", val);
                         }}
                     />
+                    (
+                    <TextField
+                        label="Fulfillment offset days"
+                        type="text"
+                        helpText="The number of days the ship date needs to be moved to allow for the processing of
+                             the order."
+                        placeholder="Fulfillment offset days, e.g. 2"
+                        value={productSettings?.offset_days}
+                        onChange={(val) => {
+                            if (nonNegaiveValue(val))
+                                onChange(index, "offset_days", val);
+                        }}
+                    />
+                    )
                 </FormLayout.Group>
 
                 <FormLayout.Group>

@@ -356,6 +356,22 @@ trait ProvidersHelperTrait
         return $deliveryEstimates;
     }
 
+    /**
+     * @param $itemsDetail
+     * @return int|mixed
+     */
+    public static function getProductLevelOffsetDays($itemsDetail)
+    {
+        $offsetDays = 0;
+        foreach ($itemsDetail as $itemDetail) {
+            if (empty($itemDetail['offset_days'])) {
+                continue;
+            }
+            $offsetDays = max($itemDetail['offset_days'], $offsetDays);
+        }
+        return $offsetDays;
+    }
+
 
     /**
      * @param $settings
