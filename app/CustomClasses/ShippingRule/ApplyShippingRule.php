@@ -209,7 +209,7 @@ class ApplyShippingRule
      */
     public function applyCheapestRules($ratesResponse, $storeID)
     {
-        
+
         if (InstalledProviders::getStoreInsProvCount($storeID) < Constant::MIN_REQUIRE_FOR_CHEAPEST) {
             return $ratesResponse;
         }
@@ -219,6 +219,7 @@ class ApplyShippingRule
             'rule_type' => Constant::CHEAPEST_RULE_TYPE,
             'apply_to' => Constant::CHEAPEST_APPLY_TO_BOTH,
             'available' => 1,
+            'store_id' => $storeID
         ])->exists();
 
         if (!$ltlSmallExist) {
@@ -227,6 +228,7 @@ class ApplyShippingRule
                 'rule_type' => Constant::CHEAPEST_RULE_TYPE,
                 'apply_to' => Constant::CHEAPEST_APPLY_TO_PARCEL,
                 'available' => 1,
+                'store_id' => $storeID
             ])->exists();
 
             //if there is  rule for cheapest Ltl and Cheapest Small
@@ -234,6 +236,7 @@ class ApplyShippingRule
                 'rule_type' => Constant::CHEAPEST_RULE_TYPE,
                 'apply_to' => Constant::CHEAPEST_APPLY_TO_LTL,
                 'available' => 1,
+                'store_id' => $storeID
             ])->exists();
 
             //Setting $ltlSmallExist to true if there is individual rule for cheapest Ltl and Cheapest Small

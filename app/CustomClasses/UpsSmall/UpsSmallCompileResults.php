@@ -169,12 +169,17 @@ class UpsSmallCompileResults extends UpsSmall
         $rateSource = $this->connectionSettings['rate_source'] ?? 1;
 
 
-        $skipService = $this->skipService($serviceDetail, $serviceCode, $this->isShipmentHazardous);//we dont need to skip this service
+        $skipService = $this->skipService($serviceDetail, $serviceCode, $this->isShipmentHazardous);//we don't need to skip this service
         if ($skipService) {
             return [];
         }
 
         $price = $rateSource == 2 ? $this->getPriceNewApi($serviceCode, $serviceDetail) : $this->getPrice($serviceCode, $serviceDetail);
+
+        if ($price <= 0) {
+            return [];
+        }
+
         $currencyCode = $rateSource == 2 ? $this->getCurrencyCodeNewApi($serviceCode, $serviceDetail) : $this->getCurrencyCode($serviceCode, $serviceDetail);
 
         /*Adding boxes fee and product markup  in quotes*/
