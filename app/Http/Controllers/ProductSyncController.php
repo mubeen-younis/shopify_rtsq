@@ -114,7 +114,6 @@ class ProductSyncController extends Controller
             $filtArr['markup'] = $additionalSettings['markup'] ?? null;
 
             $filtArr['store_id'] = $this->storeId;
-            $filtArr['settings'] = jsonEncode([]);
             $productVariants[] = $filtArr;
         }
         DB::connection('mysql')->table('product_settings')->upsert($productVariants, 'variant_id');
