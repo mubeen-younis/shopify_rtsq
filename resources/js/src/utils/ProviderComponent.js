@@ -22,6 +22,7 @@ import XPOConnectionSettings from "../components/installed_providers/XPO/Connect
 import CentralTransportConnectionSettings from "../components/installed_providers/CentralTransport/ConnectionSettings";
 import FedexCHRConnectionSettings from "../components/installed_providers/FedexCHR/ConnectionSettings";
 import EstesConnectionSettings from "../components/installed_providers/Estes/ConnectionSettings";
+import ODFLConnectionSettings from "../components/installed_providers/ODFL/ConnectionSettings";
 
 import slugs from "../Constants/constants";
 
@@ -51,6 +52,7 @@ export const providerComponent = (slug) => {
         <XPOConnectionSettings />,
         <CentralTransportConnectionSettings />,
         <FedexCHRConnectionSettings />,
+        <ODFLConnectionSettings />,
     ];
 
     return providerComponents[Object.values(slugs).indexOf(slug)];

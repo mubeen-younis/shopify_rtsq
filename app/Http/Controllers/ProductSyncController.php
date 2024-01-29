@@ -40,6 +40,7 @@ class ProductSyncController extends Controller
         $this->updateSyncStatusDb(true);
         SyncProductsJob::dispatch($storeId, $shop, $receiverEmail);
         $message = 'Syncing process started! Will notify you when the syncing process is completed';
+        Log::info('Sync task send to supervisor for execution');
         return responseContent(arrayOfResponse(false, $message, ['status' => 1]));
     }
 
@@ -76,9 +77,9 @@ class ProductSyncController extends Controller
             $this->sendConfirmationMail();
             Log::info('Successfully executed syncing : Store : ' . $storeUrl);
 
-        } catch (\Exception $exception) {
+        } catch (\Exception|\Throwable $exception) {
             $this->updateSyncStatusDb(false);
-            Log::info('Exception on syncing Product : Store : ' . $storeUrl . 'Issue : ' . $exception->getMessage());
+            Log::info('Exception on syncing Product : Store : ' . $storeUrl . 'Issue : ' . jsonEncode(getExceptionLogArr($exception)));
         }
 
     }
@@ -105,10 +106,13 @@ class ProductSyncController extends Controller
             $filtArr['dropship_enabled'] = $product->dropship_enable ?? 0;
             $filtArr['dropship_location'] = $this->getRtsqDropshipId($product->dropship_location ?? null) ?? null;
             $filtArr['hazardous_enabled'] = $product->hazardous_enable ?? 0;
+
             $additionalSettings = $this->getAdditionalSettings($product->additional_settings);
             $filtArr['insurance'] = $additionalSettings['insurance'] ?? 0;
             $filtArr['item_ship_as'] = $additionalSettings['item_ship_type'] ?? 0;
             $filtArr['allow_vertically'] = $additionalSettings['allow_v'] ?? 0;
+            $filtArr['markup'] = $additionalSettings['markup'] ?? null;
+
             $filtArr['store_id'] = $this->storeId;
             $filtArr['settings'] = jsonEncode([]);
             $productVariants[] = $filtArr;
@@ -167,11 +171,19 @@ class ProductSyncController extends Controller
     }
 
 
+    /**
+     * @param $status
+     * @return void
+     */
     public function updateSyncStatusDb($status)
     {
         SyncProduct::addOrUpdateStatus($this->storeId, $status);
     }
 
+    /**
+     * @param $settings
+     * @return array
+     */
     public function getAdditionalSettings($settings)
     {
         if (blank($settings)) {
@@ -187,6 +199,7 @@ class ProductSyncController extends Controller
         $formattedSettings['allow_v'] = isset($addSettings['boxing']['allow_v_rotate']) ? (int)$addSettings['boxing']['allow_v_rotate'] : 0;
         $formattedSettings['item_ship_type'] = isset($addSettings['boxing']['own_ship_package']) && $addSettings['boxing']['own_ship_package'] == 1 ?
             1 : (isset($addSettings['boxing']['multi_ship_package']) && $addSettings['boxing']['multi_ship_package'] == 1 ? 2 : 0);
+        $formattedSettings['markup'] = $addSettings['plm']['markup'] ?? "";
         return $formattedSettings;
     }
 
