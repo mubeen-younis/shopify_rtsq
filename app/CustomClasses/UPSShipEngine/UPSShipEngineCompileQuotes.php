@@ -22,6 +22,11 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
         parent::__construct();
     }
 
+    /**
+     * @param $settings
+     * @param $objectData
+     * @return array
+     */
     public static function getQuotesRequest($settings, $objectData)
     {
         return (new self())->getQuotesRequestArray($settings, $objectData);
@@ -29,6 +34,11 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
     }
 
 
+    /**
+     * @param $settings
+     * @param $objectData
+     * @return array
+     */
     public function getQuotesRequestArray($settings, $objectData)
     {
         $this->setObjectDetails($objectData);
@@ -108,31 +118,21 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
 
 
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        /*Added this condition to replace product level offset days with quote settings offset days*/
+        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
+        if (!empty($cutOffDetails) && $productLevelOffsetDays > 0) {
+            $cutOffDetails['shipmentOffsetDays'] = $productLevelOffsetDays;
+        }
+
         $requestData = array_merge($requestData, $cutOffDetails);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
     }
 
-    public static function getCredentialDetails()
-    {
-        $cred = [];
-        if (self::$connectionSettings['rate_source'] == 2) {
-            $cred['ups_small_pkg_username'] = 'pbirkhead';
-            $cred['ups_small_pkg_password'] = '3n1Tur3#1';
-            $cred['ups_small_pkg_authentication_key'] = 'FD01386C3AEBAFB5';
-            $cred['ups_small_pkg_account_number'] = 'Y26R65';
-        } else {
 
-            // -------------Carrier Credentials------------- //
-            $cred['ups_small_pkg_username'] = self::$connectionSettings['username'] ?? '';
-            $cred['ups_small_pkg_password'] = self::$connectionSettings['password'] ?? '';
-            $cred['ups_small_pkg_authentication_key'] = self::$connectionSettings['api_access_key'] ?? '';
-            $cred['ups_small_pkg_account_number'] = self::$connectionSettings['account_number'] ?? '';
-        }
-        return $cred;
-    }
-
-
+    /**
+     * @return void
+     */
     public static function whatDaysStoreShipOrder()
     {
 
@@ -149,7 +149,12 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
     }
 
 
-    public static function getLineItemsAndSetInsuranceDetails($items, $locId)
+    /**
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getLineItemsAndSetInsuranceDetails($items, $locId): array
     {
         if (self::isPackagingExist($locId)) {
             return self::packagedItemsFrom3dBin($locId, $items);
@@ -186,7 +191,11 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
     }
 
 
-    public static function isPackagingExist($locId)
+    /**
+     * @param $locId
+     * @return bool
+     */
+    public static function isPackagingExist($locId): bool
     {
         if (self::$packagingEnabled && (isset(self::$itemsPackaging[$locId]['boxes']) && !blank(self::$itemsPackaging[$locId]['boxes']))) {
             return true;
@@ -195,7 +204,12 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
     }
 
 
-    public static function packagedItemsFrom3dBin($locId, $items)
+    /**
+     * @param $locId
+     * @param $items
+     * @return array
+     */
+    public static function packagedItemsFrom3dBin($locId, $items): array
     {
         self::$shipmentWeight = 0;
         $wsLineItems = [];
@@ -219,6 +233,11 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
     }
 
 
+    /**
+     * @param $box
+     * @param $items
+     * @return int|mixed
+     */
     public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
     {
         $sum = 0;
@@ -237,51 +256,10 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
     }
 
 
-    public static function getTntDetails()
-    {
-        return
-            [
-                'access_key' => self::$connectionSettings['api_access_key'] ?? '',
-                'user_id' => self::$connectionSettings['username'] ?? '',
-                'password' => self::$connectionSettings['password'] ?? '',
-                'weihgt' =>
-                    array(
-                        0 => self::$shipmentWeight,
-                    ),
-                'weihgt_code' => 'LBS',
-                'pickup_date' => '20191108',
-                // todo
-                'total_packages_in_shipment' => '1',
-                'currency_code' => 'USD',
-                'monetary_value' => '10',
-                'maximum_list_size' => '1',
-                'saturday_delivery_info_request_indicator' => '1'];
-    }
-
-
-    public static function getServicesArray($originDestination)
-    {
-        $activeServices = ($originDestination['origin_country'] == $originDestination['destination_country']) ? (!empty(self::$quoteSettings['services']['domestic']) ? self::$quoteSettings['services']['domestic'] : []) : (!empty(self::$quoteSettings['services']['international']) ? self::$quoteSettings['services']['international'] : []);
-        return $activeServices;
-    }
-
-
-    public static function getAccessorials()
-    {
-        $accessorials = [];
-        if (self::$isLiftgateEnabled) {
-            $accessorials[] = 'LIFTGATE_DELIVERY';
-        }
-        if (self::$isHazardous) {
-            $accessorials[] = 'DANGEROUS_GOODS';
-        }
-        return $accessorials;
-        /* 'accessorials' => array(
-             'LIFTGATE_DELIVERY',
-         ),*/
-    }
-
-
+    /**
+     * @param $settings
+     * @return array
+     */
     public static function getShipDateTime($settings)
     {
         return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
@@ -289,9 +267,12 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
     }
 
 
-    public static function getStateCode($state)
+    /**
+     * @param $state
+     * @return string
+     */
+    public static function getStateCode($state): string
     {
-        $stateCode = $state;
         $state = strtolower($state);
         switch ($state) {
             case 'nsw':
@@ -317,6 +298,10 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
     }
 
 
+    /**
+     * @param $locationInfo
+     * @return void
+     */
     public static function setHazardousFlag($locationInfo)
     {
         if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == 1) {

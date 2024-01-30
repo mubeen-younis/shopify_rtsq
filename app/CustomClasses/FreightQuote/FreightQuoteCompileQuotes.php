@@ -42,7 +42,7 @@ class FreightQuoteCompileQuotes extends LtlCompileQuotes
     }
 
 
-    public static function getRequest($settings, $items, $locId)
+    public static function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
@@ -84,6 +84,12 @@ class FreightQuoteCompileQuotes extends LtlCompileQuotes
             $requestData['shipmentWeekDays'] = self::$shipDays;
         }
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        /*Added this condition to replace product level offset days with quote settings offset days*/
+        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
+        if (!empty($cutOffDetails) && $productLevelOffsetDays > 0) {
+            $cutOffDetails['shipmentOffsetDays'] = $productLevelOffsetDays;
+        }
+
         $requestData = array_merge($requestData, $cutOffDetails);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
@@ -91,7 +97,10 @@ class FreightQuoteCompileQuotes extends LtlCompileQuotes
     }
 
 
-    public static function getAccessorialArray()
+    /**
+     * @return array
+     */
+    public static function getAccessorialArray(): array
     {
         $accsArr = [];
         if (self::$isLiftgateEnabled) {
@@ -113,7 +122,7 @@ class FreightQuoteCompileQuotes extends LtlCompileQuotes
      * @param $locId
      * @return array
      */
-    public static function getCommodityDetails($items, $locId)
+    public static function getCommodityDetails($items, $locId): array
     {
         if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
             return self::packagedItemsFrom3dBin($locId, $items);
@@ -142,7 +151,7 @@ class FreightQuoteCompileQuotes extends LtlCompileQuotes
      * @param $items
      * @return array
      */
-    public static function packagedItemsFrom3dBin($locId, $items)
+    public static function packagedItemsFrom3dBin($locId, $items): array
     {
         $packedItemsInBoxes = [];
         foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
@@ -168,6 +177,9 @@ class FreightQuoteCompileQuotes extends LtlCompileQuotes
     }
 
 
+    /**
+     * @return void
+     */
     public static function whatDaysStoreShipOrder()
     {
 
