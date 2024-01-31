@@ -66,6 +66,7 @@ const STATES = {
         { name: "Drop ship Country", key: "drop_ship_country", value: null },
         { name: "Hazmat", key: "hazardous_enabled", value: null },
         { name: "Markup", key: "markup", value: null },
+        { name: "Offset Days", key: "offset_days", value: null },
         { name: "Ships Alone", key: "item_ship_as", value: null },
         { name: "Vertical Rotation", key: "allow_vertically", value: null },
         { name: "Insurance", key: "insurance", value: null },
