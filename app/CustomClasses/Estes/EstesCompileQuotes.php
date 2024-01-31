@@ -24,7 +24,7 @@ class EstesCompileQuotes extends LtlCompileQuotes
      * @param $objectData
      * @return array
      */
-    public function getQuotesRequest($settings, $objectData)
+    public function getQuotesRequest($settings, $objectData): array
     {
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
@@ -41,7 +41,13 @@ class EstesCompileQuotes extends LtlCompileQuotes
     }
 
 
-    public static function getRequest($settings, $items, $locId)
+    /**
+     * @param $settings
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
@@ -49,7 +55,10 @@ class EstesCompileQuotes extends LtlCompileQuotes
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::$isLiftgateEnabled = !empty(self::$quoteSettings) &&
-        (self::$quoteSettings['always_quote_lift_gate_delivery'] || self::$quoteSettings['offer_lift_gate_delivery'] || self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
+            (self::$quoteSettings['always_quote_lift_gate_delivery'] ||
+                self::$quoteSettings['offer_lift_gate_delivery'] ||
+                self::$isAutoResidential &&
+                self::$quoteSettings['auto_detected_residential_addresses_Lfg']);
         $requestData = array(
             'requestKey' => md5(time()),
             'carrierName' => 'estes',
@@ -90,6 +99,10 @@ class EstesCompileQuotes extends LtlCompileQuotes
             $requestData['shipmentWeekDays'] = self::$shipDays;
         }
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        /*Added this condition to replace product level offset days with quote settings offset days*/
+        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
+        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
+
         $requestData = array_merge($requestData, $cutOffDetails);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
@@ -99,7 +112,7 @@ class EstesCompileQuotes extends LtlCompileQuotes
     /**
      * @return array
      */
-    public static function getAccessorialArray()
+    public static function getAccessorialArray(): array
     {
         $accsArr = [];
         if (self::$isLiftgateEnabled) {
@@ -121,7 +134,7 @@ class EstesCompileQuotes extends LtlCompileQuotes
      * @param $locId
      * @return array
      */
-    public static function getCommodityDetails($items, $locId)
+    public static function getCommodityDetails($items, $locId): array
     {
         /*IF Pallet Packging is Enabled*/
         if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
@@ -156,7 +169,7 @@ class EstesCompileQuotes extends LtlCompileQuotes
      * @param $items
      * @return array
      */
-    public static function packagedItemsFrom3dBin($locId, $items)
+    public static function packagedItemsFrom3dBin($locId, $items): array
     {
         $packedItemsInBoxes = [];
         foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
@@ -206,7 +219,7 @@ class EstesCompileQuotes extends LtlCompileQuotes
      * @param $settings
      * @return array
      */
-    public static function getShipDateTime($settings)
+    public static function getShipDateTime($settings): array
     {
         return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
 

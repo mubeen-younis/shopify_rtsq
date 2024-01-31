@@ -79,11 +79,17 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
             'serverName' => self::$shop,
         );
 
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
         self::whatDaysStoreShipOrder();
         if (self::$shipAllDays === false) {
             $data['shipmentWeekDays'] = self::$shipDays;
         }
+
+        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+
+        /*Added this condition to replace product level offset days with quote settings offset days*/
+        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
+        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
+
         $data = array_merge($data, $cutOffDetails);
 
         if (isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit'])) {
@@ -106,7 +112,7 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
      * @param $locId
      * @return array
      */
-    public static function getCommodityDetails($items, $locId)
+    public static function getCommodityDetails($items, $locId): array
     {
         /*IF Pallet Packging is Enabled*/
         if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
@@ -138,7 +144,7 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
      * @param $items
      * @return array
      */
-    public static function packagedItemsFrom3dBin($locId, $items)
+    public static function packagedItemsFrom3dBin($locId, $items): array
     {
         $packedItemsInBoxes = [];
         foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
@@ -165,7 +171,7 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
     /**
      * @return array
      */
-    public static function getAccessorialArray()
+    public static function getAccessorialArray(): array
     {
         $accsArr = [];
         if (self::$isLiftgateEnabled) {
@@ -211,7 +217,7 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
      * @param $settings
      * @return array
      */
-    public static function getShipDateTime($settings)
+    public static function getShipDateTime($settings): array
     {
         return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
 

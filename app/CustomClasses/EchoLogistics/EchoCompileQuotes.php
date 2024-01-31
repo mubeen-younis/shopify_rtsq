@@ -15,13 +15,17 @@ use App\Http\Traits\ProvidersHelperTrait;
 class EchoCompileQuotes extends LtlCompileQuotes
 {
 
-
     public function __construct()
     {
         parent::__construct();
     }
 
-    public function getQuotesRequest($settings, $objectData)
+    /**
+     * @param $settings
+     * @param $objectData
+     * @return array
+     */
+    public function getQuotesRequest($settings, $objectData): array
     {
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
@@ -38,7 +42,13 @@ class EchoCompileQuotes extends LtlCompileQuotes
     }
 
 
-    public static function getRequest($settings, $items, $locId)
+    /**
+     * @param $settings
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
@@ -78,7 +88,12 @@ class EchoCompileQuotes extends LtlCompileQuotes
         if (self::$shipAllDays === false) {
             $requestData['shipmentWeekDays'] = self::$shipDays;
         }
+
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        /*Added this condition to replace product level offset days with quote settings offset days*/
+        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
+        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
+
         $requestData = array_merge($requestData, $cutOffDetails);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
@@ -86,7 +101,10 @@ class EchoCompileQuotes extends LtlCompileQuotes
     }
 
 
-    public static function getAccessorialArray()
+    /**
+     * @return array
+     */
+    public static function getAccessorialArray(): array
     {
         $accsArr = [];
         if (self::$isLiftgateEnabled) {
@@ -102,7 +120,12 @@ class EchoCompileQuotes extends LtlCompileQuotes
 
     }
 
-    public static function getCommodityDetails($items, $locId)
+    /**
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getCommodityDetails($items, $locId): array
     {
         /*IF Pallet Packging is Enabled*/
         if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
@@ -133,7 +156,7 @@ class EchoCompileQuotes extends LtlCompileQuotes
      * @param $items
      * @return array
      */
-    public static function packagedItemsFrom3dBin($locId, $items)
+    public static function packagedItemsFrom3dBin($locId, $items): array
     {
         $packedItemsInBoxes = [];
         foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
@@ -158,7 +181,11 @@ class EchoCompileQuotes extends LtlCompileQuotes
     }
 
 
-    public static function getCountryCode($country)
+    /**
+     * @param $country
+     * @return string
+     */
+    public static function getCountryCode($country): string
     {
         $country = strtolower($country);
         switch ($country) {
@@ -179,6 +206,9 @@ class EchoCompileQuotes extends LtlCompileQuotes
         return $countryCode;
     }
 
+    /**
+     * @return void
+     */
     public static function whatDaysStoreShipOrder()
     {
 
@@ -195,6 +225,10 @@ class EchoCompileQuotes extends LtlCompileQuotes
     }
 
 
+    /**
+     * @param $settings
+     * @return array
+     */
     public static function getShipDateTime($settings)
     {
         return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);

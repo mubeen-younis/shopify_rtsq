@@ -5,13 +5,8 @@ namespace App\CustomClasses\UpsSmall;
 
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
-use App\CustomClasses\CurlRequest;
-use App\CustomClasses\ShopifyFunctions;
 use App\CustomClasses\SmallCompileQuotes;
 use App\Http\Traits\ProvidersHelperTrait;
-use App\Models\BoxesType;
-use App\Models\BoxSizes;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
 class UpsSmallCompileQuotes extends SmallCompileQuotes
@@ -127,9 +122,8 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
 
         /*Added this condition to replace product level offset days with quote settings offset days*/
         $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
-        if (!empty($cutOffDetails) && $productLevelOffsetDays > 0) {
-            $cutOffDetails['shipmentOffsetDays'] = $productLevelOffsetDays;
-        }
+        $cutOffDetails=ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails,$productLevelOffsetDays);
+
 
         $requestData = array_merge($requestData, $cutOffDetails);
         $activeServices = self::getActiveServices($requestData);

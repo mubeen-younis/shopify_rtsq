@@ -5,6 +5,7 @@ namespace App\CustomClasses\FreightQuoteChr;
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
+use App\Http\Traits\ProvidersHelperTrait;
 
 /**
  * @author
@@ -23,16 +24,13 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
         self::$truckloadCarriers = ['VAN' => 'Van', 'FLATBED' => 'Flatbed', 'REFG' => 'Reefer'];
     }
 
+
     /**
-     * If the shipment is not LTL and the shipment is not eligible for LTL, then continue.
-     * otherwise format quotes request
-     *
-     * @param settings array of settings for the carrier
-     * @param objectData
-     *
-     * @return an array of provider requests.
+     * @param $settings
+     * @param $objectData
+     * @return array
      */
-    public function getQuotesRequest($settings, $objectData)
+    public function getQuotesRequest($settings, $objectData): array
     {
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
@@ -50,7 +48,13 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
         return self::$provRequestArray;
     }
 
-    public static function getRequest($settings, $items, $locId)
+    /**
+     * @param $settings
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
@@ -118,6 +122,10 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
         }
 
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        /*Added this condition to replace product level offset days with quote settings offset days*/
+        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
+        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
+
         $requestData = array_merge($requestData, $cutOffDetails);
 
         if (isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit'])) {
@@ -133,9 +141,9 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
     /**
      * It checks and set the accessorials for quotes request.
      *
-     * @return An array of values.
+     * @return array array of values.
      */
-    public static function getAccessorialArray()
+    public static function getAccessorialArray(): array
     {
         $accsArr = [];
 
@@ -160,7 +168,7 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
      * @param $locId
      * @return array
      */
-    public static function getCommodityDetails($items, $locId)
+    public static function getCommodityDetails($items, $locId): array
     {
         if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
             return self::packagedItemsFrom3dBin($locId, $items);
@@ -247,10 +255,10 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
         }
     }
 
+
     /**
-     * If any of the truckload carriers is enabled , return true. otherwise, return false
-     *
-     * @param enabledCarriers This is an array of all the carriers that are enabled in the app.
+     * @param $enabledCarriers
+     * @return bool
      */
     public static function isTruckLoadCarrierEnabled($enabledCarriers): bool
     {
@@ -267,7 +275,11 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
         return $isEnabled;
     }
 
-    public static function getTruckLoadServiceType($serviceType)
+    /**
+     * @param $serviceType
+     * @return string|null
+     */
+    public static function getTruckLoadServiceType($serviceType): ?string
     {
         return self::$truckloadCarriers[$serviceType] ?? null;
     }
