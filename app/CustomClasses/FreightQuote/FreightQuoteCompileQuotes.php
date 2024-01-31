@@ -25,7 +25,7 @@ class FreightQuoteCompileQuotes extends LtlCompileQuotes
      * @param $objectData
      * @return array
      */
-    public function getQuotesRequest($settings, $objectData)
+    public function getQuotesRequest($settings, $objectData): array
     {
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
@@ -42,6 +42,12 @@ class FreightQuoteCompileQuotes extends LtlCompileQuotes
     }
 
 
+    /**
+     * @param $settings
+     * @param $items
+     * @param $locId
+     * @return array
+     */
     public static function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? '';
@@ -84,11 +90,10 @@ class FreightQuoteCompileQuotes extends LtlCompileQuotes
             $requestData['shipmentWeekDays'] = self::$shipDays;
         }
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        /*Added this condition to replace product level offset days with quote settings offset days*/
+
+        /*Added this to replace quote settings offset days with product level offset days*/
         $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
-        if (!empty($cutOffDetails) && $productLevelOffsetDays > 0) {
-            $cutOffDetails['shipmentOffsetDays'] = $productLevelOffsetDays;
-        }
+        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
 
         $requestData = array_merge($requestData, $cutOffDetails);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
@@ -117,7 +122,7 @@ class FreightQuoteCompileQuotes extends LtlCompileQuotes
     }
 
     /**
-     * Returns COmmodity Details
+     * Returns Commodity Details
      * @param $items
      * @param $locId
      * @return array

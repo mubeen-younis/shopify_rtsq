@@ -372,6 +372,19 @@ trait ProvidersHelperTrait
         return $offsetDays;
     }
 
+    /**
+     * @param $cutOffDetails
+     * @param $productLevelOffsetDays
+     * @return mixed
+     */
+    public static function shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays)
+    {
+        if (!empty($cutOffDetails) && $productLevelOffsetDays > 0) {
+            $cutOffDetails['shipmentOffsetDays'] = $productLevelOffsetDays;
+        }
+        return $cutOffDetails;
+    }
+
 
     /**
      * @param $settings
