@@ -249,7 +249,7 @@ function VariantComponent({
                                 onChange(index, "markup", val);
                         }}
                     />
-                    (
+
                     <TextField
                         label="Fulfillment offset days"
                         type="text"
@@ -262,7 +262,6 @@ function VariantComponent({
                                 onChange(index, "offset_days", val);
                         }}
                     />
-                    )
                 </FormLayout.Group>
 
                 <FormLayout.Group>
