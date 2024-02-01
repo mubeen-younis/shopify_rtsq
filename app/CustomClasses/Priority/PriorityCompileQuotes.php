@@ -5,6 +5,7 @@ namespace App\CustomClasses\Priority;
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
+use App\Http\Traits\ProvidersHelperTrait;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -18,15 +19,13 @@ class PriorityCompileQuotes extends LtlCompileQuotes
         self::$isHazardous = 'N';
     }
 
+
     /**
-     * If the shipment is not LTL and the shipment is not eligible for LTL, then continue.
-     *
-     * @param settings array of settings for the provider
-     * @param objectData
-     *
-     * @return an array of arrays.
+     * @param $settings
+     * @param $objectData
+     * @return array
      */
-    public function getQuotesRequest($settings, $objectData)
+    public function getQuotesRequest($settings, $objectData): array
     {
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
@@ -44,14 +43,14 @@ class PriorityCompileQuotes extends LtlCompileQuotes
         return self::$provRequestArray;
     }
 
+
     /**
-     * It takes in a bunch of data, and returns a request array for WS
-     *
-     * @param settings This is the quote settings array.
-     * @param items This is the array of items in the cart.
-     * @param locId The location ID of the origin.
+     * @param $settings
+     * @param $items
+     * @param $locId
+     * @return array
      */
-    public static function getRequest($settings, $items, $locId)
+    public static function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
@@ -104,6 +103,10 @@ class PriorityCompileQuotes extends LtlCompileQuotes
         }
 
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        /*Added this to replace quote settings offset days with product level offset days*/
+        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
+        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
+
         $requestData = array_merge($requestData, $cutOffDetails);
 
         Log::info('Priority Quotes Request ' . jsonEncode($requestData));
@@ -111,12 +114,11 @@ class PriorityCompileQuotes extends LtlCompileQuotes
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
 
+
     /**
-     * If the value of the variable is true, then add the value to the array.
-     *
-     * @return An array of accessorials.
+     * @return array
      */
-    public static function getAccessorialArray()
+    public static function getAccessorialArray(): array
     {
         $accsArr = [];
 
@@ -139,14 +141,13 @@ class PriorityCompileQuotes extends LtlCompileQuotes
         return $accsArr;
     }
 
+
     /**
-     * If the location has a pallet packaging, then return the packaged items from the 3d bin
-     * otherwise returs the normal items array
-     *
-     * @param items array of items
-     * @param locId The location ID of the warehouse
+     * @param $items
+     * @param $locId
+     * @return array
      */
-    public static function getCommodityDetails($items, $locId)
+    public static function getCommodityDetails($items, $locId): array
     {
         if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
             return self::packagedItemsFrom3dBin($locId, $items);
@@ -163,7 +164,7 @@ class PriorityCompileQuotes extends LtlCompileQuotes
 
             $lineItems[$key]['lineItemDescription'] = $item['name'] ?? '';
 
-            if ($item['hazardous_enabled'] && $item['hazardous_enabled'] == 1) {
+            if ($item['hazardous_enabled'] == 1) {
                 self::$isHazardous = 'Y';
             }
         }
@@ -177,7 +178,7 @@ class PriorityCompileQuotes extends LtlCompileQuotes
      * @param $items
      * @return array
      */
-    public static function packagedItemsFrom3dBin($locId, $items)
+    public static function packagedItemsFrom3dBin($locId, $items): array
     {
         $packedItemsInBoxes = [];
 
@@ -231,21 +232,17 @@ class PriorityCompileQuotes extends LtlCompileQuotes
      * @param $country
      * @return string
      */
-    public static function getCountryCode($country)
+    public static function getCountryCode($country): string
     {
         $country = strtolower($country);
 
         switch ($country) {
+            case 'us':
             case 'usa':
                 $countryCode = 'USA';
                 break;
-            case 'us':
-                $countryCode = 'USA';
-                break;
-            case 'ca':
-                $countryCode = 'CAN';
-                break;
             case 'can':
+            case 'ca':
                 $countryCode = 'CAN';
                 break;
             default:

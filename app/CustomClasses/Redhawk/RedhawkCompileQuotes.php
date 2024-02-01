@@ -25,7 +25,7 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
      * @param $objectData
      * @return array
      */
-    public function getQuotesRequest($settings, $objectData)
+    public function getQuotesRequest($settings, $objectData): array
     {
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
@@ -42,6 +42,12 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
     }
 
 
+    /**
+     * @param $settings
+     * @param $items
+     * @param $locId
+     * @return array
+     */
     public static function getRequest($settings, $items, $locId)
     {
         $itemsArr = $items['items'] ?? '';
@@ -80,6 +86,7 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
             'requestKey' => md5(time()),
             'serverName' => self::$shop,
         ];
+
         if (self::$insurance) {
             $requestData['includeDeclaredValue'] = '1';
         }
@@ -87,7 +94,12 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
         if (self::$shipAllDays === false) {
             $requestData['shipmentWeekDays'] = self::$shipDays;
         }
+
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        /*Added this to replace quote settings offset days with product level offset days*/
+        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
+        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
+
         $requestData = array_merge($requestData, $cutOffDetails);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
@@ -95,7 +107,10 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
     }
 
 
-    public static function getAccessorialArray()
+    /**
+     * @return array
+     */
+    public static function getAccessorialArray(): array
     {
         $accsArr = [];
         if (self::$isLiftgateEnabled) {
@@ -105,7 +120,12 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
 
     }
 
-    public static function getCommodityDetails($items, $locId)
+    /**
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getCommodityDetails($items, $locId): array
     {
         if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
             return self::packagedItemsFrom3dBin($locId, $items);
@@ -139,7 +159,7 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
      * @param $items
      * @return array
      */
-    public static function packagedItemsFrom3dBin($locId, $items)
+    public static function packagedItemsFrom3dBin($locId, $items): array
     {
         $packedItemsInBoxes = [];
         foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
@@ -165,18 +185,19 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
     }
 
 
-    public static function getCountryCode($country)
+    /**
+     * @param $country
+     * @return string
+     */
+    public static function getCountryCode($country): string
     {
         $country = strtolower($country);
         switch ($country) {
             case 'usa':
                 $countryCode = 'US';
                 break;
-            case 'can':
-                $countryCode = 'CA';
-                break;
-                break;
             case 'canada':
+            case 'can':
                 $countryCode = 'CA';
                 break;
             default:
@@ -186,9 +207,11 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
         return $countryCode;
     }
 
+    /**
+     * @return void
+     */
     public static function whatDaysStoreShipOrder()
     {
-
         if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
             self::$shipAllDays = true;
         } else {
@@ -202,7 +225,11 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
     }
 
 
-    public static function getShipDateTime($settings)
+    /**
+     * @param $settings
+     * @return array
+     */
+    public static function getShipDateTime($settings): array
     {
         return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
 

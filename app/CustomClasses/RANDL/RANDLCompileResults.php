@@ -66,11 +66,17 @@ class RANDLCompileResults extends RANDL
 
     }
 
+    /**
+     * @param $response
+     * @param $providerId
+     * @param $objectData
+     * @return array|mixed
+     */
     public static function getRatesResponse($response, $providerId, $objectData)
     {
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
-        } catch (\Exception $exception) {
+        } catch (\Exception|\Throwable $exception) {
             Log::info('Exception on compiling RANDL Ltl Rates ' . jsonEncode(['file' => $exception->getFile(),
                     'line' => $exception->getLine(), 'message' => $exception->getMessage()]));
             return [];

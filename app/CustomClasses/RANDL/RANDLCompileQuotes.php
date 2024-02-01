@@ -21,7 +21,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
      * @param $objectData
      * @return array
      */
-    public function getQuotesRequest($settings, $objectData)
+    public function getQuotesRequest($settings, $objectData): array
     {
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
@@ -41,7 +41,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
      * @param $params
      * @return array
      */
-    public static function getRequest($settings, $items, $locId)
+    public static function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
@@ -99,11 +99,16 @@ class RANDLCompileQuotes extends LtlCompileQuotes
             'holdAtTerminal' => $holdAtTerminal
         );
 
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
         self::whatDaysStoreShipOrder();
         if (self::$shipAllDays === false) {
             $data['shipmentWeekDays'] = self::$shipDays;
         }
+
+        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        /*Added this to replace quote settings offset days with product level offset days*/
+        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
+        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
+
         $data = array_merge($data, $cutOffDetails);
 
         if (isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit'])) {
@@ -125,7 +130,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
      * @param $locId
      * @return array
      */
-    public static function getCommodityDetails($items, $locId)
+    public static function getCommodityDetails($items, $locId): array
     {
         /*IF Pallet Packging is Enabled*/
         if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
@@ -158,7 +163,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
      * @param $items
      * @return array
      */
-    public static function packagedItemsFrom3dBin($locId, $items)
+    public static function packagedItemsFrom3dBin($locId, $items): array
     {
         $packedItemsInBoxes = [];
         foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
@@ -186,17 +191,15 @@ class RANDLCompileQuotes extends LtlCompileQuotes
      * @param $country
      * @return string
      */
-    public static function getCountryCode($country)
+    public static function getCountryCode($country): string
     {
         $country = strtolower($country);
         switch ($country) {
             case 'us':
                 $countryCode = 'USA';
                 break;
-            case 'can':
-                $countryCode = 'CA';
-                break;
             case 'canada':
+            case 'can':
                 $countryCode = 'CA';
                 break;
             default:
@@ -211,7 +214,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
      * @param $settings
      * @return array
      */
-    public static function getShipDateTime($settings)
+    public static function getShipDateTime($settings): array
     {
         return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
 

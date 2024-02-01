@@ -24,7 +24,7 @@ class SaiaCompileQuotes extends LtlCompileQuotes
      * @param $objectData
      * @return array
      */
-    public function getQuotesRequest($settings, $objectData)
+    public function getQuotesRequest($settings, $objectData): array
     {
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
@@ -41,7 +41,13 @@ class SaiaCompileQuotes extends LtlCompileQuotes
     }
 
 
-    public static function getRequest($settings, $items, $locId)
+    /**
+     * @param $settings
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
@@ -76,11 +82,17 @@ class SaiaCompileQuotes extends LtlCompileQuotes
             'unique_key' => md5(time()),
             'serverName' => self::$shop,
         );
+
         self::whatDaysStoreShipOrder();
         if (self::$shipAllDays === false) {
             $requestData['shipmentWeekDays'] = self::$shipDays;
         }
+
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        /*Added this to replace quote settings offset days with product level offset days*/
+        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
+        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
+
         $requestData = array_merge($requestData, $cutOffDetails);
 
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
@@ -88,7 +100,11 @@ class SaiaCompileQuotes extends LtlCompileQuotes
     }
 
 
-    public static function getAccessorialArray($locationInfo)
+    /**
+     * @param $locationInfo
+     * @return array
+     */
+    public static function getAccessorialArray($locationInfo): array
     {
         $accsArr = [];
         if (self::$isLiftgateEnabled) {
@@ -104,7 +120,12 @@ class SaiaCompileQuotes extends LtlCompileQuotes
     }
 
 
-    public static function getCommodityDetails($items, $locId)
+    /**
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getCommodityDetails($items, $locId): array
     {
         if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
             return self::packagedItemsFrom3dBin($locId, $items);
@@ -131,7 +152,7 @@ class SaiaCompileQuotes extends LtlCompileQuotes
      * @param $items
      * @return array
      */
-    public static function packagedItemsFrom3dBin($locId, $items)
+    public static function packagedItemsFrom3dBin($locId, $items): array
     {
         $packedItemsInBoxes = [];
         foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
@@ -156,6 +177,9 @@ class SaiaCompileQuotes extends LtlCompileQuotes
         return $packedItemsInBoxes;
     }
 
+    /**
+     * @return void
+     */
     public static function whatDaysStoreShipOrder()
     {
 
@@ -172,7 +196,11 @@ class SaiaCompileQuotes extends LtlCompileQuotes
     }
 
 
-    public static function getShipDateTime($settings)
+    /**
+     * @param $settings
+     * @return array
+     */
+    public static function getShipDateTime($settings): array
     {
         return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
 

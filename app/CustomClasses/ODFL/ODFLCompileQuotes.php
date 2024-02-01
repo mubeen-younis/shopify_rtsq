@@ -24,7 +24,7 @@ class ODFLCompileQuotes extends LtlCompileQuotes
      * @param $objectData
      * @return array
      */
-    public function getQuotesRequest($settings, $objectData)
+    public function getQuotesRequest($settings, $objectData): array
     {
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
@@ -47,7 +47,7 @@ class ODFLCompileQuotes extends LtlCompileQuotes
      * @param $locId
      * @return array
      */
-    public static function getRequest($settings, $items, $locId)
+    public static function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
@@ -92,6 +92,10 @@ class ODFLCompileQuotes extends LtlCompileQuotes
         }
 
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        /*Added this to replace quote settings offset days with product level offset days*/
+        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
+        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
+
         $requestData = array_merge($requestData, $cutOffDetails);
 
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
@@ -102,7 +106,7 @@ class ODFLCompileQuotes extends LtlCompileQuotes
     /**
      * @return array
      */
-    public static function getAccessorialArray()
+    public static function getAccessorialArray(): array
     {
         $accArr = [];
 
@@ -127,7 +131,7 @@ class ODFLCompileQuotes extends LtlCompileQuotes
      * @param $locId
      * @return array
      */
-    public static function getCommodityDetails($items, $locId)
+    public static function getCommodityDetails($items, $locId): array
     {
         if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
             return self::packagedItemsFrom3dBin($locId, $items);
@@ -164,10 +168,10 @@ class ODFLCompileQuotes extends LtlCompileQuotes
      * @param $items
      * @return array
      */
-    public static function packagedItemsFrom3dBin($locId, $items)
+    public static function packagedItemsFrom3dBin($locId, $items): array
     {
         $packedItemsInBoxes = [];
-        
+
         foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
 
             $boxDetail = $box['pallet_data'];
@@ -220,7 +224,7 @@ class ODFLCompileQuotes extends LtlCompileQuotes
      * @param $country
      * @return string
      */
-    public static function getCountryCode($country)
+    public static function getCountryCode($country): string
     {
         $country = strtolower($country);
         switch ($country) {
@@ -243,7 +247,7 @@ class ODFLCompileQuotes extends LtlCompileQuotes
      * @param $settings
      * @return array
      */
-    public static function getShipDateTime($settings)
+    public static function getShipDateTime($settings): array
     {
         return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
 
