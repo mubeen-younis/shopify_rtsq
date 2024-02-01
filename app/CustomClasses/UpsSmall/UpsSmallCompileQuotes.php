@@ -128,8 +128,7 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
         /*Added this to replace quote settings offset days with product level offset days*/
         $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
         $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
-
-        dd(33, $cutOffDetails, $itemsArr);
+        
 
         $requestData = array_merge($requestData, $cutOffDetails);
         $activeServices = self::getActiveServices($requestData);
