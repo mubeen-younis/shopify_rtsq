@@ -89,11 +89,16 @@ class XPOCompileQuotes extends LtlCompileQuotes
 
         }
 
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
         self::whatDaysStoreShipOrder();
         if (self::$shipAllDays === false) {
             $data['shipmentWeekDays'] = self::$shipDays;
         }
+
+        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        /*Added this to replace quote settings offset days with product level offset days*/
+        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
+        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
+
         $data = array_merge($data, $cutOffDetails);
 
         if (isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit'])) {
@@ -116,7 +121,7 @@ class XPOCompileQuotes extends LtlCompileQuotes
      * @param $locId
      * @return array
      */
-    public static function getCommodityDetails($items, $locId)
+    public static function getCommodityDetails($items, $locId): array
     {
         /*IF Pallet Packging is Enabled*/
         if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
@@ -149,7 +154,7 @@ class XPOCompileQuotes extends LtlCompileQuotes
      * @param $items
      * @return array
      */
-    public static function packagedItemsFrom3dBin($locId, $items)
+    public static function packagedItemsFrom3dBin($locId, $items): array
     {
         $packedItemsInBoxes = [];
         foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
@@ -177,7 +182,7 @@ class XPOCompileQuotes extends LtlCompileQuotes
     /**
      * @return array
      */
-    public static function getAccessorialArray()
+    public static function getAccessorialArray(): array
     {
         $accsArr = [];
         if (self::$isLiftgateEnabled) {
@@ -225,7 +230,7 @@ class XPOCompileQuotes extends LtlCompileQuotes
      * @param $settings
      * @return array
      */
-    public static function getShipDateTime($settings)
+    public static function getShipDateTime($settings): array
     {
         return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
 

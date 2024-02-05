@@ -41,7 +41,13 @@ class TmsLogisticsCompileQuotes extends LtlCompileQuotes
     }
 
 
-    public static function getRequest($settings, $items, $locId)
+    /**
+     * @param $settings
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
@@ -84,11 +90,17 @@ class TmsLogisticsCompileQuotes extends LtlCompileQuotes
             'maxWeightPerHandlingUnit' => isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit']) ? self::$quoteSettings['max_weight_per_handling_unit'] : '',
 
         ];
+
         self::whatDaysStoreShipOrder();
         if (self::$shipAllDays === false) {
             $requestData['shipmentWeekDays'] = self::$shipDays;
         }
+
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        /*Added this to replace quote settings offset days with product level offset days*/
+        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
+        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
+
         $requestData = array_merge($requestData, $cutOffDetails);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
@@ -100,7 +112,7 @@ class TmsLogisticsCompileQuotes extends LtlCompileQuotes
      * @param $enabledCarriers
      * @return array
      */
-    public static function getEnabledCarriers($enabledCarriers)
+    public static function getEnabledCarriers($enabledCarriers): array
     {
         $enabledCarrierArr = [];
         foreach ($enabledCarriers as $carrier) {
@@ -109,7 +121,10 @@ class TmsLogisticsCompileQuotes extends LtlCompileQuotes
         return $enabledCarrierArr;
     }
 
-    public static function getAccessorialArray()
+    /**
+     * @return array
+     */
+    public static function getAccessorialArray(): array
     {
         $accsArr = [];
         if (self::$isLiftgateEnabled) {
@@ -126,7 +141,7 @@ class TmsLogisticsCompileQuotes extends LtlCompileQuotes
      * @param $locId
      * @return array
      */
-    public static function getCommodityDetails($items, $locId)
+    public static function getCommodityDetails($items, $locId): array
     {
         if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
             return self::packagedItemsFrom3dBin($locId, $items);
@@ -180,6 +195,9 @@ class TmsLogisticsCompileQuotes extends LtlCompileQuotes
         return $packedItemsInBoxes;
     }
 
+    /**
+     * @return void
+     */
     public static function whatDaysStoreShipOrder()
     {
 
@@ -196,7 +214,11 @@ class TmsLogisticsCompileQuotes extends LtlCompileQuotes
     }
 
 
-    public static function getShipDateTime($settings)
+    /**
+     * @param $settings
+     * @return array
+     */
+    public static function getShipDateTime($settings): array
     {
         return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
 
