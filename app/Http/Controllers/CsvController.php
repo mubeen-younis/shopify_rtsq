@@ -13,7 +13,9 @@ use App\Models\ImportCsvFiles;
 use App\Models\ProductSettings;
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
+use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
@@ -40,13 +42,17 @@ class CsvController extends Controller
 
     }
 
+    /**
+     * @param Request $request
+     * @return ResponseFactory|Response
+     */
     public function uploadCsvAndGetHeaders(Request $request)
     {
         $file = $request->file('file');
         $size = $file->getSize();
-        if ($size > 1000000) {
-            return responseContent(arrayOfResponse(true, 'File size must be less then one MB'));
-        }
+//        if ($size > 1000000) {
+//            return responseContent(arrayOfResponse(true, 'File size must be less then one MB'));
+//        }
         $extension = $file->getClientOriginalExtension();
         if ($extension != "csv") {
             return responseContent(arrayOfResponse(true, 'File extension must be .csv'));
