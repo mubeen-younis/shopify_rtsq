@@ -252,10 +252,12 @@ function VariantComponent({
 
                     <TextField
                         label="Fulfillment offset days"
-                        type="text"
+                        type="number"
                         helpText="The number of days the ship date needs to be moved to allow for the processing of
                              the order."
                         placeholder="Fulfillment offset days, e.g. 2"
+                        min={1}
+                        max={8}
                         value={productSettings?.offset_days}
                         onChange={(val) => {
                             if (nonNegaiveValue(val))
