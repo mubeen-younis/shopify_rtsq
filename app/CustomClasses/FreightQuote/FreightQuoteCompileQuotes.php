@@ -93,7 +93,7 @@ class FreightQuoteCompileQuotes extends LtlCompileQuotes
 
         /*Added this to replace quote settings offset days with product level offset days*/
         $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
-        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
+        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays, self::$quoteSettings);
 
         $requestData = array_merge($requestData, $cutOffDetails);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
