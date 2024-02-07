@@ -1,7 +1,6 @@
 import { Card, Filters, DataTable, Pagination } from "@shopify/polaris";
 import { useState, useCallback, useEffect } from "react";
 import axios from "axios";
-import queryString from "query-string";
 import { useLocation } from "react-router-dom";
 
 export default function AppLogs() {
@@ -66,7 +65,9 @@ export default function AppLogs() {
 
         logdata?.map((log) => {
             let createdAtStyle =
-                log?.level_name !== "INFO" ? { color: "red" } : {};
+                log?.level_name !== "INFO"
+                    ? { color: "red" }
+                    : { whiteSpace: "pre-wrap" };
 
             let createdAt = (
                 <span style={createdAtStyle}>{log.created_at}</span>
@@ -119,17 +120,20 @@ export default function AppLogs() {
                         filters={filters}
                         appliedFilters={appliedFilters}
                         onQueryChange={handleFiltersQueryChange}
-                        // onQueryBlur={handleFiltersQueryChange}
                         onQueryClear={handleQueryValueRemove}
                         onClearAll={handleFiltersClearAll}
                     />
                 </Card.Section>
-                <DataTable
-                    columnContentTypes={["text", "text"]}
-                    headings={headings}
-                    rows={filteredLogs}
-                    footerContent={paginate}
-                />
+                <div style={{ margin: "0 auto" }}>
+                    <DataTable
+                        columnContentTypes={["text", "text"]}
+                        headings={headings}
+                        rows={filteredLogs}
+                        footerContent={paginate}
+                        hasZebraStripingOnData
+                        increasedTableDensity
+                    />
+                </div>
             </Card>
         </div>
     );
