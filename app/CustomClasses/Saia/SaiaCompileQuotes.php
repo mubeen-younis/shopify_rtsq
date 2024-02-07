@@ -83,17 +83,8 @@ class SaiaCompileQuotes extends LtlCompileQuotes
             'serverName' => self::$shop,
         );
 
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $requestData['shipmentWeekDays'] = self::$shipDays;
-        }
-
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        /*Added this to replace quote settings offset days with product level offset days*/
-        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
-        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
-
-        $requestData = array_merge($requestData, $cutOffDetails);
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
 
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
@@ -175,34 +166,5 @@ class SaiaCompileQuotes extends LtlCompileQuotes
 
         }
         return $packedItemsInBoxes;
-    }
-
-    /**
-     * @return void
-     */
-    public static function whatDaysStoreShipOrder()
-    {
-
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
-    }
-
-
-    /**
-     * @param $settings
-     * @return array
-     */
-    public static function getShipDateTime($settings): array
-    {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
     }
 }

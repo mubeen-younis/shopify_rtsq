@@ -97,17 +97,8 @@ class PriorityCompileQuotes extends LtlCompileQuotes
             'maxWeightPerHandlingUnit' => isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit']) ? self::$quoteSettings['max_weight_per_handling_unit'] : '',
         ];
 
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $requestData['shipmentWeekDays'] = self::$shipDays;
-        }
-
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        /*Added this to replace quote settings offset days with product level offset days*/
-        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
-        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
-
-        $requestData = array_merge($requestData, $cutOffDetails);
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
 
         Log::info('Priority Quotes Request ' . jsonEncode($requestData));
 
@@ -204,27 +195,6 @@ class PriorityCompileQuotes extends LtlCompileQuotes
         }
 
         return $packedItemsInBoxes;
-    }
-
-    /**
-     * If the user has selected all days of the week, then set the variable  to true. Otherwise, set the
-     * variable  to the days of the week the user has selected, and if the user has selected any days of the week,
-     * set the variable  to false.
-     */
-    public static function whatDaysStoreShipOrder()
-    {
-
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
     }
 
     /**
