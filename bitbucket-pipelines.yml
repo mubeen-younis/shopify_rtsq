@@ -21,7 +21,7 @@ pipelines:
                 MODE: 'command'
                 COMMAND: '/home/eniture/public_html/real-time-shipping-quotes-api/remote-script.sh'
 
-    sync-p-mark-legacy-app:
+    offset-days-product-level:
       - step:
           caches:
             - composer

@@ -372,40 +372,42 @@ trait ProvidersHelperTrait
         return $offsetDays;
     }
 
-
     /**
      * @param $cutOffDetails
      * @param $productLevelOffsetDays
      * @return mixed
      */
-    public static function shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays)
+    public static function shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays, $settings = [])
     {
         if (!empty($cutOffDetails) && $productLevelOffsetDays > 0) {
+            $cutOffDetails['modifyShipmentDateTime'] = isset($settings['delivery_estimate_options']) && $settings['delivery_estimate_options'] != "1";
             $cutOffDetails['shipmentOffsetDays'] = $productLevelOffsetDays;
         }
         return $cutOffDetails;
     }
-
 
     /**
      * @param $settings
      * @param $storeDateTime
      * @return array
      */
-    public static function getShipDateTime($settings, $storeDateTime)
+    public static function getShipDateTime($settings, $storeDateTime): array
     {
         $cutOffTime = !empty($settings['order_cut_off_time']) ? $settings['order_cut_off_time'] : '';
         $fulfillmentOffsetDays = $settings['fulfillment_offset_days'] ?? null;
-        $modifyShipmentDateTime = !empty($fulfillmentOffsetDays) ? 1 : (!empty($cutOffTime) ? 1 : 0);
-        $shipOrderDays = (isset($settings['all_week_days_select']) && $settings['all_week_days_select']) || isset($settings['week_days']) && !empty($settings['week_days']);
 
-        $shipDateTimeInfo = [
-            'modifyShipmentDateTime' => $modifyShipmentDateTime || $shipOrderDays,
+        $deliveryEstimatesEnabled = isset($settings['delivery_estimate_options']) && $settings['delivery_estimate_options'] != "1";
+        $allWeekDaysNotSelected = isset($settings['all_week_days_select']) && !$settings['all_week_days_select'];
+        $modifyShipmentDateTime = !$deliveryEstimatesEnabled ? 0 :
+            (!empty($fulfillmentOffsetDays) || !empty($cutOffTime) || $allWeekDaysNotSelected ? 1 : 0);
+
+        return [
+            'modifyShipmentDateTime' => $modifyShipmentDateTime,
             'OrderCutoffTime' => $cutOffTime,
             'shipmentOffsetDays' => $fulfillmentOffsetDays,
             'storeDateTime' => $storeDateTime
         ];
-        return $shipDateTimeInfo;
+
 
     }
 

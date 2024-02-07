@@ -258,9 +258,9 @@ class ExportProducts
     {
         $variantDbDetail = $variantsDbDetail->where('variant_id', $variant['id'])
             ->where('source_product_id', $variant['product_id'])->first() ?? [];
-
+        
         $additionalSettings = [];
-        if (!blank($variantDbDetail['settings'])) {
+        if (isset($variantDbDetail['settings']) && !blank($variantDbDetail['settings'])) {
             $additionalSettings = jsonDecode($variantDbDetail['settings'], true);
         }
 

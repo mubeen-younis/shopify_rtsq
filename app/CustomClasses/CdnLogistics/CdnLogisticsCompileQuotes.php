@@ -82,20 +82,8 @@ class CdnLogisticsCompileQuotes extends LtlCompileQuotes
             'serverName' => self::$shop,
         );
 
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $requestData['shipmentWeekDays'] = self::$shipDays;
-        }
-        
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-
-        /*Added this condition to replace product level offset days with quote settings offset days*/
-        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
-        if (!empty($cutOffDetails) && $productLevelOffsetDays > 0) {
-            $cutOffDetails['shipmentOffsetDays'] = $productLevelOffsetDays;
-        }
-
-        $requestData = array_merge($requestData, $cutOffDetails);
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
     }
@@ -169,25 +157,6 @@ class CdnLogisticsCompileQuotes extends LtlCompileQuotes
         $wsItemInfo['handlingUnitDetails'] = $packedItemsInBoxes;
         return $wsItemInfo;
     }
-
-
-    /**
-     * Sets What days you want to ship
-     * @return void
-     */
-    public static function whatDaysStoreShipOrder()
-    {
-
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
-    }
+    
 
 }

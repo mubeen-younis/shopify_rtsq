@@ -84,17 +84,10 @@ class EchoCompileQuotes extends LtlCompileQuotes
             'requestKey' => md5(time()),
             'serverName' => self::$shop,
         ];
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $requestData['shipmentWeekDays'] = self::$shipDays;
-        }
 
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        /*Added this condition to replace product level offset days with quote settings offset days*/
-        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
-        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
 
-        $requestData = array_merge($requestData, $cutOffDetails);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
 
@@ -192,11 +185,8 @@ class EchoCompileQuotes extends LtlCompileQuotes
             case 'usa':
                 $countryCode = 'US';
                 break;
-            case 'can':
-                $countryCode = 'CA';
-                break;
-                break;
             case 'canada':
+            case 'can':
                 $countryCode = 'CA';
                 break;
             default:
@@ -205,33 +195,5 @@ class EchoCompileQuotes extends LtlCompileQuotes
         }
         return $countryCode;
     }
-
-    /**
-     * @return void
-     */
-    public static function whatDaysStoreShipOrder()
-    {
-
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
-    }
-
-
-    /**
-     * @param $settings
-     * @return array
-     */
-    public static function getShipDateTime($settings)
-    {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
-    }
+    
 }

@@ -60,7 +60,7 @@ class FedexCompileQuotes extends LtlCompileQuotes
             (isset(self::$quoteSettings['fedex_freight_economy_htm']) && self::$quoteSettings['fedex_freight_economy_htm']) ||
             (isset(self::$quoteSettings['fedex_freight_priority_htm']) && self::$quoteSettings['fedex_freight_priority_htm']);
 
-        $data = array(
+        $requestData = array(
             'requestKey' => md5(time()),
             'carrierName' => 'fedex',
             'carrier_mode' => 'pro',
@@ -104,31 +104,23 @@ class FedexCompileQuotes extends LtlCompileQuotes
             'holdAtTerminal' => $holdAtTerminal
         );
 
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $data['shipmentWeekDays'] = self::$shipDays;
-        }
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
 
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-
-        /*Added this condition to replace product level offset days with quote settings offset days*/
-        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
-        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
-
-        $data = array_merge($data, $cutOffDetails);
         if (isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit'])) {
-            $data['handlingUnitWeight'] = self::$quoteSettings['weight_of_handling_unit'];
+            $requestData['handlingUnitWeight'] = self::$quoteSettings['weight_of_handling_unit'];
         }
         if (isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit'])) {
-            $data['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
+            $requestData['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
         }
 
         $discountEnable = (isset(self::$quoteSettings['account_discount']) && self::$quoteSettings['account_discount'] == 2) ? 1 : 0;
         $percentDiscount = isset(self::$quoteSettings['incentive_discount_percentage']) ? self::$quoteSettings['incentive_discount_percentage'] : '';
+
         if ($discountEnable == 1 && !blank($percentDiscount)) {
-            $data['percentDiscount'] = $percentDiscount;
+            $requestData['percentDiscount'] = $percentDiscount;
         }
-        return CarrierProviders::getRequestArray($endPoint, $data, []);
+        return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
 
     }
@@ -242,32 +234,5 @@ class FedexCompileQuotes extends LtlCompileQuotes
         }
         return false;
     }
-
-
-    /**
-     * @param $settings
-     * @return array
-     */
-    public static function getShipDateTime($settings): array
-    {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
-    }
     
-    /**
-     * @return void
-     */
-    public static function whatDaysStoreShipOrder()
-    {
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
-    }
 }

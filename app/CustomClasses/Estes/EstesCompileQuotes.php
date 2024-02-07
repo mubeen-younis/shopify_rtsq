@@ -94,16 +94,9 @@ class EstesCompileQuotes extends LtlCompileQuotes
 
             'holdAtTerminal' => self::$quoteSettings['hold_at_terminal'] ?? false
         );
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false && self::$quoteSettings['delivery_estimate_options'] != 1) {
-            $requestData['shipmentWeekDays'] = self::$shipDays;
-        }
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        /*Added this condition to replace product level offset days with quote settings offset days*/
-        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
-        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
 
-        $requestData = array_merge($requestData, $cutOffDetails);
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
     }
@@ -193,35 +186,5 @@ class EstesCompileQuotes extends LtlCompileQuotes
         $wsItemInfo['handlingUnitDetails']['wsHandlingUnit'][0]['lineItemDetails']['wsLineItem'] = $packedItemsInBoxes;
         return $wsItemInfo;
     }
-
-    /**
-     * Sets SHip days of orders
-     * @return void
-     */
-    public static function whatDaysStoreShipOrder()
-    {
-
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
-    }
-
-
-    /**
-     * Get Store Datetime
-     * @param $settings
-     * @return array
-     */
-    public static function getShipDateTime($settings): array
-    {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
-    }
+    
 }

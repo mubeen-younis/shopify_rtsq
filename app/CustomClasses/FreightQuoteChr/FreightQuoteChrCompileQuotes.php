@@ -115,18 +115,8 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
             $requestData['quoteLTLAboveThreshold'] = isset(self::$quoteSettings['quote_ltl_above_threshold']) && self::$quoteSettings['quote_ltl_above_threshold'] ? '1' : '0';
         }
 
-        self::whatDaysStoreShipOrder();
-
-        if (self::$shipAllDays === false) {
-            $requestData['shipmentWeekDays'] = self::$shipDays;
-        }
-
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        /*Added this condition to replace product level offset days with quote settings offset days*/
-        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
-        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
-
-        $requestData = array_merge($requestData, $cutOffDetails);
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
 
         if (isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit'])) {
             $requestData['handlingUnitWeight'] = self::$quoteSettings['weight_of_handling_unit'];
@@ -234,27 +224,7 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
 
         return $packedItemsInBoxes;
     }
-
-    /**
-     * If the user has selected all days of the week, then set the variable  to true.
-     * Otherwise, set the variable  to the days of the week the user has selected, and if the
-     * user has selected any days of the week, set the variable to false.
-     */
-    public static function whatDaysStoreShipOrder()
-    {
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
-    }
-
+    
 
     /**
      * @param $enabledCarriers

@@ -119,17 +119,10 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
             $requestData['prefferedCurrency'] = self::$currency; //'USD';
             $requestData['includeDeclaredValue'] = 1;
         }
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $requestData['shipmentWeekDays'] = self::$shipDays;
-        }
 
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        /*Added this condition to replace product level offset days with quote settings offset days*/
-        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
-        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
-
-        $requestData = array_merge($requestData, $cutOffDetails);
+        // Added this block of code for cutoff time and delivery estimates functionality
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForSmall($itemsArr, $requestData);
         /*
          * For Smart post Request*/
         $selectedServcies = self::getServicesArray(array('origin_country' => $requestData['senderCountry'], 'destination_country' => $requestData['receiverCountry']));
@@ -158,25 +151,6 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
         return self::getRequestByTypes($requestData, $endPoint);
 
 
-    }
-
-
-    /**
-     * @return void
-     */
-    public static function whatDaysStoreShipOrder()
-    {
-
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
     }
 
 
@@ -393,17 +367,10 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
         return $requestData;
     }
 
-
     /**
-     * @param $settings
-     * @return array
+     * @param $country
+     * @return string
      */
-    public static function getShipDateTime($settings): array
-    {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
-    }
-
     public static function getCountryCode($country): string
     {
         $country = strtolower($country);
@@ -411,10 +378,8 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
             case 'usa':
                 $countryCode = 'US';
                 break;
-            case 'can':
-                $countryCode = 'CA';
-                break;
             case 'canada':
+            case 'can':
                 $countryCode = 'CA';
                 break;
             default:

@@ -53,7 +53,7 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
         self::$insideDeliveryAsOption = !empty(self::$quoteSettings) &&
         self::$quoteSettings['inside_delivery_as_option'] ? true : false;
         $endPoint = self::$protocol . Endpoints::getCentralTransportEndpoint();
-        $data = array(
+        $requestData = array(
             'accessCode' => $connectionSettings['access_code'] ?? '',
             'customerNumber' => $connectionSettings['customer_number'] ?? '',
             'dont_auth' => '1',
@@ -79,28 +79,18 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
             'serverName' => self::$shop,
         );
 
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $data['shipmentWeekDays'] = self::$shipDays;
-        }
-
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-
-        /*Added this condition to replace product level offset days with quote settings offset days*/
-        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
-        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
-
-        $data = array_merge($data, $cutOffDetails);
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
 
         if (isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit'])) {
-            $data['handlingUnitWeight'] = self::$quoteSettings['weight_of_handling_unit'];
+            $requestData['handlingUnitWeight'] = self::$quoteSettings['weight_of_handling_unit'];
         }
         if (isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit'])) {
-            $data['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
+            $requestData['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
         }
 
-        Log::info('Central Transport Request ' . jsonEncode($data));
-        return CarrierProviders::getRequestArray($endPoint, $data, []);
+        Log::info('Central Transport Request ' . jsonEncode($requestData));
+        return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
 
     }
@@ -211,35 +201,6 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
         }
         return $countryCode;
     }
-
-
-    /**
-     * @param $settings
-     * @return array
-     */
-    public static function getShipDateTime($settings): array
-    {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
-    }
-
-
-    /**
-     * @return void
-     */
-    public static function whatDaysStoreShipOrder()
-    {
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
-    }
-
+    
 
 }

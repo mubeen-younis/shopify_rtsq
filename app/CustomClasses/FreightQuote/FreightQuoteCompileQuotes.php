@@ -25,7 +25,7 @@ class FreightQuoteCompileQuotes extends LtlCompileQuotes
      * @param $objectData
      * @return array
      */
-    public function getQuotesRequest($settings, $objectData)
+    public function getQuotesRequest($settings, $objectData): array
     {
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
@@ -42,6 +42,12 @@ class FreightQuoteCompileQuotes extends LtlCompileQuotes
     }
 
 
+    /**
+     * @param $settings
+     * @param $items
+     * @param $locId
+     * @return array
+     */
     public static function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? '';
@@ -79,18 +85,10 @@ class FreightQuoteCompileQuotes extends LtlCompileQuotes
             'requestKey' => md5(time()),
             'serverName' => self::$shop,
         ];
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $requestData['shipmentWeekDays'] = self::$shipDays;
-        }
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        /*Added this condition to replace product level offset days with quote settings offset days*/
-        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
-        if (!empty($cutOffDetails) && $productLevelOffsetDays > 0) {
-            $cutOffDetails['shipmentOffsetDays'] = $productLevelOffsetDays;
-        }
 
-        $requestData = array_merge($requestData, $cutOffDetails);
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
+
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
 
@@ -117,7 +115,7 @@ class FreightQuoteCompileQuotes extends LtlCompileQuotes
     }
 
     /**
-     * Returns COmmodity Details
+     * Returns Commodity Details
      * @param $items
      * @param $locId
      * @return array
@@ -176,23 +174,5 @@ class FreightQuoteCompileQuotes extends LtlCompileQuotes
         return $packedItemsInBoxes;
     }
 
-
-    /**
-     * @return void
-     */
-    public static function whatDaysStoreShipOrder()
-    {
-
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
-    }
 
 }
