@@ -3,6 +3,8 @@
 namespace App\CustomClasses;
 
 use App\Constants\Constant;
+use App\Http\Traits\ProvidersHelperTrait;
+use Illuminate\Support\Facades\Log;
 
 class SmallCompileQuotes
 {
@@ -85,6 +87,69 @@ class SmallCompileQuotes
         self::$packagingEnabled = $objectData['packagingEnabled'] ?? false;
         self::$itemsPackaging = $objectData['itemsPackaging'] ?? [];
         self::$packagingDisabledMode = $objectData['installedAddons']['sbs']['sbs_disabled_mode'] ?? Constant::DEF_PKGING_MODE_SBS_DISABLED;
+
+    }
+
+    /**
+     * @param $itemsArr
+     * @param $requestData
+     * @return mixed
+     */
+    public static function setCutOffDetailsForSmall($itemsArr, $requestData)
+    {
+        try {
+            // Added this block of code for cutoff time and delivery estimates functionality
+            if (isset(self::$quoteSettings['delivery_estimate_options']) && self::$quoteSettings['delivery_estimate_options'] != "1") {
+
+                self::whatDaysStoreShipOrder();
+                if (self::$shipAllDays === false) {
+                    $requestData['shipmentWeekDays'] = self::$shipDays;
+                }
+
+                $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+                /*Added this to replace quote settings offset days with product level offset days*/
+                $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
+                $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays, self::$quoteSettings);
+
+
+                $requestData = array_merge($requestData, $cutOffDetails);
+            }
+
+            return $requestData;
+
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on setting Small cutoff details ' . jsonEncode(getExceptionLogArr($exception)));
+            return $requestData;
+        }
+
+    }
+
+    /**
+     * @return void
+     */
+    public static function whatDaysStoreShipOrder()
+    {
+
+        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
+            self::$shipAllDays = true;
+        } else {
+            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
+            if (!blank(self::$shipDays)) {
+                self::$shipAllDays = false;
+            } else {
+                self::$shipAllDays = true;
+            }
+        }
+    }
+
+    /**
+     * Gets Ship Date Time
+     * @param $settings
+     * @return array
+     */
+    public static function getShipDateTime($settings)
+    {
+        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
 
     }
 
