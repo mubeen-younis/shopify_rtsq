@@ -54,7 +54,7 @@ class XPOCompileQuotes extends LtlCompileQuotes
         self::$insideDeliveryAsOption = !empty(self::$quoteSettings) &&
         self::$quoteSettings['inside_delivery_as_option'] ? true : false;
         $endPoint = self::$protocol . Endpoints::getXPOEndpoint();
-        $data = array(
+        $requestData = array(
             'UserName' => $connectionSettings['username'],
             'Password' => $connectionSettings['password'],
             'CUSTNMBR' => $connectionSettings['customer_account_number'],
@@ -84,32 +84,23 @@ class XPOCompileQuotes extends LtlCompileQuotes
         );
 
         if (!empty($connectionSettings['api_key'])) {
-            $data['basicAccessToken'] = $connectionSettings['api_key'];
-            $data['xpoApiVersion'] = '1.0';
+            $requestData['basicAccessToken'] = $connectionSettings['api_key'];
+            $requestData['xpoApiVersion'] = '1.0';
 
         }
 
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $data['shipmentWeekDays'] = self::$shipDays;
-        }
-
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        /*Added this to replace quote settings offset days with product level offset days*/
-        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
-        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
-
-        $data = array_merge($data, $cutOffDetails);
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
 
         if (isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit'])) {
-            $data['handlingUnitWeight'] = self::$quoteSettings['weight_of_handling_unit'];
+            $requestData['handlingUnitWeight'] = self::$quoteSettings['weight_of_handling_unit'];
         }
         if (isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit'])) {
-            $data['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
+            $requestData['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
         }
 
-        Log::info('XPO Request ' . jsonEncode($data));
-        return CarrierProviders::getRequestArray($endPoint, $data, []);
+        Log::info('XPO Request ' . jsonEncode($requestData));
+        return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
 
     }
@@ -208,14 +199,12 @@ class XPOCompileQuotes extends LtlCompileQuotes
      * @param $country
      * @return string
      */
-    public static function getCountryCode($country)
+    public static function getCountryCode($country): string
     {
         $country = strtolower($country);
         switch ($country) {
-            case 'can':
-                $countryCode = 'CA';
-                break;
             case 'canada':
+            case 'can':
                 $countryCode = 'CA';
                 break;
             default:
@@ -224,35 +213,5 @@ class XPOCompileQuotes extends LtlCompileQuotes
         }
         return $countryCode;
     }
-
-
-    /**
-     * @param $settings
-     * @return array
-     */
-    public static function getShipDateTime($settings): array
-    {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
-    }
-
-
-    /**
-     * @return void
-     */
-    public static function whatDaysStoreShipOrder()
-    {
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
-    }
-
 
 }
