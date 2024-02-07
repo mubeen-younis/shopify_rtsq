@@ -85,7 +85,6 @@ class QuoteController extends Controller
         $this->shop = $this->requestPayload['shop'];
         $this->shopId = Store::getStoreIdFromShop($this->shop);
         $this->currency = $this->requestPayload['rate']['currency'] ?? 'USD';
-        Log::info('Quoting request currency ' . $this->currency);
 
         // If No Store Found
         if (blank($this->shopId)) {
@@ -252,7 +251,7 @@ class QuoteController extends Controller
     public function setPackagingEnabled()
     {
         $sbsDetails = StoreAddons::getSbsAddonDetails($this->shopId);
-        
+
         $this->installedAddons['sbs'] = $sbsDetails;
 
         if (blank($sbsDetails)) {
