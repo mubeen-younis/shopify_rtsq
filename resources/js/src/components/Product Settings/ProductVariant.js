@@ -36,7 +36,7 @@ function VariantComponent({
             Fulfillment offset days{" "}
             <Tooltip
                 preferredPosition="mostSpace"
-                content="These settings will work when the Delivery Estimate feature is enabled."
+                content="This setting will work when the Delivery Estimate feature is enabled."
             >
                 <Button plain> [ ? ]</Button>
             </Tooltip>
