@@ -15,6 +15,8 @@ import DomesticServices from "./Services/DomesticServices";
 import InternationalServices from "./Services/InternationalServices";
 import OneRateServices from "./Services/OneRateServices";
 import { nonNegaiveValue, percentageValue } from "../../../utils/helper";
+import DeliveryEstimateOptions from "../../DeliveryEstimateOptions";
+import CutOffTime from "../../CutOffTime";
 
 export const markups = {
     GROUND_HOME_DELIVERY_mark: "",
@@ -201,121 +203,16 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                     </Card.Section>
                 </Layout.AnnotatedSection>
 
-                <Layout.AnnotatedSection title="Delivery estimate options">
-                    <Card.Section>
-                        <FormLayout>
-                            <RadioButton
-                                label="Don't display delivery estimates"
-                                name="delivery_estimate_options"
-                                id={1}
-                                checked={state?.delivery_estimate_options === 1}
-                                onChange={(checked, val) => {
-                                    handleChange(
-                                        val,
-                                        "delivery_estimate_options"
-                                    );
-                                    handleChange("", "order_cut_off_time");
-                                    handleChange("", "fulfillment_offset_days");
-                                }}
-                            />
-                        </FormLayout>
+                <DeliveryEstimateOptions
+                    state={state}
+                    handleChange={handleChange}
+                />
 
-                        <FormLayout>
-                            <RadioButton
-                                label="Display estimated number of days"
-                                name="delivery_estimate_options"
-                                id={2}
-                                checked={state?.delivery_estimate_options === 2}
-                                onChange={(checked, val) =>
-                                    handleChange(
-                                        val,
-                                        "delivery_estimate_options"
-                                    )
-                                }
-                            />
-                        </FormLayout>
-
-                        <FormLayout>
-                            <RadioButton
-                                label="Display estimated delivery date"
-                                name="delivery_estimate_options"
-                                id={3}
-                                checked={state?.delivery_estimate_options === 3}
-                                onChange={(checked, val) =>
-                                    handleChange(
-                                        val,
-                                        "delivery_estimate_options"
-                                    )
-                                }
-                            />
-                        </FormLayout>
-                    </Card.Section>
-                </Layout.AnnotatedSection>
-
-                <Layout.AnnotatedSection title="Cut off time & ship date offset">
-                    <Card.Section>
-                        <FormLayout>
-                            <TextField
-                                label="Order cut off time"
-                                type="time"
-                                helpText="Enter the cut off time (e.g. 2:00) for orders. Orders placed after this time will
-							be quoted as shipping the next business day."
-                                value={state?.order_cut_off_time}
-                                onChange={(val) =>
-                                    handleChange(val, "order_cut_off_time")
-                                }
-                                disabled={
-                                    state?.delivery_estimate_options === 1 ||
-                                    false
-                                }
-                            />
-                        </FormLayout>
-                        <br />
-                        <FormLayout>
-                            <TextField
-                                label="Fulfillment offset days"
-                                type="text"
-                                helpText="The number of days the ship date needs to be moved to allow for the processing of
-							the order."
-                                placeholder="Fulfillment offset days, e.g. 2"
-                                value={state?.fulfillment_offset_days}
-                                min={1}
-                                max={8}
-                                onChange={(val) => {
-                                    if (nonNegaiveValue(val))
-                                        handleChange(
-                                            val,
-                                            "fulfillment_offset_days"
-                                        );
-                                }}
-                                disabled={
-                                    state?.delivery_estimate_options === 1 ||
-                                    false
-                                }
-                            />
-
-                            <Stack vertical>
-                                <Stack.Item>
-                                    <label className="Polaris-Label__Text">
-                                        What days do you ship orders?
-                                    </label>
-                                </Stack.Item>
-                                <Stack.Item>
-                                    <Stack>
-                                        <Checkbox
-                                            label="Select all"
-                                            checked={state.all_week_days_select}
-                                            onChange={(checked) =>
-                                                selectAllWeekDays(checked)
-                                            }
-                                        />
-                                        {weekDaysMarkup()}
-                                    </Stack>
-                                </Stack.Item>
-                            </Stack>
-                        </FormLayout>
-                    </Card.Section>
-                </Layout.AnnotatedSection>
+                <CutOffTime
+                    state={state}
+                    handleChange={handleChange}
+                    setQuoteSettingsState={setQuoteSettingsState}
+                />
 
                 <Layout.AnnotatedSection title="Ground transit time restrictions">
                     <Card.Section>

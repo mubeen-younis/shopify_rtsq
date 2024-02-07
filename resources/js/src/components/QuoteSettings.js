@@ -48,12 +48,11 @@ function Settings(props) {
                 : {};
 
             setQuoteSettingsState((prevState) => ({
-                ...prevState,
                 ...quoteSettings,
                 ...settings,
             }));
 
-            toggleRatingText(quoteSettings.rating_method);
+            toggleRatingText(quoteSettings?.rating_method);
         }
     }, [dispatch, shopOrigin, quoteSettings, toggleRatingText, props.slug]);
 

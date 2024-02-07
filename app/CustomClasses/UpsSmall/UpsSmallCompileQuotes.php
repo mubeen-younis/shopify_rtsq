@@ -107,6 +107,7 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
         $requestData = array_merge($requestData, $lineItems);
 
         $requestData['product_insurance_active'] = self::$insuranceEnabled ?? false;
+
         if (self::$insuranceEnabled) {
             $requestData['includeInsuranceValue'] = 1;
             $requestData['prefferedCurrency'] = self::$currency; //'USD';
@@ -114,23 +115,14 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
         }
 
 
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $requestData['shipmentWeekDays'] = self::$shipDays;
-        }
-
         if (!self::$packagingEnabled) {
             $requestData['packagesType'] = self::$packagingDisabledMode;
         }
 
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        // Added this block of code for cutoff time and delivery estimates functionality
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForSmall($itemsArr, $requestData);
 
-        /*Added this to replace quote settings offset days with product level offset days*/
-        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
-        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
-        
-
-        $requestData = array_merge($requestData, $cutOffDetails);
         $activeServices = self::getActiveServices($requestData);
         $requestData = array_merge($requestData, $activeServices);
         Log::info('UPS Small request data before http build' . jsonEncode($requestData));
@@ -158,25 +150,6 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
             $cred['ups_small_pkg_account_number'] = self::$connectionSettings['account_number'] ?? '';
         }
         return $cred;
-    }
-
-
-    /**
-     * @return void
-     */
-    public static function whatDaysStoreShipOrder()
-    {
-
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
     }
 
 
@@ -356,17 +329,6 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
                 'monetary_value' => '10',
                 'maximum_list_size' => '1',
                 'saturday_delivery_info_request_indicator' => '1'];
-    }
-
-
-    /**
-     * @param $settings
-     * @return array
-     */
-    public static function getShipDateTime($settings)
-    {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
     }
 
 

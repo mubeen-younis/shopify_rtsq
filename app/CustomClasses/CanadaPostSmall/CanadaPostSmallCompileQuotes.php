@@ -126,22 +126,15 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
             $requestData['includeDeclaredValue'] = 1;
         }
 
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $requestData['shipmentWeekDays'] = self::$shipDays;
-        }
 
         if (!self::$packagingEnabled) {
             $requestData['packagesType'] = self::$packagingDisabledMode;
         }
 
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
+        // Added this block of code for cutoff time and delivery estimates functionality
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForSmall($itemsArr, $requestData);
 
-        /*Added this to replace quote settings offset days with product level offset days*/
-        $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
-        $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays);
-
-        $requestData = array_merge($requestData, $cutOffDetails);
 
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
@@ -163,26 +156,6 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         return $cred;
     }
 
-    /**
-     * If the user has selected all days of the week, then set the variable  to true. Otherwise, set the
-     * variable  to the days of the week selected by the user. If the user has selected no days of the week, then
-     * set the variable  to true.
-     */
-    public static function whatDaysStoreShipOrder()
-    {
-
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
-    }
 
     /**
      * It takes an array of items, and returns an array of items
@@ -299,27 +272,11 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         return $sum;
     }
 
-    /**
-     * If the origin and destination countries are the same, return the domestic services array, otherwise return the
-     * international services array
-     *
-     * @param originDestination
-     *
-     * @return An array of services.
-     */
-    public static function getServicesArray($originDestination)
-    {
-        $activeServices = ($originDestination['origin_country'] == $originDestination['destination_country']) ? (!empty(self::$quoteSettings['services']['domestic']) ? self::$quoteSettings['services']['domestic'] : []) : (!empty(self::$quoteSettings['services']['international']) ? self::$quoteSettings['services']['international'] : []);
-
-        return $activeServices;
-    }
 
     /**
-     * If the package is hazardous, add the accessorial 'DANGEROUS_GOODS' to the array of accessorials.
-     *
-     * @return An array of strings.
+     * @return array
      */
-    public static function getAccessorials()
+    public static function getAccessorials(): array
     {
         $accessorials = [];
 
@@ -329,31 +286,14 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
 
         return $accessorials;
     }
-
+    
     /**
-     * If the storeDateTime is not set, then use the current date and time, otherwise use the storeDateTime.
-     *
-     * @param settings This is the settings array that is passed to the provider.
-     *
-     * @return The return value is the date and time of the shipment.
-     */
-    public static function getShipDateTime($settings)
-    {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-    }
-
-    /**
-     * It takes a state name and returns the state code
-     *
-     * @param state The state you want to get the code for.
-     *
-     * @return The state code for the state passed in.
+     * @param $state
+     * @return string
      */
     public static function getStateCode($state)
     {
-        $stateCode = $state;
         $state = strtolower($state);
-
         switch ($state) {
             case 'nsw':
                 $stateCode = 'NS';
@@ -378,10 +318,10 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         return $stateCode;
     }
 
+
     /**
-     * If the location is hazardous, set the isHazardous flag to true, otherwise set it to false.
-     *
-     * @param locationInfo array
+     * @param $locationInfo
+     * @return void
      */
     public static function setHazardousFlag($locationInfo)
     {
