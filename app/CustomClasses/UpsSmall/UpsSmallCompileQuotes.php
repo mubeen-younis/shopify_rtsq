@@ -330,7 +330,7 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
                 'maximum_list_size' => '1',
                 'saturday_delivery_info_request_indicator' => '1'];
     }
-    
+
 
     public static function getStateCode($state)
     {
