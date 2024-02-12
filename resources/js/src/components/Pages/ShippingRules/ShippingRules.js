@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import {
     Card,
-    CheckshippingRule,
     Stack,
-    TextField,
     FormLayout,
     Button,
-    TextStyle,
     DataTable,
     Loading,
     Page,
@@ -19,7 +16,6 @@ import axios from "../../../index";
 import AddShippingRule from "./AddShippingRule";
 import {
     getShippingRules,
-    saveShippingRulesSettings,
     toggleShippingRulesAvailability,
 } from "../../../Actions/ShippingRulesAction";
 
@@ -28,7 +24,6 @@ const rowTypes = ["text", "numeric", "numeric", "text", "text"];
 const headings = ["Rule Name", "Type", "Filters", "Available", "Action"];
 
 const ShippingRules = () => {
-    const [state, setState] = useState(STATES.shippingRuleSizesSettings);
     const [shippingRuleState, setShippingRuleState] = useState(
         STATES.shippingRules
     );
@@ -131,6 +126,7 @@ const ShippingRules = () => {
             surcharge: "Surcharge",
             discount: "Discount",
             overriderates: "Override Rates",
+            showcheapest: "Show Cheapest Rates",
         };
 
         return formattedNames[rule_type] ?? "";
