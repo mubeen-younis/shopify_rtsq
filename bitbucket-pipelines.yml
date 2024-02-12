@@ -21,7 +21,7 @@ pipelines:
                 MODE: 'command'
                 COMMAND: '/home/eniture/public_html/real-time-shipping-quotes-api/remote-script.sh'
 
-    cheapest-rates:
+    offset-days-product-level:
       - step:
           caches:
             - composer

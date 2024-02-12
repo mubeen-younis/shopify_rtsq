@@ -36,12 +36,17 @@ class ProductLocation
 
 
         foreach ($items as $item) {
-            $productSettings = optional(collect(ProductSettings::getProductVariant($item['product_id'], $item['variant_id']))->except(['settings',
-                'created_at',
+            $productSettings = optional(collect(ProductSettings::getProductVariant($item['product_id'], $item['variant_id']))->except(['created_at',
                 'updated_at', 'store_id', 'name']))->toArray();
+
             if (blank($productSettings)) {
                 continue;
             }
+
+            $additionalSettings = jsonDecode($productSettings['settings'], true);
+            unset($productSettings['settings']);
+            $productSettings['offset_days'] = $additionalSettings['offset_days'] ?? 0;
+
 
             $productSettings['weight'] = removeThousandSeperator($productSettings['weight']);
             $productSettings['length'] = removeThousandSeperator($productSettings['length']);
@@ -117,7 +122,7 @@ class ProductLocation
 
             }
 
-            // Combining shipments product markups wo we can add later
+// Combining shipments product markups wo we can add later
             $groupedItems[$locID]['location_info']['product_markup'] = ProvidersHelperTrait::addProductLevelMarkup($itemDetails['items']);
 
 
@@ -127,6 +132,11 @@ class ProductLocation
     }
 
 
+    /**
+     * @param $items
+     * @param $shop
+     * @return mixed
+     */
     public static function attachTagsWithItems($items, $shop)
     {
         try {
@@ -151,6 +161,10 @@ class ProductLocation
         return $items;
     }
 
+    /**
+     * @param $productSettings
+     * @return false|mixed
+     */
     public static function checkHazardous($productSettings)
     {
         return $productSettings['hazardous_enabled'] ?? false;
@@ -171,6 +185,11 @@ class ProductLocation
         }
     }
 
+    /**
+     * @param $location
+     * @param $destination
+     * @return mixed
+     */
     public function getLocationDistance($location, $destination)
     {
         $distance = GetDistance::findDistance([[
@@ -187,6 +206,11 @@ class ProductLocation
         return $location;
     }
 
+    /**
+     * @param $destination
+     * @param $shopId
+     * @return array
+     */
     public function findNearest($destination, $shopId)
     {
 
@@ -247,6 +271,10 @@ class ProductLocation
 
     }
 
+    /**
+     * @param $itemDetails
+     * @return bool
+     */
     public static function checkLtlItemExists($itemDetails)
     {
 

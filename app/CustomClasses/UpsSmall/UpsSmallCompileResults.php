@@ -126,11 +126,18 @@ class UpsSmallCompileResults extends UpsSmall
 
     }
 
+    /**
+     * @param $rates
+     * @return mixed
+     */
     public function singleShipmentRates($rates)
     {
         return $rates;
     }
 
+    /**
+     * @return array
+     */
     public function multiShipmentRates()
     {
         $shipmentsSum = collect($this->cheapestRateFromShipment)->sum('total_price');
@@ -143,6 +150,16 @@ class UpsSmallCompileResults extends UpsSmall
     }
 
 
+    /**
+     * @param $serviceDetail
+     * @param $serviceCode
+     * @param $ratesResponse
+     * @param $activeServices
+     * @param $locId
+     * @param $originAndItems
+     * @param $boxesFee
+     * @return array
+     */
     public function getServiceDetail($serviceDetail, $serviceCode, $ratesResponse, $activeServices, $locId, $originAndItems, $boxesFee)
     {
 

@@ -42,13 +42,17 @@ class CsvController extends Controller
 
     }
 
+    /**
+     * @param Request $request
+     * @return ResponseFactory|Response
+     */
     public function uploadCsvAndGetHeaders(Request $request)
     {
         $file = $request->file('file');
         $size = $file->getSize();
-        if ($size > 1000000) {
-            return responseContent(arrayOfResponse(true, 'File size must be less then one MB'));
-        }
+//        if ($size > 1000000) {
+//            return responseContent(arrayOfResponse(true, 'File size must be less then one MB'));
+//        }
         $extension = $file->getClientOriginalExtension();
         if ($extension != "csv") {
             return responseContent(arrayOfResponse(true, 'File extension must be .csv'));

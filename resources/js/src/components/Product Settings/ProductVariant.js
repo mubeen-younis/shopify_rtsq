@@ -8,11 +8,12 @@ import {
     Checkbox,
     Button,
     TextField,
+    Tooltip,
 } from "@shopify/polaris";
 import { appBridgeRedirect } from "../../utils/appBridge";
 import SmallBoxSize from "./SmallBoxSize";
 import PalletSettings from "./PalletSettings";
-import { percentageValue } from "../../utils/helper";
+import { nonNegaiveValue, percentageValue } from "../../utils/helper";
 
 function VariantComponent({
     productSettings,
@@ -27,8 +28,20 @@ function VariantComponent({
     params,
     smallBox,
     ltlPallet,
+    isLtlProvEnabled,
 }) {
     const decimalPlaces = "0.001";
+    const offsetLabelToolTip = (
+        <p>
+            Fulfillment offset days{" "}
+            <Tooltip
+                preferredPosition="mostSpace"
+                content="This setting will work when the Delivery Estimate feature is enabled."
+            >
+                <Button plain> [ ? ]</Button>
+            </Tooltip>
+        </p>
+    );
 
     return (
         <Card>
@@ -246,6 +259,21 @@ function VariantComponent({
                         onChange={(val) => {
                             if (percentageValue(val))
                                 onChange(index, "markup", val);
+                        }}
+                    />
+
+                    <TextField
+                        label={offsetLabelToolTip}
+                        type="number"
+                        helpText="The number of days the ship date needs to be moved to allow for the processing of
+                             the order."
+                        placeholder="Fulfillment offset days, e.g. 2"
+                        min={1}
+                        max={8}
+                        value={productSettings?.offset_days}
+                        onChange={(val) => {
+                            if (nonNegaiveValue(val))
+                                onChange(index, "offset_days", val);
                         }}
                     />
                 </FormLayout.Group>

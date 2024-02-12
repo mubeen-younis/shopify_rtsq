@@ -51,9 +51,14 @@ class ImportProducts
         $this->recieverEmail = '';
     }
 
+    /**
+     * @param $uuid
+     * @return true|void
+     */
     public function processCsvImport($uuid)
     {
         ini_set('memory_limit', '-1');
+
         try {
             $importCsvRow = ImportCsvFiles::getRowByUuid($uuid);
             if (blank($importCsvRow)) {
@@ -76,17 +81,24 @@ class ImportProducts
             ImportCsvFiles::updateStatus($uuid);
             Log::info('Products Imported ' . $uuid);
             return true;
+
         } catch (\Exception|\Throwable $exception) {
             Log::info('Products Import Exception: UUID: ' . $uuid . ' Exception  ' . jsonEncode($exception));
             $this->sendImportExceptionMail($exception->getMessage());
         }
     }
 
+    /**
+     * @return void
+     */
     public function setStoreHash()
     {
         $this->storeHash = md5($this->storeUrl);
     }
 
+    /**
+     * @return void
+     */
     public function setDropships()
     {
         $dropshipLocations = Locations::getStoreDropships($this->storeId);
@@ -94,11 +106,17 @@ class ImportProducts
     }
 
 
+    /**
+     * @return void
+     */
     public function setFilePath()
     {
         $this->importCsvFilePath = $this->csvFilesPath . $this->storeHash . '/' . $this->fileName;
     }
 
+    /**
+     * @return false|void
+     */
     public function processFile()
     {
         ini_set("auto_detect_line_endings", true);
@@ -111,9 +129,11 @@ class ImportProducts
         if (count($csvArray) < 1) {
             return false;
         }
+
+        //Gets the mappings of CSV file
         [$skuIndex, $nmfcIndex, $lengthIndex, $widthIndex,
             $heightIndex, $weightIndex, $quoteMethodIndex, $freightClassIndex, $hazardousIndex, $itemShipAsIndex,
-            $allowVerticallyIndex, $insuranceIndex, $markupIndex
+            $allowVerticallyIndex, $insuranceIndex, $markupIndex, $offsetIndex
         ] = $this->setMappingVariables();
 
         $filteredArrayVal = [];
@@ -135,6 +155,7 @@ class ImportProducts
                 if ($skuIndex != -1) {
                     $filteredArray['sku'] = $this->getIndexValue($line, $skuIndex);
                 }
+
                 if ($nmfcIndex != -1) {
                     $filteredArray['nmfc'] = $this->getIndexValue($line, $nmfcIndex);
                 }
@@ -164,6 +185,7 @@ class ImportProducts
                 if ($freightClassIndex != -1) {
                     $filteredArray['freight_class'] = $this->getIndexValue($line, $freightClassIndex);
                 }
+
                 $dropshippedVariant = $this->checkAndGetDropshippedVaraint($line);
                 if ($dropshippedVariant['is_dropshipped']) {
                     $filteredArray['dropship_enabled'] = 1;
@@ -178,22 +200,35 @@ class ImportProducts
                     $hazardous = trim($this->getIndexValue($line, $hazardousIndex));
                     $filteredArray['hazardous_enabled'] = !empty($hazardous) && $hazardous == 1 ? 1 : 0;
                 }
+
                 if ($itemShipAsIndex != -1) {
                     $itemShipAs = trim($this->getIndexValue($line, $itemShipAsIndex));
                     $filteredArray['item_ship_as'] = !empty($itemShipAs) && $itemShipAs == 1 ? 1 : ($itemShipAs == 2 ? 2 : ($itemShipAs == 3 ? 3 : 0));
                 }
+
                 if ($allowVerticallyIndex != -1) {
                     $allowVertically = trim($this->getIndexValue($line, $allowVerticallyIndex));
                     $filteredArray['allow_vertically'] = !empty($allowVertically) && $allowVertically == 1 ? 1 : 0;
                 }
+
                 if ($insuranceIndex != -1) {
                     $insurance = trim($this->getIndexValue($line, $insuranceIndex));
                     $filteredArray['insurance'] = !empty($insurance) && $insurance == 1 ? 1 : 0;
                 }
+
                 if ($markupIndex != -1) {
                     $markup = trim($this->getIndexValue($line, $markupIndex));
                     $filteredArray['markup'] = !empty($markup) && markupValidate($markup) ? $markup : "";
                 }
+
+                //TODO: We will use that code line (get variant detail from DB) to get the detail of
+                // variant product if we gonna add some more columns to settings json value
+                if ($offsetIndex != -1) {
+                    $offsetDays = trim($this->getIndexValue($line, $offsetIndex));
+                    $filteredArray['settings'] = !empty($offsetDays) ? jsonEncode(['offset_days' => $offsetDays]) : jsonEncode([]);
+                }
+
+
                 $filteredArray['store_id'] = $this->storeId;
                 $filteredArray['updated_at'] = now();
 
@@ -227,9 +262,10 @@ class ImportProducts
         $allowVerticallyIndex = $this->mappings['allow_vertically'] ?? -1;
         $insuranceIndex = $this->mappings['insurance'] ?? -1;
         $markupIndex = $this->mappings['markup'] ?? -1;
+        $offsetIndex = $this->mappings['offset_days'] ?? -1;
         return [$skuIndex, $nmfcIndex, $lengthIndex, $widthIndex,
             $heightIndex, $weightIndex, $quoteMethodIndex, $freightClassIndex, $hazardousIndex, $itemShipAsIndex,
-            $allowVerticallyIndex, $insuranceIndex, $markupIndex
+            $allowVerticallyIndex, $insuranceIndex, $markupIndex, $offsetIndex
         ];
     }
 
@@ -275,6 +311,10 @@ class ImportProducts
         return $line[$valueIndex] ?? null;
     }
 
+    /**
+     * @param $line
+     * @return int[]
+     */
     public function getQuoteMethod($line)
     {
         $quoteMethod = $this->getMappedValue($line, 'quote_method');
@@ -290,7 +330,11 @@ class ImportProducts
 
     }
 
-    public function checkAndGetDropshippedVaraint($line)
+    /**
+     * @param $line
+     * @return array|false[]
+     */
+    public function checkAndGetDropshippedVaraint($line): array
     {
 
         $nickname = $this->getMappedValue($line, 'drop_ship_nickname');
@@ -311,7 +355,15 @@ class ImportProducts
 
     }
 
-    public function addAndGetDropship($nickname, $city, $zip, $state, $country)
+    /**
+     * @param $nickname
+     * @param $city
+     * @param $zip
+     * @param $state
+     * @param $country
+     * @return array
+     */
+    public function addAndGetDropship($nickname, $city, $zip, $state, $country): array
     {
         $dropshipLocation = Locations::saveDropshipFromImportProducts([
             'nickname' => removeUnicodeChars($nickname),
@@ -321,16 +373,23 @@ class ImportProducts
             'country' => removeUnicodeChars($country),
             'store_id' => $this->storeId
         ]);
-        //Adding that entry to existing dropships so we dont have to query again
+        //Adding that entry to existing drop-ships, so we don't have to query again
         $this->dropships->push($dropshipLocation);
         return $dropshipLocation->toArray();
     }
 
+    /**
+     * @return void
+     */
     public function sendConfirmationMail()
     {
         Mail::to($this->recieverEmail)->send(new ImportProductsConfirmationMail());
     }
 
+    /**
+     * @param $exceptionMessage
+     * @return void
+     */
     public function sendImportExceptionMail($exceptionMessage)
     {
         Mail::to($this->recieverEmail)->send(new ImportProductsExceptionMail($exceptionMessage));
@@ -373,6 +432,11 @@ class ImportProducts
         return $heading;
     }
 
+    /**
+     * @param $lower
+     * @param $upper
+     * @return \Generator
+     */
     public static function excelColumnRange($lower, $upper)
     {
         ++$upper;

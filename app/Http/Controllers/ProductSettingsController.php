@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
+use App\Models\InstalledProviders;
 use App\Models\Locations;
 use App\Models\ProductSettings;
 use App\Models\Store;
@@ -32,13 +33,15 @@ class ProductSettingsController extends Controller
         }
         self::getVariantsFromDb($productId, $productVariants);
         $dropshipLocations = Locations::getStoreDropships($storeId);
+        $ltlProviderEnabled = InstalledProviders::isLtlProviderEnabled($storeId);
         return responseContent(arrayOfResponse(false, '', ['variants' => self::$variantsInfo,
             'product_id' => $productId,
             'title' => self::$productTitle,
             'image' => self::$productImage,
             'dropships' => $dropshipLocations,
             'is_sbs_enabled' => $sbsStatus,
-            'is_pallet_enabled' => $palletStatus
+            'is_pallet_enabled' => $palletStatus,
+            'ltl_provider_enabled' => $ltlProviderEnabled
         ]));
 
 
@@ -73,6 +76,11 @@ class ProductSettingsController extends Controller
 
     }
 
+    /**
+     * @param $productId
+     * @param $productVariants
+     * @return void
+     */
     public static function getVariantsFromDb($productId, $productVariants)
     {
         foreach ($productVariants as $variant) {
@@ -104,9 +112,17 @@ class ProductSettingsController extends Controller
             $variantDbInfo['length'] = removeThousandSeperator($variantDbInfo['length']);
             $variantDbInfo['width'] = removeThousandSeperator($variantDbInfo['width']);
             $variantDbInfo['height'] = removeThousandSeperator($variantDbInfo['height']);
+
+            $settings = [];
+            if (!blank($variantDbInfo['settings'])) {
+                $settings = jsonDecode($variantDbInfo['settings'], true);
+            }
+            $variantDbInfo['offset_days'] = $settings['offset_days'] ?? "";
+            unset($variantDbInfo['settings']);
             return $variantDbInfo;
+
         } catch (\Throwable $throwable) {
-            Log::info('Exception on removing thousand seperator ' . jsonEncode(getExceptionLogArr($throwable)));
+            Log::info('Exception on removing thousand separator ' . jsonEncode(getExceptionLogArr($throwable)));
             return $variantDbInfo;
         }
 

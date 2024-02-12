@@ -22,14 +22,24 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
         parent::__construct();
     }
 
-    public static function getQuotesRequest($settings, $objectData)
+    /**
+     * @param $settings
+     * @param $objectData
+     * @return array
+     */
+    public static function getQuotesRequest($settings, $objectData): array
     {
         return (new self())->getQuotesRequestArray($settings, $objectData);
 
     }
 
 
-    public function getQuotesRequestArray($settings, $objectData)
+    /**
+     * @param $settings
+     * @param $objectData
+     * @return array
+     */
+    public function getQuotesRequestArray($settings, $objectData): array
     {
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
@@ -47,7 +57,7 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
      * @param $params
      * @return array
      */
-    public static function getRequest($settings, $items, $locId)
+    public static function getRequest($settings, $items, $locId): array
     {
 
         $itemsArr = $items['items'] ?? [];
@@ -97,6 +107,7 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
         $requestData = array_merge($requestData, $lineItems);
 
         $requestData['product_insurance_active'] = self::$insuranceEnabled ?? false;
+
         if (self::$insuranceEnabled) {
             $requestData['includeInsuranceValue'] = 1;
             $requestData['prefferedCurrency'] = self::$currency; //'USD';
@@ -104,18 +115,14 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
         }
 
 
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $requestData['shipmentWeekDays'] = self::$shipDays;
-        }
-
         if (!self::$packagingEnabled) {
             $requestData['packagesType'] = self::$packagingDisabledMode;
         }
 
+        // Added this block of code for cutoff time and delivery estimates functionality
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForSmall($itemsArr, $requestData);
 
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        $requestData = array_merge($requestData, $cutOffDetails);
         $activeServices = self::getActiveServices($requestData);
         $requestData = array_merge($requestData, $activeServices);
         Log::info('UPS Small request data before http build' . jsonEncode($requestData));
@@ -127,7 +134,7 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
      * Returns credential details for ups
      * @return array|string[]
      */
-    public static function getCredentialDetails()
+    public static function getCredentialDetails(): array
     {
         // -------------Carrier Credentials------------- //
         $cred = [];
@@ -146,23 +153,11 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
     }
 
 
-    public static function whatDaysStoreShipOrder()
-    {
-
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
-    }
-
-
-    public static function getActiveServices($requestData)
+    /**
+     * @param $requestData
+     * @return string[]
+     */
+    public static function getActiveServices($requestData): array
     {
         $originCountry = $requestData['ups_small_pkg_senderCountryCode'];
         $destinationCountry = $requestData['ups_small_pkg_receiver_countryCode'];
@@ -195,7 +190,12 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
     }
 
 
-    public static function getLineItemsAndSetInsuranceDetails($items, $locId)
+    /**
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getLineItemsAndSetInsuranceDetails($items, $locId): array
     {
         if (self::isPackagingExist($locId)) {
             return self::packagedItemsFrom3dBin($locId, $items);
@@ -235,7 +235,11 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
     }
 
 
-    public static function isPackagingExist($locId)
+    /**
+     * @param $locId
+     * @return bool
+     */
+    public static function isPackagingExist($locId): bool
     {
         if (self::$packagingEnabled && (isset(self::$itemsPackaging[$locId]['boxes']) && !blank(self::$itemsPackaging[$locId]['boxes']))) {
             return true;
@@ -244,7 +248,12 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
     }
 
 
-    public static function packagedItemsFrom3dBin($locId, $items)
+    /**
+     * @param $locId
+     * @param $items
+     * @return array
+     */
+    public static function packagedItemsFrom3dBin($locId, $items): array
     {
         self::$shipmentWeight = 0;
         $packedItemsInBoxes = [];
@@ -275,6 +284,11 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
     }
 
 
+    /**
+     * @param $box
+     * @param $items
+     * @return int|mixed
+     */
     public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
     {
         $sum = 0;
@@ -293,6 +307,9 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
     }
 
 
+    /**
+     * @return array
+     */
     public static function getTntDetails()
     {
         return
@@ -315,39 +332,8 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
     }
 
 
-    public static function getServicesArray($originDestination)
-    {
-        $activeServices = ($originDestination['origin_country'] == $originDestination['destination_country']) ? (!empty(self::$quoteSettings['services']['domestic']) ? self::$quoteSettings['services']['domestic'] : []) : (!empty(self::$quoteSettings['services']['international']) ? self::$quoteSettings['services']['international'] : []);
-        return $activeServices;
-    }
-
-
-    public static function getAccessorials()
-    {
-        $accessorials = [];
-        if (self::$isLiftgateEnabled) {
-            $accessorials[] = 'LIFTGATE_DELIVERY';
-        }
-        if (self::$isHazardous) {
-            $accessorials[] = 'DANGEROUS_GOODS';
-        }
-        return $accessorials;
-        /* 'accessorials' => array(
-             'LIFTGATE_DELIVERY',
-         ),*/
-    }
-
-
-    public static function getShipDateTime($settings)
-    {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
-    }
-
-
     public static function getStateCode($state)
     {
-        $stateCode = $state;
         $state = strtolower($state);
         switch ($state) {
             case 'nsw':
@@ -373,6 +359,10 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
     }
 
 
+    /**
+     * @param $locationInfo
+     * @return void
+     */
     public static function setHazardousFlag($locationInfo)
     {
         if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == 1) {

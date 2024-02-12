@@ -13,6 +13,12 @@ class AppLog extends Model
     public $timestamps = false;
 
 
+    /**
+     * @param $searchTerm
+     * @param $limit
+     * @param $sortOrder
+     * @return mixed
+     */
     public static function getLogsDB($searchTerm, $limit = 50, $sortOrder = 'desc')
     {
         $appLogs = AppLog::where('formatted', 'LIKE', "%{$searchTerm}%")

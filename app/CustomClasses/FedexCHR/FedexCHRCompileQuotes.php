@@ -99,36 +99,17 @@ class FedexCHRCompileQuotes extends SmallCompileQuotes
 
         $requestData['includeDeclaredValue'] = self::$insuranceEnabled ?? false;
 
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $requestData['shipmentWeekDays'] = self::$shipDays;
-        }
-
         if (!self::$packagingEnabled) {
             $requestData['packagesType'] = self::$packagingDisabledMode;
         }
 
+        // Added this block of code for cutoff time and delivery estimates functionality
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForSmall($itemsArr, $requestData);
 
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        $requestData = array_merge($requestData, $cutOffDetails);
+
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
-    }
-
-
-    public static function whatDaysStoreShipOrder()
-    {
-
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
     }
 
 
@@ -175,6 +156,10 @@ class FedexCHRCompileQuotes extends SmallCompileQuotes
     }
 
 
+    /**
+     * @param $locId
+     * @return bool
+     */
     public static function isPackagingExist($locId)
     {
         if (self::$packagingEnabled && (isset(self::$itemsPackaging[$locId]['boxes']) && !blank(self::$itemsPackaging[$locId]['boxes']))) {
@@ -184,7 +169,12 @@ class FedexCHRCompileQuotes extends SmallCompileQuotes
     }
 
 
-    public static function packagedItemsFrom3dBin($locId, $items)
+    /**
+     * @param $locId
+     * @param $items
+     * @return array
+     */
+    public static function packagedItemsFrom3dBin($locId, $items): array
     {
         self::$shipmentWeight = 0;
         $wsLineItems = [];
@@ -208,6 +198,11 @@ class FedexCHRCompileQuotes extends SmallCompileQuotes
     }
 
 
+    /**
+     * @param $box
+     * @param $items
+     * @return int|mixed
+     */
     public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
     {
         $sum = 0;
@@ -226,61 +221,12 @@ class FedexCHRCompileQuotes extends SmallCompileQuotes
     }
 
 
-    public static function getTntDetails()
-    {
-        return
-            [
-                'access_key' => self::$connectionSettings['api_access_key'] ?? '',
-                'user_id' => self::$connectionSettings['username'] ?? '',
-                'password' => self::$connectionSettings['password'] ?? '',
-                'weihgt' =>
-                    array(
-                        0 => self::$shipmentWeight,
-                    ),
-                'weihgt_code' => 'LBS',
-                'pickup_date' => '20191108',
-                // todo
-                'total_packages_in_shipment' => '1',
-                'currency_code' => 'USD',
-                'monetary_value' => '10',
-                'maximum_list_size' => '1',
-                'saturday_delivery_info_request_indicator' => '1'];
-    }
-
-
-    public static function getServicesArray($originDestination)
-    {
-        $activeServices = ($originDestination['origin_country'] == $originDestination['destination_country']) ? (!empty(self::$quoteSettings['services']['domestic']) ? self::$quoteSettings['services']['domestic'] : []) : (!empty(self::$quoteSettings['services']['international']) ? self::$quoteSettings['services']['international'] : []);
-        return $activeServices;
-    }
-
-
-    public static function getAccessorials()
-    {
-        $accessorials = [];
-        if (self::$isLiftgateEnabled) {
-            $accessorials[] = 'LIFTGATE_DELIVERY';
-        }
-        if (self::$isHazardous) {
-            $accessorials[] = 'DANGEROUS_GOODS';
-        }
-        return $accessorials;
-        /* 'accessorials' => array(
-             'LIFTGATE_DELIVERY',
-         ),*/
-    }
-
-
-    public static function getShipDateTime($settings)
-    {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
-    }
-
-
+    /**
+     * @param $state
+     * @return string
+     */
     public static function getStateCode($state)
     {
-        $stateCode = $state;
         $state = strtolower($state);
         switch ($state) {
             case 'nsw':
@@ -306,6 +252,10 @@ class FedexCHRCompileQuotes extends SmallCompileQuotes
     }
 
 
+    /**
+     * @param $locationInfo
+     * @return void
+     */
     public static function setHazardousFlag($locationInfo)
     {
         if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == 1) {

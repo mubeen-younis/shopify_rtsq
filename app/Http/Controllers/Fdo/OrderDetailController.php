@@ -63,6 +63,7 @@ class OrderDetailController extends Controller
         $quoteRequestId = $orderWidgetDataDb['store_quote_request_id'] ?? null;
         $this->setQuotesResponse($quoteRequestId);
         $this->setOrderWidgetDetails($orderWidgetDataDb);
+
         if (blank($installedProviderId) && isset($this->orderWidgetData['multi_provider_order_widget'])) {
             $shipmentsData = $this->getMultiProviderOrderWidgetData();
             /////////////////////////////////////
@@ -77,7 +78,7 @@ class OrderDetailController extends Controller
 
     /**
      * @param $orderWidgetDataDb
-     * @return false|void
+     * @return array
      */
     public function setOrderWidgetDetails($orderWidgetDataDb)
     {
@@ -86,12 +87,12 @@ class OrderDetailController extends Controller
         $orderWidgetDataIndex = $orderWidgetDataDb['order_widget_data'] ?? null;
 
         if (blank($orderWidgetDataIndex)) {
-            return false;
+            return [];
         }
 
         $orderWidgetDataIndex = jsonDecode($orderWidgetDataIndex, true);
         $this->checkoutServiceDetails = Arr::except($orderWidgetDataIndex, ['order_widget_details']);
-        $this->orderWidgetData = $orderWidgetDataIndex['order_widget_details'] ?? false;
+        $this->orderWidgetData = $orderWidgetDataIndex['order_widget_details'] ?? [];
 
     }
 

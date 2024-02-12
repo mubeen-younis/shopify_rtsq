@@ -63,6 +63,7 @@ class ExportProducts
         "Dropship Country",
         "Hazmat",
         "Markup",
+        "Offset Days",
         "Ships Alone",
         "Vertical Rotation",
         "Insurance"
@@ -247,10 +248,22 @@ class ExportProducts
 
     }
 
-    public function indexedVariantDetail($variant, $productIdsandTitle, $variantsDbDetail)
+    /**
+     * @param $variant
+     * @param $productIdsandTitle
+     * @param $variantsDbDetail
+     * @return array
+     */
+    public function indexedVariantDetail($variant, $productIdsandTitle, $variantsDbDetail): array
     {
         $variantDbDetail = $variantsDbDetail->where('variant_id', $variant['id'])
             ->where('source_product_id', $variant['product_id'])->first() ?? [];
+        
+        $additionalSettings = [];
+        if (isset($variantDbDetail['settings']) && !blank($variantDbDetail['settings'])) {
+            $additionalSettings = jsonDecode($variantDbDetail['settings'], true);
+        }
+
         $variantProdDet = $this->getTitleIfDefault($variant['product_id'], $productIdsandTitle);
         $variantDetail['product_id'] = 'P' . $variant['product_id'] ?? null;
         $variantDetail['variant_id'] = 'V' . $variant['id'] ?? null;
@@ -282,10 +295,14 @@ class ExportProducts
         $variantDetail['dropship_state'] = $dropshipDetail['state'] ?? null;
         $variantDetail['dropship_country'] = $dropshipDetail['country'] ?? null;
         $variantDetail['hazardous_enabled'] = $variantDbDetail['hazardous_enabled'] ?? 0;
+
         $variantDetail['markup'] = $variantDbDetail['markup'] ?? '';
+        $variantDetail['offset_days'] = $additionalSettings['offset_days'] ?? null;
+
         $variantDetail['ships_alone'] = $variantDbDetail['item_ship_as'] ?? 0;
         $variantDetail['allow_vertically'] = $variantDbDetail['allow_vertically'] ?? 0;
         $variantDetail['insurance'] = $variantDbDetail['insurance'] ?? 0;
+
         return $variantDetail;
     }
 
