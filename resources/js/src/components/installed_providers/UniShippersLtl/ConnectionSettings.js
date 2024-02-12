@@ -16,7 +16,10 @@ import useSubmit from "./../../../Hooks/useSubmit";
 function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
         nickname: "",
-        customer_code: "",
+        client_id: "",
+        uniship_client_secret: "",
+        uniship_username: "",
+        uniship_password: "",
     });
     const [loaderId, setLoaderId] = useState();
     const submitHandler = useSubmit();
@@ -61,17 +64,15 @@ function ConnectionSettinngs() {
     return connectionSettings ? (
         <Fragment>
             <Banner status="info">
-                <b>Note!</b> You must have a freight enabled C.H.Robinson
-                account to use this application. If you do not have one, fill
-                this form to{" "}
+                <b>Note!</b> You must have a Unishippers Freight account to use
+                this application. If you do not have one, click{" "}
                 <a
-                    href="https://www.freightquote.com/"
+                    href="https://www.unishippers.com/request-new-account"
                     target="_blank"
                     rel="noreferrer"
                 >
-                    register online.
+                    here to access the new account request form.
                 </a>
-                .
             </Banner>
             <br />
             <div className={"row align-items-center mt-3"}>
@@ -100,15 +101,47 @@ function ConnectionSettinngs() {
                     />
 
                     <TextField
-                        value={settingsState.customer_code}
+                        value={settingsState.client_id}
                         onChange={(value) =>
                             setSettingsState({
                                 ...settingsState,
-                                customer_code: value,
+                                client_id: value,
                             })
                         }
-                        label="Customer Code"
+                        label="Client ID"
                         requiredIndicator
+                    />
+
+                    <TextField
+                        value={settingsState.uniship_client_secret}
+                        onChange={(value) =>
+                            setSettingsState({
+                                ...settingsState,
+                                uniship_client_secret: value,
+                            })
+                        }
+                        label="Client secret"
+                        requiredIndicator
+                    />
+                    <TextField
+                        value={settingsState.uniship_username}
+                        onChange={(value) =>
+                            setSettingsState({
+                                ...settingsState,
+                                uniship_username: value,
+                            })
+                        }
+                        label="Username"
+                    />
+                    <TextField
+                        value={settingsState.uniship_password}
+                        onChange={(value) =>
+                            setSettingsState({
+                                ...settingsState,
+                                uniship_password: value,
+                            })
+                        }
+                        label="Password"
                     />
 
                     <FormLayout.Group>
