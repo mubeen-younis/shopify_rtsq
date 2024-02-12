@@ -3,14 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\AppLog;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class LogToDbController extends Controller
 {
+
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\indexHttp\Response
+     * @param Request $request
+     * @return JsonResponse
      */
     public function getLogs(Request $request)
     {

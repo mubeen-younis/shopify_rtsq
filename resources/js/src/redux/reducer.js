@@ -70,6 +70,16 @@ const reducer = (state = initialState, action) => {
             };
         }
 
+        case types.CSV_DOWNLOAD_LINK: {
+            return {
+                ...state,
+                CSVDownloadLinkStatus: {
+                    status: action.payload?.status,
+                    loader: action.payload?.loader || false,
+                },
+            };
+        }
+
         case types.ALERT_MESSAGE: {
             return {
                 ...state,

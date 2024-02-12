@@ -225,7 +225,7 @@ class ImportProducts
                 // variant product if we gonna add some more columns to settings json value
                 if ($offsetIndex != -1) {
                     $offsetDays = trim($this->getIndexValue($line, $offsetIndex));
-                    $filteredArray['settings'] = !empty($offsetDays) ? jsonEncode(['offset_days' => $offsetDays]) : "";
+                    $filteredArray['settings'] = !empty($offsetDays) ? jsonEncode(['offset_days' => $offsetDays]) : jsonEncode([]);
                 }
 
 

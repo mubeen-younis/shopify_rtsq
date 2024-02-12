@@ -182,10 +182,7 @@ class Endpoints
      */
     public static function getUpsSmallViaShipEngineEndpoint()
     {
-        //TODO: Need to add endpoint later for UPS SHipengine
-        if (App::environment('local', 'staging')) {
-            return 'ws001.eniture-qa.com/index.php';
-        }
+
         return 'ws078.eniture.com';
     }
 
@@ -199,14 +196,17 @@ class Endpoints
     }
 
 
+    /**
+     * @return string
+     */
     public static function getTrinetEndpoint()
     {
-        if (App::environment('local', 'staging')) {
-            return 'ws001.eniture-qa.com/trinet-express/quotes.php';
-        }
         return 'ws073.eniture.com/trinet-express/quotes.php';
     }
 
+    /**
+     * @return string
+     */
     public static function getRANDLEndpoint()
     {
         return 'ws021.eniture.com';

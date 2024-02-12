@@ -131,13 +131,13 @@ class InstalledProviders extends Model
 
             // save and enable all carriers of 3pl provider upon installation
             $providerData = Provider::join('provider_components', 'providers.id', 'provider_components.provider_id')
-            ->select('provider_components.*')
-            ->where('provider_components.provider_id', $InsProvider->provider_id)
-            ->first();
+                ->select('provider_components.*')
+                ->where('provider_components.provider_id', $InsProvider->provider_id)
+                ->first();
 
             if (!blank($providerData) && isset($providerData->is_multi_tab) && $providerData->is_multi_tab == 1) {
                 $carrierIds = optional(MultiCarrierProvider::where('provider_id', $providerData->id)
-                ->pluck('three_pl_carrier_id')) ?? [];
+                    ->pluck('three_pl_carrier_id')) ?? [];
 
                 if (!blank($carrierIds)) {
                     $threePLCarriers = optional(MultiCarrierProvider::getCarriersFromInstalledProvider($InsProvider->uuid))->toArray() ?? [];
@@ -188,9 +188,9 @@ class InstalledProviders extends Model
     public static function getProviderDetailsForFdo($id)
     {
         $insProvDetail = optional(self::join('providers', 'providers.id', 'installed_providers.provider_id')
-                ->where('installed_providers.id', $id)
-                ->select('providers.*', 'installed_providers.id as installed_provider_id')
-                ->first())->toArray() ?? [];
+            ->where('installed_providers.id', $id)
+            ->select('providers.*', 'installed_providers.id as installed_provider_id')
+            ->first())->toArray() ?? [];
         return $insProvDetail;
     }
 
@@ -223,9 +223,9 @@ class InstalledProviders extends Model
 
     /**
      * Get all the active providers for a given store that are of the Canada Post Small route.
-     * 
+     *
      * @param storeId 1
-     * 
+     *
      * @return <code>Illuminate\Database\Eloquent\Collection
      */
     public static function getCanadaPostActiveProviders($storeId)
@@ -238,5 +238,10 @@ class InstalledProviders extends Model
             ->select('providers.route', 'installed_providers.id', 'installed_providers.connection_settings', 'quote_settings.settings')->get();
 
         return $CanadaPostSmallProviders;
+    }
+
+    public static function getStoreInsProvCount($storeID)
+    {
+        return self::where(['store_id' => $storeID, 'status' => 1])->count() ?? 0;
     }
 }

@@ -6,6 +6,8 @@ namespace App\CustomClasses\CdnLogistics;
 use App\Constants\Constant;
 use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
+use Illuminate\Contracts\Routing\ResponseFactory;
+use Illuminate\Http\Response;
 
 class CdnLogTestConnection
 {
@@ -23,20 +25,27 @@ class CdnLogTestConnection
 
     }
 
+    /**
+     * @param $params
+     * @return ResponseFactory|Response
+     */
     public function getTestConResponse($params)
     {
         $request = self::getRequest($params);
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
         $providerResp = jsonDecode($providerResp['response'], true);
-        if ((isset($providerResp['error']) && $providerResp['error'] == 1)) {
-            $message = /*$providerResp['error_desc'][0] ??*/
-                Constant::INVALID_CREDS_MSG;
+        if ((isset($providerResp['error']) && $providerResp['error'] == 1) || blank($providerResp)) {
+            $message = Constant::INVALID_CREDS_MSG;
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
         }
         return responseContent(arrayOfResponse(false, Constant::TEST_CONN_SUCCESS_MSG, ['type' => 1]));
     }
 
+    /**
+     * @param $params
+     * @return array
+     */
     public static function getRequest($params)
     {
         $endPoint = self::$protocol . Endpoints::getCdnLogEndpoint();
@@ -46,9 +55,6 @@ class CdnLogTestConnection
             'carrier_mode' => 'test',
             'dont_auth' => '1',
             'platform' => 'shopify',
-            /*'userName' => '94487',
-            'password' => 'blazer13',
-            'proNumber' => '94487',*/
             'userName' => $params['username'] ?? '',
             'password' => $params['password'] ?? '',
             'proNumber' => $params['account_number'] ?? '',
