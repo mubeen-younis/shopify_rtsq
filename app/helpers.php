@@ -168,6 +168,9 @@ if (!function_exists('numberFormatForCSV')) {
             return $number;
         }
 
+        // Remove commas and spaces using regular expressions
+        $number = (float)preg_replace('/[,\s]/', '', $number);
+
         try {
             // Determine the number of decimal places
             $decimalPlaces = strlen(substr(strrchr($number, "."), 1));
@@ -181,7 +184,7 @@ if (!function_exists('numberFormatForCSV')) {
 
             return $formattedNumber;
         } catch (\Exception|Throwable $exception) {
-            \Illuminate\Support\Facades\Log::info('Exception in numberFormatForCSV : ' . $number);
+            \Illuminate\Support\Facades\Log::info('Exception in numberFormatForCSV : ' . $number . ': Error :' . jsonEncode(getExceptionLogArr($exception)));
             return $number;
         }
 
