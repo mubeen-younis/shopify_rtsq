@@ -89,6 +89,78 @@ export const registerCarrierService = (store_url) => async (dispatch) => {
     }
 };
 
+export const getCSVDownloadStatus = (store_url) => async (dispatch) => {
+    try {
+        const res = await instance.get(
+            `/is_csv_download_link_exist?store_url=${store_url}`
+        );
+        dispatch({
+            type: "CSV_DOWNLOAD_LINK",
+            payload: { status: res.data?.error, loader: false },
+        });
+    } catch (error) {
+        dispatch({
+            type: "CSV_DOWNLOAD_LINK",
+            payload: { status: false, loader: false },
+        });
+    }
+};
+
+export const downloadLatestCSV = (store_url, host) => async (dispatch) => {
+    try {
+        const res = await instance.post(`/download_csv`, {
+            store_url: store_url,
+        });
+
+        if (res.data?.data?.download_url) {
+            appBridgeRedirect(
+                { shop: store_url, host },
+                "REMOTE",
+                res.data?.data?.download_url,
+                true
+            );
+        } else {
+            dispatch(
+                dispatchAlert(
+                    res.data?.error,
+                    res.data?.message,
+                    res.data?.error ? "error" : "success"
+                )
+            );
+        }
+        dispatch({
+            type: "CSV_DOWNLOAD_LINK",
+            payload: { status: true, loader: false },
+        });
+    } catch (error) {
+        dispatch({
+            type: "CSV_DOWNLOAD_LINK",
+            payload: { status: true, loader: false },
+        });
+        dispatch(
+            dispatchAlert(true, "Something went wrong! try again.", "error")
+        );
+    }
+};
+
+export const closeCSVDownloadAlert = (store_url) => async (dispatch) => {
+    try {
+        const res = await instance.post(`/close_csv_download_alert`, {
+            store_url: store_url,
+        });
+
+        dispatch({
+            type: "CSV_DOWNLOAD_LINK",
+            payload: { status: false, loader: false },
+        });
+    } catch (error) {
+        dispatch({
+            type: "CSV_DOWNLOAD_LINK",
+            payload: { status: false, loader: false },
+        });
+    }
+};
+
 export const chargePlan = (plan_id, shop, host) => async (dispatch) => {
     try {
         dispatch(dispatchAlert(false, null, "loading"));

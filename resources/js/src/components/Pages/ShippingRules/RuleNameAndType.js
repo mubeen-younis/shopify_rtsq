@@ -1,0 +1,37 @@
+import { FormLayout, Select, TextField } from "@shopify/polaris";
+import React from "react";
+
+function RuleNameAndType({
+    shippingRuleState,
+    handleShippingRuleStateChange,
+    ruleTypes,
+}) {
+    return (
+        <FormLayout>
+            <FormLayout.Group>
+                <TextField
+                    label="Rule Name"
+                    value={shippingRuleState.rule_name}
+                    maxLength={50}
+                    onChange={(val) =>
+                        handleShippingRuleStateChange("rule_name", val)
+                    }
+                    requiredIndicator
+                />
+            </FormLayout.Group>
+
+            <FormLayout.Group>
+                <Select
+                    label="Type"
+                    options={ruleTypes}
+                    onChange={(val) => {
+                        handleShippingRuleStateChange("rule_type", val);
+                    }}
+                    value={shippingRuleState.rule_type}
+                />
+            </FormLayout.Group>
+        </FormLayout>
+    );
+}
+
+export default RuleNameAndType;

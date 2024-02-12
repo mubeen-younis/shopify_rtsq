@@ -9,6 +9,7 @@ import { getInstalledProviders, getProviders } from "./Actions/Providers";
 import { getRADSettings } from "./Actions/RAD";
 import {
     checkAppStatus,
+    getCSVDownloadStatus,
     getCarrierServiceStatus,
     getPlans,
     setSyncProductsStatus,
@@ -26,6 +27,7 @@ import "./styles/responsive.css";
 import "@shopify/polaris/dist/styles.css";
 import { dispatchAlert } from "./Actions/Locations";
 import CarrierServiceAlert from "./components/CarrierServiceAlert";
+import CSVDownloadBanner from "./components/CSVDownloadBanner";
 
 function App() {
     const {
@@ -36,6 +38,7 @@ function App() {
         plans,
         appStatus,
         isCarrierServiceRegistered,
+        CSVDownloadLinkStatus,
     } = useSelector((state) => state.app);
     const dispatch = useDispatch();
 
@@ -87,6 +90,8 @@ function App() {
             dispatch(getProviders(shopOrigin));
             // For checking is carrier service registered on installing app
             dispatch(getCarrierServiceStatus(shopOrigin));
+            // For checking is CSV link Exist on app initalization
+            dispatch(getCSVDownloadStatus(shopOrigin));
             dispatch(getRADSettings(shopOrigin));
             dispatch(setSyncProductsStatus(shopOrigin));
         }
@@ -112,6 +117,9 @@ function App() {
                         <div className={"body-main"}>
                             {!isCarrierServiceRegistered.status && (
                                 <CarrierServiceAlert />
+                            )}
+                            {CSVDownloadLinkStatus?.status && (
+                                <CSVDownloadBanner />
                             )}
                             <AppRoutes />
                         </div>
