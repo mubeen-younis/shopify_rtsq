@@ -336,6 +336,12 @@ trait ProvidersHelperTrait
         return ['origin' => $origin, 'items' => $items];
     }
 
+    /**
+     * @param $quoteSettings
+     * @param $date
+     * @param $days
+     * @return string
+     */
     public static function getDeliveryEstimateString($quoteSettings, $date, $days)
     {
         /**
@@ -346,14 +352,19 @@ trait ProvidersHelperTrait
          * delivery_estimate_options == 2 means Display estimated number of days.
          * delivery_estimate_options == 3 means Display estimated delivery date.
          */
-        $deliveryEstimates = "";
-        if (isset($quoteSettings['delivery_estimate_options']) && $quoteSettings['delivery_estimate_options'] == 2) {
-            $deliveryEstimates = !blank($days) ? " (" . Constant::DELIVERY_DAYS_LABEL . " " . $days . ")" : "";
-        } elseif (isset($quoteSettings['delivery_estimate_options']) && $quoteSettings['delivery_estimate_options'] == 3) {
-            $deliveryEstimates = !blank($date) ? " (Estimated delivery date is " . date('m-d-Y \b\y h:i A', strtotime($date)) . ")" : "";
+        try {
+            $deliveryEstimates = "";
+            if (isset($quoteSettings['delivery_estimate_options']) && $quoteSettings['delivery_estimate_options'] == 2) {
+                $deliveryEstimates = !blank($days) ? " (" . Constant::DELIVERY_DAYS_LABEL . " " . $days . ")" : "";
+            } elseif (isset($quoteSettings['delivery_estimate_options']) && $quoteSettings['delivery_estimate_options'] == 3) {
+                $deliveryEstimates = !blank($date) ? " (Estimated delivery date is " . date('m-d-Y \b\y h:i A', strtotime($date)) . ")" : "";
+            }
+
+            return $deliveryEstimates;
+        } catch (\Exception|\Throwable $exception) {
+            return "";
         }
 
-        return $deliveryEstimates;
     }
 
     /**

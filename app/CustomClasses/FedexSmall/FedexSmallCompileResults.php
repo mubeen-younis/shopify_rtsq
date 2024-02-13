@@ -386,8 +386,7 @@ class FedexSmallCompileResults extends FedexSmall
         $sum = collect(array_column($array, $column));
         return $sum->sum($toSumColumn);
     }
-
-
+    
     public function getDeliveryEstimates($serviceDetail)
     {
         /**

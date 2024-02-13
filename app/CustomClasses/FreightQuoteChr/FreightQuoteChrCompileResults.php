@@ -837,25 +837,15 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
     }
 
     /**
-     * If the date is null, return null, otherwise return the date.
-     *
-     * @param serviceDetail This is the response from the API.
-     *
-     * @return The return value is a string.
+     * @param $serviceDetail
+     * @return string
      */
     public function getDeliveryEstimates($serviceDetail)
     {
         $date = $serviceDetail->deliveryTimestamp ?? null;
         $days = $serviceDetail->totalTransitTimeInDays ?? null;
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
 
-        $deliveryEstimates = "";
-        if (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 2) {
-            $deliveryEstimates = !blank($days) ? " (Intransit days: " . $days . ")" : "";
-        } elseif (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 3) {
-            $deliveryEstimates = !blank($date) ? " (Expected delivery by " . date('Y-m-d', strtotime($date)) . ")" : "";
-        }
-
-        return $deliveryEstimates;
     }
 
     /**
