@@ -259,6 +259,14 @@ class Endpoints
         }
     }
 
+    /**
+     * @return string
+     */
+    public static function getUniShippersLtlEndpoint(): string
+    {
+        return 'ws001.eniture.com/index.php';
+    }
+
     public static function smartyEndpoint()
     {
         return 'https://api.smartystreets.com/street-address';

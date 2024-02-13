@@ -624,6 +624,9 @@ trait ProvidersHelperTrait
         dd(123, $noOfRowsAffected);
     }
 
+    /**
+     * @return array
+     */
     public static function getProvidersCommonQuoteSettings()
     {
         return array(
