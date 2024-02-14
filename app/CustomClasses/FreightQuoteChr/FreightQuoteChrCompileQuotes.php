@@ -5,6 +5,7 @@ namespace App\CustomClasses\FreightQuoteChr;
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
+use App\Http\Traits\ProvidersHelperTrait;
 
 /**
  * @author
@@ -23,16 +24,13 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
         self::$truckloadCarriers = ['VAN' => 'Van', 'FLATBED' => 'Flatbed', 'REFG' => 'Reefer'];
     }
 
+
     /**
-     * If the shipment is not LTL and the shipment is not eligible for LTL, then continue.
-     * otherwise format quotes request
-     *
-     * @param settings array of settings for the carrier
-     * @param objectData
-     *
-     * @return an array of provider requests.
+     * @param $settings
+     * @param $objectData
+     * @return array
      */
-    public function getQuotesRequest($settings, $objectData)
+    public function getQuotesRequest($settings, $objectData): array
     {
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
@@ -50,7 +48,13 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
         return self::$provRequestArray;
     }
 
-    public static function getRequest($settings, $items, $locId)
+    /**
+     * @param $settings
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
@@ -111,14 +115,8 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
             $requestData['quoteLTLAboveThreshold'] = isset(self::$quoteSettings['quote_ltl_above_threshold']) && self::$quoteSettings['quote_ltl_above_threshold'] ? '1' : '0';
         }
 
-        self::whatDaysStoreShipOrder();
-
-        if (self::$shipAllDays === false) {
-            $requestData['shipmentWeekDays'] = self::$shipDays;
-        }
-
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        $requestData = array_merge($requestData, $cutOffDetails);
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
 
         if (isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit'])) {
             $requestData['handlingUnitWeight'] = self::$quoteSettings['weight_of_handling_unit'];
@@ -133,9 +131,9 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
     /**
      * It checks and set the accessorials for quotes request.
      *
-     * @return An array of values.
+     * @return array array of values.
      */
-    public static function getAccessorialArray()
+    public static function getAccessorialArray(): array
     {
         $accsArr = [];
 
@@ -160,7 +158,7 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
      * @param $locId
      * @return array
      */
-    public static function getCommodityDetails($items, $locId)
+    public static function getCommodityDetails($items, $locId): array
     {
         if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
             return self::packagedItemsFrom3dBin($locId, $items);
@@ -226,31 +224,11 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
 
         return $packedItemsInBoxes;
     }
+    
 
     /**
-     * If the user has selected all days of the week, then set the variable  to true.
-     * Otherwise, set the variable  to the days of the week the user has selected, and if the
-     * user has selected any days of the week, set the variable to false.
-     */
-    public static function whatDaysStoreShipOrder()
-    {
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
-    }
-
-    /**
-     * If any of the truckload carriers is enabled , return true. otherwise, return false
-     *
-     * @param enabledCarriers This is an array of all the carriers that are enabled in the app.
+     * @param $enabledCarriers
+     * @return bool
      */
     public static function isTruckLoadCarrierEnabled($enabledCarriers): bool
     {
@@ -267,7 +245,11 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
         return $isEnabled;
     }
 
-    public static function getTruckLoadServiceType($serviceType)
+    /**
+     * @param $serviceType
+     * @return string|null
+     */
+    public static function getTruckLoadServiceType($serviceType): ?string
     {
         return self::$truckloadCarriers[$serviceType] ?? null;
     }

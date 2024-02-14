@@ -455,29 +455,17 @@ class FedexCompileResults extends Fedex
         return $serviceTitle;
     }
 
-    public function getDeliveryEstimates($ratesResponse)
-    {
-        /**
-         * Delivery estimation changed to date from days count
-         *
-         *
-         * delivery_estimate_options == 1 means Don't display delivery estimates.
-         * delivery_estimate_options == 2 means Display estimated number of days.
-         * delivery_estimate_options == 3 means Display estimated delivery date.
-         */
-        if ($this->quoteSettings['delivery_estimate_options'] == 3) {
-            try {
-                $dateTimeObj = new \DateTime($ratesResponse->deliveryTimestamp);
-                $deliveryEstimates = " (Estimated transit date " . $dateTimeObj->format('Y-m-d \b\y h:i A') . ")";
-            } catch (\Exception $e) {
 
-            }
-        } elseif ($this->quoteSettings['delivery_estimate_options'] == 2) {
-            $deliveryEstimates = " (Estimated transit time of " . $ratesResponse->totalTransitTimeInDays . " business days.)";
-        } else {
-            $deliveryEstimates = '';
-        }
-        return $deliveryEstimates;
+    /**
+     * @param $serviceDetail
+     * @return string
+     */
+    public function getDeliveryEstimates($serviceDetail)
+    {
+        $date = $serviceDetail->deliveryTimestamp ?? null;
+        $days = $serviceDetail->totalTransitTimeInDays ?? null;
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
+
     }
 
 

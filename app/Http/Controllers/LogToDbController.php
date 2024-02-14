@@ -3,14 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\AppLog;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class LogToDbController extends Controller
 {
+
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\indexHttp\Response
+     * @param Request $request
+     * @return JsonResponse
      */
     public function getLogs(Request $request)
     {
@@ -26,6 +27,11 @@ class LogToDbController extends Controller
     }
 
 
+    /**
+     * To delete DB logs
+     * @param Request $request
+     * @return string|void
+     */
     public function truncateLogs(Request $request)
     {
         if ($request->has('deleteit')) {

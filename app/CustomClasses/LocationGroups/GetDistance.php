@@ -95,7 +95,6 @@ class GetDistance
             Log::info('Google api Distance Object :' . $distanceObj);
             $detail = jsonDecode($distanceObj);
         } else {
-            Log::info('Error From Google api :');
             $googleApiError = true;
         }
 
