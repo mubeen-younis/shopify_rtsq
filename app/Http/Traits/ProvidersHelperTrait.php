@@ -353,12 +353,12 @@ trait ProvidersHelperTrait
          * delivery_estimate_options == 3 means Display estimated delivery date.
          */
         try {
-            $estimatedDateFromat = $showTime ? 'm-d-Y h:i A' : 'm-d-Y';
+            $estimatedDateFormat = $showTime ? 'm-d-Y h:i A' : 'm-d-Y';
             $deliveryEstimates = "";
             if (isset($quoteSettings['delivery_estimate_options']) && $quoteSettings['delivery_estimate_options'] == 2) {
                 $deliveryEstimates = !blank($days) ? " (" . Constant::DELIVERY_DAYS_LABEL . " " . $days . ")" : "";
             } elseif (isset($quoteSettings['delivery_estimate_options']) && $quoteSettings['delivery_estimate_options'] == 3) {
-                $deliveryEstimates = !blank($date) ? " (" . Constant::DELIVERY_DATE_LABEL . " " . date($estimatedDateFromat, strtotime($date)) . ")" : "";
+                $deliveryEstimates = !blank($date) ? " (" . Constant::DELIVERY_DATE_LABEL . " " . date($estimatedDateFormat, strtotime($date)) . ")" : "";
             }
 
             return $deliveryEstimates;
