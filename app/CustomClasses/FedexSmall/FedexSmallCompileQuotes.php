@@ -4,14 +4,10 @@
 namespace App\CustomClasses\FedexSmall;
 
 use App\Constants\Endpoints;
-use App\CustomClasses\CurlRequest;
-use App\CustomClasses\ShopifyFunctions;
 use App\CustomClasses\SmallCompileQuotes;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\BoxesType;
-use App\Models\BoxSizes;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Log;
 
 class FedexSmallCompileQuotes extends SmallCompileQuotes
 {
@@ -22,14 +18,24 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
     }
 
 
-    public static function getQuotesRequest($settings, $objectData)
+    /**
+     * @param $settings
+     * @param $objectData
+     * @return array
+     */
+    public static function getQuotesRequest($settings, $objectData): array
     {
         return (new self())->getQuotesRequestArray($settings, $objectData);
 
     }
 
 
-    public function getQuotesRequestArray($settings, $objectData)
+    /**
+     * @param $settings
+     * @param $objectData
+     * @return array
+     */
+    public function getQuotesRequestArray($settings, $objectData): array
     {
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
@@ -47,7 +53,7 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
      * @param $params
      * @return array
      */
-    public static function getRequest($settings, $items, $locId)
+    public static function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
@@ -113,15 +119,14 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
             $requestData['prefferedCurrency'] = self::$currency; //'USD';
             $requestData['includeDeclaredValue'] = 1;
         }
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $requestData['shipmentWeekDays'] = self::$shipDays;
-        }
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        $requestData = array_merge($requestData, $cutOffDetails);
+
+        // Added this block of code for cutoff time and delivery estimates functionality
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForSmall($itemsArr, $requestData);
         /*
          * For Smart post Request*/
         $selectedServcies = self::getServicesArray(array('origin_country' => $requestData['senderCountry'], 'destination_country' => $requestData['receiverCountry']));
+
         if ($requestData['senderCountry'] == 'US' && !empty($connectionSettings['hub_id']) && self::$shipmentWeight <= 70 && self::$girth <= 130 && isset($selectedServcies['SMART_POST'])) {
             if (!empty($connectionSettings['hub_id'])) {
                 $requestData['smartPOST'] = array(
@@ -131,6 +136,7 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
                 );
             }
         }
+
         if (self::$isEligibleForOneRate && self::isPackagingExist($locId) && !empty(self::$itemsPackaging[$locId]['fedex_one_rate']['boxes']) && !isset(self::$itemsPackaging[$locId]['fedex_one_rate']['unpacked'])) {
             $requestData['rate_type']['one_rate_pricing'] = 1;
             $packagesAndType = self::getFedexOneRatePackages($items, self::$itemsPackaging[$locId]['fedex_one_rate']);
@@ -141,31 +147,19 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
         if (!self::$packagingEnabled) {
             $requestData['packagesType'] = self::$packagingDisabledMode;
         }
-        
-        $requestData = self::getRequestByTypes($requestData, $endPoint);
-        return $requestData;
+
+        return self::getRequestByTypes($requestData, $endPoint);
 
 
     }
 
 
-    public static function whatDaysStoreShipOrder()
-    {
-
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
-    }
-
-
-    public static function getLineItemsAndSetInsuranceDetails($items, $locId)
+    /**
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getLineItemsAndSetInsuranceDetails($items, $locId): array
     {
         if (self::isPackagingExist($locId)) {
             return self::packagedItemsFrom3dBin($locId, $items);
@@ -205,7 +199,11 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
     }
 
 
-    public static function isPackagingExist($locId)
+    /**
+     * @param $locId
+     * @return bool
+     */
+    public static function isPackagingExist($locId): bool
     {
         if (self::$packagingEnabled && (isset(self::$itemsPackaging[$locId]['boxes']) && !blank(self::$itemsPackaging[$locId]['boxes']))) {
             return true;
@@ -214,7 +212,12 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
     }
 
 
-    public static function packagedItemsFrom3dBin($locId, $items)
+    /**
+     * @param $locId
+     * @param $items
+     * @return array
+     */
+    public static function packagedItemsFrom3dBin($locId, $items): array
     {
         $packedItemsInBoxes = [];
         foreach (self::$itemsPackaging[$locId]['boxes'] as $box) {
@@ -241,7 +244,12 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
     }
 
 
-    public static function getFedexOneRatePackages($items, $boxes)
+    /**
+     * @param $items
+     * @param $boxes
+     * @return array
+     */
+    public static function getFedexOneRatePackages($items, $boxes): array
     {
         $packedItemsInBoxes = [];
         $boxCode = "";
@@ -262,6 +270,11 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
         return $packageAndType;
     }
 
+    /**
+     * @param $box
+     * @param $items
+     * @return int|mixed
+     */
     public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
     {
         $sum = 0;
@@ -280,6 +293,10 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
     }
 
 
+    /**
+     * @param $originDestination
+     * @return array|mixed
+     */
     public static function getServicesArray($originDestination)
     {
         $activeServices = ($originDestination['origin_country'] == $originDestination['destination_country']) ? (!empty(self::$quoteSettings['services']['domestic']) ? self::$quoteSettings['services']['domestic'] : []) : (!empty(self::$quoteSettings['services']['international']) ? self::$quoteSettings['services']['international'] : []);
@@ -287,53 +304,47 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
     }
 
 
-    public static function getAccessorials()
-    {
-        $accessorials = [];
-        if (self::$isLiftgateEnabled) {
-            $accessorials[] = 'LIFTGATE_DELIVERY';
-        }
-        if (self::$isHazardous) {
-            $accessorials[] = 'DANGEROUS_GOODS';
-        }
-        return $accessorials;
-        /* 'accessorials' => array(
-             'LIFTGATE_DELIVERY',
-         ),*/
-    }
-
-
-    public static function getRequestByTypes($request, $endPoint)
+    /**
+     * @param $request
+     * @param $endPoint
+     * @return array
+     */
+    public static function getRequestByTypes($request, $endPoint): array
     {
         $requests = [];
         if (self::isStandardServiceEnabled()) {
-            $requests['normal'] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestBytype($request, 'normal'), []);
+            $requests['normal'] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestByType($request, 'normal'), []);
         }
 
         // Build the one rate request
         if (!empty($request['rate_type']['one_rate_pricing'])) {
-            $requests['one_rate'] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestBytype($request, 'one_rate'), []);
+            $requests['one_rate'] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestByType($request, 'one_rate'), []);
         }
 
-        $residential = self::$isResidential == true ? 'Y' : (self::$isAutoResidential == true ? 'Y' : 'N');
+        $residential = self::$isResidential ? 'Y' : (self::$isAutoResidential ? 'Y' : 'N');
         if ($residential == 'Y') {
             $premiumHDServices = ['date_certain' => 'HOME_DELIVERY_DATE_CERTAIN', 'evening' => 'HOME_DELIVERY_EVENING', 'appointment' => 'HOME_DELIVERY_APPOINTMENT'];
             foreach ($premiumHDServices as $type => $premiumHDService) {
                 if (isset(self::$quoteSettings['services']['domestic'][$premiumHDService]) && self::$quoteSettings['services']['domestic'][$premiumHDService] == true) {
-                    $requests[$type] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestBytype($request, $type), []);
+                    $requests[$type] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestByType($request, $type), []);
                 }
             }
         }
 
         // If smart post is enabled than create a new request for other domestic services
         if (isset(self::$quoteSettings['services']['domestic']['SMART_POST']) && self::$quoteSettings['services']['domestic']['SMART_POST'] == true) {
-            $requests['smart_post'] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestBytype($request, 'smart_post'), []);
+            $requests['smart_post'] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestByType($request, 'smart_post'), []);
         }
         return $requests;
     }
 
 
-    public static function getFilteredRequestBytype($requestData, $type)
+    /**
+     * @param $requestData
+     * @param $type
+     * @return array|mixed
+     */
+    public static function getFilteredRequestByType($requestData, $type)
     {
         switch ($type) {
             case 'normal':
@@ -351,32 +362,24 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
                 $requestData = Arr::except($requestData, ['rate_type', 'one_rate_packages', 'one_rate_package_type', 'smartPOST']);
                 $requestData['isHomeDeliveryPremiumService'] = 1;
                 $requestData['homeDeliveryPremiumType'] = strtoupper($type); // We need to pass it in upper case
-                /*$requestData['recipientPhoneNumber'] = !empty($this->postData->rate->destination->phone) ?
-                    $this->postData->rate->destination->phone : '985574564';*/
                 break;
         }
         return $requestData;
     }
 
-
-    public static function getShipDateTime($settings)
+    /**
+     * @param $country
+     * @return string
+     */
+    public static function getCountryCode($country): string
     {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
-    }
-
-    public static function getCountryCode($country)
-    {
-        $countryCode = $country;
         $country = strtolower($country);
         switch ($country) {
             case 'usa':
                 $countryCode = 'US';
                 break;
-            case 'can':
-                $countryCode = 'CA';
-                break;
             case 'canada':
+            case 'can':
                 $countryCode = 'CA';
                 break;
             default:
@@ -386,9 +389,12 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
         return $countryCode;
     }
 
+    /**
+     * @param $state
+     * @return string
+     */
     public static function getStateCode($state)
     {
-        $stateCode = $state;
         $state = strtolower($state);
         switch ($state) {
             case 'nsw':
@@ -414,7 +420,10 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
     }
 
 
-    public static function isStandardServiceEnabled()
+    /**
+     * @return bool
+     */
+    public static function isStandardServiceEnabled(): bool
     {
         $isEnabled = false;
         $serviceArray = self::$quoteSettings['services'] ?? [];
@@ -433,6 +442,10 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
     }
 
 
+    /**
+     * @param $locationInfo
+     * @return void
+     */
     public static function setHazardousFlag($locationInfo)
     {
         if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == 1) {
@@ -442,6 +455,9 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
     }
 
 
+    /**
+     * @return void|null
+     */
     public static function setIsEligibleForOneRate()
     {
         $oneRateServices = self::$quoteSettings['services']['one_rate'] ?? [];

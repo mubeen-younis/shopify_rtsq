@@ -53,7 +53,7 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
         self::$insideDeliveryAsOption = !empty(self::$quoteSettings) &&
         self::$quoteSettings['inside_delivery_as_option'] ? true : false;
         $endPoint = self::$protocol . Endpoints::getCentralTransportEndpoint();
-        $data = array(
+        $requestData = array(
             'accessCode' => $connectionSettings['access_code'] ?? '',
             'customerNumber' => $connectionSettings['customer_number'] ?? '',
             'dont_auth' => '1',
@@ -79,22 +79,18 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
             'serverName' => self::$shop,
         );
 
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $data['shipmentWeekDays'] = self::$shipDays;
-        }
-        $data = array_merge($data, $cutOffDetails);
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
 
         if (isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit'])) {
-            $data['handlingUnitWeight'] = self::$quoteSettings['weight_of_handling_unit'];
+            $requestData['handlingUnitWeight'] = self::$quoteSettings['weight_of_handling_unit'];
         }
         if (isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit'])) {
-            $data['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
+            $requestData['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
         }
 
-        Log::info('Central Transport Request ' . jsonEncode($data));
-        return CarrierProviders::getRequestArray($endPoint, $data, []);
+        Log::info('Central Transport Request ' . jsonEncode($requestData));
+        return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
 
     }
@@ -106,7 +102,7 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
      * @param $locId
      * @return array
      */
-    public static function getCommodityDetails($items, $locId)
+    public static function getCommodityDetails($items, $locId): array
     {
         /*IF Pallet Packging is Enabled*/
         if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
@@ -138,7 +134,7 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
      * @param $items
      * @return array
      */
-    public static function packagedItemsFrom3dBin($locId, $items)
+    public static function packagedItemsFrom3dBin($locId, $items): array
     {
         $packedItemsInBoxes = [];
         foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
@@ -165,7 +161,7 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
     /**
      * @return array
      */
-    public static function getAccessorialArray()
+    public static function getAccessorialArray(): array
     {
         $accsArr = [];
         if (self::$isLiftgateEnabled) {
@@ -205,35 +201,6 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
         }
         return $countryCode;
     }
-
-
-    /**
-     * @param $settings
-     * @return array
-     */
-    public static function getShipDateTime($settings)
-    {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
-    }
-
-
-    /**
-     * @return void
-     */
-    public static function whatDaysStoreShipOrder()
-    {
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
-    }
-
+    
 
 }

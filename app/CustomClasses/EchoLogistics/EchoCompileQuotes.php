@@ -15,13 +15,17 @@ use App\Http\Traits\ProvidersHelperTrait;
 class EchoCompileQuotes extends LtlCompileQuotes
 {
 
-
     public function __construct()
     {
         parent::__construct();
     }
 
-    public function getQuotesRequest($settings, $objectData)
+    /**
+     * @param $settings
+     * @param $objectData
+     * @return array
+     */
+    public function getQuotesRequest($settings, $objectData): array
     {
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
@@ -38,7 +42,13 @@ class EchoCompileQuotes extends LtlCompileQuotes
     }
 
 
-    public static function getRequest($settings, $items, $locId)
+    /**
+     * @param $settings
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
@@ -74,19 +84,20 @@ class EchoCompileQuotes extends LtlCompileQuotes
             'requestKey' => md5(time()),
             'serverName' => self::$shop,
         ];
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $requestData['shipmentWeekDays'] = self::$shipDays;
-        }
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        $requestData = array_merge($requestData, $cutOffDetails);
+
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
+
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
 
     }
 
 
-    public static function getAccessorialArray()
+    /**
+     * @return array
+     */
+    public static function getAccessorialArray(): array
     {
         $accsArr = [];
         if (self::$isLiftgateEnabled) {
@@ -102,7 +113,12 @@ class EchoCompileQuotes extends LtlCompileQuotes
 
     }
 
-    public static function getCommodityDetails($items, $locId)
+    /**
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getCommodityDetails($items, $locId): array
     {
         /*IF Pallet Packging is Enabled*/
         if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
@@ -133,7 +149,7 @@ class EchoCompileQuotes extends LtlCompileQuotes
      * @param $items
      * @return array
      */
-    public static function packagedItemsFrom3dBin($locId, $items)
+    public static function packagedItemsFrom3dBin($locId, $items): array
     {
         $packedItemsInBoxes = [];
         foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
@@ -158,18 +174,19 @@ class EchoCompileQuotes extends LtlCompileQuotes
     }
 
 
-    public static function getCountryCode($country)
+    /**
+     * @param $country
+     * @return string
+     */
+    public static function getCountryCode($country): string
     {
         $country = strtolower($country);
         switch ($country) {
             case 'usa':
                 $countryCode = 'US';
                 break;
-            case 'can':
-                $countryCode = 'CA';
-                break;
-                break;
             case 'canada':
+            case 'can':
                 $countryCode = 'CA';
                 break;
             default:
@@ -178,26 +195,5 @@ class EchoCompileQuotes extends LtlCompileQuotes
         }
         return $countryCode;
     }
-
-    public static function whatDaysStoreShipOrder()
-    {
-
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
-    }
-
-
-    public static function getShipDateTime($settings)
-    {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
-    }
+    
 }

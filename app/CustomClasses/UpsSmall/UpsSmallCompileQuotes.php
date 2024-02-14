@@ -5,13 +5,8 @@ namespace App\CustomClasses\UpsSmall;
 
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
-use App\CustomClasses\CurlRequest;
-use App\CustomClasses\ShopifyFunctions;
 use App\CustomClasses\SmallCompileQuotes;
 use App\Http\Traits\ProvidersHelperTrait;
-use App\Models\BoxesType;
-use App\Models\BoxSizes;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
 class UpsSmallCompileQuotes extends SmallCompileQuotes
@@ -122,7 +117,7 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
         // Added this block of code for cutoff time and delivery estimates functionality
         //Setting Cut off details for LTL Carriers
         $requestData = self::setCutOffDetailsForSmall($itemsArr, $requestData);
-
+        
         $activeServices = self::getActiveServices($requestData);
         $requestData = array_merge($requestData, $activeServices);
         Log::info('UPS Small request data before http build' . jsonEncode($requestData));

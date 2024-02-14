@@ -27,6 +27,11 @@ class LogToDbController extends Controller
     }
 
 
+    /**
+     * To delete DB logs
+     * @param Request $request
+     * @return string|void
+     */
     public function truncateLogs(Request $request)
     {
         if ($request->has('deleteit')) {

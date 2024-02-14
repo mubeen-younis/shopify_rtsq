@@ -455,35 +455,38 @@ class CanadaPostSmallCompileRates extends CanadaPostSmall
         return $sum->sum($toSumColumn);
     }
 
+
     /**
-     * If the delivery_estimate_options is set to 2, then the delivery estimate is the totalTimeInTransit.
-     * If the delivery_estimate_options is set to 3, then the delivery estimate is the expected-delivery-date.
-     * If the delivery_estimate_options is set to 1, then the delivery estimate is blank.
-     *
-     * @param serviceDetail This is the array of data returned from the API.
+     * @param $serviceDetail
+     * @return string
      */
     public function getDeliveryEstimates($serviceDetail)
     {
-        /**
-         * Delivery estimation changed to date from days count
-         *
-         *
-         * delivery_estimate_options == 1 means Don't display delivery estimates.
-         * delivery_estimate_options == 2 means Display estimated number of days.
-         * delivery_estimate_options == 3 means Display estimated delivery date.
-         */
-        $deliveryEstimates = "";
-        $deliveryInfo = get_object_vars($serviceDetail['service-standard']);
+        try {
+            /**
+             * Delivery estimation changed to date from days count
+             *
+             *
+             * delivery_estimate_options == 1 means Don't display delivery estimates.
+             * delivery_estimate_options == 2 means Display estimated number of days.
+             * delivery_estimate_options == 3 means Display estimated delivery date.
+             */
+            $deliveryEstimates = "";
+            $deliveryInfo = get_object_vars($serviceDetail['service-standard']);
 
-        if (isset($deliveryInfo['expected-delivery-date']) || isset($deliveryInfo['totalTimeInTransit'])) {
-            if (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 2) {
-                $deliveryEstimates = " (Estimated number of days until delivery is " . $deliveryInfo['totalTimeInTransit'] . ")";
-            } elseif (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 3) {
-                $deliveryEstimates = " (Estimated delivery date is " . date('m-d-Y', strtotime($deliveryInfo['expected-delivery-date'])) . ")";
+            if (isset($deliveryInfo['expected-delivery-date']) || isset($deliveryInfo['totalTimeInTransit'])) {
+                if (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 2) {
+                    $deliveryEstimates = " (" . Constant::DELIVERY_DAYS_LABEL . " " . $deliveryInfo['totalTimeInTransit'] . ")";
+                } elseif (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 3) {
+                    $deliveryEstimates = " (" . Constant::DELIVERY_DATE_LABEL . " " . date('m-d-Y', strtotime($deliveryInfo['expected-delivery-date'])) . ")";
+                }
             }
+
+            return $deliveryEstimates;
+        } catch (\Exception|\Throwable $exception) {
+            return "";
         }
 
-        return $deliveryEstimates;
     }
 
     /**
