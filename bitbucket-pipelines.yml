@@ -21,7 +21,7 @@ pipelines:
                 MODE: 'command'
                 COMMAND: '/home/eniture/public_html/real-time-shipping-quotes-api/remote-script.sh'
 
-    off-day-ct-dl-echo-estes-fedltl-fedsmall-fqchr:
+    off-day-odfl-pol-priority-randl-redhawk-saia:
       - step:
           caches:
             - composer
