@@ -319,7 +319,7 @@ class UspsCompileResults extends Usps
 
         if (isset($serviceDetail->transitDays)) {
             $transitDays = (int)filter_var($serviceDetail->transitDays, FILTER_SANITIZE_NUMBER_INT);
-            $deliveryEstimates = " (Estimated transit time of " . $transitDays . " business days.)";
+            $deliveryEstimates = " (" . Constant::DELIVERY_DAYS_LABEL . " " . $transitDays . ")";
         }
 
         return $deliveryEstimates;

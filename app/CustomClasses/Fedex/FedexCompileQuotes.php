@@ -25,7 +25,7 @@ class FedexCompileQuotes extends LtlCompileQuotes
      * @param $objectData
      * @return array
      */
-    public function getQuotesRequest($settings, $objectData)
+    public function getQuotesRequest($settings, $objectData): array
     {
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
@@ -44,7 +44,7 @@ class FedexCompileQuotes extends LtlCompileQuotes
      * @param $params
      * @return array
      */
-    public static function getRequest($settings, $items, $locId)
+    public static function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
@@ -54,15 +54,13 @@ class FedexCompileQuotes extends LtlCompileQuotes
         (self::$quoteSettings['always_quote_lift_gate_delivery'] || self::$quoteSettings['offer_lift_gate_delivery'] || self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
         $endPoint = self::$protocol . Endpoints::getFedexEndpoint();
         $billingCountry = $connectionSettings['billing_address']['country'] ?? null;
-        //$billingCountry = strtoupper($billingCountry) == "US" ? "USA" : (strtoupper($billingCountry) == "CA" ? "CAN" : $billingCountry);
         $physicalCountry = $locationInfo['country'] ?? null;
-        //$physicalCountry = strtoupper($physicalCountry) == "US" ? "USA" : (strtoupper($physicalCountry) == "CA" ? "CAN" : $physicalCountry);
 
         $holdAtTerminal = (isset(self::$quoteSettings['hold_at_terminal']) && self::$quoteSettings['hold_at_terminal']) ||
             (isset(self::$quoteSettings['fedex_freight_economy_htm']) && self::$quoteSettings['fedex_freight_economy_htm']) ||
             (isset(self::$quoteSettings['fedex_freight_priority_htm']) && self::$quoteSettings['fedex_freight_priority_htm']);
-        
-        $data = array(
+
+        $requestData = array(
             'requestKey' => md5(time()),
             'carrierName' => 'fedex',
             'carrier_mode' => 'pro',
@@ -100,30 +98,29 @@ class FedexCompileQuotes extends LtlCompileQuotes
             'Version' => self::getVersion(),
             'commdityDetails' => self::getCommodityDetails($itemsArr, $locId),
             'accessorials' => self::getAccessorials(),
-            'RESIDENTIAL_DELIVERY' => self::$isResidential == true ? 'Y' : 'N', // 'Y' or 'N'
+            'RESIDENTIAL_DELIVERY' => self::$isResidential ? 'Y' : 'N', // 'Y' or 'N'
             'unique_key' => md5(time()),
             'serverName' => self::$shop,
             'holdAtTerminal' => $holdAtTerminal
         );
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $data['shipmentWeekDays'] = self::$shipDays;
-        }
-        $data = array_merge($data, $cutOffDetails);
+
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
+
         if (isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit'])) {
-            $data['handlingUnitWeight'] = self::$quoteSettings['weight_of_handling_unit'];
+            $requestData['handlingUnitWeight'] = self::$quoteSettings['weight_of_handling_unit'];
         }
         if (isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit'])) {
-            $data['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
+            $requestData['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
         }
 
         $discountEnable = (isset(self::$quoteSettings['account_discount']) && self::$quoteSettings['account_discount'] == 2) ? 1 : 0;
         $percentDiscount = isset(self::$quoteSettings['incentive_discount_percentage']) ? self::$quoteSettings['incentive_discount_percentage'] : '';
+
         if ($discountEnable == 1 && !blank($percentDiscount)) {
-            $data['percentDiscount'] = $percentDiscount;
+            $requestData['percentDiscount'] = $percentDiscount;
         }
-        return CarrierProviders::getRequestArray($endPoint, $data, []);
+        return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
 
     }
@@ -132,7 +129,7 @@ class FedexCompileQuotes extends LtlCompileQuotes
      * Returns Version of API
      * @return string[]
      */
-    public static function getVersion()
+    public static function getVersion(): array
     {
         return [
             'ServiceId' => 'crs',
@@ -148,7 +145,7 @@ class FedexCompileQuotes extends LtlCompileQuotes
      * @param $locId
      * @return array
      */
-    public static function getCommodityDetails($items, $locId)
+    public static function getCommodityDetails($items, $locId): array
     {
         /*IF Pallet Packging is Enabled*/
         if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
@@ -183,7 +180,7 @@ class FedexCompileQuotes extends LtlCompileQuotes
      * @param $items
      * @return array
      */
-    public static function packagedItemsFrom3dBin($locId, $items)
+    public static function packagedItemsFrom3dBin($locId, $items): array
     {
         $packedItemsInBoxes = [];
         foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
@@ -208,7 +205,10 @@ class FedexCompileQuotes extends LtlCompileQuotes
         return $wsItemInfo;
     }
 
-    public static function getAccessorials()
+    /**
+     * @return array
+     */
+    public static function getAccessorials(): array
     {
         $accessorials = [];
         if (self::$isLiftgateEnabled) {
@@ -218,12 +218,14 @@ class FedexCompileQuotes extends LtlCompileQuotes
             $accessorials[] = 'DANGEROUS_GOODS';
         }
         return $accessorials;
-        /* 'accessorials' => array(
-             'LIFTGATE_DELIVERY',
-         ),*/
     }
 
-    public static function checkIsShipper($locationInfo, $connectionSettings)
+    /**
+     * @param $locationInfo
+     * @param $connectionSettings
+     * @return bool
+     */
+    public static function checkIsShipper($locationInfo, $connectionSettings): bool
     {
         if (strtolower($locationInfo['zip_code']) == strtolower($connectionSettings['physical_address']['zip_code']) &&
             strtolower($locationInfo['city']) == strtolower($connectionSettings['physical_address']['city']) &&
@@ -232,26 +234,5 @@ class FedexCompileQuotes extends LtlCompileQuotes
         }
         return false;
     }
-
-
-    public static function getShipDateTime($settings)
-    {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
-    }
-
-
-    public static function whatDaysStoreShipOrder()
-    {
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
-    }
+    
 }
