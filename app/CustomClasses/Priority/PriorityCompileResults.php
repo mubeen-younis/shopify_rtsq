@@ -348,7 +348,7 @@ class PriorityCompileResults extends Priority
                 $applyRatMethRates = $this->getAverage($rates);
                 break;
         }
-        
+
         $applyRatMethRates = $this->addProductMarkup3pl($applyRatMethRates, $productMarkup, $locId);
 
         return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0, $locId);
@@ -585,31 +585,16 @@ class PriorityCompileResults extends Priority
         return $services->values()->all();
     }
 
+
     /**
-     * If the delivery estimate option is set to 2, then the delivery estimate is the number of days
-     * until delivery. If the delivery estimate option is set to 3, then the delivery estimate is the
-     * estimated delivery date.
-     *
-     * @param serviceDetail This is the object that contains the delivery date and total transit time
-     * in days.
-     *
-     * @return The delivery estimates for the service detail.
+     * @param $serviceDetail
+     * @return string
      */
     public function getDeliveryEstimates($serviceDetail)
     {
         $date = $serviceDetail->deliveryDate ?? null;
         $days = $serviceDetail->totalTransitTimeInDays ?? null;
-        $deliveryEstimates = "";
-
-        $deliveyEstOption = isset($this->quoteSettings['delivery_estimate_options']) ? $this->quoteSettings['delivery_estimate_options'] : 0;
-
-        if ($deliveyEstOption == 2) {
-            $deliveryEstimates = !blank($days) ? " (Estimated number of days until delivery is " . $days . ")" : "";
-        } elseif ($deliveyEstOption == 3) {
-            $deliveryEstimates = !blank($date) ? " (Estimated delivery date is " . date('m-d-Y', strtotime($date)) . ")" : "";
-        }
-
-        return $deliveryEstimates;
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
     }
 
     /**

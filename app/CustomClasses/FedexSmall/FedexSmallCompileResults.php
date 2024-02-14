@@ -386,7 +386,7 @@ class FedexSmallCompileResults extends FedexSmall
         $sum = collect(array_column($array, $column));
         return $sum->sum($toSumColumn);
     }
-    
+
     public function getDeliveryEstimates($serviceDetail)
     {
         /**
@@ -400,9 +400,9 @@ class FedexSmallCompileResults extends FedexSmall
         $deliveryEstimates = "";
         if (isset($serviceDetail->DeliveryTimestamp) || isset($serviceDetail->totalTransitTimeInDays)) {
             if (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 2) {
-                $deliveryEstimates = " (Estimated number of days until delivery is " . $serviceDetail->totalTransitTimeInDays . ")";
+                $deliveryEstimates = " (" . Constant::DELIVERY_DAYS_LABEL . " " . $serviceDetail->totalTransitTimeInDays . ")";
             } elseif (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 3) {
-                $deliveryEstimates = " (Estimated delivery date is " . date('m-d-Y \b\y h:i A', strtotime($serviceDetail->DeliveryTimestamp)) . ")";
+                $deliveryEstimates = " (" . Constant::DELIVERY_DATE_LABEL . " " . date('m-d-Y h:i A', strtotime($serviceDetail->DeliveryTimestamp)) . ")";
             }
         }
         return $deliveryEstimates;

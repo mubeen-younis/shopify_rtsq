@@ -457,27 +457,29 @@ class FedexCompileResults extends Fedex
 
     public function getDeliveryEstimates($ratesResponse)
     {
-        /**
-         * Delivery estimation changed to date from days count
-         *
-         *
-         * delivery_estimate_options == 1 means Don't display delivery estimates.
-         * delivery_estimate_options == 2 means Display estimated number of days.
-         * delivery_estimate_options == 3 means Display estimated delivery date.
-         */
-        if ($this->quoteSettings['delivery_estimate_options'] == 3) {
-            try {
-                $dateTimeObj = new \DateTime($ratesResponse->deliveryTimestamp);
-                $deliveryEstimates = " (Estimated transit date " . $dateTimeObj->format('Y-m-d \b\y h:i A') . ")";
-            } catch (\Exception $e) {
-
-            }
-        } elseif ($this->quoteSettings['delivery_estimate_options'] == 2) {
-            $deliveryEstimates = " (Estimated transit time of " . $ratesResponse->totalTransitTimeInDays . " business days.)";
-        } else {
+        try {
+            /**
+             * Delivery estimation changed to date from days count
+             *
+             *
+             * delivery_estimate_options == 1 means Don't display delivery estimates.
+             * delivery_estimate_options == 2 means Display estimated number of days.
+             * delivery_estimate_options == 3 means Display estimated delivery date.
+             */
             $deliveryEstimates = '';
+            if ($this->quoteSettings['delivery_estimate_options'] == 3) {
+
+                $dateTimeObj = new \DateTime($ratesResponse->deliveryTimestamp);
+                $deliveryEstimates = " (" . Constant::DELIVERY_DATE_LABEL . " " . $dateTimeObj->format('Y-m-d h:i A') . ")";
+
+            } elseif ($this->quoteSettings['delivery_estimate_options'] == 2) {
+                $deliveryEstimates = " (" . Constant::DELIVERY_DAYS_LABEL . " " . $ratesResponse->totalTransitTimeInDays . ")";
+            }
+            return $deliveryEstimates;
+        } catch (\Exception|\Throwable $exception) {
+            return "";
         }
-        return $deliveryEstimates;
+
     }
 
 

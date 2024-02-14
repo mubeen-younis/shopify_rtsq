@@ -342,7 +342,7 @@ trait ProvidersHelperTrait
      * @param $days
      * @return string
      */
-    public static function getDeliveryEstimateString($quoteSettings, $date, $days)
+    public static function getDeliveryEstimateString($quoteSettings, $date, $days): string
     {
         /**
          * Delivery estimation changed to date from days count
@@ -357,11 +357,12 @@ trait ProvidersHelperTrait
             if (isset($quoteSettings['delivery_estimate_options']) && $quoteSettings['delivery_estimate_options'] == 2) {
                 $deliveryEstimates = !blank($days) ? " (" . Constant::DELIVERY_DAYS_LABEL . " " . $days . ")" : "";
             } elseif (isset($quoteSettings['delivery_estimate_options']) && $quoteSettings['delivery_estimate_options'] == 3) {
-                $deliveryEstimates = !blank($date) ? " (Estimated delivery date is " . date('m-d-Y \b\y h:i A', strtotime($date)) . ")" : "";
+                $deliveryEstimates = !blank($date) ? " (" . Constant::DELIVERY_DATE_LABEL . " " . date('m-d-Y h:i A', strtotime($date)) . ")" : "";
             }
 
             return $deliveryEstimates;
         } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on compiling delivery estimates ' . jsonEncode(getExceptionLogArr($exception)));
             return "";
         }
 

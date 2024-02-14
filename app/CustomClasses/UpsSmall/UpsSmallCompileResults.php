@@ -453,33 +453,17 @@ class UpsSmallCompileResults extends UpsSmall
         $sum = collect(array_column($array, $column));
         return $sum->sum($toSumColumn);
     }
-
+    
 
     /**
-     * Returns delivery estimates
      * @param $serviceDetail
      * @return string
      */
     public function getDeliveryEstimates($serviceDetail)
     {
-        /**
-         * Delivery estimation changed to date from days count
-         *
-         *
-         * delivery_estimate_options == 1 means Don't display delivery estimates.
-         * delivery_estimate_options == 2 means Display estimated number of days.
-         * delivery_estimate_options == 3 means Display estimated delivery date.
-         */
-        $deliveryEstimates = "";
-        if (isset($serviceDetail->deliveryDate) || isset($serviceDetail->totalTransitTimeInDays)) {
-            if (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 2) {
-                $deliveryEstimates = " (Estimated number of days until delivery is " . $serviceDetail->totalTransitTimeInDays . ")";
-            } elseif (isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] == 3) {
-                $deliveryEstimates = " (Estimated delivery date is " . date('m-d-Y \b\y h:i A', strtotime($serviceDetail->deliveryDate)) . ")";
-            }
-        }
-        return $deliveryEstimates;
-
+        $date = $serviceDetail->deliveryDate ?? null;
+        $days = $serviceDetail->totalTransitTimeInDays ?? null;
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
     }
 
 
