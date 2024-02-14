@@ -844,7 +844,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
     {
         $date = $serviceDetail->deliveryTimestamp ?? null;
         $days = $serviceDetail->totalTransitTimeInDays ?? null;
-        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
 
     }
 
