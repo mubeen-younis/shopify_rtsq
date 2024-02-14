@@ -511,7 +511,7 @@ class CentralTransportCompileResults extends CentralTransport
     {
         $date = $serviceDetail->deliveryDate ?? null;
         $days = $serviceDetail->totalTransitTimeInDays ?? null;
-        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
 
     }
 
