@@ -114,7 +114,7 @@ class SaiaCompileResults extends Saia
             $responsePrice = $ratesResponse->totalNetCharge;
 
             $responsePrice = $responsePrice + $productMarkup;
-            
+
             $this->priceDetails['total_price'] = str_replace(',', '', $responsePrice);
             if ($this->lfgAsOptionEnable) {
                 $this->getLiftgatePrice($ratesResponse->surcharges);
@@ -236,15 +236,24 @@ class SaiaCompileResults extends Saia
         return array_values($multiResp);
     }
 
-    public function getDeliveryEstimates($serviceDetail)
+    /**
+     * @param $serviceDetail
+     * @return string
+     */
+    public function getDeliveryEstimates($serviceDetail): string
     {
         $date = $serviceDetail->deliveryTimestamp ?? null;
         $days = $serviceDetail->totalTransitTimeInDays ?? null;
-        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
 
     }
-
-
+    
+    /**
+     * @param $array
+     * @param $column
+     * @param $toSumColumn
+     * @return mixed
+     */
     public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
         $sum = collect(array_column($array, $column));
