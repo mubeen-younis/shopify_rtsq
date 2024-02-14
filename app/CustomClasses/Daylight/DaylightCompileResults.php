@@ -110,7 +110,7 @@ class DaylightCompileResults extends Daylight
 
             //Adding product level markup
             $responsePrice = $responsePrice + $productMarkup;
-           
+
             $this->priceDetails['total_price'] = str_replace(',', '', $responsePrice);
             if ($this->lfgAsOptionEnable) {
                 $this->getLiftgatePrice($ratesResponse->surcharges);
@@ -233,11 +233,15 @@ class DaylightCompileResults extends Daylight
         return array_values($multiResp);
     }
 
+    /**
+     * @param $serviceDetail
+     * @return string
+     */
     public function getDeliveryEstimates($serviceDetail)
     {
         $date = $serviceDetail->deliveryTimestamp ?? null;
         $days = $serviceDetail->transitDays ?? null;
-        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
 
     }
 
