@@ -268,7 +268,7 @@ class EchoCompileResults extends EchoLogistics
                 $applyRatMethRates = $this->getAverage($rates);
                 break;
         }
-        
+
         $applyRatMethRates = $this->addProductMarkup3pl($applyRatMethRates, $productMarkup, $locId);
 
         return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0, $locId);
@@ -445,11 +445,15 @@ class EchoCompileResults extends EchoLogistics
     }
 
 
+    /**
+     * @param $serviceDetail
+     * @return string
+     */
     public function getDeliveryEstimates($serviceDetail)
     {
         $date = $serviceDetail->deliveryDate ?? null;
         $days = $serviceDetail->totalTransitTimeInDays ?? null;
-        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
 
     }
 
