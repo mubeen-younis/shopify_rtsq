@@ -49,7 +49,7 @@ class UniShippersLtlTestConnection
         Log::info('UniShippers LTL Test Connection Response- ' . jsonEncode($providerResp));
         $providerResp = jsonDecode($providerResp['response'], true);
 
-        if ((isset($providerResp['severity']) && $providerResp['severity'] == "ERROR") || blank($providerResp)) {
+        if (!empty($providerResp['error']) || blank($providerResp)) {
             $message = Constant::INVALID_CREDS_MSG;
 
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
@@ -77,6 +77,8 @@ class UniShippersLtlTestConnection
 
             'clientId' => $params['client_id'] ?? '',
             'clientSecret' => $params['uniship_client_secret'] ?? '',
+            'speed_freight_username' => $params['uniship_username'] ?? '',
+            'speed_freight_password' => $params['uniship_password'] ?? '',
             'ApiVersion' => '2.0',
         );
 
