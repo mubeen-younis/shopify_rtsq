@@ -65,7 +65,7 @@ class UniShippersLtlTestConnection
      */
     public static function getRequest($params)
     {
-        $endPoint = self::$protocol . Endpoints::getUniShippersLtlEndpoint();
+        $endPoint = self::$protocol . Endpoints::getUniShippersLtlEndpoint(true);
         $data = array(
             'requestKey' => md5(time()),
             'unique_key' => md5(time()),
@@ -75,7 +75,7 @@ class UniShippersLtlTestConnection
             'carrierName' => 'WWE LTL',
             'ApiVersion' => '2.0',
 
-            'serverName' => $params['store_url'] ?? '',
+            'plugin_domain_name' => $params['store_url'] ?? '',
             'clientId' => $params['client_id'] ?? '',
             'clientSecret' => $params['uniship_client_secret'] ?? '',
             'speed_freight_username' => $params['uniship_username'] ?? '',

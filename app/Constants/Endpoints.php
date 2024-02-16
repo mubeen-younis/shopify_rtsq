@@ -262,9 +262,13 @@ class Endpoints
     /**
      * @return string
      */
-    public static function getUniShippersLtlEndpoint(): string
+    public static function getUniShippersLtlEndpoint($test = false): string
     {
-        return 'ws001.eniture.com/index.php';
+        if ($test) {
+            return 'ws001.eniture.com/carriers/wwe-freight/speedfreightTest.php';
+        } else {
+            return 'eniture.com/ws/carriers/wwe-freight/speedFreightQuotes.php';
+        }
     }
 
     public static function smartyEndpoint()
