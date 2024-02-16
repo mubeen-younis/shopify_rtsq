@@ -752,29 +752,15 @@ class XPOCompileResults extends XPO
         return $servicePrice;
     }
 
-    public function getDeliveryEstimates($ratesResponse)
+    /**
+     * @param $serviceDetail
+     * @return string
+     */
+    public function getDeliveryEstimates($serviceDetail)
     {
-        /**
-         * Delivery estimation changed to date from days count
-         *
-         *
-         * delivery_estimate_options == 1 means Don't display delivery estimates.
-         * delivery_estimate_options == 2 means Display estimated number of days.
-         * delivery_estimate_options == 3 means Display estimated delivery date.
-         */
-        try {
-            $deliveryEstimates = '';
-            if ($this->quoteSettings['delivery_estimate_options'] == 3) {
-                $deliveryEstimates = " (" . Constant::DELIVERY_DATE_LABEL . " " . date('m-d-Y', strtotime($ratesResponse->deliveryDate)) . ")";
-
-            } elseif ($this->quoteSettings['delivery_estimate_options'] == 2) {
-                $deliveryEstimates = " (" . Constant::DELIVERY_DAYS_LABEL . " " . $ratesResponse->totalTransitDays . ")";
-            }
-            return $deliveryEstimates;
-        } catch (\Exception $exception) {
-            Log::info('Exception on getting estimates XPO :' . json_encode($ratesResponse) . " : " . json_encode([$exception->getMessage(), $exception->getLine()]));
-            return "";
-        }
+        $date = $serviceDetail->deliveryDate ?? null;
+        $days = $serviceDetail->totalTransitDays ?? null;
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
 
     }
 
