@@ -10,6 +10,8 @@ export const redirectApp = (params) => async (dispatch) => {
 
             dispatch({ type: "SET_STORE_CREDENTIALS", payload: params });
 
+            console.log("here");
+
             appBridgeRedirect(params, "APP", "/", false, true);
         } catch (err) {
             console.error(err);

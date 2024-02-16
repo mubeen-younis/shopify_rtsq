@@ -40,18 +40,7 @@ ReactDOM.render(
                             <Route exact path="/app_logs" component={AppLogs} />
 
                             <Route exact path="/oauth">
-                                <AppBridgeProvider
-                                    config={{
-                                        apiKey: process.env
-                                            .MIX_REACT_APP_SHOPIFY_API_KEY,
-                                        shopOrigin: params.shop,
-                                        host: window.btoa(
-                                            params.shop + "/admin"
-                                        ),
-                                    }}
-                                >
-                                    <OAuth />
-                                </AppBridgeProvider>
+                                <OAuth />
                             </Route>
                             <Route
                                 exact
