@@ -760,7 +760,7 @@ class XPOCompileResults extends XPO
     {
         $date = $serviceDetail->deliveryDate ?? null;
         $days = $serviceDetail->totalTransitDays ?? null;
-        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
 
     }
 

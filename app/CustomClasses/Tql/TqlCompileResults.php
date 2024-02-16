@@ -624,7 +624,7 @@ class TqlCompileResults extends Tql
     {
         $date = $serviceDetail->deliveryTimestamp ?? null;
         $days = $serviceDetail->totalCalenderDaysInTransit ?? null;
-        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
 
     }
 
