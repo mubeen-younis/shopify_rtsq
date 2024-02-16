@@ -59,6 +59,7 @@ class XPOCompileResults extends XPO
         parent::__construct();
         $this->rates = [];
         $this->lfgAsOptionEnable = false;
+        $this->insideDeliveryAsOption = false;
         $this->lfgStatus = false;
         $this->isMultiShipment = false;
         $this->priceDetails = [];
@@ -98,10 +99,9 @@ class XPOCompileResults extends XPO
 
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
-        $this->isAlwaysLfg = ($this->quoteSettings['always_quote_lift_gate_delivery']) ?
-            true : false;
+        $this->isAlwaysLfg = (bool)$this->quoteSettings['always_quote_lift_gate_delivery'];
 
-        $this->isLfgResidential = ($this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
+        $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
 
         // Checking if liftgate as an option is enabled
         $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery']) ? true : false;

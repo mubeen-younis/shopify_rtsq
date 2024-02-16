@@ -70,16 +70,16 @@ class UniShippersLtlTestConnection
             'requestKey' => md5(time()),
             'unique_key' => md5(time()),
             'platform' => 'shopify',
-            'serverName' => $params['store_url'] ?? '',
             'carrier_mode' => 'test',
             'dont_auth' => '1',
             'carrierName' => 'WWE LTL',
+            'ApiVersion' => '2.0',
 
+            'serverName' => $params['store_url'] ?? '',
             'clientId' => $params['client_id'] ?? '',
             'clientSecret' => $params['uniship_client_secret'] ?? '',
             'speed_freight_username' => $params['uniship_username'] ?? '',
             'speed_freight_password' => $params['uniship_password'] ?? '',
-            'ApiVersion' => '2.0',
         );
 
         // convert array to build query

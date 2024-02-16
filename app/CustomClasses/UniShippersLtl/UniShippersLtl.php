@@ -25,9 +25,10 @@ use Illuminate\Contracts\Routing\ResponseFactory;
 class UniShippersLtl extends CarrierProviders
 {
 
+
     /**
      * @param $request
-     * @return The|ResponseFactory|\Illuminate\Http\Response
+     * @return ResponseFactory|\Illuminate\Http\Response
      */
     public static function saveConnectionSettings($request)
     {
@@ -47,54 +48,43 @@ class UniShippersLtl extends CarrierProviders
         return responseContent($response);
     }
 
+
     /**
-     * This function is used to compile the data needed to send to the freight quote provider.
-     *
-     * @param provSett
-     * @param objectData
-     *
-     * @return The return is a class object.
+     * @param $provSett
+     * @param $objectData
+     * @return array
      */
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
-        return (new FreightQuoteChrCompileQuotes())->getQuotesRequest($provSett, $objectData);
+        return (new UniShippersLtlCompileQuotes())->getQuotesRequest($provSett, $objectData);
     }
 
     /**
-     * This function takes a response from a provider, and returns a response that is formatted to be used by the FreightQuote API.
-     *
-     * @param response The response from the API call
-     * @param providerId The provider ID of the provider you want to get rates for.
-     * @param objectData
-     *
-     * @return The return value is an array of objects.
+     * @param $response
+     * @param $providerId
+     * @param $objectData
+     * @return array|mixed
      */
     public static function getProviderRatesResponse($response, $providerId, $objectData)
     {
-        return FreightQuoteChrCompileResults::getRatesResponse($response, $providerId, $objectData);
+        return UniShippersLtlCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
     /**
-     * It formats the order widget notes.
-     *
-     * @param orderData This is the order data that is passed to the widget.
-     * @param extraParams
-     *
-     * @return The return value is an array of data that is used to populate the order widget.
+     * @param $orderData
+     * @param $extraParams
+     * @return The
      */
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
         return FreightQuoteChrCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
     }
 
+
     /**
-     * It returns the formatted order details.
-     *
-     * @param shipments This is an array of shipment objects.  Each shipment object has the following
-     * properties:
-     * @param extraParams
-     *
-     * @return The return value is an array of arrays.
+     * @param $shipments
+     * @param $extraParams
+     * @return An
      */
     public static function getProviderOrderDetails($shipments, $extraParams)
     {
@@ -106,7 +96,7 @@ class UniShippersLtl extends CarrierProviders
     /**
      * @return array
      */
-    public static function defaultQuoteSettings()
+    public static function defaultQuoteSettings(): array
     {
         return array_merge(self::getProvidersCommonQuoteSettings(),
             array(

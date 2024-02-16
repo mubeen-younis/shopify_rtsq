@@ -202,6 +202,149 @@ class CarrierProviders
 
     }
 
+    /**
+     * @param $objectData
+     * @return array[]
+     */
+    public function getAccessorialCombinations($objectData): array
+    {
+        [$addressResidential, $autoDetectAddressResidential,
+            $offerLiftGateDeliveryOption, $alwaysLiftGateDelivery, $offerLiftGateDeliveryOnResidential,
+            $insideDeliveryAsOption, $offerLimitedAccessOption, $alwaysLimitedAccess, $notifyDeliveryAsOption
+        ] = $this->getAccessorialVariables($objectData);
+
+        $ratesCombinationArr = [
+            "normal" => [
+                "enable" => true,
+                "description" => $autoDetectAddressResidential ? "with residential delivery" : "",
+                "label_concat" => $autoDetectAddressResidential ? "(R)" : ""
+            ],
+
+            "liftgate" => [
+                "enable" => $offerLiftGateDeliveryOption,
+                "description" => $autoDetectAddressResidential || $offerLiftGateDeliveryOnResidential ? "with residential and lift gate delivery" : "with lift gate delivery",
+                "label_concat" => $autoDetectAddressResidential ? "(R | L)" : "(L)"
+            ],
+
+            "liftgate_inside" => [
+                "enable" => $offerLiftGateDeliveryOption && $insideDeliveryAsOption,
+                "description" => $autoDetectAddressResidential ? "with residential, lift gate, and inside delivery" : "with lift gate and inside delivery",
+                "label_concat" => $autoDetectAddressResidential ? "(R | L | I)" : "(L | I)"
+            ],
+
+            "liftgate_limited_access" => [
+                "enable" => $offerLiftGateDeliveryOption && $offerLimitedAccessOption,
+                "description" => $autoDetectAddressResidential ? "with residential, lift gate and limited access delivery" : "with lift gate and limited access delivery",
+                "label_concat" => $autoDetectAddressResidential ? "(R | L | A)" : "(L | A)"
+            ],
+
+            "liftgate_notifyDelivery" => [
+                "enable" => $offerLiftGateDeliveryOption && $notifyDeliveryAsOption,
+                "description" => $autoDetectAddressResidential ?: "with lift gate and notify before delivery",
+                "label_concat" => $autoDetectAddressResidential ?: "(L | N)"
+            ],
+
+            "inside" => [
+                "enable" => $insideDeliveryAsOption,
+                "description" => $autoDetectAddressResidential ?: "with inside delivery",
+                "label_concat" => $autoDetectAddressResidential ?: "(I)"
+            ],
+
+            "inside_limited_access" => [
+                "enable" => $insideDeliveryAsOption && $offerLimitedAccessOption,
+                "description" => $autoDetectAddressResidential ?: "with inside and limited access delivery",
+                "label_concat" => $autoDetectAddressResidential ?: "(I | A)"
+            ],
+
+            "inside_notifyDelivery" => [
+                "enable" => $insideDeliveryAsOption && $notifyDeliveryAsOption,
+                "description" => $autoDetectAddressResidential ?: "with inside and notify before delivery",
+                "label_concat" => $autoDetectAddressResidential ?: "(I | N)"
+            ],
+
+            "limitedAccess" => [
+                "enable" => $offerLimitedAccessOption,
+                "description" => $autoDetectAddressResidential ?: "with limited access delivery",
+                "label_concat" => $autoDetectAddressResidential ?: "(A)"
+            ],
+
+            "limitedAccess_notifyDelivery" => [
+                "enable" => $offerLimitedAccessOption && $notifyDeliveryAsOption,
+                "description" => $autoDetectAddressResidential ?: "with limited access and notify before delivery",
+                "label_concat" => $autoDetectAddressResidential ?: "(A | N)"
+            ],
+
+            "notifyDelivery" => [
+                "enable" => $notifyDeliveryAsOption,
+                "description" => $autoDetectAddressResidential ?: "with notify before delivery",
+                "label_concat" => $autoDetectAddressResidential ?: "(N)"
+            ],
+
+            "liftgate_inside_limitedAccess" => [
+                "enable" => $offerLiftGateDeliveryOption && $insideDeliveryAsOption && $offerLimitedAccessOption,
+                "description" => $autoDetectAddressResidential ?: "with lift gate, inside, and limited access delivery",
+                "label_concat" => $autoDetectAddressResidential ?: "(L | I | A)"
+            ],
+
+            "liftgate_inside_notifyDelivery" => [
+                "enable" => $offerLiftGateDeliveryOption && $insideDeliveryAsOption && $notifyDeliveryAsOption,
+                "description" => $autoDetectAddressResidential ?: "with lift gate, inside, and notify before delivery",
+                "label_concat" => $autoDetectAddressResidential ?: "(L | I | N)"
+            ],
+
+            "liftgate_limitedAccess_notifyDelivery" => [
+                "enable" => $offerLiftGateDeliveryOption && $offerLimitedAccessOption && $notifyDeliveryAsOption,
+                "description" => $autoDetectAddressResidential ?: "with lift gate, limited access, and notify before delivery",
+                "label_concat" => $autoDetectAddressResidential ?: "(L | A | N)"
+            ],
+
+            "inside_limitedAccess_notifyDelivery" => [
+                "enable" => $insideDeliveryAsOption && $offerLimitedAccessOption && $notifyDeliveryAsOption,
+                "description" => $autoDetectAddressResidential ?: "with inside, limited access, and notify before delivery",
+                "label_concat" => $autoDetectAddressResidential ?: "(I | A | N)"
+            ],
+
+            "liftgate_inside_limitedAccess_notifyDelivery" => [
+                "enable" => $offerLiftGateDeliveryOption && $insideDeliveryAsOption && $offerLimitedAccessOption && $notifyDeliveryAsOption,
+                "description" => $autoDetectAddressResidential ?: "with lift gate, inside, limited access, and notify before delivery",
+                "label_concat" => $autoDetectAddressResidential ?: "(L | I | A | N)"
+            ]
+
+        ];
+
+        return $ratesCombinationArr;
+
+
+    }
+
+    /**
+     * @param $objectData
+     * @return array|false[]
+     */
+    public function getAccessorialVariables($objectData): array
+    {
+        $addressResidential = $objectData['isResidential'] ?? false;
+        $autoDetectAddressResidential = $objectData['isAutoResidential'] ?? false;
+
+        $offerLiftGateDeliveryOption = $objectData['lfgAsOptionEnable'] ?? false;
+        $alwaysLiftGateDelivery = $objectData['isAlwaysLfg'] ?? false;
+        $offerLiftGateDeliveryOnResidential = $objectData['isLfgResidential'] ?? false;
+
+        $insideDeliveryAsOption = $objectData['insideDeliveryAsOption'] ?? false;
+
+        $offerLimitedAccessOption = $objectData['lfgAsOptionEnable'] ?? false;
+        $alwaysLimitedAccess = $objectData['isAlwaysLfg'] ?? false;
+
+        //TODO:Will set when we add notify delivery as option
+        $notifyDeliveryAsOption = false;
+
+        return [$addressResidential, $autoDetectAddressResidential,
+            $offerLiftGateDeliveryOption, $alwaysLiftGateDelivery, $offerLiftGateDeliveryOnResidential,
+            $insideDeliveryAsOption, $offerLimitedAccessOption, $alwaysLimitedAccess,
+            $notifyDeliveryAsOption
+        ];
+    }
+
 
 
     /**
