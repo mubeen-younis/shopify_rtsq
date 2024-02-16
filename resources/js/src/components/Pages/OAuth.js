@@ -5,7 +5,6 @@ import qs from "query-string";
 
 const OAuth = () => {
     const dispatch = useDispatch();
-    console.log("In dispatch");
 
     useEffect(() => {
         let params = qs.parse(window.location.search);

@@ -17,13 +17,11 @@ export function appBridgeRedirect(
         options["host"] = params.host;
     }
 
-    console.log("options", options);
-
     const app = createApp(options);
 
     const redirect = Redirect.create(app);
+    // Added this condition due to bug not redirecting within app
     if (inApp) {
-        console.log("reds", redirect);
         redirect.dispatch(Redirect.Action.APP, url);
     } else {
         redirect.dispatch(Redirect.Action[action], {

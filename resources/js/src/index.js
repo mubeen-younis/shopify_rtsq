@@ -39,9 +39,11 @@ ReactDOM.render(
                             <Route exact path="/install" component={Install} />
                             <Route exact path="/app_logs" component={AppLogs} />
 
-                            <Route exact path="/oauth">
-                                <OAuth />
-                            </Route>
+                            <Route
+                                exact
+                                path="/oauth"
+                                component={OAuth}
+                            ></Route>
                             <Route
                                 exact
                                 path="/approveCharge"
