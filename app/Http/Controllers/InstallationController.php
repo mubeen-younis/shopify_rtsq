@@ -33,53 +33,6 @@ class InstallationController extends Controller
 
 
     /**
-     * Added this function after app issue on oauth page redirecting multiple times
-     * @param Request $request
-     * @return Response|void
-     */
-    public function installAppServerRedirect(Request $request)
-    {
-        try {
-            $code = $request->code;
-            $shop = $request->shop;
-            $clientId = config('app.SHOPIFY_CLIENT_ID');
-            $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
-            $postRequest = [
-                'client_id' => $clientId,
-                'client_secret' => $clientSecret,
-                'code' => $code
-            ];
-
-            if ($this->validateIncomingRequest($request->all(), $clientSecret)) {
-                $endPoint = "https://" . $shop . "/admin/oauth/access_token";
-                $curlResponse = $this->curlRequest->enSingleCurlRequest($endPoint, http_build_query($postRequest), [], 'POST', true);
-                $accessToken = jsonDecode($curlResponse['response'], true);
-                //If shopify returned response with Access Token
-                if (isset($accessToken['access_token'])) {
-                    $this->addOrUpdateStore($shop, $accessToken['access_token']);
-                    // Create Shopify Webhooks
-                    Webhooks::webhooks($shop);
-                    // Registering Service For Rates
-                    CarrierService::registerCarrierService($shop);
-                    //$this->hubspotController->updateProduct($shop);
-                    Log::info('app installed successfully');
-                    return response()->view('frontend')->header('Content-Security-Policy', "frame-ancestors https://{$shop} https://admin.shopify.com");
-
-                } else {
-                    abort(403);
-                }
-            } else {
-                abort(401);
-            }
-        } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception on oauth ' . jsonEncode(getExceptionLogArr($exception)));
-            abort(404);
-        }
-
-
-    }
-
-    /**
      * @param Request $request
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      */
@@ -111,7 +64,7 @@ class InstallationController extends Controller
                 Log::info('app installed successfully');
                 return responseContent(['error' => false, 'message' => 'App installed successfully'], 200);
             } else {
-                
+
                 /*Added this because of oauth multi redirecting by shopify*/
                 if (Store::isAppInstalled($shop)) {
                     Log::info('app already installed');
