@@ -57,6 +57,16 @@ class Store extends Model
     public static function isCarrierServiceRegistered($shop)
     {
         return optional(self::where('store_url', $shop)
-                ->first())->is_car_serv_reg ?? false;
+            ->first())->is_car_serv_reg ?? false;
+    }
+
+    /**
+     * @param $shop
+     * @return false|mixed
+     */
+    public static function isAppInstalled($shop)
+    {
+        return optional(self::where('store_url', $shop)
+            ->first())->status ?? false;
     }
 }

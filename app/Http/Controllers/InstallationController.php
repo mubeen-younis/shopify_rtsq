@@ -49,7 +49,7 @@ class InstallationController extends Controller
                 'client_secret' => $clientSecret,
                 'code' => $code
             ];
-           
+
             if ($this->validateIncomingRequest($request->all(), $clientSecret)) {
                 $endPoint = "https://" . $shop . "/admin/oauth/access_token";
                 $curlResponse = $this->curlRequest->enSingleCurlRequest($endPoint, http_build_query($postRequest), [], 'POST', true);
@@ -111,6 +111,13 @@ class InstallationController extends Controller
                 Log::info('app installed successfully');
                 return responseContent(['error' => false, 'message' => 'App installed successfully'], 200);
             } else {
+                
+                /*Added this because of oauth multi redirecting by shopify*/
+                if (Store::isAppInstalled($shop)) {
+                    Log::info('app already installed');
+                    return responseContent(['error' => false, 'message' => 'App installed successfully'], 200);
+                }
+
                 Log::info('token invalid ');
                 return responseContent(['error' => true, 'message' => 'Something went wrong on getting access token'], 200);
             }
