@@ -64,7 +64,7 @@ class UniShippersLtlCompileQuotes extends LtlCompileQuotes
         $requestData = [
             'unique_key' => md5(time()),
             'requestKey' => md5(time()),
-            'serverName' => self::$shop,
+            'plugin_domain_name' => self::$shop,
 
             // ---------------- Carrrier Type --------------
             'plateform' => 'shopify',

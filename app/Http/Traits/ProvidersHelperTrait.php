@@ -54,6 +54,7 @@ trait ProvidersHelperTrait
 
                 foreach ($rates as $rateType => $serviceRates) {
                     foreach ($serviceRates as $key => $rate) {
+                        
                         $price = $rates[$rateType][$key]['total_price'] + ($productMarkup);
 
                         $rates[$rateType][$key]['total_price'] = $price;

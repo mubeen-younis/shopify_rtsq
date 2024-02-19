@@ -34,6 +34,11 @@ function percentageValue(e) {
     }
     return false;
 }
+function negativeOrPositiveNumber(value) {
+    const regex = /^-?\d*\.?\d*$/;
+    // If input is empty or matches the regex, update the state
+    return value === "" || regex.test(value);
+}
 
 function escapeRegExp(input) {
     return input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -59,6 +64,7 @@ export {
     disambiguateLabel,
     isEmpty,
     nonNegaiveValue,
+    negativeOrPositiveNumber,
     percentageValue,
     nonDecimalValue,
     searchWithWildcard,

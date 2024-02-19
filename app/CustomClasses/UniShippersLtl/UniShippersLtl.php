@@ -105,6 +105,7 @@ class UniShippersLtl extends CarrierProviders
                 'offer_lift_gate_delivery' => false,
                 'always_quote_limited_access_delivery' => false,
                 'offer_limited_access_delivery' => false,
+                'limited_access_delivery_fee' => "",
                 'auto_detected_residential_addresses_Lfg' => false,
                 'weight_of_handling_unit' => '',
                 'max_weight_per_handling_unit' => '',
