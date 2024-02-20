@@ -73,22 +73,22 @@ class UniShippersLtl extends CarrierProviders
     /**
      * @param $orderData
      * @param $extraParams
-     * @return The
+     * @return array
      */
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return FreightQuoteChrCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
+        return UniShippersLtlCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
     }
 
 
     /**
      * @param $shipments
      * @param $extraParams
-     * @return An
+     * @return array
      */
     public static function getProviderOrderDetails($shipments, $extraParams)
     {
-        return FreightQuoteChrCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
+        return UniShippersLtlCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
 
     }
 

@@ -172,7 +172,7 @@ class UniShippersLtlCompileResults extends UniShippersLtl
     public function getEnabledCarriers($providerId)
     {
         $enabledCarriersJson = InstalledProviderCarrier::getInstCarriersFromInstProviderId($providerId);
-        
+
         if (blank($enabledCarriersJson)) {
             return [];
         }
@@ -520,7 +520,7 @@ class UniShippersLtlCompileResults extends UniShippersLtl
             $accessorials = $rates[0]['accessorials'] ?? "";
             $description = $rates[0]['description'] ?? "";
             $ordWidgetDetails = call_user_func_array('array_merge', array_column($rates, 'order_widget_details'));
-            $multiResp[] = $this->getMultiRateArray($multiLabel . $suffix, $sumOfRates, $description, $accessorials, $ordWidgetDetails);
+            $multiResp[] = $this->getMultiRateArray($multiLabel . " " . $suffix, $sumOfRates, $description, $accessorials, $ordWidgetDetails);
         }
         return array_values($multiResp);
     }
