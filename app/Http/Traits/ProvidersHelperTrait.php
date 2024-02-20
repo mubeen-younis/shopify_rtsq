@@ -316,7 +316,10 @@ trait ProvidersHelperTrait
         return ['city' => $locationDet->city,
             'state' => $locationDet->state,
             'postal_code' => $locationDet->zip_code,
-            'country' => $locationDet->country];
+            'country' => $locationDet->country,
+            'street_address'=>$locationDet->address ?? "",
+            'nickname'=>$locationDet->nickname ?? "",
+        ];
     }
 
     public static function convertAmountToCents($ratesResponse)
