@@ -14,7 +14,7 @@ class UniShippersLtlCompileOrderWidget
      * @param $extraParams
      * @return array
      */
-    public static function formatOrderWidgetNotes($shipments, $extraParams = [])
+    public static function formatOrderWidgetNotes($shipments, $extraParams = []): array
     {
         return (new self())->makeOrderWidgetNotes($shipments, $extraParams);
     }
