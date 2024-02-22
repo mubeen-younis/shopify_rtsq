@@ -84,7 +84,7 @@ const useSubmit = () => {
                     // For Unishippers LTL
                     if (
                         str.toLowerCase().replace(/ /g, "") ==
-                        "uniship_client_secret"
+                        "unishipclientsecret"
                     ) {
                         str = "Client secret";
                     }

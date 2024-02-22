@@ -103,6 +103,7 @@ class UniShippersLtlCompileQuotes extends LtlCompileQuotes
         $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
         // Setting Handling Unit Settings
         $requestData = self::setHandlingUnitSettings($requestData);
+        
         //Setting final request array
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
