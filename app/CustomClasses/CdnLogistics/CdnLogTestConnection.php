@@ -8,6 +8,7 @@ use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
 
 class CdnLogTestConnection
 {
@@ -31,15 +32,24 @@ class CdnLogTestConnection
      */
     public function getTestConResponse($params)
     {
-        $request = self::getRequest($params);
-        $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
-            $request['request'], $request['headers'], $request['method'], false);
-        $providerResp = jsonDecode($providerResp['response'], true);
-        if ((isset($providerResp['error']) && $providerResp['error'] == 1) || blank($providerResp)) {
-            $message = Constant::INVALID_CREDS_MSG;
+        try {
+            $request = self::getRequest($params);
+            $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
+                $request['request'], $request['headers'], $request['method'], false);
+            $providerResp = jsonDecode($providerResp['response'], true);
+            Log::info('CDN logistics test connection response ' . jsonEncode($providerResp));
+
+            if (!empty($providerResp['q']) && isset($providerResp['q']['quotetotal'])) {
+                return responseContent(arrayOfResponse(false, Constant::TEST_CONN_SUCCESS_MSG, ['type' => 1]));
+            }
+
+            $message = !empty($providerResp['error_desc']) && is_array($providerResp['error_desc']) ? $providerResp['error_desc'][0] : Constant::INVALID_CREDS_MSG;
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
+
+        } catch (\Exception|\Throwable $exception) {
+            return responseContent(arrayOfResponse(true, Constant::INVALID_CREDS_MSG, ['type' => 1]));
         }
-        return responseContent(arrayOfResponse(false, Constant::TEST_CONN_SUCCESS_MSG, ['type' => 1]));
+
     }
 
     /**
