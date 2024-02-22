@@ -77,18 +77,24 @@ class RANDLCompileResults extends RANDL
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception on compiling RANDL Ltl Rates ' . jsonEncode(['file' => $exception->getFile(),
-                    'line' => $exception->getLine(), 'message' => $exception->getMessage()]));
+            Log::info('Exception on compiling RANDL Ltl Rates ' . jsonEncode(getExceptionLogArr($exception)));
             return [];
         }
     }
 
-    public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
+    /**
+     * @param $originsRatesResponse
+     * @param $providerId
+     * @param $objectData
+     * @return array|mixed
+     */
+    public function getCompiledRates($originsRatesResponse, $providerId, $objectData)
     {
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
         $quoteSettings = optional(QuoteSettings::getQuoteSettingsByInsId($providerId))->toArray();
+
         if (blank($quoteSettings)) {
             return [];
         }
@@ -96,10 +102,9 @@ class RANDLCompileResults extends RANDL
 
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
-        $this->isAlwaysLfg = ($this->quoteSettings['always_quote_lift_gate_delivery']) ?
-            true : false;
+        $this->isAlwaysLfg = (bool)$this->quoteSettings['always_quote_lift_gate_delivery'] ?? false;
 
-        $this->isLfgResidential = ($this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
+        $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
 
         // Checking if liftgate as an option is enabled
         $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery']) ? true : false;
@@ -112,12 +117,12 @@ class RANDLCompileResults extends RANDL
         $this->insideDeliveryAsOption = $this->quoteSettings['inside_delivery_as_option'] ?? false;
 
         // Checking count of responses
-        if (count($originsRatesresponse) > 1) {
+        if (count($originsRatesResponse) > 1) {
             $this->isMultiShipment = true;
         }
 
 
-        foreach ($originsRatesresponse as $locId => $xmlResponse) {
+        foreach ($originsRatesResponse as $locId => $xmlResponse) {
             Log::info('RANDL Rates Response : Provider ' . $providerId . ' Response ' . $xmlResponse);
 
             $xmlResponse = jsonDecode($xmlResponse);
@@ -125,51 +130,25 @@ class RANDLCompileResults extends RANDL
                 return [];
             }
 
-            $ratesResponse = [];
-            $insideDeliveryResponse = [];
-            $insideDeliveryAdditionalCharges = null;
-            $this->lfgStatus = isset($xmlResponse->liftGateStatus) && $xmlResponse->liftGateStatus == "l" ? True : false;
+            $this->lfgStatus = isset($xmlResponse->liftGateStatus) && $xmlResponse->liftGateStatus == "l";
+
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $this->orderWidgetDetails[$locId] = $originAndItems;
 
-            // Checking if no rates returned
-            if (optional($xmlResponse)->q->soapBody->GetRateQuoteResponse->GetRateQuoteResult->WasSuccess == 'true') {
 
-                $additionalCharges = $xmlResponse->q->soapBody->GetRateQuoteResponse->GetRateQuoteResult->Result->Charges->Charge ?? 0;
-                //Checking if the services returned in form of array
-                if (is_array($xmlResponse->q->soapBody->GetRateQuoteResponse->GetRateQuoteResult->Result->ServiceLevels->ServiceLevel)) {
-                    $ratesResponse = $xmlResponse->q->soapBody->GetRateQuoteResponse->GetRateQuoteResult->Result->ServiceLevels->ServiceLevel;
-                } else {
-                    $ratesResponse[] = $xmlResponse->q->soapBody->GetRateQuoteResponse->GetRateQuoteResult->Result->ServiceLevels->ServiceLevel;
-                }
-
-
-                $holdAtTerminalResponse = isset($xmlResponse->holdAtTerminalResponse) ? $xmlResponse->holdAtTerminalResponse : null;
-
-
-                if (isset($xmlResponse->quotesWithInsideDel) && $xmlResponse->quotesWithInsideDel->soapBody->
-                    GetRateQuoteResponse->GetRateQuoteResult->WasSuccess == 'true') {
-
-                    if (isset($xmlResponse->quotesWithInsideDel->soapBody->GetRateQuoteResponse->
-                        GetRateQuoteResult->Result)) {
-                        // inside delivery response
-                        $insideDeliveryResponse = $xmlResponse->quotesWithInsideDel->soapBody->GetRateQuoteResponse->
-                        GetRateQuoteResult->Result;
-                        $insideDeliveryAdditionalCharges = $insideDeliveryResponse->Charges->Charge;
-                    }
-                }
-
-
+            if (isset($xmlResponse->q->soapBody)) {
+                $params = $this->getOldApiResp($xmlResponse);
             } else {
+                $params = $this->getNewApiResp($xmlResponse);
+            }
+
+            $ratesResponse = $params['ratesResponse'] ?? [];
+
+            if (blank($ratesResponse)) {
                 return [];
             }
 
-
-            $params = ['holdAtTerminalResponse' => $holdAtTerminalResponse,
-                'additionalCharges' => $additionalCharges,
-                'insideDeliveryAdditionalCharges' => $insideDeliveryAdditionalCharges ?? "",
-                'insideDeliveryResponse' => $insideDeliveryResponse ?? [],
-            ];
+            unset($params['ratesResponse']);
 
             $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems, $params);
 
@@ -192,44 +171,133 @@ class RANDLCompileResults extends RANDL
 
     }
 
-    public function singleShipmentRates($rates)
+
+    /**
+     * @param $xmlResponse
+     * @return array
+     */
+    public function getNewApiResp($xmlResponse): array
+    {
+        $response = [
+            'ratesResponse' => [],
+            'holdAtTerminalResponse' => [],
+            'additionalCharges' => [],
+            'api' => 2
+        ];
+        // Checking if no rates returned
+        if (!empty($xmlResponse->q)) {
+
+            $quotes = $xmlResponse->q;
+            $response['additionalCharges'] = $quotes->Charges ?? [];
+
+            //Checking if the services returned in form of array
+            if (is_array($quotes->ServiceLevels)) {
+                $response['ratesResponse'] = $quotes->ServiceLevels;
+            } else {
+                $response['ratesResponse'][] = $quotes->ServiceLevels;
+            }
+
+            $response['holdAtTerminalResponse'] = $xmlResponse->holdAtTerminalResponse ?? [];
+
+        }
+
+        return $response;
+    }
+
+    /**
+     * @param $xmlResponse
+     * @return array
+     */
+    public function getOldApiResp($xmlResponse): array
+    {
+        $response = [
+            'ratesResponse' => [],
+            'holdAtTerminalResponse' => [],
+            'additionalCharges' => [],
+            'insideDeliveryAdditionalCharges' => [],
+            'insideDeliveryResponse' => [],
+            'api' => 1
+        ];
+        // Checking if no rates returned
+        if (optional($xmlResponse)->q->soapBody->GetRateQuoteResponse->GetRateQuoteResult->WasSuccess == 'true') {
+
+            $response['additionalCharges'] = $xmlResponse->q->soapBody->GetRateQuoteResponse->GetRateQuoteResult->Result->Charges->Charge ?? 0;
+            //Checking if the services returned in form of array
+            if (is_array($xmlResponse->q->soapBody->GetRateQuoteResponse->GetRateQuoteResult->Result->ServiceLevels->ServiceLevel)) {
+                $response['ratesResponse'] = $xmlResponse->q->soapBody->GetRateQuoteResponse->GetRateQuoteResult->Result->ServiceLevels->ServiceLevel;
+            } else {
+                $response['ratesResponse'][] = $xmlResponse->q->soapBody->GetRateQuoteResponse->GetRateQuoteResult->Result->ServiceLevels->ServiceLevel;
+            }
+
+
+            $response['holdAtTerminalResponse'] = $xmlResponse->holdAtTerminalResponse ?? null;
+
+
+            if (isset($xmlResponse->quotesWithInsideDel) && $xmlResponse->quotesWithInsideDel->soapBody->
+                GetRateQuoteResponse->GetRateQuoteResult->WasSuccess == 'true') {
+
+                if (isset($xmlResponse->quotesWithInsideDel->soapBody->GetRateQuoteResponse->
+                    GetRateQuoteResult->Result)) {
+                    // inside delivery response
+                    $response['insideDeliveryResponse'] = $xmlResponse->quotesWithInsideDel->soapBody->GetRateQuoteResponse->
+                    GetRateQuoteResult->Result;
+                    $response['insideDeliveryAdditionalCharges'] = $response['insideDeliveryResponse']->Charges->Charge;
+                }
+            }
+
+
+        }
+        return $response;
+
+    }
+
+    /**
+     * @param $rates
+     * @return array
+     */
+    public function singleShipmentRates($rates): array
     {
         $collection = collect($rates);
         $services = $collection->flatten(1);
         return $services->values()->all();
     }
 
-    public function getRatesServiceArray($ratesResponse, $locId, $originAndItems, $params)
+    /**
+     * @param $ratesResponse
+     * @param $locId
+     * @param $originAndItems
+     * @param $params
+     * @return array
+     */
+    public function getRatesServiceArray($ratesResponse, $locId, $originAndItems, $params): array
     {
         $this->priceDetails = [];
         $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
         $serviceArr = [];
         $holdAtTerminalResponse = $params['holdAtTerminalResponse'];
         $additionalCharges = $params['additionalCharges'];
-        $insideDeliveryAdditionalCharges = $params['insideDeliveryAdditionalCharges'];
-        $insideDeliveryResponse = $params['insideDeliveryResponse'];
+        $insideDeliveryAdditionalCharges = $params['insideDeliveryAdditionalCharges'] ?? 0;
         $prefixedLabel = $this->quoteSettings['label_as'] ?? "";
+        $apiVersion = $params['api'] ?? 2;
 
         $liftGate = $this->getAdditionalCharge('LIFT', $additionalCharges);
 
         // if the inside delivery is enabled and API returned the inside delivery rates
         $insideDeliveryCharge = 0;
-        if ($this->insideDeliveryAsOption && !empty($insideDeliveryAdditionalCharges)) {
+        if ($this->insideDeliveryAsOption && !empty($insideDeliveryAdditionalCharges) && $apiVersion == 1) {
             $insideDeliveryCharge = $this->getAdditionalCharge('ID', $insideDeliveryAdditionalCharges);
+            //Added this condition in case api version is 2, because in APIVersion 2 inside charge is in Additional charges array
+        } elseif ($this->insideDeliveryAsOption && $apiVersion == 2) {
+            $insideDeliveryCharge = $this->getAdditionalCharge('ID', $additionalCharges);
         }
 
-        Log::info('Quote settings ' . jsonEncode($this->quoteSettings));
-
-        Log::info('Rates Response ' . jsonEncode($ratesResponse));
         foreach ($ratesResponse as $service) {
-            Log::info('Service Code ' . $service->Code);
+
             if ($this->skipService($service->Code, $this->quoteSettings)) {
-                Log::info('Skipped service ' . jsonEncode($service->Code));
                 continue;
             }
 
             $index = $service->Code;
-
             $price = $this->currencyFilter($service->NetCharge);
             //Adding product level markup
             $price = $price + $productMarkup;
@@ -242,18 +310,16 @@ class RANDLCompileResults extends RANDL
             $normalPrice = $this->isAlwaysLfg ? $price : ($this->isLfgResidential ? $price : $priceWithoutLfg);
             $serviceArr['normal'][$index] = $this->getNormalRates($normalPrice, $serviceType, $locId, $originAndItems);
 
-
             if ($this->insideDeliveryAsOption && !empty($insideDeliveryCharge)) {
-
                 // Adding this if in case always lfg is enabled or the liftgate to be added in case of address residential
                 $insidePrice = $priceWithoutLfg;
                 if (!$this->lfgAsOptionEnable) {
                     $insidePrice = $this->isAlwaysLfg ? $price : ($this->isLfgResidential ? $price : $priceWithoutLfg);
                 }
                 //-----------------//
-
                 $serviceArr['insideDel'][$index] = $this->getInsideDeliveryAsOption($insideDeliveryCharge + $insidePrice, $serviceType, $locId, $originAndItems);
             }
+
             /* Liftgate
              * Checking if Liftgate as an option selected
             * */
@@ -269,17 +335,12 @@ class RANDLCompileResults extends RANDL
             /* Hold At Terminal
              * Checking if hold at terminal is enabled and Ws returned hold at termianl response
              * */
-
             if ($this->holdAtTerminal && !empty($holdAtTerminalResponse)) {
                 $holdAtTermResp = $this->formatHoldAtTerminalResponse($holdAtTerminalResponse, $serviceType, $locId, $originAndItems);
                 if (!empty($holdAtTermResp)) {
                     $serviceArr['hold_at_term'][$index] = $holdAtTermResp;
-
-                    /////
                 }
-
             }
-
 
         }
 
@@ -293,7 +354,7 @@ class RANDLCompileResults extends RANDL
      * @param $originAndItems
      * @return mixed
      */
-    public function addtionalOptionsCheckoutWithOrd($serviceArr, $locId, $originAndItems)
+    public function additionalOptionsCheckoutWithOrd($serviceArr, $locId, $originAndItems)
     {
         // For Order Widget
         $ordWid['order_widget_details'][$locId] = $originAndItems;
@@ -325,7 +386,7 @@ class RANDLCompileResults extends RANDL
         $serviceArr['normal']['suffix'] = $suffix;
         $serviceArr['normal']['transit'] = $this->isAutoResidential ? $this->transit . $suffix : $this->transit;
         // For Order Widget
-        $serviceArr['normal']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['normal'], $locId, $originAndItems);
+        $serviceArr['normal']['order_widget_details'] = $this->additionalOptionsCheckoutWithOrd($serviceArr['normal'], $locId, $originAndItems);
 
         return $serviceArr['normal'];
     }
@@ -341,13 +402,21 @@ class RANDLCompileResults extends RANDL
     {
         $serviceArr['insideDel'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'ID', $this->currency);
         $serviceArr['insideDel']['total_price'] = $this->addHandlingFee($serviceArr['insideDel']['total_price'], $this->quoteSettings['handling_fee']);
-        $suffix = $this->isAutoResidential ? ' (R|I)' : ' (I)';
+
+        if ($this->isLfgResidential) {
+            $suffix = $this->isAutoResidential ? ' (R|L|I)' : ' (L|I)';
+            $description = $this->isAutoResidential ? ' with residential,lift gate and inside delivery' : ' with residential and inside delivery';
+        } else {
+            $suffix = $this->isAutoResidential ? ' (R|I)' : ' (I)';
+            $description = $this->isAutoResidential ? ' with residential and inside delivery' : ' with inside delivery';
+        }
+
         if ($serviceArr['insideDel']['service_name'] != Constant::FREE_SHIPPING) {
             $serviceArr['insideDel']['service_name'] = $serviceArr['insideDel']['service_name'] . $suffix;
         }
-        $serviceArr['insideDel']['description'] = $this->isAutoResidential ? ' with residential and inside delivery' : 'with inside delivery';
-        $serviceArr['insideDel']['accessorials'] = $this->isResidential ? ['R', 'I'] : ['I'];
 
+        $serviceArr['insideDel']['description'] = $description;
+        $serviceArr['insideDel']['accessorials'] = $this->isResidential ? ['R', 'I'] : ['I'];
         // Adding this if in case always lfg is enabled or the liftgate to be added in case of address residential
         if (!$this->lfgAsOptionEnable && ($this->isAlwaysLfg || $this->isLfgResidential)) {
             $serviceArr['insideDel']['accessorials'][] = 'L';
@@ -358,7 +427,7 @@ class RANDLCompileResults extends RANDL
         $serviceArr['insideDel']['transit'] = $this->isAutoResidential ? $this->transit . ' (R|I)' : $this->transit . ' (I)';
 
         // For Order Widget
-        $serviceArr['insideDel']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['insideDel'], $locId, $originAndItems);
+        $serviceArr['insideDel']['order_widget_details'] = $this->additionalOptionsCheckoutWithOrd($serviceArr['insideDel'], $locId, $originAndItems);
 
         return $serviceArr['insideDel'];
     }
@@ -385,7 +454,7 @@ class RANDLCompileResults extends RANDL
         $serviceArr['insideDelWithLfg']['transit'] = $this->isAutoResidential ? $this->transit . ' (R|L|I)' : $this->transit . ' (L|I)';
 
         // For Order Widget
-        $serviceArr['insideDelWithLfg']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['insideDelWithLfg'], $locId, $originAndItems);
+        $serviceArr['insideDelWithLfg']['order_widget_details'] = $this->additionalOptionsCheckoutWithOrd($serviceArr['insideDelWithLfg'], $locId, $originAndItems);
 
         return $serviceArr['insideDelWithLfg'];
     }
@@ -412,7 +481,7 @@ class RANDLCompileResults extends RANDL
         $serviceArr['liftgate']['suffix'] = $suffix;
         $serviceArr['liftgate']['transit'] = $this->isAutoResidential ? $this->transit . ' (R|L)' : $this->transit . ' (L)';
         // For Order Widget
-        $serviceArr['liftgate']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['liftgate'], $locId, $originAndItems);
+        $serviceArr['liftgate']['order_widget_details'] = $this->additionalOptionsCheckoutWithOrd($serviceArr['liftgate'], $locId, $originAndItems);
         return $serviceArr['liftgate'];
     }
 
@@ -670,7 +739,7 @@ class RANDLCompileResults extends RANDL
 
         return $servicePrice;
     }
-    
+
     /**
      * @param $serviceDetail
      * @return string

@@ -67,7 +67,13 @@ class SaiaCompileResults extends Saia
         }
     }
 
-    public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
+    /**
+     * @param $originsRatesResponse
+     * @param $providerId
+     * @param $objectData
+     * @return array|mixed
+     */
+    public function getCompiledRates($originsRatesResponse, $providerId, $objectData)
     {
         $groups = [];
 
@@ -82,18 +88,17 @@ class SaiaCompileResults extends Saia
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
 
-        $this->isAlwaysLfg = ($this->quoteSettings['always_quote_lift_gate_delivery']) ?
-            true : false;
-        $this->isLfgResidential = ($this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
+        $this->isAlwaysLfg = (bool)$this->quoteSettings['always_quote_lift_gate_delivery'];
+        $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
 
         // Checking if liftgate as an option is enabled
-        $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery']) ? true : false;
+        $this->lfgAsOptionEnable = (bool)$this->quoteSettings['offer_lift_gate_delivery'];
 
         // Checking count of responses
-        if (count($originsRatesresponse) > 1) {
+        if (count($originsRatesResponse) > 1) {
             $this->isMultiShipment = true;
         }
-        foreach ($originsRatesresponse as $locId => $ratesResponse) {
+        foreach ($originsRatesResponse as $locId => $ratesResponse) {
             Log::info('Saia Rates Response : Provider ' . $providerId . ' Response ' . $ratesResponse);
             $serviceArr = [];
             $this->priceDetails = [];
@@ -111,13 +116,15 @@ class SaiaCompileResults extends Saia
             if (blank($ratesResponse)) {
                 return [];
             }
+            
             $responsePrice = $ratesResponse->totalNetCharge;
+            $quoteID = $ratesResponse->quoteNumber ?? "";
 
             $responsePrice = $responsePrice + $productMarkup;
 
             $this->priceDetails['total_price'] = str_replace(',', '', $responsePrice);
             if ($this->lfgAsOptionEnable) {
-                $this->getLiftgatePrice($ratesResponse->surcharges);
+                $this->getLiftGatePrice($ratesResponse->surcharges);
             } else {
                 // If there is no liftgate option enabled then actual price is without liftgate price
                 $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'];
@@ -135,6 +142,7 @@ class SaiaCompileResults extends Saia
             $serviceArr['normal']['description'] = $this->isAutoResidential ?
                 ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
             $serviceArr['normal']['accessorials'] = $this->getAccessorials();
+            $serviceArr['normal']['quote_id'] = $quoteID;
             // For Order Widget
             $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
             $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['normal'];
@@ -148,6 +156,7 @@ class SaiaCompileResults extends Saia
                 }
                 $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
                 $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
+                $serviceArr['liftgate']['quote_id'] = $quoteID;
                 // For Order Widget
                 $lfgOrdWidDet['order_widget_details'][$locId] = $originAndItems;
                 $lfgOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['liftgate'];
@@ -181,7 +190,11 @@ class SaiaCompileResults extends Saia
         return $accessorialsArray;
     }
 
-    public function getLiftgatePrice($surchargeDetail)
+    /**
+     * @param $surchargeDetail
+     * @return void
+     */
+    public function getLiftGatePrice($surchargeDetail)
     {
         $liftgateFee = $surchargeDetail->liftgateFee ?? 0;
         $this->priceDetails['liftgate'] = $liftgateFee;
@@ -190,7 +203,11 @@ class SaiaCompileResults extends Saia
     }
 
 
-    public static function isErrorExists($ratesResponse)
+    /**
+     * @param $ratesResponse
+     * @return bool
+     */
+    public static function isErrorExists($ratesResponse): bool
     {
         if (isset($ratesResponse->severity) && $ratesResponse->severity == "ERROR") {
             Log::info('Saia Rates Error ' . jsonEncode($ratesResponse->message));
@@ -199,9 +216,12 @@ class SaiaCompileResults extends Saia
         return false;
     }
 
-    public function sumServiceRatesForMultiSHip($groups)
+    /**
+     * @param $groups
+     * @return array
+     */
+    public function sumServiceRatesForMultiSHip($groups): array
     {
-
         $normalArr = array_column($groups, 'normal');
         $normalOrderWidgetDet = call_user_func_array('array_merge', array_column($normalArr, 'order_widget_details'));
         if ($this->lfgAsOptionEnable) {
@@ -247,7 +267,7 @@ class SaiaCompileResults extends Saia
         return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
 
     }
-    
+
     /**
      * @param $array
      * @param $column

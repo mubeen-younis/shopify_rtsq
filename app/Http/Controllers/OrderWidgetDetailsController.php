@@ -27,7 +27,11 @@ class OrderWidgetDetailsController extends Controller
         if (!blank($orderId)) {
             // Now we will get details of order from shopify
             $orderDetails = $this->getOrderDetailsFromShopify($orderId, $shop);
-
+            
+            //Added this condition for test order details
+            if (isset($request->dev_mode) && $request->dev_mode == "on") {
+                $orderDetails = $this->testOrderDetails($request->code);
+            }
 
             if (!isset($orderDetails['errors'])) {
                 $uuidCode = $orderDetails['order']['shipping_lines'][0]['code'] ?? null;

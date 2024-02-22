@@ -40,8 +40,13 @@ function ConnectionSettinngs() {
 
     const handleSubmit = useCallback(
         (testType) => {
+            const tempSettings = {
+                nickname: settingsState.nickname,
+                authentication_key: settingsState.authentication_key,
+            };
+
             const { settings, error, message } = submitHandler(
-                settingsState,
+                tempSettings,
                 testType
             );
 
@@ -104,16 +109,6 @@ function ConnectionSettinngs() {
                     />
 
                     <TextField
-                        value={settingsState.randl_account_number}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                randl_account_number: value,
-                            })
-                        }
-                        label="Account Number"
-                    />
-                    <TextField
                         value={settingsState.username}
                         onChange={(value) =>
                             setSettingsState({
@@ -122,7 +117,6 @@ function ConnectionSettinngs() {
                             })
                         }
                         label="Username"
-                        requiredIndicator
                     />
                     <TextField
                         value={settingsState.password}
@@ -133,7 +127,6 @@ function ConnectionSettinngs() {
                             })
                         }
                         label="Password"
-                        requiredIndicator
                     />
                     <TextField
                         value={settingsState.authentication_key}

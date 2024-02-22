@@ -66,6 +66,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
             'APIKey' => $connectionSettings['authentication_key'] ?? '',
             'AccountNumber' => $connectionSettings['randl_account_number'] ?? '',
             'dont_auth' => '1',
+            'ApiVersion' => '2.0',
             'platform' => 'shopify',
             'carrierName' => 'rnl',
             'carrier_mode' => 'pro',
