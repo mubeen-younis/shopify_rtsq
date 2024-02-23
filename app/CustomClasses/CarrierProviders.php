@@ -250,7 +250,8 @@ class CarrierProviders
                 "enable" => $liftGateAsAnOffer && !$autoResidentialLiftGateEnabled,
                 "description" => $autoDetectAddressResidential ? "with residential and lift gate delivery" : "with lift gate delivery",
                 "label_concat" => $autoDetectAddressResidential ? "(R | L)" : "(L)",
-                'accessorial' => $addressResidential && $alwaysLimitedAccess ? ['R', 'L', 'A'] : ($addressResidential ? ['R', 'L'] : ['L'])
+                'accessorial' => $addressResidential && $alwaysLimitedAccess ? ['R', 'L', 'A'] :
+                    ($alwaysLimitedAccess ? ['L', 'A'] : ($addressResidential ? ['R', 'L'] : ['L']))
             ],
             //Offer Lift gate and offer inside enabled
             "liftgate_inside" => [
