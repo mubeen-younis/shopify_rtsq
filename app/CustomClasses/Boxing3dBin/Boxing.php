@@ -639,8 +639,8 @@ class Boxing
         $startTime = microtime(true);
         $curlResponse = $this->boxingMultiCurl($this->packagingRequest);
         $endTime = microtime(true);
-        $execution_time = $endTime - $startTime;
-        Log::info("cURL request took {$execution_time} seconds");
+        $executionTime = $endTime - $startTime;
+        Log::info("cURL request took {$executionTime} seconds");
 
         $this->formatResponse($curlResponse);
 
