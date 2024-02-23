@@ -165,7 +165,7 @@ class OrderDetailController extends Controller
         $shipDetails['app_id'] = $providerDetails['id'] ?? null;
         $shipDetails['app_name'] = $providerDetails['name'] ?? null;
         $shipDetails['carrier_name'] = $providerDetails['name'] ?? null;
-        $shipDetails['address'] = $this->getOriginDetails($shipment['origin']);
+        $shipDetails['address'] = $this->getOriginDetails($shipment['origin'], $locId);
         $shipDetails['accessorials'] = $this->getAccesorials($shipment['origin'], $shipment['service']['accessorials']);
         $shipDetails['service_name'] = $this->checkoutServiceDetails['service_name'] ?? null;
         $shipDetails['quote_id'] = "";
@@ -184,10 +184,18 @@ class OrderDetailController extends Controller
      * @param $origin
      * @return mixed
      */
-    public function getOriginDetails($origin)
+    public function getOriginDetails($origin, $locId = "")
     {
         $origin['postal_code'] = $origin['zip_code'];
         unset($origin['zip_code']);
+        $locationDetail = ProvidersHelperTrait::getOriginFromLocId($locId);
+
+        //Adds street address and nickname for FDO
+        if (!blank($locationDetail)) {
+            $origin['street_address'] = $locationDetail['street_address'] ?? "";
+            $origin['nickname'] = $locationDetail['nickname'] ?? "";
+        }
+
         return $origin;
     }
 

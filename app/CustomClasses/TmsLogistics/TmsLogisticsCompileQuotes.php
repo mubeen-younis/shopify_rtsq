@@ -41,7 +41,13 @@ class TmsLogisticsCompileQuotes extends LtlCompileQuotes
     }
 
 
-    public static function getRequest($settings, $items, $locId)
+    /**
+     * @param $settings
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
@@ -84,12 +90,10 @@ class TmsLogisticsCompileQuotes extends LtlCompileQuotes
             'maxWeightPerHandlingUnit' => isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit']) ? self::$quoteSettings['max_weight_per_handling_unit'] : '',
 
         ];
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $requestData['shipmentWeekDays'] = self::$shipDays;
-        }
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        $requestData = array_merge($requestData, $cutOffDetails);
+
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
+
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
 
@@ -100,7 +104,7 @@ class TmsLogisticsCompileQuotes extends LtlCompileQuotes
      * @param $enabledCarriers
      * @return array
      */
-    public static function getEnabledCarriers($enabledCarriers)
+    public static function getEnabledCarriers($enabledCarriers): array
     {
         $enabledCarrierArr = [];
         foreach ($enabledCarriers as $carrier) {
@@ -109,7 +113,10 @@ class TmsLogisticsCompileQuotes extends LtlCompileQuotes
         return $enabledCarrierArr;
     }
 
-    public static function getAccessorialArray()
+    /**
+     * @return array
+     */
+    public static function getAccessorialArray(): array
     {
         $accsArr = [];
         if (self::$isLiftgateEnabled) {
@@ -126,7 +133,7 @@ class TmsLogisticsCompileQuotes extends LtlCompileQuotes
      * @param $locId
      * @return array
      */
-    public static function getCommodityDetails($items, $locId)
+    public static function getCommodityDetails($items, $locId): array
     {
         if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
             return self::packagedItemsFrom3dBin($locId, $items);
@@ -179,26 +186,5 @@ class TmsLogisticsCompileQuotes extends LtlCompileQuotes
         }
         return $packedItemsInBoxes;
     }
-
-    public static function whatDaysStoreShipOrder()
-    {
-
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
-    }
-
-
-    public static function getShipDateTime($settings)
-    {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
-    }
+    
 }

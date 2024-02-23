@@ -275,7 +275,7 @@ class TqlCompileResults extends Tql
         }
 
         $applyRatMethRates = $this->addProductMarkup3pl($applyRatMethRates, $productMarkup, $locId);
-        
+
         return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0, $locId);
     }
 
@@ -616,11 +616,15 @@ class TqlCompileResults extends Tql
     }
 
 
+    /**
+     * @param $serviceDetail
+     * @return string
+     */
     public function getDeliveryEstimates($serviceDetail)
     {
         $date = $serviceDetail->deliveryTimestamp ?? null;
         $days = $serviceDetail->totalCalenderDaysInTransit ?? null;
-        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
 
     }
 

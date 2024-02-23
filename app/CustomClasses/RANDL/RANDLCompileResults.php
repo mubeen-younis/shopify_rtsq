@@ -66,11 +66,17 @@ class RANDLCompileResults extends RANDL
 
     }
 
+    /**
+     * @param $response
+     * @param $providerId
+     * @param $objectData
+     * @return array|mixed
+     */
     public static function getRatesResponse($response, $providerId, $objectData)
     {
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
-        } catch (\Exception $exception) {
+        } catch (\Exception|\Throwable $exception) {
             Log::info('Exception on compiling RANDL Ltl Rates ' . jsonEncode(['file' => $exception->getFile(),
                     'line' => $exception->getLine(), 'message' => $exception->getMessage()]));
             return [];
@@ -664,29 +670,16 @@ class RANDLCompileResults extends RANDL
 
         return $servicePrice;
     }
-
-    public function getDeliveryEstimates($ratesResponse)
+    
+    /**
+     * @param $serviceDetail
+     * @return string
+     */
+    public function getDeliveryEstimates($serviceDetail): string
     {
-        /**
-         * Delivery estimation changed to date from days count
-         *
-         *
-         * delivery_estimate_options == 1 means Don't display delivery estimates.
-         * delivery_estimate_options == 2 means Display estimated number of days.
-         * delivery_estimate_options == 3 means Display estimated delivery date.
-         */
-        try {
-            $deliveryEstimates = '';
-            if ($this->quoteSettings['delivery_estimate_options'] == 3) {
-                $deliveryEstimates = " (" . Constant::DELIVERY_DATE_LABEL . " " . date('m-d-Y', strtotime($ratesResponse->deliveryDate)) . ")";
-
-            } elseif ($this->quoteSettings['delivery_estimate_options'] == 2) {
-                $deliveryEstimates = " (" . Constant::DELIVERY_DAYS_LABEL . " " . $ratesResponse->totalTransitTimeInDays . ")";
-            }
-            return $deliveryEstimates;
-        } catch (\Exception $exception) {
-            return "";
-        }
+        $date = $serviceDetail->deliveryDate ?? null;
+        $days = $serviceDetail->totalTransitTimeInDays ?? null;
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
 
     }
 

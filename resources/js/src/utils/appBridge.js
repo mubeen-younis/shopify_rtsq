@@ -1,7 +1,13 @@
 import createApp from "@shopify/app-bridge";
 import { Redirect } from "@shopify/app-bridge/actions";
 
-export function appBridgeRedirect(params, action, url, newContext = false) {
+export function appBridgeRedirect(
+    params,
+    action,
+    url,
+    newContext = false,
+    inApp = false
+) {
     const options = {
         apiKey: `${process.env.MIX_REACT_APP_SHOPIFY_API_KEY}`,
         shopOrigin: params?.shop,
@@ -14,8 +20,13 @@ export function appBridgeRedirect(params, action, url, newContext = false) {
     const app = createApp(options);
 
     const redirect = Redirect.create(app);
-    redirect.dispatch(Redirect.Action[action], {
-        url,
-        newContext: newContext,
-    });
+    // Added this condition due to bug not redirecting within app
+    if (inApp) {
+        redirect.dispatch(Redirect.Action.APP, url);
+    } else {
+        redirect.dispatch(Redirect.Action[action], {
+            url,
+            newContext: newContext,
+        });
+    }
 }

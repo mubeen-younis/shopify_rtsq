@@ -220,7 +220,7 @@ class TmsLogisticsCompileResults extends TmsLogistics
                 $applyRatMethRates = $this->getAverage($rates);
                 break;
         }
-        
+
         $applyRatMethRates = $this->addProductMarkup3pl($applyRatMethRates, $productMarkup, $locId);
 
         return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0, $locId);
@@ -390,6 +390,10 @@ class TmsLogisticsCompileResults extends TmsLogistics
     }
 
 
+    /**
+     * @param $serviceDetail
+     * @return string
+     */
     public function getDeliveryEstimates($serviceDetail)
     {
         $date = $serviceDetail->delivery_date ?? null;

@@ -445,33 +445,15 @@ class RedhawkCompileResults extends Redhawk
         return $services->values()->all();
     }
 
-
     /**
-     * @param $ratesResponse
+     * @param $serviceDetail
      * @return string
      */
-    public function getDeliveryEstimates($ratesResponse)
+    public function getDeliveryEstimates($serviceDetail): string
     {
-        /**
-         * Delivery estimation changed to date from days count
-         *
-         *
-         * delivery_estimate_options == 1 means Don't display delivery estimates.
-         * delivery_estimate_options == 2 means Display estimated number of days.
-         * delivery_estimate_options == 3 means Display estimated delivery date.
-         */
-        try {
-            $deliveryEstimates = '';
-            if ($this->quoteSettings['delivery_estimate_options'] == 3) {
-                $deliveryEstimates = " (" . Constant::DELIVERY_DATE_LABEL . " " . date('m-d-Y', strtotime($ratesResponse->deliveryTimestamp)) . ")";
-
-            } elseif ($this->quoteSettings['delivery_estimate_options'] == 2) {
-                $deliveryEstimates = " (" . Constant::DELIVERY_DAYS_LABEL . " " . $ratesResponse->totalCalenderDaysInTransit . ")";
-            }
-            return $deliveryEstimates;
-        } catch (\Exception $exception) {
-            return "";
-        }
+        $date = $serviceDetail->deliveryTimestamp ?? null;
+        $days = $serviceDetail->totalCalenderDaysInTransit ?? null;
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
 
     }
 

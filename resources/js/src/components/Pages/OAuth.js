@@ -1,18 +1,18 @@
-import { useEffect, memo } from 'react'
-import { useDispatch } from 'react-redux'
-import { redirectApp } from '../../Actions/Actions'
-import qs from 'query-string'
+import { useEffect, memo } from "react";
+import { useDispatch } from "react-redux";
+import { redirectApp } from "../../Actions/Actions";
+import qs from "query-string";
 
 const OAuth = () => {
-	const dispatch = useDispatch()
+    const dispatch = useDispatch();
 
-	useEffect(() => {
-		let params = qs.parse(window.location.search)
+    useEffect(() => {
+        let params = qs.parse(window.location.search);
 
-		dispatch(redirectApp(params))
-	}, [dispatch])
+        dispatch(redirectApp(params));
+    }, [dispatch]);
 
-	return <div>{}</div>
-}
+    return <div>{}</div>;
+};
 
-export default memo(OAuth)
+export default memo(OAuth);

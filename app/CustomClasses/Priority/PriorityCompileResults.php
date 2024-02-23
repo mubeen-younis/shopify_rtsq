@@ -594,15 +594,15 @@ class PriorityCompileResults extends Priority
     {
         $date = $serviceDetail->deliveryDate ?? null;
         $days = $serviceDetail->totalTransitTimeInDays ?? null;
-        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
     }
 
+
     /**
-     * It takes an array of objects, and sums the values of a specific column in the array.
-     *
-     * @param array The array to be searched
-     * @param column The column to group by
-     * @param toSumColumn The column you want to sum
+     * @param $array
+     * @param $column
+     * @param $toSumColumn
+     * @return mixed
      */
     public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
@@ -611,11 +611,10 @@ class PriorityCompileResults extends Priority
         return $sum->sum($toSumColumn);
     }
 
+
     /**
-     * If the string contains the word "Guaranteed", return "Guaranteed", otherwise return the string
-     * with the first letter capitalized
-     *
-     * @param serviceLevel
+     * @param $serviceLevel
+     * @return string
      */
     public function getServiceLevelString($serviceLevel)
     {

@@ -21,7 +21,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
      * @param $objectData
      * @return array
      */
-    public function getQuotesRequest($settings, $objectData)
+    public function getQuotesRequest($settings, $objectData): array
     {
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
@@ -41,7 +41,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
      * @param $params
      * @return array
      */
-    public static function getRequest($settings, $items, $locId)
+    public static function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
@@ -60,7 +60,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
             (isset(self::$quoteSettings['randl_hourly_window_htm']) && self::$quoteSettings['randl_hourly_window_htm']);
 
         $endPoint = self::$protocol . Endpoints::getRANDLEndpoint();
-        $data = array(
+        $requestData = array(
             'UserName' => $connectionSettings['username'] ?? '',
             'Password' => $connectionSettings['password'] ?? '',
             'APIKey' => $connectionSettings['authentication_key'] ?? '',
@@ -99,21 +99,17 @@ class RANDLCompileQuotes extends LtlCompileQuotes
             'holdAtTerminal' => $holdAtTerminal
         );
 
-        $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
-        self::whatDaysStoreShipOrder();
-        if (self::$shipAllDays === false) {
-            $data['shipmentWeekDays'] = self::$shipDays;
-        }
-        $data = array_merge($data, $cutOffDetails);
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
 
         if (isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit'])) {
-            $data['handlingUnitWeight'] = self::$quoteSettings['weight_of_handling_unit'];
+            $requestData['handlingUnitWeight'] = self::$quoteSettings['weight_of_handling_unit'];
         }
         if (isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit'])) {
-            $data['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
+            $requestData['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
         }
-        Log::info('RandL Request ' . jsonEncode($data));
-        return CarrierProviders::getRequestArray($endPoint, $data, []);
+        Log::info('RandL Request ' . jsonEncode($requestData));
+        return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
 
     }
@@ -125,7 +121,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
      * @param $locId
      * @return array
      */
-    public static function getCommodityDetails($items, $locId)
+    public static function getCommodityDetails($items, $locId): array
     {
         /*IF Pallet Packging is Enabled*/
         if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
@@ -158,7 +154,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
      * @param $items
      * @return array
      */
-    public static function packagedItemsFrom3dBin($locId, $items)
+    public static function packagedItemsFrom3dBin($locId, $items): array
     {
         $packedItemsInBoxes = [];
         foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
@@ -186,17 +182,15 @@ class RANDLCompileQuotes extends LtlCompileQuotes
      * @param $country
      * @return string
      */
-    public static function getCountryCode($country)
+    public static function getCountryCode($country): string
     {
         $country = strtolower($country);
         switch ($country) {
             case 'us':
                 $countryCode = 'USA';
                 break;
-            case 'can':
-                $countryCode = 'CA';
-                break;
             case 'canada':
+            case 'can':
                 $countryCode = 'CA';
                 break;
             default:
@@ -205,35 +199,5 @@ class RANDLCompileQuotes extends LtlCompileQuotes
         }
         return $countryCode;
     }
-
-
-    /**
-     * @param $settings
-     * @return array
-     */
-    public static function getShipDateTime($settings)
-    {
-        return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
-
-    }
-
-
-    /**
-     * @return void
-     */
-    public static function whatDaysStoreShipOrder()
-    {
-        if (isset(self::$quoteSettings['all_week_days_select']) && self::$quoteSettings['all_week_days_select'] == true) {
-            self::$shipAllDays = true;
-        } else {
-            self::$shipDays = self::$quoteSettings['week_days'] ?? [];
-            if (!blank(self::$shipDays)) {
-                self::$shipAllDays = false;
-            } else {
-                self::$shipAllDays = true;
-            }
-        }
-    }
-
 
 }
