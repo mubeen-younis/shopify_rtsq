@@ -103,7 +103,7 @@ class UniShippersLtlCompileQuotes extends LtlCompileQuotes
         $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
         // Setting Handling Unit Settings
         $requestData = self::setHandlingUnitSettings($requestData);
-        
+
         //Setting final request array
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
@@ -157,7 +157,7 @@ class UniShippersLtlCompileQuotes extends LtlCompileQuotes
             [$totalLineItemPriceInBox, $insuranceEnabled, $hazardousEnabled] = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
 
 
-            $lineItems['speed_freight_post_quantity_array'][$key] = 1;
+            $packedItemsInBoxes['speed_freight_post_quantity_array'][$key] = 1;
             $packedItemsInBoxes['lineItemDescription'][$key] = '';
             $packedItemsInBoxes['speed_freight_class'][$key] = '';
 
