@@ -60,13 +60,18 @@ class Store extends Model
             ->first())->is_car_serv_reg ?? false;
     }
 
-    /**
-     * @param $shop
-     * @return false|mixed
-     */
+
     public static function isAppInstalled($shop)
     {
         return optional(self::where('store_url', $shop)
             ->first())->status ?? false;
+    }
+
+    public static function storeInstallationStatus($shop)
+    {
+        return self::where('store_url', $shop)
+            ->where('status', 1)
+            ->exists() ?? false;
+
     }
 }
