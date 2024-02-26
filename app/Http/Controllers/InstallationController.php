@@ -83,11 +83,15 @@ class InstallationController extends Controller
     }
 
 
+    /**
+     * @param Request $request
+     * @return array
+     */
     public function installAppFromShopify(Request $request)
     {
         $shop = $request->shop;
         $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
-        Log::info('Installation request from shopify ' . json_encode($request->all()));
+        Log::info('Installation request from shopify ' . jsonEncode($request->all()));
         if ($this->validateIncomingRequest($request->all(), $clientSecret)) {
             Log::info('Installation request from shopify approved');
             $storeWhere = ['store_url' => $shop, 'status' => 1];
