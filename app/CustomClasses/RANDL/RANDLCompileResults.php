@@ -107,7 +107,7 @@ class RANDLCompileResults extends RANDL
         $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
 
         // Checking if liftgate as an option is enabled
-        $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery']) ? true : false;
+        $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery']) && !$this->isLfgResidential;
         $this->holdAtTerminal = (isset($this->quoteSettings['hold_at_terminal']) && $this->quoteSettings['hold_at_terminal']) ||
             (isset($this->quoteSettings['randl_standard_service_htm']) && $this->quoteSettings['randl_standard_service_htm']) ||
             (isset($this->quoteSettings['randl_guaranteed_am_htm']) && $this->quoteSettings['randl_guaranteed_am_htm']) ||
@@ -325,7 +325,6 @@ class RANDLCompileResults extends RANDL
             * */
             if ($this->lfgAsOptionEnable) {
                 $serviceArr['liftgate'][$index] = $this->getLiftgateAsOption($price, $serviceType, $locId, $originAndItems);
-
                 if ($this->insideDeliveryAsOption && !empty($insideDeliveryCharge)) {
                     $serviceArr['insideDelWithLfg'][$index] = $this->getInsideDeliveryAndLfgAsOption($price + $insideDeliveryCharge, $serviceType, $locId, $originAndItems);
                 }
