@@ -37,7 +37,9 @@ const useSubmit = () => {
                     key !== "hub_id" &&
                     key !== "client_secret" &&
                     key !== "randl_account_number" &&
-                    key !== "odfl_post_code"
+                    key !== "odfl_post_code" &&
+                    key !== "uniship_username" &&
+                    key !== "uniship_password"
                 ) {
                     if (field.toLowerCase().includes("api")) {
                         str = field = "API " + field.toLowerCase().substring(3);
@@ -77,6 +79,14 @@ const useSubmit = () => {
                         "upsaccountnumber"
                     ) {
                         str = "Account number";
+                    }
+
+                    // For Unishippers LTL
+                    if (
+                        str.toLowerCase().replace(/ /g, "") ==
+                        "unishipclientsecret"
+                    ) {
+                        str = "Client secret";
                     }
 
                     return {

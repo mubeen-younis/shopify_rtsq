@@ -109,7 +109,7 @@ class Boxing
                 'store_id' => $this->shopId,
             ]);
         }
-        
+
         Log::info('Final response of boxes ' . jsonEncode($this->finalBoxesForWs));
 
 
@@ -636,7 +636,12 @@ class Boxing
         if (empty($this->packagingRequest)) {
             return null;
         }
+        $startTime = microtime(true);
         $curlResponse = $this->boxingMultiCurl($this->packagingRequest);
+        $endTime = microtime(true);
+        $executionTime = $endTime - $startTime;
+        Log::info("cURL request took {$executionTime} seconds");
+
         $this->formatResponse($curlResponse);
 
     }

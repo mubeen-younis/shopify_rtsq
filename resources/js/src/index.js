@@ -38,12 +38,6 @@ ReactDOM.render(
                         <Switch>
                             <Route exact path="/install" component={Install} />
                             <Route exact path="/app_logs" component={AppLogs} />
-
-                            <Route
-                                exact
-                                path="/oauth"
-                                component={OAuth}
-                            ></Route>
                             <Route
                                 exact
                                 path="/approveCharge"
@@ -59,8 +53,13 @@ ReactDOM.render(
                                 path="/order_detail"
                                 component={OrderDetail}
                             />
-                            <Route path="/layout" component={TestLayout} />
                             <Route
+                                exact
+                                path="/layout"
+                                component={TestLayout}
+                            />
+                            <Route
+                                exact
                                 path="/packaging_detail"
                                 component={BoxPackaging}
                             />

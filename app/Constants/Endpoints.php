@@ -59,9 +59,15 @@ class Endpoints
 
     public static function getCdnLogEndpoint()
     {
+<<<<<<< HEAD
         if (App::environment('local','staging')) {
             return self::$wsQaEndpoint;
         }  else {
+=======
+        if (App::environment('local', 'staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+>>>>>>> b7e3cdedd121638cb175dd205dcc4d94ea796209
             return 'ws080.eniture.com';
         }
     }
@@ -260,6 +266,18 @@ class Endpoints
             return self::$wsQaEndpoint;
         } else {
             return 'ws033.eniture.com/index.php';
+        }
+    }
+
+    /**
+     * @return string
+     */
+    public static function getUniShippersLtlEndpoint($test = false): string
+    {
+        if ($test) {
+            return 'ws001.eniture.com/carriers/wwe-freight/speedfreightTest.php';
+        } else {
+            return 'eniture.com/ws/carriers/wwe-freight/speedFreightQuotes.php';
         }
     }
 

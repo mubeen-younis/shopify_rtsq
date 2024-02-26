@@ -41,6 +41,7 @@ class LtlCompileQuotes
     protected static $shipDays;
     protected static $itemsPalletPackaging;
     protected static $insideDeliveryAsOption;
+    protected static $limitedAccessEnabled;
 
     public function __construct()
     {
@@ -59,6 +60,7 @@ class LtlCompileQuotes
         self::$insurance = false;
         self::$itemsPalletPackaging = [];
         self::$insideDeliveryAsOption = false;
+        self::$limitedAccessEnabled = false;
     }
 
 
@@ -228,6 +230,52 @@ class LtlCompileQuotes
     {
         return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
 
+    }
+
+    /**
+     * @param $settings
+     * @return void
+     */
+    public static function setQuoteSettings($settings)
+    {
+        self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
+    }
+
+
+    /**
+     * @return void
+     */
+    public static function setAccessorials()
+    {
+        self::$isLiftgateEnabled = !empty(self::$quoteSettings) &&
+            (self::$quoteSettings['always_quote_lift_gate_delivery'] ||
+                self::$quoteSettings['offer_lift_gate_delivery'] ||
+                (self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']));
+
+        self::$insideDeliveryAsOption = !empty(self::$quoteSettings) &&
+            isset(self::$quoteSettings['inside_delivery_as_option']) && self::$quoteSettings['inside_delivery_as_option'];
+
+        self::$limitedAccessEnabled = !empty(self::$quoteSettings) &&
+            (
+                (isset(self::$quoteSettings['always_quote_limited_access_delivery']) && self::$quoteSettings['always_quote_limited_access_delivery']) ||
+                (isset(self::$quoteSettings['offer_limited_access_delivery'])) && self::$quoteSettings['offer_limited_access_delivery']
+            );
+
+    }
+
+    /**
+     * @param $requestData
+     * @return mixed
+     */
+    public static function setHandlingUnitSettings($requestData)
+    {
+        if (isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit'])) {
+            $requestData['handlingUnitWeight'] = self::$quoteSettings['weight_of_handling_unit'];
+        }
+        if (isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit'])) {
+            $requestData['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
+        }
+        return $requestData;
     }
 
 }

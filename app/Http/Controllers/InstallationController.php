@@ -11,9 +11,12 @@ use App\CustomClasses\Webhooks\Webhooks;
 use App\Models\HubspotCustomers;
 use App\Models\Store;
 use App\Http\Controllers\HubspotController;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Routing\ResponseFactory;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Log;
 
 class InstallationController extends Controller
@@ -31,16 +34,14 @@ class InstallationController extends Controller
         $this->shopifyFuncs = new ShopifyFunctions();
     }
 
-
-    /**
-     * @param Request $request
-     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
-     */
     public function installApp(Request $request)
     {
-
         $code = $request->code;
         $shop = $request->shop;
+        if (!isset($code) || !isset($shop)) {
+            return responseContent(['error' => true, 'message' => 'Invalid request'], 401);
+        }
+
         $clientId = config('app.SHOPIFY_CLIENT_ID');
         $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
         $postRequest = [
@@ -48,6 +49,9 @@ class InstallationController extends Controller
             'client_secret' => $clientSecret,
             'code' => $code
         ];
+
+        $redirectionURL = 'https://' . $shop . '/admin/apps/' . $clientId;
+
 
         if ($this->validateIncomingRequest($request->all(), $clientSecret)) {
             $endPoint = "https://" . $shop . "/admin/oauth/access_token";
@@ -62,15 +66,13 @@ class InstallationController extends Controller
                 CarrierService::registerCarrierService($shop);
                 //$this->hubspotController->updateProduct($shop);
                 Log::info('app installed successfully');
-                return responseContent(['error' => false, 'message' => 'App installed successfully'], 200);
+                return redirect($redirectionURL);
             } else {
-
                 /*Added this because of oauth multi redirecting by shopify*/
                 if (Store::isAppInstalled($shop)) {
                     Log::info('app already installed');
-                    return responseContent(['error' => false, 'message' => 'App installed successfully'], 200);
+                    return redirect($redirectionURL);
                 }
-
                 Log::info('token invalid ');
                 return responseContent(['error' => true, 'message' => 'Something went wrong on getting access token'], 200);
             }
@@ -160,6 +162,7 @@ class InstallationController extends Controller
         if (isset($request->dev_mode) && $request->dev_mode == "on") {
             return responseContent(arrayOfResponse(false, 'Valid Request For Dev Mode'));
         }
+
         $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
         if ($this->validateIncomingRequest($request->all(), $clientSecret)) {
             Log::info('Valid Request   ' . jsonEncode($request->all()));
@@ -207,6 +210,33 @@ class InstallationController extends Controller
         $shop = $request->store_url;
         return CarrierService::registerCarrierService($shop);
 
+    }
+
+    /**
+     * @param Request $request
+     * @return Application|RedirectResponse|Redirector|string
+     */
+    public function redirectIfNotInstalled(Request $request)
+    {
+        $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
+
+        if (!isset($request->dev_mode)) {
+            if (!$this->validateIncomingRequest($request->all(), $clientSecret)) {
+                return responseContent(arrayOfResponse(true, 'Not a valid request'));
+            }
+        }
+
+        $shop = $request->shop;
+        $query = [
+            'client_id' => config('app.SHOPIFY_CLIENT_ID'),
+            'scope' => config('app.SHOPIFY_SCOPES'),
+            'redirect_uri' => config('app.SHOPIFY_REDIRECT_URI'),
+        ];
+
+        $authorizeURL = "https://{$shop}/admin/oauth/authorize?" . http_build_query($query);
+
+
+        return redirect($authorizeURL);
     }
 
 }

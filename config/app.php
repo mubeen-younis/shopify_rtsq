@@ -56,6 +56,8 @@ return [
 
     'SHOPIFY_CLIENT_ID' => env('SHOPIFY_CLIENT_ID', ''),
     'SHOPIFY_CLIENT_SECRET' => env('SHOPIFY_CLIENT_SECRET', ''),
+    'SHOPIFY_SCOPES' => env('MIX_REACT_APP_SHOPIFY_SCOPES', ''),
+    'SHOPIFY_REDIRECT_URI' => env('MIX_REACT_APP_SHOPIFY_REDIRECT_URI', ''),
 
 
     'asset_url' => env('ASSET_URL', null),

@@ -62,17 +62,18 @@ export default function AppLogs() {
     const updateTableState = (data) => {
         const filteredData = [];
         const logdata = data?.data?.data ?? [];
-
+        let createdAtStyle = { whiteSpace: "nowrap" };
+        let messageStyle = {};
         logdata?.map((log) => {
-            let createdAtStyle =
-                log?.level_name !== "INFO"
-                    ? { color: "red" }
-                    : { whiteSpace: "pre-wrap" };
+            if (log?.level_name !== "INFO") {
+                createdAtStyle.color = "red";
+                messageStyle.color = "red";
+            }
 
             let createdAt = (
                 <span style={createdAtStyle}>{log.created_at}</span>
             );
-            let message = <span style={createdAtStyle}>{log.message}</span>;
+            let message = <span style={messageStyle}>{log.message}</span>;
             const arr = [createdAt, message];
             filteredData.push(arr);
         });
@@ -124,7 +125,7 @@ export default function AppLogs() {
                         onClearAll={handleFiltersClearAll}
                     />
                 </Card.Section>
-                <div style={{ margin: "0 auto" }}>
+                <div>
                     <DataTable
                         columnContentTypes={["text", "text"]}
                         headings={headings}

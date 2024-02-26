@@ -19,6 +19,22 @@ use App\Models\Locations;
  */
 trait OrderWidgetHelperTrait
 {
+    public $deliveryLabels = [
+        'R' => 'Residential Delivery',
+        'L' => 'Lift Gate Delivery',
+        'limitedAccess' => 'Limited Access Delivery',
+        'notifyBeforeDelivery' => 'Notify Before Delivery',
+        'hazmat' => 'Hazardous Material',
+        'special_handling' => 'Additional Handling',
+        'resPickup' => 'Residential Pickup',
+        'lfgPickup' => 'Lift Gate Pickup',
+        'tailgate' => 'Tailgate Delivery',
+        'I' => 'Inside Delivery',
+        'T' => '',
+        'A' => 'Limited Access Delivery',
+        'N' => 'Notify Before Delivery',
+    ];
+
     public function get3plCarrierString($key, $shipment, $showServices = true)
     {
         $textString = '';
@@ -151,23 +167,11 @@ trait OrderWidgetHelperTrait
      * @param $serviceDetail
      * @return array
      */
-    public function getAccessorials($serviceDetail)
+    public function getAccessorials($serviceDetail): array
     {
         $accessorials = isset($serviceDetail['accessorials']) ? $serviceDetail['accessorials'] : [];
 
-        $deliveryLabels = [
-            'R' => 'Residential Delivery',
-            'L' => 'Lift Gate Delivery',
-            'limitedAccess' => 'Limited Access Delivery',
-            'notifyBeforeDelivery' => 'Notify Before Delivery',
-            'hazmat' => 'Hazardous Material',
-            'special_handling' => 'Additional Handling',
-            'resPickup' => 'Residential Pickup',
-            'lfgPickup' => 'Lift Gate Pickup',
-            'tailgate' => 'Tailgate Delivery',
-            'I' => 'Inside Delivery',
-            'T' => ''
-        ];
+        $deliveryLabels = $this->deliveryLabels;
 
         $accessorial = [];
         foreach ($accessorials as $value) {
@@ -190,7 +194,13 @@ trait OrderWidgetHelperTrait
         return $accessorial;
     }
 
-    public function formatSmallItems($shipment, $locId, $packagingDetail = [])
+    /**
+     * @param $shipment
+     * @param $locId
+     * @param $packagingDetail
+     * @return array
+     */
+    public function formatSmallItems($shipment, $locId, $packagingDetail = []): array
     {
         $packaging = $this->getShipmentBoxes($locId, $packagingDetail);
         if (blank($packaging)) {
@@ -203,7 +213,11 @@ trait OrderWidgetHelperTrait
     }
 
 
-    public function formatItems($items)
+    /**
+     * @param $items
+     * @return array
+     */
+    public function formatItems($items): array
     {
         $itemsArr = [];
         foreach ($items as $item) {
@@ -214,7 +228,12 @@ trait OrderWidgetHelperTrait
     }
 
 
-    public function formatBoxes($items, $boxes)
+    /**
+     * @param $items
+     * @param $boxes
+     * @return array
+     */
+    public function formatBoxes($items, $boxes): array
     {
         $formattedBoxes = [];
         $boxCount = 0;
@@ -228,7 +247,12 @@ trait OrderWidgetHelperTrait
     }
 
 
-    public function formatPallets($items, $pallets)
+    /**
+     * @param $items
+     * @param $pallets
+     * @return array
+     */
+    public function formatPallets($items, $pallets): array
     {
         $formattedPallets = [];
         $palletCount = 0;
@@ -262,12 +286,21 @@ trait OrderWidgetHelperTrait
     }
 
 
+    /**
+     * @param $shipmentCount
+     * @param $shipment
+     * @param $textString
+     * @param $locId
+     * @param $packagingDetail
+     * @return array
+     */
     public function finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail = [])
     {
         $notes = [];
         $shipWidgetHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Origin & Services';
         $notes[$shipWidgetHeading] = $textString;
         $packing = $this->getShipmentBoxes($locId, $packagingDetail);
+
         if (blank($packing)) {
             $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
             $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
@@ -341,19 +374,7 @@ trait OrderWidgetHelperTrait
     {
         $accessorials = isset($serviceDetail['accessorials']) ? $serviceDetail['accessorials'] : [];
 
-        $deliveryLabels = [
-            'R' => 'Residential Delivery',
-            'L' => 'Lift Gate Delivery',
-            'limitedAccess' => 'Limited Access Delivery',
-            'notifyBeforeDelivery' => 'Notify Before Delivery',
-            'hazmat' => 'Hazardous Material',
-            'special_handling' => 'Additional Handling',
-            'resPickup' => 'Residential Pickup',
-            'lfgPickup' => 'Lift Gate Pickup',
-            'tailgate' => 'Tailgate Delivery',
-            'I' => 'Inside Delivery',
-            'T' => ''
-        ];
+        $deliveryLabels = $this->deliveryLabels;
         $accessorialsStr = ' | ';
 
         foreach ($accessorials as $value) {

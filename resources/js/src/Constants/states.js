@@ -16,6 +16,10 @@ const STATES = {
         handling_fee: "",
         quote_details: 1,
     },
+    limited_access_settings: {
+        always_quote_limited_access_delivery: false,
+        offer_limited_access_delivery: false,
+    },
     locations: {
         nickname: "",
         address: "",
