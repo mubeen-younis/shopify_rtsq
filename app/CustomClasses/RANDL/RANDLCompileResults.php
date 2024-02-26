@@ -302,7 +302,7 @@ class RANDLCompileResults extends RANDL
 
             //Adding product level markup
             $price = $price + $productMarkup;
-            
+
             $priceWithoutAccs = $price - $liftGate - $insideDeliveryCharge;
             //price without lift-gate
             $priceWithLfg = $priceWithoutAccs + $liftGate;
@@ -423,7 +423,7 @@ class RANDLCompileResults extends RANDL
         $serviceArr['insideDel']['description'] = $description;
         $serviceArr['insideDel']['accessorials'] = $this->isResidential ? ['R', 'I'] : ['I'];
         // Adding this if in case always lfg is enabled or the liftgate to be added in case of address residential
-        if (!$this->lfgAsOptionEnable && ($this->isAlwaysLfg || $this->isLfgResidential)) {
+        if ($this->isAlwaysLfg || $this->isLfgResidential) {
             $serviceArr['insideDel']['accessorials'][] = 'L';
         }
 
