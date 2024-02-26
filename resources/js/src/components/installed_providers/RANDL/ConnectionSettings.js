@@ -50,10 +50,6 @@ function ConnectionSettinngs() {
                 testType
             );
 
-            tempSettings = { ...settingsState, ...settings };
-
-            console.log("settings", tempSettings);
-
             if (error) {
                 dispatch(dispatchAlert(true, message, "error"));
 
@@ -62,6 +58,9 @@ function ConnectionSettinngs() {
                 }, 3000);
                 return;
             }
+
+            //Added this line due to bug of not passing username and password
+            tempSettings = { ...settingsState, ...settings };
 
             dispatch(
                 saveProviderConnectionSettings(
