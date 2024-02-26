@@ -42,7 +42,7 @@ function ConnectionSettinngs() {
         (testType) => {
             const tempSettings = {
                 nickname: settingsState.nickname,
-                authentication_key: settingsState.authentication_key,
+                api_key: settingsState.authentication_key,
             };
 
             const { settings, error, message } = submitHandler(
