@@ -403,8 +403,8 @@ class RANDLCompileResults extends RANDL
         $serviceArr['insideDel']['total_price'] = $this->addHandlingFee($serviceArr['insideDel']['total_price'], $this->quoteSettings['handling_fee']);
 
         if ($this->isLfgResidential) {
-            $suffix = $this->isAutoResidential ? ' (R|L|I)' : ' (L|I)';
-            $description = $this->isAutoResidential ? ' with residential,lift gate and inside delivery' : ' with residential and inside delivery';
+            $suffix = ' (R|L|I)';
+            $description = ' with residential,lift gate and inside delivery';
         } else {
             $suffix = $this->isAutoResidential ? ' (R|I)' : ' (I)';
             $description = $this->isAutoResidential ? ' with residential and inside delivery' : ' with inside delivery';
