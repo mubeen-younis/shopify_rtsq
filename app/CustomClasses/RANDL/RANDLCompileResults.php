@@ -299,35 +299,40 @@ class RANDLCompileResults extends RANDL
 
             $index = $service->Code;
             $price = $this->currencyFilter($service->NetCharge);
+
             //Adding product level markup
             $price = $price + $productMarkup;
+
+            $priceWithoutAccs = $price - $liftGate - $insideDeliveryCharge;
             //price without lift-gate
-            $priceWithoutLfg = $this->getPricewdLfg($price, $liftGate);
-            
+            $priceWithLfg = $priceWithoutAccs + $liftGate;
+
             $serviceType = $service->Code;
             $this->transit = $this->getDeliveryEstimates($service);
             $this->label = $prefixedLabel . " " . $this->getRANDLServiceNameByType($serviceType);
 
-            $normalPrice = $this->isAlwaysLfg ? $price : ($this->isLfgResidential ? $price : $priceWithoutLfg);
+            $normalPrice = $this->isAlwaysLfg ? $priceWithLfg : ($this->isLfgResidential ? $priceWithLfg : $priceWithoutAccs);
             $serviceArr['normal'][$index] = $this->getNormalRates($normalPrice, $serviceType, $locId, $originAndItems);
 
             if ($this->insideDeliveryAsOption && !empty($insideDeliveryCharge)) {
                 // Adding this if in case always lfg is enabled or the liftgate to be added in case of address residential
-                $insidePrice = $priceWithoutLfg;
+                $insidePrice = $priceWithoutAccs;
                 if (!$this->lfgAsOptionEnable) {
-                    $insidePrice = $this->isAlwaysLfg ? $price : ($this->isLfgResidential ? $price : $priceWithoutLfg);
+                    $insidePrice = $this->isAlwaysLfg ? $priceWithLfg : ($this->isLfgResidential ? $priceWithLfg : $priceWithoutAccs);
                 }
                 //-----------------//
-                $serviceArr['insideDel'][$index] = $this->getInsideDeliveryAsOption($insideDeliveryCharge + $insidePrice, $serviceType, $locId, $originAndItems);
+                $serviceArr['insideDel'][$index] = $this->getInsideDeliveryAsOption($insidePrice + $insideDeliveryCharge, $serviceType, $locId, $originAndItems);
             }
 
             /* Liftgate
              * Checking if Liftgate as an option selected
             * */
             if ($this->lfgAsOptionEnable) {
-                $serviceArr['liftgate'][$index] = $this->getLiftgateAsOption($price, $serviceType, $locId, $originAndItems);
+
+                $serviceArr['liftgate'][$index] = $this->getLiftgateAsOption($priceWithLfg, $serviceType, $locId, $originAndItems);
+
                 if ($this->insideDeliveryAsOption && !empty($insideDeliveryCharge)) {
-                    $serviceArr['insideDelWithLfg'][$index] = $this->getInsideDeliveryAndLfgAsOption($price + $insideDeliveryCharge, $serviceType, $locId, $originAndItems);
+                    $serviceArr['insideDelWithLfg'][$index] = $this->getInsideDeliveryAndLfgAsOption($priceWithLfg + $insideDeliveryCharge, $serviceType, $locId, $originAndItems);
                 }
 
             }
