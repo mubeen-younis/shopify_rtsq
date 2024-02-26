@@ -7,6 +7,7 @@ use App\Http\Traits\PlansTrait;
 use App\Models\InstalledProviderCarrier;
 use App\Models\InstalledProviders;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class SettingsController extends Controller
 {

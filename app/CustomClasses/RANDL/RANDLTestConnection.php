@@ -52,6 +52,7 @@ class RANDLTestConnection
      */
     public static function getRequest($params, $type = "test")
     {
+        Log::info('Request params ' . jsonEncode($params));
         $endPoint = self::$protocol . Endpoints::getRANDLEndpoint();
         $data = self::getRequestParams($params, $type);
         $requestData = http_build_query($data);

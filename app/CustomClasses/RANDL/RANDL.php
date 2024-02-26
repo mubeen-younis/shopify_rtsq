@@ -95,8 +95,9 @@ class RANDL extends CarrierProviders
         if (blank($settings)) {
             return responseContent(arrayOfResponse(true, ''));
         }
-        $pallets = (new RANDLTestConnection())->getPalletsOfAccount((array)$settings);
-        Log::info('Conn settings ' . jsonEncode($settings));
+        $settings = (array)$settings;
+        $settings['store_url'] = $request['store_url'] ?? "";
+        $pallets = (new RANDLTestConnection())->getPalletsOfAccount($settings);
         return responseContent(arrayOfResponse(false, '', $pallets));
     }
 
