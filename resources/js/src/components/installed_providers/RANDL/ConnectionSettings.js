@@ -40,7 +40,7 @@ function ConnectionSettinngs() {
 
     const handleSubmit = useCallback(
         (testType) => {
-            const tempSettings = {
+            let tempSettings = {
                 nickname: settingsState.nickname,
                 api_key: settingsState.authentication_key,
             };
@@ -49,6 +49,10 @@ function ConnectionSettinngs() {
                 tempSettings,
                 testType
             );
+
+            tempSettings = { ...settingsState, ...settings };
+
+            console.log("settings", tempSettings);
 
             if (error) {
                 dispatch(dispatchAlert(true, message, "error"));
@@ -60,7 +64,10 @@ function ConnectionSettinngs() {
             }
 
             dispatch(
-                saveProviderConnectionSettings(settings, providerRoute?.route)
+                saveProviderConnectionSettings(
+                    tempSettings,
+                    providerRoute?.route
+                )
             );
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
