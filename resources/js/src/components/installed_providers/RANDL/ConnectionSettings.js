@@ -136,7 +136,7 @@ function ConnectionSettinngs() {
                                 authentication_key: value,
                             })
                         }
-                        label="Authentication Key"
+                        label="API Key"
                         requiredIndicator
                     />
 
