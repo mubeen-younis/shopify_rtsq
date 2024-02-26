@@ -302,7 +302,7 @@ class RANDLCompileResults extends RANDL
 
             //Adding product level markup
             $price = $price + $productMarkup;
-
+            
             $priceWithoutAccs = $price - $liftGate - $insideDeliveryCharge;
             //price without lift-gate
             $priceWithLfg = $priceWithoutAccs + $liftGate;
@@ -716,7 +716,7 @@ class RANDLCompileResults extends RANDL
             $charge = $this->currencyFilter($charge->Amount);
         }
 
-        return $charge;
+        return empty($charge) ? 0 : $charge;
     }
 
     /**
