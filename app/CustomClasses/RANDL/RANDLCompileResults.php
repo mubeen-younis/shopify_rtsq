@@ -303,6 +303,7 @@ class RANDLCompileResults extends RANDL
             $price = $price + $productMarkup;
             //price without lift-gate
             $priceWithoutLfg = $this->getPricewdLfg($price, $liftGate);
+            
             $serviceType = $service->Code;
             $this->transit = $this->getDeliveryEstimates($service);
             $this->label = $prefixedLabel . " " . $this->getRANDLServiceNameByType($serviceType);
@@ -733,10 +734,8 @@ class RANDLCompileResults extends RANDL
 
     protected function getPricewdLfg($servicePrice, $lfgPrice)
     {
-        $servicePrice = ($this->lfgAsOptionEnable == 1 && isset($lfgPrice)) ?
-            $servicePrice - $lfgPrice : $servicePrice;
+        return $servicePrice - $lfgPrice;
 
-        return $servicePrice;
     }
 
     /**
