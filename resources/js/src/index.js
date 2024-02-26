@@ -38,7 +38,6 @@ ReactDOM.render(
                         <Switch>
                             <Route exact path="/install" component={Install} />
                             <Route exact path="/app_logs" component={AppLogs} />
-                            {/* <Route exact path="/oauth" component={OAuth} /> */}
                             <Route
                                 exact
                                 path="/approveCharge"

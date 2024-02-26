@@ -261,7 +261,7 @@ class CarrierProviders
                 'accessorial' => $addressResidential && $alwaysLimitedAccess ? ['R', 'L', 'I', 'A'] : ($addressResidential ? ['R', 'L', 'I'] : ['L', 'I'])
 
             ],
-
+            //Offer liftgate and offer limited access enabled
             "liftgate_limited_access" => [
                 "enable" => $liftGateAsAnOffer && $offerLimitedAccessOption,
                 "description" => $autoDetectAddressResidential ? "with residential, lift gate and limited access delivery" : "with lift gate and limited access delivery",

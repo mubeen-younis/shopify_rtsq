@@ -81,46 +81,6 @@ class InstallationController extends Controller
         }
 
     }
-    /**
-     * @param Request $request
-     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
-     */
-    /* public function installApp(Request $request)
-     {
-
-         $code = $request->code;
-         $shop = $request->shop;
-         $clientId = config('app.SHOPIFY_CLIENT_ID');
-         $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
-         $postRequest = [
-             'client_id' => $clientId,
-             'client_secret' => $clientSecret,
-             'code' => $code
-         ];
-
-         if ($this->validateIncomingRequest($request->all(), $clientSecret)) {
-             $endPoint = "https://" . $shop . "/admin/oauth/access_token";
-             $curlResponse = $this->curlRequest->enSingleCurlRequest($endPoint, http_build_query($postRequest), [], 'POST', true);
-             $accessToken = jsonDecode($curlResponse['response'], true);
-             //If shopify returned response with Access Token
-             if (isset($accessToken['access_token'])) {
-                 $this->addOrUpdateStore($shop, $accessToken['access_token']);
-                 // Create Shopify Webhooks
-                 Webhooks::webhooks($shop);
-                 // Registering Service For Rates
-                 CarrierService::registerCarrierService($shop);
-                 //$this->hubspotController->updateProduct($shop);
-                 Log::info('app installed successfully');
-                 return responseContent(['error' => false, 'message' => 'App installed successfully'], 200);
-             } else {
-                 Log::info('token invalid ');
-                 return responseContent(['error' => true, 'message' => 'Something went wrong on getting access token'], 200);
-             }
-         } else {
-             return responseContent(['error' => true, 'message' => 'Invalid request'], 401);
-         }
-
-     }*/
 
 
     public function installAppFromShopify(Request $request)
