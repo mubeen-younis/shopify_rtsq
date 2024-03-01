@@ -375,4 +375,17 @@ class Endpoints
             return "https://sws.eniture.com/api/checkAppInstalled";
         }
     }
+
+    /**
+     * URL to update App installations
+     * @return string
+     */
+    public static function wsGraphCronUrl(): string
+    {
+        if (App::environment('local', 'staging')) {
+            return "https://ws001.eniture-qa.com/rtsq-installs/index.php";
+        } else {
+            return "https://ws001.eniture.com/rtsq-installs/index.php";
+        }
+    }
 }

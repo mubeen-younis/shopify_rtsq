@@ -11,6 +11,7 @@ use App\CustomClasses\PalletPackaging\PalletPackaging;
 use App\CustomClasses\ShippingRule\ApplyShippingRule;
 use App\CustomClasses\Smarty\CheckAddress;
 use App\CustomClasses\Webhooks\Webhooks;
+use App\CustomClasses\WSGraphData;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\AddonTransactions;
 use App\Models\Billing;
