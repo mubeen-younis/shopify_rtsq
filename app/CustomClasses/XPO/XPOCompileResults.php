@@ -54,6 +54,8 @@ class XPOCompileResults extends XPO
 
     public $connectionSettings = "";
 
+    protected $quoteID;
+
     public function __construct()
     {
         parent::__construct();
@@ -66,6 +68,7 @@ class XPOCompileResults extends XPO
         $this->quoteSettings = [];
         $this->orderWidgetDetails = [];
         $this->connectionSettings = [];
+        $this->quoteID = [];
 
     }
 
@@ -104,7 +107,7 @@ class XPOCompileResults extends XPO
         $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
 
         // Checking if liftgate as an option is enabled
-        $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery']) ? true : false;
+        $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery']) && !$this->isLfgResidential;
         $this->holdAtTerminal = $this->quoteSettings['hold_at_terminal'] ?? false;
         $this->insideDeliveryAsOption = $this->quoteSettings['inside_delivery_as_option'] ?? false;
 
@@ -304,6 +307,7 @@ class XPOCompileResults extends XPO
         foreach ($ratesResponse as $index => $service) {
 
             $price = $service['price'];
+            $this->quoteID = $service['quoteNumber'] ?? "";
             $price = $price + $productMarkup;
             //Price without lift-gate and inside delivery charge
             $priceWithoutAccessorialFee = $price - $liftgate - $insideDeliveryCharge;
@@ -398,6 +402,7 @@ class XPOCompileResults extends XPO
         $serviceArr['normal']['scac'] = $serviceType;
         $serviceArr['normal']['suffix'] = $suffix;
         $serviceArr['normal']['transit'] = $this->isAutoResidential ? $this->transit . $suffix : $this->transit;
+        $serviceArr['normal']['quote_id'] = $this->quoteID;
         // For Order Widget
         $serviceArr['normal']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['normal'], $locId, $originAndItems);
 
@@ -415,11 +420,20 @@ class XPOCompileResults extends XPO
     {
         $serviceArr['insideDel'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'ID', $this->currency);
         $serviceArr['insideDel']['total_price'] = $this->addHandlingFee($serviceArr['insideDel']['total_price'], $this->quoteSettings['handling_fee']);
-        $suffix = $this->isAutoResidential ? ' (R|I)' : ' (I)';
+
+        if ($this->isLfgResidential) {
+            $suffix = ' (R|L|I)';
+            $description = ' with residential,lift gate and inside delivery';
+        } else {
+            $suffix = $this->isAutoResidential ? ' (R|I)' : ' (I)';
+            $description = $this->isAutoResidential ? ' with residential and inside delivery' : ' with inside delivery';
+        }
+
         if ($serviceArr['insideDel']['service_name'] != Constant::FREE_SHIPPING) {
             $serviceArr['insideDel']['service_name'] = $serviceArr['insideDel']['service_name'] . $suffix;
         }
-        $serviceArr['insideDel']['description'] = $this->isAutoResidential ? ' with residential and inside delivery' : 'with inside delivery';
+
+        $serviceArr['insideDel']['description'] = $description;
         $serviceArr['insideDel']['accessorials'] = $this->isResidential ? ['R', 'I'] : ['I'];
 
         // Adding this if in case always lfg is enabled or the liftgate to be added in case of address residential
@@ -429,7 +443,8 @@ class XPOCompileResults extends XPO
 
         $serviceArr['insideDel']['scac'] = $serviceType;
         $serviceArr['insideDel']['suffix'] = $suffix;
-        $serviceArr['insideDel']['transit'] = $this->isAutoResidential ? $this->transit . ' (R|I)' : $this->transit . ' (I)';
+        $serviceArr['insideDel']['transit'] = $this->transit . $suffix;
+        $serviceArr['insideDel']['quote_id'] = $this->quoteID;
 
         // For Order Widget
         $serviceArr['insideDel']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['insideDel'], $locId, $originAndItems);
@@ -484,23 +499,13 @@ class XPOCompileResults extends XPO
         $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
         $serviceArr['liftgate']['scac'] = $serviceType;
         $serviceArr['liftgate']['suffix'] = $suffix;
-        $serviceArr['liftgate']['transit'] = $this->isAutoResidential ? $this->transit . ' (R|L)' : $this->transit . ' (L)';
+        $serviceArr['liftgate']['transit'] = $this->transit . $suffix;
+        $serviceArr['liftgate']['quote_id'] = $this->quoteID;
         // For Order Widget
         $serviceArr['liftgate']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['liftgate'], $locId, $originAndItems);
         return $serviceArr['liftgate'];
     }
 
-
-    public function getLabelByType($fedexServiceType)
-    {
-        if ($fedexServiceType == "Economy") {
-            $label = isset($this->quoteSettings['economy_label']) && trim($this->quoteSettings['economy_label']) != null ? $this->quoteSettings['economy_label'] . ' ' : 'FedEx Freight Economy ';
-        } else {
-            $label = isset($this->quoteSettings['priority_label']) && trim($this->quoteSettings['priority_label']) != null ? $this->quoteSettings['priority_label'] . ' ' : 'FedEx Freight Priority ';
-        }
-        return $label;
-
-    }
 
     /**
      * @param $holdAtTerminalResponse
@@ -656,20 +661,6 @@ class XPOCompileResults extends XPO
 
     }
 
-    /**
-     * @param $code
-     * @return string
-     */
-    public function getXPOServiceNameByType($code)
-    {
-        $serviceNameArr = [
-            'STD' => 'Standard Service',
-            'GSDS' => 'Guaranteed PM',
-            'GSAM' => 'Guaranteed AM',
-            'GSHW' => 'Guaranteed Hourly Window',
-        ];
-        return $serviceNameArr[$code] ?? "";
-    }
 
 
     /**
@@ -744,13 +735,6 @@ class XPOCompileResults extends XPO
         return $filtered;
     }
 
-    protected function getPricewdLfg($servicePrice, $lfgPrice)
-    {
-        $servicePrice = ($this->lfgAsOptionEnable == 1 && isset($lfgPrice)) ?
-            $servicePrice - $lfgPrice : $servicePrice;
-
-        return $servicePrice;
-    }
 
     /**
      * @param $serviceDetail

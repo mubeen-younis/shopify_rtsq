@@ -6,18 +6,8 @@ namespace App\CustomClasses\XPO;
 
 use App\Constants\Constant;
 use App\CustomClasses\CarrierProviders;
-use App\CustomClasses\Fedex\FedexCompileOrderWidget;
-use App\CustomClasses\RANDL\RANDLCompileQuotes;
-use App\CustomClasses\RANDL\RANDLCompileResults;
-use App\CustomClasses\RANDL\RANDLOrderWidget;
-use App\CustomClasses\RANDL\RANDLTestConnection;
 use App\Models\InstalledProviders;
 use App\Models\QuoteSettings;
-use App\Models\Store;
-use Illuminate\Contracts\Routing\ResponseFactory;
-use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\URL;
 
 class XPO extends CarrierProviders
 {
@@ -75,7 +65,7 @@ class XPO extends CarrierProviders
      */
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return RANDLOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
+        return XPOCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
     }
 
     /**
@@ -85,7 +75,7 @@ class XPO extends CarrierProviders
      */
     public static function getProviderOrderDetails($shipments, $extraParams)
     {
-        return RANDLOrderWidget::formatOrderDetail($shipments, $extraParams);
+        return XPOCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
 
     }
 

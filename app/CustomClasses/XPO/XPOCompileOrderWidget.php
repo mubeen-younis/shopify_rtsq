@@ -87,6 +87,10 @@ class XPOCompileOrderWidget
                 $accessorials = array_merge($accessorials, $hazardous);
                 $items = $this->formatSmallItems($shipment, $locId, $packagingDetail, $serviceType);
 
+                if (!empty($service['quote_id'])) {
+                    $shipment['quote_ids'] = $service['quote_id'];
+                }
+
                 $shipment['origin'] = $origin;
                 $shipment['service'] = $serviceName;
                 $shipment['accessorial'] = $accessorials;
