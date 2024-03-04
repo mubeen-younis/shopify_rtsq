@@ -68,7 +68,7 @@ class XPOCompileResults extends XPO
         $this->quoteSettings = [];
         $this->orderWidgetDetails = [];
         $this->connectionSettings = [];
-        $this->quoteID = [];
+        $this->quoteID = null;
 
     }
 
@@ -362,7 +362,7 @@ class XPOCompileResults extends XPO
 
 
         }
-       
+
         return $serviceArr;
     }
 
