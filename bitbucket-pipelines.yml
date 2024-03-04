@@ -22,7 +22,7 @@ pipelines:
                 COMMAND: '/home/eniture/public_html/real-time-shipping-quotes-api/remote-script.sh'
 
 
-    randl-new-api:
+    xpo-quote-id:
       - step:
           caches:
             - composer

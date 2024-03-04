@@ -180,7 +180,11 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
             $prodWeight = $weight * strval($item['quantity']);
             $lineItems['weight'][] = $weight;
             $lineItems['count'][] = strval($item['quantity']);
-            $prodgrith = ($length + $width) * 2 + $height * 2 * $item['quantity'];
+            try {
+                $prodgrith = ($length + $width) * 2 + $height * 2 * $item['quantity'];
+            } catch (\Exception|\Throwable $exception) {
+                $prodgrith = 0;
+            }
             self::$shipmentWeight += $prodWeight;
             self::$girth += $prodgrith;
             $lineItems['price'][] = $item['price'] > 0 ? $item['price'] / 100 : 0;

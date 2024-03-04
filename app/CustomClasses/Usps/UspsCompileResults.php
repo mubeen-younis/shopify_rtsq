@@ -109,8 +109,6 @@ class UspsCompileResults extends Usps
             $this->setCheapestFromShipment($servicesArr, $locId);
             $groups[$locId] = $servicesArr;
         }
-
-        $this->isMultiShipment = true;
         // Checking if responses and groups are greater then 1 then treating as multi shipment
         if ($this->isMultiShipment && count($groups) > 1) {
             $this->rates = $this->multiShipmentRates();

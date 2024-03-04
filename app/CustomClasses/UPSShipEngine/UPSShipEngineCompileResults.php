@@ -110,7 +110,6 @@ class UPSShipEngineCompileResults extends UPSShipEngine
             $this->setCheapestFromShipment($servicesArr, $locId);
             $groups[$locId] = $servicesArr;
         }
-        $this->isMultiShipment = true;
         // Checking if responses and groups are greater then 1 then treating as multi shipment
         if ($this->isMultiShipment && count($groups) > 1) {
             $this->rates = $this->multiShipmentRates();
@@ -181,7 +180,7 @@ class UPSShipEngineCompileResults extends UPSShipEngine
         $price = $this->addCarrierServiceMarkupVal($price, $prefixedCode);
         /*Adding boxes fee in quotes*/
         $price = $price + $boxesFee;
-        
+
         $price = $this->addHazardousFee($serviceCode, $price, $this->isShipmentHazardous, $this->quoteSettings);
         if (in_array($prefixedCode, $activeServices)) {
 
