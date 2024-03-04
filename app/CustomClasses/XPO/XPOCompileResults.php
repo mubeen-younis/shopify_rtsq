@@ -189,7 +189,9 @@ class XPOCompileResults extends XPO
         $xmlResponse = $xmlResponse->q;
         $priceDetail = $this->priceWithCurrencyNewVersion($xmlResponse);
 
+
         $params['formattedResponse'][0]['price'] = $priceDetail['price'];
+        $params['formattedResponse'][0]['quoteNumber'] = $xmlResponse->quoteNumber ?? "";
         $params['formattedResponse'][0]['deliveryDate'] = $xmlResponse->deliveryTimestamp;
         $params['formattedResponse'][0]['totalTransitDays'] = $xmlResponse->totalTransitTimeInDays;
         $params['additionalCharges']['liftgateFee'] = optional($xmlResponse)->surcharges->liftgateFee ?? 0;
@@ -236,6 +238,7 @@ class XPOCompileResults extends XPO
         }
 
         $params['formattedResponse'][0]['price'] = $priceDetail['price'];
+        $params['formattedResponse'][0]['quoteNumber'] = $xmlResponse->quoteNumber ?? "";
         $params['formattedResponse'][0]['deliveryDate'] = $xmlResponse->deliveryDate;
         $params['formattedResponse'][0]['totalTransitDays'] = $xmlResponse->totalTransitTimeInDays;
         $params['additionalCharges']['liftgateFee'] = $xmlResponse->AccessorialCharges->OtherAccessorialChargesFormated->DLG ?? 0;
@@ -303,9 +306,7 @@ class XPOCompileResults extends XPO
         $liftgate = $additionalCharges['liftgateFee'] ?? 0;
         $insideDeliveryCharge = $additionalCharges['insideDeliveryCharge'] ?? 0;
 
-
         foreach ($ratesResponse as $index => $service) {
-
             $price = $service['price'];
             $this->quoteID = $service['quoteNumber'] ?? "";
             $price = $price + $productMarkup;
@@ -361,6 +362,7 @@ class XPOCompileResults extends XPO
 
 
         }
+       
         return $serviceArr;
     }
 
@@ -660,7 +662,6 @@ class XPOCompileResults extends XPO
 
 
     }
-
 
 
     /**
