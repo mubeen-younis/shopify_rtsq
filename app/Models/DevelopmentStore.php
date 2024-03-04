@@ -2,10 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\Response;
 
 class DevelopmentStore extends Model
 {
@@ -13,19 +11,11 @@ class DevelopmentStore extends Model
 
     protected $table = 'development_stores';
 
-    /**
-     * Return all development stores
-     * @return mixed
-     */
     public static function getDevStores()
     {
         return optional(self::where('status', 1)->pluck('store_url'))->toArray();
     }
 
-    /**
-     * @param $storeUrl
-     * @return ResponseFactory|Response
-     */
     public static function addStore($storeUrl)
     {
         if (!empty($storeUrl) && !self::where('store_url', $storeUrl)->exists()) {
