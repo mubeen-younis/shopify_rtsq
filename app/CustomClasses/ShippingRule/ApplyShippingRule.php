@@ -318,12 +318,11 @@ class ApplyShippingRule
 
         $combinationRates = [];
         foreach ($cheapestLTLRates as $cheapestLTLRate) {
-
-            if (isset($cheapestLTLRate['accessorials']) && is_array($cheapestLTLRate['accessorials'])) {
+            if (!empty($cheapestLTLRate['accessorials']) && is_array($cheapestLTLRate['accessorials'])) {
                 $accessorialString = $this->getAccessorialString($cheapestLTLRate['accessorials']);
                 $combinationRates[$accessorialString][] = $cheapestLTLRate;
             } else {
-                $combinationRates['normal'][] = $cheapestLTLRates;
+                $combinationRates['normal'][] = $cheapestLTLRate;
             }
 
         }
