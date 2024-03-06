@@ -51,7 +51,7 @@ class Endpoints
             return 'ws025.eniture.com/s/fedex/fedex_shipment_rates_test.php';
         }
         return 'ws025.eniture.com/s/fedex/fedex_shipment_rates.php';
-      
+
     }
 
     public static function getCdnLogEndpoint()
@@ -140,12 +140,7 @@ class Endpoints
      */
     public static function getXPOEndpoint()
     {
-        if (App::environment('local', 'staging')) {
-            return self::$wsQaEndpoint;
-        } else {
-            return 'ws009.eniture.com';
-        }
-
+        return 'ws009.eniture.com';
     }
 
 

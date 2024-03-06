@@ -93,26 +93,7 @@ class ApplyShippingRule
             }
         }
 
-
-        // Implementing override rates
-        $ratesResponse = array_values($ratesResponse);
-        $isMulti = $ratesResponse[0]['is_multi_shipment'] ?? false;
-        $overrideRates = !empty($this->shippingRulesByType['overriderates']['shipment']) ? array_values($this->shippingRulesByType['overriderates']['shipment']) : [];
-
-
-        if (!$isMulti && !empty($overrideRates[0])) {
-            $ratesResponse = array_merge($ratesResponse, $overrideRates[0]);
-        }
-
-
-        $suppressRates = !empty($this->shippingRulesByType['suppressRates']['shipment']) ? array_values($this->shippingRulesByType['suppressRates']['shipment']) : [];
-
-        if (!$isMulti && !empty($suppressRates[0]) && !empty($overrideRates[0])) {
-            $ratesResponse = $overrideRates[0];
-        }
-
-
-        return $ratesResponse;
+        return $this->applyOverrideRulesIfApplied($ratesResponse);
 
     }
 
@@ -381,6 +362,105 @@ class ApplyShippingRule
     public function makeCollection($ratesResponse): Collection
     {
         return collect($ratesResponse);
+
+    }
+
+    /**
+     * @param $ratesResponse
+     * @return array|mixed
+     */
+    public function applyOverrideRulesIfApplied($ratesResponse)
+    {
+        //  Implementing override rates
+        $indexedRatesResponse = array_values($ratesResponse);
+        $isMulti = $indexedRatesResponse[0]['is_multi_shipment'] ?? false;
+
+        if ($isMulti) {
+            $ratesResponse = $this->applyMultiShipmentOverride($ratesResponse);
+        } else {
+            $ratesResponse = $this->applySingleShipmentOverride($ratesResponse);
+        }
+
+        return $ratesResponse;
+
+    }
+
+    /**
+     * @param $ratesResponse
+     * @return mixed
+     */
+    public function applySingleShipmentOverride($ratesResponse)
+    {
+        $overrideRates = !empty($this->shippingRulesByType['overriderates']['shipment']) ? array_values($this->shippingRulesByType['overriderates']['shipment']) : [];
+
+        if (!empty($overrideRates[0])) {
+            $ratesResponse = array_merge($ratesResponse, $overrideRates[0]);
+        }
+
+        $suppressRates = !empty($this->shippingRulesByType['suppressRates']['shipment']) ? array_values($this->shippingRulesByType['suppressRates']['shipment']) : [];
+
+        if (!empty($suppressRates[0]) && !empty($overrideRates[0])) {
+            $ratesResponse = $overrideRates[0];
+        }
+
+        return $ratesResponse;
+    }
+
+    /**
+     * @param $ratesResponse
+     * @return array|mixed
+     */
+    public function applyMultiShipmentOverride($ratesResponse)
+    {
+        try {
+            $shippingRulesByType = $this->shippingRulesByType['overriderates']['shipment'] ?? [];
+            if (empty($shippingRulesByType)) {
+                return $ratesResponse;
+            }
+
+            foreach ($ratesResponse as $key => $rate) {
+                $overridePrice = 0;
+
+                if (!empty($rate['order_widget_details'])) {
+
+                    foreach ($rate['order_widget_details'] as $locID => $orderWidgetDetail) {
+
+                        $overRideRatesArr = $shippingRulesByType[$locID] ?? [];
+
+                        if (blank($overRideRatesArr)) {
+                            $price = $orderWidgetDetail['service']['total_price'] ?? 0;
+                            $overridePrice = $overridePrice + $price;
+                            continue;
+                        }
+
+                        //Getting the first override rule
+                        $overRideRatesArr = collect($overRideRatesArr);
+                        $overRideRatesArr = $overRideRatesArr->where('total_price', $overRideRatesArr->min('total_price'))->first();
+                        $providerID = $orderWidgetDetail['service']['provider_id'] ?? "";
+                        $price = $overRideRatesArr['total_price'] ?? 0;
+                        $ratesResponse[$key]['order_widget_details'][$locID]['service'] = $overRideRatesArr;
+                        $ratesResponse[$key]['order_widget_details'][$locID]['service']['provider_id'] = $providerID;
+                        $overridePrice += $price;
+                    }
+
+                }
+
+                if ($overridePrice < 0) {
+                    $overridePrice = 0;
+                }
+
+                $ratesResponse[$key]['total_price'] = $overridePrice;
+
+            }
+
+            return $ratesResponse;
+
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on compiling multishipment override rates ' . jsonEncode(getExceptionLogArr($exception)));
+            return $ratesResponse;
+
+        }
+
 
     }
 
