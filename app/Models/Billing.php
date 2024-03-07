@@ -31,7 +31,7 @@ class Billing extends Model
             $billing->confirmation_url = $details['confirmation_url'] ?? '';
             $billing->trial_ends_on = $details['trial_ends_on'] ?? '';
             $billing->activated_on = $details['activated_on'] ?? '';
-            $billing->billing_on = $details['billing_on'] ?? '';
+            $billing->billing_on = $details['billing_on'] ?? ''; //Deprecated since version 2023-04
             $billing->cancelled_on = $details['cancelled_on'] ?? '';
             $billing->charge_created_at = $details['created_at'] ?? now();
             $billing->charge_updated_at = $details['updated_at'] ?? now();
