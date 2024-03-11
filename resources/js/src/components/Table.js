@@ -42,7 +42,12 @@ export function DisplayLocations({
                         setLocationType((prevState) => ({
                             ...STATES.locations,
                             location_specific_data:
-                                prevState?.location_specific_data,
+                                prevState?.location_specific_data.map(
+                                    (item) => ({
+                                        ...item,
+                                        account_number: null,
+                                    })
+                                ),
                             location_type:
                                 title === "Warehouse Locations" ? 1 : 2,
                         }));
