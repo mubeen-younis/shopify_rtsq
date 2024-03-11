@@ -10,7 +10,9 @@ use App\Models\InstalledProviderCarrier;
 use App\Models\Locations;
 use App\Models\PackagingCache;
 use App\Models\ProductSettings;
+use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
@@ -56,6 +58,17 @@ class LocationsController extends Controller
             return responseContent(arrayOfResponse(false, '', ['dropships' => $dropships]));
         }
         return responseContent(arrayOfResponse(true, 'No dropships found'));
+    }
+
+    /**
+     * @param Request $request
+     * @return ResponseFactory|Response
+     */
+    public function getLocationSpecificFields(Request $request)
+    {
+        $storeId = $request->store_id;
+        $locationSpecificData = Locations::getLocationSpecificData($storeId);
+        return responseContent(arrayOfResponse(false, '', ['location_specific_data' => $locationSpecificData]));
     }
 
     /**
@@ -240,7 +253,7 @@ class LocationsController extends Controller
             Locations::where('uuid', $request->location_id)->delete();
 
             PackagingCache::deleteAllPackingCacheOfStore($request->store_id ?? "");
-            
+
             return responseContent(arrayOfResponse(false, 'Location deleted successfully'));
         } else {
             return responseContent(arrayOfResponse(true, 'No location exists against this Id'));

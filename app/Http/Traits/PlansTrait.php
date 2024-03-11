@@ -5,6 +5,7 @@ namespace App\Http\Traits;
 use App\Constants\Constant;
 use App\Models\Billing;
 use App\Models\InstalledProviders;
+use Illuminate\Support\Facades\Log;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -20,6 +21,7 @@ trait PlansTrait
     {
         $planId = Billing::getActivePlanIdFromStoreId($storeId);
         $countOfActiveProviders = InstalledProviders::countOfStoreActiveProviders($storeId);
+        Log::info('count of active providers : ' . $countOfActiveProviders);
         if ($countOfActiveProviders == 0) {
             return false;
         }

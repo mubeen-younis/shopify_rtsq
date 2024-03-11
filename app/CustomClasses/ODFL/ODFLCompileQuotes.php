@@ -64,7 +64,7 @@ class ODFLCompileQuotes extends LtlCompileQuotes
             'dont_auth' => '1',
             'platform' => 'shopify',
 
-            'odflCustomerAccount' => $connectionSettings['account_number'],
+            'odflCustomerAccount' => self::getAccountNumber($connectionSettings, $locationInfo),
             'odflUserName' => $connectionSettings['username'],
             'odflPassword' => $connectionSettings['password'],
 
@@ -85,11 +85,50 @@ class ODFLCompileQuotes extends LtlCompileQuotes
             'serverName' => self::$shop,
         );
 
+        dd(33, $requestData);
+
         //Setting Cut off details for LTL Carriers
         $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
 
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
+    }
+
+    /**
+     * @param $accNumber
+     * @param $locationInfo
+     * @return mixed
+     */
+    public static function getAccountNumber($connectionSettings, $locationInfo)
+    {
+        $accNumber = $connectionSettings['account_number'];
+        try {
+
+            if (isset($connectionSettings['odfl_post_code']) && $connectionSettings['odfl_post_code'] == $locationInfo['zip_code']) {
+                return $accNumber;
+            }
+
+            if (!isset($locationInfo['additionals'])) {
+                return $accNumber;
+            }
+
+            $locationSpecificDetails = jsonDecode($locationInfo['additionals'], true);
+            $locSpecificData = $locationSpecificDetails['location_specific_data'] ?? [];
+            if (blank($locSpecificData)) {
+                return $accNumber;
+            }
+
+            $locSpecificDataCollection = collect($locSpecificData);
+            $locSpecificData = $locSpecificDataCollection->where('route_slug', 'ODFL')->first();
+
+            if (blank($locSpecificData)) {
+                return $accNumber;
+            }
+
+            return isset($locSpecificData['show_field']) && $locSpecificData['show_field'] && !empty($locSpecificData['account_number']) ? $locSpecificData['account_number'] : $accNumber;
+        } catch (\Exception|\Throwable $exception) {
+            return $accNumber;
+        }
     }
 
 
@@ -212,5 +251,5 @@ class ODFLCompileQuotes extends LtlCompileQuotes
         }
         return $countryCode;
     }
-    
+
 }

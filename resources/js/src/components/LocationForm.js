@@ -94,6 +94,20 @@ const LocationForm = (props) => {
         },
         [setLocationDetail]
     );
+    const handleLocationSpecificChange = (value, index) => {
+        let locationSpecificData = locationDetail?.location_specific_data?.map(
+            (item, itemIndex) => {
+                if (itemIndex == index) {
+                    item.account_number = value;
+                }
+                return item;
+            }
+        );
+        setLocationDetail({
+            ...locationDetail,
+            location_specific_data: locationSpecificData,
+        });
+    };
 
     return (
         <div>
@@ -200,6 +214,44 @@ const LocationForm = (props) => {
                                                 handleChange(val, "country")
                                             }
                                         />
+
+                                        {/* Here are the location specific fields of the carriers */}
+                                        {locationDetail?.location_specific_data?.map(
+                                            (field, index) => {
+                                                if (field.show_field) {
+                                                    if (
+                                                        (field.match_zip &&
+                                                            // locationDetail?.zip_code?.trim() !==
+                                                            //     "" &&
+                                                            field.zip !==
+                                                                locationDetail.zip_code) ||
+                                                        !field.match_zip
+                                                        // &&
+                                                        // locationDetail?.zip_code?.trim() !==""
+                                                    )
+                                                        return (
+                                                            <TextField
+                                                                label={
+                                                                    field.label
+                                                                }
+                                                                maxLength={50}
+                                                                value={
+                                                                    field?.account_number
+                                                                }
+                                                                key={index}
+                                                                onChange={(
+                                                                    val
+                                                                ) =>
+                                                                    handleLocationSpecificChange(
+                                                                        val,
+                                                                        index
+                                                                    )
+                                                                }
+                                                            />
+                                                        );
+                                                }
+                                            }
+                                        )}
                                     </FormLayout>
                                 </Layout.AnnotatedSection>
 
