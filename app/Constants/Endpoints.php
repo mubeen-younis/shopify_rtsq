@@ -248,11 +248,9 @@ class Endpoints
      */
     public static function getODFLEndpoint()
     {
-        if (App::environment(['local', 'staging'])) {
-            return self::$wsQaEndpoint;
-        } else {
-            return 'ws033.eniture.com/index.php';
-        }
+
+        return 'ws033.eniture.com/index.php';
+
     }
 
     /**

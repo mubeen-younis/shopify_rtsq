@@ -8,6 +8,7 @@ use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
 use App\Http\Traits\ProvidersHelperTrait;
+use Illuminate\Support\Facades\Log;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -51,7 +52,7 @@ class ODFLCompileQuotes extends LtlCompileQuotes
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
-        $endPoint = self::$protocol . Endpoints::getDaylightEndpoint();
+        $endPoint = self::$protocol . Endpoints::getODFLEndpoint();
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::$isLiftgateEnabled = !empty(self::$quoteSettings) &&
@@ -85,6 +86,8 @@ class ODFLCompileQuotes extends LtlCompileQuotes
             'serverName' => self::$shop,
         );
 
+        dd(333, $requestData);
+
         //Setting Cut off details for LTL Carriers
         $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
 
@@ -100,6 +103,8 @@ class ODFLCompileQuotes extends LtlCompileQuotes
     public static function getAccountNumber($connectionSettings, $locationInfo)
     {
         $accNumber = $connectionSettings['account_number'];
+        Log::info('Connection settings inside odfl ' . json_encode($connectionSettings));
+        Log::info('Location settings inside odfl ' . json_encode($locationInfo));
         try {
 
             if (isset($connectionSettings['odfl_post_code']) && $connectionSettings['odfl_post_code'] == $locationInfo['zip_code']) {
