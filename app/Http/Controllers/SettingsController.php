@@ -6,6 +6,7 @@ use App\CustomClasses\RANDL\RANDL;
 use App\Http\Traits\PlansTrait;
 use App\Models\InstalledProviderCarrier;
 use App\Models\InstalledProviders;
+use App\Models\Provider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -27,7 +28,9 @@ class SettingsController extends Controller
         // if (!isset($request['installed_provider_id']) && !isset($request['testType'])) {
         if (!$editProvider) {
             if (!isset($request['testType'])) {
-                if ($this->isPlanLimitReached($storeId)) {
+                $slugRoute = $provider ?? null;
+                $providerID = Provider::getProvIDBySlug($slugRoute);
+                if ($this->isPlanLimitReached($storeId, $providerID)) {
                     return responseContent(arrayOfResponse(true, 'Plan limit reached ! You are not allowed to add more providers, deactivate an installed provider Or upgrade your plan'));
                 }
             }
