@@ -86,8 +86,6 @@ class ODFLCompileQuotes extends LtlCompileQuotes
             'serverName' => self::$shop,
         );
 
-        dd(333, $requestData);
-
         //Setting Cut off details for LTL Carriers
         $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
 
