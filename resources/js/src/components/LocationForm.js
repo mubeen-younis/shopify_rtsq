@@ -221,13 +221,9 @@ const LocationForm = (props) => {
                                                 if (field.show_field) {
                                                     if (
                                                         (field.match_zip &&
-                                                            // locationDetail?.zip_code?.trim() !==
-                                                            //     "" &&
                                                             field.zip !==
                                                                 locationDetail.zip_code) ||
                                                         !field.match_zip
-                                                        // &&
-                                                        // locationDetail?.zip_code?.trim() !==""
                                                     )
                                                         return (
                                                             <TextField

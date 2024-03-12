@@ -45,7 +45,6 @@ const Locations = () => {
 
     const getAccountSpecificFields = async () => {
         try {
-            console.log("shopOrigin", shopOrigin);
             const { data } = await instance.get(
                 "/get_location_specific_fields",
                 {
