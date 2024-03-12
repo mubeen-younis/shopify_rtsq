@@ -37,12 +37,19 @@ class InstalledProviderController extends Controller
     public function updateInstalledProviderStatus(Request $request)
     {
         $storeId = $request->store_id;
+        $installedProvID = $request->installed_provider_id ?? null;
         if ($request->status == Constant::ACTIVE_PROVIDER_FLAG) {
-            if ($this->isPlanLimitReached($storeId)) {
+            $providerID = null;
+            if (!empty($installedProvID)) {
+                $providerID = InstalledProviders::getProviderIdByUuId($installedProvID);
+            }
+
+            if ($this->isPlanLimitReached($storeId, $providerID)) {
                 return responseContent(arrayOfResponse(true, Constant::PLAN_LIMIT_MSG));
             }
+
         }
-        $response = InstalledProviders::updateInstalledProviderStatus($request->installed_provider_id, $request->status);
+        $response = InstalledProviders::updateInstalledProviderStatus($installedProvID, $request->status);
         return responseContent($response);
     }
 }

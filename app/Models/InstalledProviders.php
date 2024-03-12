@@ -209,8 +209,25 @@ class InstalledProviders extends Model
         return $insProvDetail;
     }
 
-    public static function countOfStoreActiveProviders($storeId)
+    /**
+     * @param $storeId
+     * @param $providerID
+     * @return int
+     */
+    public static function countOfStoreActiveProviders($storeId, $providerID = null)
     {
+        /*Date Mar 11 2024
+          Ticket#2443250967
+           Paul mentioned that the customer can add multiple accounts
+           of one provider, and it will be treated as 1*/
+        if (!blank($providerID) && self::where(['store_id' => $storeId,
+                'status' => Constant::ACTIVE_PROVIDER_FLAG,
+                'provider_id' => $providerID,
+            ])->exists()
+        ) {
+            return 0;
+        }
+
         return self::where(['store_id' => $storeId, 'status' => Constant::ACTIVE_PROVIDER_FLAG])
             ->distinct('provider_id')
             ->count();

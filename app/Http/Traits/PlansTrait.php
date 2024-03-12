@@ -17,10 +17,10 @@ trait PlansTrait
      * @param $storeId
      * @return bool
      */
-    public function isPlanLimitReached($storeId): bool
+    public function isPlanLimitReached($storeId, $providerID = null): bool
     {
         $planId = Billing::getActivePlanIdFromStoreId($storeId);
-        $countOfActiveProviders = InstalledProviders::countOfStoreActiveProviders($storeId);
+        $countOfActiveProviders = InstalledProviders::countOfStoreActiveProviders($storeId, $providerID);
         Log::info('count of active providers : ' . $countOfActiveProviders);
         if ($countOfActiveProviders == 0) {
             return false;

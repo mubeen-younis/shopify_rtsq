@@ -9,10 +9,13 @@ use App\Http\Controllers\HubspotController;
 use App\Http\Traits\PlansTrait;
 use App\Models\Billing;
 use App\Models\Plan;
+use App\Models\Provider;
 use App\Models\Store;
 use App\Models\StoreAddons;
 use App\Models\StoreTrialDays;
+use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 
 class PlansController extends Controller
@@ -138,9 +141,15 @@ class PlansController extends Controller
     }
 
 
+    /**
+     * @param Request $request
+     * @return ResponseFactory|Response
+     */
     public function isAllowedToAddProvider(Request $request)
     {
-        $planLimited = $this->isPlanLimitReached($request->store_id);
+        $slugRoute = $request->slug ?? null;
+        $providerID = Provider::getProvIDBySlug($slugRoute);
+        $planLimited = $this->isPlanLimitReached($request->store_id, $providerID);
         if ($planLimited) {
             return responseContent(arrayOfResponse(true, Constant::PLAN_LIMIT_MSG));
 
