@@ -164,7 +164,7 @@ const LocationForm = (props) => {
                                         />
 
                                         <TextField
-                                            label="Postal Code"
+                                            label="Postal code"
                                             id="zip_code"
                                             value={locationDetail.zip_code}
                                             onChange={(value) => {
