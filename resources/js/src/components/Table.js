@@ -1,4 +1,4 @@
-import {useDispatch, useSelector} from 'react-redux';
+import { useDispatch, useSelector } from "react-redux";
 import {
     Button,
     Card,
@@ -7,19 +7,19 @@ import {
     Page,
     ResourceList,
     Stack,
-} from '@shopify/polaris';
-import {toggleModalDisplay} from '../Actions/Locations';
-import STATES from '../Constants/states';
-import {confirmDropshipDelete} from '../Actions/Locations';
+} from "@shopify/polaris";
+import { toggleModalDisplay } from "../Actions/Locations";
+import STATES from "../Constants/states";
+import { confirmDropshipDelete } from "../Actions/Locations";
 
 export function DisplayLocations({
-                                     title,
-                                     data,
-                                     setLocationType,
-                                     editLocation,
-                                 }) {
+    title,
+    data,
+    setLocationType,
+    editLocation,
+}) {
     const dispatch = useDispatch();
-    const {shopOrigin, alertMessageType, modal, locationId} = useSelector(
+    const { shopOrigin, alertMessageType, modal, locationId } = useSelector(
         (state) => state.app
     );
 
@@ -27,7 +27,7 @@ export function DisplayLocations({
         <Page
             title={title}
             subtitle={
-                title === 'Warehouse Locations'
+                title === "Warehouse Locations"
                     ? `Identify the stocking locations that inventory the items you sell that aren’t
 					shipped from a specific drop ship location. If a shopping cart contains items
 					that are warehoused and there is more than one warehouse defined, the warehouse
@@ -38,11 +38,19 @@ export function DisplayLocations({
                 <Button
                     primary
                     onClick={() => {
-                        dispatch(toggleModalDisplay(true, 'LOCATION_MODAL'));
-                        setLocationType({
+                        dispatch(toggleModalDisplay(true, "LOCATION_MODAL"));
+                        setLocationType((prevState) => ({
                             ...STATES.locations,
-                            location_type: title === 'Warehouse Locations' ? 1 : 2,
-                        });
+                            location_specific_data:
+                                prevState?.location_specific_data.map(
+                                    (item) => ({
+                                        ...item,
+                                        account_number: null,
+                                    })
+                                ),
+                            location_type:
+                                title === "Warehouse Locations" ? 1 : 2,
+                        }));
                     }}
                 >
                     Add
@@ -52,7 +60,10 @@ export function DisplayLocations({
             <Card>
                 {data?.length > 0 ? (
                     <ResourceList
-                        resourceName={{singular: 'location', plural: 'locations'}}
+                        resourceName={{
+                            singular: "location",
+                            plural: "locations",
+                        }}
                         items={
                             data &&
                             data.map((item) => ({
@@ -61,13 +72,16 @@ export function DisplayLocations({
                                 type: item.type,
                                 address: (
                                     <span>
-                    {item.address ? item.address + ',' : null} {item.city}{' '}
-                                        {item.state} {item.zip_code}, {item.country}
-                  </span>
+                                        {item.address
+                                            ? item.address + ","
+                                            : null}{" "}
+                                        {item.city} {item.state} {item.zip_code}
+                                        , {item.country}
+                                    </span>
                                 ),
                                 carrier_image: (
                                     <img
-                                        style={{width: '30px'}}
+                                        style={{ width: "30px" }}
                                         alt={item.nickname}
                                         src={`images/location.png`}
                                     />
@@ -75,11 +89,16 @@ export function DisplayLocations({
                             }))
                         }
                         renderItem={(item) => {
-                            const {carrier_image, nickname, address, id} = item;
+                            const { carrier_image, nickname, address, id } =
+                                item;
 
                             return (
-                                <ResourceList.Item media={carrier_image} id={id} key={id}>
-                                    <Stack alignment='center'>
+                                <ResourceList.Item
+                                    media={carrier_image}
+                                    id={id}
+                                    key={id}
+                                >
+                                    <Stack alignment="center">
                                         <Stack.Item fill>
                                             <Heading>{nickname}</Heading>
                                             {address}
@@ -87,11 +106,16 @@ export function DisplayLocations({
                                         <Stack.Item>
                                             <Button
                                                 plain
-                                                size='slim'
+                                                size="slim"
                                                 key={id}
                                                 onClick={() => {
                                                     editLocation(id);
-                                                    dispatch(toggleModalDisplay(true, 'LOCATION_MODAL'));
+                                                    dispatch(
+                                                        toggleModalDisplay(
+                                                            true,
+                                                            "LOCATION_MODAL"
+                                                        )
+                                                    );
                                                 }}
                                             >
                                                 Edit
@@ -102,17 +126,23 @@ export function DisplayLocations({
                                                 plain
                                                 key={id}
                                                 id={id}
-                                                size='slim'
+                                                size="slim"
                                                 destructive
                                                 onClick={() => {
                                                     dispatch({
-                                                        type: 'SET_LOCATION_ID',
+                                                        type: "SET_LOCATION_ID",
                                                         payload: id,
                                                     });
-                                                    dispatch(confirmDropshipDelete(id, shopOrigin));
+                                                    dispatch(
+                                                        confirmDropshipDelete(
+                                                            id,
+                                                            shopOrigin
+                                                        )
+                                                    );
                                                 }}
                                                 loading={
-                                                    alertMessageType === 'loading' &&
+                                                    alertMessageType ===
+                                                        "loading" &&
                                                     locationId === id &&
                                                     !modal.open
                                                 }
@@ -128,15 +158,15 @@ export function DisplayLocations({
                 ) : (
                     <EmptyState
                         heading={
-                            title === 'Warehouse Locations'
-                                ? 'No warehouse locations to show'
-                                : 'No drop ship locations to show'
+                            title === "Warehouse Locations"
+                                ? "No warehouse locations to show"
+                                : "No drop ship locations to show"
                         }
                     >
                         <p>
-                            {title === 'Warehouse Locations'
-                                ? 'Add warehouse locations to the list.'
-                                : 'Add drop ship locations to the list.'}
+                            {title === "Warehouse Locations"
+                                ? "Add warehouse locations to the list."
+                                : "Add drop ship locations to the list."}
                         </p>
                     </EmptyState>
                 )}

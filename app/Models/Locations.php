@@ -6,19 +6,46 @@ use App\Constants\Constant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class Locations extends Model
 {
     use HasFactory;
 
+    public static $locationSpecificProviders = [
+        ["route_slug" => "ODFL", "label" => "ODFL account number", "match_zip" => false,
+            "show_field" => false, "zip" => null, "post_code_index" => "odfl_post_code", "account_number" => null]
+    ];
+
     public static function getLocationByUuId($id)
     {
         $location = self::where('uuid', $id)->first();
         if ($location !== null) {
+            $location = self::appendLocSpecificData($location);
             return responseContent(arrayOfResponse(false, '', ['location' => $location]));
         }
         return responseContent(arrayOfResponse(true, 'No Location Found'));
+    }
+
+    /**
+     * @param $location
+     * @return mixed
+     */
+    public static function appendLocSpecificData($location)
+    {
+        try {
+            $locationSpecificAccDetails = jsonDecode($location->additionals, true);
+            if (!empty($locationSpecificAccDetails['location_specific_data'])) {
+                $locationSpecificData = self::getLocationSpecificData($location->store_id, $locationSpecificAccDetails['location_specific_data']);
+            } else {
+                $locationSpecificData = self::getLocationSpecificData($location->store_id);
+            }
+            $location->location_specific_data = $locationSpecificData;
+            return $location;
+        } catch (\Exception|\Throwable $exception) {
+            return $location;
+        }
     }
 
     public static function getLocationById($id)
@@ -166,6 +193,62 @@ class Locations extends Model
         $additionals['local_delivery_data']['local_delivery_fee'] = null;
         $additionals['local_delivery_data']['checkout_description'] = null;
         return $additionals;
+    }
+
+    /**
+     * @param $storeID
+     * @return array|array[]
+     */
+    public static function getLocationSpecificData($storeID, $initialData = []): array
+    {
+        try {
+            $locationSpecificProviders = self::$locationSpecificProviders;
+
+            foreach ($locationSpecificProviders as $index => $locationSpecificProvider) {
+                $routeSlug = $locationSpecificProvider['route_slug'];
+
+                if (!empty($initialData)) {
+                    foreach ($initialData as $intialDatum) {
+                        if (isset($intialDatum['route_slug']) && $intialDatum['route_slug'] == $routeSlug) {
+                            $locationSpecificProviders[$index] = $intialDatum;
+                        }
+                    }
+                }
+
+                $installedProviders = InstalledProviders::getInstProvBySlug($routeSlug, $storeID);
+                if (blank($installedProviders)) {
+                    $locationSpecificProviders[$index]['show_field'] = false;
+                    continue;
+                }
+
+                $locationSpecificProviders[$index]['show_field'] = true;
+                //if there are more than two providers enabled, We don't have to match zip then
+                if ($installedProviders->count() > 1) {
+                    $locationSpecificProviders[$index]['match_zip'] = false;
+                    continue;
+                }
+
+                $getFirstInstalledProvider = $installedProviders->first();
+                $installedProvidersConnSett = jsonDecode($getFirstInstalledProvider->connection_settings, true);
+                $zipCode = $installedProvidersConnSett[$locationSpecificProvider['post_code_index']] ?? "";
+
+                if (blank(trim($zipCode))) {
+                    continue;
+                }
+
+                $locationSpecificProviders[$index]['match_zip'] = true;
+                $locationSpecificProviders[$index]['zip'] = $zipCode;
+                $locationSpecificProviders[$index]['installed_prov_id'] = $getFirstInstalledProvider->id ?? "";
+
+            }
+
+            return $locationSpecificProviders;
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on getting account specific data ' . jsonEncode(getExceptionLogArr($exception)));
+            return $locationSpecificProviders;
+
+        }
+
     }
 
 

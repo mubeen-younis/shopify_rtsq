@@ -185,6 +185,21 @@ class InstalledProviders extends Model
         return $insProv->route;
     }
 
+    /**
+     * @param $slug
+     * @param $storeID
+     * @return mixed
+     */
+    public static function getInstProvBySlug($slug, $storeID)
+    {
+        return self::join('providers', 'providers.id', 'installed_providers.provider_id')
+            ->where('installed_providers.store_id', $storeID)
+            ->where('providers.route', $slug)
+            ->where('installed_providers.status', 1)
+            ->select('installed_providers.id', 'installed_providers.connection_settings')->get();
+
+    }
+
     public static function getProviderDetailsForFdo($id)
     {
         $insProvDetail = optional(self::join('providers', 'providers.id', 'installed_providers.provider_id')
@@ -194,9 +209,28 @@ class InstalledProviders extends Model
         return $insProvDetail;
     }
 
-    public static function countOfStoreActiveProviders($storeId)
+    /**
+     * @param $storeId
+     * @param $providerID
+     * @return int
+     */
+    public static function countOfStoreActiveProviders($storeId, $providerID = null)
     {
-        return self::where(['store_id' => $storeId, 'status' => Constant::ACTIVE_PROVIDER_FLAG])->count();
+        /*Date Mar 11 2024
+          Ticket#2443250967
+           Paul mentioned that the customer can add multiple accounts
+           of one provider, and it will be treated as 1*/
+        if (!blank($providerID) && self::where(['store_id' => $storeId,
+                'status' => Constant::ACTIVE_PROVIDER_FLAG,
+                'provider_id' => $providerID,
+            ])->exists()
+        ) {
+            return 0;
+        }
+
+        return self::where(['store_id' => $storeId, 'status' => Constant::ACTIVE_PROVIDER_FLAG])
+            ->distinct('provider_id')
+            ->count();
     }
 
     public static function getFedexSmallActiveProviders($storeId)

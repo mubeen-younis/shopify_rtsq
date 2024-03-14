@@ -248,11 +248,9 @@ class Endpoints
      */
     public static function getODFLEndpoint()
     {
-        if (App::environment(['local', 'staging'])) {
-            return self::$wsQaEndpoint;
-        } else {
-            return 'ws033.eniture.com/index.php';
-        }
+
+        return 'ws033.eniture.com/index.php';
+
     }
 
     /**
@@ -365,6 +363,19 @@ class Endpoints
             return "https://sws.eniture-qa.com/api/checkAppInstalled";
         } else {
             return "https://sws.eniture.com/api/checkAppInstalled";
+        }
+    }
+
+    /**
+     * URL to update App installations
+     * @return string
+     */
+    public static function wsGraphCronUrl(): string
+    {
+        if (App::environment('local', 'staging')) {
+            return "https://ws001.eniture-qa.com/rtsq-installs/index.php";
+        } else {
+            return "https://ws001.eniture.com/rtsq-installs/index.php";
         }
     }
 }

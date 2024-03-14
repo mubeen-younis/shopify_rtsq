@@ -16,5 +16,11 @@ class Provider extends Model
             ->where('status', 1)->orderBy('name', 'ASC')->get();
     }
 
+    public static function getProvIDBySlug($slugRoute)
+    {
+        return optional(self::select('id', 'route')
+            ->where('route', $slugRoute)->first())->id ?? null;
+    }
+
 
 }

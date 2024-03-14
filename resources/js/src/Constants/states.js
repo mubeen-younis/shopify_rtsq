@@ -43,6 +43,7 @@ const STATES = {
         },
         suppress_rates: false,
         location_type: null,
+        location_specific_data: [],
     },
     import_csv: [
         {

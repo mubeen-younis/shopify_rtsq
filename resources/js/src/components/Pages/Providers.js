@@ -79,6 +79,7 @@ function Providers() {
                         "is_allowed_to_add_provider",
                         {
                             store_url: shopOrigin,
+                            slug,
                         }
                     );
 

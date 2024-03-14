@@ -8,6 +8,7 @@ use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
 use App\Http\Traits\ProvidersHelperTrait;
+use Illuminate\Support\Facades\Log;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -51,7 +52,7 @@ class ODFLCompileQuotes extends LtlCompileQuotes
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
-        $endPoint = self::$protocol . Endpoints::getDaylightEndpoint();
+        $endPoint = self::$protocol . Endpoints::getODFLEndpoint();
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::$isLiftgateEnabled = !empty(self::$quoteSettings) &&
@@ -64,7 +65,7 @@ class ODFLCompileQuotes extends LtlCompileQuotes
             'dont_auth' => '1',
             'platform' => 'shopify',
 
-            'odflCustomerAccount' => $connectionSettings['account_number'],
+            'odflCustomerAccount' => self::getAccountNumber($connectionSettings, $locationInfo),
             'odflUserName' => $connectionSettings['username'],
             'odflPassword' => $connectionSettings['password'],
 
@@ -90,6 +91,45 @@ class ODFLCompileQuotes extends LtlCompileQuotes
 
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
+    }
+
+    /**
+     * @param $accNumber
+     * @param $locationInfo
+     * @return mixed
+     */
+    public static function getAccountNumber($connectionSettings, $locationInfo)
+    {
+        $accNumber = $connectionSettings['account_number'];
+        Log::info('Connection settings inside odfl ' . json_encode($connectionSettings));
+        Log::info('Location settings inside odfl ' . json_encode($locationInfo));
+        try {
+
+            if (isset($connectionSettings['odfl_post_code']) && $connectionSettings['odfl_post_code'] == $locationInfo['zip_code']) {
+                return $accNumber;
+            }
+
+            if (!isset($locationInfo['additionals'])) {
+                return $accNumber;
+            }
+
+            $locationSpecificDetails = jsonDecode($locationInfo['additionals'], true);
+            $locSpecificData = $locationSpecificDetails['location_specific_data'] ?? [];
+            if (blank($locSpecificData)) {
+                return $accNumber;
+            }
+
+            $locSpecificDataCollection = collect($locSpecificData);
+            $locSpecificData = $locSpecificDataCollection->where('route_slug', 'ODFL')->first();
+
+            if (blank($locSpecificData)) {
+                return $accNumber;
+            }
+
+            return isset($locSpecificData['show_field']) && $locSpecificData['show_field'] && !empty($locSpecificData['account_number']) ? $locSpecificData['account_number'] : $accNumber;
+        } catch (\Exception|\Throwable $exception) {
+            return $accNumber;
+        }
     }
 
 
@@ -212,5 +252,5 @@ class ODFLCompileQuotes extends LtlCompileQuotes
         }
         return $countryCode;
     }
-    
+
 }

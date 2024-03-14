@@ -74,4 +74,18 @@ class Store extends Model
             ->exists() ?? false;
 
     }
+
+    /**
+     * @return mixed
+     */
+    public static function getProdActiveStoreCount()
+    {
+        $excludedStores = DevelopmentStore::select('store_url')->where('status', 1)->get()->pluck('store_url');
+        return Store::where(function ($query) use ($excludedStores) {
+            $query->whereNotIn('store_url', $excludedStores)
+                ->where('store_url', 'not like', "%dev-%")
+                ->where('store_url', 'not like', "%qa-%")
+                ->where('status', 1);
+        })->count();
+    }
 }
