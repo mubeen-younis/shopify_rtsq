@@ -101,42 +101,50 @@ class ExportProducts
         $this->shopifyQueryString = 'limit=' . $this->productsLimitPerPage . '&fields=id,title,vendor,handle,variants';
     }
 
+    /**
+     * @param $shop
+     * @param $recieverEmail
+     * @return void
+     */
     public function exportProductsShopify($shop, $recieverEmail)
     {
         ini_set('memory_limit', '-1');
+        ini_set('max_execution_time', '0');
         $storeDetails = $this->shopifyFuncs->getStoreProducts($shop, $this->shopifyQueryString);
         Log::info('Details ' . jsonEncode($storeDetails));
         $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($storeDetails['endpoint'], $storeDetails['headers']);
+
         if (isset($shopifyResponse['headers']['x-shopify-shop-api-call-limit']) && $shopifyResponse['headers']['x-shopify-shop-api-call-limit'][0] == $this->shopifyBucketSize) {
             sleep($shopifyResponse['headers']['retry-after'][0] ?? $this->delayCall);
             $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($storeDetails['endpoint'], $storeDetails['headers']);
         }
         Log::info('Shopify Response ' . jsonEncode($shopifyResponse));
         $storeProducts = jsonDecode($shopifyResponse['response'], true);
+
         if (isset($storeProducts['products'])) {
-            // $storeVariants = data_get($storeProducts, 'products.*.variants');
-            // $this->products = array_merge($this->products, collect($storeVariants)->flatten(1)->toArray());
+
             $this->products = array_merge($this->products, $storeProducts['products']);
             $this->checkLinkExists($shopifyResponse['headers']);
             $count = 1;
             $this->setInitalValues($shop, $recieverEmail);
             $productChunkFileLimit = 1;
+
             while ($this->linkExists) {
                 Log::info('Count Of Paginated Link' . $count);
                 $count++;
                 $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($this->paginationLink, $storeDetails['headers']);
+
                 if (isset($shopifyResponse['headers']['x-shopify-shop-api-call-limit']) && $shopifyResponse['headers']['x-shopify-shop-api-call-limit'][0] == $this->shopifyBucketSize) {
                     Log::info('Sleeped header return foo   ' . $count);
                     sleep($this->customSleep);
                     $shopifyResponse = $this->curlRequest->customRequestForCursorBaseShopify($this->paginationLink, $storeDetails['headers']);
                 }
+
                 $storeProducts = jsonDecode($shopifyResponse['response'], true);
-                //  $storeVariants = data_get($storeProducts, 'products.*.variants');
-                // $this->products = array_merge($this->products, collect($storeVariants)->flatten(1)->toArray());
 
                 if (!empty($this->products) && count($this->products) >= $this->fileLimit) {
                     Log::info('$productChunkFileLimit' . $productChunkFileLimit);
-                    $this->exportProductVariantsNew($this->products, $productChunkFileLimit);
+                    $this->exportProductVariants($this->products, $productChunkFileLimit);
                     $this->products = [];
                     $productChunkFileLimit++;
                 }
@@ -149,13 +157,13 @@ class ExportProducts
                 if ($productChunkFileLimit != 1) {
                     $productChunkFileLimit++;
                 }
-
-                $this->exportProductVariantsNew($this->products, $productChunkFileLimit);
+                $this->exportProductVariants($this->products, $productChunkFileLimit);
             }
 
-            $this->makeZipAndSendMail();
-//            Log::info('Fetched all products and going to export');
-//            $this->exportProductVariants($this->products, $shop, $recieverEmail);
+            if (!empty($this->filePaths)) {
+                $this->makeZipAndSendMail();
+            }
+
         }
     }
 
@@ -187,29 +195,6 @@ class ExportProducts
     }
 
 
-//    public function exportProductVariants($products, $storeUrl, $recieverEmail)
-//    {
-//        $this->recieverEmail = $recieverEmail;
-//        $this->storeName = $storeUrl;
-//        $this->storeId = Store::getStoreIdFromShop($this->storeName);
-//        $this->setDropships();
-//        $this->storeHash = md5($this->storeName);
-//        $this->setShopPath();
-//        if (!empty($products)) {
-//            $productChunks = array_chunk($products, $this->fileLimit);
-//            foreach ($productChunks as $chunkKey => $productChunk) {
-//                $this->makeCsv($chunkKey, $productChunk);
-//            }
-//        }
-//        Log::info('Added Lines to Csv and now making zip of');
-//        $zipFile = $this->makeZipArchive($this->filePaths);
-//        Log::info('Saving File and Getting Link');
-//        $link = $this->saveFileAndGetLink($zipFile);
-//        $this->sendAttachmentLinkMail($link);
-//        Log::info('Sent Attachment Link Mail');
-//
-//    }
-
     public function setInitalValues($storeUrl, $recieverEmail)
     {
         $this->recieverEmail = $recieverEmail;
@@ -220,11 +205,19 @@ class ExportProducts
         $this->setShopPath();
     }
 
-    public function exportProductVariantsNew($products, $productChunkFileLimit)
+    /**
+     * @param $products
+     * @param $productChunkFileLimit
+     * @return void
+     */
+    public function exportProductVariants($products, $productChunkFileLimit)
     {
-        $this->makeCsvNew($products, $productChunkFileLimit);
+        $this->makeCsv($products, $productChunkFileLimit);
     }
 
+    /**
+     * @return void
+     */
     public function makeZipAndSendMail()
     {
         Log::info('Added Lines to Csv and now making zip of');
@@ -250,50 +243,13 @@ class ExportProducts
         $this->storePath = $this->dirPath . $this->storeHash;
     }
 
-    public function getFilePath($fileSuffex)
-    {
-        /** Create Filname and Path to Store */
-        $fileName = 'Products-' . $fileSuffex . $this->csvExtension;
-        if (!file_exists($this->storePath)) {
-            mkdir($this->storePath, 0777, true);
-        }
-        $filePath = $this->storePath . '/' . $fileName;
-        if (file_exists($filePath)) {
-            unlink($filePath);
-        }
-        return $filePath;
-    }
 
-
-//    public function makeCsv($productChunkKey, $productsChunk)
-//    {
-//        $productsChunkVariants = array_column($productsChunk, 'variants');
-//        $productsChunkVariants = collect($productsChunkVariants)->flatten(1)->toArray();
-//        $productsChunkVariants = array_chunk($productsChunkVariants, $this->fileLimit);
-//        $productsChunk = data_set($productsChunk, '*.variants', []);
-//        foreach ($productsChunkVariants as $chunkKey => $variants) {
-//            $toConChunkKey = $chunkKey + 1;
-//            $fileSuffex = $productChunkKey . '-' . $toConChunkKey;
-//            Log::info('Variants Chunk Number ' . $fileSuffex);
-//            $variantIds = data_get($variants, '*.id');
-//            $variantsDbDetail = ProductSettings::whereIn('variant_id', $variantIds)->get();
-//            $filePath = $this->getFilePath($fileSuffex);
-//            $this->filePaths[] = $filePath;
-//            $openCsvFile = fopen($filePath, 'w+');
-//            if ($chunkKey == 0) {
-//                fputcsv($openCsvFile, $this->csvHeader);
-//            }
-//            foreach ($variants as $variant) {
-//                $variantDetail = $this->indexedVariantDetail($variant, $productsChunk, $variantsDbDetail);
-//                fputcsv($openCsvFile, $variantDetail);
-//            }
-//            fclose($openCsvFile);
-//        }
-//
-//
-//    }
-
-    public function makeCsvNew($productsChunk, $productChunkFileLimit)
+    /**
+     * @param $productsChunk
+     * @param $productChunkFileLimit
+     * @return array|void
+     */
+    public function makeCsv($productsChunk, $productChunkFileLimit)
     {
         $productsChunkVariants = array_column($productsChunk, 'variants');
         $productsChunkVariants = collect($productsChunkVariants)->flatten(1)->toArray();
@@ -310,27 +266,47 @@ class ExportProducts
         $openCsvFile = fopen($filePath, 'w+');
 
         foreach ($productsChunkVariants as $chunkKey => $variants) {
-//            $toConChunkKey = $chunkKey + 1;
-//            $fileSuffix = $productChunkFileLimit . '-' . $toConChunkKey;
-//
-//            Log::info('Variants Chunk Number ' . $fileSuffix);
+
             $variantIds = data_get($variants, '*.id');
             $variantsDbDetail = ProductSettings::whereIn('variant_id', $variantIds)->get();
+
             if ($chunkKey == 0) {
                 fputcsv($openCsvFile, $this->csvHeader);
             }
 
             foreach ($variants as $variant) {
-                $variantDetail = $this->indexedVariantDetail($variant, $productsChunk, $variantsDbDetail);
-                fputcsv($openCsvFile, $variantDetail);
+                try {
+                    $variantDetail = $this->indexedVariantDetail($variant, $productsChunk, $variantsDbDetail);
+                    fputcsv($openCsvFile, $variantDetail);
+
+                } catch (\Exception|\Throwable $exception) {
+                    Log::info('Exception on indexedVariantDetail ' . jsonEncode(getExceptionLogArr($exception)));
+                }
             }
 
-            //fclose($openCsvFile);
 
         }
-        
+
         fclose($openCsvFile);
 
+    }
+
+    /**
+     * @param $fileSuffex
+     * @return string
+     */
+    public function getFilePath($fileSuffex)
+    {
+        /** Create Filname and Path to Store */
+        $fileName = 'Products-' . $fileSuffex . $this->csvExtension;
+        if (!file_exists($this->storePath)) {
+            mkdir($this->storePath, 0777, true);
+        }
+        $filePath = $this->storePath . '/' . $fileName;
+        if (file_exists($filePath)) {
+            unlink($filePath);
+        }
+        return $filePath;
     }
 
     /**
