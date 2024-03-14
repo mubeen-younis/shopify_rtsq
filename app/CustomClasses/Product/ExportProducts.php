@@ -119,6 +119,8 @@ class ExportProducts
             $this->products = array_merge($this->products, $storeProducts['products']);
             $this->checkLinkExists($shopifyResponse['headers']);
             $count = 1;
+            $this->setInitalValues($shop, $recieverEmail);
+            $productChunkFileLimit = 1;
             while ($this->linkExists) {
                 Log::info('Count Of Paginated Link' . $count);
                 $count++;
@@ -131,11 +133,29 @@ class ExportProducts
                 $storeProducts = jsonDecode($shopifyResponse['response'], true);
                 //  $storeVariants = data_get($storeProducts, 'products.*.variants');
                 // $this->products = array_merge($this->products, collect($storeVariants)->flatten(1)->toArray());
+
+                if (!empty($this->products) && count($this->products) >= $this->fileLimit) {
+                    Log::info('$productChunkFileLimit' . $productChunkFileLimit);
+                    $this->exportProductVariantsNew($this->products, $productChunkFileLimit);
+                    $this->products = [];
+                    $productChunkFileLimit++;
+                }
+
                 $this->products = array_merge($this->products, $storeProducts['products']);
                 $this->checkLinkExists($shopifyResponse['headers']);
             }
-            Log::info('Fetched all products and going to export');
-            $this->exportProductVariants($this->products, $shop, $recieverEmail);
+
+            if (!empty($this->products)) {
+                if ($productChunkFileLimit != 1) {
+                    $productChunkFileLimit++;
+                }
+
+                $this->exportProductVariantsNew($this->products, $productChunkFileLimit);
+            }
+
+            $this->makeZipAndSendMail();
+//            Log::info('Fetched all products and going to export');
+//            $this->exportProductVariants($this->products, $shop, $recieverEmail);
         }
     }
 
@@ -167,7 +187,30 @@ class ExportProducts
     }
 
 
-    public function exportProductVariants($products, $storeUrl, $recieverEmail)
+//    public function exportProductVariants($products, $storeUrl, $recieverEmail)
+//    {
+//        $this->recieverEmail = $recieverEmail;
+//        $this->storeName = $storeUrl;
+//        $this->storeId = Store::getStoreIdFromShop($this->storeName);
+//        $this->setDropships();
+//        $this->storeHash = md5($this->storeName);
+//        $this->setShopPath();
+//        if (!empty($products)) {
+//            $productChunks = array_chunk($products, $this->fileLimit);
+//            foreach ($productChunks as $chunkKey => $productChunk) {
+//                $this->makeCsv($chunkKey, $productChunk);
+//            }
+//        }
+//        Log::info('Added Lines to Csv and now making zip of');
+//        $zipFile = $this->makeZipArchive($this->filePaths);
+//        Log::info('Saving File and Getting Link');
+//        $link = $this->saveFileAndGetLink($zipFile);
+//        $this->sendAttachmentLinkMail($link);
+//        Log::info('Sent Attachment Link Mail');
+//
+//    }
+
+    public function setInitalValues($storeUrl, $recieverEmail)
     {
         $this->recieverEmail = $recieverEmail;
         $this->storeName = $storeUrl;
@@ -175,19 +218,21 @@ class ExportProducts
         $this->setDropships();
         $this->storeHash = md5($this->storeName);
         $this->setShopPath();
-        if (!empty($products)) {
-            $productChunks = array_chunk($products, $this->fileLimit);
-            foreach ($productChunks as $chunkKey => $productChunk) {
-                $this->makeCsv($chunkKey, $productChunk);
-            }
-        }
+    }
+
+    public function exportProductVariantsNew($products, $productChunkFileLimit)
+    {
+        $this->makeCsvNew($products, $productChunkFileLimit);
+    }
+
+    public function makeZipAndSendMail()
+    {
         Log::info('Added Lines to Csv and now making zip of');
         $zipFile = $this->makeZipArchive($this->filePaths);
         Log::info('Saving File and Getting Link');
         $link = $this->saveFileAndGetLink($zipFile);
         $this->sendAttachmentLinkMail($link);
         Log::info('Sent Attachment Link Mail');
-
     }
 
     public function setDropships()
@@ -220,31 +265,71 @@ class ExportProducts
     }
 
 
-    public function makeCsv($productChunkKey, $productsChunk)
+//    public function makeCsv($productChunkKey, $productsChunk)
+//    {
+//        $productsChunkVariants = array_column($productsChunk, 'variants');
+//        $productsChunkVariants = collect($productsChunkVariants)->flatten(1)->toArray();
+//        $productsChunkVariants = array_chunk($productsChunkVariants, $this->fileLimit);
+//        $productsChunk = data_set($productsChunk, '*.variants', []);
+//        foreach ($productsChunkVariants as $chunkKey => $variants) {
+//            $toConChunkKey = $chunkKey + 1;
+//            $fileSuffex = $productChunkKey . '-' . $toConChunkKey;
+//            Log::info('Variants Chunk Number ' . $fileSuffex);
+//            $variantIds = data_get($variants, '*.id');
+//            $variantsDbDetail = ProductSettings::whereIn('variant_id', $variantIds)->get();
+//            $filePath = $this->getFilePath($fileSuffex);
+//            $this->filePaths[] = $filePath;
+//            $openCsvFile = fopen($filePath, 'w+');
+//            if ($chunkKey == 0) {
+//                fputcsv($openCsvFile, $this->csvHeader);
+//            }
+//            foreach ($variants as $variant) {
+//                $variantDetail = $this->indexedVariantDetail($variant, $productsChunk, $variantsDbDetail);
+//                fputcsv($openCsvFile, $variantDetail);
+//            }
+//            fclose($openCsvFile);
+//        }
+//
+//
+//    }
+
+    public function makeCsvNew($productsChunk, $productChunkFileLimit)
     {
         $productsChunkVariants = array_column($productsChunk, 'variants');
         $productsChunkVariants = collect($productsChunkVariants)->flatten(1)->toArray();
-        $productsChunkVariants = array_chunk($productsChunkVariants, $this->fileLimit);
+        $productsChunkVariants = array_chunk($productsChunkVariants, 200);
         $productsChunk = data_set($productsChunk, '*.variants', []);
+
+        if (empty($productsChunkVariants)) {
+            return [];
+        }
+
+        $fileSuffix = $productChunkFileLimit;
+        $filePath = $this->getFilePath($fileSuffix);
+        $this->filePaths[] = $filePath;
+        $openCsvFile = fopen($filePath, 'w+');
+
         foreach ($productsChunkVariants as $chunkKey => $variants) {
-            $toConChunkKey = $chunkKey + 1;
-            $fileSuffex = $productChunkKey . '-' . $toConChunkKey;
-            Log::info('Variants Chunk Number ' . $fileSuffex);
+//            $toConChunkKey = $chunkKey + 1;
+//            $fileSuffix = $productChunkFileLimit . '-' . $toConChunkKey;
+//
+//            Log::info('Variants Chunk Number ' . $fileSuffix);
             $variantIds = data_get($variants, '*.id');
             $variantsDbDetail = ProductSettings::whereIn('variant_id', $variantIds)->get();
-            $filePath = $this->getFilePath($fileSuffex);
-            $this->filePaths[] = $filePath;
-            $openCsvFile = fopen($filePath, 'w+');
             if ($chunkKey == 0) {
                 fputcsv($openCsvFile, $this->csvHeader);
             }
+
             foreach ($variants as $variant) {
                 $variantDetail = $this->indexedVariantDetail($variant, $productsChunk, $variantsDbDetail);
                 fputcsv($openCsvFile, $variantDetail);
             }
-            fclose($openCsvFile);
-        }
 
+            //fclose($openCsvFile);
+
+        }
+        
+        fclose($openCsvFile);
 
     }
 
@@ -258,7 +343,7 @@ class ExportProducts
     {
         $variantDbDetail = $variantsDbDetail->where('variant_id', $variant['id'])
             ->where('source_product_id', $variant['product_id'])->first() ?? [];
-        
+
         $additionalSettings = [];
         if (isset($variantDbDetail['settings']) && !blank($variantDbDetail['settings'])) {
             $additionalSettings = jsonDecode($variantDbDetail['settings'], true);
