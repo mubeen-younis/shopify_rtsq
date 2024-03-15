@@ -8,6 +8,8 @@ import {
     Button,
     Thumbnail,
     Spinner,
+    Stack,
+    RadioButton,
 } from "@shopify/polaris";
 import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
 import { dispatchAlert } from "./../../../Actions/Locations";
@@ -16,10 +18,8 @@ import useSubmit from "./../../../Hooks/useSubmit";
 function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
         nickname: "",
-        client_id: "",
-        uniship_client_secret: "",
-        uniship_username: "",
-        uniship_password: "",
+        id: "",
+        request_as: "shipper",
     });
     const [loaderId, setLoaderId] = useState();
     const submitHandler = useSubmit();
@@ -95,48 +95,47 @@ function ConnectionSettinngs() {
                     />
 
                     <TextField
-                        value={settingsState.client_id}
+                        value={settingsState.id}
                         onChange={(value) =>
                             setSettingsState({
                                 ...settingsState,
-                                client_id: value,
+                                id: value,
                             })
                         }
-                        label="Client ID"
+                        label="ID"
                         requiredIndicator
                     />
 
-                    <TextField
-                        value={settingsState.uniship_client_secret}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                uniship_client_secret: value,
-                            })
-                        }
-                        label="Client secret"
-                        requiredIndicator
-                    />
-                    <TextField
-                        value={settingsState.uniship_username}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                uniship_username: value,
-                            })
-                        }
-                        label="Username"
-                    />
-                    <TextField
-                        value={settingsState.uniship_password}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                uniship_password: value,
-                            })
-                        }
-                        label="Password"
-                    />
+                    <Stack vertical>
+                        <RadioButton
+                            label="Accounts are disabled"
+                            //helpText="Customers will only be able to check out as guests."
+                            checked={settingsState?.request_as === "shipper"}
+                            id="shipper"
+                            name="accounts"
+                            onChange={(value) =>
+                                setSettingsState({
+                                    ...settingsState,
+                                    request_as: "shipper",
+                                })
+                            }
+                        />
+                        <RadioButton
+                            label="Accounts are optional"
+                            //helpText="Customers will be able to check out with a customer account or as a guest."
+                            id="third_party"
+                            name="accounts"
+                            checked={
+                                settingsState?.request_as === "third_party"
+                            }
+                            onChange={(value) =>
+                                setSettingsState({
+                                    ...settingsState,
+                                    request_as: "third_party",
+                                })
+                            }
+                        />
+                    </Stack>
 
                     <FormLayout.Group>
                         <div

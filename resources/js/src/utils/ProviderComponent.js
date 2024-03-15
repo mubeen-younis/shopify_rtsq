@@ -24,6 +24,7 @@ import FedexCHRConnectionSettings from "../components/installed_providers/FedexC
 import EstesConnectionSettings from "../components/installed_providers/Estes/ConnectionSettings";
 import ODFLConnectionSettings from "../components/installed_providers/ODFL/ConnectionSettings";
 import UniShippersLtlConnectionSettings from "../components/installed_providers/UniShippersLtl/ConnectionSettings";
+import ABFFreightConnectionSettings from "../components/installed_providers/ABFFreight/ConnectionSettings";
 
 import slugs from "../Constants/constants";
 
@@ -55,6 +56,7 @@ export const providerComponent = (slug) => {
         <FedexCHRConnectionSettings />,
         <ODFLConnectionSettings />,
         <UniShippersLtlConnectionSettings />,
+        <ABFFreightConnectionSettings />,
     ];
 
     return providerComponents[Object.values(slugs).indexOf(slug)];
