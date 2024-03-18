@@ -58,7 +58,7 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
-        $endPoint = self::$protocol . Endpoints::getUniShippersLtlEndpoint();
+        $endPoint = self::$protocol . Endpoints::getABFFreightEndpoint();
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
 
         $requestData = [

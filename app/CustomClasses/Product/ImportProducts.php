@@ -45,7 +45,7 @@ class ImportProducts
         $this->dropships = [];
         $this->csvFilesPath = storage_path('uploaded_csv_files/');
         $this->rowsAffected = 0;
-        $this->queryChunksLength = 1000;
+        $this->queryChunksLength = 250;
         $this->csvChunksLength = 250;
         $this->uniqueBy = 'variant_id';
         $this->recieverEmail = '';
