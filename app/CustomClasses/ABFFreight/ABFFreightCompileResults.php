@@ -114,21 +114,18 @@ class ABFFreightCompileResults extends ABFFreight
             $this->isMultiShipment = true;
         }
 
-        foreach ($originsRatesResponse as $locId => $uniShipperCarrierRates) {
+        foreach ($originsRatesResponse as $locId => $abfFreightRates) {
 
-            $uniShipperCarrierRates = jsonDecode($uniShipperCarrierRates);
+            $abfFreightRates = jsonDecode($abfFreightRates);
 
-            Log::info('UniShippers Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($uniShipperCarrierRates));
+            Log::info('ABF Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($abfFreightRates));
 
-            if (self::isErrorExists($uniShipperCarrierRates)) {
+            if (self::isErrorExists($abfFreightRates)) {
                 return [];
             }
 
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
-
-            $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
-
-            $ratesResponse = optional($uniShipperCarrierRates)->q ?? null;
+            $ratesResponse = optional($abfFreightRates)->q ?? null;
 
             if (blank($ratesResponse)) {
                 return [];
@@ -136,11 +133,8 @@ class ABFFreightCompileResults extends ABFFreight
 
             $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
 
-            if (!blank($serviceArr)) {
-                $serviceArr = $this->applyRatingMethods($serviceArr, $locId, $productMarkup);
-                $this->setCheapestForMultiShipment($locId, $serviceArr);
-            } else {
-                $serviceArr = [];
+            if (blank($serviceArr)) {
+                continue;
             }
 
             $groups[$locId] = $serviceArr;
@@ -184,37 +178,39 @@ class ABFFreightCompileResults extends ABFFreight
     }
 
     /**
-     * @param $uniShipperRatesResponse
+     * @param $abfFreightRates
      * @param $locId
      * @param $originAndItems
      * @return array
      */
-    public function getRatesServiceArray($uniShipperRatesResponse, $locId, $originAndItems): array
+    public function getRatesServiceArray($abfFreightRates, $locId, $originAndItems): array
     {
         $serviceLevel = "standard";
         $servicesWithAccessorial = [];
+
+        $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
 
         //The accessorials which WS carrier don't support, but we have in quote settings
         $this->setQuoteSettingsManualAccessorialsFee();
         // All the combinations of single rate with respect to quote settings
         $ratesCombinations = $this->getAccessorialCombinations(getObjectData($this, []));
 
-        foreach ($uniShipperRatesResponse as $ratesResponse) {
-            //Skipping service if is not selected in Carriers Page
-            if ($this->skipService($ratesResponse)) {
-                continue;
-            }
+        foreach ($abfFreightRates as $ratesResponse) {
+
             //Normal price,containing all accessorials prices
             $carrierReturnedPrice = $ratesResponse->totalOfferPrice->value ?? 0;
 
             if ($carrierReturnedPrice <= 0) {
                 continue;
             }
+
             //Setting Accessorial price e.g liftGateFee
             $this->setAccessorialsFee($ratesResponse->surchargeList ?? []);
 
             //Normal price is price without any accessorial, but it includes residential charges all others are subtracted
             $normalPrice = $this->getNormalPrice($carrierReturnedPrice);
+
+            $normalPrice = $normalPrice + $productMarkup;
 
             //Getting Delivery Estimates
             $transit = $this->getDeliveryEstimates($ratesResponse->timeInTransit);
@@ -260,16 +256,7 @@ class ABFFreightCompileResults extends ABFFreight
 
 
     }
-
-    /**
-     * @param $service
-     * @return bool
-     */
-    public function skipService($service): bool
-    {
-        $scac = optional($service)->timeInTransit->scac ?? "";
-        return !isset($this->enabledCarriers[strtolower($scac)]);
-    }
+    
 
     /**
      * @param $surchargeList
@@ -287,7 +274,7 @@ class ABFFreightCompileResults extends ABFFreight
      */
     public function setQuoteSettingsManualAccessorialsFee()
     {
-        $this->limitedAccessFee = $this->quoteSettings['limited_access_delivery_fee'] ?? 0;
+        $this->limitedAccessFee = 0;
     }
 
     /**
@@ -318,7 +305,7 @@ class ABFFreightCompileResults extends ABFFreight
      */
     public static function isErrorExists($ratesResponse): bool
     {
-        return (isset($ratesResponse->severity) && $ratesResponse->severity == "ERROR") || !empty($ratesResponse->error);
+        return isset($ratesResponse->q->ERROR) || empty($ratesResponse);
 
     }
 

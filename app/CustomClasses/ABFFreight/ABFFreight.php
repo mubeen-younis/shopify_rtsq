@@ -11,7 +11,6 @@ use Illuminate\Contracts\Routing\ResponseFactory;
 class ABFFreight extends CarrierProviders
 {
 
-
     /**
      * @param $request
      * @return ResponseFactory|\Illuminate\Http\Response
@@ -19,7 +18,7 @@ class ABFFreight extends CarrierProviders
     public static function saveConnectionSettings($request)
     {
         if (isset($request['testType']) && $request['testType'] == Constant::TEST_TYPE) {
-            return UniShippersLtlTestConnection::testConnection($request);
+            return ABFFreightTestConnection::testConnection($request);
         }
 
         // Removing Extra data from request
@@ -53,7 +52,7 @@ class ABFFreight extends CarrierProviders
      */
     public static function getProviderRatesResponse($response, $providerId, $objectData)
     {
-        return UniShippersLtlCompileResults::getRatesResponse($response, $providerId, $objectData);
+        return ABFFreightCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
     /**
@@ -63,7 +62,7 @@ class ABFFreight extends CarrierProviders
      */
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return UniShippersLtlCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
+        return ABFFreightCompileResults::formatOrderWidgetNotes($orderData, $extraParams);
     }
 
 
@@ -86,16 +85,12 @@ class ABFFreight extends CarrierProviders
     {
         return array_merge(self::getProvidersCommonQuoteSettings(),
             array(
-                'label_as' => '',
+                'label_as' => 'ABF Freight',
                 'always_quote_lift_gate_delivery' => false,
                 'offer_lift_gate_delivery' => false,
-                'always_quote_limited_access_delivery' => false,
-                'offer_limited_access_delivery' => false,
-                'limited_access_delivery_fee' => "",
                 'auto_detected_residential_addresses_Lfg' => false,
                 'weight_of_handling_unit' => '',
                 'max_weight_per_handling_unit' => '',
-                'rating_method' => 1,
                 'number_of_options' => '',
                 'handling_fee' => '',
                 'quote_details' => 1,

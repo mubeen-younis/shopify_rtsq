@@ -64,41 +64,36 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
         $requestData = [
             'unique_key' => md5(time()),
             'requestKey' => md5(time()),
-            'plugin_domain_name' => self::$shop,
+            'serverName' => self::$shop,
 
-            // ---------------- Carrrier Type --------------
+            // ---------------- Carrier Type --------------
             'plateform' => 'shopify',
             'dont_auth' => '1',
-            'carrierName' => 'WWE LTL',
+            'carrierName' => 'abf',
             'carrier_mode' => 'pro',
-            'ApiVersion' => '2.0',
 
             // ------------ Carrier Credentials -------------
-            'clientId' => $connectionSettings['client_id'] ?? '',
-            'clientSecret' => $connectionSettings['uniship_client_secret'] ?? '',
-            'speed_freight_username' => $connectionSettings['uniship_username'] ?? '',
-            'speed_freight_password' => $connectionSettings['uniship_password'] ?? '',
+            'id' => $connectionSettings['id'] ?? '',
+            'senderConsignee' => $connectionSettings['request_as'] == "third_party" ? 'TPBPay' : 'ShipAff',
 
             // ---------------- Sender Address ---------------
-            'speed_freight_senderCity' => $locationInfo['city'] ?? '',
-            'speed_freight_senderState' => $locationInfo['state'] ?? '',
-            'speed_freight_senderZip' => $locationInfo['zip_code'] ?? '',
-            'speed_freight_senderCountryCode' => self::getCountryCode($locationInfo['country'] ?? ''),
+            'senderCity' => $locationInfo['city'] ?? '',
+            'senderState' => $locationInfo['state'] ?? '',
+            'senderZip' => $locationInfo['zip_code'] ?? '',
+            'senderCountryCode' => self::getCountryCode($locationInfo['country'] ?? ''),
 
             // ---------------- Receiver Address --------------
-            'freight_reciver_city' => self::$destination['city'] ?? '',
-            'freight_receiver_state' => self::$destination['province'] ?? '',
-            'freight_receiver_zip_code' => self::$destination['postal_code'] ?? '',
+            'receiverCity' => self::$destination['city'] ?? '',
+            'receiverState' => self::$destination['province'] ?? '',
+            'receiverZip' => self::$destination['postal_code'] ?? '',
             'receiverCountryCode' => self::getCountryCode(self::$destination['country'] ?? ''),
 
             // ---------------- Accessosial and Commodity Details --------------
-            'speed_freight_residential_delivery' => self::$isResidential ? 'Y' : 'N',
-            'speed_freight_lift_gate_delivery' => self::$isLiftgateEnabled ? 'Y' : 'N',
-            'speed_freight_lift_inside_delivery' => self::$insideDeliveryAsOption ? 'Y' : 'N',
+            'commdityDetails' => self::getCommodityDetails($itemsArr, $locId),
+            'accessorial' => self::getAccessorials()
+
         ];
 
-        //Setting Commodity Details
-        $requestData = array_merge($requestData, self::getCommodityDetails($itemsArr, $locId));
         //Setting Cut off details for LTL Carriers
         $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
         // Setting Handling Unit Settings
@@ -106,6 +101,19 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
 
         //Setting final request array
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
+    }
+
+
+    /**
+     * @return string[]
+     */
+    public static function getAccessorials(): array
+    {
+        return [
+            'Acc_HAZ' => self::$isHazardous ? 'Y' : 'N',
+            'Acc_RDEL' => self::$isResidential ? 'Y' : 'N',
+            'Acc_GRD_DEL' => self::$isLiftgateEnabled ? 'Y' : 'N',
+        ];
     }
 
     /**
@@ -124,16 +132,21 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
 
         foreach ($items as $key => $item) {
 
-            $lineItems['speed_freight_post_quantity_array'][$key] = $item['quantity'] ?? '';
-            $lineItems['product_name'][$key] = $item['name'] ?? '';
-            $lineItems['speed_freight_class'][$key] = $item['freight_class'] ?? '';
+            $lineItems[$key]['piecesOfLineItem'] = $item['quantity'] ?? '';
+            $lineItems[$key]['lineItemClass'] = $item['freight_class'] ?? '';
+            $lineItems[$key]['lineItemLength'] = $item['length'] ?? '';
+            $lineItems[$key]['lineItemWidth'] = $item['width'] ?? '';
+            $lineItems[$key]['lineItemHeight'] = $item['height'] ?? '';
+            $lineItems[$key]['lineItemWeight'] = $item['weight'] ?? '';
+            $lineItems[$key]['lineItemNMFC'] = $item['nmfc'] ?? '';
 
-            $lineItems['product_length_array'][$key] = $item['length'] ?? '';
-            $lineItems['product_width_array'][$key] = $item['width'] ?? '';
-            $lineItems['product_height_array'][$key] = $item['height'] ?? '';
-            $lineItems['speed_freight_product_weight'][$key] = $item['weight'] ?? '';
+            $lineItems[$key]['lineItemPalletFlag'] = 0;
+            $lineItems[$key]['lineItemPackageType'] = 'Box';
+            $lineItems[$key]['lineItemPackageCode'] = 'PLT';
 
-            $lineItems['speed_freight_ship_as_pallet'][$key] = 0;
+            if (!self::$isHazardous && isset($item['hazardous_enabled']) && $item['hazardous_enabled'] == 1) {
+                self::$isHazardous = true;
+            }
 
         }
 
@@ -156,19 +169,22 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
 
             [$totalLineItemPriceInBox, $insuranceEnabled, $hazardousEnabled] = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
 
+            if (!self::$isHazardous) {
+                self::$isHazardous = $hazardousEnabled;
+            }
 
-            $packedItemsInBoxes['speed_freight_post_quantity_array'][$key] = 1;
-            $packedItemsInBoxes['lineItemDescription'][$key] = '';
-            $packedItemsInBoxes['speed_freight_class'][$key] = '';
+            $packedItemsInBoxes[$key]['piecesOfLineItem'] = 1;
+            $packedItemsInBoxes[$key]['lineItemClass'] = '';
+            $packedItemsInBoxes[$key]['lineItemLength'] = $boxDetail['d'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemWidth'] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemHeight'] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemNMFC'] = '';
 
-            $packedItemsInBoxes['product_length_array'][$key] = $boxDetail['d'] ?? '';
-            $packedItemsInBoxes['product_width_array'][$key] = $boxDetail['w'] ?? '';
-            $packedItemsInBoxes['product_height_array'][$key] = $boxDetail['h'] ?? '';
-            $packedItemsInBoxes['speed_freight_product_weight'][$key] = $boxDetail['comulative_weight'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemPalletFlag'] = 1;
+            $packedItemsInBoxes[$key]['lineItemPackageType'] = 'Box';
+            $packedItemsInBoxes[$key]['lineItemPackageCode'] = 'PLT';
 
-            $packedItemsInBoxes['speed_freight_ship_as_pallet'][$key] = 1;
-
-            $packedItemsInBoxes['speed_freight_product_price_array'][$key] = $totalLineItemPriceInBox;
         }
 
         return $packedItemsInBoxes;

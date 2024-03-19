@@ -108,8 +108,7 @@ function ConnectionSettinngs() {
 
                     <Stack vertical>
                         <RadioButton
-                            label="Accounts are disabled"
-                            //helpText="Customers will only be able to check out as guests."
+                            label="Request LTL freight quotes as the shipper"
                             checked={settingsState?.request_as === "shipper"}
                             id="shipper"
                             name="accounts"
@@ -121,8 +120,7 @@ function ConnectionSettinngs() {
                             }
                         />
                         <RadioButton
-                            label="Accounts are optional"
-                            //helpText="Customers will be able to check out with a customer account or as a guest."
+                            label="Request LTL freight quotes as a 3rd party"
                             id="third_party"
                             name="accounts"
                             checked={

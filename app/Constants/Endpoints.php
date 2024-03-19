@@ -270,7 +270,7 @@ class Endpoints
      */
     public static function getABFFreightEndpoint(): string
     {
-        return 'ws001.eniture.com/index.php';
+        return 'ws030.eniture.com/index.php';
 
     }
 
