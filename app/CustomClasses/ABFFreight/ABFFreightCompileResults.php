@@ -5,11 +5,8 @@ namespace App\CustomClasses\ABFFreight;
 
 use App\Constants\Constant;
 use App\Http\Traits\ProvidersHelperTrait;
-use App\Models\InstalledProviderCarrier;
-use App\Models\MultiCarrierProvider;
 use App\Models\QuoteSettings;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Arr;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -83,7 +80,7 @@ class ABFFreightCompileResults extends ABFFreight
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception on compiling UniShipper Rates ' . jsonEncode(getExceptionLogArr($exception)));
+            Log::info('Exception on compiling ABF Rates ' . jsonEncode(getExceptionLogArr($exception)));
             return [];
         }
     }
@@ -106,10 +103,11 @@ class ABFFreightCompileResults extends ABFFreight
         }
 
         $this->quoteSettings = jsonDecode($quoteSettings['settings'], true);
-        $this->enabledCarriers = $this->getEnabledCarriers($providerId);
 
+        //Setting all accessorial enabled options
         $this->setAccessorialsOption($objectData);
-        // Checking count of responses
+
+        // Checking count of responses and setting multishipment
         if (count($originsRatesResponse) > 1) {
             $this->isMultiShipment = true;
         }
@@ -125,11 +123,13 @@ class ABFFreightCompileResults extends ABFFreight
             }
 
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
-            $ratesResponse = optional($abfFreightRates)->q ?? null;
+            $abfFreightRates = optional($abfFreightRates)->q ?? null;
 
-            if (blank($ratesResponse)) {
+            if (blank($abfFreightRates)) {
                 return [];
             }
+
+            $ratesResponse = $this->setIterableRatesResponse($abfFreightRates);
 
             $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
 
@@ -146,7 +146,7 @@ class ABFFreightCompileResults extends ABFFreight
 
         // Checking if responses and groups are greater than 1 then treating as multi shipment
         if ($this->isMultiShipment && count($groups) > 1) {
-            $this->rates = $this->sumServiceRatesForMultiSHip($groups);
+            $this->rates = $this->sumServiceRatesForMultiSHip($groups, $this->currency);
         } else {
             $this->rates = $this->singleShipmentRates($serviceArr);
         }
@@ -154,26 +154,6 @@ class ABFFreightCompileResults extends ABFFreight
         $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl', $this->isMultiShipment);
 
         return $this->rates;
-
-    }
-
-
-    /**
-     * @param $providerId
-     * @return array|int[]|string[]
-     */
-    public function getEnabledCarriers($providerId)
-    {
-        $enabledCarriersJson = InstalledProviderCarrier::getInstCarriersFromInstProviderId($providerId);
-
-        if (blank($enabledCarriersJson)) {
-            return [];
-        }
-        $enabledCarriersId = collect(jsonDecode($enabledCarriersJson, true))->pluck('id')->toArray();
-        $enabledCarrierDetail = MultiCarrierProvider::getCarrierDetails($enabledCarriersId);
-        $enabledCarriersScac = collect($enabledCarrierDetail)->pluck('scac')->toArray();
-        $enabledCarriersScac = array_map('nestedLowercase', $enabledCarriersScac);
-        return array_flip($enabledCarriersScac);
 
     }
 
@@ -198,29 +178,28 @@ class ABFFreightCompileResults extends ABFFreight
         foreach ($abfFreightRates as $ratesResponse) {
 
             //Normal price,containing all accessorials prices
-            $carrierReturnedPrice = $ratesResponse->totalOfferPrice->value ?? 0;
+            $carrierReturnedPrice = $ratesResponse->CHARGE ?? 0;
 
             if ($carrierReturnedPrice <= 0) {
                 continue;
             }
 
             //Setting Accessorial price e.g liftGateFee
-            $this->setAccessorialsFee($ratesResponse->surchargeList ?? []);
-
+            $this->setAccessorialsFee($ratesResponse->INCLUDEDCHARGES ?? null);
             //Normal price is price without any accessorial, but it includes residential charges all others are subtracted
             $normalPrice = $this->getNormalPrice($carrierReturnedPrice);
-
+            // Adding product level markup
             $normalPrice = $normalPrice + $productMarkup;
-
+            //Adding quote settings handling fee
+            $normalPrice = $this->addHandlingFee($normalPrice, $this->quoteSettings['handling_fee']);
             //Getting Delivery Estimates
-            $transit = $this->getDeliveryEstimates($ratesResponse->timeInTransit);
-
-            //Carrier Name from WS response
-            $label = $ratesResponse->timeInTransit->carrierName ?? 'Freight';
-
+            $transit = $this->getDeliveryEstimates($ratesResponse);
+            //Carrier Name from Quote settings
+            $label = !empty($this->quoteSettings['label_as']) ? $this->quoteSettings['label_as'] : Constant::SIMPLE_LTL_LABEL;
+            //Iterating through all possible combinations in quote settings
             foreach ($ratesCombinations as $accCombName => $accessorialCombination) {
                 $serviceArr = [];
-                //Checking if the combination is true
+                //Checking if the combination is enabled
                 if (!$accessorialCombination['enable']) {
                     continue;
                 }
@@ -232,12 +211,12 @@ class ABFFreightCompileResults extends ABFFreight
                 //Returns the price by adding all the accessorial prices within the combination
                 $price = $this->getCombinationPrice(getObjectData($this, []), $normalPrice, $accessorials);
 
-                $serviceArr[$accCombName] = $this->getServiceArray3pl($label, $transit, $price, $serviceLevel, $this->currency);
+                $serviceArr[$accCombName] = $this->getServiceArray($label, $transit, $price, $serviceLevel, "", $this->currency);
                 $serviceArr[$accCombName]['service_name'] = $serviceArr[$accCombName]['service_name'] . " " . $suffix;
                 $serviceArr[$accCombName]['description'] = $description;
                 $serviceArr[$accCombName]['accessorials'] = $accessorials;
-                $serviceArr[$accCombName]['scac'] = strtolower(optional($ratesResponse)->timeInTransit->scac);
-                $serviceArr[$accCombName]['quote_id'] = $ratesResponse->offerId ?? "";
+                $serviceArr[$accCombName]['scac'] = "";
+                $serviceArr[$accCombName]['quote_id'] = $ratesResponse->QUOTEID ?? "";
                 $serviceArr[$accCombName]['transit'] = $transit . " " . $suffix;
                 $serviceArr[$accCombName]['suffix'] = $suffix;
 
@@ -251,12 +230,10 @@ class ABFFreightCompileResults extends ABFFreight
 
             }
         }
-
         return $servicesWithAccessorial;
 
 
     }
-    
 
     /**
      * @param $surchargeList
@@ -264,9 +241,10 @@ class ABFFreightCompileResults extends ABFFreight
      */
     public function setAccessorialsFee($surchargeList)
     {
-        $this->liftGateFee = $this->getPriceByChargeCode('LGDEL', $surchargeList);
-        $this->insideDeliveryFee = $this->getPriceByChargeCode('INDEL', $surchargeList);
-        $this->notifyBDFee = 0;        //TODO: Will add when we add NBD fee
+        $this->liftGateFee = !empty($surchargeList->LIFTGATEGROUNDDELIVERY) && is_string($surchargeList->LIFTGATEGROUNDDELIVERY) ?
+            $surchargeList->LIFTGATEGROUNDDELIVERY : 0;
+        $this->insideDeliveryFee = 0;
+        $this->notifyBDFee = 0;
     }
 
     /**
@@ -276,28 +254,6 @@ class ABFFreightCompileResults extends ABFFreight
     {
         $this->limitedAccessFee = 0;
     }
-
-    /**
-     * @param $chargeCode
-     * @param $surchargeList
-     * @return int
-     */
-    public function getPriceByChargeCode($chargeCode, $surchargeList)
-    {
-        foreach ($surchargeList as $surcharge) {
-            $chargeItem = Arr::first($surcharge->chargeItemList, function ($item) use ($chargeCode) {
-                return $item->customerChargeCode === $chargeCode;
-            });
-
-            if ($chargeItem) {
-                return $chargeItem->customerPrice->value ?? 0;
-            }
-
-        }
-
-        return 0;
-    }
-
 
     /**
      * @param $ratesResponse
@@ -310,234 +266,12 @@ class ABFFreightCompileResults extends ABFFreight
     }
 
     /**
-     * @param $rates
-     * @param $locId
-     * @return array
-     */
-    public function applyRatingMethods($rates, $locId, $productMarkup = 0): array
-    {
-        $applyRatMethRates = [];
-        $ratingMethod = $this->quoteSettings['rating_method'] ?? 1;
-        // 1 fpr cheapest, 2 for cheapest options , 3 for average
-        switch ($ratingMethod) {
-            case 1:
-                $applyRatMethRates = $this->getCheapest($rates);
-                break;
-            case 2:
-                $applyRatMethRates = $this->getCheapestOptions($rates);
-                break;
-            case 3:
-                $applyRatMethRates = $this->getAverage($rates);
-                break;
-        }
-
-        $applyRatMethRates = $this->addProductMarkup3pl($applyRatMethRates, $productMarkup, $locId);
-
-        return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0, $locId);
-    }
-
-
-    /**
-     * @param $rates
-     * @return array
-     */
-    public function getCheapest($rates): array
-    {
-        $serviceArr = [];
-        $cheapestRates = $this->getNumberOfCheapest($rates, 1);
-        $labelAs = $this->quoteSettings['label_as'] ?? "";
-        //Setting the service name for displaying on checkout
-        foreach ($cheapestRates as $combinationKey => $cheapestService) {
-            $cheapestService = head($cheapestService);
-            $transit = $cheapestService['transit'] ?? "";
-            $cheapestService['service_name'] = blank($labelAs) ? $cheapestService['service_name'] : $labelAs . $transit;
-            $serviceArr[$combinationKey][] = $cheapestService;
-        }
-
-        // Adding rating_method in order widget details
-        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Cheapest');
-        return $serviceArr;
-    }
-
-
-    /**
-     * @param $rates
-     * @return array
-     */
-    public function getCheapestOptions($rates): array
-    {
-        $numberOfOptions = $this->quoteSettings['number_of_options'] ?? 1;
-        $serviceArr = $this->getNumberOfCheapest($rates, $numberOfOptions);
-
-        // Adding rating_method in order widget details
-        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Cheapest Options');
-        return $serviceArr;
-    }
-
-    /**
-     * @param $combinationOfRates
-     * @return array
-     */
-    public function getAverage($combinationOfRates): array
-    {
-        $serviceArr = [];
-        $numberOfOptions = $this->quoteSettings['number_of_options'] ?? 2;
-        $label = $this->quoteSettings['label_as'] ?? 'Freight';
-
-        foreach ($combinationOfRates as $combinationKey => $rates) {
-
-            $collection = collect($rates);
-            $sorted = $collection->sortBy('total_price');
-            $optionsTaken = $sorted->take($numberOfOptions);
-
-            $filteredOdwServices = $optionsTaken->map(function ($item, $key) {
-                return Arr::except($item, 'order_widget_details');
-            });
-
-            $normalAvgPrice = $optionsTaken->avg('total_price');
-            $originAndItems = (head(data_get($rates, '*.order_widget_details')));
-            $locId = key($originAndItems);
-
-            unset($originAndItems[$locId]['service']);
-
-            $originAndItems = reset($originAndItems);
-            // Creating Average of accessorial combination  Array
-            $averageRate = $this->getShopifyServiceArr($label, $normalAvgPrice, $locId, $originAndItems, $combinationKey, $rates[0] ?? []);
-
-            //Adding the services used to calculate the average rate for odw
-            data_fill($averageRate, 'order_widget_details.*.rating_method.services', array_values($filteredOdwServices->all()));
-
-            $serviceArr[$combinationKey][] = $averageRate;
-
-        }
-
-        // Adding rating_method in order widget details
-        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Average Rate');
-        return $serviceArr;
-    }
-
-
-    /**
-     * @param $label
-     * @param $price
-     * @param $locId
-     * @param $originAndItems
-     * @param $combinationType
-     * @param $rate
-     * @return array
-     */
-    public function getShopifyServiceArr($label, $price, $locId, $originAndItems, $combinationType, $rate): array
-    {
-        $suffix = $rate['suffix'] ?? "";
-        $accessorials = $rate['accessorials'] ?? "";
-        $description = $rate['description'] ?? "";
-
-        $suffix = !blank($suffix) ? " " . $suffix : $suffix;
-
-        $serviceArr[$combinationType] = $this->getServiceArray3pl($label, $suffix, $price, '', $this->currency);
-
-        $serviceArr[$combinationType]['accessorials'] = $accessorials;
-        $serviceArr[$combinationType]['description'] = $description;
-
-
-        // For Order Widget
-        $ordWidget['order_widget_details'][$locId] = $originAndItems;
-        $ordWidget['order_widget_details'][$locId]['service'] = $serviceArr[$combinationType];
-        $serviceArr[$combinationType]['order_widget_details'] = $ordWidget['order_widget_details'];
-        return $serviceArr[$combinationType];
-    }
-
-    /**
-     * @param $locId
-     * @param $shipmentRates
-     * @return void
-     */
-    public function setCheapestForMultiShipment($locId, $shipmentRates)
-    {
-        if (!blank($shipmentRates)) {
-            foreach ($shipmentRates as $serviceAccsType => $shipmentRate) {
-                $rates = collect($shipmentRate);
-                $minRate = $rates->where('total_price', $rates->min('total_price'))->first();
-                $this->cheapestRateFromShipment[$locId][$serviceAccsType] = $minRate;
-            }
-        }
-
-    }
-
-
-    /**
-     * @param $rates
-     * @return array
-     */
-    public function singleShipmentRates($rates): array
-    {
-        $collection = collect($rates);
-        $services = $collection->flatten(1);
-        return $services->values()->all();
-    }
-
-    /**
-     * @param $groups
-     * @return array
-     */
-    public function sumServiceRatesForMultiSHip($groups): array
-    {
-        $multiResp = [];
-        $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
-
-        $cheapestRates = [];
-        foreach ($groups as $locId => $services) {
-            foreach ($services as $serviceType => $rates) {
-                $collectionOfRates = collect($rates);
-                $cheapest = $collectionOfRates->where('total_price', $collectionOfRates->min('total_price'))->values()->all();
-                $cheapestRates[$serviceType][$locId] = reset($cheapest);
-            }
-
-        }
-
-        if (blank($cheapestRates)) {
-            return [];
-        }
-
-        foreach ($cheapestRates as $rates) {
-            $rates = array_values($rates);
-            $sumOfRates = collect($rates)->sum('total_price');
-            $suffix = $rates[0]['suffix'] ?? "";
-            $accessorials = $rates[0]['accessorials'] ?? "";
-            $description = $rates[0]['description'] ?? "";
-            $ordWidgetDetails = call_user_func_array('array_merge', array_column($rates, 'order_widget_details'));
-            $multiResp[] = $this->getMultiRateArray($multiLabel . " " . $suffix, $sumOfRates, $description, $accessorials, $ordWidgetDetails);
-        }
-        return array_values($multiResp);
-    }
-
-    /**
-     * @param $serviceName
-     * @param $price
-     * @param $description
-     * @param $accessorials
-     * @param $orderWidget
-     * @return array
-     */
-    public function getMultiRateArray($serviceName, $price, $description, $accessorials, $orderWidget)
-    {
-        $multiResp = $this->getServiceArray($serviceName, '', $price, 1, 'ms', $this->currency);
-        $multiResp['service_name'] = $serviceName;
-        $multiResp['total_price'] = $price;
-        $multiResp['description'] = $description;
-        $multiResp['accessorials'] = $accessorials;
-        $multiResp['order_widget_details'] = $orderWidget;
-        return $multiResp;
-    }
-
-
-    /**
      * @param $serviceDetail
      * @return string
      */
     public function getDeliveryEstimates($serviceDetail)
     {
-        $date = $serviceDetail->estimatedDeliveryDate ?? null;
+        $date = $serviceDetail->ADVERTISEDDUEDATE ?? null;
         $days = $serviceDetail->totalTransitTimeInDays ?? null;
         return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
 
@@ -569,11 +303,11 @@ class ABFFreightCompileResults extends ABFFreight
         $this->lfgAsOptionEnable = (bool)$this->quoteSettings['offer_lift_gate_delivery'] ?? false;
         $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
 
-        $this->insideDeliveryAsOption = $this->quoteSettings['inside_delivery_as_option'] ?? false;
+        $this->insideDeliveryAsOption = false;
 
-        $this->alwaysLimitedAccess = (bool)$this->quoteSettings['always_quote_limited_access_delivery'] ?? false;
-        // Checking if liftgate as an option is enabled
-        $this->limitedAccessAsOption = (bool)$this->quoteSettings['offer_limited_access_delivery'] ?? false;
+        $this->alwaysLimitedAccess = false;
+
+        $this->limitedAccessAsOption = false;
     }
 
 

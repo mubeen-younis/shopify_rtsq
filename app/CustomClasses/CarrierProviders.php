@@ -460,46 +460,83 @@ class CarrierProviders
         return $cheapestRates;
     }
 
-
-
     /**
-     * Will Sum up small and ltl shipment rates
-     * @param $provRequestArray
+     * @param $abfFreightRates
      * @return array
      */
-    /*  public static function getCheapestFromSMallAndLtlShipment($ratesResponse)
-      {
-          $combinedRates = [];
-          $multiInstalledProviderDetails = [];
-          $ratesResponse = collect($ratesResponse);
-          $smallCarriersRatesResponse = $ratesResponse->where('shipment_type', 'small')->values()->all();
-          $ltlCarriersRatesResponse = $ratesResponse->where('shipment_type', 'ltl')->values()->all();
-          if (blank($smallCarriersRatesResponse) || blank($ltlCarriersRatesResponse)) {
-              Log::info('Order is of both ltl and small shipment : but one of shipment type didnt returned results : Small Results' . jsonEncode($smallCarriersRatesResponse) .
-                  '   Ltl Results : ' . jsonEncode($ltlCarriersRatesResponse));
-              return [];
-          }
-          $smallCheapestRate = collect($smallCarriersRatesResponse);
-          $smallCheapestRate = $smallCheapestRate->where('total_price', $smallCheapestRate->min('total_price'))->first();
-          // This is for the case of being ltl and small shipment in same order
-          $multiInstalledProviderDetails[$smallCheapestRate['provider_id']] = $smallCheapestRate['order_widget_details'];
-          $combinedRates[] = $smallCheapestRate;
+    public function setIterableRatesResponse($abfFreightRates): array
+    {
+        if (is_array($abfFreightRates)) {
+            $ratesResponse = $abfFreightRates;
+        } else {
+            $ratesResponse[] = $abfFreightRates;
+        }
+        return $ratesResponse;
+    }
 
-          $ltlCheapestRate = collect($ltlCarriersRatesResponse);
-          $ltlCheapestRate = $ltlCheapestRate->where('total_price', $ltlCheapestRate->min('total_price'))->first();
-          $multiInstalledProviderDetails[$ltlCheapestRate['provider_id']] = $ltlCheapestRate['order_widget_details'];
-          $combinedRates[] = $ltlCheapestRate;
+    /**
+     * @param $rates
+     * @return array
+     */
+    public function singleShipmentRates($rates): array
+    {
+        $collection = collect($rates);
+        $services = $collection->flatten(1);
+        return $services->values()->all();
+    }
 
-          $shipmentsSum = collect($combinedRates)->sum('total_price');
-          $currency = $combinedRates[0]['currency'] ?? 'USD';
-          $orderWidgetDet = call_user_func_array('array_merge', array_column($combinedRates, 'order_widget_details'));
-          $multiResp['multi'] = shopifyServicesArray('Freight', $shipmentsSum, $currency, '', false);
-          $multiResp['multi']['accessorials'] = [];
-          $multiResp['multi']['order_widget_details'] = $orderWidgetDet;
-          // This is for the case of being ltl and small shipment in same order
-          $multiResp['multi']['order_widget_details']['multi_provider_order_widget'] = $multiInstalledProviderDetails;
-          Log::info('Order is of multi type shipment');
-          return array_values($multiResp);
-      }*/
+    /**
+     * @param $groups
+     * @return array
+     */
+    public function sumServiceRatesForMultiSHip($groups, $currency = "USD"): array
+    {
+        $multiResp = [];
+        $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
+
+        $cheapestRates = [];
+        foreach ($groups as $locId => $services) {
+            foreach ($services as $serviceType => $rates) {
+                $collectionOfRates = collect($rates);
+                $cheapest = $collectionOfRates->where('total_price', $collectionOfRates->min('total_price'))->values()->all();
+                $cheapestRates[$serviceType][$locId] = reset($cheapest);
+            }
+
+        }
+
+        if (blank($cheapestRates)) {
+            return [];
+        }
+
+        foreach ($cheapestRates as $rates) {
+            $rates = array_values($rates);
+            $sumOfRates = collect($rates)->sum('total_price');
+            $suffix = $rates[0]['suffix'] ?? "";
+            $accessorials = $rates[0]['accessorials'] ?? "";
+            $description = $rates[0]['description'] ?? "";
+            $ordWidgetDetails = call_user_func_array('array_merge', array_column($rates, 'order_widget_details'));
+            $multiResp[] = $this->getMultiRateArray($multiLabel . " " . $suffix, $sumOfRates, $description, $accessorials, $ordWidgetDetails, $currency);
+        }
+        return array_values($multiResp);
+    }
+
+    /**
+     * @param $serviceName
+     * @param $price
+     * @param $description
+     * @param $accessorials
+     * @param $orderWidget
+     * @return array
+     */
+    public function getMultiRateArray($serviceName, $price, $description, $accessorials, $orderWidget, $currency)
+    {
+        $multiResp = $this->getServiceArray($serviceName, '', $price, 1, 'ms', $currency);
+        $multiResp['service_name'] = $serviceName;
+        $multiResp['total_price'] = $price;
+        $multiResp['description'] = $description;
+        $multiResp['accessorials'] = $accessorials;
+        $multiResp['order_widget_details'] = $orderWidget;
+        return $multiResp;
+    }
 
 }

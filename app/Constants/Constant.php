@@ -63,6 +63,8 @@ class Constant
 
     const MIN_REQUIRE_FOR_CHEAPEST = 2;
 
+    const SIMPLE_LTL_LABEL = 'Freight';
+
     const REPLACE_3D_URL = 'http://images-us-east.api.3dbinpacking.com';
     const REPLACE_WITH_3D_URL = 'https://images.eniture.com';
 
