@@ -50,7 +50,6 @@ class ABFFreightTestConnection
         $providerResp = jsonDecode($providerResp['response']);
         if (isset($providerResp->q->QUOTEID)) {
             return responseContent(arrayOfResponse(false, Constant::TEST_CONN_SUCCESS_MSG, ['type' => 1]));
-
         }
 
         $message = optional($providerResp)->q->ERROR->ERRORMESSAGE ?? Constant::INVALID_CREDS_MSG;

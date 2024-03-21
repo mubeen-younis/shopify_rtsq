@@ -236,6 +236,14 @@ class ABFFreightCompileResults extends ABFFreight
     }
 
     /**
+     * @return void
+     */
+    public function setQuoteSettingsManualAccessorialsFee()
+    {
+        $this->limitedAccessFee = 0;
+    }
+
+    /**
      * @param $surchargeList
      * @return void
      */
@@ -248,21 +256,12 @@ class ABFFreightCompileResults extends ABFFreight
     }
 
     /**
-     * @return void
+     * @param $carrierReturnedPrice
+     * @return float
      */
-    public function setQuoteSettingsManualAccessorialsFee()
+    public function getNormalPrice($carrierReturnedPrice): float
     {
-        $this->limitedAccessFee = 0;
-    }
-
-    /**
-     * @param $ratesResponse
-     * @return bool
-     */
-    public static function isErrorExists($ratesResponse): bool
-    {
-        return isset($ratesResponse->q->ERROR) || empty($ratesResponse);
-
+        return (float)$carrierReturnedPrice - $this->liftGateFee - $this->insideDeliveryFee;
     }
 
     /**
@@ -275,18 +274,6 @@ class ABFFreightCompileResults extends ABFFreight
         $days = $serviceDetail->totalTransitTimeInDays ?? null;
         return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
 
-    }
-
-    /**
-     * @param $array
-     * @param $column
-     * @param $toSumColumn
-     * @return mixed
-     */
-    public static function sumQuoteTypes($array, $column, $toSumColumn)
-    {
-        $sum = collect(array_column($array, $column));
-        return $sum->sum($toSumColumn);
     }
 
     /**
@@ -310,14 +297,15 @@ class ABFFreightCompileResults extends ABFFreight
         $this->limitedAccessAsOption = false;
     }
 
-
     /**
-     * @param $carrierReturnedPrice
-     * @return float
+     * @param $ratesResponse
+     * @return bool
      */
-    public function getNormalPrice($carrierReturnedPrice): float
+    public static function isErrorExists($ratesResponse): bool
     {
-        return (float)$carrierReturnedPrice - $this->liftGateFee - $this->insideDeliveryFee;
+        return isset($ratesResponse->q->ERROR) || empty($ratesResponse);
+
     }
+
 
 }

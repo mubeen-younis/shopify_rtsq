@@ -24,7 +24,7 @@ class ExportCsvJob implements ShouldQueue
 
     public $storeUrl;
     public $recieverEmail;
-    // public $timeout = Constant::JOB_TIMEOUT;
+    public $timeout = Constant::JOB_TIMEOUT;
 
     /**
      * Create a new job instance.

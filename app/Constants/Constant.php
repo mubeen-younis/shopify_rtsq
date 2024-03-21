@@ -8,7 +8,7 @@ class Constant
     const WAREHOUSE = 1;
     const DROPSHIP = 2;
     const TEST_TYPE = 1;
-    const JOB_TIMEOUT = 50000;
+    const JOB_TIMEOUT = 3600;
     const APP_NAME = 'Real Time Shipping Quotes';
 
     const REG_SER_ERR_MSG = 'Real Time Shipping Quotes is already configured';

@@ -62,7 +62,7 @@ class ABFFreight extends CarrierProviders
      */
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return ABFFreightCompileResults::formatOrderWidgetNotes($orderData, $extraParams);
+        return ABFFreightCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
     }
 
 
@@ -73,7 +73,7 @@ class ABFFreight extends CarrierProviders
      */
     public static function getProviderOrderDetails($shipments, $extraParams)
     {
-        return UniShippersLtlCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
+        return ABFFreightCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
 
     }
 
@@ -91,7 +91,6 @@ class ABFFreight extends CarrierProviders
                 'auto_detected_residential_addresses_Lfg' => false,
                 'weight_of_handling_unit' => '',
                 'max_weight_per_handling_unit' => '',
-                'number_of_options' => '',
                 'handling_fee' => '',
                 'quote_details' => 1,
             )
