@@ -127,6 +127,7 @@ const ShippingRules = () => {
             discount: "Discount",
             overriderates: "Override Rates",
             showcheapest: "Show Cheapest Rates",
+            freeshipping: "Free Shipping",
         };
 
         return formattedNames[rule_type] ?? "";

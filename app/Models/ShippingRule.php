@@ -39,6 +39,20 @@ class ShippingRule extends Model
     }
 
     /**
+     * @param $storeId
+     * @return array
+     */
+    public static function getStoreFreeShippingRules($storeId)
+    {
+        return optional(self::where('store_id', $storeId)
+            ->where('rule_type', "freeshipping")
+            ->where('apply_to', "product")
+            ->where('available', 1)
+            ->get()->makeHidden(['id']))->toArray() ?? [];
+
+    }
+
+    /**
      * @param $shippingRuleUuid
      * @return array
      */
@@ -120,6 +134,12 @@ class ShippingRule extends Model
 
     }
 
+
+    public static function excludeFreeShipProducts($items, $shopID)
+    {
+
+    }
+
     /**
      * @param $itemDetails
      * @return array
@@ -183,6 +203,13 @@ class ShippingRule extends Model
     }
 
 
+    /**
+     * @param $shippingRulesFiltersDetail
+     * @param $originsWithItems
+     * @param $shopID
+     * @param $currency
+     * @return array
+     */
     public static function groupShippingRulesByType($shippingRulesFiltersDetail, $originsWithItems, $shopID, $currency = "USD")
     {
         $groupedRules = [];
@@ -190,25 +217,41 @@ class ShippingRule extends Model
         self::$shippingRulesFilterDetail = $shippingRulesFiltersDetail;
         self::$currency = $currency;
         self::$originsWithItems = $originsWithItems;
-        $shippingRules = optional(self::where('store_id', $shopID)->where('available', 1)->get())->toArray() ?? [];
+
+        //Getting all filters except free shipping product which we applied before that
+        $shippingRules = optional(self::where('store_id', $shopID)
+            ->where('available', 1)
+            ->where('rule_type', '!=', 'freeshipping')
+            ->get())->toArray() ?? [];
+
         if (blank($shippingRules)) {
             return [];
         }
 
+        //Here we are grouping rules according to the rule type, e.g. hidemethods,surcharge
         foreach ($shippingRules as $key => $shippingRule) {
             $ruleType = $shippingRule['rule_type'];
             $groupedRules[$ruleType][$key] = $shippingRule;
-            $groupedRules[$ruleType][$key]['filters'] = jsonDecode($shippingRule['filter_settings'], true);
+            $groupedRules[$ruleType][$key]['filters'] = self::getFilterSettings($shippingRule['filter_settings']);
             unset($groupedRules[$ruleType][$key]['filter_settings']);
         }
 
-
+        //Passing filters through switch statement according to there type
         self::manageFiltersByType($groupedRules);
 
 
         return self::$shippingRulesByType;
 
 
+    }
+
+    /**
+     * @param $filterSettings
+     * @return array|mixed
+     */
+    public static function getFilterSettings($filterSettings)
+    {
+        return jsonDecode($filterSettings, true);
     }
 
 

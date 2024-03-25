@@ -35,6 +35,7 @@ class QuoteController extends Controller
     public $shop;
     public $shopId;
     public $items = [];
+    public $freeShipRuleExist = false;
     public $currency = 'USD';
 
     public $destination = [];
@@ -123,14 +124,24 @@ class QuoteController extends Controller
         // Setting address residential flag and residential settings
         $this->setAddressResidentialSettingsAndResFlag($this->installedProviders);
         $this->isDestinationPoBox = $this->destinationIsPOBox();
+
+
+        //Excluding free shipping items
+        $this->excludeFreeShipProducts();
         // Setting Location Groups and Hazardous shipment
         $this->setItemsLocationGroupsAndHazFlag();
 
         if (blank($this->originWithItems)) {
+            //Checking if empty origin and items due to free shipping rule exists and items are empty due to that
+            if ($this->freeShipRuleExist) {
+                Log::info('Empty origin and items due to free shipping rule : ' . $this->shopId);
+                return shopifyServicesArray(Constant::FREE_SHIPPING, 0, $this->currency, '');
+            }
+            ///////////////----------///////////////////////////////////
+         
             Log::info('Empty origin and items array: ' . $this->shopId);
             return [];
         }
-
 
         $this->shippingOriginIdsAndType = ProvidersHelperTrait::setOriginIdsAndTypes($this->originWithItems);
 
@@ -205,12 +216,24 @@ class QuoteController extends Controller
 
 
     /**
+     * @return void
+     */
+    public function excludeFreeShipProducts()
+    {
+        $itemsAndFreeShipFlag = ShippingRule::excludeFreeShipProducts($this->items, $this->shopId);
+        $this->items = $itemsAndFreeShipFlag['items'] ?? $this->items;
+        $this->freeShipRuleExist = $itemsAndFreeShipFlag['freeShipRuleExist'] ?? false;
+
+    }
+
+    /**
      * Will Set Location Groups and Hazmat Detail
      */
     public function setItemsLocationGroupsAndHazFlag()
     {
         $locationGroupsAndHaz = ProductLocation::groupProductsLocation(getObjectData($this, []));
-        $this->originWithItems = $locationGroupsAndHaz;
+        $this->originWithItems = $locationGroupsAndHaz['groupedItems'] ?? [];
+        $this->freeShipRuleExist = $locationGroupsAndHaz['freeShipAppliedOnAnyProd'] ?? false;
         $this->setIsBothLtlAndSmallShipment();
     }
 

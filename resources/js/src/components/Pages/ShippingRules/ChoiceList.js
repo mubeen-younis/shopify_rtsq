@@ -5,21 +5,29 @@ function ApplyToChoiceList({
     shippingRuleState,
     handleShippingRuleStateChange,
 }) {
+    let choices = [
+        {
+            label: "Cart",
+            value: "cart",
+            disabled: shippingRuleState.rule_type == "freeshipping",
+        },
+        {
+            label: "Shipment",
+            value: "shipment",
+            disabled: shippingRuleState.rule_type == "freeshipping",
+        },
+        {
+            label: "Product",
+            value: "product",
+            disabled: shippingRuleState.rule_type != "freeshipping",
+        },
+    ];
     return shippingRuleState.rule_type != "showcheapest" ? (
         <FormLayout>
             <FormLayout.Group>
                 <ChoiceList
                     title="Apply to:"
-                    choices={[
-                        {
-                            label: "Cart",
-                            value: "cart",
-                        },
-                        {
-                            label: "Shipment",
-                            value: "shipment",
-                        },
-                    ]}
+                    choices={choices}
                     selected={shippingRuleState.apply_to}
                     onChange={(val) => {
                         handleShippingRuleStateChange(

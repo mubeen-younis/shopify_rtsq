@@ -12,6 +12,7 @@ use App\Models\BoxSizes;
 use App\Models\Locations;
 use App\Models\ProductSettings;
 use App\CustomClasses\LocationGroups\GetDistance;
+use App\Models\ShippingRule;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
@@ -20,7 +21,11 @@ class ProductLocation
 {
     public static $warehouseHazardous = false;
 
-    public static function groupProductsLocation($objectData)
+    /**
+     * @param $objectData
+     * @return array
+     */
+    public static function groupProductsLocation($objectData): array
     {
         $groupedItems = [];
         $shopId = $objectData['shopId'];
@@ -33,6 +38,9 @@ class ProductLocation
 
         $dropShipLocationIds = [];
         $dropShipLocations = [];
+
+        $freeShipAppliedOnAnyProd = false;
+        $freeShippingRules = ShippingRule::getStoreFreeShippingRules($shopId);
 
 
         foreach ($items as $item) {
@@ -63,6 +71,15 @@ class ProductLocation
             }
 
             $item['total_weight'] = (float)self::calculateTotalWeight($item);
+
+            if (!blank($freeShippingRules)) {
+                $freeShipApplied = self::checkFreeShipApplied($freeShippingRules, $item);
+                //It means product fall in free ship category
+                if ($freeShipApplied) {
+                    $freeShipAppliedOnAnyProd = true;
+                    continue;
+                }
+            }
 
 
             /*
@@ -122,13 +139,17 @@ class ProductLocation
 
             }
 
-// Combining shipments product markups wo we can add later
+            // Combining shipments product markups wo we can add later
             $groupedItems[$locID]['location_info']['product_markup'] = ProvidersHelperTrait::addProductLevelMarkup($itemDetails['items']);
 
 
         }
 
-        return $groupedItems;
+        return [
+            'groupedItems' => $groupedItems,
+            'freeShipAppliedOnAnyProd' => $freeShipAppliedOnAnyProd
+        ];
+
     }
 
 
@@ -156,10 +177,11 @@ class ProductLocation
                 $items[$index]['tags'] = $product['tags'] ?? null;
             }
         } catch (\Exception $exception) {
-            Log::info('Exception on getting tags ', jsonEncode([$exception->getMessage(), $exception->getLine()]));
+            Log::info('Exception on getting tags ' . jsonEncode([$exception->getMessage(), $exception->getLine()]));
         }
         return $items;
     }
+
 
     /**
      * @param $productSettings
@@ -183,6 +205,69 @@ class ProductLocation
             Log::info('Exception on calculating weight ' . jsonEncode(getExceptionLogArr($exception)));
             return 0;
         }
+    }
+
+
+    /**
+     * @param $rules
+     * @param $item
+     * @return bool
+     */
+    public static function checkFreeShipApplied($rules, $item): bool
+    {
+        try {
+            foreach ($rules as $rule) {
+
+                $formattedItemDetail = self::formatItemDetail($item);
+                $formattedRuleDetail = self::formatRuleDetail($rule);
+
+                if (ShippingRule::fallInFilters($formattedItemDetail, $formattedRuleDetail)) {
+                    //Returning true if any of the shipping rule fall in the mentioned filters
+                    //So need to loop next
+                    return true;
+                }
+            }
+
+            //No rule applied on item
+            return false;
+
+        } catch (\Exception|\Throwable $exception) {
+            return false;
+        }
+    }
+
+    /**
+     * @param $item
+     * @return array
+     */
+    public static function formatItemDetail($item)
+    {
+        $itemQuantity = $item['quantity'];
+        $itemPrice = $item['price_dols'] ?? 0;
+        $totalPrice = $itemPrice > 0 ? $itemQuantity * $itemPrice : 0;
+        $itemTotalWeight = $item['total_weight'] ?? 0;
+        $tags = !empty($item['tags']) ? explode(",", $item['tags']) : [];
+        //Vendor is actually one but to campare in fallFilters function we are converting it to array
+        $vendor = !empty($item['vendor']) ? explode(",", $item['vendor']) : [];
+
+        return [
+            "price" => $totalPrice,
+            "quantity" => $itemQuantity,
+            "weight" => $itemTotalWeight,
+            "tags" => $tags,
+            "vendor" => $vendor,
+        ];
+    }
+
+    /**
+     * @param $item
+     * @return array
+     */
+    public static function formatRuleDetail($rule): array
+    {
+        $rule['filters'] = ShippingRule::getFilterSettings($rule['filter_settings']);
+        unset($rule['filter_settings']);
+        return $rule;
     }
 
     /**

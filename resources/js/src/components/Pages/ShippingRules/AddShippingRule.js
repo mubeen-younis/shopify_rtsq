@@ -41,6 +41,10 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
             label: "Show Cheapest Rates",
             value: "showcheapest",
         },
+        {
+            label: "Free Shipping",
+            value: "freeshipping",
+        },
     ]);
 
     const betweenFilters = [
@@ -81,7 +85,12 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
             if (name === "rule_type") {
                 setShippingRuleState((prevState) => ({
                     ...prevState,
-                    apply_to: val === "showcheapest" ? "ltl" : "shipment",
+                    apply_to:
+                        val === "showcheapest"
+                            ? "ltl"
+                            : val == "freeshipping"
+                            ? "product"
+                            : "shipment",
                 }));
             }
 
