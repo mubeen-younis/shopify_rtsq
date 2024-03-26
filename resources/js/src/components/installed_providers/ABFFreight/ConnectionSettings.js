@@ -91,6 +91,7 @@ function ConnectionSettinngs() {
                         }
                         label="Nickname"
                         type="text"
+                        maxLength={50}
                         requiredIndicator
                     />
 
@@ -103,6 +104,7 @@ function ConnectionSettinngs() {
                             })
                         }
                         label="ID"
+                        maxLength={100}
                         requiredIndicator
                     />
 

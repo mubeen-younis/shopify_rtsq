@@ -18,7 +18,7 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
     public function __construct()
     {
         parent::__construct();
-        self::$isHazardous = 'N';
+        self::$isHazardous = false;
     }
 
 
@@ -90,7 +90,9 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
 
             // ---------------- Accessosial and Commodity Details --------------
             'commdityDetails' => self::getCommodityDetails($itemsArr, $locId),
-            'accessorial' => self::getAccessorials()
+            'accessorial' => self::getAccessorials(),
+            'holdAtTerminal' => self::$quoteSettings['hold_at_terminal'] ?? false,
+            'liftGateAsAnOption' => self::$quoteSettings['offer_lift_gate_delivery'] ? "1" : "0"
 
         ];
 
@@ -98,7 +100,6 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
         $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
         // Setting Handling Unit Settings
         $requestData = self::setHandlingUnitSettings($requestData);
-
         //Setting final request array
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
@@ -109,10 +110,14 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
      */
     public static function getAccessorials(): array
     {
+        $alwaysQuoteLFG = self::$quoteSettings['always_quote_lift_gate_delivery'] ||
+            (self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']);
+
+
         return [
             'Acc_HAZ' => self::$isHazardous ? 'Y' : 'N',
             'Acc_RDEL' => self::$isResidential ? 'Y' : 'N',
-            'Acc_GRD_DEL' => self::$isLiftgateEnabled ? 'Y' : 'N',
+            'Acc_GRD_DEL' => $alwaysQuoteLFG ? 'Y' : 'N',
         ];
     }
 
@@ -141,10 +146,10 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
             $lineItems[$key]['lineItemNMFC'] = $item['nmfc'] ?? '';
 
             $lineItems[$key]['lineItemPalletFlag'] = 0;
-            $lineItems[$key]['lineItemPackageType'] = 'Box';
             $lineItems[$key]['lineItemPackageCode'] = 'PLT';
 
-            if (!self::$isHazardous && isset($item['hazardous_enabled']) && $item['hazardous_enabled'] == 1) {
+
+            if (!self::$isHazardous && (isset($item['hazardous_enabled']) && $item['hazardous_enabled'] == 1)) {
                 self::$isHazardous = true;
             }
 
@@ -169,7 +174,7 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
 
             [$totalLineItemPriceInBox, $insuranceEnabled, $hazardousEnabled] = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
 
-            if (!self::$isHazardous) {
+            if (!self::$isHazardous && $hazardousEnabled) {
                 self::$isHazardous = $hazardousEnabled;
             }
 
@@ -182,7 +187,6 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
             $packedItemsInBoxes[$key]['lineItemNMFC'] = '';
 
             $packedItemsInBoxes[$key]['lineItemPalletFlag'] = 1;
-            $packedItemsInBoxes[$key]['lineItemPackageType'] = 'Box';
             $packedItemsInBoxes[$key]['lineItemPackageCode'] = 'PLT';
 
         }

@@ -86,11 +86,14 @@ class ABFFreight extends CarrierProviders
         return array_merge(self::getProvidersCommonQuoteSettings(),
             array(
                 'label_as' => 'ABF Freight',
+                'show_guaranteed_abf' => false,
                 'always_quote_lift_gate_delivery' => false,
                 'offer_lift_gate_delivery' => false,
                 'auto_detected_residential_addresses_Lfg' => false,
                 'weight_of_handling_unit' => '',
                 'max_weight_per_handling_unit' => '',
+                'hold_at_terminal' => false,
+                'hold_at_terminal_price' => '',
                 'handling_fee' => '',
                 'quote_details' => 1,
             )
