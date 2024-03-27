@@ -569,6 +569,7 @@ class XPOCompileResults extends XPO
             return [];
         } catch (\Exception $exception) {
             Log::info('Exception on compiling hold at terminal quotes for XPO ' . jsonEncode([$exception->getMessage(), $exception->getLine()]));
+            return [];
         }
 
     }

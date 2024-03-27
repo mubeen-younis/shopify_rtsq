@@ -8,7 +8,7 @@ class Constant
     const WAREHOUSE = 1;
     const DROPSHIP = 2;
     const TEST_TYPE = 1;
-    const JOB_TIMEOUT = 50000;
+    const JOB_TIMEOUT = 3600;
     const APP_NAME = 'Real Time Shipping Quotes';
 
     const REG_SER_ERR_MSG = 'Real Time Shipping Quotes is already configured';
@@ -62,6 +62,8 @@ class Constant
     const CHEAPEST_APPLY_TO_PARCEL = 'parcel';
 
     const MIN_REQUIRE_FOR_CHEAPEST = 2;
+
+    const SIMPLE_LTL_LABEL = 'Freight';
 
     const REPLACE_3D_URL = 'http://images-us-east.api.3dbinpacking.com';
     const REPLACE_WITH_3D_URL = 'https://images.eniture.com';

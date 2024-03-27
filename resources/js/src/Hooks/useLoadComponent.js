@@ -26,6 +26,7 @@ import FedexCHRQuoteSettings from "../components/installed_providers/FedexCHR/Qu
 import EstesQuoteSettings from "../components/installed_providers/Estes/QuoteSettings";
 import ODFLQuoteSettings from "../components/installed_providers/ODFL/QuoteSettings";
 import UniShippersLtlQuoteSettings from "../components/installed_providers/UniShippersLtl/QuoteSettings";
+import ABFFreightQuoteSettings from "../components/installed_providers/ABFFreight/QuoteSettings";
 
 import SLUGS from "../Constants/constants";
 
@@ -102,6 +103,8 @@ const useLoadComponent = () => {
                     return <ODFLQuoteSettings {...componentProps} />;
                 case SLUGS.UNISHIPPERS_LTL_SLUG:
                     return <UniShippersLtlQuoteSettings {...componentProps} />;
+                case SLUGS.ABFFreight_SLUG:
+                    return <ABFFreightQuoteSettings {...componentProps} />;
                 default:
                     break;
             }

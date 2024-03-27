@@ -1,0 +1,197 @@
+<?php
+
+namespace App\CustomClasses\ABFFreight;
+
+use App\Constants\Endpoints;
+use App\CustomClasses\CarrierProviders;
+use App\CustomClasses\LtlCompileQuotes;
+
+/**
+ * @author
+ */
+class ABFFreightCompileQuotes extends LtlCompileQuotes
+{
+
+    /**
+     * If the parent class has a constructor, call it, otherwise do nothing.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+        self::$isHazardous = false;
+    }
+
+
+    /**
+     * @param $settings
+     * @param $objectData
+     * @return array
+     */
+    public function getQuotesRequest($settings, $objectData): array
+    {
+        $this->setObjectDetails($objectData);
+        self::setQuoteSettings($settings);
+        self::setAccessorials();
+
+        $originWithItems = $objectData['originWithItems'] ?? [];
+        self::$provRequestArray = [];
+
+        foreach ($originWithItems as $locId => $itemDetails) {
+            // Checking if shipment is ltl then setting request
+            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails)) {
+                continue;
+            }
+
+            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
+        }
+
+        return self::$provRequestArray;
+    }
+
+    /**
+     * @param $settings
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getRequest($settings, $items, $locId): array
+    {
+        $itemsArr = $items['items'] ?? '';
+        $locationInfo = $items['location_info'] ?? '';
+        $endPoint = self::$protocol . Endpoints::getABFFreightEndpoint();
+        $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
+
+        $requestData = [
+            'unique_key' => md5(time()),
+            'requestKey' => md5(time()),
+            'serverName' => self::$shop,
+
+            // ---------------- Carrier Type --------------
+            'plateform' => 'shopify',
+            'dont_auth' => '1',
+            'carrierName' => 'abf',
+            'carrier_mode' => 'pro',
+
+            // ------------ Carrier Credentials -------------
+            'id' => $connectionSettings['id'] ?? '',
+            'senderConsignee' => $connectionSettings['request_as'] == "third_party" ? 'TPBPay' : 'ShipAff',
+
+            // ---------------- Sender Address ---------------
+            'senderCity' => $locationInfo['city'] ?? '',
+            'senderState' => $locationInfo['state'] ?? '',
+            'senderZip' => $locationInfo['zip_code'] ?? '',
+            'senderCountryCode' => self::getCountryCode($locationInfo['country'] ?? ''),
+
+            // ---------------- Receiver Address --------------
+            'receiverCity' => self::$destination['city'] ?? '',
+            'receiverState' => self::$destination['province'] ?? '',
+            'receiverZip' => self::$destination['postal_code'] ?? '',
+            'receiverCountryCode' => self::getCountryCode(self::$destination['country'] ?? ''),
+
+            // ---------------- Accessosial and Commodity Details --------------
+            'commdityDetails' => self::getCommodityDetails($itemsArr, $locId),
+            'accessorial' => self::getAccessorials(),
+            'holdAtTerminal' => self::$quoteSettings['hold_at_terminal'] ?? false,
+            'liftGateAsAnOption' => self::$quoteSettings['offer_lift_gate_delivery'] ? "1" : "0"
+
+        ];
+
+        //Setting Cut off details for LTL Carriers
+        $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
+        // Setting Handling Unit Settings
+        $requestData = self::setHandlingUnitSettings($requestData);
+        //Setting final request array
+        return CarrierProviders::getRequestArray($endPoint, $requestData, []);
+    }
+
+
+    /**
+     * @return string[]
+     */
+    public static function getAccessorials(): array
+    {
+        $alwaysQuoteLFG = self::$quoteSettings['always_quote_lift_gate_delivery'] ||
+            (self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']);
+
+
+        return [
+            'Acc_HAZ' => self::$isHazardous ? 'Y' : 'N',
+            'Acc_RDEL' => self::$isResidential ? 'Y' : 'N',
+            'Acc_GRD_DEL' => $alwaysQuoteLFG ? 'Y' : 'N',
+        ];
+    }
+
+    /**
+     * Returns Commodity Details of line items.
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getCommodityDetails($items, $locId): array
+    {
+        if (self::isPackagingExist(self::$itemsPalletPackaging, $locId)) {
+            return self::packagedItemsFrom3dBin($locId, $items);
+        }
+
+        $lineItems = [];
+
+        foreach ($items as $key => $item) {
+
+            $lineItems[$key]['piecesOfLineItem'] = $item['quantity'] ?? '';
+            $lineItems[$key]['lineItemClass'] = $item['freight_class'] ?? '';
+            $lineItems[$key]['lineItemLength'] = $item['length'] ?? '';
+            $lineItems[$key]['lineItemWidth'] = $item['width'] ?? '';
+            $lineItems[$key]['lineItemHeight'] = $item['height'] ?? '';
+            $lineItems[$key]['lineItemWeight'] = $item['weight'] ?? '';
+            $lineItems[$key]['lineItemNMFC'] = $item['nmfc'] ?? '';
+
+            $lineItems[$key]['lineItemPalletFlag'] = 0;
+            $lineItems[$key]['lineItemPackageCode'] = 'PLT';
+
+
+            if (!self::$isHazardous && (isset($item['hazardous_enabled']) && $item['hazardous_enabled'] == 1)) {
+                self::$isHazardous = true;
+            }
+
+        }
+
+        return $lineItems;
+    }
+
+    /**
+     * Returns packaged Items From 3dbin Pallet Packaging
+     * @param $locId
+     * @param $items
+     * @return array
+     */
+    public static function packagedItemsFrom3dBin($locId, $items): array
+    {
+        $packedItemsInBoxes = [];
+
+        foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
+
+            $boxDetail = $box['pallet_data'];
+
+            [$totalLineItemPriceInBox, $insuranceEnabled, $hazardousEnabled] = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+
+            if (!self::$isHazardous && $hazardousEnabled) {
+                self::$isHazardous = $hazardousEnabled;
+            }
+
+            $packedItemsInBoxes[$key]['piecesOfLineItem'] = 1;
+            $packedItemsInBoxes[$key]['lineItemClass'] = '';
+            $packedItemsInBoxes[$key]['lineItemLength'] = $boxDetail['d'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemWidth'] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemHeight'] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemNMFC'] = '';
+
+            $packedItemsInBoxes[$key]['lineItemPalletFlag'] = 1;
+            $packedItemsInBoxes[$key]['lineItemPackageCode'] = 'PLT';
+
+        }
+
+        return $packedItemsInBoxes;
+    }
+
+}

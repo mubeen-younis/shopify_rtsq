@@ -6,7 +6,11 @@ import {
     Checkbox,
 } from "@shopify/polaris";
 
-const HoldAtTerminal = ({ state, handleChange }) => {
+const HoldAtTerminal = ({
+    state,
+    handleChange,
+    labelHelpText = `What the user sees during checkout, e.g. "Freight". Leave blank to display the carrier's name for the service.`,
+}) => {
     return (
         <Layout.AnnotatedSection title="Hold at terminal">
             <Card.Section>
@@ -20,7 +24,7 @@ const HoldAtTerminal = ({ state, handleChange }) => {
                     />
                     <TextField
                         label="Label for hold at terminal option"
-                        helpText={`What the user sees during checkout, e.g. "Freight". Leave blank to display the carrier's name for the service.`}
+                        helpText={labelHelpText}
                         maxLength={50}
                         value={state?.hold_at_terminal_label}
                         onChange={(e) => {

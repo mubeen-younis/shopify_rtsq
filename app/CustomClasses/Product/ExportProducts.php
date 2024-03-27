@@ -253,7 +253,7 @@ class ExportProducts
     {
         $productsChunkVariants = array_column($productsChunk, 'variants');
         $productsChunkVariants = collect($productsChunkVariants)->flatten(1)->toArray();
-        $productsChunkVariants = array_chunk($productsChunkVariants, 200);
+        $productsChunkVariants = array_chunk($productsChunkVariants, 100);
         $productsChunk = data_set($productsChunk, '*.variants', []);
 
         if (empty($productsChunkVariants)) {

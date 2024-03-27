@@ -265,6 +265,15 @@ class Endpoints
         }
     }
 
+    /**
+     * @return string
+     */
+    public static function getABFFreightEndpoint(): string
+    {
+        return 'ws030.eniture.com/index.php';
+
+    }
+
     public static function smartyEndpoint()
     {
         return 'https://api.smartystreets.com/street-address';

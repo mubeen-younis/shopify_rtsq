@@ -88,7 +88,7 @@ export const saveProviderConnectionSettings =
                 }
             }
 
-            const msg = (res.data?.message + "").toLowerCase();
+            const msg = res.data?.message + "";
             dispatch({
                 type: "ALERT_MESSAGE",
                 payload: {
