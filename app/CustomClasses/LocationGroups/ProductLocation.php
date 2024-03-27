@@ -221,6 +221,10 @@ class ProductLocation
                 $formattedItemDetail = self::formatItemDetail($item);
                 $formattedRuleDetail = self::formatRuleDetail($rule);
 
+                Log::info('Formatted Item Detail ' . jsonEncode($formattedItemDetail));
+                Log::info('Formatted Rule Detail ' . jsonEncode($formattedRuleDetail));
+
+
                 if (ShippingRule::fallInFilters($formattedItemDetail, $formattedRuleDetail)) {
                     //Returning true if any of the shipping rule fall in the mentioned filters
                     //So no need to loop next
