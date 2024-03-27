@@ -229,6 +229,7 @@ class QuoteController extends Controller
     public function setItemsLocationGroupsAndHazFlag()
     {
         $locationGroupsAndHaz = ProductLocation::groupProductsLocation(getObjectData($this, []));
+        Log::info('Location groups response ' . jsonEncode($locationGroupsAndHaz));
         $this->originWithItems = $locationGroupsAndHaz['groupedItems'] ?? [];
         $this->freeShipRuleExist = $locationGroupsAndHaz['freeShipAppliedOnAnyProd'] ?? false;
         $this->setIsBothLtlAndSmallShipment();
