@@ -41,4 +41,11 @@ export const ALPHA_NUMERIC_AND_SPECIAL_CHARS_REGEX =
     /^([a-zA-Z0-9!@#\$%\^\&*\)\(+=. _-]+)$/;
 export const INTEGER_LENGTH_REGEX = /^\d{1,8}(\.\d{1,2})?$/;
 
+export const CONNECTION_BUTTONS_STYLE = {
+    display: "flex",
+    justifyContent: "flex-end",
+    alignItems: "center",
+    marginTop: "5px",
+};
+
 export default slugs;

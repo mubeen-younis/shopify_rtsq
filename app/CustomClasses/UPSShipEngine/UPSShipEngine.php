@@ -4,6 +4,7 @@
 namespace App\CustomClasses\UPSShipEngine;
 
 
+use App\Constants\Constant;
 use App\CustomClasses\CarrierProviders;
 
 use App\Models\InstalledProviders;
@@ -25,7 +26,9 @@ class UPSShipEngine extends CarrierProviders
 
     public static function saveConnectionSettings($request)
     {
-
+        if (isset($request['testType']) && $request['testType'] == Constant::TEST_TYPE) {
+            return UpsShipEngineTestConnection::testConnection($request);
+        }
         // Removing Extra data from request
         $toRemoveKeys = removeCommonKeys();
         $connectionSettings = removeKeyValues($toRemoveKeys, (array)$request);
@@ -85,6 +88,9 @@ class UPSShipEngine extends CarrierProviders
 
     }
 
+    /**
+     * @return array
+     */
     public static function defaultQuoteSettings()
     {
 

@@ -18,7 +18,7 @@ class ImportCsvJob implements ShouldQueue
 
     public $importCsvUuid;
 
-    // public $timeout = Constant::JOB_TIMEOUT;
+    public $timeout = Constant::JOB_TIMEOUT;
 
     /**
      * Create a new job instance.
