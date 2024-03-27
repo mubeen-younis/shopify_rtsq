@@ -71,7 +71,6 @@ class ProductLocation
             }
 
             $item['total_weight'] = (float)self::calculateTotalWeight($item);
-            Log::info('Item total weight ' . jsonEncode(self::calculateTotalWeight($item)));
 
             if (!blank($freeShippingRules)) {
                 $freeShipApplied = self::checkFreeShipApplied($freeShippingRules, $item);
@@ -201,7 +200,7 @@ class ProductLocation
     public static function calculateTotalWeight($item)
     {
         try {
-            return number_format((float)$item['quantity'] * (float)$item['weight'], 2);
+            return numberFormat((float)$item['quantity'] * (float)$item['weight']);
         } catch (\Exception $exception) {
             Log::info('Exception on calculating weight ' . jsonEncode(getExceptionLogArr($exception)));
             return 0;
