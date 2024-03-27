@@ -145,6 +145,7 @@ const RatingMethod = ({
                                             handleStateChange(e, "label_as")
                                         }
                                         type="text"
+                                        maxLength={50}
                                     />
                                 )}
                             </FormLayout>
