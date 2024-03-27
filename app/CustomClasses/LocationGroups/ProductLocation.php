@@ -246,6 +246,7 @@ class ProductLocation
         $itemPrice = $item['price_dols'] ?? 0;
         $totalPrice = $itemPrice > 0 ? $itemQuantity * $itemPrice : 0;
         $itemTotalWeight = $item['total_weight'] ?? 0;
+        Log::info('Item Detail ' . jsonEncode($item));
         $tags = !empty($item['tags']) ? explode(",", $item['tags']) : [];
         //Vendor is actually one but to campare in fallFilters function we are converting it to array
         $vendor = !empty($item['vendor']) ? explode(",", $item['vendor']) : [];
