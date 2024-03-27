@@ -124,7 +124,7 @@ class QuoteController extends Controller
         // Setting address residential flag and residential settings
         $this->setAddressResidentialSettingsAndResFlag($this->installedProviders);
         $this->isDestinationPoBox = $this->destinationIsPOBox();
-        
+
         // Setting Location Groups and Hazardous shipment
         $this->setItemsLocationGroupsAndHazFlag();
 
@@ -640,15 +640,18 @@ class QuoteController extends Controller
      */
     public function setIsBothLtlAndSmallShipment()
     {
-        $originWithItems = collect($this->originWithItems);
-        $ltlShipment = $originWithItems->where('is_ltl', 1)->first();
-        $smallShipment = $originWithItems->where('is_shipment_parcel', 1)->first();
-        if (!blank($ltlShipment) && !blank($smallShipment)) {
-            $this->isBothLtlAndSmallShipment = true;
-        } else {
-            $this->isBothLtlAndSmallShipment = false;
+        if (!empty($this->originWithItems)) {
+            $originWithItems = collect($this->originWithItems);
+            $ltlShipment = $originWithItems->where('is_ltl', 1)->first();
+            $smallShipment = $originWithItems->where('is_shipment_parcel', 1)->first();
+            if (!blank($ltlShipment) && !blank($smallShipment)) {
+                $this->isBothLtlAndSmallShipment = true;
+            } else {
+                $this->isBothLtlAndSmallShipment = false;
+            }
+            Log::info('Is Both SMall And Ltl SHipment : ' . $this->isBothLtlAndSmallShipment);
         }
-        Log::info('Is Both SMall And Ltl SHipment : ' . $this->isBothLtlAndSmallShipment);
+
     }
 
 

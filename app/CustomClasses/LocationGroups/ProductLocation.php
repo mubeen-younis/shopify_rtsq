@@ -223,7 +223,7 @@ class ProductLocation
 
                 if (ShippingRule::fallInFilters($formattedItemDetail, $formattedRuleDetail)) {
                     //Returning true if any of the shipping rule fall in the mentioned filters
-                    //So need to loop next
+                    //So no need to loop next
                     return true;
                 }
             }
