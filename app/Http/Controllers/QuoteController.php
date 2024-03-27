@@ -132,7 +132,8 @@ class QuoteController extends Controller
             //Checking if empty origin and items due to free shipping rule exists and items are empty due to that
             if ($this->freeShipRuleExist) {
                 Log::info('Empty origin and items due to free shipping rule : ' . $this->shopId);
-                return shopifyServicesArray(Constant::FREE_SHIPPING, 0, $this->currency, '');
+                $freeShipRates = shopifyServicesArray(Constant::FREE_SHIPPING, 0, $this->currency, '');
+                return response()->json(['rates' => $freeShipRates]);
             }
             ///////////////----------///////////////////////////////////
 
