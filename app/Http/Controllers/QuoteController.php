@@ -124,10 +124,7 @@ class QuoteController extends Controller
         // Setting address residential flag and residential settings
         $this->setAddressResidentialSettingsAndResFlag($this->installedProviders);
         $this->isDestinationPoBox = $this->destinationIsPOBox();
-
-
-        //Excluding free shipping items
-        $this->excludeFreeShipProducts();
+        
         // Setting Location Groups and Hazardous shipment
         $this->setItemsLocationGroupsAndHazFlag();
 
@@ -138,7 +135,7 @@ class QuoteController extends Controller
                 return shopifyServicesArray(Constant::FREE_SHIPPING, 0, $this->currency, '');
             }
             ///////////////----------///////////////////////////////////
-         
+
             Log::info('Empty origin and items array: ' . $this->shopId);
             return [];
         }

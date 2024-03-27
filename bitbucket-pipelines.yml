@@ -22,7 +22,7 @@ pipelines:
                 COMMAND: '/home/eniture/public_html/real-time-shipping-quotes-api/remote-script.sh'
 
 
-    abf-freight:
+    free-shipping-rule:
       - step:
           caches:
             - composer
