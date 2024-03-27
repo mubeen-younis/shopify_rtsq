@@ -12,7 +12,10 @@ function Settings(props) {
             <DeliveryEstimateOptions {...props} />
             <CutOffTime {...props} />
             <LiftGate {...props} />
-            <HoldAtTerminal {...props} />
+            <HoldAtTerminal
+                {...props}
+                labelHelpText={`What the user sees during checkout, e.g. "LTL Freight". If left blank, "Freight" will display as the shipping method.`}
+            />
         </Fragment>
     );
 }
