@@ -220,11 +220,6 @@ class ProductLocation
 
                 $formattedItemDetail = self::formatItemDetail($item);
                 $formattedRuleDetail = self::formatRuleDetail($rule);
-
-                Log::info('Formatted Item Detail ' . jsonEncode($formattedItemDetail));
-                Log::info('Formatted Rule Detail ' . jsonEncode($formattedRuleDetail));
-
-
                 if (ShippingRule::fallInFilters($formattedItemDetail, $formattedRuleDetail)) {
                     //Returning true if any of the shipping rule fall in the mentioned filters
                     //So no need to loop next
@@ -250,7 +245,6 @@ class ProductLocation
         $itemPrice = $item['price_dols'] ?? 0;
         $totalPrice = $itemPrice > 0 ? $itemQuantity * $itemPrice : 0;
         $itemTotalWeight = $item['total_weight'] ?? 0;
-        Log::info('Item Detail ' . jsonEncode($item));
         $tags = !empty($item['tags']) ? explode(",", $item['tags']) : [];
         //Vendor is actually one but to campare in fallFilters function we are converting it to array
         $vendor = !empty($item['vendor']) ? explode(",", $item['vendor']) : [];
