@@ -114,7 +114,6 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
         // Added this block of code for cutoff time and delivery estimates functionality
         //Setting Cut off details for LTL Carriers
         $requestData = self::setCutOffDetailsForSmall($itemsArr, $requestData);
-
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
     }
