@@ -134,12 +134,6 @@ class ShippingRule extends Model
 
     }
 
-
-    public static function excludeFreeShipProducts($items, $shopID)
-    {
-
-    }
-
     /**
      * @param $itemDetails
      * @return array

@@ -197,11 +197,8 @@ class QuoteController extends Controller
 
 
     /**
-     * It converts the price of each item in an array of items from cents to dollars.
-     *
-     * @param items array of items
-     *
-     * @return array items array with the price converted to dollars.
+     * @param $items
+     * @return array
      */
     public function convertItemsPriceToDols($items)
     {
@@ -210,18 +207,6 @@ class QuoteController extends Controller
         }
 
         return $items;
-    }
-
-
-    /**
-     * @return void
-     */
-    public function excludeFreeShipProducts()
-    {
-        $itemsAndFreeShipFlag = ShippingRule::excludeFreeShipProducts($this->items, $this->shopId);
-        $this->items = $itemsAndFreeShipFlag['items'] ?? $this->items;
-        $this->freeShipRuleExist = $itemsAndFreeShipFlag['freeShipRuleExist'] ?? false;
-
     }
 
     /**
