@@ -85,7 +85,6 @@ return [
 
         'mysql_dump_db' => [
             'driver' => 'mysql',
-            'url' => env('DATABASE_DUMP_DB_URL',''),
             'host' => env('DATABASE_DUMP_DB_HOST', '127.0.0.1'),
             'port' => env('DATABASE_DUMP_DB_PORT', '3306'),
             'database' => env('DATABASE_DUMP_DB', 'forge'),

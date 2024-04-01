@@ -34,6 +34,8 @@ Route::post('/install_app_from_shopify', [InstallationController::class, 'instal
 Route::post('/update_billing_status', [\App\Http\Controllers\PlansController::class, 'updateBillingStatus']);
 
 Route::post('/get_quote', [\App\Http\Controllers\QuoteController::class, 'getQuote']);
+//Optimize DB by moving unnecessary data to Dump DB
+Route::get('/dump_data_db', [\App\Http\Controllers\DumpDataController::class, 'dumpData']);
 
 Route::middleware([\App\Http\Middleware\EnsureStoreIsValid::class])->group(function () {
     Route::get('/get_product_settings', [\App\Http\Controllers\ProductSettingsController::class, 'getProductSettings']);
