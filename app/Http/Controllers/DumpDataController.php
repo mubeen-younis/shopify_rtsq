@@ -10,7 +10,7 @@ class DumpDataController extends Controller
 {
     //
     private $recordsLimit = 5000;
-    private $chunkLimit = 50;
+    private $chunkLimit = 20;
     private $daysOldData = 15;
     public $dateToGetRecords;
     private $insertTableData = true;
@@ -48,24 +48,20 @@ class DumpDataController extends Controller
     {
         try {
             $lastID = $this->getTableLastInsID($table);
-            $processedRecords = 0;
+            $processedRecords = true;
 
-            while ($processedRecords < $this->recordsLimit) {
-
-                $remainingRecords = $this->recordsLimit - $processedRecords;
-                $currentChunkSize = min($this->chunkLimit, $remainingRecords);
-
-                Log::info('Current chunk size : ' . $currentChunkSize . ' - $remainingRecords : ' . $remainingRecords . '- $processedRecords : ' . $processedRecords);
+            while ($processedRecords) {
 
                 $chunkData = DB::table($table)
                     ->whereDate('created_at', '<', $this->dateToGetRecords)
                     ->where('id', '>', $lastID)
                     ->orderBy('id', 'asc')
-                    ->limit($currentChunkSize)
+                    ->limit($this->chunkLimit)
                     ->get();
 
                 // Break the loop if there are no more records to process
                 if ($chunkData->isEmpty()) {
+                    $processedRecords = false;
                     Log::info('Breaking loop due to no records further need to process');
                     break;
                 }
@@ -73,7 +69,6 @@ class DumpDataController extends Controller
                 $chunkData = $this->getChunkOfData($chunkData);
                 $this->upsertAndDeleteData($table, $chunkData);
 
-                $processedRecords += $currentChunkSize;
 
             }
 
