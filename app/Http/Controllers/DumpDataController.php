@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BackupMigration;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class DumpDataController extends Controller
 {
-    //
-    private $recordsLimit = 5000;
+    private $connection = "mysql_dump_db";
     private $chunkLimit = 20;
     private $daysOldData = 15;
-    public $dateToGetRecords;
+    private $dateToGetRecords;
     private $insertTableData = true;
     private $tables = ['store_quote_request', 'order_widget_services', 'packaging_details', 'packaging_cache'];
     private $doNotInsertTables = ['packaging_cache'];
@@ -44,33 +44,38 @@ class DumpDataController extends Controller
      * @param $table
      * @return bool
      */
-    public function dumpRecordsData($table)
+    public function dumpRecordsData($table): bool
     {
         try {
-            $lastID = $this->getTableLastInsID($table);
-            $processedRecords = true;
+            // $lastID = $this->getTableLastInsID($table);
+            $processRecords = true;
+            $numberOfChunksProcessed = 0;
 
-            while ($processedRecords) {
+            do {
 
                 $chunkData = DB::table($table)
                     ->whereDate('created_at', '<', $this->dateToGetRecords)
-                    ->where('id', '>', $lastID)
+                    //->where('id', '>', $lastID)
                     ->orderBy('id', 'asc')
                     ->limit($this->chunkLimit)
                     ->get();
 
-                // Break the loop if there are no more records to process
+                //It means that there is no further data present which is older than specific days
                 if ($chunkData->isEmpty()) {
-                    $processedRecords = false;
-                    Log::info('Breaking loop due to no records further need to process');
-                    break;
+                    $this->updateRelevantTableStamp($table);
+                    $processRecords = false;
+                    Log::info('Breaking loop due to no records further need to process - $table : ' . $table . ' -  Number of chunks processed : ' . $numberOfChunksProcessed);
                 }
 
-                $chunkData = $this->getChunkOfData($chunkData);
-                $this->upsertAndDeleteData($table, $chunkData);
+                //Adding and deleting data
+                if (!empty($chunkData)) {
+                    $chunkData = $this->getChunkOfData($chunkData);
+                    $this->upsertAndDeleteData($table, $chunkData);
+                }
 
+                $numberOfChunksProcessed++;
 
-            }
+            } while ($processRecords);
 
             return true; // Indicate success
         } catch (\Exception|\Throwable $exception) {
@@ -85,7 +90,7 @@ class DumpDataController extends Controller
      */
     public function getTableLastInsID($table)
     {
-        $lastRecord = DB::connection('mysql_dump_db')->table($table)
+        $lastRecord = DB::connection($this->connection)->table($table)
             ->orderBy('id', 'desc')->first();
 
         if (!blank($lastRecord) && isset($lastRecord->id)) {
@@ -115,16 +120,16 @@ class DumpDataController extends Controller
     /**
      * @param $table
      * @param $chunkData
-     * @param $uniqueBy
+     * @param string $uniqueBy
      * @return void
      */
-    public function upsertAndDeleteData($table, $chunkData, $uniqueBy = 'id')
+    public function upsertAndDeleteData($table, $chunkData, string $uniqueBy = 'id')
     {
         if ($this->insertTableData) {
-            DB::connection('mysql_dump_db')->table($table)->upsert($chunkData, $uniqueBy);
+            DB::connection($this->connection)->table($table)->upsert($chunkData, $uniqueBy);
         }
-        $this->deleteRecordsAfterInserting($table, $chunkData);
 
+        $this->deleteRecordsAfterInserting($table, $chunkData);
 
     }
 
@@ -139,6 +144,15 @@ class DumpDataController extends Controller
         $idsToDelete = collect($chunkData)->pluck('id')->toArray();
         DB::table($table)->whereIn('id', $idsToDelete)->delete();
 
+    }
+
+    /**
+     * @param $table
+     * @return void
+     */
+    public function updateRelevantTableStamp($table)
+    {
+        BackupMigration::insertOrUpdate($table);
     }
 
 }
