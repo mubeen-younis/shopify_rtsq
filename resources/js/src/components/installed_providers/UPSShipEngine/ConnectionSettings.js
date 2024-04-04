@@ -12,10 +12,13 @@ import {
 import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
 import { dispatchAlert } from "./../../../Actions/Locations";
 import useSubmit from "./../../../Hooks/useSubmit";
+import { CONNECTION_BUTTONS_STYLE } from "../../../Constants/constants";
 
 function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
         nickname: "",
+        carrier_id: "",
+        shipengine_api_key: "",
     });
 
     const [loaderId, setLoaderId] = useState();
@@ -37,8 +40,11 @@ function ConnectionSettinngs() {
 
     const handleSubmit = useCallback(
         (testType) => {
+            let tempSettings = {
+                nickname: settingsState.nickname,
+            };
             const { settings, error, message } = submitHandler(
-                settingsState,
+                tempSettings,
                 testType
             );
 
@@ -51,8 +57,13 @@ function ConnectionSettinngs() {
                 return;
             }
 
+            tempSettings = { ...settingsState, ...settings };
+
             dispatch(
-                saveProviderConnectionSettings(settings, providerRoute?.route)
+                saveProviderConnectionSettings(
+                    tempSettings,
+                    providerRoute?.route
+                )
             );
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
@@ -63,7 +74,12 @@ function ConnectionSettinngs() {
             <Banner status="info">
                 <>
                     Take advantage of our partnership with ShipEngine to save up
-                    to 62% off UPS 2nd Day Air and 48% on UPS Ground.
+                    to 62% off UPS 2nd Day Air and 48% on UPS Ground.The plugin
+                    doesn't require a Carrier ID or ShipEngine API Key to return
+                    shipping quotes. However, you may find that inputting your
+                    account's Carrier ID and ShipEngine API Key results in less
+                    expensive shipping quotes. Follow the instructions in the
+                    User Guide to locate your Carrier ID and ShipEngine API Key.
                 </>
             </Banner>
             <br />
@@ -89,28 +105,70 @@ function ConnectionSettinngs() {
                         }
                         label="Nickname"
                         type="text"
+                        maxLength={50}
                         requiredIndicator
                     />
 
+                    <TextField
+                        value={settingsState?.carrier_id}
+                        onChange={(value) =>
+                            setSettingsState({
+                                ...settingsState,
+                                carrier_id: value,
+                            })
+                        }
+                        label="Carrier ID"
+                        maxLength={100}
+                        type="text"
+                    />
+
+                    <TextField
+                        value={settingsState?.shipengine_api_key}
+                        onChange={(value) =>
+                            setSettingsState({
+                                ...settingsState,
+                                shipengine_api_key: value,
+                            })
+                        }
+                        label="ShipEngine API Key"
+                        maxLength={100}
+                        type="text"
+                    />
+
                     <FormLayout.Group>
-                        <div
-                            style={{
-                                display: "flex",
-                                justifyContent: "flex-end",
-                                alignItems: "center",
-                                marginTop: "5px",
-                            }}
-                        >
+                        <div style={CONNECTION_BUTTONS_STYLE}>
                             <Button
                                 primary
-                                id="cdn_save"
+                                id="chr_test"
                                 onClick={() => {
-                                    setLoaderId("cdn_save");
+                                    setLoaderId("shipengine_test");
+                                    handleSubmit(1);
+                                }}
+                                loading={
+                                    alertMessageType === "loading" &&
+                                    loaderId === "shipengine_test"
+                                }
+                            >
+                                Test Connection
+                            </Button>
+                            <span
+                                style={{
+                                    display: "inline-block",
+                                    width: "5px",
+                                }}
+                            >
+                                {" "}
+                            </span>
+                            <Button
+                                primary
+                                id="shipengine_save"
+                                onClick={() => {
+                                    setLoaderId("shipengine_save");
                                     handleSubmit(null);
                                 }}
                                 loading={
                                     alertMessageType === "loading" &&
-                                    loaderId === "cdn_save"
+                                    loaderId === "shipengine_save"
                                 }
                             >
                                 Save Settings

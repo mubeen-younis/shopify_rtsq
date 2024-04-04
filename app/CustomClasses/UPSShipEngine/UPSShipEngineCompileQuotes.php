@@ -79,7 +79,7 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
               Uncomment "dont_auth" and set 1 if you don't want Authentication for license key and domain name etc.
              */
             'dont_auth' => '1',
-            'platform' => 'shopify',     //$connectionSettings->pluginLicenseKey,
+            'platform' => 'shopify',
 
             // -------------Sender Address------------- //
             'senderCity' => $locationInfo['city'] ?? '',
@@ -98,10 +98,10 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
             'residentialDelivery' => self::$isResidential == true || self::$isAutoResidential ? 'yes' : 'no',
             'unique_key' => md5(time()),
             'requestKey' => md5(time()),
-            // indexes for declared value
-//    'includeDeclaredValue' => '1',
-//    'declaredValueCurrencyCode' => 'USD',
+
         );
+
+        $requestData = array_merge($requestData, self::getAPICreds());
 
         $requestData['commdityDetails'] = self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId);
 
@@ -114,9 +114,28 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
         // Added this block of code for cutoff time and delivery estimates functionality
         //Setting Cut off details for LTL Carriers
         $requestData = self::setCutOffDetailsForSmall($itemsArr, $requestData);
-
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
+    }
+
+
+    /**
+     * @return array
+     */
+    public static function getAPICreds()
+    {
+        $apiData = [];
+        if (!empty(self::$connectionSettings['shipengine_api_key'])) {
+            $apiData['apiKey'] = self::$connectionSettings['shipengine_api_key'];
+            $apiData['myCarriersInShipengine'] = '1';
+        }
+        if (!empty(self::$connectionSettings['carrier_id'])) {
+            $apiData['shipEngineCarrierIds'][] = self::$connectionSettings['carrier_id'];
+            $apiData['myCarriersInShipengine'] = '1';
+        }
+
+
+        return $apiData;
     }
 
 
