@@ -47,7 +47,6 @@ class DumpDataController extends Controller
     public function dumpRecordsData($table): bool
     {
         try {
-            // $lastID = $this->getTableLastInsID($table);
             $processRecords = true;
             $numberOfChunksProcessed = 0;
 
@@ -55,7 +54,6 @@ class DumpDataController extends Controller
 
                 $chunkData = DB::table($table)
                     ->whereDate('created_at', '<', $this->dateToGetRecords)
-                    //->where('id', '>', $lastID)
                     ->orderBy('id', 'asc')
                     ->limit($this->chunkLimit)
                     ->get();
@@ -68,7 +66,7 @@ class DumpDataController extends Controller
                 }
 
                 //Adding and deleting data
-                if (!empty($chunkData)) {
+                if ($processRecords && !$chunkData->isEmpty()) {
                     $chunkData = $this->getChunkOfData($chunkData);
                     $this->upsertAndDeleteData($table, $chunkData);
                 }
