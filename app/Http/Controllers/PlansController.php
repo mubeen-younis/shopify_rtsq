@@ -107,7 +107,12 @@ class PlansController extends Controller
         if (isset($decodedResp['recurring_application_charge']['id'])) {
             $storeId = Store::getStoreIdFromShop($shop);
             $billingId = $this->addOrUpdateBilling($decodedResp['recurring_application_charge'], $storeId, $planId);
-            $this->hubspotController->updateProduct($shop);
+            
+            try {
+                $this->hubspotController->updateProduct($shop);
+            } catch (\Exception|\Throwable $exception) {
+                Log::info('Exception on updating hubspot ' . jsonEncode(getExceptionLogArr($exception)));
+            }
 
             /*Checking IF Exists Store IN Trial Table
 

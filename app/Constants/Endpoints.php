@@ -314,12 +314,15 @@ class Endpoints
     }
 
 
+    /**
+     * @return string
+     */
     public static function hubspotUrl()
     {
         if (App::environment('production')) {
             return 'https://ws080.eniture.com/eniture/hubspot/hubspot.php';
         } else {
-            return 'https://eniture-dev3.com/ws/eniture/hubspot/hubspot.php';
+            return 'https://ws001.eniture-qa.com/eniture/hubspot/hubspot.php';
         }
     }
 
