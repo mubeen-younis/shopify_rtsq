@@ -108,7 +108,6 @@ class DumpDataController extends Controller
         $toInsertData = [];
         foreach ($chunk as $row) {
             $toSaveData = (array)$row;
-            $toSaveData = removeKeyValues(['created_at', 'updated_at'], $toSaveData);
             $toInsertData[] = $toSaveData;
         }
         return $toInsertData;
