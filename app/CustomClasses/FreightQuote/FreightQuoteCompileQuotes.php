@@ -88,6 +88,8 @@ class FreightQuoteCompileQuotes extends LtlCompileQuotes
 
         //Setting Cut off details for LTL Carriers
         $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
+        //Here we are setting carrier API request curl timeout limit for WS
+        $requestData = self::setAdditionalCommonParams($requestData);
 
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 

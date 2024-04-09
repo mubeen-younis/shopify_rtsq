@@ -54,7 +54,7 @@ trait ProvidersHelperTrait
 
                 foreach ($rates as $rateType => $serviceRates) {
                     foreach ($serviceRates as $key => $rate) {
-                        
+
                         $price = $rates[$rateType][$key]['total_price'] + ($productMarkup);
 
                         $rates[$rateType][$key]['total_price'] = $price;
@@ -304,10 +304,17 @@ trait ProvidersHelperTrait
         return $rates;
     }
 
+    /**
+     * @param $endpoint
+     * @param $request
+     * @param $headers
+     * @param $additonalData
+     * @return array
+     */
     public static function getRequestArray($endpoint, $request, $headers)
     {
-        return ['endpoint' => $endpoint,
-            'request' => http_build_query($request), 'headers' => $headers];
+            return ['endpoint' => $endpoint,
+                'request' => http_build_query($request), 'headers' => $headers];
     }
 
     public static function getOriginFromLocId($locId)
@@ -318,8 +325,8 @@ trait ProvidersHelperTrait
             'state' => $locationDet->state,
             'postal_code' => $locationDet->zip_code,
             'country' => $locationDet->country,
-            'street_address'=>$locationDet->address ?? "",
-            'nickname'=>$locationDet->nickname ?? "",
+            'street_address' => $locationDet->address ?? "",
+            'nickname' => $locationDet->nickname ?? "",
         ];
     }
 

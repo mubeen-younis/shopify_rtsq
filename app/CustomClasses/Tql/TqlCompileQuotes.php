@@ -91,7 +91,9 @@ class TqlCompileQuotes extends LtlCompileQuotes
 
         //Setting Cut off details for LTL Carriers
         $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
-        
+        //Here we are setting carrier API request curl timeout limit for WS
+        $requestData = self::setAdditionalCommonParams($requestData);
+
         Log::info('Tql Quote Request ' . jsonEncode($requestData));
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 

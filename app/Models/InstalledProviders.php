@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Constants\Constant;
+use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 
 class InstalledProviders extends Model
@@ -90,6 +92,10 @@ class InstalledProviders extends Model
         self::where('store_id', $storeId)->update(['status' => 0]);
     }
 
+    /**
+     * @param $id
+     * @return mixed
+     */
     public static function getStoreInstalledProvidersById($id)
     {
         return self::join('providers', 'providers.id', 'installed_providers.provider_id')
@@ -105,6 +111,11 @@ class InstalledProviders extends Model
             ->get();
     }
 
+    /**
+     * @param $request
+     * @param $connectionSettings
+     * @return array|ResponseFactory|Response
+     */
     public static function addOrUpdateProviderAndConSett($request, $connectionSettings)
     {
         try {

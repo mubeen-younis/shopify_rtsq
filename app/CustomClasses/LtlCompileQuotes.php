@@ -21,6 +21,7 @@ class LtlCompileQuotes
     protected static $isHazardous;
 
     protected static $storeDateTime;
+    protected static $activeProvidersCount;
 
     protected static $quoteSettings;
     /**
@@ -61,6 +62,7 @@ class LtlCompileQuotes
         self::$itemsPalletPackaging = [];
         self::$insideDeliveryAsOption = false;
         self::$limitedAccessEnabled = false;
+        self::$activeProvidersCount = 0;
     }
 
 
@@ -75,9 +77,28 @@ class LtlCompileQuotes
         self::$isResidential = $objectData['isDestResidential'];
         self::$isAutoResidential = $objectData['autoResidential'] ?? false;
         self::$itemsPalletPackaging = $objectData['itemsPalletPackaging'] ?? [];
+        self::$activeProvidersCount = $objectData['activeProvidersCount'] ?? 0;
+    }
+
+    /**
+     * @param $requestData
+     * @param int $timeLimit
+     * @return mixed
+     */
+    public static function setAdditionalCommonParams($requestData, int $timeLimit = 6)
+    {
+        if (self::$activeProvidersCount > 1 && $timeLimit > 0) {
+            $requestData['carrier_time_limit'] = $timeLimit;
+        }
+        return $requestData;
     }
 
 
+    /**
+     * @param $shipmentDetails
+     * @param $weightThreshold
+     * @return bool
+     */
     public function isSmallEligibleForLtl($shipmentDetails, $weightThreshold = 150): bool
     {
         $shipmentWeight = 0;

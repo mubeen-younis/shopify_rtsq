@@ -45,6 +45,7 @@ class QuoteController extends Controller
     public $installedAddons = [];
     public $requestPayload;
     public $installedProviders;
+    public $activeProvidersCount;
 
     public $quotesRequest = [];
     public $quotesResponse = [];
@@ -120,6 +121,8 @@ class QuoteController extends Controller
             Log::info('No installed Providers Found');
             return [];
         }
+
+        $this->setActiveProvidersCount();
 
         // Setting address residential flag and residential settings
         $this->setAddressResidentialSettingsAndResFlag($this->installedProviders);
@@ -549,6 +552,16 @@ class QuoteController extends Controller
     public function setStoreDateTime()
     {
         $this->storeDateTime = StoreDateTime::getStoreDateTime($this->shop);
+    }
+
+
+    /**
+     * Sets active providers count
+     * @return void
+     */
+    public function setActiveProvidersCount()
+    {
+        $this->activeProvidersCount = is_countable($this->installedProviders) ? count($this->installedProviders) : 0;
     }
 
 

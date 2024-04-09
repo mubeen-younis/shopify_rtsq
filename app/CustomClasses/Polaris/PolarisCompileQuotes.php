@@ -82,6 +82,8 @@ class PolarisCompileQuotes extends LtlCompileQuotes
 
         //Setting Cut off details for LTL Carriers
         $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
+        //Here we are setting carrier API request curl timeout limit for WS
+        $requestData = self::setAdditionalCommonParams($requestData);
 
         if (isset(self::$quoteSettings['weight_of_handling_unit']) && !blank(self::$quoteSettings['weight_of_handling_unit'])) {
             $requestData['handlingUnitWeight'] = self::$quoteSettings['weight_of_handling_unit'];
@@ -174,6 +176,6 @@ class PolarisCompileQuotes extends LtlCompileQuotes
         }
         return $countryCode;
     }
-    
+
 
 }

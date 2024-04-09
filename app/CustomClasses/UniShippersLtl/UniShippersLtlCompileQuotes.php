@@ -5,6 +5,7 @@ namespace App\CustomClasses\UniShippersLtl;
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
+use App\Http\Traits\ProvidersHelperTrait;
 
 /**
  * @author
@@ -101,6 +102,8 @@ class UniShippersLtlCompileQuotes extends LtlCompileQuotes
         $requestData = array_merge($requestData, self::getCommodityDetails($itemsArr, $locId));
         //Setting Cut off details for LTL Carriers
         $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
+        //Here we are setting carrier API request curl timeout limit for WS
+        $requestData = self::setAdditionalCommonParams($requestData);
         // Setting Handling Unit Settings
         $requestData = self::setHandlingUnitSettings($requestData);
 
