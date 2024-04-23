@@ -25,7 +25,7 @@ class Endpoints
         if (App::environment('local')) {
             return self::$wsDevEndpoint;
         } elseif (App::environment('staging')) {
-            return 'ws080.eniture.com';
+            return self::$wsQaEndpoint;
         } else {
             return 'ws080.eniture.com';
         }
@@ -73,7 +73,7 @@ class Endpoints
         if (App::environment('local')) {
             return self::$wsQaEndpoint;
         } elseif (App::environment('staging')) {
-            return 'ws078.eniture.com';
+            return self::$wsQaEndpoint;
         } else {
             return 'ws078.eniture.com';
         }
@@ -140,7 +140,14 @@ class Endpoints
      */
     public static function getXPOEndpoint()
     {
-        return 'ws009.eniture.com';
+        if (App::environment('local')) {
+            return self::$wsDevEndpoint;
+        } elseif (App::environment('staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'ws009.eniture.com';
+        }
+
     }
 
 
