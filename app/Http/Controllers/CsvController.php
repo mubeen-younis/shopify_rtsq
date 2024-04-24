@@ -124,9 +124,9 @@ class CsvController extends Controller
         return round(memory_get_usage() / 1048576, 2) . '' . ' MB';
     }
 
-    public function testImport()
+    public function testImport(Request $request)
     {
-        (new ImportProducts())->processCsvImport('97d41ea3-f102-4508-96ec-2f8922094dc6');
+        (new ImportProducts())->processCsvImport($request->uuid ?? '9bd6edbe-da6d-4194-829b-f16551334f14');
     }
 
     public function testCsvJob(Request $request)

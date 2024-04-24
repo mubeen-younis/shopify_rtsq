@@ -45,8 +45,8 @@ class ImportProducts
         $this->dropships = [];
         $this->csvFilesPath = storage_path('uploaded_csv_files/');
         $this->rowsAffected = 0;
-        $this->queryChunksLength = 250;
-        $this->csvChunksLength = 250;
+        $this->queryChunksLength = 100;
+        $this->csvChunksLength = 100;
         $this->uniqueBy = 'variant_id';
         $this->recieverEmail = '';
     }
@@ -76,7 +76,6 @@ class ImportProducts
             $this->fileName = $importCsvRow['file_name'];
             $this->setFilePath();
             $this->processFile();
-            // $this->processFileImproved();
             $this->sendConfirmationMail();
             ImportCsvFiles::updateStatus($uuid);
             Log::info('Products Imported ' . $uuid);
@@ -124,119 +123,138 @@ class ImportProducts
             Log::info('File Not Found On Importing Csv' . $this->fileName);
             return false;
         }
-        // Converting Csv TO String
-        $csvArray = array_map('str_getcsv', file($this->importCsvFilePath));
-        if (count($csvArray) < 1) {
-            return false;
-        }
 
-        //Gets the mappings of CSV file
         [$skuIndex, $nmfcIndex, $lengthIndex, $widthIndex,
             $heightIndex, $weightIndex, $quoteMethodIndex, $freightClassIndex, $hazardousIndex, $itemShipAsIndex,
             $allowVerticallyIndex, $insuranceIndex, $markupIndex, $offsetIndex
         ] = $this->setMappingVariables();
 
-        $filteredArrayVal = [];
-        $csvChunks = array_chunk($csvArray, $this->csvChunksLength);
+        $csvData = [];
+        //For checking isFirstRowHeaders
+        $counter = 0;
+        $fileHandle = fopen($this->importCsvFilePath, 'r');
 
-        foreach ($csvChunks as $chunkKey => $csv) {
-            foreach ($csv as $key => $line) {
-                if ($key == 0 && $this->isFirstRowHeaders) {
-                    continue;
-                }
-                $variantId = removeString($this->getMappedValue($line, 'variant_id'));
-                $productId = removeString($this->getMappedValue($line, 'source_product_id'));
-                if (blank($variantId) || blank($productId)) {
-                    continue;
-                }
-                $filteredArray['variant_id'] = $variantId;
-                $filteredArray['source_product_id'] = $productId;
+        while (($line = fgetcsv($fileHandle)) !== false) {
 
-                if ($skuIndex != -1) {
-                    $filteredArray['sku'] = $this->getIndexValue($line, $skuIndex);
-                }
-
-                if ($nmfcIndex != -1) {
-                    $filteredArray['nmfc'] = $this->getIndexValue($line, $nmfcIndex);
-                }
-
-                if ($lengthIndex != -1) {
-                    $filteredArray['length'] = numberFormatForCSV($this->getIndexValue($line, $lengthIndex));
-                }
-
-                if ($widthIndex != -1) {
-                    $filteredArray['width'] = numberFormatForCSV($this->getIndexValue($line, $widthIndex));
-                }
-
-                if ($heightIndex != -1) {
-                    $filteredArray['height'] = numberFormatForCSV($this->getIndexValue($line, $heightIndex));
-                }
-
-                if ($weightIndex != -1) {
-                    $filteredArray['weight'] = numberFormatForCSV($this->getIndexValue($line, $weightIndex));
-                }
-
-                if ($quoteMethodIndex != -1) {
-                    $quoteMethod = $this->getQuoteMethod($line);
-                    $filteredArray['quote_as_ltl'] = $quoteMethod['is_ltl'];
-                    $filteredArray['quote_as_parcel'] = $quoteMethod['is_parcel'];
-                }
-
-                if ($freightClassIndex != -1) {
-                    $filteredArray['freight_class'] = $this->getIndexValue($line, $freightClassIndex);
-                }
-
-                $dropshippedVariant = $this->checkAndGetDropshippedVaraint($line);
-                if ($dropshippedVariant['is_dropshipped']) {
-                    $filteredArray['dropship_enabled'] = 1;
-                    $filteredArray['dropship_location'] = $dropshippedVariant['dropship_location'];
-                } else {
-                    $filteredArray['dropship_enabled'] = 0;
-                    $filteredArray['dropship_location'] = null;
-                }
-
-
-                if ($hazardousIndex != -1) {
-                    $hazardous = trim($this->getIndexValue($line, $hazardousIndex));
-                    $filteredArray['hazardous_enabled'] = !empty($hazardous) && $hazardous == 1 ? 1 : 0;
-                }
-
-                if ($itemShipAsIndex != -1) {
-                    $itemShipAs = trim($this->getIndexValue($line, $itemShipAsIndex));
-                    $filteredArray['item_ship_as'] = !empty($itemShipAs) && $itemShipAs == 1 ? 1 : ($itemShipAs == 2 ? 2 : ($itemShipAs == 3 ? 3 : 0));
-                }
-
-                if ($allowVerticallyIndex != -1) {
-                    $allowVertically = trim($this->getIndexValue($line, $allowVerticallyIndex));
-                    $filteredArray['allow_vertically'] = !empty($allowVertically) && $allowVertically == 1 ? 1 : 0;
-                }
-
-                if ($insuranceIndex != -1) {
-                    $insurance = trim($this->getIndexValue($line, $insuranceIndex));
-                    $filteredArray['insurance'] = !empty($insurance) && $insurance == 1 ? 1 : 0;
-                }
-
-                if ($markupIndex != -1) {
-                    $markup = trim($this->getIndexValue($line, $markupIndex));
-                    $filteredArray['markup'] = !empty($markup) && markupValidate($markup) ? $markup : "";
-                }
-
-                //TODO: We will use that code line (get variant detail from DB) to get the detail of
-                // variant product if we gonna add some more columns to settings json value
-                if ($offsetIndex != -1) {
-                    $offsetDays = trim($this->getIndexValue($line, $offsetIndex));
-                    $filteredArray['settings'] = !empty($offsetDays) ? jsonEncode(['offset_days' => $offsetDays]) : jsonEncode([]);
-                }
-
-
-                $filteredArray['store_id'] = $this->storeId;
-                $filteredArray['updated_at'] = now();
-
-                $filteredArrayVal[] = $filteredArray;
+            //Checking if customer checked isFirstRowHeaders true
+            if ($counter == 0 && $this->isFirstRowHeaders) {
+                $counter++;
+                continue;
             }
+
+            //Removing any string concatenated with product ID and varaint ID
+            $variantId = removeString($this->getMappedValue($line, 'variant_id'));
+            $productId = removeString($this->getMappedValue($line, 'source_product_id'));
+
+            if (blank($variantId) || blank($productId)) {
+                continue;
+            }
+
+            $filteredArray = [];
+
+            $filteredArray['variant_id'] = $variantId;
+            $filteredArray['source_product_id'] = $productId;
+
+            if ($skuIndex != -1) {
+                $filteredArray['sku'] = $this->getIndexValue($line, $skuIndex);
+            }
+
+            if ($nmfcIndex != -1) {
+                $filteredArray['nmfc'] = $this->getIndexValue($line, $nmfcIndex);
+            }
+
+            if ($lengthIndex != -1) {
+                $filteredArray['length'] = numberFormatForCSV($this->getIndexValue($line, $lengthIndex));
+            }
+
+            if ($widthIndex != -1) {
+                $filteredArray['width'] = numberFormatForCSV($this->getIndexValue($line, $widthIndex));
+            }
+
+            if ($heightIndex != -1) {
+                $filteredArray['height'] = numberFormatForCSV($this->getIndexValue($line, $heightIndex));
+            }
+
+            if ($weightIndex != -1) {
+                $filteredArray['weight'] = numberFormatForCSV($this->getIndexValue($line, $weightIndex));
+            }
+
+            if ($quoteMethodIndex != -1) {
+                $quoteMethod = $this->getQuoteMethod($line);
+                $filteredArray['quote_as_ltl'] = $quoteMethod['is_ltl'];
+                $filteredArray['quote_as_parcel'] = $quoteMethod['is_parcel'];
+            }
+
+            if ($freightClassIndex != -1) {
+                $filteredArray['freight_class'] = $this->getIndexValue($line, $freightClassIndex);
+            }
+
+            $dropshippedVariant = $this->checkAndGetDropshippedVaraint($line);
+            if ($dropshippedVariant['is_dropshipped']) {
+                $filteredArray['dropship_enabled'] = 1;
+                $filteredArray['dropship_location'] = $dropshippedVariant['dropship_location'];
+            } else {
+                $filteredArray['dropship_enabled'] = 0;
+                $filteredArray['dropship_location'] = null;
+            }
+
+
+            if ($hazardousIndex != -1) {
+                $hazardous = trim($this->getIndexValue($line, $hazardousIndex));
+                $filteredArray['hazardous_enabled'] = !empty($hazardous) && $hazardous == 1 ? 1 : 0;
+            }
+
+            if ($itemShipAsIndex != -1) {
+                $itemShipAs = trim($this->getIndexValue($line, $itemShipAsIndex));
+                $filteredArray['item_ship_as'] = !empty($itemShipAs) && $itemShipAs == 1 ? 1 : ($itemShipAs == 2 ? 2 : ($itemShipAs == 3 ? 3 : 0));
+            }
+
+            if ($allowVerticallyIndex != -1) {
+                $allowVertically = trim($this->getIndexValue($line, $allowVerticallyIndex));
+                $filteredArray['allow_vertically'] = !empty($allowVertically) && $allowVertically == 1 ? 1 : 0;
+            }
+
+            if ($insuranceIndex != -1) {
+                $insurance = trim($this->getIndexValue($line, $insuranceIndex));
+                $filteredArray['insurance'] = !empty($insurance) && $insurance == 1 ? 1 : 0;
+            }
+
+            if ($markupIndex != -1) {
+                $markup = trim($this->getIndexValue($line, $markupIndex));
+                $filteredArray['markup'] = !empty($markup) && markupValidate($markup) ? $markup : "";
+            }
+
+            //TODO: We will use that code line (get variant detail from DB) to get the detail of
+            // variant product if we gonna add some more columns to settings json value
+            if ($offsetIndex != -1) {
+                $offsetDays = trim($this->getIndexValue($line, $offsetIndex));
+                $filteredArray['settings'] = !empty($offsetDays) ? jsonEncode(['offset_days' => $offsetDays]) : jsonEncode([]);
+            }
+
+
+            $filteredArray['store_id'] = $this->storeId;
+            $filteredArray['updated_at'] = now()->toDateTimeString();
+
+            //Storing values in   $csvData
+            $csvData[] = $filteredArray;
+
+            //Upsetting when the total reaches to the $this->queryChunksLength e.g 100
+            if (!empty($csvData) && count($csvData) >= $this->queryChunksLength) {
+                $this->insertAndUpdateVariantsInDb($csvData);
+                //Setting it to empty
+                $csvData = [];
+            }
+
         }
 
-        $this->insertAndUpdateVariantsInDb($filteredArrayVal);
+        //Closing the opened CSV file
+        fclose($fileHandle);
+
+        //If it is not reached the total or there are remaining $this->queryChunksLength then upsetting the remaining ones
+        if (!empty($csvData)) {
+            $this->insertAndUpdateVariantsInDb($csvData);
+        }
+
 
     }
 
@@ -271,18 +289,16 @@ class ImportProducts
 
 
     /**
-     * @param $filteredArrayVal
+     * @param $csvData
      * @return void
      */
-    public function insertAndUpdateVariantsInDb($filteredArrayVal)
+    public function insertAndUpdateVariantsInDb($csvData)
     {
-        $queryChunks = array_chunk($filteredArrayVal, $this->queryChunksLength);
-        foreach ($queryChunks as $queryValues) {
-            $noOfRowsAffected = DB::table('product_settings')->upsert($queryValues, $this->uniqueBy);
-            if (is_numeric($noOfRowsAffected)) {
-                $this->rowsAffected += $noOfRowsAffected;
-            }
+        $noOfRowsAffected = DB::table('product_settings')->upsert($csvData, $this->uniqueBy);
+        if (is_numeric($noOfRowsAffected)) {
+            $this->rowsAffected += $noOfRowsAffected;
         }
+
     }
 
 
