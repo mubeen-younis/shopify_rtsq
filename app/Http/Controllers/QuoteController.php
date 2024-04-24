@@ -348,7 +348,7 @@ class QuoteController extends Controller
 
             */
             if (in_array($this->shop, ['dev-zeeshan-1.myshopify.com', 'gfiwebmaster.myshopify.com', 'qa-mahnoor-8.myshopify.com'])) {
-                if ($wareHouseDistanceInMiles < 50) {
+                if (!empty($wareHouseDistanceInMiles) && $wareHouseDistanceInMiles < 50) {
                     $this->locDelRates[] = shopifyServicesArray('Inside Delivery', 200, $this->currency, '');
                 }
             }
