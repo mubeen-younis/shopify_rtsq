@@ -147,10 +147,18 @@ class ShippingRule extends Model
         $vendor = "";
 
         foreach ($itemDetails as $key => $item1) {
-            $quantityPrice = $item1['quantity'] * $item1['price_dols'];
-            $quantityWeight = $item1['weight'] * $item1['quantity'];
+            $itemQuantity = $item1['quantity'];
+            try {
+                $quantityPrice = $itemQuantity * $item1['price_dols'];
+                $quantityWeight = $itemQuantity * $item1['weight'];
+            } catch (\Exception|\Throwable $exception) {
+                Log::info('Exception on calculating price or quantity in Shipping rule ' . jsonEncode(getExceptionLogArr($exception)));
+                $quantityPrice = 0;
+                $quantityWeight = 0;
+            }
 
-            $quantity += $item1['quantity'];
+
+            $quantity += $itemQuantity;
             $price += $quantityPrice;
             $weight += $quantityWeight;
             $tags .= $key != 0 ? ',' . $item1['tags'] : $item1['tags'];
