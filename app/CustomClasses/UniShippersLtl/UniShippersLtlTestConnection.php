@@ -49,7 +49,7 @@ class UniShippersLtlTestConnection
         Log::info('UniShippers LTL Test Connection Response- ' . jsonEncode($providerResp));
         $providerResp = jsonDecode($providerResp['response'], true);
 
-        if (!empty($providerResp['error']) || blank($providerResp)) {
+        if (!empty($providerResp['error']) || (isset($providerResp['severity']) && $providerResp['severity'] == "ERROR") || blank($providerResp)) {
             $message = Constant::INVALID_CREDS_MSG;
 
             return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
