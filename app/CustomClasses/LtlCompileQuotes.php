@@ -22,6 +22,7 @@ class LtlCompileQuotes
 
     protected static $storeDateTime;
     protected static $activeProvidersCount;
+    protected static $weightThresholdSettings;
 
     protected static $quoteSettings;
     /**
@@ -63,6 +64,7 @@ class LtlCompileQuotes
         self::$insideDeliveryAsOption = false;
         self::$limitedAccessEnabled = false;
         self::$activeProvidersCount = 0;
+        self::$weightThresholdSettings = [];
     }
 
 
@@ -78,6 +80,7 @@ class LtlCompileQuotes
         self::$isAutoResidential = $objectData['autoResidential'] ?? false;
         self::$itemsPalletPackaging = $objectData['itemsPalletPackaging'] ?? [];
         self::$activeProvidersCount = $objectData['activeProvidersCount'] ?? 0;
+        self::$weightThresholdSettings = $objectData['storeGlobalSettings']['weightThresholdSettings'] ?? [];
     }
 
     /**

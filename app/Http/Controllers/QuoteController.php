@@ -22,6 +22,7 @@ use App\Models\ResidentialSettings;
 use App\Models\ShippingRule;
 use App\Models\Store;
 use App\Models\StoreAddons;
+use App\Models\StoreGlobalSettings;
 use App\Models\StoreQuoteRequest;
 use App\StoreDateTime;
 use Illuminate\Http\Request;
@@ -39,6 +40,7 @@ class QuoteController extends Controller
     public $currency = 'USD';
 
     public $destination = [];
+    public $storeGlobalSettings = [];
     public $originWithItems = [];
     public $isDestinationPoBox = false;
     public $noRatesIfAdrPoBox = false;
@@ -123,6 +125,8 @@ class QuoteController extends Controller
         }
 
         $this->setActiveProvidersCount();
+
+        $this->setStoreGlobalSettings();
 
         // Setting address residential flag and residential settings
         $this->setAddressResidentialSettingsAndResFlag($this->installedProviders);
@@ -211,6 +215,16 @@ class QuoteController extends Controller
 
         return $items;
     }
+
+    /**
+     * Setting global settings of store
+     * @return void
+     */
+    public function setStoreGlobalSettings()
+    {
+        $this->storeGlobalSettings['weightThresholdSettings'] = StoreGlobalSettings::getWeightThresholdSetting($this->shopId);
+    }
+
 
     /**
      * Will Set Location Groups and Hazmat Detail

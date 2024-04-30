@@ -53,6 +53,7 @@ class SettingsController extends Controller
     {
         $providerClass = self::getProviderClass($provider);
         if (class_exists($providerClass)) {
+            //TODO:Save global settings first e.g weight threshold,error management and remove that indexes from the request
             return $providerClass::saveQuoteSettings($request->all());
         } else {
             return responseContent(arrayOfResponse(true, 'Class Not Found'));
@@ -68,6 +69,7 @@ class SettingsController extends Controller
     {
         $providerClass = self::getProviderClass($provider);
         if (class_exists($providerClass)) {
+            //TODO:return global settings and append the quote settings global settings first
             return $providerClass::getQuoteSettings($request->all());
         } else {
             return responseContent(arrayOfResponse(true, 'Class Not Found'));

@@ -38,7 +38,7 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
 
         foreach ($originWithItems as $locId => $itemDetails) {
             // Checking if shipment is ltl then setting request
-            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails)) {
+            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails, self::$weightThresholdSettings['weight_threshold_limit'] ?? null)) {
                 continue;
             }
 
