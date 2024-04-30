@@ -74,6 +74,7 @@ class UniShippersLtlTestConnection
             'dont_auth' => '1',
             'carrierName' => 'WWE LTL',
             'ApiVersion' => '2.0',
+            'requestFromUnishippersLTL' => '1',
 
             'plugin_domain_name' => $params['store_url'] ?? '',
             'clientId' => $params['client_id'] ?? '',

@@ -73,6 +73,9 @@ class UniShippersLtlCompileQuotes extends LtlCompileQuotes
             'carrierName' => 'WWE LTL',
             'carrier_mode' => 'pro',
             'ApiVersion' => '2.0',
+            'requestFromUnishippersLTL' => '1',
+
+
 
             // ------------ Carrier Credentials -------------
             'clientId' => $connectionSettings['client_id'] ?? '',
