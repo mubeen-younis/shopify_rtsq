@@ -40,6 +40,10 @@ class ResidentialSettings extends Model
 
     public static function autoDetectResidential($residentialSettings, $destination, $shop)
     {
+        if (empty($residentialSettings) || !isset($residentialSettings['residential_delivery_auto_detect'])) {
+            return false;
+        }
+
         $residentialAddress = false;
         if ($residentialSettings['residential_delivery_auto_detect']) {
             //    Check if auto-detect residential is on

@@ -570,6 +570,11 @@ class QuoteController extends Controller
      */
     public function setAddressResidentialSettingsAndResFlag($installedProviders)
     {
+        if (is_countable($installedProviders) && count($installedProviders) < 1) {
+            $this->isDestResidential = $this->autoResidential = false;
+            return null;
+        }
+
         $this->isDestResidential = false;
         $residentialSettings = ResidentialSettings::getSettings($this->shopId);
         if (blank($residentialSettings)) {
@@ -607,6 +612,9 @@ class QuoteController extends Controller
     {
         try {
             if ($this->destination['country'] == "US") {
+                if (is_countable($this->installedProviders) && count($this->installedProviders) < 1) {
+                    return false;
+                }
 
                 $smartStreetObj = new CheckAddress();
                 $arrangedAddress = $smartStreetObj->setAddress($this->destination['address1'],
