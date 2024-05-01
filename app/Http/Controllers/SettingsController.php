@@ -7,7 +7,10 @@ use App\Http\Traits\PlansTrait;
 use App\Models\InstalledProviderCarrier;
 use App\Models\InstalledProviders;
 use App\Models\Provider;
+use App\Models\StoreGlobalSettings;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
 class SettingsController extends Controller
@@ -53,27 +56,76 @@ class SettingsController extends Controller
     {
         $providerClass = self::getProviderClass($provider);
         if (class_exists($providerClass)) {
-            //TODO:Save global settings first e.g weight threshold,error management and remove that indexes from the request
-            return $providerClass::saveQuoteSettings($request->all());
+            $quoteSettingsFilteredReq = $this->saveGlobalSettingsAndFilterRequest($request->all());
+            return $providerClass::saveQuoteSettings($quoteSettingsFilteredReq);
         } else {
             return responseContent(arrayOfResponse(true, 'Class Not Found'));
         }
     }
 
     /**
+     * @param $requestParams
+     * @return array
+     */
+    public function saveGlobalSettingsAndFilterRequest($requestParams): array
+    {
+        try {
+            $storeID = $requestParams['store_id'];
+            //Removing global settings params
+            $filteredRequest = Arr::except($requestParams, ['weight_threshold_limit', 'suppress_parcel']);
+            $weightThresholdRequest = Arr::only($requestParams, ['weight_threshold_limit', 'suppress_parcel']);
+            StoreGlobalSettings::saveThresholdSettings($weightThresholdRequest, $storeID);
+            return $filteredRequest;
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on getting global setting ' . jsonEncode(getExceptionLogArr($exception)));
+            return $requestParams;
+        }
+
+
+    }
+
+    /**
      * @param Request $request
      * @param $provider
-     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     * @return \Illuminate\Contracts\Routing\ResponseFactory|JsonResponse|\Illuminate\Http\Response
      */
     public function getQuoteSettings(Request $request, $provider)
     {
         $providerClass = self::getProviderClass($provider);
         if (class_exists($providerClass)) {
-            //TODO:return global settings and append the quote settings global settings first
-            return $providerClass::getQuoteSettings($request->all());
+            $storeID = $request->store_id ?? null;
+            $quoteSettings = $providerClass::getQuoteSettings($request->all());
+            return $this->appendGlobalLevelSettings($quoteSettings, $storeID);
+
         } else {
             return responseContent(arrayOfResponse(true, 'Class Not Found'));
         }
+    }
+
+    /**
+     * @param $quoteSettings
+     * @param $storeID
+     * @return JsonResponse
+     */
+    public function appendGlobalLevelSettings($quoteSettings, $storeID): JsonResponse
+    {
+        try {
+            $decodedSettings = jsonDecode($quoteSettings->getContent(), true);
+            $settings = $decodedSettings['data']['quote_settings'] ?? [];
+            if (blank($settings)) {
+                return $quoteSettings;
+            }
+
+            $settings = StoreGlobalSettings::appendWeightThresholdSetting($settings, $storeID);
+
+            $decodedSettings['data']['quote_settings'] = $settings;
+            return response()->json($decodedSettings);
+
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on appending global setting ' . jsonEncode(getExceptionLogArr($exception)));
+            return $quoteSettings;
+        }
+
     }
 
     /**

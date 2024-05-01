@@ -1,6 +1,12 @@
 import { Fragment } from "react";
 
-import { Layout, Card, FormLayout, TextField } from "@shopify/polaris";
+import {
+    Layout,
+    Card,
+    FormLayout,
+    TextField,
+    RadioButton,
+} from "@shopify/polaris";
 import DESCRIPTIONS from "../Constants/descriptions";
 import SLUGS from "../Constants/constants";
 
@@ -91,7 +97,12 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
                 </Layout.AnnotatedSection>
 
                 {/* Need to add carriers which will support weight threshold */}
-                {[SLUGS.RANDL_SLUG, SLUGS.POLARIS_SLUG].includes(slug) && (
+                {[
+                    SLUGS.RANDL_SLUG,
+                    SLUGS.POLARIS_SLUG,
+                    SLUGS.ABFFreight_SLUG,
+                    SLUGS.SAIA_SLUG,
+                ].includes(slug) && (
                     <Layout.AnnotatedSection title="Weight threshold (lbs)">
                         <Card.Section>
                             <FormLayout>
@@ -102,7 +113,7 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
                                     helpText="When the total weight of the products in the shopping cart meet or exceed this value,
                                  LTL freight quotes will be included in the shipping options. Default weight threshold is 150 lbs."
                                     value={
-                                        quoteSettingsState.weight_threshold_limit
+                                        quoteSettingsState?.weight_threshold_limit
                                     }
                                     onChange={(e) => {
                                         if (!isNaN(e))
@@ -110,6 +121,27 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
                                                 e,
                                                 "weight_threshold_limit"
                                             );
+                                    }}
+                                />
+                                <RadioButton
+                                    label="Continue to display parcel rates when the weight threshold is met."
+                                    checked={
+                                        quoteSettingsState?.suppress_parcel ==
+                                            1 ||
+                                        quoteSettingsState?.suppress_parcel ===
+                                            undefined
+                                    }
+                                    onChange={() => {
+                                        handleStateChange(1, "suppress_parcel");
+                                    }}
+                                />
+                                <RadioButton
+                                    label="Suppress parcel rates when the weight threshold is met."
+                                    checked={
+                                        quoteSettingsState?.suppress_parcel == 2
+                                    }
+                                    onChange={() => {
+                                        handleStateChange(2, "suppress_parcel");
                                     }}
                                 />
                             </FormLayout>
