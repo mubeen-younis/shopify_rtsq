@@ -73,7 +73,7 @@ class ResidentialSettings extends Model
         $smartStreetObj = new CheckAddress();
 
         if ((isset($residentialSettings['always_quote_residential_delivery']) && $residentialSettings['always_quote_residential_delivery'] == 1) || (isset($residentialSettings['residential_delivery_auto_detect']) && $residentialSettings['residential_delivery_auto_detect'] == 1)) {
-            $arrangedAddress = $smartStreetObj->setAddress($destination->address1, $destination->city, $destination->province, $destination->postal_code);
+            $arrangedAddress = $smartStreetObj->setAddress($destination->address1, $destination->city, $destination->province, $destination->postal_code,$destination->address2 ?? "");
             //Return '' if found any error
             if ($arrangedAddress != '') {
                 $smartyAddressCacheType = SmartyAddressCache::getArrangedAddressType($arrangedAddress);
