@@ -28,7 +28,7 @@ class TrinetCompileQuotes extends SmallCompileQuotes
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
         foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is ltl then setting request
+            // Checking if shipment is ltl or fall in weight threshold then setting the request
             if (!$itemDetails['is_shipment_parcel']) {
                 continue;
             }
@@ -108,7 +108,7 @@ class TrinetCompileQuotes extends SmallCompileQuotes
         if (!self::$packagingEnabled) {
             $requestData['packagesType'] = self::$packagingDisabledMode;
         }
-        
+
         $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
         $requestData = array_merge($requestData, $cutOffDetails);
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);

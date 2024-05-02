@@ -159,6 +159,8 @@ Route::get('/testjob', [\App\Http\Controllers\CsvController::class, 'testCsvJob'
 Route::get('/testsyncstatus', [\App\Http\Controllers\ProductSyncController::class, 'testSyncProducts']);
 Route::get('/test_import', [\App\Http\Controllers\CsvController::class, 'testImport']);
 Route::get('/test_hit', [LocationsController::class, 'testHit']);
+//TODO:Need to remove later
+Route::get('/move_randl_polaris_thres_sett', [\App\Http\Controllers\SettingsController::class, 'moveRANDLPolarisWeightThresSett']);
 
 //Route::get('/import_customer_data', [\App\Http\Controllers\QuoteController::class, 'importCustomerData']);
 Route::get('/run_commands', [\App\Http\Controllers\CommandsController::class, 'runCommand']);

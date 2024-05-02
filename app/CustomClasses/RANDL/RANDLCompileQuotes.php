@@ -27,7 +27,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
         $originWithItems = $objectData['originWithItems'] ?? [];
         $quoteSettings = jsonDecode($settings['quote_settings'], true);
         foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is ltl then setting request
+            // Checking if shipment is ltl or fall in weight threshold then setting the request
             if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails, self::$weightThresholdSettings['weight_threshold_limit'] ?? null)) {
                 continue;
             }
@@ -50,8 +50,7 @@ class RANDLCompileQuotes extends LtlCompileQuotes
         self::$isLiftgateEnabled = !empty(self::$quoteSettings) &&
         (self::$quoteSettings['always_quote_lift_gate_delivery'] || self::$quoteSettings['offer_lift_gate_delivery']) ||
         (self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
-        self::$insideDeliveryAsOption = !empty(self::$quoteSettings) &&
-        self::$quoteSettings['inside_delivery_as_option'] ? true : false;
+        self::$insideDeliveryAsOption = !empty(self::$quoteSettings['inside_delivery_as_option']) && self::$quoteSettings['inside_delivery_as_option'];
 
         $holdAtTerminal = (isset(self::$quoteSettings['hold_at_terminal']) && self::$quoteSettings['hold_at_terminal']) ||
             (isset(self::$quoteSettings['randl_standard_service_htm']) && self::$quoteSettings['randl_standard_service_htm']) ||

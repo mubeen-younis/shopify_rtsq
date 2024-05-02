@@ -584,6 +584,11 @@ class QuoteController extends Controller
      */
     public function setAddressResidentialSettingsAndResFlag($installedProviders)
     {
+        if (is_countable($installedProviders) && count($installedProviders) < 1) {
+            $this->isDestResidential = $this->autoResidential = false;
+            return null;
+        }
+
         $this->isDestResidential = false;
         $residentialSettings = ResidentialSettings::getSettings($this->shopId);
         if (blank($residentialSettings)) {

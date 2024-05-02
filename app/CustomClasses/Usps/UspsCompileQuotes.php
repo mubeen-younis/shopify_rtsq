@@ -37,7 +37,6 @@ class UspsCompileQuotes extends SmallCompileQuotes
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
         foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is ltl and items are not in multi-packaging then setting request
             $isItemMultiPacked = collect($itemDetails['items'])->filter(function ($item) {
                 return data_get($item, 'item_ship_as') == 2;
 

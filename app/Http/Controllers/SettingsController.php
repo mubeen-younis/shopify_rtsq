@@ -159,4 +159,36 @@ class SettingsController extends Controller
 
     }
 
+    /**
+     * @return string
+     */
+    public function moveRANDLPolarisWeightThresSett()
+    {
+        $randlAndPolarSettings = optional(InstalledProviders::join('providers', 'providers.id', 'installed_providers.provider_id')
+            ->join('quote_settings', 'quote_settings.installed_provider_id', 'installed_providers.id')
+            ->whereIn('providers.route', ['RANDL', 'Polaris'])
+            ->select('store_id', 'route', 'settings')
+            ->get())->toArray();
+
+        foreach ($randlAndPolarSettings as $randlAndPolarSetting) {
+            $storeID = $randlAndPolarSetting['store_id'];
+
+            if (StoreGlobalSettings::where('store_id', $storeID)->exists()) {
+                continue;
+            }
+
+            $setting = jsonDecode($randlAndPolarSetting['settings'], true);
+            if (empty($setting['weight_threshold_limit']) || ($setting['weight_threshold_limit'] == 150)) {
+                continue;
+            }
+
+            $toSaveSetting['weight_threshold_limit'] = $setting['weight_threshold_limit'];
+            $toSaveSetting['suppress_parcel'] = 1;
+            StoreGlobalSettings::saveThresholdSettings($toSaveSetting, $storeID);
+        }
+
+        return "Successfully moved";
+    }
+
+
 }

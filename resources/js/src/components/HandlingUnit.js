@@ -102,6 +102,21 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
                     SLUGS.POLARIS_SLUG,
                     SLUGS.ABFFreight_SLUG,
                     SLUGS.SAIA_SLUG,
+                    SLUGS.FEDEX_SLUG,
+                    SLUGS.GC_SLUG,
+                    SLUGS.CDN_SLUG,
+                    SLUGS.ESTES_SLUG,
+                    SLUGS.DAYLIGHT_SLUG,
+                    SLUGS.TQL_SLUG,
+                    SLUGS.FREIGHTQUOTE_SLUG,
+                    SLUGS.REDHAWK_SLUG,
+                    SLUGS.ECHO_SLUG,
+                    SLUGS.PRIORITY_SLUG,
+                    SLUGS.FREIGHTQUOTE_CHR_SLUG,
+                    SLUGS.XPO_SLUG,
+                    SLUGS.CENTRAL_TRANSPORT_SLUG,
+                    SLUGS.ODFL_SLUG,
+                    SLUGS.UNISHIPPERS_LTL_SLUG,
                 ].includes(slug) && (
                     <Layout.AnnotatedSection title="Weight threshold (lbs)">
                         <Card.Section>

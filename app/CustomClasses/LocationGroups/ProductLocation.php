@@ -148,7 +148,7 @@ class ProductLocation
             $groupedItems[$locID]['location_info']['product_markup'] = ProvidersHelperTrait::addProductLevelMarkup($itemDetails['items']);
 
         }
-        
+
 
         return [
             'groupedItems' => $groupedItems,
@@ -387,8 +387,8 @@ class ProductLocation
                 return false;
             }
 
-
-            if ((isset(self::$weightThresholdSettings['suppress_parcel']) && self::$weightThresholdSettings['suppress_parcel'] == 1) &&
+          //Suppress parcel 2 means, we need to suppress parcel rates as the customer selected it on quote settings
+            if ((isset(self::$weightThresholdSettings['suppress_parcel']) && self::$weightThresholdSettings['suppress_parcel'] == 2) &&
                 $shipmentWeight >= $weightThreshold
             ) {
                 return true;

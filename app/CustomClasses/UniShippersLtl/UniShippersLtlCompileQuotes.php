@@ -38,8 +38,8 @@ class UniShippersLtlCompileQuotes extends LtlCompileQuotes
         self::$provRequestArray = [];
 
         foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is ltl then setting request
-            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails)) {
+            // Checking if shipment is ltl or fall in weight threshold then setting the request
+            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails, self::$weightThresholdSettings['weight_threshold_limit'] ?? null)) {
                 continue;
             }
 
