@@ -8,6 +8,7 @@ import {
     Button,
     Thumbnail,
     Spinner,
+    Checkbox,
 } from "@shopify/polaris";
 import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
 import { dispatchAlert } from "./../../../Actions/Locations";
@@ -20,6 +21,7 @@ function ConnectionSettinngs() {
         uniship_client_secret: "",
         uniship_username: "",
         uniship_password: "",
+        uniship_nmfc_required: false,
     });
     const [loaderId, setLoaderId] = useState();
     const submitHandler = useSubmit();
@@ -142,6 +144,17 @@ function ConnectionSettinngs() {
                             })
                         }
                         label="Password"
+                    />
+
+                    <Checkbox
+                        label="My account requires NMFC numbers"
+                        checked={settingsState?.uniship_nmfc_required}
+                        onChange={(checked) =>
+                            setSettingsState({
+                                ...settingsState,
+                                uniship_nmfc_required: checked,
+                            })
+                        }
                     />
 
                     <FormLayout.Group>
