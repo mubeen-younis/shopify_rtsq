@@ -44,6 +44,32 @@ export const markups = {
     FEDEX_GROUND_INT_mark: "",
 };
 
+export const labels_as = {
+    GROUND_HOME_DELIVERY_label: "",
+    HOME_DELIVERY_DATE_CERTAIN_label: "",
+    HOME_DELIVERY_EVENING_label: "",
+    HOME_DELIVERY_APPOINTMENT_label: "",
+    FEDEX_GROUND_label: "",
+    FEDEX_EXPRESS_SAVER_label: "",
+    FEDEX_2_DAY_label: "",
+    FEDEX_2_DAY_AM_label: "",
+    STANDARD_OVERNIGHT_label: "",
+    PRIORITY_OVERNIGHT_label: "",
+    FIRST_OVERNIGHT_label: "",
+    SMART_POST_label: "",
+    INTERNATIONAL_DISTRIBUTION_FREIGHT_INT_label: "",
+    INTERNATIONAL_ECONOMY_INT_label: "",
+    INTERNATIONAL_ECONOMY_DISTRIBUTION_INT_label: "",
+    INTERNATIONAL_ECONOMY_FREIGHT_INT_label: "",
+    INTERNATIONAL_FIRST_INT_label: "",
+    INTERNATIONAL_PRIORITY_INT_label: "",
+    INTERNATIONAL_PRIORITY_DISTRIBUTION_INT_label: "",
+    INTERNATIONAL_PRIORITY_FREIGHT_INT_label: "",
+    PRIORITY_OVERNIGHT_INT_label: "",
+    STANDARD_OVERNIGHT_INT_label: "",
+    FEDEX_GROUND_INT_label: "",
+};
+
 const initialSettings = {
     services: {
         domestic: {},
@@ -51,6 +77,7 @@ const initialSettings = {
         international: {},
     },
     markups,
+    labels_as,
     international_service_description: "",
     delivery_estimate_options: 1,
     order_cut_off_time: "",
@@ -79,54 +106,6 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
 
         setLoadState(true);
     }, [setQuoteSettingsState]);
-
-    const weekDaysMarkup = useCallback(
-        () =>
-            ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].map(
-                (day, i) => (
-                    <Checkbox
-                        label={day}
-                        checked={
-                            (state.week_days &&
-                                state?.week_days.includes(i + 1)) ||
-                            false
-                        }
-                        onChange={(checked) => {
-                            const wd = state?.week_days;
-                            const dayIndex = wd.indexOf(i + 1);
-
-                            if (dayIndex < 0 && checked) {
-                                wd.push(i + 1);
-                            }
-
-                            if (dayIndex >= 0 && !checked) {
-                                wd.splice(dayIndex, 1);
-                            }
-
-                            setQuoteSettingsState((prevState) => ({
-                                ...prevState,
-                                week_days: wd.sort(),
-                                all_week_days_select:
-                                    wd?.length === 5 ? true : false,
-                            }));
-                        }}
-                    />
-                )
-            ),
-        [setQuoteSettingsState, state.week_days]
-    );
-
-    const selectAllWeekDays = useCallback(
-        (checked) => {
-            handleChange(checked, "all_week_days_select");
-
-            setQuoteSettingsState((prevState) => ({
-                ...prevState,
-                week_days: checked ? [1, 2, 3, 4, 5] : [],
-            }));
-        },
-        [handleChange, setQuoteSettingsState]
-    );
 
     return (
         loadState && (
