@@ -23,7 +23,7 @@ pipelines:
 
 
 
-    carrier-time-limit:
+    weight-threshold:
       - step:
           caches:
             - composer
