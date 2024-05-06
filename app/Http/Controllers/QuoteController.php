@@ -626,10 +626,13 @@ class QuoteController extends Controller
     {
         try {
             if ($this->destination['country'] == "US") {
+                if (is_countable($this->installedProviders) && count($this->installedProviders) < 1) {
+                    return false;
+                }
 
                 $smartStreetObj = new CheckAddress();
                 $arrangedAddress = $smartStreetObj->setAddress($this->destination['address1'],
-                    $this->destination['city'], $this->destination['province'], $this->destination['postal_code']);
+                    $this->destination['city'], $this->destination['province'], $this->destination['postal_code'],$this->destination['address2'] ?? "");
 
                 [$type, $zipTypePOBox] = $smartStreetObj->validateAddress($arrangedAddress);
                 return $zipTypePOBox;

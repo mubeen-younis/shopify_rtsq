@@ -11,38 +11,41 @@ use Illuminate\Support\Facades\Log;
 class CheckAddress
 {
 
-    public function setAddress($streetAddress, $city, $state, $zip)
+    /**
+     * @param $streetAddress
+     * @param $city
+     * @param $state
+     * @param $zip
+     * @param $suiteAddress
+     * @return string
+     */
+    public function setAddress($streetAddress, $city, $state, $zip, $suiteAddress = '')
     {
         $error = '';
         if (($streetAddress != '') && ($zip != '')) {
-            /*     if (preg_match("/^[A-z0-9 ]+$/", $streetAddress) != 1) {
-                     //$error[] = 'Invalid Street Addres';
 
-                     $error = '0';
-                 }*/
             if (preg_match("/^[0-9]{5,5}([- ]?[0-9]{4,4})?$/", $zip) != 1) {
                 //$error = 'Invalid Zip Code';
                 $error = '0';
             }
             // Check USA States
             if (preg_match("/^(A[LKSZRAP]|C[AOT]|D[EC]|F[LM]|G[AU]|HI|I[ADL N]|K[SY]|LA|M[ADEHINOPST]|N[CDEHJMVY]|O[HKR]|P[ARW]|RI|S[CD] |T[NX]|UT|V[AIT]|W[AIVY])$/", $state) != 1) {
-                //echo "Invalid State";
+
                 $state = '';
             }
             if (preg_match("/^[a-z- ]+$/i", $city) != 1) {
-                //echo "Invalid City Name";
                 $city = '';
             }
         } else {
-            //$error[] = 'Please must Provide Street Address and Zip Code';
+
             $error = '0';
         }
-        if ($error != '0') {
-            $address = $streetAddress . ' ' . $city . ' ' . $state . ' ' . $zip;
 
-            return $address;
+        if ($error != '0') {
+            $suiteAddress = !empty($suiteAddress) ? ' ' . $suiteAddress : $suiteAddress;
+            return $streetAddress . $suiteAddress . ' ' . $city . ' ' . $state . ' ' . $zip;
         } else {
-            return $error;
+            return '';
         }
     }
     //Provide Street Address with zip code //Pattern: '123 Main St 52001'
@@ -50,6 +53,10 @@ class CheckAddress
     public function validateAddress($address)
     {
         try {
+
+            if ($address == '') {
+                return ['n', false];
+            }
             /*
             @Address: //Provide Street Address with zip code //Pattern: '123 Main St 52001'
 
@@ -91,7 +98,14 @@ class CheckAddress
                 if (isset($data[0]['metadata']['rdi']) && $data[0]['metadata']['rdi'] == 'Commercial') {
                     //Address is Commercial
                     $res = 'c';
-                } elseif (isset($data[0]['metadata']['rdi']) && $data[0]['metadata']['rdi'] == 'Residential') {
+                } elseif (isset($data[0]['metadata']['rdi']) && $data[0]['metadata']['rdi'] == 'Residential' &&
+                    /*
+                     * Date 29-Apr,24
+                     * Added below conditions due to further confirm residential address
+                     * Initally it was added in Woo then BigCommerce
+                     * */
+                    (isset($data[0]['analysis']['dpv_match_code']) && $data[0]['analysis']['dpv_match_code'] == 'Y') &&
+                    (isset($data[0]['analysis']['active']) && $data[0]['analysis']['active'] == 'Y')) {
                     //Address is Residential
                     $res = 'r';
                 }
