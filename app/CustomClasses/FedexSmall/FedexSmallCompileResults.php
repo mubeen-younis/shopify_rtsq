@@ -217,7 +217,11 @@ class FedexSmallCompileResults extends FedexSmall
                 }
                 $nameCond['type'] = $params['req_type'];
                 $serviceName = $this->fedexSmallServiceNames($serviceDetail->ServiceType, $nameCond);
-                //$price = $this->checkPrice($price);
+                /*May 6,2024,
+                Ticket#2666001530
+                Adds FedEx custom labels functionality
+                */
+                $serviceName = $this->getCarrierServiceLabel($serviceDetail->ServiceType, $serviceName);
                 $transitDate = $this->getDeliveryEstimates($serviceDetail);
                 /**
                  * Set the description line for the international services
@@ -334,6 +338,23 @@ class FedexSmallCompileResults extends FedexSmall
         $index = $code . $type;
         $markupFee = $markup[$index] ?? 0;
         return $markupFee;
+    }
+
+
+    /**
+     * @param $code
+     * @param $serviceName
+     * @return mixed
+     */
+    public function getCarrierServiceLabel($code, $serviceName)
+    {
+        try {
+            $serviceLabelIndexName = $this->isShipmentInternational ? $code . '_INT_label' : $code . '_label';
+            return !empty($this->quoteSettings['labels_as'][$serviceLabelIndexName]) ? $this->quoteSettings['labels_as'][$serviceLabelIndexName] : $serviceName;
+        } catch (\Exception|\Throwable $exception) {
+            return $serviceName;
+        }
+
     }
 
 
