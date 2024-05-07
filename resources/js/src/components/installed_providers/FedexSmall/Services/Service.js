@@ -151,7 +151,10 @@ const Service = ({
                 {/* Added this for label as field for FedEx Small */}
                 <Stack>
                     <Stack.Item>
-                        <div style={styleForLabelsAsField}>
+                        <div
+                            style={styleForLabelsAsField}
+                            className="add-space-above-field"
+                        >
                             <TextField
                                 helpText={helpText}
                                 placeholder={placeholder}
