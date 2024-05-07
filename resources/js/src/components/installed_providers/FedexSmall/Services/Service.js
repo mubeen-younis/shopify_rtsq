@@ -7,7 +7,7 @@ const helpText = "Markup (e.g Currency 1.00 or percentage 5%)",
     placeholder = "Markup",
     labelsAsHelpText =
         "Service name displays by default. Enter an alternative if you prefer something different",
-    styleForLabelsAsField = { maxWidth: "286px" };
+    styleForLabelsAsField = { maxWidth: "290px" };
 
 const Service = ({
     services,
@@ -112,20 +112,29 @@ const Service = ({
         return services.map(({ label, index, markup, labels_as }) => (
             <>
                 <Stack key={label}>
-                    <Stack.Item fill>
-                        <TextField
-                            label={label}
-                            helpText={helpText}
-                            placeholder={placeholder}
-                            maxLength={5}
-                            value={
-                                (state.markups && state?.markups[markup]) || ""
-                            }
-                            onChange={(value) =>
-                                handleStateChange(markup, value, true)
-                            }
-                        />
+                    <Stack.Item>
+                        <div style={styleForLabelsAsField}>
+                            <TextField
+                                label={label}
+                                helpText={labelsAsHelpText}
+                                placeholder="Label as"
+                                value={
+                                    (state?.labels_as &&
+                                        state?.labels_as[labels_as]) ||
+                                    ""
+                                }
+                                onChange={(value) =>
+                                    handleStateChange(
+                                        labels_as,
+                                        value,
+                                        false,
+                                        true
+                                    )
+                                }
+                            />
+                        </div>
                     </Stack.Item>
+
                     <Checkbox
                         checked={
                             (state.services &&
@@ -144,21 +153,15 @@ const Service = ({
                     <Stack.Item>
                         <div style={styleForLabelsAsField}>
                             <TextField
-                                helpText={labelsAsHelpText}
-                                placeholder="Label as"
-                                maxLength={50}
+                                helpText={helpText}
+                                placeholder={placeholder}
+                                maxLength={5}
                                 value={
-                                    (state?.labels_as &&
-                                        state?.labels_as[labels_as]) ||
+                                    (state.markups && state?.markups[markup]) ||
                                     ""
                                 }
                                 onChange={(value) =>
-                                    handleStateChange(
-                                        labels_as,
-                                        value,
-                                        false,
-                                        true
-                                    )
+                                    handleStateChange(markup, value, true)
                                 }
                             />
                         </div>
