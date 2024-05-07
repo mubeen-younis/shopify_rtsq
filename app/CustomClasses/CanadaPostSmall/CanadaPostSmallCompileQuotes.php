@@ -36,7 +36,7 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
      * @param settings array of settings for the carrier
      * @param objectData
      *
-     * @return an array of arrays.
+     * @return array array of arrays.
      */
     public function getQuotesRequestArray($settings, $objectData)
     {
@@ -44,7 +44,6 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         $originWithItems = $objectData['originWithItems'] ?? [];
 
         foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is ltl then setting request
             if (!$itemDetails['is_shipment_parcel']) {
                 continue;
             }
@@ -286,7 +285,7 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
 
         return $accessorials;
     }
-    
+
     /**
      * @param $state
      * @return string

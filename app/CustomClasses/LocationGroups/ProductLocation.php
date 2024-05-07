@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Log;
 class ProductLocation
 {
     public static $warehouseHazardous = false;
+    public static $weightThresholdSettings = [];
 
     /**
      * @param $objectData
@@ -31,8 +32,8 @@ class ProductLocation
         $shopId = $objectData['shopId'];
         $shop = $objectData['shop'];
         $items = $objectData['items'];
+        self::$weightThresholdSettings = $objectData['storeGlobalSettings']['weightThresholdSettings'] ?? [];
         $destination = (object)$objectData['destination'];
-
 
         $items = self::attachTagsWithItems($items, $shop);
 
@@ -47,8 +48,10 @@ class ProductLocation
             $productSettings = optional(collect(ProductSettings::getProductVariant($item['product_id'], $item['variant_id']))->except(['created_at',
                 'updated_at', 'store_id', 'name']))->toArray();
 
-            if (blank($productSettings)) {
-                continue;
+            if (empty($productSettings) ||
+                (isset($productSettings['weight']) && empty($productSettings['weight']))) {
+                return ['groupedItems' => [],
+                    'freeShipAppliedOnAnyProd' => $freeShipAppliedOnAnyProd];
             }
 
             $additionalSettings = jsonDecode($productSettings['settings'], true);
@@ -130,20 +133,22 @@ class ProductLocation
 // Checking if Ltl Item Exists IN SHipment then treating whole shipment as ltl
         foreach ($groupedItems as $locID => $itemDetails) {
 
+            $groupedItems[$locID]['is_ltl'] = 0;
+            $groupedItems[$locID]['is_shipment_parcel'] = 0;
+
             if (self::checkLtlItemExists($itemDetails['items'])) {
                 $groupedItems[$locID]['is_ltl'] = 1;
-                $groupedItems[$locID]['is_shipment_parcel'] = 0;
+            } else if (self::weightThresholdSuppressParcel($itemDetails['items'])) {
+                $groupedItems[$locID]['is_ltl'] = 1;
             } else {
-                $groupedItems[$locID]['is_ltl'] = 0;
                 $groupedItems[$locID]['is_shipment_parcel'] = 1;
-
             }
 
             // Combining shipments product markups wo we can add later
             $groupedItems[$locID]['location_info']['product_markup'] = ProvidersHelperTrait::addProductLevelMarkup($itemDetails['items']);
 
-
         }
+
 
         return [
             'groupedItems' => $groupedItems,
@@ -363,6 +368,51 @@ class ProductLocation
     {
 
         return collect($itemDetails)->contains('quote_as_ltl', 1);
+    }
+
+    /**
+     * @param $items
+     * @return bool
+     */
+    public static function weightThresholdSuppressParcel($items): bool
+    {
+        try {
+            if (empty(self::$weightThresholdSettings)) {
+                return false;
+            }
+
+            $shipmentWeight = self::getItemsCombinedWeight($items);
+            $weightThreshold = self::$weightThresholdSettings['weight_threshold_limit'] ?? null;
+            if (empty($shipmentWeight) || empty($weightThreshold)) {
+                return false;
+            }
+
+          //Suppress parcel 2 means, we need to suppress parcel rates as the customer selected it on quote settings
+            if ((isset(self::$weightThresholdSettings['suppress_parcel']) && self::$weightThresholdSettings['suppress_parcel'] == 2) &&
+                $shipmentWeight >= $weightThreshold
+            ) {
+                return true;
+            }
+
+            return false;
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on calculating weight threshold ' . jsonEncode(getExceptionLogArr($exception)));
+            return false;
+        }
+
+    }
+
+    /**
+     * @param $items
+     * @return float
+     */
+    public static function getItemsCombinedWeight($items)
+    {
+        $shipmentWeight = 0;
+        foreach ($items as $item) {
+            $shipmentWeight += $item['weight'] * $item['quantity'];
+        }
+        return (float)$shipmentWeight;
     }
 
 

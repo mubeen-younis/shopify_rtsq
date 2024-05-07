@@ -40,7 +40,6 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
         foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is ltl then setting request
             if (!$itemDetails['is_shipment_parcel']) {
                 continue;
             }

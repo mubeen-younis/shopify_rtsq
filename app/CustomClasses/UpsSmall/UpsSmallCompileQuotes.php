@@ -39,7 +39,7 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
         foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is ltl then setting request
+            // Checking if shipment is parcel then setting the request
             if (!$itemDetails['is_shipment_parcel']) {
                 continue;
             }
@@ -117,7 +117,7 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
         // Added this block of code for cutoff time and delivery estimates functionality
         //Setting Cut off details for LTL Carriers
         $requestData = self::setCutOffDetailsForSmall($itemsArr, $requestData);
-        
+
         $activeServices = self::getActiveServices($requestData);
         $requestData = array_merge($requestData, $activeServices);
         Log::info('UPS Small request data before http build' . jsonEncode($requestData));

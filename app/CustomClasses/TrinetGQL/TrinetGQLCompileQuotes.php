@@ -44,7 +44,7 @@ class TrinetGQLCompileQuotes extends SmallCompileQuotes
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
         foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is ltl then setting request
+            // Checking if shipment is ltl or fall in weight threshold then setting the request
             if (!$itemDetails['is_shipment_parcel']) {
                 continue;
             }

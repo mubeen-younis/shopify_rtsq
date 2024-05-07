@@ -27,8 +27,8 @@ class XPOCompileQuotes extends LtlCompileQuotes
         $originWithItems = $objectData['originWithItems'] ?? [];
         $quoteSettings = jsonDecode($settings['quote_settings'], true);
         foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is ltl then setting request
-            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails, $quoteSettings['weight_threshold_limit'] ?? "")) {
+            // Checking if shipment is ltl or fall in weight threshold then setting the request
+            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails, self::$weightThresholdSettings['weight_threshold_limit'] ?? null)) {
                 continue;
             }
             self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
@@ -153,6 +153,7 @@ class XPOCompileQuotes extends LtlCompileQuotes
         foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
             $boxDetail = $box['pallet_data'];
             $packedItemsInBoxes[$key]['lineItemQuantity'] = 1;
+            $packedItemsInBoxes[$key]['lineItemPalletFlag'] = 1;
             $packedItemsInBoxes[$key]['lineItemClass'] = '';
             $packedItemsInBoxes[$key]['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
             $packedItemsInBoxes[$key]['lineItemWidth'] = $boxDetail['w'] ?? '';

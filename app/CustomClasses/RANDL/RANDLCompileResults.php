@@ -675,23 +675,29 @@ class RANDLCompileResults extends RANDL
      */
     public function skipService($code, $settings)
     {
-        $skip = false;
-        switch ($code) {
-            case 'STD':
-                $skip = $settings['randl_standard_service'] != 1;
-                break;
-            case 'GSDS':
-                $skip = $settings['randl_guaranteed_pm'] != 1;
-                break;
-            case 'GSAM':
-                $skip = $settings['randl_guaranteed_am'] != 1;
-                break;
-            case 'GSHW':
-                $skip = $settings['randl_hourly_window'] != 1;
-                break;
+        try {
+            $skip = false;
+            switch ($code) {
+                case 'STD':
+                    $skip = $settings['randl_standard_service'] != 1;
+                    break;
+                case 'GSDS':
+                    $skip = $settings['randl_guaranteed_pm'] != 1;
+                    break;
+                case 'GSAM':
+                    $skip = $settings['randl_guaranteed_am'] != 1;
+                    break;
+                case 'GSHW':
+                    $skip = $settings['randl_hourly_window'] != 1;
+                    break;
+            }
+
+            return $skip;
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on skipping service RANDL ' . jsonEncode(getExceptionLogArr($exception)));
+            return true;
         }
 
-        return $skip;
     }
 
     /**

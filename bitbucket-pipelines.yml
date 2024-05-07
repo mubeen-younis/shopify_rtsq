@@ -23,7 +23,7 @@ pipelines:
 
 
 
-    residential-detect-no-provider:
+    weight-threshold:
       - step:
           caches:
             - composer

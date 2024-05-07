@@ -30,8 +30,8 @@ class SaiaCompileQuotes extends LtlCompileQuotes
         $originWithItems = $objectData['originWithItems'] ?? [];
         self::$provRequestArray = [];
         foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is ltl then setting request
-            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails)) {
+            // Checking if shipment is ltl or fall in weight threshold then setting the request
+            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails, self::$weightThresholdSettings['weight_threshold_limit'] ?? null)) {
                 continue;
             }
             self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
@@ -151,6 +151,7 @@ class SaiaCompileQuotes extends LtlCompileQuotes
         foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
             $boxDetail = $box['pallet_data'];
             $packedItemsInBoxes[$key]['piecesOfLineItem'] = 1;
+            $packedItemsInBoxes[$key]['lineItemPalletFlag'] = 1;
             $packedItemsInBoxes[$key]['lineItemDescription'] = '';
             $packedItemsInBoxes[$key]['lineItemClass'] = '';
             $packedItemsInBoxes[$key]['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
