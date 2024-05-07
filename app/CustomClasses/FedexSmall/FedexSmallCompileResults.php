@@ -349,6 +349,7 @@ class FedexSmallCompileResults extends FedexSmall
     public function getCarrierServiceLabel($code, $serviceName)
     {
         try {
+            Log::info('Code : ' . $code . ' :Service Name : ' . $serviceName . ' Quote settings ' . jsonEncode($this->quoteSettings));
             $serviceLabelIndexName = $this->isShipmentInternational ? $code . '_INT_label' : $code . '_label';
             return !empty($this->quoteSettings['labels_as'][$serviceLabelIndexName]) ? $this->quoteSettings['labels_as'][$serviceLabelIndexName] : $serviceName;
         } catch (\Exception|\Throwable $exception) {
