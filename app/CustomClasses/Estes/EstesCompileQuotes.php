@@ -170,6 +170,7 @@ class EstesCompileQuotes extends LtlCompileQuotes
         foreach (self::$itemsPalletPackaging[$locId]['boxes'] as $key => $box) {
             $boxDetail = $box['pallet_data'];
             $packedItemsInBoxes[$key]['piecesOfLineItem'] = 1;
+            $packedItemsInBoxes[$key]['lineItemPalletFlag'] = 1;
             $packedItemsInBoxes[$key]['lineItemPieceType'] = '';
             $packedItemsInBoxes[$key]['lineItemClass'] = '';
             $packedItemsInBoxes[$key]['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
