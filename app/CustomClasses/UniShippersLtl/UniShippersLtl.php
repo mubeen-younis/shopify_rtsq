@@ -92,6 +92,20 @@ class UniShippersLtl extends CarrierProviders
 
     }
 
+    /**
+     * @param $connectionSettings
+     * @param $requestData
+     * @return mixed
+     */
+    public static function addNMFCRequiredCheck($connectionSettings, $requestData)
+    {
+        if (isset($connectionSettings['uniship_nmfc_required']) && $connectionSettings['uniship_nmfc_required']) {
+            $requestData['isNMFCNumberEnabled'] = '1';
+        }
+        return $requestData;
+
+    }
+
 
     /**
      * @return array

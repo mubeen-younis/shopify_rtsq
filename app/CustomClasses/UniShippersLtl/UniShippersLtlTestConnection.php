@@ -83,6 +83,9 @@ class UniShippersLtlTestConnection
             'speed_freight_password' => $params['uniship_password'] ?? '',
         );
 
+        //Adding NMFC number required check in request
+        $data = UniShippersLtl::addNMFCRequiredCheck($params, $data);
+
         // convert array to build query
         $requestData = http_build_query($data);
 

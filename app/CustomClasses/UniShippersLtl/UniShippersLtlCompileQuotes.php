@@ -76,7 +76,6 @@ class UniShippersLtlCompileQuotes extends LtlCompileQuotes
             'requestFromUnishippersLTL' => '1',
 
 
-
             // ------------ Carrier Credentials -------------
             'clientId' => $connectionSettings['client_id'] ?? '',
             'clientSecret' => $connectionSettings['uniship_client_secret'] ?? '',
@@ -100,6 +99,9 @@ class UniShippersLtlCompileQuotes extends LtlCompileQuotes
             'speed_freight_lift_gate_delivery' => self::$isLiftgateEnabled ? 'Y' : 'N',
             'speed_freight_lift_inside_delivery' => self::$insideDeliveryAsOption ? 'Y' : 'N',
         ];
+
+        //Adding NMFC number required check in request
+        $requestData = UniShippersLtl::addNMFCRequiredCheck($connectionSettings, $requestData);
 
         //Setting Commodity Details
         $requestData = array_merge($requestData, self::getCommodityDetails($itemsArr, $locId));
