@@ -440,27 +440,23 @@ class Boxing
                     $this->setOwnPackagedItem($item, $locId, 'weight_based', $canadaPostRequest);
                 } else {
                     /*
-                     * If item ship as ==0
-                     * Means ON product settings customer havent selected item
-                     * as ship own package or ship as multi pacakage
-                     * Added a new change for ticket#
-                     * */
-                    if ($item['item_ship_as'] == 0 || $item['item_ship_as'] == 3) {
+                     * If item ship as ==1
+                     * Means ON product settings customer have selected item as own package
+                     */
+                    if ($item['item_ship_as'] == 1) {
+                        $this->setOwnPackagedItem($item, $locId, '', $canadaPostRequest);
+
+                    } elseif ($item['item_ship_as'] == 2) {
+                        /*
+                        * If item ship as ==2
+                        * Means ON product settings customer have selected item as multi package
+                        */
+                        $this->setMultiPackagedItem($item, $locId, $canadaPostRequest);
+                    } else {
                         $productSettingsId = $item['id'];
                         $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
-                        /*
-                    * If item ship as ==1
-                    * Means ON product settings customer have selected item as own package
-                        */
-                    } elseif ($item['item_ship_as'] == 1) {
-                        $this->setOwnPackagedItem($item, $locId, '', $canadaPostRequest);
-                        /*
-                   * If item ship as ==2
-                   * Means ON product settings customer have selected item as multi package
-                       */
-                    } elseif ($item['item_ship_as'] == 2) {
-                        $this->setMultiPackagedItem($item, $locId, $canadaPostRequest);
                     }
+
 
                 }
             }
@@ -550,7 +546,7 @@ class Boxing
         $sbsItem['d'] = $item['length'] ?? '';
         $sbsItem['w'] = $item['width'] ?? '';
         $sbsItem['q'] = $item['quantity'] ?? '';
-        $sbsItem['vr'] = $item['allow_vertically'] ?? 0;
+        $sbsItem['vr'] = isset($item['item_ship_as']) && $item['item_ship_as'] == 4;
         return $sbsItem;
 
     }
@@ -750,8 +746,7 @@ class Boxing
     }
 
 
-    public
-    function arrayFormatOf3dBinResponse($boxDetail = [], $itemDetail = [])
+    public function arrayFormatOf3dBinResponse($boxDetail = [], $itemDetail = [])
     {
         $arr = array(
             "bin_data" => array(

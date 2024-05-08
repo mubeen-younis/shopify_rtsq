@@ -45,8 +45,17 @@ class BoxSizes extends Model
     {
         $boxes = self::where('store_id', $storeId)
             ->where('product_id', null);
-        $boxes->select('box_sizes.id', 'box_sizes.name as nickname', 'box_sizes.length', 'box_sizes.width', 'box_sizes.height',
-            'box_sizes.max_weight', 'box_sizes.box_weight', 'box_sizes.fee as box_fee ', 'box_sizes.available');
+        $boxes->select(
+            'box_sizes.id',
+            'box_sizes.name as nickname',
+            'box_sizes.length',
+            'box_sizes.width',
+            'box_sizes.height',
+            'box_sizes.max_weight',
+            'box_sizes.box_weight',
+            'box_sizes.fee as box_fee ',
+            'box_sizes.available'
+        );
         switch ($type) {
             case "fedex":
                 $boxes->join('boxes_type', 'boxes_type.id', 'box_sizes.box_type_id')
@@ -65,8 +74,12 @@ class BoxSizes extends Model
 
     public static function getAvailableBoxesOfStore($storeId)
     {
-        return optional(self::where(['store_id' => $storeId,
-            'product_id' => null, 'available' => 1, 'is_pallet' => 0])->get())->toArray() ?? [];
+        return optional(self::where([
+            'store_id' => $storeId,
+            'product_id' => null,
+            'available' => 1,
+            'is_pallet' => 0
+        ])->get())->toArray() ?? [];
     }
 
     /**
@@ -76,8 +89,12 @@ class BoxSizes extends Model
      */
     public static function getAvailablePalletsOfStore($storeId)
     {
-        return optional(self::where(['store_id' => $storeId,
-            'product_id' => null, 'available' => 1, 'is_pallet' => 1])->get())->toArray() ?? [];
+        return optional(self::where([
+            'store_id' => $storeId,
+            'product_id' => null,
+            'available' => 1,
+            'is_pallet' => 1
+        ])->get())->toArray() ?? [];
     }
 
 
@@ -117,21 +134,34 @@ class BoxSizes extends Model
         return optional(self::where(['product_id' => $productId, 'available' => 1])->get()->makeHidden(['id']))->toArray() ?? [];
     }
 
-    public static function getBoxesOfProductWithId($productId)
+    public static function getBoxesOfProductWithId($productId, $isPallet = false)
     {
-        return optional(self::where(['product_id' => $productId, 'available' => 1])->get())->toArray() ?? [];
+        return optional(self::where(['product_id' => $productId, 'available' => 1, 'is_pallet' => $isPallet])->get())->toArray() ?? [];
     }
 
     public static function getFedexSmallAvailableBoxes($storeId)
     {
         return self::join('boxes_type', 'boxes_type.id', 'box_sizes.box_type_id')
             ->join('providers', 'providers.id', 'boxes_type.provider_id')
-            ->where(['store_id' => $storeId,
-                'product_id' => null, 'available' => 1,
-                'providers.route' => Constant::FEDEX_SMALL_NAME])
-            ->select('box_sizes.id', 'box_sizes.fee', 'box_sizes.name', 'box_sizes.length', 'box_sizes.width', 'box_sizes.height',
-                'box_sizes.max_weight', 'box_sizes.box_weight', 'box_sizes.box_type_id'
-                , 'boxes_type.box_code')->get();
+            ->where([
+                'store_id' => $storeId,
+                'product_id' => null,
+                'available' => 1,
+                'providers.route' => Constant::FEDEX_SMALL_NAME
+            ])
+            ->select(
+                'box_sizes.id',
+                'box_sizes.fee',
+                'box_sizes.name',
+                'box_sizes.length',
+                'box_sizes.width',
+                'box_sizes.height',
+                'box_sizes.max_weight',
+                'box_sizes.box_weight',
+                'box_sizes.box_type_id'
+                ,
+                'boxes_type.box_code'
+            )->get();
     }
 
 
@@ -139,11 +169,25 @@ class BoxSizes extends Model
     {
         return self::leftjoin('boxes_type', 'boxes_type.id', 'box_sizes.box_type_id')
             ->leftjoin('providers', 'providers.id', 'boxes_type.provider_id')
-            ->where(['store_id' => $storeId,
-                'product_id' => null, 'available' => 1])
-            ->select('box_sizes.id', 'box_sizes.fee', 'box_sizes.name as nickname', 'box_sizes.length', 'box_sizes.width', 'box_sizes.height',
-                'box_sizes.max_weight', 'box_sizes.box_weight', 'box_sizes.box_type_id'
-                , 'boxes_type.box_code', 'boxes_type.name as box_type')->get();
+            ->where([
+                'store_id' => $storeId,
+                'product_id' => null,
+                'available' => 1
+            ])
+            ->select(
+                'box_sizes.id',
+                'box_sizes.fee',
+                'box_sizes.name as nickname',
+                'box_sizes.length',
+                'box_sizes.width',
+                'box_sizes.height',
+                'box_sizes.max_weight',
+                'box_sizes.box_weight',
+                'box_sizes.box_type_id'
+                ,
+                'boxes_type.box_code',
+                'boxes_type.name as box_type'
+            )->get();
     }
 
     /**
@@ -155,11 +199,26 @@ class BoxSizes extends Model
     {
         return self::leftjoin('boxes_type', 'boxes_type.id', 'box_sizes.box_type_id')
             ->leftjoin('providers', 'providers.id', 'boxes_type.provider_id')
-            ->where(['store_id' => $storeId,
-                'product_id' => null, 'available' => 1, 'box_type_id' => null])
-            ->select('box_sizes.id', 'box_sizes.fee', 'box_sizes.name as nickname', 'box_sizes.length', 'box_sizes.width', 'box_sizes.height',
-                'box_sizes.max_weight', 'box_sizes.box_weight', 'box_sizes.box_type_id'
-                , 'boxes_type.box_code', 'boxes_type.name as box_type')->get();
+            ->where([
+                'store_id' => $storeId,
+                'product_id' => null,
+                'available' => 1,
+                'box_type_id' => null
+            ])
+            ->select(
+                'box_sizes.id',
+                'box_sizes.fee',
+                'box_sizes.name as nickname',
+                'box_sizes.length',
+                'box_sizes.width',
+                'box_sizes.height',
+                'box_sizes.max_weight',
+                'box_sizes.box_weight',
+                'box_sizes.box_type_id'
+                ,
+                'boxes_type.box_code',
+                'boxes_type.name as box_type'
+            )->get();
     }
 
 
@@ -174,9 +233,9 @@ class BoxSizes extends Model
     }
 
 
-    public static function getBoxesFromProductSettingsId($prodSettingsId)
+    public static function getBoxesFromProductSettingsId($prodSettingsId, $isPallet = false)
     {
-        return optional(self::where('product_id', $prodSettingsId)->get())->toArray() ?? [];
+        return optional(self::where(['product_id' => $prodSettingsId, 'is_pallet' => $isPallet])->get())->toArray() ?? [];
     }
 
     public static function getBoxesFromProductSettingsVariantId($variantSettingsID)
@@ -200,20 +259,22 @@ class BoxSizes extends Model
             } else {
                 if ($isPallet) {
 
-                    if (self::where('name', trim($params['name']))
-                        ->where('store_id', $params['store_id'])
-                        ->where('is_pallet', 1)
-                        ->where('product_id', null)
-                        ->exists()
+                    if (
+                        self::where('name', trim($params['name']))
+                            ->where('store_id', $params['store_id'])
+                            ->where('is_pallet', 1)
+                            ->where('product_id', null)
+                            ->exists()
                     ) {
                         return arrayOfResponse(true, $messageType . ' nickname already exists');
                     }
                 } else {
-                    if (self::where('name', trim($params['name']))
-                        ->where('store_id', $params['store_id'])
-                        ->where('is_pallet', 0)
-                        ->where('product_id', null)
-                        ->exists()
+                    if (
+                        self::where('name', trim($params['name']))
+                            ->where('store_id', $params['store_id'])
+                            ->where('is_pallet', 0)
+                            ->where('product_id', null)
+                            ->exists()
                     ) {
                         return arrayOfResponse(true, $messageType . ' nickname already exists');
                     }

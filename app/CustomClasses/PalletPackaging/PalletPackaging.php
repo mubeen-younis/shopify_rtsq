@@ -97,6 +97,7 @@ class PalletPackaging
     public function setPackagingRequest()
     {
         foreach ($this->originWithItems as $locId => $itemsDetail) {
+            //TODO: We may need to check weight threshold
             if ($itemsDetail['is_ltl'] == 1) {
                 $requestParams = $this->getPalletPackagingRequest($itemsDetail, $locId);
                 if (!blank($requestParams)) {
@@ -122,6 +123,7 @@ class PalletPackaging
         $request['params'] = $this->getCommonParmeters();
         $eligiblePallet = $this->getEligiblePalletUpdated($itemsDetail['items']);
         $items = $this->getItems($itemsDetail['items'], $locId, $eligiblePallet);
+
         if (empty($items)) {
             return [];
         }
@@ -152,19 +154,22 @@ class PalletPackaging
                 $this->setOwnPackagedItem($item, $locId, 'Not Packed');
             } else {
                 /*
-                 * If item ship as ==0
-                 * Means ON product settings customer haven't selected item
-                 * as ship own package or ship as multi package*/
-                if ($item['pallet_item_ship_as'] == 0) {
-                    $productSettingsId = $item['id'];
-                    $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
-                    /*
                 * If item ship as ==1
                 * Means ON product settings customer have selected item as own package
                     */
-                } elseif ($item['pallet_item_ship_as'] == 1) {
+                if ($item['pallet_item_ship_as'] == 1) {
                     $this->setOwnPackagedItem($item, $locId, 'Ship as own handling unit');
+                    /*
+              * If item ship as ==2
+              * Means ON product settings customer have selected item as multi package
+                  */
+                } elseif ($item['pallet_item_ship_as'] == 2) {
+                    $this->setMultiPackagedItem($item, $locId);
+                } else {
+                    $productSettingsId = $item['id'];
+                    $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
                 }
+
 
             }
         }
@@ -196,6 +201,37 @@ class PalletPackaging
         }
     }
 
+    public function setMultiPackagedItem($item, $locId)
+    {
+        $productBoxes = BoxSizes::getBoxesOfProductWithId($item['id'], true);
+
+        if (blank($productBoxes)) {
+            $this->finalBoxesForWs[$locId]['error'] = Constant::SEVERE_BOXING_ERROR;
+            $this->finalBoxesForWs[$locId]['message'] = 'No box defined for multi package product';
+            return null;
+        }
+
+        $itemDetail['length'] = $item['length'] ?? '';
+        $itemDetail['width'] = $item['width'] ?? '';
+        $itemDetail['height'] = $item['height'] ?? '';
+        $itemDetail['weight'] = $item['weight'] ?? '';
+        $itemDetail['id'] = $item['id'];
+        for ($i = 0; $i < $item['quantity']; $i++) {
+            foreach ($productBoxes as $box) {
+                $boxQuantity = $box['quantity'] ?? 1;
+                for ($z = 0; $z < $boxQuantity; $z++) {
+                    $boxDetail = ['length' => $box['length'] ?? '', 'width' => $box['width'] ?? '', 'height' => $box['height'] ?? '', 'weight' => $box['max_weight'] ?? 0, 'id' => $box['id'] ?? ''];
+                    $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
+
+                    $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
+                    $this->finalBoxesForWs[$locId]['unpacked'][] = $detail;
+
+                }
+
+            }
+        }
+    }
+
     /**
      * @param $item
      * @return array
@@ -208,7 +244,8 @@ class PalletPackaging
         $sbsItem['d'] = $item['length'] ?? '';
         $sbsItem['w'] = $item['width'] ?? '';
         $sbsItem['q'] = $item['quantity'] ?? '';
-        $sbsItem['vr'] = $item['pallet_allow_vertically'] ?? 0;
+        //4 means customer selected pallet to allow vertically on product settings
+        $sbsItem['vr'] = isset($item['pallet_item_ship_as']) && $item['pallet_item_ship_as'] == 4;
         return $sbsItem;
 
     }
