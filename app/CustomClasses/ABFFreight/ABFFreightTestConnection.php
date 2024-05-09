@@ -73,6 +73,7 @@ class ABFFreightTestConnection
             'carrier_mode' => 'test',
             'dont_auth' => '1',
             'id' => $params['id'] ?? '',
+            'dimWeightBaseAccount' => $params['weight_base_account'] ?? '0',
             'serverName' => $params['store_url'] ?? '',
             'senderCity' => 'fayetteville',
             'senderState' => 'GA',
