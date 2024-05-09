@@ -166,6 +166,7 @@ class UniShippersLtlCompileQuotes extends LtlCompileQuotes
 
 
             $packedItemsInBoxes['speed_freight_post_quantity_array'][$key] = 1;
+            $packedItemsInBoxes['lineItemPalletFlag'][$key] = 1;
             $packedItemsInBoxes['lineItemDescription'][$key] = '';
             $packedItemsInBoxes['speed_freight_class'][$key] = '';
 

@@ -191,7 +191,6 @@ class FedexSmallCompileResults extends FedexSmall
             $this->currency != $service->ShipmentRateDetail->TotalBaseCharge->Currency) {
             $this->currency = $service->ShipmentRateDetail->TotalBaseCharge->Currency;
         }
-        Log::info('Currency after fedex check ' . $this->currency);
 
         //  $skipService = false then we dont need to skip this service
         //  if there is no any error and we dont need to skip this service
@@ -217,7 +216,11 @@ class FedexSmallCompileResults extends FedexSmall
                 }
                 $nameCond['type'] = $params['req_type'];
                 $serviceName = $this->fedexSmallServiceNames($serviceDetail->ServiceType, $nameCond);
-                //$price = $this->checkPrice($price);
+                /*May 6,2024,
+                Ticket#2666001530
+                Adds FedEx custom labels functionality
+                */
+                $serviceName = $this->getCarrierServiceLabel($serviceDetail->ServiceType, $serviceName, $nameCond);
                 $transitDate = $this->getDeliveryEstimates($serviceDetail);
                 /**
                  * Set the description line for the international services
@@ -334,6 +337,27 @@ class FedexSmallCompileResults extends FedexSmall
         $index = $code . $type;
         $markupFee = $markup[$index] ?? 0;
         return $markupFee;
+    }
+
+
+    /**
+     * @param $code
+     * @param $serviceName
+     * @return mixed
+     */
+    public function getCarrierServiceLabel($code, $serviceName, $nameCond)
+    {
+        try {
+            Log::info('Code : ' . $code . ' :Service Name : ' . $serviceName . ' Quote settings ' . jsonEncode($this->quoteSettings));
+            $serviceLabelIndexName = $this->isShipmentInternational ? $code . '_INT_label' : $code . '_label';
+            if ($code == "GROUND_HOME_DELIVERY") {
+                $serviceLabelIndexName = $this->getHomeDeliveryServiceLabelAsIndex($nameCond['type'] ?? "");
+            }
+            return !empty($this->quoteSettings['labels_as'][$serviceLabelIndexName]) ? $this->quoteSettings['labels_as'][$serviceLabelIndexName] : $serviceName;
+        } catch (\Exception|\Throwable $exception) {
+            return $serviceName;
+        }
+
     }
 
 
@@ -510,6 +534,35 @@ class FedexSmallCompileResults extends FedexSmall
         }
 
         return $name;
+    }
+
+
+    /**
+     * There are multiple types for home delivery services,
+     * so we need to get the label based on the service type.
+     *
+     * @param $type
+     *
+     * @return string
+     */
+    public function getHomeDeliveryServiceLabelAsIndex($type): string
+    {
+        switch ($type) {
+            case 'date_certain':
+                $index = 'HOME_DELIVERY_DATE_CERTAIN_label'; // Home deliver premium service
+                break;
+            case 'evening':
+                $index = 'HOME_DELIVERY_EVENING_label'; // Home deliver premium service
+                break;
+            case 'appointment':
+                $index = 'HOME_DELIVERY_APPOINTMENT_label'; // Home deliver premium service
+                break;
+            default:
+                $index = 'GROUND_HOME_DELIVERY_label'; // Home deliver standard service
+                break;
+        }
+
+        return $index;
     }
 
     public function checkPrice($price)

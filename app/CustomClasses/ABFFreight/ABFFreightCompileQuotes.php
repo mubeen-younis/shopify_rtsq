@@ -181,6 +181,7 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
             }
 
             $packedItemsInBoxes[$key]['piecesOfLineItem'] = 1;
+            $packedItemsInBoxes[$key]['lineItemPalletFlag'] = 1;
             $packedItemsInBoxes[$key]['lineItemClass'] = '';
             $packedItemsInBoxes[$key]['lineItemLength'] = $boxDetail['d'] ?? '';
             $packedItemsInBoxes[$key]['lineItemWidth'] = $boxDetail['w'] ?? '';
@@ -188,7 +189,6 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
             $packedItemsInBoxes[$key]['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
             $packedItemsInBoxes[$key]['lineItemNMFC'] = '';
 
-            $packedItemsInBoxes[$key]['lineItemPalletFlag'] = 1;
             $packedItemsInBoxes[$key]['lineItemPackageCode'] = 'PLT';
 
         }

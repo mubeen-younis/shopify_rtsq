@@ -23,7 +23,7 @@ pipelines:
 
 
 
-    weight-threshold:
+    fedex-small-custom-label:
       - step:
           caches:
             - composer
