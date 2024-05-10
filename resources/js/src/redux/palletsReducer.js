@@ -3,6 +3,7 @@ import types from "../redux/types";
 const initialState = {
     pallets: null,
     palletSettings: null,
+    productPallets: null,
     boxesType: null,
     boxSizeInfo: {
         id: null,
@@ -18,6 +19,7 @@ const palletsReducer = (state = initialState, action) => {
                 ...state,
                 palletSettings: action.payload.sbs_details,
                 pallets: action.payload.boxes,
+                productPallets: action.payload.productBoxes,
                 boxesType: action.payload.boxes_type,
             };
         }

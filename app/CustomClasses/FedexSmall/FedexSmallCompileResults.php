@@ -220,7 +220,9 @@ class FedexSmallCompileResults extends FedexSmall
                 Ticket#2666001530
                 Adds FedEx custom labels functionality
                 */
-                $serviceName = $this->getCarrierServiceLabel($serviceDetail->ServiceType, $serviceName, $nameCond);
+                if ($params['req_type'] != 'one_rate') {
+                    $serviceName = $this->getCarrierServiceLabel($serviceDetail->ServiceType, $serviceName, $nameCond);
+                }
                 $transitDate = $this->getDeliveryEstimates($serviceDetail);
                 /**
                  * Set the description line for the international services
@@ -348,7 +350,6 @@ class FedexSmallCompileResults extends FedexSmall
     public function getCarrierServiceLabel($code, $serviceName, $nameCond)
     {
         try {
-            Log::info('Code : ' . $code . ' :Service Name : ' . $serviceName . ' Quote settings ' . jsonEncode($this->quoteSettings));
             $serviceLabelIndexName = $this->isShipmentInternational ? $code . '_INT_label' : $code . '_label';
             if ($code == "GROUND_HOME_DELIVERY") {
                 $serviceLabelIndexName = $this->getHomeDeliveryServiceLabelAsIndex($nameCond['type'] ?? "");
