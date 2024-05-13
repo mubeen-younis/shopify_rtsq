@@ -23,7 +23,7 @@ pipelines:
 
 
 
-    fedex-small-custom-label:
+    abf-dim-weight-change:
       - step:
           caches:
             - composer

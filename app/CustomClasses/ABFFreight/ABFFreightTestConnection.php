@@ -83,7 +83,7 @@ class ABFFreightTestConnection
             'receiverState' => 'GA',
             'receiverZip' => '30303',
             'receiverCountryCode' => 'US',
-            'senderConsignee' => 'ShipAff',
+            'senderConsignee' => isset($params['request_as']) && $params['request_as'] == "third_party" ? 'TPBPay' : 'ShipAff',
             'accessorial' =>
                 array(
                     'Acc_HAZ' => 'Y',
