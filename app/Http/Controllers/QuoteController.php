@@ -178,16 +178,16 @@ class QuoteController extends Controller
         /*Charge Transactions
           Usage Base Charge From SHopify
           Will Process All Pending transactions of yesterday
-               */
+         */
         $this->processStorePendingTransactions();
         /*Pacakging From 3d Bin
-        Sets Packaging If SBs is ENabled and small Carrier is Enabled
+          Sets Packaging
         */
         $this->setItemsPackaging();
 
-        if ($this->returnOnPackagingError()) {
-            return [];
-        }
+//        if ($this->returnOnPackagingError()) {
+//            return [];
+//        }
 
         // Setting all carriers request for Ws
         $this->setProvidersRequest();
@@ -314,9 +314,16 @@ class QuoteController extends Controller
      */
     public function setPalletPackagingEnabled()
     {
-        $details = PalletPackaging::setPalletPackStatusAndDetails($this->shopId, $this->originWithItems);
-        $this->palletPackagingEnabled = $details['pallet_pack_enabled'];
-        $this->installedAddons['pallet'] = $details['pallet_packaging'];
+        try {
+            $details = PalletPackaging::setPalletPackStatusAndDetails($this->shopId, $this->originWithItems);
+            $this->palletPackagingEnabled = $details['pallet_pack_enabled'];
+            $this->installedAddons['pallet'] = $details['pallet_packaging'];
+        } catch (\Exception|\Throwable $exception) {
+            $this->palletPackagingEnabled = false;
+            $this->installedAddons['pallet'] = [];
+            Log::info('Exception on setting pallet detail ' . jsonEncode(getExceptionLogArr($exception)));
+        }
+
     }
 
     /**
@@ -632,7 +639,7 @@ class QuoteController extends Controller
 
                 $smartStreetObj = new CheckAddress();
                 $arrangedAddress = $smartStreetObj->setAddress($this->destination['address1'],
-                    $this->destination['city'], $this->destination['province'], $this->destination['postal_code'],$this->destination['address2'] ?? "");
+                    $this->destination['city'], $this->destination['province'], $this->destination['postal_code'], $this->destination['address2'] ?? "");
 
                 [$type, $zipTypePOBox] = $smartStreetObj->validateAddress($arrangedAddress);
                 return $zipTypePOBox;

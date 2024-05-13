@@ -64,8 +64,8 @@ class ExportProducts
         "Hazmat",
         "Markup",
         "Offset Days",
-        "Boxing properties",
-        "Pallet properties",
+        "Boxing Properties",
+        "Pallet Properties",
         "Insurance"
     ];
     public $dirPath = '';

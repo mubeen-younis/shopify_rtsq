@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\CustomClasses\CurlRequest;
+use App\CustomClasses\Product\ExportProducts;
 use App\CustomClasses\ShopifyFunctions;
 use App\Jobs\SyncProductsJob;
 use App\Mail\SyncProductsConfirmationMail;
@@ -70,7 +71,7 @@ class ProductSyncController extends Controller
             $this->setDropships();
             DB::connection('mysql2')->table('product_settings')->select('*')->where('user_id', $storeUrl)
                 ->orderBy('id')
-                ->chunk(500, function ($productsChunk) {
+                ->chunk(100, function ($productsChunk) {
                     $this->saveOrUpdateProductsChunk($productsChunk);
                 });
             $this->updateSyncStatusDb(false);
@@ -109,8 +110,9 @@ class ProductSyncController extends Controller
 
             $additionalSettings = $this->getAdditionalSettings($product->additional_settings);
             $filtArr['insurance'] = $additionalSettings['insurance'] ?? 0;
-            $filtArr['item_ship_as'] = $additionalSettings['item_ship_type'] ?? 0;
-            $filtArr['allow_vertically'] = $additionalSettings['allow_v'] ?? 0;
+            $filtArr['item_ship_as'] = ExportProducts::getPackagingPropsValue($additionalSettings['item_ship_type'] ?? 0, true);
+            $filtArr['pallet_item_ship_as'] = ExportProducts::getPackagingPropsValue($additionalSettings['item_ship_type'] ?? 0, true);
+            //$filtArr['allow_vertically'] = $additionalSettings['allow_v'] ?? 0;
             $filtArr['markup'] = $additionalSettings['markup'] ?? null;
 
             $filtArr['store_id'] = $this->storeId;

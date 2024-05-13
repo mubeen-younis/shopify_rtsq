@@ -5,6 +5,7 @@ namespace App\CustomClasses\PalletPackaging;
 use App\Constants\Constant;
 use App\Constants\Endpoints;
 use App\CustomClasses\Boxing3dBin\Boxing;
+use App\CustomClasses\LtlCompileQuotes;
 use App\Http\Traits\PackagingTrait;
 use App\Models\AddonTransactions;
 use App\Models\Billing;
@@ -24,6 +25,7 @@ class PalletPackaging
     public $finalBoxesForWs;
     public $storeAddonId;
     public $perTransactionCharge;
+    public $weightThresholdSettings;
 
     public function __construct()
     {
@@ -47,11 +49,13 @@ class PalletPackaging
         $this->storeAddonId = $objectData['installedAddons']['pallet']['id'];
         $this->perTransactionCharge = $objectData['installedAddons']['pallet']['usage_charge'];
         $this->shopId = $objectData['shopId'];
+        $this->weightThresholdSettings = $objectData['storeGlobalSettings']['weightThresholdSettings'] ?? [];
+
         $this->setStorePallets();
-        // TODO: We may need to change in case own package dependency removes
         if (blank($this->storePallets)) {
             return ['error' => Constant::SEVERE_BOXING_ERROR, 'message' => 'No Pallets are there for shop ID' . $this->shopId];
         }
+
         $this->setPackagingRequest();
 
         // Checking if the request of boxing is already in DB and with the specified time frame
@@ -97,8 +101,8 @@ class PalletPackaging
     public function setPackagingRequest()
     {
         foreach ($this->originWithItems as $locId => $itemsDetail) {
-            //TODO: We may need to check weight threshold
-            if ($itemsDetail['is_ltl'] == 1) {
+            if ($itemsDetail['is_ltl'] == 1 ||
+                (new LtlCompileQuotes())->isSmallEligibleForLtl($itemsDetail, $this->weightThresholdSettings['weight_threshold_limit'] ?? null)) {
                 $requestParams = $this->getPalletPackagingRequest($itemsDetail, $locId);
                 if (!blank($requestParams)) {
                     $this->packagingRequest[$locId . '-ltl_packaging'] = $requestParams;
@@ -165,6 +169,13 @@ class PalletPackaging
                   */
                 } elseif ($item['pallet_item_ship_as'] == 2) {
                     $this->setMultiPackagedItem($item, $locId);
+                    //Added this condition if there are no boxes defined for multi handling unit product
+                    if (isset($this->finalBoxesForWs[$locId]['error']) && $this->finalBoxesForWs[$locId]['error'] == Constant::SEVERE_BOXING_ERROR) {
+                        $this->finalBoxesForWs[$locId]['boxes'] = [];
+                        $this->finalBoxesForWs[$locId]['unpacked'] = [];
+                        return [];
+                    }
+
                 } else {
                     $productSettingsId = $item['id'];
                     $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
@@ -530,13 +541,13 @@ class PalletPackaging
             return $detail;
         }
 
-
-        $orig = collect($originWithItems);
-        $ltlShipmentExist = $orig->where('is_ltl', 1)->first();
-        if (blank($ltlShipmentExist)) {
-            $detail['pallet_pack_enabled'] = false;
-            return $detail;
-        }
+//TODO:Comented this check because we need to check weigh threshold as well
+//        $orig = collect($originWithItems);
+//        $ltlShipmentExist = $orig->where('is_ltl', 1)->first();
+//        if (blank($ltlShipmentExist)) {
+//            $detail['pallet_pack_enabled'] = false;
+//            return $detail;
+//        }
         $detail['pallet_pack_enabled'] = true;
         $detail['pallet_packaging'] = $palletPackDetails;
         return $detail;

@@ -593,6 +593,7 @@ class Boxing
         if (blank($productBoxes)) {
             $this->finalBoxesForWs[$locId]['error'] = Constant::SEVERE_BOXING_ERROR;
             $this->finalBoxesForWs[$locId]['message'] = 'No box defined for multi package product';
+            $this->finalBoxesForWs[$locId]['boxes'] = [];
             return null;
         }
         $itemDetail['length'] = $item['length'] ?? '';
