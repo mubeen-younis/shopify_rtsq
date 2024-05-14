@@ -23,7 +23,7 @@ pipelines:
 
 
 
-    fedex-small-custom-label:
+    ship-as-multiple-pallet:
       - step:
           caches:
             - composer

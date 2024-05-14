@@ -465,9 +465,10 @@ const Pallets = () => {
                         </DisplayText>
                         <TextStyle>
                             In order for an item to appear below, it must have
-                            the <i>This item ships as multiple packages</i>{" "}
+                            the{" "}
+                            <i>This item ships as multiple handling units</i>{" "}
                             setting enabled on its Product {">"} More Actions{" "}
-                            {">"} Real Time Shipping Quotes {">"} Boxing
+                            {">"} Real Time Shipping Quotes {">"} Pallet
                             properties
                         </TextStyle>
 
