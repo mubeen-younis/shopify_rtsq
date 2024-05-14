@@ -4,8 +4,8 @@ const initialState = {
     pallets: null,
     palletSettings: null,
     productPallets: null,
-    boxesType: null,
-    boxSizeInfo: {
+    palletsType: null,
+    palletInfo: {
         id: null,
         type: "",
     },
@@ -20,7 +20,7 @@ const palletsReducer = (state = initialState, action) => {
                 palletSettings: action.payload.sbs_details,
                 pallets: action.payload.boxes,
                 productPallets: action.payload.productBoxes,
-                boxesType: action.payload.boxes_type,
+                palletsType: action.payload.boxes_type,
             };
         }
 
@@ -41,19 +41,48 @@ const palletsReducer = (state = initialState, action) => {
         case types.SET_PALLET_ID: {
             return {
                 ...state,
-                boxSizeInfo: action.payload,
+                palletInfo: action.payload,
+            };
+        }
+        case types.ADD_PRODUCT_PALLET: {
+            return {
+                ...state,
+                productPallets: state.productPallets.map((pb) =>
+                    pb.product_id === action.payload.product_id
+                        ? {
+                              ...pb,
+                              boxes: [...pb.boxes, action.payload.box_size],
+                          }
+                        : pb
+                ),
             };
         }
 
         case types.UPDATE_PALLET: {
-            const { id, type, box_size } = action.payload;
+            const { id, type, product_id, box_size } = action.payload;
 
-            return {
-                ...state,
-                [type]: state[type].map((bs) =>
-                    bs.uuid === id ? box_size : bs
-                ),
-            };
+            if (type === "pallets") {
+                return {
+                    ...state,
+                    [type]: state[type].map((bs) =>
+                        bs.uuid === id ? box_size : bs
+                    ),
+                };
+            } else {
+                return {
+                    ...state,
+                    productPallets: state.productPallets.map((pb) =>
+                        pb.product_id === product_id
+                            ? {
+                                  ...pb,
+                                  boxes: pb.boxes.map((pb) =>
+                                      pb.uuid === id ? box_size : pb
+                                  ),
+                              }
+                            : pb
+                    ),
+                };
+            }
         }
 
         case types.REMOVE_PALLET: {

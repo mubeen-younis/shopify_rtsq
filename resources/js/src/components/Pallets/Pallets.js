@@ -190,7 +190,7 @@ const Pallets = () => {
                     plain
                     onClick={() => {
                         dispatch({
-                            type: "SET_BOX_SIZE_ID",
+                            type: "SET_PALLET_ID",
                             payload: { id: box_uuid, type, product_id },
                         });
                         editBoxSize(box_uuid);
@@ -211,7 +211,7 @@ const Pallets = () => {
                     onClick={() => {
                         dispatch(toggleModalDisplay(true, "PALLET_DELETE"));
                         dispatch({
-                            type: "SET_BOX_SIZE_ID",
+                            type: "SET_PALLET_ID",
                             payload: { id: box_uuid, type },
                         });
                     }}
@@ -494,7 +494,7 @@ const Pallets = () => {
                                                 )
                                             );
                                             dispatch({
-                                                type: "SET_BOX_SIZE_ID",
+                                                type: "SET_PALLET_ID",
                                                 payload: {
                                                     product_id: pp.product_id,
                                                     type: "",
@@ -510,13 +510,15 @@ const Pallets = () => {
                                     <DataTable
                                         columnContentTypes={[
                                             "numeric",
-                                            ...rowTypes.slice(0, 4),
+                                            ...rowTypes.slice(0, 3),
+                                            "numeric",
                                             "numeric",
                                             "text",
                                         ]}
                                         headings={[
                                             "Quantity",
-                                            ...headings.slice(0, 4),
+                                            ...headings.slice(0, 3),
+                                            "Height (in)",
                                             "Weight (LBS)",
                                             "Action",
                                         ]}

@@ -110,8 +110,8 @@ class ProductSyncController extends Controller
 
             $additionalSettings = $this->getAdditionalSettings($product->additional_settings);
             $filtArr['insurance'] = $additionalSettings['insurance'] ?? 0;
-            $filtArr['item_ship_as'] = ExportProducts::getPackagingPropsValue($additionalSettings['item_ship_type'] ?? 0, true);
-            $filtArr['pallet_item_ship_as'] = ExportProducts::getPackagingPropsValue($additionalSettings['item_ship_type'] ?? 0, true);
+            $filtArr['item_ship_as'] = self::getPackagingValues($additionalSettings['boxing'] ?? []);
+            $filtArr['pallet_item_ship_as'] = self::getPackagingValues($additionalSettings['pallet_properties'] ?? []);
             //$filtArr['allow_vertically'] = $additionalSettings['allow_v'] ?? 0;
             $filtArr['markup'] = $additionalSettings['markup'] ?? null;
 
@@ -119,6 +119,28 @@ class ProductSyncController extends Controller
             $productVariants[] = $filtArr;
         }
         DB::connection('mysql')->table('product_settings')->upsert($productVariants, 'variant_id');
+    }
+
+
+    /**
+     * @param $values
+     * @return int|string
+     */
+    public static function getPackagingValues($values)
+    {
+        $packagingValues = ['own_ship_package' => "1",
+            'multi_ship_package' => "2",
+            'own_ship_package_solo_item' => "3",
+            'allow_v_rotate' => "4"];
+
+        foreach ($packagingValues as $key => $value) {
+            if (isset($values[$key]) && $values[$key] == 1) {
+                return $value;
+            }
+        }
+
+        return 0;
+
     }
 
 
