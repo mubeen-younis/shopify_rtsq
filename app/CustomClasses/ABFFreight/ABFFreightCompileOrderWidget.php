@@ -16,38 +16,33 @@ class ABFFreightCompileOrderWidget
 {
     use OrderWidgetHelperTrait;
 
-    /**
-     * @param $shipments
-     * @param array $extraParams
-     * @return array
-     */
-    public static function formatOrderWidgetNotes($shipments, $extraParams = [])
+    public static function formatOrderWidgetNotes($shipments, $extraParams)
     {
         return (new self())->makeOrderWidgetNotes($shipments, $extraParams);
     }
-
 
     /**
      * @param $shipments
      * @param $extraParams
      * @return array
      */
-    public function makeOrderWidgetNotes($shipments, $extraParams)
+    public function makeOrderWidgetNotes($shipments, $extraParams = [])
     {
+
         $notes = [];
-        $packagingDetail = $this->getPackagingDetail($extraParams);
         if (!empty($shipments)) {
-            foreach ($shipments as $locId => $shipment) {
-                $shipmentCount = isset($extraParams['shipment_count']) ? $extraParams['shipment_count'] - 1 : (int)array_search($locId, array_keys($shipments));
-                $textString = $this->getNormalCarrierString($locId, $shipment);
-                $notes = array_merge($notes, $this->finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail));
+            $packagingDetail = $this->getPalletPackagingDetail($extraParams);
+            foreach ($shipments as $key => $shipment) {
+                $shipmentCount = isset($extraParams['shipment_count']) ? $extraParams['shipment_count'] - 1 : (int)array_search($key, array_keys($shipments));
+                $textString = $this->getNormalCarrierString($key, $shipment);
+                $notes = array_merge($notes, $this->finalizeNotes($shipmentCount, $shipment, $textString, $key, $packagingDetail));
             }
         }
         return $notes;
     }
 
-
     /**
+     * Formats Order Detail
      * @param $shipments
      * @param $extraParams
      * @return array
@@ -57,27 +52,25 @@ class ABFFreightCompileOrderWidget
         return (new self())->makeOrderDetailArray($shipments, $extraParams);
     }
 
-
     /**
+     * Use for displaying Order Detail for Order Detail Page
      * @param $shipments
      * @param $extraParams
      * @return array
      */
     public function makeOrderDetailArray($shipments, $extraParams)
     {
-        $packagingDetail = $this->getPackagingDetail($extraParams);
         if (!empty($shipments)) {
+            $packagingDetail = $this->getPalletPackagingDetail($extraParams);
             $newShipments = collect($shipments);
-            $final = $newShipments->map(function ($shipment, $locId) use ($packagingDetail) {
-                // $shipmentCount = (int)array_search($locId, array_keys($shipments));
+            $final = $newShipments->map(function ($shipment, $key) use ($packagingDetail) {
                 $origin = $shipment['origin'] ?? null;
-                $serviceType = $shipment['service']['service_type'] ?? '';
                 $hazardous = [];
                 if (isset($origin['is_hazardous']) && $origin['is_hazardous'] == true) {
                     $hazardous[] = 'Hazardous Material';
                 }
 
-                $origin = $origin ? $this->formatAddressString($locId, $origin) : '';
+                $origin = $origin ? $this->formatAddressString($key, $origin) : '';
                 $service = $shipment['service'];
                 $serviceName = $service['service_name'] . ' ' . $this->formatPriceString($service);
 
@@ -85,11 +78,7 @@ class ABFFreightCompileOrderWidget
 
                 $accessorials = $this->getAccessorials($service);
                 $accessorials = array_merge($accessorials, $hazardous);
-                $items = $this->formatSmallItems($shipment, $locId, $packagingDetail, $serviceType);
-
-                if (!empty($service['quote_id'])) {
-                    $shipment['quote_ids'] = $service['quote_id'];
-                }
+                $items = $this->formatLtlItems($shipment['items'], $key, $packagingDetail);
 
                 $shipment['origin'] = $origin;
                 $shipment['service'] = $serviceName;
@@ -104,78 +93,6 @@ class ABFFreightCompileOrderWidget
 
         Log::info('No shipments found in order_widget_details');
         return [];
-    }
-
-
-    /**
-     * Overiding Order WIdget Helper Trait method
-     * @param $shipmentCount
-     * @param $shipment
-     * @param $textString
-     * @param $locId
-     * @param array $packagingDetail
-     * @return array
-     */
-    public function finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail = [])
-    {
-        $notes = [];
-        $serviceType = $shipment['service']['service_type'] ?? '';
-        $shipWidgetHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Origin & Services';
-        $notes[$shipWidgetHeading] = $textString;
-        $packing = $this->getShipmentBoxes($locId, $packagingDetail, $serviceType);
-        if (blank($packing)) {
-            $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
-            $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
-            return $notes;
-        }
-        $shipmentCount = $shipmentCount + 1;
-        foreach ($packing as $key => $box) {
-            $boxCount = $key + 1;
-            $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Box ' . ($boxCount);
-            $notes[$boxHeading] = $this->formatBoxString($shipment['items'], $box);
-        }
-        return $notes;
-
-    }
-
-
-    /**
-     * Overiding Order WIdget Helper Trait method
-     * @param $shipment
-     * @param $locId
-     * @param array $packagingDetail
-     * @return array
-     */
-    public function formatSmallItems($shipment, $locId, $packagingDetail = [], $serviceType = null)
-    {
-        $packaging = $this->getShipmentBoxes($locId, $packagingDetail, $serviceType);
-        if (blank($packaging)) {
-            $items = $this->formatItems($shipment['items']);
-            return $items;
-        }
-        $items = $this->formatBoxes($shipment['items'], $packaging);
-        return $items;
-
-    }
-
-    /**
-     *    * Overiding Order WIdget Helper Trait method
-     * @param $locId
-     * @param $packagingDetail
-     * @return array
-     */
-    public function getShipmentBoxes($locId, $packagingDetail)
-    {
-        if (blank($packagingDetail)) {
-            return [];
-        }
-        if ((isset($packagingDetail['error']) && $packagingDetail['error'] == Constant::SEVERE_BOXING_ERROR) ||
-            (isset($packagingDetail[$locId]['error']) && $packagingDetail[$locId]['error'] == Constant::SEVERE_BOXING_ERROR)) {
-            return [];
-        }
-        $packagingDetail = Arr::only($packagingDetail[$locId], ['boxes', 'packed', 'unpacked']);
-        return $this->getGroupedItemsOfBoxes($packagingDetail);
-
     }
 
 
