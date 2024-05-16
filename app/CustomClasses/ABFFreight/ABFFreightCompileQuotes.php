@@ -75,6 +75,7 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
             // ------------ Carrier Credentials -------------
             'id' => $connectionSettings['id'] ?? '',
             'senderConsignee' => $connectionSettings['request_as'] == "third_party" ? 'TPBPay' : 'ShipAff',
+            'dimWeightBaseAccount' => $connectionSettings['weight_base_account'] ?? '0',
 
             // ---------------- Sender Address ---------------
             'senderCity' => $locationInfo['city'] ?? '',

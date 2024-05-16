@@ -22,7 +22,6 @@ pipelines:
                 COMMAND: '/home/eniture/public_html/real-time-shipping-quotes-api/remote-script.sh'
 
 
-
     ship-as-multiple-pallet:
       - step:
           caches:

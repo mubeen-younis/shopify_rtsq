@@ -73,6 +73,7 @@ class ABFFreightTestConnection
             'carrier_mode' => 'test',
             'dont_auth' => '1',
             'id' => $params['id'] ?? '',
+            'dimWeightBaseAccount' => $params['weight_base_account'] ?? '0',
             'serverName' => $params['store_url'] ?? '',
             'senderCity' => 'fayetteville',
             'senderState' => 'GA',
@@ -82,7 +83,7 @@ class ABFFreightTestConnection
             'receiverState' => 'GA',
             'receiverZip' => '30303',
             'receiverCountryCode' => 'US',
-            'senderConsignee' => 'ShipAff',
+            'senderConsignee' => isset($params['request_as']) && $params['request_as'] == "third_party" ? 'TPBPay' : 'ShipAff',
             'accessorial' =>
                 array(
                     'Acc_HAZ' => 'Y',

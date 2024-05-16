@@ -10,16 +10,19 @@ import {
     Spinner,
     Stack,
     RadioButton,
+    Label,
 } from "@shopify/polaris";
 import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
 import { dispatchAlert } from "./../../../Actions/Locations";
 import useSubmit from "./../../../Hooks/useSubmit";
+import { CONNECTION_BUTTONS_STYLE } from "../../../Constants/constants";
 
 function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
         nickname: "",
         id: "",
         request_as: "shipper",
+        weight_base_account: "0",
     });
     const [loaderId, setLoaderId] = useState();
     const submitHandler = useSubmit();
@@ -109,8 +112,9 @@ function ConnectionSettinngs() {
                     />
 
                     <Stack vertical>
+                        <Label>Request LTL freight quotes as</Label>
                         <RadioButton
-                            label="Request LTL freight quotes as the shipper"
+                            label="shipper"
                             checked={settingsState?.request_as === "shipper"}
                             id="shipper"
                             name="accounts"
@@ -122,7 +126,7 @@ function ConnectionSettinngs() {
                             }
                         />
                         <RadioButton
-                            label="Request LTL freight quotes as a 3rd party"
+                            label="3rd party"
                             id="third_party"
                             name="accounts"
                             checked={
@@ -137,15 +141,36 @@ function ConnectionSettinngs() {
                         />
                     </Stack>
 
+                    <Stack vertical>
+                        <Label>ABF rates my freight on weight and</Label>
+                        <RadioButton
+                            label="freight class"
+                            checked={settingsState?.weight_base_account === "0"}
+                            id="freightOnly"
+                            name="weight_base_account"
+                            onChange={(value) =>
+                                setSettingsState({
+                                    ...settingsState,
+                                    weight_base_account: "0",
+                                })
+                            }
+                        />
+                        <RadioButton
+                            label="freight class and dimensions"
+                            id="freightAndDimensions"
+                            name="weight_base_account"
+                            checked={settingsState?.weight_base_account === "1"}
+                            onChange={(value) =>
+                                setSettingsState({
+                                    ...settingsState,
+                                    weight_base_account: "1",
+                                })
+                            }
+                        />
+                    </Stack>
+
                     <FormLayout.Group>
-                        <div
-                            style={{
-                                display: "flex",
-                                justifyContent: "flex-end",
-                                alignItems: "center",
-                                marginTop: "5px",
-                            }}
-                        >
+                        <div style={CONNECTION_BUTTONS_STYLE}>
                             <Button
                                 primary
                                 id="uniship_test"
