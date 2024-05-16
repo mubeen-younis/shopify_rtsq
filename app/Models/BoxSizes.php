@@ -111,6 +111,9 @@ class BoxSizes extends Model
         if (!blank($detail)) {
             $isPallet = $detail->is_pallet ?? false;
             $messageType = $isPallet ? 'Pallet' : 'Box';
+            if ($isPallet && !empty($detail->product_id)) {
+                $messageType = 'Handling Unit is';
+            }
             self::where(['uuid' => $boxUuid])->delete();
             return arrayOfResponse(false, $messageType . ' deleted successfully');
         }
