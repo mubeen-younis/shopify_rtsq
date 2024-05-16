@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Constants\Constant;
+use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -244,11 +246,20 @@ class BoxSizes extends Model
     }
 
 
+    /**
+     * @param $params
+     * @return array|ResponseFactory|Response
+     */
     public static function addOrUpdateBox($params)
     {
         try {
             $isPallet = $params['pallet'] ?? 0;
             $messageType = $isPallet ? 'Pallet' : 'Box';
+
+            if ($isPallet && !empty($params['product_id'])) {
+                $messageType = 'Handling Unit is';
+            }
+
             if (isset($params['box_uuid']) && !blank($params['box_uuid'])) {
                 $box = self::where('uuid', $params['box_uuid'])->first();
                 if (blank($box)) {
