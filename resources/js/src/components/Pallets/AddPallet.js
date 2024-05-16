@@ -7,6 +7,7 @@ import {
     Modal,
     Loading,
     Form,
+    Select,
 } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "../../Actions/Locations";
 import ModalWrapper from "../../utils/ModalComponent";
@@ -392,7 +393,7 @@ const AddPallet = ({ boxState, setBoxState }) => {
             </ModalWrapper>
 
             <ModalWrapper
-                title="Product Box Size"
+                title="Handling Unit Properties"
                 type="PRODUCT_PALLET_MODAL"
                 open={modal.open && modal.type === "PRODUCT_PALLET_MODAL"}
                 primaryAction={{
@@ -444,6 +445,47 @@ const AddPallet = ({ boxState, setBoxState }) => {
                                         requiredIndicator
                                     />
                                 </FormLayout.Group>
+                                <FormLayout.Group>
+                                    <Select
+                                        label="Freight class"
+                                        options={[
+                                            {
+                                                label: "No Freight Class",
+                                                value: "",
+                                            },
+                                            { label: "50", value: "50" },
+                                            { label: "55", value: "55" },
+                                            { label: "60", value: "60" },
+                                            { label: "65", value: "65" },
+                                            { label: "70", value: "70" },
+                                            { label: "77.5", value: "77.5" },
+                                            { label: "85", value: "85" },
+                                            { label: "90", value: "90" },
+                                            { label: "92.5", value: "92.5" },
+                                            { label: "100", value: "100" },
+                                            { label: "110", value: "110" },
+                                            { label: "125", value: "125" },
+                                            { label: "150", value: "150" },
+                                            { label: "175", value: "175" },
+                                            { label: "200", value: "200" },
+                                            { label: "250", value: "250" },
+                                            { label: "300", value: "300" },
+                                            { label: "400", value: "400" },
+                                            { label: "500", value: "500" },
+                                            {
+                                                label: "Density Based",
+                                                value: "Density Based",
+                                            },
+                                        ]}
+                                        value={boxState?.freight_class || ""}
+                                        onChange={(val) =>
+                                            handleBoxStateChange(
+                                                "freight_class",
+                                                val
+                                            )
+                                        }
+                                    />
+                                </FormLayout.Group>
 
                                 <FormLayout.Group>
                                     <TextField
@@ -480,7 +522,7 @@ const AddPallet = ({ boxState, setBoxState }) => {
 
                                 <FormLayout.Group>
                                     <TextField
-                                        label="Pallet height (in)"
+                                        label="Height (in)"
                                         type="text"
                                         min={1}
                                         value={
@@ -497,7 +539,7 @@ const AddPallet = ({ boxState, setBoxState }) => {
                                     />
 
                                     <TextField
-                                        label="Pallet weight (LBS)"
+                                        label="Weight (LBS)"
                                         value={
                                             boxState?.max_weight?.toString() ||
                                             ""
@@ -512,19 +554,6 @@ const AddPallet = ({ boxState, setBoxState }) => {
                                                 );
                                         }}
                                         requiredIndicator
-                                    />
-                                </FormLayout.Group>
-
-                                <FormLayout.Group>
-                                    <Checkbox
-                                        label="Available"
-                                        checked={boxState?.available || false}
-                                        onChange={(val) =>
-                                            handleBoxStateChange(
-                                                "available",
-                                                val
-                                            )
-                                        }
                                     />
                                 </FormLayout.Group>
                             </FormLayout>

@@ -142,7 +142,7 @@ class CdnLogisticsCompileQuotes extends LtlCompileQuotes
             $packedItemsInBoxes[$key]['lineItemQuantity'] = 1;
             $packedItemsInBoxes[$key]['lineItemPalletFlag'] = 1;
             $packedItemsInBoxes[$key]['lineItemDescription'] = '';
-            $packedItemsInBoxes[$key]['lineItemClass'] = '';
+            $packedItemsInBoxes[$key]['lineItemClass'] = $boxDetail['freight_class'] ?? '';
             $packedItemsInBoxes[$key]['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
             $packedItemsInBoxes[$key]['lineItemWidth'] = $boxDetail['w'] ?? '';
             $packedItemsInBoxes[$key]['lineItemHeight'] = $boxDetail['h'] ?? '';

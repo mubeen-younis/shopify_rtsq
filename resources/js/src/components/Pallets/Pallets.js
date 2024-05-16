@@ -273,6 +273,7 @@ const Pallets = () => {
                     ({
                         quantity,
                         name,
+                        freight_class,
                         uuid,
                         length,
                         width,
@@ -281,6 +282,7 @@ const Pallets = () => {
                     }) => [
                         quantity,
                         name,
+                        freight_class || "No Freight Class",
                         length,
                         width,
                         height,
@@ -503,7 +505,7 @@ const Pallets = () => {
                                             });
                                         }}
                                     >
-                                        Add Pallet
+                                        Add a handling unit
                                     </Button>
                                 </Stack>
 
@@ -511,14 +513,20 @@ const Pallets = () => {
                                     <DataTable
                                         columnContentTypes={[
                                             "numeric",
-                                            ...rowTypes.slice(0, 3),
+                                            "text",
+                                            "text",
+                                            "numeric",
+                                            "numeric",
                                             "numeric",
                                             "numeric",
                                             "text",
                                         ]}
                                         headings={[
                                             "Quantity",
-                                            ...headings.slice(0, 3),
+                                            "Nickname",
+                                            "Freight class",
+                                            "Length (in)",
+                                            "Width (in)",
                                             "Height (in)",
                                             "Weight (LBS)",
                                             "Action",

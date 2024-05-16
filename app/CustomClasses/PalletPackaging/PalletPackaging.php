@@ -231,7 +231,7 @@ class PalletPackaging
             foreach ($productBoxes as $box) {
                 $boxQuantity = $box['quantity'] ?? 1;
                 for ($z = 0; $z < $boxQuantity; $z++) {
-                    $boxDetail = ['length' => $box['length'] ?? '', 'width' => $box['width'] ?? '', 'height' => $box['height'] ?? '', 'weight' => $box['max_weight'] ?? 0, 'id' => $box['id'] ?? ''];
+                    $boxDetail = ['length' => $box['length'] ?? '', 'freight_class' => $box['freight_class'] ?? '', 'width' => $box['width'] ?? '', 'height' => $box['height'] ?? '', 'weight' => $box['max_weight'] ?? 0, 'id' => $box['id'] ?? ''];
                     $detail = $this->arrayFormatOf3dBinResponse($boxDetail, $itemDetail);
 
                     $this->finalBoxesForWs[$locId]['boxes'][] = $detail;
@@ -472,6 +472,7 @@ class PalletPackaging
                 "w" => $boxDetail['width'] ?? '',
                 "h" => $boxDetail['height'] ?? '',
                 "d" => $boxDetail['length'] ?? '',
+                "freight_class" => $boxDetail['freight_class'] ?? '',
                 "id" => $boxDetail['id'] ?? '',
                 "used_space" => 100,
                 "weight" => $boxDetail['weight'] ?? '',

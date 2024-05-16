@@ -190,10 +190,12 @@ class ImportProducts
             }
 
             $dropshippedVariant = $this->checkAndGetDropshippedVaraint($line);
-            if ($dropshippedVariant['is_dropshipped']) {
+            if ($dropshippedVariant['is_dropshipped'] && $dropshippedVariant['to_update']) {
                 $filteredArray['dropship_enabled'] = 1;
                 $filteredArray['dropship_location'] = $dropshippedVariant['dropship_location'];
-            } else {
+                
+                //Simply remove the checked dropship and the assigned dropship location
+            } else if ($dropshippedVariant['to_update']) {
                 $filteredArray['dropship_enabled'] = 0;
                 $filteredArray['dropship_location'] = null;
             }
@@ -364,15 +366,28 @@ class ImportProducts
         $zip = $this->getMappedValue($line, 'drop_ship_zipcode');
         $state = $this->getMappedValue($line, 'drop_ship_state');
         $country = $this->getMappedValue($line, 'drop_ship_country');
+
+        $dropshipArray = ['is_dropshipped' => false, 'to_update' => false];
+
+
+        if (isset($this->mappings['drop_ship_nickname']) && isset($this->mappings['drop_ship_city']) &&
+            isset($this->mappings['drop_ship_zipcode']) && isset($this->mappings['drop_ship_state']) &&
+            isset($this->mappings['drop_ship_country'])) {
+            $dropshipArray['to_update'] = true;
+        }
+
         if (trim($zip) != null && trim($city) != null && trim($state) != null && trim($country) != null) {
             $dropship = optional($this->dropships->where('city', $city)->where('zip_code', $zip)->first())->toArray() ?? [];
             if (blank($dropship)) {
                 $dropship = $this->addAndGetDropship($nickname, $city, $zip, $state, $country);
             }
-            return ['is_dropshipped' => true, 'dropship_location' => $dropship['id']];
-        } else {
-            return ['is_dropshipped' => false];
+
+            $dropshipArray['to_update'] = true;
+            $dropshipArray['is_dropshipped'] = true;
+            $dropshipArray['dropship_location'] = $dropship['id'];
         }
+
+        return $dropshipArray;
 
 
     }

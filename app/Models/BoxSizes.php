@@ -296,6 +296,7 @@ class BoxSizes extends Model
             $box->available = $params['available'] ?? 1;
             $box->box_type_id = $params['box_type_id'] ?? null;
             $box->is_pallet = $params['pallet'] ?? 0;
+            $box->freight_class = $params['freight_class'] ?? null;
             $box->product_id = $params['product_id'] ?? null;
             $box->store_id = $params['store_id'] ?? null;
             $box->save();

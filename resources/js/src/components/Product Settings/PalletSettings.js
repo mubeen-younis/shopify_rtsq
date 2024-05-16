@@ -4,7 +4,8 @@ const PalletSettings = ({ state, index, onChange, ltlPallet }) => {
     return (
         <Card title="Pallet properties" sectioned>
             <p>
-                These settings are active when the Pallets feature is enabled.
+                These settings are only active when the Pallets feature is
+                enabled.
             </p>
 
             <Checkbox
