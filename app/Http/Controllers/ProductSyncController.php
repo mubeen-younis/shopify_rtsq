@@ -182,23 +182,26 @@ class ProductSyncController extends Controller
      */
     public function getRtsqDropshipId($enitureDropshipId)
     {
-        Log::info('Enitureeee dropship ID ' . $enitureDropshipId);
-        if (blank($enitureDropshipId) || $enitureDropshipId == 0) {
+        try {
+            if (blank($enitureDropshipId) || $enitureDropshipId == 0) {
+                return null;
+            }
+
+            if (empty($this->dropships)) {
+                return null;
+            }
+
+            $dropship = $this->dropships->where('eniture_dropship_id', $enitureDropshipId)->first();
+
+            if (blank($dropship)) {
+                return null;
+            }
+
+            return $dropship['id'];
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on getting eniture dropship id ' . jsonEncode(getExceptionLogArr($exception)));
             return null;
         }
-
-        Log::info('After instance ' . $enitureDropshipId);
-
-        $dropship = $this->dropships->where('eniture_dropship_id', $enitureDropshipId)->first();
-        Log::info('$dropship ' . jsonEncode($dropship));
-
-        if (blank($dropship)) {
-            return null;
-        }
-
-        Log::info('$dropship[id] ' . $dropship['id']);
-
-        return $dropship['id'];
 
     }
 
