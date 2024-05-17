@@ -280,6 +280,9 @@ class Endpoints
      */
     public static function getABFFreightEndpoint(): string
     {
+        if (App::environment('staging')) {
+            return self::$wsQaEndpoint;
+        }
         return 'ws030.eniture.com/index.php';
 
     }
