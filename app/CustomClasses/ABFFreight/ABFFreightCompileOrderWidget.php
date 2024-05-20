@@ -79,6 +79,10 @@ class ABFFreightCompileOrderWidget
                 $accessorials = $this->getAccessorials($service);
                 $accessorials = array_merge($accessorials, $hazardous);
                 $items = $this->formatLtlItems($shipment['items'], $key, $packagingDetail);
+                
+                if (!empty($service['quote_id'])) {
+                    $shipment['quote_ids'] = $service['quote_id'];
+                }
 
                 $shipment['origin'] = $origin;
                 $shipment['service'] = $serviceName;
