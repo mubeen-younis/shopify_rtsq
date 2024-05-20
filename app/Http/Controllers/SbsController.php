@@ -36,10 +36,14 @@ class SbsController extends Controller
         $getPallets = $request->pallet ?? false;
         $sbsDetails = $this->getSbsDetails($getPallets);
         $boxes = $this->getBoxesDetail($getPallets);
-        $productBoxes = $this->getProductBoxesDetail($shop);
+        $productBoxes = $this->getProductBoxesDetail($shop, $getPallets);
         $boxTypes = $this->getBoxTypes();
-        return responseContent(arrayOfResponse(false, '', ['sbs_details' => $sbsDetails,
-            'boxes' => $boxes, 'productBoxes' => $productBoxes, 'boxes_type' => $boxTypes]));
+        return responseContent(arrayOfResponse(false, '', [
+            'sbs_details' => $sbsDetails,
+            'boxes' => $boxes,
+            'productBoxes' => $productBoxes,
+            'boxes_type' => $boxTypes
+        ]));
     }
 
 
@@ -70,8 +74,16 @@ class SbsController extends Controller
         $defaultModeSBSDisabled = Constant::DEF_PKGING_MODE_SBS_DISABLED;
         $sbsDetails = optional(Addons::join('store_addons', 'store_addons.addon_id', 'addons.id')
             ->where(['addons.code' => 'mbp', 'store_addons.store_id' => $this->storeId])
-            ->select('addons.usage_charge', 'addons.usage_charge_desc', 'addons.code', 'store_addons.uuid', 'store_addons.status', 'store_addons.notification_email_address'
-                , 'store_addons.additional_settings')
+            ->select(
+                'addons.usage_charge',
+                'addons.usage_charge_desc',
+                'addons.code',
+                'store_addons.uuid',
+                'store_addons.status',
+                'store_addons.notification_email_address'
+                ,
+                'store_addons.additional_settings'
+            )
             ->first())->toArray();
 
         if (!blank($sbsDetails)) {
@@ -150,11 +162,11 @@ class SbsController extends Controller
     /**
      * @return array
      */
-    public function getProductBoxesDetail($shop)
+    public function getProductBoxesDetail($shop, $getPallets = false)
     {
 
         $multiBoxProductsArr = [];
-        $multiBoxProducts = ProductSettings::getMultiBoxProducts($this->storeId);
+        $multiBoxProducts = ProductSettings::getMultiBoxProducts($this->storeId, $getPallets);
 
         if (blank($multiBoxProducts)) {
             return [];
@@ -165,8 +177,13 @@ class SbsController extends Controller
         $multiBoxProductIds = implode(',', $multiBoxProductIds);
         $queryString = 'limit=250&fields=id,title,variants&ids=' . $multiBoxProductIds;
         $details = (new ShopifyFunctions())->getStoreProducts($shop, $queryString);
-        $shopifyResponse = (new CurlRequest())->enSingleCurlRequest($details['endpoint'], $details['request'],
-            $details['headers'], $details['method'], false);
+        $shopifyResponse = (new CurlRequest())->enSingleCurlRequest(
+            $details['endpoint'],
+            $details['request'],
+            $details['headers'],
+            $details['method'],
+            false
+        );
         $shopifyResponse = jsonDecode($shopifyResponse['response'], true);
 
         $shopifyProductsResponse = collect($shopifyResponse['products'] ?? []);
@@ -193,7 +210,7 @@ class SbsController extends Controller
             $multiBoxProductsArr[$index]['name'] = $name ?? "";
             $multiBoxProductsArr[$index]['sku'] = $variantDetail['sku'] ?? $prodSettings['sku'] ?? null;
             $multiBoxProductsArr[$index]['product_id'] = $prodSettings['id'];
-            $multiBoxProductsArr[$index]['boxes'] = BoxSizes::getBoxesFromProductSettingsId($prodSettings['id']);
+            $multiBoxProductsArr[$index]['boxes'] = BoxSizes::getBoxesFromProductSettingsId($prodSettings['id'], $getPallets);
         }
 
         /*Adds improvement in box size if the product index don't start from zero*/
@@ -243,8 +260,13 @@ class SbsController extends Controller
             return responseContent($addonResponse);
         }
         $details = (new ShopifyFunctions())->getUpdateCappedAmountDetails($request->store_url, numberFormat($requestedCappedAmount), $billingDetails->shopify_charge_id);
-        $curlResp = (new CurlRequest())->enSingleCurlRequest($details['endpoint'],
-            $details['request'], $details['headers'], $details['method'], false);
+        $curlResp = (new CurlRequest())->enSingleCurlRequest(
+            $details['endpoint'],
+            $details['request'],
+            $details['headers'],
+            $details['method'],
+            false
+        );
         Log::info('Update Capped Amount Shopify Response ' . $curlResp['response']);
         $response = jsonDecode($curlResp['response'], true);
         $updateCapAmountUrl = $response['recurring_application_charge']['update_capped_amount_url'] ?? '';
@@ -292,8 +314,13 @@ class SbsController extends Controller
     public function checkForCappedAmountPermission($billingDetails, $requestedCappedAmount, $requestParams)
     {
         $details = (new ShopifyFunctions())->getShopRecurringChargeDetail($requestParams['store_url'], $billingDetails->shopify_charge_id);
-        $curlResp = (new CurlRequest())->enSingleCurlRequest($details['endpoint'],
-            $details['request'], $details['headers'], $details['method'], false);
+        $curlResp = (new CurlRequest())->enSingleCurlRequest(
+            $details['endpoint'],
+            $details['request'],
+            $details['headers'],
+            $details['method'],
+            false
+        );
         $response = jsonDecode($curlResp['response'], true);
         if (!empty($response) && !isset($response['recurring_application_charge']['capped_amount'])) {
             $planDetailUrl = $this->getUpdatePlanDetailUrl($billingDetails, $requestedCappedAmount, $requestParams);
@@ -317,7 +344,8 @@ class SbsController extends Controller
             'plan_id' => $billingDetails->plan_id,
             'shop' => $requestParams['store_url']
         ]);
-        $plans = (new PlansController())->chargePlan($objetoRequest);;
+        $plans = (new PlansController())->chargePlan($objetoRequest);
+        ;
         $details = jsonDecode($plans->content(), true);
         if (isset($details['error']) && $details['error'] == false) {
             return $details['confirmation_url'];

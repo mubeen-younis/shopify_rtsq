@@ -72,8 +72,9 @@ const STATES = {
         { name: "Hazmat", key: "hazardous_enabled", value: null },
         { name: "Markup", key: "markup", value: null },
         { name: "Offset Days", key: "offset_days", value: null },
-        { name: "Ships Alone", key: "item_ship_as", value: null },
-        { name: "Vertical Rotation", key: "allow_vertically", value: null },
+        { name: "Boxing Properties", key: "item_ship_as", value: null },
+        { name: "Pallet Properties", key: "pallet_item_ship_as", value: null },
+        //{ name: "Vertical Rotation", key: "allow_vertically", value: null },
         { name: "Insurance", key: "insurance", value: null },
     ],
     boxSizesBoxes: {

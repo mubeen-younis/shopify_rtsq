@@ -142,9 +142,9 @@ function ConnectionSettinngs() {
                     </Stack>
 
                     <Stack vertical>
-                        <Label>ABF rates my freight on weight and</Label>
+                        <Label>ABF rates my freight on weight,</Label>
                         <RadioButton
-                            label="freight class"
+                            label="and freight class."
                             checked={settingsState?.weight_base_account === "0"}
                             id="freightOnly"
                             name="weight_base_account"
@@ -156,7 +156,7 @@ function ConnectionSettinngs() {
                             }
                         />
                         <RadioButton
-                            label="freight class and dimensions"
+                            label="freight class, and dimensions."
                             id="freightAndDimensions"
                             name="weight_base_account"
                             checked={settingsState?.weight_base_account === "1"}
@@ -167,6 +167,13 @@ function ConnectionSettinngs() {
                                 })
                             }
                         />
+                        {settingsState?.weight_base_account == "1" && (
+                            <p className="redLabel">
+                                {" "}
+                                Use of the Pallets feature will be required for
+                                your account.
+                            </p>
+                        )}
                     </Stack>
 
                     <FormLayout.Group>

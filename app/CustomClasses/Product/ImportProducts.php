@@ -126,7 +126,7 @@ class ImportProducts
 
         [$skuIndex, $nmfcIndex, $lengthIndex, $widthIndex,
             $heightIndex, $weightIndex, $quoteMethodIndex, $freightClassIndex, $hazardousIndex, $itemShipAsIndex,
-            $allowVerticallyIndex, $insuranceIndex, $markupIndex, $offsetIndex
+            $allowVerticallyIndex, $insuranceIndex, $markupIndex, $offsetIndex, $palletItemShipAsIndex
         ] = $this->setMappingVariables();
 
         $csvData = [];
@@ -190,10 +190,12 @@ class ImportProducts
             }
 
             $dropshippedVariant = $this->checkAndGetDropshippedVaraint($line);
-            if ($dropshippedVariant['is_dropshipped']) {
+            if ($dropshippedVariant['is_dropshipped'] && $dropshippedVariant['to_update']) {
                 $filteredArray['dropship_enabled'] = 1;
                 $filteredArray['dropship_location'] = $dropshippedVariant['dropship_location'];
-            } else {
+                
+                //Simply remove the checked dropship and the assigned dropship location
+            } else if ($dropshippedVariant['to_update']) {
                 $filteredArray['dropship_enabled'] = 0;
                 $filteredArray['dropship_location'] = null;
             }
@@ -206,13 +208,18 @@ class ImportProducts
 
             if ($itemShipAsIndex != -1) {
                 $itemShipAs = trim($this->getIndexValue($line, $itemShipAsIndex));
-                $filteredArray['item_ship_as'] = !empty($itemShipAs) && $itemShipAs == 1 ? 1 : ($itemShipAs == 2 ? 2 : ($itemShipAs == 3 ? 3 : 0));
+                $filteredArray['item_ship_as'] = ExportProducts::getPackagingPropsValue($itemShipAs, true);
             }
 
-            if ($allowVerticallyIndex != -1) {
-                $allowVertically = trim($this->getIndexValue($line, $allowVerticallyIndex));
-                $filteredArray['allow_vertically'] = !empty($allowVertically) && $allowVertically == 1 ? 1 : 0;
+            if ($palletItemShipAsIndex != -1) {
+                $itemShipAs = trim($this->getIndexValue($line, $palletItemShipAsIndex));
+                $filteredArray['pallet_item_ship_as'] = ExportProducts::getPackagingPropsValue($itemShipAs, true);
             }
+
+//            if ($allowVerticallyIndex != -1) {
+//                $allowVertically = trim($this->getIndexValue($line, $allowVerticallyIndex));
+//                $filteredArray['allow_vertically'] = !empty($allowVertically) && $allowVertically == 1 ? 1 : 0;
+//            }
 
             if ($insuranceIndex != -1) {
                 $insurance = trim($this->getIndexValue($line, $insuranceIndex));
@@ -277,13 +284,14 @@ class ImportProducts
         $freightClassIndex = $this->mappings['freight_class'] ?? -1;
         $hazardousIndex = $this->mappings['hazardous_enabled'] ?? -1;
         $itemShipAsIndex = $this->mappings['item_ship_as'] ?? -1;
+        $palletItemShipAsIndex = $this->mappings['pallet_item_ship_as'] ?? -1;
         $allowVerticallyIndex = $this->mappings['allow_vertically'] ?? -1;
         $insuranceIndex = $this->mappings['insurance'] ?? -1;
         $markupIndex = $this->mappings['markup'] ?? -1;
         $offsetIndex = $this->mappings['offset_days'] ?? -1;
         return [$skuIndex, $nmfcIndex, $lengthIndex, $widthIndex,
             $heightIndex, $weightIndex, $quoteMethodIndex, $freightClassIndex, $hazardousIndex, $itemShipAsIndex,
-            $allowVerticallyIndex, $insuranceIndex, $markupIndex, $offsetIndex
+            $allowVerticallyIndex, $insuranceIndex, $markupIndex, $offsetIndex, $palletItemShipAsIndex
         ];
     }
 
@@ -358,15 +366,28 @@ class ImportProducts
         $zip = $this->getMappedValue($line, 'drop_ship_zipcode');
         $state = $this->getMappedValue($line, 'drop_ship_state');
         $country = $this->getMappedValue($line, 'drop_ship_country');
+
+        $dropshipArray = ['is_dropshipped' => false, 'to_update' => false];
+
+
+        if (isset($this->mappings['drop_ship_nickname']) && isset($this->mappings['drop_ship_city']) &&
+            isset($this->mappings['drop_ship_zipcode']) && isset($this->mappings['drop_ship_state']) &&
+            isset($this->mappings['drop_ship_country'])) {
+            $dropshipArray['to_update'] = true;
+        }
+
         if (trim($zip) != null && trim($city) != null && trim($state) != null && trim($country) != null) {
             $dropship = optional($this->dropships->where('city', $city)->where('zip_code', $zip)->first())->toArray() ?? [];
             if (blank($dropship)) {
                 $dropship = $this->addAndGetDropship($nickname, $city, $zip, $state, $country);
             }
-            return ['is_dropshipped' => true, 'dropship_location' => $dropship['id']];
-        } else {
-            return ['is_dropshipped' => false];
+
+            $dropshipArray['to_update'] = true;
+            $dropshipArray['is_dropshipped'] = true;
+            $dropshipArray['dropship_location'] = $dropship['id'];
         }
+
+        return $dropshipArray;
 
 
     }

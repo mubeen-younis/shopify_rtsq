@@ -64,8 +64,8 @@ class ExportProducts
         "Hazmat",
         "Markup",
         "Offset Days",
-        "Ships Alone",
-        "Vertical Rotation",
+        "Boxing Properties",
+        "Pallet Properties",
         "Insurance"
     ];
     public $dirPath = '';
@@ -359,9 +359,9 @@ class ExportProducts
 
         $variantDetail['markup'] = $variantDbDetail['markup'] ?? '';
         $variantDetail['offset_days'] = $additionalSettings['offset_days'] ?? null;
+        $variantDetail['boxing_properties'] = self::getPackagingPropsValue($variantDbDetail['item_ship_as'] ?? 0);
+        $variantDetail['pallet_properties'] = self::getPackagingPropsValue($variantDbDetail['pallet_item_ship_as'] ?? 0);
 
-        $variantDetail['ships_alone'] = $variantDbDetail['item_ship_as'] ?? 0;
-        $variantDetail['allow_vertically'] = $variantDbDetail['allow_vertically'] ?? 0;
         $variantDetail['insurance'] = $variantDbDetail['insurance'] ?? 0;
 
         return $variantDetail;
@@ -379,6 +379,27 @@ class ExportProducts
         }
         $dropshipLocation = optional($this->dropships->where('id', $dropshipLocation)->first())->toArray();
         return $dropshipLocation;
+    }
+
+    /**
+     * @param $itemShipAs
+     * @param $getImport
+     * @return int|string
+     */
+    public static function getPackagingPropsValue($itemShipAs, $getValueForImportCSV = false)
+    {
+        $indexedValues = [
+            '1' => '2', //it means customer selected ship as own in product settings
+            '2' => '4', //it means customer selected as multi package/handling unit
+            '3' => '3',//it means customer selected as ship as own if it is only one item in cart
+            '4' => '1', // 4 as item ship as we have added for vertical rotation.
+        ];
+
+        if ($getValueForImportCSV) {
+            $indexedValues = array_flip($indexedValues);
+        }
+
+        return $indexedValues[$itemShipAs] ?? 0;
     }
 
     public function makeZipArchive($files)

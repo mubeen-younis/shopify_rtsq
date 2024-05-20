@@ -193,6 +193,9 @@ body {
     margin-left: 0.5rem;
     margin-right: 0.5rem;
 }
+.redLabel {
+    color: red;
+}
 
 .add-space-above-field {
     margin-top: 0.8rem;

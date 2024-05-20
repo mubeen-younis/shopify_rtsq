@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\CustomClasses\CurlRequest;
+use App\CustomClasses\Product\ExportProducts;
 use App\CustomClasses\ShopifyFunctions;
 use App\Jobs\SyncProductsJob;
 use App\Mail\SyncProductsConfirmationMail;
@@ -70,7 +71,7 @@ class ProductSyncController extends Controller
             $this->setDropships();
             DB::connection('mysql2')->table('product_settings')->select('*')->where('user_id', $storeUrl)
                 ->orderBy('id')
-                ->chunk(500, function ($productsChunk) {
+                ->chunk(100, function ($productsChunk) {
                     $this->saveOrUpdateProductsChunk($productsChunk);
                 });
             $this->updateSyncStatusDb(false);
@@ -90,6 +91,7 @@ class ProductSyncController extends Controller
     public function saveOrUpdateProductsChunk($productsChunk)
     {
         $productVariants = [];
+        Log::info('Dropships ID ' . jsonEncode($this->dropships));
         foreach ($productsChunk as $product) {
             $filtArr['name'] = "";
             $filtArr['variant_id'] = $product->variant_id;
@@ -104,19 +106,44 @@ class ProductSyncController extends Controller
             $filtArr['quote_as_parcel'] = $product->small_enable ?? 0;
             $filtArr['freight_class'] = $product->product_freight_class ?? null;
             $filtArr['dropship_enabled'] = $product->dropship_enable ?? 0;
-            $filtArr['dropship_location'] = $this->getRtsqDropshipId($product->dropship_location ?? null) ?? null;
+            $filtArr['dropship_location'] = $this->getRtsqDropshipId($product->dropship_location ?? null);
             $filtArr['hazardous_enabled'] = $product->hazardous_enable ?? 0;
 
             $additionalSettings = $this->getAdditionalSettings($product->additional_settings);
             $filtArr['insurance'] = $additionalSettings['insurance'] ?? 0;
             $filtArr['item_ship_as'] = $additionalSettings['item_ship_type'] ?? 0;
-            $filtArr['allow_vertically'] = $additionalSettings['allow_v'] ?? 0;
+            $filtArr['pallet_item_ship_as'] = $additionalSettings['pallet_item_ship_type'] ?? 0;
             $filtArr['markup'] = $additionalSettings['markup'] ?? null;
+
+            $settings['offset_days'] = $additionalSettings['fulfillment_offset_days'] ?? null;
+            $filtArr['settings'] = jsonEncode($settings);
 
             $filtArr['store_id'] = $this->storeId;
             $productVariants[] = $filtArr;
         }
         DB::connection('mysql')->table('product_settings')->upsert($productVariants, 'variant_id');
+    }
+
+
+    /**
+     * @param $values
+     * @return int|string
+     */
+    public static function getPackagingValues($values)
+    {
+        $packagingValues = ['own_ship_package' => "1",
+            'multi_ship_package' => "2",
+            'own_ship_package_solo_item' => "3",
+            'allow_v_rotate' => "4"];
+
+        foreach ($packagingValues as $key => $value) {
+            if (isset($values[$key]) && $values[$key] == 1) {
+                return $value;
+            }
+        }
+
+        return 0;
+
     }
 
 
@@ -155,17 +182,26 @@ class ProductSyncController extends Controller
      */
     public function getRtsqDropshipId($enitureDropshipId)
     {
-        if (blank($enitureDropshipId) || $enitureDropshipId == 0) {
+        try {
+            if (blank($enitureDropshipId) || $enitureDropshipId == 0) {
+                return null;
+            }
+
+            if (empty($this->dropships)) {
+                return null;
+            }
+
+            $dropship = $this->dropships->where('eniture_dropship_id', $enitureDropshipId)->first();
+
+            if (blank($dropship)) {
+                return null;
+            }
+
+            return $dropship['id'];
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on getting eniture dropship id ' . jsonEncode(getExceptionLogArr($exception)));
             return null;
         }
-        if (!$this->dropships instanceof Collection) {
-            return null;
-        }
-        $dropship = $this->dropships->where('eniture_dropship_id', $enitureDropshipId)->first();
-        if (blank($dropship)) {
-            return null;
-        }
-        return $dropship['id'];
 
     }
 
@@ -189,16 +225,22 @@ class ProductSyncController extends Controller
             return [];
         }
         $formattedSettings = [];
-        $addSettings = jsonDecode($settings, true);
-        if (blank($addSettings)) {
+
+        $additionalSettings = jsonDecode($settings, true);
+        if (blank($additionalSettings)) {
             return [];
         }
 
-        $formattedSettings['insurance'] = isset($addSettings['insurance_enable']) ? (int)$addSettings['insurance_enable'] : 0;
-        $formattedSettings['allow_v'] = isset($addSettings['boxing']['allow_v_rotate']) ? (int)$addSettings['boxing']['allow_v_rotate'] : 0;
-        $formattedSettings['item_ship_type'] = isset($addSettings['boxing']['own_ship_package']) && $addSettings['boxing']['own_ship_package'] == 1 ?
-            1 : (isset($addSettings['boxing']['multi_ship_package']) && $addSettings['boxing']['multi_ship_package'] == 1 ? 2 : 0);
-        $formattedSettings['markup'] = $addSettings['plm']['markup'] ?? "";
+        $formattedSettings['insurance'] = isset($additionalSettings['insurance_enable']) ? (int)$additionalSettings['insurance_enable'] : 0;
+
+        $formattedSettings['markup'] = $additionalSettings['plm']['markup'] ?? "";
+
+        $formattedSettings['item_ship_type'] = self::getPackagingValues($additionalSettings['boxing'] ?? []);
+        $formattedSettings['pallet_item_ship_type'] = self::getPackagingValues($additionalSettings['pallet_properties'] ?? []);
+
+        $formattedSettings['fulfillment_offset_days'] = $additionalSettings['fulfillment_offset_days'] ?? null;
+
+
         return $formattedSettings;
     }
 

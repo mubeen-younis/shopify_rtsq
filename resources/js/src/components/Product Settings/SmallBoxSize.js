@@ -10,13 +10,9 @@ const SmallBoxSize = ({ state, index, onChange, smallBox }) => {
 
             <Checkbox
                 label="Allow item to be rotated vertically when placing it in a box"
-                checked={state.allow_vertically === 1 || false}
+                checked={state.item_ship_as === 4 || false}
                 onChange={(checked) => {
-                    onChange(index, "allow_vertically", checked ? 1 : 0);
-
-                    if (checked && state?.item_ship_as === 2) {
-                        onChange(index, "item_ship_as", 0);
-                    }
+                    onChange(index, "item_ship_as", checked ? 4 : 0);
                 }}
                 disabled={!smallBox}
             />
@@ -48,10 +44,6 @@ const SmallBoxSize = ({ state, index, onChange, smallBox }) => {
                 checked={state.item_ship_as === 2 || false}
                 onChange={(checked) => {
                     onChange(index, "item_ship_as", checked ? 2 : 0);
-
-                    if (checked) {
-                        onChange(index, "allow_vertically", 0);
-                    }
                 }}
                 disabled={!smallBox}
             />
