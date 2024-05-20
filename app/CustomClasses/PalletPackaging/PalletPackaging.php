@@ -541,14 +541,7 @@ class PalletPackaging
             $detail['pallet_pack_enabled'] = false;
             return $detail;
         }
-
-//TODO:Comented this check because we need to check weigh threshold as well
-//        $orig = collect($originWithItems);
-//        $ltlShipmentExist = $orig->where('is_ltl', 1)->first();
-//        if (blank($ltlShipmentExist)) {
-//            $detail['pallet_pack_enabled'] = false;
-//            return $detail;
-//        }
+        
         $detail['pallet_pack_enabled'] = true;
         $detail['pallet_packaging'] = $palletPackDetails;
         return $detail;

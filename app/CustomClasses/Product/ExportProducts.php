@@ -361,8 +361,7 @@ class ExportProducts
         $variantDetail['offset_days'] = $additionalSettings['offset_days'] ?? null;
         $variantDetail['boxing_properties'] = self::getPackagingPropsValue($variantDbDetail['item_ship_as'] ?? 0);
         $variantDetail['pallet_properties'] = self::getPackagingPropsValue($variantDbDetail['pallet_item_ship_as'] ?? 0);
-//        $variantDetail['ships_alone'] = $variantDbDetail['item_ship_as'] ?? 0;
-//        $variantDetail['allow_vertically'] = $variantDbDetail['allow_vertically'] ?? 0;
+
         $variantDetail['insurance'] = $variantDbDetail['insurance'] ?? 0;
 
         return $variantDetail;

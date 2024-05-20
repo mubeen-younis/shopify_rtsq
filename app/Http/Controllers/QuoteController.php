@@ -185,10 +185,6 @@ class QuoteController extends Controller
         */
         $this->setItemsPackaging();
 
-//        if ($this->returnOnPackagingError()) {
-//            return [];
-//        }
-
         // Setting all carriers request for Ws
         $this->setProvidersRequest();
         // Getting All Carrieir Request Response From WS
