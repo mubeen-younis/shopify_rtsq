@@ -223,6 +223,7 @@ class QuoteController extends Controller
     public function setStoreGlobalSettings()
     {
         $this->storeGlobalSettings['weightThresholdSettings'] = StoreGlobalSettings::getWeightThresholdSetting($this->shopId);
+        $this->storeGlobalSettings['errorManagementSettings'] = StoreGlobalSettings::getErrorManagementSettings($this->shopId);
     }
 
 
@@ -632,7 +633,7 @@ class QuoteController extends Controller
 
                 $smartStreetObj = new CheckAddress();
                 $arrangedAddress = $smartStreetObj->setAddress($this->destination['address1'],
-                    $this->destination['city'], $this->destination['province'], $this->destination['postal_code'],$this->destination['address2'] ?? "");
+                    $this->destination['city'], $this->destination['province'], $this->destination['postal_code'], $this->destination['address2'] ?? "");
 
                 [$type, $zipTypePOBox] = $smartStreetObj->validateAddress($arrangedAddress);
                 return $zipTypePOBox;

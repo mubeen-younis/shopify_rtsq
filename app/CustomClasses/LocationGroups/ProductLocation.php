@@ -21,6 +21,7 @@ class ProductLocation
 {
     public static $warehouseHazardous = false;
     public static $weightThresholdSettings = [];
+    public static $errorManagementSettings = [];
 
     /**
      * @param $objectData
@@ -33,6 +34,7 @@ class ProductLocation
         $shop = $objectData['shop'];
         $items = $objectData['items'];
         self::$weightThresholdSettings = $objectData['storeGlobalSettings']['weightThresholdSettings'] ?? [];
+        self::$errorManagementSettings = $objectData['storeGlobalSettings']['errorManagementSettings'] ?? [];
         $destination = (object)$objectData['destination'];
 
         $items = self::attachTagsWithItems($items, $shop);
@@ -46,13 +48,19 @@ class ProductLocation
 
         foreach ($items as $item) {
             $productSettings = optional(collect(ProductSettings::getProductVariant($item['product_id'], $item['variant_id']))->except(['created_at',
-                'updated_at', 'store_id', 'name']))->toArray();
+                'updated_at', 'store_id', 'name']))->toArray() ?? [];
 
-            if (empty($productSettings) ||
-                (isset($productSettings['weight']) && empty($productSettings['weight']))) {
+            //Means customer selected to continue get rates for the remaining products, if any of the item missing shipping parameters
+            if (empty($productSettings) &&
+                (isset(self::$errorManagementSettings['quote_shipping_unknown']) && self::$errorManagementSettings['quote_shipping_unknown'] == 1)) {
+                continue;
+
+                //Means customer selected not to rate, if any of the item missing shipping parameters
+            } elseif (empty($productSettings)) {
                 return ['groupedItems' => [],
                     'freeShipAppliedOnAnyProd' => $freeShipAppliedOnAnyProd];
             }
+
 
             $additionalSettings = jsonDecode($productSettings['settings'], true);
             unset($productSettings['settings']);
@@ -387,7 +395,7 @@ class ProductLocation
                 return false;
             }
 
-          //Suppress parcel 2 means, we need to suppress parcel rates as the customer selected it on quote settings
+            //Suppress parcel 2 means, we need to suppress parcel rates as the customer selected it on quote settings
             if ((isset(self::$weightThresholdSettings['suppress_parcel']) && self::$weightThresholdSettings['suppress_parcel'] == 2) &&
                 $shipmentWeight >= $weightThreshold
             ) {

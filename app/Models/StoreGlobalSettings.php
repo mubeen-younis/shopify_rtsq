@@ -114,7 +114,7 @@ class StoreGlobalSettings extends Model
             //Returning default setting for error management
             return $defaultSetting;
         }
-        return self::getDecodedSetting($errorManagementSetting->weight_threshold_setting, $defaultSetting);
+        return self::getDecodedSetting($errorManagementSetting->error_management_setting, $defaultSetting);
 
     }
 
