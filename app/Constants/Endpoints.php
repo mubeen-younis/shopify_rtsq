@@ -166,6 +166,9 @@ class Endpoints
      */
     public static function getFreightQuoteEndpoint()
     {
+        if (App::environment('staging')) {
+            return self::$wsQaEndpoint;
+        }
         return 'ws054.eniture.com';
 
     }
