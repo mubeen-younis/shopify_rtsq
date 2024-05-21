@@ -34,9 +34,15 @@ class ProductLocation
         $shop = $objectData['shop'];
         $items = $objectData['items'];
 
-        $installedProviders = $objectData['installedProviders'] ?? [];
-        $smallProvider = $installedProviders->where('type', 1)->first();
-        $smallProviderExist = !blank($smallProvider);
+        try {
+            $installedProviders = $objectData['installedProviders'] ?? [];
+            $smallProvider = collect($installedProviders)->where('type', 1)->first();
+            $smallProviderExist = !blank($smallProvider);
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on marking small carrier ' . jsonEncode(getExceptionLogArr($exception)));
+            $smallProviderExist = true;
+        }
+
 
         self::$weightThresholdSettings = $objectData['storeGlobalSettings']['weightThresholdSettings'] ?? [];
         self::$errorManagementSettings = $objectData['storeGlobalSettings']['errorManagementSettings'] ?? [];
@@ -65,7 +71,6 @@ class ProductLocation
                 if ($smallProviderExist && (empty($productSettings) || empty($productSettings['weight']))) {
                     return $returnArray;
                 }
-
                 if (!$smallProviderExist && !self::itemSatisfyLtlReqParam($productSettings)) {
                     return $returnArray;
                 }
