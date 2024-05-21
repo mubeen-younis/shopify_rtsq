@@ -33,6 +33,11 @@ class ProductLocation
         $shopId = $objectData['shopId'];
         $shop = $objectData['shop'];
         $items = $objectData['items'];
+
+        $installedProviders = $objectData['installedProviders'] ?? [];
+        $smallProvider = $installedProviders->where('type', 1)->first();
+        $smallProviderExist = !blank($smallProvider);
+
         self::$weightThresholdSettings = $objectData['storeGlobalSettings']['weightThresholdSettings'] ?? [];
         self::$errorManagementSettings = $objectData['storeGlobalSettings']['errorManagementSettings'] ?? [];
         $destination = (object)$objectData['destination'];
@@ -45,20 +50,36 @@ class ProductLocation
         $freeShipAppliedOnAnyProd = false;
         $freeShippingRules = ShippingRule::getStoreFreeShippingRules($shopId);
 
+        $errorManagementValue = self::$errorManagementSettings['quote_shipping_unknown'] ?? 1;
+
+        $returnArray = ['groupedItems' => [],
+            'freeShipAppliedOnAnyProd' => $freeShipAppliedOnAnyProd];
 
         foreach ($items as $item) {
             $productSettings = optional(collect(ProductSettings::getProductVariant($item['product_id'], $item['variant_id']))->except(['created_at',
                 'updated_at', 'store_id', 'name']))->toArray() ?? [];
 
-            //Means customer selected to continue get rates for the remaining products, if any of the item missing shipping parameters
-            if (empty($productSettings) &&
-                (isset(self::$errorManagementSettings['quote_shipping_unknown']) && self::$errorManagementSettings['quote_shipping_unknown'] == 1)) {
-                continue;
 
-                //Means customer selected not to rate, if any of the item missing shipping parameters
-            } elseif (empty($productSettings) || empty($productSettings['weight'])) {
-                return ['groupedItems' => [],
-                    'freeShipAppliedOnAnyProd' => $freeShipAppliedOnAnyProd];
+            //Error management value 2 means Don't quote shipping if one or more items are missing the required shipping parameters
+            if ($errorManagementValue == 2) {
+                if ($smallProviderExist && (empty($productSettings) || empty($productSettings['weight']))) {
+                    return $returnArray;
+                }
+
+                if (!$smallProviderExist && !self::itemSatisfyLtlReqParam($productSettings)) {
+                    return $returnArray;
+                }
+            }
+
+            //Error management value 2 means Quote shipping using known shipping parameters, even if other items are missing shipping parameters
+            if ($errorManagementValue == 1) {
+                if ($smallProviderExist && (empty($productSettings) || empty($productSettings['weight']))) {
+                    continue;
+                }
+
+                if (!$smallProviderExist && !self::itemSatisfyLtlReqParam($productSettings)) {
+                    continue;
+                }
             }
 
 
@@ -165,6 +186,29 @@ class ProductLocation
 
     }
 
+    /**
+     * @param $productSettings
+     * @return bool
+     */
+    public static function itemSatisfyLtlReqParam($productSettings)
+    {
+        if (blank($productSettings)) {
+            return false;
+        }
+
+        if (!empty($productSettings['weight']) && !empty($productSettings['freight_class'])) {
+            return true;
+        }
+
+        if (!empty($productSettings['weight']) && !empty($productSettings['length']) && !empty($productSettings['width'])
+            && !empty($productSettings['height'])) {
+            return true;
+        }
+
+        return false;
+
+    }
+
 
     /**
      * @param $items
@@ -252,7 +296,8 @@ class ProductLocation
      * @param $item
      * @return array
      */
-    public static function formatItemDetail($item)
+    public
+    static function formatItemDetail($item)
     {
         $itemQuantity = $item['quantity'];
         $itemPrice = $item['price_dols'] ?? 0;
@@ -275,7 +320,8 @@ class ProductLocation
      * @param $item
      * @return array
      */
-    public static function formatRuleDetail($rule): array
+    public
+    static function formatRuleDetail($rule): array
     {
         $rule['filters'] = ShippingRule::getFilterSettings($rule['filter_settings']);
         unset($rule['filter_settings']);
@@ -287,7 +333,8 @@ class ProductLocation
      * @param $destination
      * @return mixed
      */
-    public function getLocationDistance($location, $destination)
+    public
+    function getLocationDistance($location, $destination)
     {
         $distance = GetDistance::findDistance([[
             'city' => $location['city'] ?? '',
@@ -308,7 +355,8 @@ class ProductLocation
      * @param $shopId
      * @return array
      */
-    public function findNearest($destination, $shopId)
+    public
+    function findNearest($destination, $shopId)
     {
 
         $warehouses = Locations::locations(['type' => Constant::WAREHOUSE, 'store_id' => $shopId]);
@@ -372,7 +420,8 @@ class ProductLocation
      * @param $itemDetails
      * @return bool
      */
-    public static function checkLtlItemExists($itemDetails)
+    public
+    static function checkLtlItemExists($itemDetails)
     {
 
         return collect($itemDetails)->contains('quote_as_ltl', 1);
@@ -382,7 +431,8 @@ class ProductLocation
      * @param $items
      * @return bool
      */
-    public static function weightThresholdSuppressParcel($items): bool
+    public
+    static function weightThresholdSuppressParcel($items): bool
     {
         try {
             if (empty(self::$weightThresholdSettings)) {
@@ -414,7 +464,8 @@ class ProductLocation
      * @param $items
      * @return float
      */
-    public static function getItemsCombinedWeight($items)
+    public
+    static function getItemsCombinedWeight($items)
     {
         $shipmentWeight = 0;
         foreach ($items as $item) {
