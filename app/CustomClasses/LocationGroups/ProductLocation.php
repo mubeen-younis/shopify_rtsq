@@ -56,7 +56,7 @@ class ProductLocation
                 continue;
 
                 //Means customer selected not to rate, if any of the item missing shipping parameters
-            } elseif (empty($productSettings)) {
+            } elseif (empty($productSettings) || empty($productSettings['weight'])) {
                 return ['groupedItems' => [],
                     'freeShipAppliedOnAnyProd' => $freeShipAppliedOnAnyProd];
             }
