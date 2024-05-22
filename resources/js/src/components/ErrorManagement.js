@@ -7,7 +7,7 @@ const ErrorManagement = ({ quoteSettingsState, setQuoteSettingsState }) => {
                 <Card.Section>
                     <FormLayout>
                         <RadioButton
-                            label="Quote shipping using known shipping parameters, even if other items are missing shipping parameters"
+                            label="Quote shipping using known shipping parameters, even if other items are missing shipping parameters."
                             checked={
                                 quoteSettingsState?.quote_shipping_unknown == 1
                             }
@@ -19,7 +19,7 @@ const ErrorManagement = ({ quoteSettingsState, setQuoteSettingsState }) => {
                             }}
                         />
                         <RadioButton
-                            label="Don't quote shipping if one or more items are missing the required shipping parameters"
+                            label="Don't quote shipping if one or more items are missing the required shipping parameters."
                             checked={
                                 quoteSettingsState?.quote_shipping_unknown == 2
                             }
