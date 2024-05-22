@@ -26,6 +26,7 @@ const slugs = {
     ODFL_SLUG: "ODFL",
     UNISHIPPERS_LTL_SLUG: "UniShippersLtl",
     ABFFreight_SLUG: "ABFFreight",
+    ROADRUNNER_SLUG: "RoadRunner",
 };
 
 //export const MARKUP_REGEX = /^[1-9]{1}(\d{1,2})?(\.\d{2})?%?$/;
@@ -47,6 +48,11 @@ export const CONNECTION_BUTTONS_STYLE = {
     justifyContent: "flex-end",
     alignItems: "center",
     marginTop: "5px",
+};
+
+export const CONNECTION_BUTTONS_WIDTH = {
+    display: "inline-block",
+    width: "5px",
 };
 
 export default slugs;
