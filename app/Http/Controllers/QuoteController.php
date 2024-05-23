@@ -219,6 +219,7 @@ class QuoteController extends Controller
     public function setStoreGlobalSettings()
     {
         $this->storeGlobalSettings['weightThresholdSettings'] = StoreGlobalSettings::getWeightThresholdSetting($this->shopId);
+        $this->storeGlobalSettings['errorManagementSettings'] = StoreGlobalSettings::getErrorManagementSettings($this->shopId);
     }
 
 

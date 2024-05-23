@@ -21,6 +21,7 @@ class ProductLocation
 {
     public static $warehouseHazardous = false;
     public static $weightThresholdSettings = [];
+    public static $errorManagementSettings = [];
 
     /**
      * @param $objectData
@@ -32,7 +33,19 @@ class ProductLocation
         $shopId = $objectData['shopId'];
         $shop = $objectData['shop'];
         $items = $objectData['items'];
+
+        try {
+            $installedProviders = $objectData['installedProviders'] ?? [];
+            $smallProvider = collect($installedProviders)->where('type', 1)->first();
+            $smallProviderExist = !blank($smallProvider);
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on marking small carrier ' . jsonEncode(getExceptionLogArr($exception)));
+            $smallProviderExist = true;
+        }
+
+
         self::$weightThresholdSettings = $objectData['storeGlobalSettings']['weightThresholdSettings'] ?? [];
+        self::$errorManagementSettings = $objectData['storeGlobalSettings']['errorManagementSettings'] ?? [];
         $destination = (object)$objectData['destination'];
 
         $items = self::attachTagsWithItems($items, $shop);
@@ -43,16 +56,37 @@ class ProductLocation
         $freeShipAppliedOnAnyProd = false;
         $freeShippingRules = ShippingRule::getStoreFreeShippingRules($shopId);
 
+        $errorManagementValue = self::$errorManagementSettings['quote_shipping_unknown'] ?? 1;
+
+        $returnArray = ['groupedItems' => [],
+            'freeShipAppliedOnAnyProd' => $freeShipAppliedOnAnyProd];
 
         foreach ($items as $item) {
             $productSettings = optional(collect(ProductSettings::getProductVariant($item['product_id'], $item['variant_id']))->except(['created_at',
-                'updated_at', 'store_id', 'name']))->toArray();
+                'updated_at', 'store_id', 'name']))->toArray() ?? [];
 
-            if (empty($productSettings) ||
-                (isset($productSettings['weight']) && empty($productSettings['weight']))) {
-                return ['groupedItems' => [],
-                    'freeShipAppliedOnAnyProd' => $freeShipAppliedOnAnyProd];
+
+            //Error management value 2 means Don't quote shipping if one or more items are missing the required shipping parameters
+            if ($errorManagementValue == 2) {
+                if ($smallProviderExist && (empty($productSettings) || empty($productSettings['weight']))) {
+                    return $returnArray;
+                }
+                if (!$smallProviderExist && !self::itemSatisfyLtlReqParam($productSettings)) {
+                    return $returnArray;
+                }
             }
+
+            //Error management value 2 means Quote shipping using known shipping parameters, even if other items are missing shipping parameters
+            if ($errorManagementValue == 1) {
+                if ($smallProviderExist && (empty($productSettings) || empty($productSettings['weight']))) {
+                    continue;
+                }
+
+                if (!$smallProviderExist && !self::itemSatisfyLtlReqParam($productSettings)) {
+                    continue;
+                }
+            }
+
 
             $additionalSettings = jsonDecode($productSettings['settings'], true);
             unset($productSettings['settings']);
@@ -154,6 +188,29 @@ class ProductLocation
             'groupedItems' => $groupedItems,
             'freeShipAppliedOnAnyProd' => $freeShipAppliedOnAnyProd
         ];
+
+    }
+
+    /**
+     * @param $productSettings
+     * @return bool
+     */
+    public static function itemSatisfyLtlReqParam($productSettings)
+    {
+        if (blank($productSettings)) {
+            return false;
+        }
+
+        if (!empty($productSettings['weight']) && !empty($productSettings['freight_class'])) {
+            return true;
+        }
+
+        if (!empty($productSettings['weight']) && !empty($productSettings['length']) && !empty($productSettings['width'])
+            && !empty($productSettings['height'])) {
+            return true;
+        }
+
+        return false;
 
     }
 
@@ -387,7 +444,7 @@ class ProductLocation
                 return false;
             }
 
-          //Suppress parcel 2 means, we need to suppress parcel rates as the customer selected it on quote settings
+            //Suppress parcel 2 means, we need to suppress parcel rates as the customer selected it on quote settings
             if ((isset(self::$weightThresholdSettings['suppress_parcel']) && self::$weightThresholdSettings['suppress_parcel'] == 2) &&
                 $shipmentWeight >= $weightThreshold
             ) {

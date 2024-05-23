@@ -22,5 +22,11 @@ class Provider extends Model
             ->where('route', $slugRoute)->first())->id ?? null;
     }
 
+    public static function getProvTypeBySlug($slugRoute)
+    {
+        return optional(self::select('type')
+            ->where('route', $slugRoute)->first())->type ?? 2;
+    }
+
 
 }

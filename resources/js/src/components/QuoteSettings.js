@@ -19,6 +19,7 @@ import STATES from "../Constants/states";
 import { dispatchAlert } from "../Actions/Locations";
 import { saveProviderQuoteSettings } from "../Actions/Providers";
 import useLoadComponent from "../Hooks/useLoadComponent";
+import ErrorManagement from "./ErrorManagement";
 
 function Settings(props) {
     const [quoteSettingsState, setQuoteSettingsState] = useState(
@@ -223,6 +224,11 @@ function Settings(props) {
 
                     <Discount
                         slug={props.slug}
+                        quoteSettingsState={quoteSettingsState}
+                        setQuoteSettingsState={setQuoteSettingsState}
+                    />
+
+                    <ErrorManagement
                         quoteSettingsState={quoteSettingsState}
                         setQuoteSettingsState={setQuoteSettingsState}
                     />

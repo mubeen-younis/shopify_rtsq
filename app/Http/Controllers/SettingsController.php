@@ -56,7 +56,7 @@ class SettingsController extends Controller
     {
         $providerClass = self::getProviderClass($provider);
         if (class_exists($providerClass)) {
-            $quoteSettingsFilteredReq = $this->saveGlobalSettingsAndFilterRequest($request->all());
+            $quoteSettingsFilteredReq = $this->saveGlobalSettingsAndFilterRequest($request->all(), $provider);
             return $providerClass::saveQuoteSettings($quoteSettingsFilteredReq);
         } else {
             return responseContent(arrayOfResponse(true, 'Class Not Found'));
@@ -67,14 +67,15 @@ class SettingsController extends Controller
      * @param $requestParams
      * @return array
      */
-    public function saveGlobalSettingsAndFilterRequest($requestParams): array
+    public function saveGlobalSettingsAndFilterRequest($requestParams, $provider): array
     {
         try {
             $storeID = $requestParams['store_id'];
+            $providerType = Provider::getProvTypeBySlug($provider);
             //Removing global settings params
-            $filteredRequest = Arr::except($requestParams, ['weight_threshold_limit', 'suppress_parcel']);
-            $weightThresholdRequest = Arr::only($requestParams, ['weight_threshold_limit', 'suppress_parcel']);
-            StoreGlobalSettings::saveThresholdSettings($weightThresholdRequest, $storeID);
+            $filteredRequest = Arr::except($requestParams, ['weight_threshold_limit', 'suppress_parcel', 'quote_shipping_unknown']);
+            $weightThresholdRequest = Arr::only($requestParams, ['weight_threshold_limit', 'suppress_parcel', 'quote_shipping_unknown']);
+            StoreGlobalSettings::saveGlobalSettings($weightThresholdRequest, $storeID,$providerType);
             return $filteredRequest;
         } catch (\Exception|\Throwable $exception) {
             Log::info('Exception on getting global setting ' . jsonEncode(getExceptionLogArr($exception)));
@@ -112,11 +113,15 @@ class SettingsController extends Controller
         try {
             $decodedSettings = jsonDecode($quoteSettings->getContent(), true);
             $settings = $decodedSettings['data']['quote_settings'] ?? [];
+
             if (blank($settings)) {
                 return $quoteSettings;
             }
 
+            //Appending global threshold settings
             $settings = StoreGlobalSettings::appendWeightThresholdSetting($settings, $storeID);
+            //Appending global error management settings
+            $settings = StoreGlobalSettings::appendErrorManagementSetting($settings, $storeID);
 
             $decodedSettings['data']['quote_settings'] = $settings;
             return response()->json($decodedSettings);
@@ -157,37 +162,6 @@ class SettingsController extends Controller
     {
         return RANDL::getAccountPallets($request->all());
 
-    }
-
-    /**
-     * @return string
-     */
-    public function moveRANDLPolarisWeightThresSett()
-    {
-        $randlAndPolarSettings = optional(InstalledProviders::join('providers', 'providers.id', 'installed_providers.provider_id')
-            ->join('quote_settings', 'quote_settings.installed_provider_id', 'installed_providers.id')
-            ->whereIn('providers.route', ['RANDL', 'Polaris'])
-            ->select('store_id', 'route', 'settings')
-            ->get())->toArray();
-
-        foreach ($randlAndPolarSettings as $randlAndPolarSetting) {
-            $storeID = $randlAndPolarSetting['store_id'];
-
-            if (StoreGlobalSettings::where('store_id', $storeID)->exists()) {
-                continue;
-            }
-
-            $setting = jsonDecode($randlAndPolarSetting['settings'], true);
-            if (empty($setting['weight_threshold_limit']) || ($setting['weight_threshold_limit'] == 150)) {
-                continue;
-            }
-
-            $toSaveSetting['weight_threshold_limit'] = $setting['weight_threshold_limit'];
-            $toSaveSetting['suppress_parcel'] = 1;
-            StoreGlobalSettings::saveThresholdSettings($toSaveSetting, $storeID);
-        }
-
-        return "Successfully moved";
     }
 
 
