@@ -301,8 +301,7 @@ class ProductLocation
      * @param $item
      * @return array
      */
-    public
-    static function formatItemDetail($item)
+    public static function formatItemDetail($item)
     {
         $itemQuantity = $item['quantity'];
         $itemPrice = $item['price_dols'] ?? 0;
@@ -325,8 +324,7 @@ class ProductLocation
      * @param $item
      * @return array
      */
-    public
-    static function formatRuleDetail($rule): array
+    public static function formatRuleDetail($rule): array
     {
         $rule['filters'] = ShippingRule::getFilterSettings($rule['filter_settings']);
         unset($rule['filter_settings']);
@@ -338,8 +336,7 @@ class ProductLocation
      * @param $destination
      * @return mixed
      */
-    public
-    function getLocationDistance($location, $destination)
+    public function getLocationDistance($location, $destination)
     {
         $distance = GetDistance::findDistance([[
             'city' => $location['city'] ?? '',
@@ -360,8 +357,7 @@ class ProductLocation
      * @param $shopId
      * @return array
      */
-    public
-    function findNearest($destination, $shopId)
+    public function findNearest($destination, $shopId)
     {
 
         $warehouses = Locations::locations(['type' => Constant::WAREHOUSE, 'store_id' => $shopId]);
@@ -425,8 +421,7 @@ class ProductLocation
      * @param $itemDetails
      * @return bool
      */
-    public
-    static function checkLtlItemExists($itemDetails)
+    public static function checkLtlItemExists($itemDetails)
     {
 
         return collect($itemDetails)->contains('quote_as_ltl', 1);
@@ -436,8 +431,7 @@ class ProductLocation
      * @param $items
      * @return bool
      */
-    public
-    static function weightThresholdSuppressParcel($items): bool
+    public static function weightThresholdSuppressParcel($items): bool
     {
         try {
             if (empty(self::$weightThresholdSettings)) {
@@ -469,8 +463,7 @@ class ProductLocation
      * @param $items
      * @return float
      */
-    public
-    static function getItemsCombinedWeight($items)
+    public static function getItemsCombinedWeight($items)
     {
         $shipmentWeight = 0;
         foreach ($items as $item) {
