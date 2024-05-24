@@ -66,7 +66,7 @@ function ConnectionSettinngs() {
     return connectionSettings ? (
         <Fragment>
             <Banner status="info">
-                <b>Note!</b> You must have an RoadRunner Freight account to use
+                <b>Note!</b> You must have a RoadRunner Freight account to use
                 this application. If you do not have one, contact RoadRunner
                 Freight at 414-615-1500.
             </Banner>

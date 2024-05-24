@@ -27,6 +27,7 @@ import EstesQuoteSettings from "../components/installed_providers/Estes/QuoteSet
 import ODFLQuoteSettings from "../components/installed_providers/ODFL/QuoteSettings";
 import UniShippersLtlQuoteSettings from "../components/installed_providers/UniShippersLtl/QuoteSettings";
 import ABFFreightQuoteSettings from "../components/installed_providers/ABFFreight/QuoteSettings";
+import RoadRunnerLtlQuoteSettings from "../components/installed_providers/RoadRunner/QuoteSettings";
 
 import SLUGS from "../Constants/constants";
 
@@ -105,6 +106,8 @@ const useLoadComponent = () => {
                     return <UniShippersLtlQuoteSettings {...componentProps} />;
                 case SLUGS.ABFFreight_SLUG:
                     return <ABFFreightQuoteSettings {...componentProps} />;
+                case SLUGS.ROADRUNNER_SLUG:
+                    return <RoadRunnerLtlQuoteSettings {...componentProps} />;
                 default:
                     break;
             }
