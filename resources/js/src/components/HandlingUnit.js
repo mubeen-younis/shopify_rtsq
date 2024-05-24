@@ -117,6 +117,7 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
                     SLUGS.CENTRAL_TRANSPORT_SLUG,
                     SLUGS.ODFL_SLUG,
                     SLUGS.UNISHIPPERS_LTL_SLUG,
+                    SLUGS.ROADRUNNER_SLUG,
                 ].includes(slug) && (
                     <Layout.AnnotatedSection title="Weight threshold (lbs)">
                         <Card.Section>
