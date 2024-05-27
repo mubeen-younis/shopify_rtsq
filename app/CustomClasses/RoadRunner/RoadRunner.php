@@ -41,7 +41,7 @@ class RoadRunner extends CarrierProviders
      */
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
-        return (new ABFFreightCompileQuotes())->getQuotesRequest($provSett, $objectData);
+        return (new RoadRunnerCompileQuotes())->getQuotesRequest($provSett, $objectData);
     }
 
     /**
@@ -52,7 +52,7 @@ class RoadRunner extends CarrierProviders
      */
     public static function getProviderRatesResponse($response, $providerId, $objectData)
     {
-        return ABFFreightCompileResults::getRatesResponse($response, $providerId, $objectData);
+        return RoadRunnerCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
     /**
