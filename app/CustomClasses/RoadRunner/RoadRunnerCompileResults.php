@@ -89,6 +89,7 @@ class RoadRunnerCompileResults extends RoadRunner
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception|\Throwable $exception) {
+            dd(333, $exception);
             Log::info('Exception on compiling RoadRunner Rates ' . jsonEncode(getExceptionLogArr($exception)));
             return [];
         }
@@ -126,15 +127,10 @@ class RoadRunnerCompileResults extends RoadRunner
 
             Log::info('RoadRunner Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($roadRunnerRates));
 
-            if (self::isErrorExists($roadRunnerRates)) {
-                return [];
-            }
-
 
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $roadRunnerRates = optional($roadRunnerRates)->q ?? null;
 
-            dd(22, $roadRunnerRates);
             if (blank($roadRunnerRates)) {
                 return [];
             }
@@ -185,14 +181,13 @@ class RoadRunnerCompileResults extends RoadRunner
     public function getLiftGatePrice($roadRunnerRates)
     {
         try {
-            $liftGatePrice = $roadRunnerRates->CHARGE;
-
-            return (float)$liftGatePrice;
+            return (float)$this->getAdditionalCharge('LGD', $roadRunnerRates->RateDetails->QuoteDetail);
         } catch (\Exception|\Throwable $exception) {
             Log::info('Exception on getting liftgate price ' . jsonEncode(getExceptionLogArr($exception)));
             return 0;
         }
     }
+
 
     /**
      * @param $roadRunnerRates
@@ -208,7 +203,6 @@ class RoadRunnerCompileResults extends RoadRunner
         //Setting it here because we will use that in guaranteed options as well
         $this->liftGateFee = $params['liftGatePrice'];
 
-        $showGuaranteedOptions = $this->quoteSettings['show_guaranteed_abf'] ?? false;
 
         $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
 
@@ -220,14 +214,14 @@ class RoadRunnerCompileResults extends RoadRunner
         foreach ($roadRunnerRates as $ratesResponse) {
 
             //Normal price,containing all accessorials prices
-            $carrierReturnedPrice = $ratesResponse->CHARGE ?? 0;
+            $carrierReturnedPrice = $ratesResponse->NetCharge ?? 0;
 
             if ($carrierReturnedPrice <= 0) {
                 continue;
             }
 
             //Setting Accessorial price e.g liftGateFee
-            $this->setAccessorialsFee($ratesResponse->INCLUDEDCHARGES ?? null);
+            $this->setAccessorialsFee();
             //Normal price is price without any accessorial, but it includes residential charges all others are subtracted
             $normalPrice = $this->getNormalPrice($carrierReturnedPrice);
             // Adding product level markup
@@ -258,7 +252,7 @@ class RoadRunnerCompileResults extends RoadRunner
                 $serviceArr[$accCombName]['description'] = $description;
                 $serviceArr[$accCombName]['accessorials'] = $accessorials;
                 $serviceArr[$accCombName]['scac'] = "";
-                $serviceArr[$accCombName]['quote_id'] = $ratesResponse->QUOTEID ?? "";
+                $serviceArr[$accCombName]['quote_id'] = $ratesResponse->QuoteNumber ?? "";
                 $serviceArr[$accCombName]['transit'] = $transit . " " . $suffix;
                 $serviceArr[$accCombName]['suffix'] = $suffix;
 
@@ -273,27 +267,6 @@ class RoadRunnerCompileResults extends RoadRunner
             }
         }
 
-        //For hold at terminal response
-        $holdAtTerminalResponse = $params['holdAtTerminalResponse'] ?? [];
-        if ($this->holdAtTerminal && !empty($holdAtTerminalResponse)) {
-            $holdAtTermResp = $this->formatHoldAtTerminalResponse($holdAtTerminalResponse, $locId, "abf", $originAndItems);
-            if (!empty($holdAtTermResp)) {
-                $servicesWithAccessorial['hold_at_term'][] = $holdAtTermResp;
-            }
-
-        }
-
-        //For guaranteed rates
-        $guaranteedRates = $params['guaranteedRates'] ?? [];
-        if ($showGuaranteedOptions && !empty($guaranteedRates) && !empty($servicesWithAccessorial)) {
-            $additionalParams = [
-                'locId' => $locId,
-                'originAndItems' => $originAndItems,
-                'ratesCombinations' => $ratesCombinations,
-                'productMarkup' => $productMarkup
-            ];
-            $servicesWithAccessorial = $this->compileGuaranteedRates($servicesWithAccessorial, $guaranteedRates, $additionalParams);
-        }
 
         return $servicesWithAccessorial;
 
@@ -312,7 +285,7 @@ class RoadRunnerCompileResults extends RoadRunner
      * @param $surchargeList
      * @return void
      */
-    public function setAccessorialsFee($surchargeList)
+    public function setAccessorialsFee()
     {
         $this->insideDeliveryFee = 0;
         $this->notifyBDFee = 0;
@@ -333,8 +306,8 @@ class RoadRunnerCompileResults extends RoadRunner
      */
     public function getDeliveryEstimates($serviceDetail)
     {
-        $date = $serviceDetail->ADVERTISEDDUEDATE ?? null;
-        $days = $serviceDetail->totalTransitTimeInDays ?? null;
+        $date = optional($serviceDetail->RoutingInfo)->deliveryDate ?? null;
+        $days = optional($serviceDetail->RoutingInfo)->totalTransitTimeInDays ?? null;
         return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
 
     }
@@ -363,186 +336,47 @@ class RoadRunnerCompileResults extends RoadRunner
     }
 
     /**
-     * @param $ratesResponse
-     * @return bool
+     * Gets the Additional charges based on the type.
+     *
+     * @param $type
+     * @param $charges
+     *
+     * @return array|float|int
      */
-    public static function isErrorExists($ratesResponse): bool
+    public function getAdditionalCharge($type, $charges)
     {
-        return isset($ratesResponse->q->ERROR) || empty($ratesResponse);
+        $charge = array_filter($charges, function ($ar) use ($type) {
+            return ($ar->Code == $type && !empty($ar->Charge) && is_string($ar->Charge));
+        });
 
-    }
 
+        if (!empty($charge)) {
+            // Return the current element in an array
+            $charge = current($charge);
 
-    /**
-     * @param $holdAtTerminalResponse
-     * @param $serviceCode
-     * @param $locId
-     * @param $serviceType
-     * @param $originAndItems
-     * @return array
-     */
-    public function formatHoldAtTerminalResponse($holdAtTerminalResponse, $locId, $serviceType, $originAndItems)
-    {
-        try {
-            if (isset($holdAtTerminalResponse->totalNetCharge)) {
-
-                // Get the miles text form the response.
-                $milesText = $holdAtTerminalResponse->distance->text ?? "";
-
-                $miles = explode(' ', $milesText);
-                $miles = $miles[0] ?? "";
-
-                // Initialize the empty address string
-                $address = '';
-
-                // Concatenate all the info to make the complete string. This string will be used as a description for the
-                // service on the checkout page.
-                $holdDescription = 'Hold at terminal | ';
-                $miles != "" ? $holdDescription .= $miles . ' miles away | ' : "";
-                $address .= $holdAtTerminalResponse->address->DESTTERMADDRESS . ', ';
-                $address .= $holdAtTerminalResponse->address->DESTTERMCITY . ', ';
-                $address .= $holdAtTerminalResponse->address->DESTTERMSTATE . ', ';
-                $address .= $holdAtTerminalResponse->address->DESTTERMZIP;
-                $phone = $holdAtTerminalResponse->address->DESTTERMPHONE;
-                $description = $holdDescription . $address . ' | T: ' . $phone;
-
-                $holdAtTermLabel = $this->quoteSettings['hold_at_terminal_label'] ?? "";
-                $serviceLabel = empty($holdAtTermLabel) ? "Freight " . $this->transit . ' (T)' : $holdAtTermLabel;
-
-                $holdTerminal = [
-                    'service_name' => $serviceLabel,
-                    'total_price' => $holdAtTerminalResponse->totalNetCharge,
-                    'description' => $description
-                ];
-
-                $serviceArr['hold_at_term'] = $this->getServiceArray($holdTerminal['service_name'], '', $holdTerminal['total_price'], 1, 'htm', $this->currency);
-                $serviceArr['hold_at_term']['total_price'] = $this->addHandlingFee($serviceArr['hold_at_term']['total_price'], $this->quoteSettings['hold_at_terminal_price'] ?? 0);
-
-                $serviceArr['hold_at_term']['description'] = $holdTerminal['description'];
-                $serviceArr['hold_at_term']['accessorials'] = ['T'];
-                $serviceArr['hold_at_term']['scac'] = $serviceType;
-                $serviceArr['hold_at_term']['suffix'] = ' (T)';
-                $serviceArr['hold_at_term']['transit'] = $holdTerminal['service_name'];
-
-                // For Order Widget
-                $holdAtTermOrdWid['order_widget_details'][$locId] = $originAndItems;
-                $holdAtTermOrdWid['order_widget_details'][$locId]['service'] = $serviceArr['hold_at_term'];
-                $serviceArr['hold_at_term']['order_widget_details'] = $holdAtTermOrdWid['order_widget_details'];
-
-                return $serviceArr['hold_at_term'];
-            }
-            return [];
-        } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception on compiling hold at terminal quotes for XPO ' . jsonEncode(getExceptionLogArr($exception)));
-            return [];
+            // Remove the dollar sign ($)
+            return $this->currencyFilter($charge->Charge);
         }
 
+        return 0;
     }
 
     /**
-     * @param $servicesWithAccessorial
-     * @param $guaranteedRates
-     * @param $additionalParams
-     * @return array
+     * This function is responsible to filter the currency symbol, commas in the price string.
+     * Like if the price string is $1,457.05 then it will return us 1457.05
+     *
+     * @param $currency
+     *
+     * @return int|mixed
      */
-    public function compileGuaranteedRates($servicesWithAccessorial, $guaranteedRates, $additionalParams): array
+    protected function currencyFilter($currency)
     {
-        try {
-            $locId = $additionalParams['locId'];
-            $originAndItems = $additionalParams['originAndItems'];
-            $ratesCombinations = $additionalParams['ratesCombinations'];
-            $productMarkup = $additionalParams['productMarkup'];
-            $serviceLevel = "guaranteed";
-
-            foreach ($guaranteedRates as $ratesResponse) {
-                //Normal price,containing all accessorials prices
-                $carrierReturnedPrice = $ratesResponse->GUARANTEEDCHARGE ?? 0;
-
-                if ($carrierReturnedPrice <= 0) {
-                    continue;
-                }
-
-                //Normal price is price without any accessorial, but it includes residential charges all others are subtracted
-                $normalPrice = $this->getNormalPrice($carrierReturnedPrice);
-                // Adding product level markup
-                $normalPrice = $normalPrice + $productMarkup;
-                //Adding quote settings handling fee
-                $normalPrice = $this->addHandlingFee($normalPrice, $this->quoteSettings['handling_fee']);
-                //Getting Delivery Estimates
-                $transit = $this->getGuaranteedDelEstimates($ratesResponse);
-
-                if (blank($transit)) {
-                    continue;
-                }
-
-                $guaranteedText = "Guaranteed by " . $transit['deliveryDate'] . ' ' . $transit['hoursAndMinutes'];
-                //Carrier Name from Quote settings
-                $label = !empty($this->quoteSettings['label_as']) ? $this->quoteSettings['label_as'] . ' ' . $guaranteedText : Constant::SIMPLE_LTL_LABEL . ' ' . $guaranteedText;
-                //Iterating through all possible combinations in quote settings
-                foreach ($ratesCombinations as $accCombName => $accessorialCombination) {
-                    $serviceArr = [];
-                    //Checking if the combination is enabled
-                    if (!$accessorialCombination['enable']) {
-                        continue;
-                    }
-
-                    $accessorials = $accessorialCombination['accessorial'];
-                    $suffix = $accessorialCombination['label_concat'];
-                    $description = $accessorialCombination['description'];
-
-                    //Returns the price by adding all the accessorial prices within the combination
-                    $price = $this->getCombinationPrice(getObjectData($this, []), $normalPrice, $accessorials);
-
-                    $serviceArr[$accCombName] = $this->getServiceArray($label, "", $price, $serviceLevel, "", $this->currency);
-                    $serviceArr[$accCombName]['service_name'] = $serviceArr[$accCombName]['service_name'] . " " . $suffix;
-                    $serviceArr[$accCombName]['description'] = $description;
-                    $serviceArr[$accCombName]['accessorials'] = $accessorials;
-                    $serviceArr[$accCombName]['scac'] = "";
-                    $serviceArr[$accCombName]['transit'] = $guaranteedText . " " . $suffix;
-                    $serviceArr[$accCombName]['suffix'] = $suffix;
-
-                    // For Order Widget
-                    $ordWidget['order_widget_details'][$locId] = $originAndItems;
-                    $ordWidget['order_widget_details'][$locId]['service'] = $serviceArr[$accCombName];
-                    $serviceArr[$accCombName]['order_widget_details'] = $ordWidget['order_widget_details'];
-
-                    //Setting it in main initialized array
-                    $servicesWithAccessorial[$accCombName][] = $serviceArr[$accCombName];
-
-                }
-            }
-            return $servicesWithAccessorial;
-
-        } catch (\Exception|\Throwable $exception) {
-            return $servicesWithAccessorial;
+        $filtered = 0;
+        if (!empty($currency)) {
+            $filtered = filter_var($currency, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
         }
 
-    }
-
-    /**
-     * @param $response
-     * @return array
-     */
-    public function getGuaranteedDelEstimates($response): array
-    {
-        try {
-            $deliveryEstimateEnabled = isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] != 1;
-            $time = str_split($response->GUARANTEEDBYTIME, 2);
-            $hours = $time[0];
-            $minutes = $time[1];
-            $hoursIn12HourForm = $hours > 12 ? $hours - 12 : $hours;
-            $meridiem = $hours > 11 ? ($hours == 24 ? 'AM' : 'PM') : 'AM';
-            $hoursAndMinutes = $hoursIn12HourForm . ':' . $minutes . ' ' . $meridiem;
-            $deliveryDate = ($deliveryEstimateEnabled) ? $response->GUARANTEEDDELDATE : '';
-            $deliveryDate = !empty($deliveryDate) ? (new \DateTime($deliveryDate))->format('m-d-Y') : '';
-            return [
-                'deliveryDate' => $deliveryDate,
-                'hoursAndMinutes' => $hoursAndMinutes,
-            ];
-        } catch (\Exception|\Throwable $exception) {
-            return [];
-        }
-
+        return $filtered;
     }
 
     /**

@@ -624,19 +624,24 @@ trait OrderWidgetHelperTrait
         if (blank($multiProviderData)) {
             return [];
         }
+
         $details = [];
         $shipmentCount = 0;
+
         foreach ($multiProviderData as $instProvId => $provShipments) {
             $providerClass = ProvidersHelperTrait::getProviderClassByInsProvId($instProvId);
+
             if (blank($providerClass)) {
                 return [];
             }
+
             foreach ($provShipments as $locId => $shipment) {
                 $shipments = [];
                 $shipmentCount = $shipmentCount + 1;
                 $shipments[$locId] = $shipment;
                 $extraParams = ['packaging_id' => $orderWidgetDataDb['packaging_id'] ?? null,
                     'shipment_count' => $shipmentCount];
+                
                 $providerData = $providerClass::getProviderOrderDetails($shipments, $extraParams);
                 if (!blank($providerData)) {
                     $details = array_merge($details, $providerData);
@@ -644,6 +649,7 @@ trait OrderWidgetHelperTrait
 
             }
         }
+
         return $details;
     }
 

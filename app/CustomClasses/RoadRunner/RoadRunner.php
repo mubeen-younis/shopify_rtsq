@@ -62,7 +62,7 @@ class RoadRunner extends CarrierProviders
      */
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return ABFFreightCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
+        return RoadRunnerCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
     }
 
 
@@ -73,7 +73,7 @@ class RoadRunner extends CarrierProviders
      */
     public static function getProviderOrderDetails($shipments, $extraParams)
     {
-        return ABFFreightCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
+        return RoadRunnerCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
 
     }
 

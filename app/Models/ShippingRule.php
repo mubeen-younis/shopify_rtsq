@@ -418,6 +418,7 @@ class ShippingRule extends Model
      */
     public static function fallInFilters($detail, $rule)
     {
+        //TODO: We may need to check if some one created the rule and dont have any filters defined
         $anyFilterApplied = false;
         $detail['tags'] = array_filter($detail['tags']);
         $detail['vendor'] = array_filter($detail['vendor']);
