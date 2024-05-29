@@ -588,6 +588,12 @@ trait OrderWidgetHelperTrait
     }
 
 
+    /**
+     * The function is for order detail widget on order page
+     * @param $orderWidgetDataDb
+     * @param $shipmentsData
+     * @return array|null
+     */
     public function getMultiProviderOrderWidgetData($orderWidgetDataDb, $shipmentsData)
     {
         $multiProviderData = $shipmentsData['multi_provider_order_widget'] ?? [];
@@ -608,7 +614,10 @@ trait OrderWidgetHelperTrait
                 $extraParams = ['packaging_id' => $orderWidgetDataDb['packaging_id'] ?? null,
                     'shipment_count' => $shipmentCount];
                 $providerData = $providerClass::getProviderOrderWidgetData($shipments, $extraParams);
+
                 if (!blank($providerData)) {
+                    //Appending app source name in order widget
+                    $providerData = self::appendSourceNameInOrderWidget($shipmentCount, $instProvId, $providerData);
                     $notes = array_merge($notes, $providerData);
                 }
 
@@ -617,7 +626,32 @@ trait OrderWidgetHelperTrait
         return $notes;
     }
 
+    /**
+     * @param $shipmentCount
+     * @param $instProvId
+     * @param $notesData
+     * @return mixed
+     */
+    public static function appendSourceNameInOrderWidget($shipmentCount, $instProvId, $notesData, $forOrderDetailPage = false)
+    {
+        /*
+          * Ticket#
+          * Date May28,2024
+          * Added this block of code to show provider name in order widget for multi shipment
+          * */
+        $source = "source";
+        $index = $forOrderDetailPage ? $source : ucfirst($source);
+        $notesData[$index] = InstalledProviders::getProvNameByInstProviderId($instProvId);
+        return $notesData;
+    }
 
+
+    /**
+     *  The function is for order detail page on More actions > Order detail page
+     * @param $orderWidgetDataDb
+     * @param $shipmentsData
+     * @return array
+     */
     public function getMultiProviderOrderDetails($orderWidgetDataDb, $shipmentsData)
     {
         $multiProviderData = $shipmentsData['multi_provider_order_widget'] ?? [];
@@ -641,9 +675,11 @@ trait OrderWidgetHelperTrait
                 $shipments[$locId] = $shipment;
                 $extraParams = ['packaging_id' => $orderWidgetDataDb['packaging_id'] ?? null,
                     'shipment_count' => $shipmentCount];
-                
+
                 $providerData = $providerClass::getProviderOrderDetails($shipments, $extraParams);
                 if (!blank($providerData)) {
+                    //Appending Provider name as a source in order widget
+                    $providerData = self::appendSourceNameInOrderWidget($shipmentCount, $instProvId, $providerData, true);
                     $details = array_merge($details, $providerData);
                 }
 
@@ -653,6 +689,10 @@ trait OrderWidgetHelperTrait
         return $details;
     }
 
+    /**
+     * @param $orderWidgetDataDb
+     * @return false|mixed
+     */
     public function getOrderWidgetDetails($orderWidgetDataDb)
     {
         $orderWidgetDataIndex = $orderWidgetDataDb['order_widget_data'] ?? null;

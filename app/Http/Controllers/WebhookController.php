@@ -50,7 +50,15 @@ class WebhookController extends Controller
                             $extraParams = $this->getExtraParams($orderWidgetDataDb);
                             if (!blank($shipments) && !blank($providerClass)) {
                                 $notes = $providerClass::getProviderOrderWidgetData($shipments, $extraParams);
-                                dd(222, $notes);
+                                /*
+                                 * Ticket#
+                                 * Date May28,2024
+                                 * Added this block of code to show provider name in order widget*/
+                                if (!empty($notes) && is_array($notes)) {
+                                    //Appending app source name in order widget
+                                    $notes = self::appendSourceNameInOrderWidget(1, $orderWidgetDataDb['installed_provider_id'], $notes);
+                                }
+                                //////////////---------//////////////////
                             }
                         }
                         if (!blank($notes)) {

@@ -9,6 +9,7 @@ use App\Models\InstalledProviders;
 use App\Models\Locations;
 use App\Models\OrderWidgetService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
 class OrderWidgetDetailsController extends Controller
@@ -27,7 +28,7 @@ class OrderWidgetDetailsController extends Controller
         if (!blank($orderId)) {
             // Now we will get details of order from shopify
             $orderDetails = $this->getOrderDetailsFromShopify($orderId, $shop);
-            
+
             //Added this condition for test order details
             if (isset($request->dev_mode) && $request->dev_mode == "on") {
                 $orderDetails = $this->testOrderDetails($request->code);
@@ -67,6 +68,11 @@ class OrderWidgetDetailsController extends Controller
     }
 
 
+    /**
+     * @param $shipments
+     * @param $orderWidgetDataDb
+     * @return array|mixed
+     */
     public function formatShipmentData($shipments, $orderWidgetDataDb)
     {
         $notes = [];
@@ -78,6 +84,16 @@ class OrderWidgetDetailsController extends Controller
             $extraParams = ['packaging_id' => $orderWidgetDataDb['packaging_id'] ?? null];
             if (!blank($shipments) && !blank($providerClass)) {
                 $notes = $providerClass::getProviderOrderDetails($shipments, $extraParams);
+                /*
+                  * Ticket#
+                  * Date May28,2024
+                  * Added this block of code to show provider name in order widget*/
+                if (!empty($notes) && is_array($notes)) {
+                    //Appending app source name in order widget for order detail page
+                    $notes[0] = self::appendSourceNameInOrderWidget(1, $orderWidgetDataDb['installed_provider_id'], Arr::first($notes), true);
+                }
+                //////////////---------//////////////////
+
             }
         }
         return $notes;
