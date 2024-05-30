@@ -619,11 +619,15 @@ trait OrderWidgetHelperTrait
                 $shipments[$locId] = $shipment;
                 $extraParams = ['packaging_id' => $orderWidgetDataDb['packaging_id'] ?? null,
                     'shipment_count' => $shipmentCount];
+
+                //Appending installed provider ID to show installed provider
+                $extraParams['installed_provider_id'] = $orderWidgetDataDb['installed_provider_id'];
+
                 $providerData = $providerClass::getProviderOrderWidgetData($shipments, $extraParams);
 
                 if (!blank($providerData)) {
                     //Appending app source name in order widget
-                    $providerData = self::appendSourceNameInOrderWidgetForMultiProvider($shipmentCount, $instProvId, $providerData);
+                    // $providerData = self::appendSourceNameInOrderWidgetForMultiProvider($shipmentCount, $instProvId, $providerData);
                     $notes = array_merge($notes, $providerData);
                 }
 
@@ -722,6 +726,15 @@ trait OrderWidgetHelperTrait
         } catch (\Exception|\Throwable $exception) {
             return $notes;
         }
+    }
+
+    public static function appendSourceForOrderWidgetShopify($notes, $installedProviderID, $shipmentCount)
+    {
+        if (!empty($installedProviderID)) {
+            $index = self::getStringIndexOfSource($shipmentCount);
+            $notes[$index] = self::getSourceName($installedProviderID);
+        }
+        return $notes;
     }
 
 

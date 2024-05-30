@@ -38,11 +38,13 @@ class UPSShipEngineCompileOrderWidget
     {
         $notes = [];
         $packagingDetail = $this->getPackagingDetail($extraParams);
+        $installedProviderID = $extraParams['installed_provider_id'] ?? null;
         if (!empty($shipments)) {
             foreach ($shipments as $locId => $shipment) {
                 $shipmentCount = isset($extraParams['shipment_count']) ? $extraParams['shipment_count'] - 1 : (int)array_search($locId, array_keys($shipments));
                 $textString = $this->getNormalCarrierString($locId, $shipment);
-                $notes = array_merge($notes, $this->finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail));
+                $shipmentNote = $this->finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail, $installedProviderID);
+                $notes = array_merge($notes, $shipmentNote);
             }
         }
         return $notes;
@@ -83,7 +85,7 @@ class UPSShipEngineCompileOrderWidget
                 $origin = $origin ? $this->formatAddressString($locId, $origin) : '';
                 $service = $shipment['service'];
                 $serviceName = $service['service_name'] . ' ' . $this->formatPriceString($service);
-                
+
                 $service['product_markup'] = $shipment['origin']['product_markup'] ?? 0;
                 $accessorials = $this->getAccessorials($service);
                 $accessorials = array_merge($accessorials, $hazardous);
@@ -114,7 +116,7 @@ class UPSShipEngineCompileOrderWidget
      * @param array $packagingDetail
      * @return array
      */
-    public function finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail = [])
+    public function finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail = [], $installedProviderID = null)
     {
         $notes = [];
         $serviceType = $shipment['service']['service_type'] ?? '';
@@ -132,6 +134,11 @@ class UPSShipEngineCompileOrderWidget
             $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Box ' . ($boxCount);
             $notes[$boxHeading] = $this->formatBoxString($shipment['items'], $box);
         }
+
+        //Appedning source for order widget
+        $notes = self::appendSourceForOrderWidgetShopify($notes, $installedProviderID, $shipmentCount);
+
+
         return $notes;
 
     }

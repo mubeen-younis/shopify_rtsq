@@ -48,11 +48,12 @@ class WebhookController extends Controller
                         } else {
                             $providerClass = $this->getProviderClass($orderWidgetDataDb);
                             $extraParams = $this->getExtraParams($orderWidgetDataDb);
+                            $extraParams['installed_provider_id'] = $orderWidgetDataDb['installed_provider_id'];
                             if (!blank($shipments) && !blank($providerClass)) {
                                 $notes = $providerClass::getProviderOrderWidgetData($shipments, $extraParams);
 
                                 //Added this code for showing source in single provider shipments - Means only LTL or only small
-                                $notes = self::appendSourceForSingleProvShipments($notes, $orderWidgetDataDb['installed_provider_id'], false, $shipments);
+                                //$notes = self::appendSourceForSingleProvShipments($notes, $orderWidgetDataDb['installed_provider_id'], false, $shipments);
                                 //////////////---------//////////////////
                             }
                         }
