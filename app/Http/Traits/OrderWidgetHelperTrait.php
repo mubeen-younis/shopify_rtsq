@@ -654,17 +654,21 @@ trait OrderWidgetHelperTrait
 
 
     /**
+     * @param $shipmentCount
+     * @return string
+     */
+    public static function getStringIndexOfSource($shipmentCount)
+    {
+        return "Shipment " . $shipmentCount . " > Source";
+    }
+
+    /**
      * @param $instProvId
      * @return string
      */
     public static function getSourceName($instProvId)
     {
-        return InstalledProviders::getProvNameByInstProviderId($instProvId) . ' - RTSQ';
-    }
-
-    public static function getStringIndexOfSource($shipmentCount)
-    {
-        return "Shipment " . $shipmentCount . " > Source";
+        return InstalledProviders::getProvNameByInstProviderId($instProvId) . ' - Real Time Shipping Quotes';
     }
 
     /**
@@ -700,9 +704,7 @@ trait OrderWidgetHelperTrait
                     $newNotesWithSourceAppend[$key] = $value;
 
                     if (strpos($key, "Shipment " . $shipmentCount . " > Items") !== false) {
-                        //$index = self::getStringIndexOfSource($shipmentCount);
-                        $space = str_repeat(" ", $shipmentCount);
-                        $index = "Source " . $space;
+                        $index = self::getStringIndexOfSource($shipmentCount);
                         $newNotesWithSourceAppend[$index] = self::getSourceName($instProvID);
                         $shipmentCount++;
                     }
