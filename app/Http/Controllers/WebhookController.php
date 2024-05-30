@@ -57,6 +57,8 @@ class WebhookController extends Controller
                             }
                         }
 
+                        dd(33, $notes);
+
                         if (!blank($notes)) {
                             $this->updateNotesShopify($notes);
                         }
