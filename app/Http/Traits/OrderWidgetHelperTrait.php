@@ -704,7 +704,9 @@ trait OrderWidgetHelperTrait
                     $newNotesWithSourceAppend[$key] = $value;
 
                     if (strpos($key, "Shipment " . $shipmentCount . " > Items") !== false) {
-                        $index = self::getStringIndexOfSource($shipmentCount);
+                        //$index = self::getStringIndexOfSource($shipmentCount);
+                        $space = str_repeat(" ", $shipmentCount);
+                        $index = "Source " . $space;
                         $newNotesWithSourceAppend[$index] = self::getSourceName($instProvID);
                         $shipmentCount++;
                     }
