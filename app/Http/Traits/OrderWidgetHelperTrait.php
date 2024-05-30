@@ -634,7 +634,7 @@ trait OrderWidgetHelperTrait
                     'shipment_count' => $shipmentCount];
 
                 //Appending installed provider ID to show installed provider
-                $extraParams['installed_provider_id'] = $orderWidgetDataDb['installed_provider_id'];
+                $extraParams['installed_provider_id'] = $instProvId;
 
                 $providerData = $providerClass::getProviderOrderWidgetData($shipments, $extraParams);
 
