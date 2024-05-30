@@ -118,7 +118,6 @@ class UspsCompileOrderWidget
         if (blank($packing)) {
             $itemsHeading = 'Shipment ' . $shipmentCount . ' > Items';
             $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
-            return $notes;
         }
 
         if (!blank($packing)) {
