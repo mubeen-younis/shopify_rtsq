@@ -89,12 +89,10 @@ class RoadRunnerCompileResults extends RoadRunner
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception|\Throwable $exception) {
-            dd(333, $exception);
             Log::info('Exception on compiling RoadRunner Rates ' . jsonEncode(getExceptionLogArr($exception)));
             return [];
         }
     }
-
     /**
      * @param $originsRatesResponse
      * @param $providerId

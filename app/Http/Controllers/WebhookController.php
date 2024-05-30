@@ -50,17 +50,13 @@ class WebhookController extends Controller
                             $extraParams = $this->getExtraParams($orderWidgetDataDb);
                             if (!blank($shipments) && !blank($providerClass)) {
                                 $notes = $providerClass::getProviderOrderWidgetData($shipments, $extraParams);
-                                /*
-                                 * Ticket#
-                                 * Date May28,2024
-                                 * Added this block of code to show provider name in order widget*/
-                                if (!empty($notes) && is_array($notes)) {
-                                    //Appending app source name in order widget
-                                    $notes = self::appendSourceNameInOrderWidget(1, $orderWidgetDataDb['installed_provider_id'], $notes);
-                                }
+
+                                //Added this code for showing source in single provider shipments - Means only LTL or only small
+                                $notes = self::appendSourceForSingleProvShipments($notes, $orderWidgetDataDb['installed_provider_id'], false, $shipments);
                                 //////////////---------//////////////////
                             }
                         }
+                      
                         if (!blank($notes)) {
                             $this->updateNotesShopify($notes);
                         }
@@ -73,6 +69,11 @@ class WebhookController extends Controller
             return response(true, 200);
         }
         return response(true, 200);
+    }
+
+    public function appendSource()
+    {
+
     }
 
     public function checkWriteQuoteDetails($orderWidgetDataDb)

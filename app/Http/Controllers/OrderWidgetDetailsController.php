@@ -84,18 +84,12 @@ class OrderWidgetDetailsController extends Controller
             $extraParams = ['packaging_id' => $orderWidgetDataDb['packaging_id'] ?? null];
             if (!blank($shipments) && !blank($providerClass)) {
                 $notes = $providerClass::getProviderOrderDetails($shipments, $extraParams);
-                /*
-                  * Ticket#
-                  * Date May28,2024
-                  * Added this block of code to show provider name in order widget*/
-                if (!empty($notes) && is_array($notes)) {
-                    //Appending app source name in order widget for order detail page
-                    $notes[0] = self::appendSourceNameInOrderWidget(1, $orderWidgetDataDb['installed_provider_id'], Arr::first($notes), true);
-                }
-                //////////////---------//////////////////
+                //Added this code for showing source in single provider shipments - Means only LTL or only small
+                $notes = self::appendSourceForSingleProvShipments($notes, $orderWidgetDataDb['installed_provider_id'], true);
 
             }
         }
+
         return $notes;
     }
 
@@ -115,7 +109,7 @@ class OrderWidgetDetailsController extends Controller
         return array(
             'order' =>
                 array(
-                    'id' => 4669095542955,
+                    'id' => 4966235209880,
                     'admin_graphql_api_id' => 'gid://shopify/Order/4669095542955',
                     'app_id' => 580111,
                     'browser_ip' => '116.206.164.250',

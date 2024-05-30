@@ -103,25 +103,29 @@ trait OrderWidgetHelperTrait
     public function finalizeNotes($shipmentCount, $shipment, $textString, $locId = null, $packagingDetail = null)
     {
         $notes = [];
-        $shipWidgetHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Origin & Services';
+        $shipmentCount = $shipmentCount + 1;
+        $shipWidgetHeading = 'Shipment ' . $shipmentCount . ' > Origin & Services';
         $notes[$shipWidgetHeading] = $textString;
+
         /*For Pallet Packaging*/
         $packing = null;
         if (!blank($locId) && !blank($packagingDetail)) {
             $packing = $this->getShipmentPallets($locId, $packagingDetail);
         }
+
         if (blank($packing)) {
-            $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
+            $itemsHeading = 'Shipment ' . $shipmentCount . ' > Items';
             $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
             return $notes;
         }
         ///-----///////
-        $shipmentCount = $shipmentCount + 1;
+
         foreach ($packing as $key => $box) {
             $boxCount = $key + 1;
             $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Pallet ' . ($boxCount);
             $notes[$boxHeading] = $this->formatPalletString($shipment['items'], $box);
         }
+
         return $notes;
     }
 
@@ -626,6 +630,7 @@ trait OrderWidgetHelperTrait
         return $notes;
     }
 
+
     /**
      * @param $shipmentCount
      * @param $instProvId
@@ -639,10 +644,74 @@ trait OrderWidgetHelperTrait
           * Date May28,2024
           * Added this block of code to show provider name in order widget for multi shipment
           * */
-        $source = "source";
-        $index = $forOrderDetailPage ? $source : ucfirst($source);
-        $notesData[$index] = InstalledProviders::getProvNameByInstProviderId($instProvId);
+        $index = $forOrderDetailPage ? "source" : self::getStringIndexOfSource($shipmentCount);
+        $notesData[$index] = self::getSourceName($instProvId);
         return $notesData;
+    }
+
+
+    /**
+     * @param $instProvId
+     * @return string
+     */
+    public static function getSourceName($instProvId)
+    {
+        return InstalledProviders::getProvNameByInstProviderId($instProvId) . ' - RTSQ';
+    }
+
+    public static function getStringIndexOfSource($shipmentCount)
+    {
+        return "Shipment " . $shipmentCount . " > Source";
+    }
+
+    /**
+     * @param $notes
+     * @param $instProvID
+     * @return mixed
+     */
+    public static function appendSourceForSingleProvShipments($notes, $instProvID, $forOrderDetailPage = false)
+    {
+        try {
+            if (empty($notes)) {
+                return $notes;
+            }
+            /*
+          * Ticket#
+          * Date May28,2024
+          * Added this block of code to show provider name in order widget
+           * */
+
+            if ($forOrderDetailPage) {
+                foreach ($notes as $key => $note) {
+                    //Appending app source name in order widget for order detail page
+                    $notes[$key]['source'] = self::getSourceName($instProvID);
+                }
+                return $notes;
+
+            } else {
+
+                $newNotesWithSourceAppend = [];
+                $shipmentCount = 1;
+
+                foreach ($notes as $key => $value) {
+                    $newNotesWithSourceAppend[$key] = $value;
+
+                    if (strpos($key, "Shipment " . $shipmentCount . " > Items") !== false) {
+                        $index = self::getStringIndexOfSource($shipmentCount);
+                        $newNotesWithSourceAppend[$index] = self::getSourceName($instProvID);
+                        $shipmentCount++;
+                    }
+                }
+
+                return $newNotesWithSourceAppend;
+
+            }
+
+
+            //////////////---------//////////////////
+        } catch (\Exception|\Throwable $exception) {
+            return $notes;
+        }
     }
 
 
@@ -673,6 +742,7 @@ trait OrderWidgetHelperTrait
                 $shipments = [];
                 $shipmentCount = $shipmentCount + 1;
                 $shipments[$locId] = $shipment;
+
                 $extraParams = ['packaging_id' => $orderWidgetDataDb['packaging_id'] ?? null,
                     'shipment_count' => $shipmentCount];
 
@@ -687,6 +757,11 @@ trait OrderWidgetHelperTrait
         }
 
         return $details;
+    }
+
+    public static function appendSourceForOrderDetailPage($providerData)
+    {
+
     }
 
     /**
