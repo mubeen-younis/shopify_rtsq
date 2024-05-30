@@ -704,10 +704,10 @@ trait OrderWidgetHelperTrait
 
                 foreach ($notes as $key => $value) {
                     $newNotesWithSourceAppend[$key] = $value;
-
-                    if (strpos($key, "Shipment " . $shipmentCount . " > Items") !== false) {
+                    // Checking if key contains any of the second index which could be e.g Shipment 1 Pallet or Shipment 1 > Box or simple item
+                    // We appending the source
+                    if (checkStringExist($key, ['Items', 'Pallet', 'Box'])) {
                         $index = self::getStringIndexOfSource($shipmentCount);
-
                         $newNotesWithSourceAppend[$index] = self::getSourceName($instProvID);
                         $shipmentCount++;
                     }

@@ -292,6 +292,24 @@ if (!function_exists('removeThousandSeperator')) {
     }
 }
 
+if (!function_exists('checkStringExist')) {
+    function checkStringExist($string, $array)
+    {
+        $contains = false;
+        foreach ($array as $element) {
+            if (strpos($string, $element) !== false) {
+                $contains = true;
+                break;
+            }
+        }
+        return $contains;
+
+
+    }
+}
+
+
+
 
 
 
