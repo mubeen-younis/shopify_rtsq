@@ -659,7 +659,9 @@ trait OrderWidgetHelperTrait
      */
     public static function getStringIndexOfSource($shipmentCount)
     {
-        return "Shipment " . $shipmentCount . " > Source";
+        $space = str_repeat(" ", $shipmentCount);
+        return "Source " . $space;
+        //return "Shipment " . $shipmentCount . " > Source";
     }
 
     /**
@@ -704,9 +706,8 @@ trait OrderWidgetHelperTrait
                     $newNotesWithSourceAppend[$key] = $value;
 
                     if (strpos($key, "Shipment " . $shipmentCount . " > Items") !== false) {
-                        //$index = self::getStringIndexOfSource($shipmentCount);
-                        $space = str_repeat(" ", $shipmentCount);
-                        $index = "Source " . $space;
+                        $index = self::getStringIndexOfSource($shipmentCount);
+
                         $newNotesWithSourceAppend[$index] = self::getSourceName($instProvID);
                         $shipmentCount++;
                     }
@@ -751,6 +752,7 @@ trait OrderWidgetHelperTrait
                 $shipments = [];
                 $shipmentCount = $shipmentCount + 1;
                 $shipments[$locId] = $shipment;
+
 
                 $extraParams = ['packaging_id' => $orderWidgetDataDb['packaging_id'] ?? null,
                     'shipment_count' => $shipmentCount];
