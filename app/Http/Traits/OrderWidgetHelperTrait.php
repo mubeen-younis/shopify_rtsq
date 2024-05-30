@@ -607,10 +607,12 @@ trait OrderWidgetHelperTrait
         $notes = [];
         $shipmentCount = 0;
         foreach ($multiProviderData as $instProvId => $provShipments) {
+
             $providerClass = ProvidersHelperTrait::getProviderClassByInsProvId($instProvId);
             if (blank($providerClass)) {
                 return null;
             }
+
             foreach ($provShipments as $locId => $shipment) {
                 $shipments = [];
                 $shipmentCount = $shipmentCount + 1;
@@ -621,12 +623,13 @@ trait OrderWidgetHelperTrait
 
                 if (!blank($providerData)) {
                     //Appending app source name in order widget
-                    $providerData = self::appendSourceNameInOrderWidget($shipmentCount, $instProvId, $providerData);
+                    $providerData = self::appendSourceNameInOrderWidgetForMultiProvider($shipmentCount, $instProvId, $providerData);
                     $notes = array_merge($notes, $providerData);
                 }
 
             }
         }
+
         return $notes;
     }
 
@@ -637,7 +640,7 @@ trait OrderWidgetHelperTrait
      * @param $notesData
      * @return mixed
      */
-    public static function appendSourceNameInOrderWidget($shipmentCount, $instProvId, $notesData, $forOrderDetailPage = false)
+    public static function appendSourceNameInOrderWidgetForMultiProvider($shipmentCount, $instProvId, $notesData, $forOrderDetailPage = false)
     {
         /*
           * Ticket#
@@ -747,15 +750,17 @@ trait OrderWidgetHelperTrait
                     'shipment_count' => $shipmentCount];
 
                 $providerData = $providerClass::getProviderOrderDetails($shipments, $extraParams);
+
                 if (!blank($providerData)) {
-                    //Appending Provider name as a source in order widget
-                    $providerData = self::appendSourceNameInOrderWidget($shipmentCount, $instProvId, $providerData, true);
+                    $firstKey = array_key_first($providerData);
+                    //Appending Provider name as a source in order detail page
+                    $providerData[$firstKey] = self::appendSourceNameInOrderWidgetForMultiProvider($shipmentCount, $instProvId, $providerData[$firstKey], true);
                     $details = array_merge($details, $providerData);
                 }
 
             }
         }
-
+     
         return $details;
     }
 
