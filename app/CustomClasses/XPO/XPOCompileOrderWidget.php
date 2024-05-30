@@ -40,7 +40,7 @@ class XPOCompileOrderWidget
             foreach ($shipments as $locId => $shipment) {
                 $shipmentCount = isset($extraParams['shipment_count']) ? $extraParams['shipment_count'] - 1 : (int)array_search($locId, array_keys($shipments));
                 $textString = $this->getNormalCarrierString($locId, $shipment);
-                $notes = array_merge($notes, $this->finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail));
+                $notes = array_merge($notes, $this->finalizeNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail));
             }
         }
         return $notes;

@@ -290,36 +290,34 @@ trait OrderWidgetHelperTrait
     }
 
 
-    /**
-     * @param $shipmentCount
-     * @param $shipment
-     * @param $textString
-     * @param $locId
-     * @param $packagingDetail
-     * @return array
-     */
-    public function finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail = [])
+    public function finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail = [], $installedProviderID = null)
     {
         $notes = [];
-        $shipWidgetHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Origin & Services';
+        $shipmentCount = $shipmentCount + 1;
+        $shipWidgetHeading = 'Shipment ' . $shipmentCount . ' > Origin & Services';
         $notes[$shipWidgetHeading] = $textString;
         $packing = $this->getShipmentBoxes($locId, $packagingDetail);
 
         if (blank($packing)) {
-            $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
+            $itemsHeading = 'Shipment ' . $shipmentCount . ' > Items';
             $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
-            return $notes;
         }
-        $shipmentCount = $shipmentCount + 1;
-        foreach ($packing as $key => $box) {
-            $boxCount = $key + 1;
-            $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Box ' . ($boxCount);
-            $notes[$boxHeading] = $this->formatBoxString($shipment['items'], $box);
+
+        if (!blank($packing)) {
+            foreach ($packing as $key => $box) {
+                $boxCount = $key + 1;
+                $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Box ' . ($boxCount);
+                $notes[$boxHeading] = $this->formatBoxString($shipment['items'], $box);
+            }
         }
+
+        //Appedning source for order widget
+        $notes = self::appendSourceForOrderWidgetShopify($notes, $installedProviderID, $shipmentCount);
+
         return $notes;
 
-
     }
+
 
     public function getShipmentPallets($locId, $packagingDetail)
     {

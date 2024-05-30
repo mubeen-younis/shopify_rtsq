@@ -109,47 +109,6 @@ class UPSShipEngineCompileOrderWidget
 
     /**
      * Overiding Order WIdget Helper Trait method
-     * @param $shipmentCount
-     * @param $shipment
-     * @param $textString
-     * @param $locId
-     * @param array $packagingDetail
-     * @return array
-     */
-    public function finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail = [], $installedProviderID = null)
-    {
-        $notes = [];
-        $shipmentCount = $shipmentCount + 1;
-        $serviceType = $shipment['service']['service_type'] ?? '';
-        $shipWidgetHeading = 'Shipment ' . $shipmentCount . ' > Origin & Services';
-        $notes[$shipWidgetHeading] = $textString;
-        $packing = $this->getShipmentBoxes($locId, $packagingDetail, $serviceType);
-
-        if (blank($packing)) {
-            $itemsHeading = 'Shipment ' . $shipmentCount . ' > Items';
-            $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
-        }
-
-        if (!blank($packing)) {
-            foreach ($packing as $key => $box) {
-                $boxCount = $key + 1;
-                $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Box ' . ($boxCount);
-                $notes[$boxHeading] = $this->formatBoxString($shipment['items'], $box);
-            }
-        }
-
-
-        //Appedning source for order widget
-        $notes = self::appendSourceForOrderWidgetShopify($notes, $installedProviderID, $shipmentCount);
-
-
-        return $notes;
-
-    }
-
-
-    /**
-     * Overiding Order WIdget Helper Trait method
      * @param $shipment
      * @param $locId
      * @param array $packagingDetail

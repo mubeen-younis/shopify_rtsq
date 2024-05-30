@@ -36,11 +36,12 @@ class FedexSmallCompileOrderWidget
     {
         $notes = [];
         $packagingDetail = $this->getPackagingDetail($extraParams);
+        $installedProviderID = $extraParams['installed_provider_id'] ?? null;
         if (!empty($shipments)) {
             foreach ($shipments as $locId => $shipment) {
                 $shipmentCount = isset($extraParams['shipment_count']) ? $extraParams['shipment_count'] - 1 : (int)array_search($locId, array_keys($shipments));
                 $textString = $this->getNormalCarrierString($locId, $shipment);
-                $notes = array_merge($notes, $this->finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail));
+                $notes = array_merge($notes, $this->finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail, $installedProviderID));
             }
         }
         return $notes;
@@ -80,7 +81,7 @@ class FedexSmallCompileOrderWidget
                 $origin = $origin ? $this->formatAddressString($locId, $origin) : '';
                 $service = $shipment['service'];
                 $serviceName = $service['service_name'] . ' ' . $this->formatPriceString($service);
-                
+
                 $service['product_markup'] = $shipment['origin']['product_markup'] ?? 0;
 
                 $accessorials = $this->getAccessorials($service);
@@ -112,24 +113,32 @@ class FedexSmallCompileOrderWidget
      * @param array $packagingDetail
      * @return array
      */
-    public function finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail = [])
+    public function finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail = [], $installedProviderID = null)
     {
         $notes = [];
+        $shipmentCount = $shipmentCount + 1;
         $serviceType = $shipment['service']['service_type'] ?? '';
-        $shipWidgetHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Origin & Services';
+        $shipWidgetHeading = 'Shipment ' . $shipmentCount . ' > Origin & Services';
         $notes[$shipWidgetHeading] = $textString;
         $packing = $this->getShipmentBoxes($locId, $packagingDetail, $serviceType);
+
         if (blank($packing)) {
-            $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
+            $itemsHeading = 'Shipment ' . $shipmentCount . ' > Items';
             $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
             return $notes;
         }
-        $shipmentCount = $shipmentCount + 1;
-        foreach ($packing as $key => $box) {
-            $boxCount = $key + 1;
-            $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Box ' . ($boxCount);
-            $notes[$boxHeading] = $this->formatBoxString($shipment['items'], $box);
+
+        if (!blank($packing)) {
+            foreach ($packing as $key => $box) {
+                $boxCount = $key + 1;
+                $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Box ' . ($boxCount);
+                $notes[$boxHeading] = $this->formatBoxString($shipment['items'], $box);
+            }
         }
+
+        //Appedning source for order widget
+        $notes = self::appendSourceForOrderWidgetShopify($notes, $installedProviderID, $shipmentCount);
+
         return $notes;
 
     }
