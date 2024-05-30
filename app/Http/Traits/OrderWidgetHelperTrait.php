@@ -100,10 +100,20 @@ trait OrderWidgetHelperTrait
     }
 
 
-    public function finalizeNotes($shipmentCount, $shipment, $textString, $locId = null, $packagingDetail = null)
+    /**
+     * @param $shipmentCount
+     * @param $shipment
+     * @param $textString
+     * @param $locId
+     * @param $packagingDetail
+     * @param $extraParams
+     * @return mixed
+     */
+    public function finalizeNotes($shipmentCount, $shipment, $textString, $locId = null, $packagingDetail = null, $extraParams = [])
     {
         $notes = [];
         $shipmentCount = $shipmentCount + 1;
+        $installedProviderID = $extraParams['installed_provider_id'] ?? null;
         $shipWidgetHeading = 'Shipment ' . $shipmentCount . ' > Origin & Services';
         $notes[$shipWidgetHeading] = $textString;
 
@@ -116,15 +126,20 @@ trait OrderWidgetHelperTrait
         if (blank($packing)) {
             $itemsHeading = 'Shipment ' . $shipmentCount . ' > Items';
             $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
-            return $notes;
         }
         ///-----///////
 
-        foreach ($packing as $key => $box) {
-            $boxCount = $key + 1;
-            $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Pallet ' . ($boxCount);
-            $notes[$boxHeading] = $this->formatPalletString($shipment['items'], $box);
+        if (!empty($packing)) {
+            foreach ($packing as $key => $box) {
+                $boxCount = $key + 1;
+                $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Pallet ' . ($boxCount);
+                $notes[$boxHeading] = $this->formatPalletString($shipment['items'], $box);
+            }
         }
+
+
+        //Appedning source for order widget
+        $notes = self::appendSourceForOrderWidgetShopify($notes, $installedProviderID, $shipmentCount);
 
         return $notes;
     }

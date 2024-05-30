@@ -32,15 +32,15 @@ class XPOCompileOrderWidget
      * @param $extraParams
      * @return array
      */
-    public function makeOrderWidgetNotes($shipments, $extraParams)
+    public function makeOrderWidgetNotes($shipments, $extraParams = [])
     {
         $notes = [];
-        $packagingDetail = $this->getPackagingDetail($extraParams);
         if (!empty($shipments)) {
-            foreach ($shipments as $locId => $shipment) {
-                $shipmentCount = isset($extraParams['shipment_count']) ? $extraParams['shipment_count'] - 1 : (int)array_search($locId, array_keys($shipments));
-                $textString = $this->getNormalCarrierString($locId, $shipment);
-                $notes = array_merge($notes, $this->finalizeNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail));
+            $packagingDetail = $this->getPalletPackagingDetail($extraParams);
+            foreach ($shipments as $key => $shipment) {
+                $shipmentCount = isset($extraParams['shipment_count']) ? $extraParams['shipment_count'] - 1 : (int)array_search($key, array_keys($shipments));
+                $textString = $this->getNormalCarrierString($key, $shipment);
+                $notes = array_merge($notes, $this->finalizeNotes($shipmentCount, $shipment, $textString, $key, $packagingDetail, $extraParams));
             }
         }
         return $notes;

@@ -32,7 +32,7 @@ class UniShippersLtlCompileOrderWidget
             foreach ($shipments as $key => $shipment) {
                 $shipmentCount = (int)array_search($key, array_keys($shipments));
                 $textString = $this->get3plCarrierString($key, $shipment);
-                $notes = array_merge($notes, $this->finalizeNotes($shipmentCount, $shipment, $textString, $key, $packagingDetail));
+                $notes = array_merge($notes, $this->finalizeNotes($shipmentCount, $shipment, $textString, $key, $packagingDetail,$extraParams));
             }
         }
         return $notes;
