@@ -85,7 +85,7 @@ class RoadRunner extends CarrierProviders
     {
         return array_merge(self::getProvidersCommonQuoteSettings(),
             array(
-                'label_as' => 'RoadRunner',
+                'label_as' => 'Roadrunner Freight',
                 'always_quote_lift_gate_delivery' => false,
                 'offer_lift_gate_delivery' => false,
                 'auto_detected_residential_addresses_Lfg' => false,
