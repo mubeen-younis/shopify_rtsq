@@ -41,6 +41,9 @@ class RoadRunnerCompileQuotes extends LtlCompileQuotes
             if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails, self::$weightThresholdSettings['weight_threshold_limit'] ?? null)) {
                 continue;
             }
+            
+            //Setting it to false due to issue identified during multishipment
+            self::$isHazardous = false;
 
             self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
         }
