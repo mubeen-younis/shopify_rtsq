@@ -214,6 +214,91 @@ const Locations = () => {
         },
         [shopOrigin]
     );
+    const editShopifyLocation = useCallback(
+        async (location_id) => {
+            try {
+                setLocationDetail(null);
+                const { data } = await axios.get("/get_shopify_location", {
+                    params: {
+                        location_id,
+                        store_url: shopOrigin,
+                    },
+                });
+
+                if (!data.error) {
+                    const {
+                        nickname,
+                        address,
+                        apartment,
+                        zip_code,
+                        city,
+                        state,
+                        country,
+                        type,
+                        additionals,
+                        uuid,
+                        location_specific_data,
+                    } = data?.data?.location;
+                    const {
+                        instore_pickup,
+                        instore_pickup_data,
+                        local_delivery,
+                        local_delivery_data,
+                        suppress_rates,
+                    } = JSON.parse(additionals);
+
+                    let is_codes = [],
+                        ld_codes = [];
+
+                    if (instore_pickup_data.postalCodes?.length) {
+                        if (!instore_pickup_data.postalCodes.includes(",")) {
+                            is_codes.push(instore_pickup_data.postalCodes);
+                        } else {
+                            is_codes = [
+                                ...instore_pickup_data.postalCodes.split(","),
+                            ];
+                        }
+                    }
+
+                    if (local_delivery_data.postalCodes?.length) {
+                        if (!local_delivery_data.postalCodes.includes(",")) {
+                            ld_codes.push(local_delivery_data.postalCodes);
+                        } else {
+                            ld_codes = [
+                                ...local_delivery_data.postalCodes.split(","),
+                            ];
+                        }
+                    }
+
+                    setLocationDetail({
+                        nickname: nickname ?? "",
+                        address: address ?? "",
+                        apartment: apartment ?? "",
+                        zip_code: zip_code ?? "",
+                        city: city ?? "",
+                        state: state ?? "",
+                        country: country ?? "",
+                        location_type: type,
+                        instore_pickup: instore_pickup ?? false,
+                        instore_pickup_data: instore_pickup_data
+                            ? { ...instore_pickup_data, postalCodes: is_codes }
+                            : STATES.locations.instore_pickup_data,
+                        local_delivery: local_delivery ?? false,
+                        local_delivery_data: local_delivery_data
+                            ? { ...local_delivery_data, postalCodes: ld_codes }
+                            : STATES.locations.local_delivery_data,
+                        location_specific_data: location_specific_data,
+                        suppress_rates: suppress_rates ?? false,
+                        location_id: uuid,
+                        uuid,
+                    });
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        },
+        [shopOrigin]
+    );
 
     const dispatchErrors = useCallback(
         (sm, msg, mt) => {

@@ -94,35 +94,6 @@ export function DisplayShopifyLocations({
                                                 Edit
                                             </Button>
                                         </Stack.Item>
-                                        <Stack.Item>
-                                            <Button
-                                                plain
-                                                key={id}
-                                                id={id}
-                                                size="slim"
-                                                destructive
-                                                onClick={() => {
-                                                    dispatch({
-                                                        type: "SET_LOCATION_ID",
-                                                        payload: id,
-                                                    });
-                                                    dispatch(
-                                                        confirmDropshipDelete(
-                                                            id,
-                                                            shopOrigin
-                                                        )
-                                                    );
-                                                }}
-                                                loading={
-                                                    alertMessageType ===
-                                                        "loading" &&
-                                                    locationId === id &&
-                                                    !modal.open
-                                                }
-                                            >
-                                                Delete
-                                            </Button>
-                                        </Stack.Item>
                                     </Stack>
                                 </ResourceList.Item>
                             );
