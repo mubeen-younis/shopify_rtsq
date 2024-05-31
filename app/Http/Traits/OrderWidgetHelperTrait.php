@@ -305,6 +305,15 @@ trait OrderWidgetHelperTrait
     }
 
 
+    /**
+     * @param $shipmentCount
+     * @param $shipment
+     * @param $textString
+     * @param $locId
+     * @param $packagingDetail
+     * @param $installedProviderID
+     * @return mixed
+     */
     public function finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail = [], $installedProviderID = null)
     {
         $notes = [];

@@ -14,26 +14,22 @@ class CanadaPostSmallCompileOrderWidget
 {
     use OrderWidgetHelperTrait;
 
+
     /**
-     * It returns a new instance of the class.
-     *
-     * @param shipments This is an array of shipment objects.
-     * @param extraParams
-     *
-     * @return The return value is an order notes array.
+     * @param $shipments
+     * @param $extraParams
+     * @return array
      */
     public static function formatOrderWidgetNotes($shipments, $extraParams = [])
     {
         return (new self())->makeOrderWidgetNotes($shipments, $extraParams);
     }
 
+
     /**
-     * It creates a note for each shipment.
-     *
-     * @param shipments array of shipments
-     * @param extraParams
-     *
-     * @return An array of notes.
+     * @param $shipments
+     * @param $extraParams
+     * @return array
      */
     public function makeOrderWidgetNotes($shipments, $extraParams)
     {
@@ -51,26 +47,21 @@ class CanadaPostSmallCompileOrderWidget
         return $notes;
     }
 
+
     /**
-     * This function takes an array of shipments and an array of extra parameters and returns an array of order details.
-     *
-     * @param shipments This is an array of the items in the order.
-     * @param extraParams
-     *
-     * @return An array of data.
+     * @param $shipments
+     * @param $extraParams
+     * @return array
      */
     public static function formatOrderDetail($shipments, $extraParams)
     {
         return (new self())->makeOrderDetailArray($shipments, $extraParams);
     }
 
+
     /**
-     * It takes an array of shipments, and returns an array of shipments with the origin, service, accessorials, and items
-     * formatted
-     *
-     * @param shipments
-     * @param extraParams
-     *
+     * @param $shipments
+     * @param $extraParams
      * @return array
      */
     public function makeOrderDetailArray($shipments, $extraParams)
@@ -80,7 +71,6 @@ class CanadaPostSmallCompileOrderWidget
         if (!empty($shipments)) {
             $newShipments = collect($shipments);
             $final = $newShipments->map(function ($shipment, $locId) use ($packagingDetail) {
-                // $shipmentCount = (int)array_search($locId, array_keys($shipments));
                 $origin = $shipment['origin'] ?? null;
                 $serviceType = $shipment['service']['service_type'] ?? '';
                 $hazardous = [];
@@ -113,18 +103,45 @@ class CanadaPostSmallCompileOrderWidget
         return [];
     }
 
+    public function finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail = [], $installedProviderID = null)
+    {
+        $notes = [];
+        $shipmentCount = $shipmentCount + 1;
+        $shipWidgetHeading = 'Shipment ' . $shipmentCount . ' > Origin & Services';
+        $notes[$shipWidgetHeading] = $textString;
+        $packing = $this->getShipmentBoxes($locId, $packagingDetail);
+
+        if (blank($packing)) {
+            $itemsHeading = 'Shipment ' . $shipmentCount . ' > Items';
+            $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
+        }
+
+        if (!blank($packing)) {
+            foreach ($packing as $key => $box) {
+                $boxCount = $key + 1;
+                $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Box ' . ($boxCount);
+                $notes[$boxHeading] = $this->formatBoxString($shipment['items'], $box);
+            }
+        }
+
+        //Appedning source for order widget
+        $notes = self::appendSourceForOrderWidgetShopify($notes, $installedProviderID, $shipmentCount);
+
+        return $notes;
+
+    }
+
 
     /**
-     * It takes an array of items, and an array of boxes, and returns an array of items
-     *
-     * @param shipment array of items
-     * @param locId The location ID of the shipment
-     * @param packagingDetail
-     * @param serviceType This is the service type that is selected by the user.
+     * @param $shipment
+     * @param $locId
+     * @param $packagingDetail
+     * @param $serviceType
+     * @return array
      */
     public function formatSmallItems($shipment, $locId, $packagingDetail = [], $serviceType = null)
     {
-        $packaging = $this->getShipmentBoxes($locId, $packagingDetail, $serviceType);
+        $packaging = $this->getShipmentBoxes($locId, $packagingDetail);
 
         if (blank($packaging)) {
             $items = $this->formatItems($shipment['items']);
@@ -136,14 +153,14 @@ class CanadaPostSmallCompileOrderWidget
         return $items;
     }
 
+
     /**
-     * It takes an array of boxes, and returns an array of boxes
-     *
-     * @param locId The location id of the order
-     * @param packagingDetail
-     * @param serviceType "DOM.EP"
+     * @param $locId
+     * @param $packagingDetail
+     * @param $serviceType
+     * @return array
      */
-    public function getShipmentBoxes($locId, $packagingDetail, $serviceType)
+    public function getShipmentBoxes($locId, $packagingDetail)
     {
         if (blank($packagingDetail)) {
             return [];
