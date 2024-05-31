@@ -210,6 +210,16 @@ class ShopifyFunctions
         return $this->getRequestArray($endPoint, [], 'GET', $shop);
     }
 
+    /**
+     * @param $shop
+     * @return array
+     */
+    public function getStoreLocations($shop)
+    {
+        $endPoint = $this->protocol . $shop . $this->apiVersion . '/locations.json';
+        return $this->getRequestArray($endPoint, [], 'GET', $shop);
+    }
+
 
     /**
      * @param $shop

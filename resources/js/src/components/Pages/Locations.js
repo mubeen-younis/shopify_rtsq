@@ -14,6 +14,7 @@ import axios from "../../index";
 import LocationModals from "../../components/LocationModals";
 import STATES from "../../Constants/states";
 import instance from "../../index";
+import { DisplayShopifyLocations } from "../DisplayShopifyLocations";
 
 const Locations = () => {
     const [locationDetail, setLocationDetail] = useState(STATES.locations);
@@ -30,6 +31,8 @@ const Locations = () => {
         shopOrigin,
         warehouses,
         dropships,
+        useLocationType,
+        shopifyLocations,
         googleLocationResponse,
         alertMessageType,
         showAlertMessage,
@@ -37,11 +40,11 @@ const Locations = () => {
     } = useSelector((state) => state.app);
 
     useEffect(() => {
-        if (!warehouses || !dropships) {
+        if (!warehouses || !dropships || !shopifyLocations) {
             dispatch(getLocations(shopOrigin));
         }
         getAccountSpecificFields();
-    }, [dispatch, shopOrigin, warehouses, dropships]);
+    }, [dispatch, shopOrigin, warehouses, dropships, shopifyLocations]);
 
     const getAccountSpecificFields = async () => {
         try {
@@ -346,20 +349,35 @@ const Locations = () => {
 
     return warehouses && dropships && !accountSpecificLocationsloading ? (
         <Page>
-            <DisplayLocations
-                title="Warehouse Locations"
-                data={warehouses}
-                setLocationType={setLocationDetail}
-                editLocation={editLocation}
-            />
-            <br />
-            <br />
-            <DisplayLocations
-                title="Drop ship Locations"
-                data={dropships}
-                setLocationType={setLocationDetail}
-                editLocation={editLocation}
-            />
+            {useLocationType == 1 && (
+                <>
+                    <DisplayLocations
+                        title="Warehouse Locations"
+                        data={warehouses}
+                        setLocationType={setLocationDetail}
+                        editLocation={editLocation}
+                    />
+                    <br />
+                    <br />
+                    <DisplayLocations
+                        title="Drop ship Locations"
+                        data={dropships}
+                        setLocationType={setLocationDetail}
+                        editShopifyLocation={editShopifyLocation}
+                    />
+                </>
+            )}
+
+            {useLocationType == 2 && (
+                <>
+                    <DisplayShopifyLocations
+                        title="Shopify Locations"
+                        data={shopifyLocations}
+                        setLocationType={setLocationDetail}
+                        editLocation={editLocation}
+                    />
+                </>
+            )}
 
             <LocationForm
                 locationDetail={locationDetail}

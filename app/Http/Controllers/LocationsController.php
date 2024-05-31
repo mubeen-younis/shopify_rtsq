@@ -5,19 +5,19 @@ namespace App\Http\Controllers;
 use App\Constants\Constant;
 use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
+use App\CustomClasses\ShopifyFunctions;
 use App\Jobs\TestJob;
-use App\Models\InstalledProviderCarrier;
 use App\Models\Locations;
 use App\Models\PackagingCache;
 use App\Models\ProductSettings;
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\DB;
+
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use phpDocumentor\Reflection\Location;
+use Throwable;
 
 class LocationsController extends Controller
 {
@@ -36,10 +36,35 @@ class LocationsController extends Controller
     public function getLocations(Request $request)
     {
         $storeId = $request->store_id;
+        $shop = $request->store_url;
+        //1 for apps warehouse and locations and 2 for Shopify Locations
+        $useLocation = 1; //TODO:Need to get from DB
         $warehouses = Locations::locations(['type' => Constant::WAREHOUSE, 'store_id' => $storeId]);
         $dropships = Locations::locations(['type' => Constant::DROPSHIP, 'store_id' => $storeId]);
-        return responseContent(arrayOfResponse(false, '', ['warehouses' => $warehouses,
-            'dropships' => $dropships]));
+        $shopifyLocations = $this->getShopifyLocations($shop);
+        return responseContent(arrayOfResponse(false, '', [
+            'use_location' => $useLocation,
+            'warehouses' => $warehouses,
+            'dropships' => $dropships,
+            'shopify_locations' => $shopifyLocations]));
+    }
+
+    /**
+     * @param $shop
+     * @return array
+     */
+    public function getShopifyLocations($shop)
+    {
+        try {
+            $locationDetails = (new ShopifyFunctions())->getStoreLocations($shop);
+            $locationDetails = (new CurlRequest())->enSingleCurlRequest($locationDetails['endpoint'],
+                $locationDetails['request'], $locationDetails['headers'], $locationDetails['method'], false);
+            $locationDetails = jsonDecode($locationDetails['response'], true);
+            return $locationDetails['locations'] ?? [];
+        } catch (\Exception|Throwable $exception) {
+            Log::info('Exception on getting Shopify Locations : ' . jsonEncode(getExceptionLogArr($exception)));
+        }
+
     }
 
     public function warehouses()
@@ -234,6 +259,15 @@ class LocationsController extends Controller
     public function getLocation(Request $request)
     {
         return Locations::getLocationByUuId($request->location_id);
+    }
+
+    /**
+     * @param Request $request
+     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     */
+    public function getShopifyLocation(Request $request)
+    {
+        dd(22, $request->location_id);
     }
 
 

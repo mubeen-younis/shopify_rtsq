@@ -26,8 +26,12 @@ const initialState = {
     alertMessageType: null,
     showAlertMessage: false,
     saveType: null,
+    //Inital state for Locations
+    useLocationType: 1,
     warehouses: null,
     dropships: null,
+    shopifyLocations: null,
+    //------///////
     googleLocationResponse: null,
     productSettings: null,
     radSettings: null,
