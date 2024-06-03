@@ -66,21 +66,41 @@ function ConnectionSettinngs() {
     return connectionSettings ? (
         <Fragment>
             <Banner status="info">
-                <b>Note!</b> You must have a Unishippers Freight account to use
-                this application. If you do not have one, click{" "}
+                <b>Note!</b> You must have an account with Worldwide Express,
+                Unishippers, or GlobalTranz to use this integration. To request
+                a new account:
                 <a
-                    href="https://www.unishippers.com/request-account"
+                    href="https://wwex.com/our-technology/e-commerce-solutions"
                     target="_blank"
                     rel="noreferrer"
                 >
-                    here to access the new account request form.
+                    {" "}
+                    Worldwide Express New Account Request Form{" "}
+                </a>{" "}
+                |{"  "}
+                <a
+                    href="https://www.unishippers.com/request-shipping-consultation"
+                    target="_blank"
+                    rel="noreferrer"
+                >
+                    {" "}
+                    Unishippers New Account Request Form{" "}
+                </a>{" "}
+                |{"  "}
+                <a
+                    href="https://www.globaltranz.com/contact/request-a-quote"
+                    target="_blank"
+                    rel="noreferrer"
+                >
+                    GlobalTranz New Account Request Form
                 </a>
+                .
             </Banner>
             <br />
             <div className={"row align-items-center mt-3"}>
                 <div style={{ marginLeft: "2rem" }}>
                     <Thumbnail
-                        source="../../images/unishipper.png"
+                        source="../../images/wwex-group-v1.png"
                         alt="UniShippers Ltl"
                         size="large"
                     />
