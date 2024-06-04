@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Loading, Page } from "@shopify/polaris";
+import { Card, FormLayout, Loading, Page, Select } from "@shopify/polaris";
 import PageSkeleton from "../../components/PageSkeleton";
 import {
     getLocations,
     getGoogleResponse,
     saveLocation,
     dispatchAlert,
+    updateStoreLocationSetting,
 } from "../../Actions/Locations";
 import { DisplayLocations } from "../../components/Table";
 import LocationForm from "../../components/LocationForm";
@@ -15,6 +16,7 @@ import LocationModals from "../../components/LocationModals";
 import STATES from "../../Constants/states";
 import instance from "../../index";
 import { DisplayShopifyLocations } from "../DisplayShopifyLocations";
+import LocationFormShopify from "../LocationFormShopify";
 
 const Locations = () => {
     const [locationDetail, setLocationDetail] = useState(STATES.locations);
@@ -214,6 +216,8 @@ const Locations = () => {
         },
         [shopOrigin]
     );
+
+    // Here location ID is shopify location ID
     const editShopifyLocation = useCallback(
         async (location_id) => {
             try {
@@ -225,20 +229,20 @@ const Locations = () => {
                     },
                 });
 
+                console.log("data", data);
+
                 if (!data.error) {
                     const {
-                        nickname,
-                        address,
-                        apartment,
-                        zip_code,
+                        name,
+                        address1,
+                        address2,
+                        zip,
                         city,
-                        state,
-                        country,
-                        type,
+                        province_code,
+                        country_code,
                         additionals,
-                        uuid,
-                        location_specific_data,
                     } = data?.data?.location;
+
                     const {
                         instore_pickup,
                         instore_pickup_data,
@@ -250,7 +254,7 @@ const Locations = () => {
                     let is_codes = [],
                         ld_codes = [];
 
-                    if (instore_pickup_data.postalCodes?.length) {
+                    if (instore_pickup_data?.postalCodes?.length) {
                         if (!instore_pickup_data.postalCodes.includes(",")) {
                             is_codes.push(instore_pickup_data.postalCodes);
                         } else {
@@ -260,7 +264,7 @@ const Locations = () => {
                         }
                     }
 
-                    if (local_delivery_data.postalCodes?.length) {
+                    if (local_delivery_data?.postalCodes?.length) {
                         if (!local_delivery_data.postalCodes.includes(",")) {
                             ld_codes.push(local_delivery_data.postalCodes);
                         } else {
@@ -271,14 +275,13 @@ const Locations = () => {
                     }
 
                     setLocationDetail({
-                        nickname: nickname ?? "",
-                        address: address ?? "",
-                        apartment: apartment ?? "",
-                        zip_code: zip_code ?? "",
+                        nickname: name ?? "",
+                        address: address1 ?? "",
+                        apartment: address2 ?? "",
+                        zip_code: zip ?? "",
                         city: city ?? "",
-                        state: state ?? "",
-                        country: country ?? "",
-                        location_type: type,
+                        state: province_code ?? "",
+                        country: country_code ?? "",
                         instore_pickup: instore_pickup ?? false,
                         instore_pickup_data: instore_pickup_data
                             ? { ...instore_pickup_data, postalCodes: is_codes }
@@ -287,10 +290,8 @@ const Locations = () => {
                         local_delivery_data: local_delivery_data
                             ? { ...local_delivery_data, postalCodes: ld_codes }
                             : STATES.locations.local_delivery_data,
-                        location_specific_data: location_specific_data,
                         suppress_rates: suppress_rates ?? false,
-                        location_id: uuid,
-                        uuid,
+                        location_id,
                     });
                 }
             } catch (err) {
@@ -432,8 +433,31 @@ const Locations = () => {
         [locationDetail, city, dispatch, shopOrigin, dispatchErrors]
     );
 
+    const options = [
+        { label: "App's Warehouses and Drop ship Locations", value: 1 },
+        { label: "Shopify Locations", value: 2 },
+    ];
+
+    const updateLocationSetting = (locationSetting = 1) => {
+        dispatch(updateStoreLocationSetting(shopOrigin, locationSetting));
+    };
+
     return warehouses && dropships && !accountSpecificLocationsloading ? (
         <Page>
+            <Page title="Shipment origins">
+                <FormLayout>
+                    <Select
+                        label="How will your shipment origins be identified?"
+                        options={options}
+                        value={useLocationType}
+                        onChange={(locationSetting) =>
+                            updateLocationSetting(locationSetting)
+                        }
+                    />
+                </FormLayout>
+            </Page>
+
+            {/* For App's Warehouses and Drop ship Locations */}
             {useLocationType == 1 && (
                 <>
                     <DisplayLocations
@@ -448,18 +472,19 @@ const Locations = () => {
                         title="Drop ship Locations"
                         data={dropships}
                         setLocationType={setLocationDetail}
-                        editShopifyLocation={editShopifyLocation}
+                        editLocation={editLocation}
                     />
                 </>
             )}
 
+            {/* For Shopify Locations */}
             {useLocationType == 2 && (
                 <>
                     <DisplayShopifyLocations
                         title="Shopify Locations"
                         data={shopifyLocations}
                         setLocationType={setLocationDetail}
-                        editLocation={editLocation}
+                        editShopifyLocation={editShopifyLocation}
                     />
                 </>
             )}
@@ -470,6 +495,15 @@ const Locations = () => {
                 city={city}
                 setCity={setCity}
                 getGoogleLocation={getGoogleLocation}
+                handleChange={handleChange}
+                handleSubmit={handleSubmit}
+            />
+
+            {/* Edit Location form for Shopify locations, instore and local delivery settings */}
+
+            <LocationFormShopify
+                locationDetail={locationDetail}
+                setLocationDetail={setLocationDetail}
                 handleChange={handleChange}
                 handleSubmit={handleSubmit}
             />

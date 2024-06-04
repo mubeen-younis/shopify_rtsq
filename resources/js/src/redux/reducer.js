@@ -268,8 +268,17 @@ const reducer = (state = initialState, action) => {
         case types.GET_LOCATIONS: {
             return {
                 ...state,
+                useLocationType: action.payload?.use_location || 1,
                 warehouses: action.payload?.warehouses,
                 dropships: action.payload?.dropships,
+                shopifyLocations: action.payload?.shopify_locations,
+            };
+        }
+
+        case types.UPDATE_STORE_LOCATION_SETTING: {
+            return {
+                ...state,
+                useLocationType: action.payload?.use_location || 1,
             };
         }
 
