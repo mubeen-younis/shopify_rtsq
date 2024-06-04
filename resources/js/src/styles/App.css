@@ -196,6 +196,9 @@ body {
 .redLabel {
     color: red;
 }
+.removeUnderLine {
+    text-decoration: none;
+}
 
 .add-space-above-field {
     margin-top: 0.8rem;

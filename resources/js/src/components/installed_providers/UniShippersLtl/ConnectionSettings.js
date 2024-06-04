@@ -70,6 +70,7 @@ function ConnectionSettinngs() {
                 Unishippers, or GlobalTranz to use this integration. To request
                 a new account:
                 <a
+                    className="removeUnderLine"
                     href="https://wwex.com/our-technology/e-commerce-solutions"
                     target="_blank"
                     rel="noreferrer"
@@ -79,6 +80,7 @@ function ConnectionSettinngs() {
                 </a>{" "}
                 |{"  "}
                 <a
+                    className="removeUnderLine"
                     href="https://www.unishippers.com/request-shipping-consultation"
                     target="_blank"
                     rel="noreferrer"
@@ -88,6 +90,7 @@ function ConnectionSettinngs() {
                 </a>{" "}
                 |{"  "}
                 <a
+                    className="removeUnderLine"
                     href="https://www.globaltranz.com/contact/request-a-quote"
                     target="_blank"
                     rel="noreferrer"
@@ -120,6 +123,7 @@ function ConnectionSettinngs() {
                         label="Nickname"
                         type="text"
                         requiredIndicator
+                        maxLength={50}
                     />
 
                     <TextField
@@ -132,6 +136,7 @@ function ConnectionSettinngs() {
                         }
                         label="Client ID"
                         requiredIndicator
+                        maxLength={100}
                     />
 
                     <TextField
@@ -144,6 +149,7 @@ function ConnectionSettinngs() {
                         }
                         label="Client secret"
                         requiredIndicator
+                        maxLength={100}
                     />
                     <TextField
                         value={settingsState.uniship_username}
@@ -154,6 +160,7 @@ function ConnectionSettinngs() {
                             })
                         }
                         label="Username"
+                        maxLength={100}
                     />
                     <TextField
                         value={settingsState.uniship_password}
@@ -164,6 +171,7 @@ function ConnectionSettinngs() {
                             })
                         }
                         label="Password"
+                        maxLength={100}
                     />
 
                     <Checkbox
