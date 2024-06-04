@@ -149,7 +149,7 @@ function ConnectionSettinngs() {
                         }
                         label="Client secret"
                         requiredIndicator
-                        maxLength={100}
+                        maxLength={256}
                     />
                     <TextField
                         value={settingsState.uniship_username}
