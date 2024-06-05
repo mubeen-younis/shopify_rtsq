@@ -105,7 +105,9 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         Route::get('/get_dropships', [LocationsController::class, 'dropships']);
         Route::get('/get_location_specific_fields', [LocationsController::class, 'getLocationSpecificFields']);
         Route::get('/get_location', [LocationsController::class, 'getLocation']);
+        Route::get('/get_shopify_location', [LocationsController::class, 'getShopifyLocation']);
         Route::get('/get_locations', [LocationsController::class, 'getLocations']);
+        Route::post('/add_or_update_loc_setting', [LocationsController::class, 'addOrUpdateLocationSetting']);
         Route::post('/delete_location', [LocationsController::class, 'deleteLocation']);
         Route::get('/get_loc_from_zip', [LocationsController::class, 'getLocationFromZip']);
         Route::post('/dropship_confirmation', [LocationsController::class, 'dropshipConfirmation']);

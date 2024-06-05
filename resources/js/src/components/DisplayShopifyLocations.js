@@ -1,4 +1,4 @@
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import {
     Button,
     Card,
@@ -9,25 +9,15 @@ import {
     Stack,
 } from "@shopify/polaris";
 import { toggleModalDisplay } from "../Actions/Locations";
-import { confirmDropshipDelete } from "../Actions/Locations";
 
-export function DisplayShopifyLocations({
-    title,
-    data,
-
-    editShopifyLocation,
-}) {
+export function DisplayShopifyLocations({ title, data, editShopifyLocation }) {
     const dispatch = useDispatch();
-    const { shopOrigin, alertMessageType, modal, locationId } = useSelector(
-        (state) => state.app
-    );
 
     return (
         <Page
             title={title}
             subtitle={
-                title ===
-                "Changes to the warehouse locations must be made in Shopify when using Shopify Locations. You can use the Edit link to enable the options for In-store Pickup and Local Delivery.."
+                "Changes to the warehouse locations must be made in Shopify when using Shopify Locations. You can use the Edit link to enable the options for In-store Pickup and Local Delivery."
             }
         >
             <Card>
@@ -40,22 +30,21 @@ export function DisplayShopifyLocations({
                         items={
                             data &&
                             data.map((item) => ({
-                                nickname: <span>{item.nickname}</span>,
-                                id: item.uuid ?? item.location_id,
-                                type: item.type,
+                                nickname: <span>{item?.name}</span>,
+                                id: item.id,
                                 address: (
                                     <span>
-                                        {item.address
-                                            ? item.address + ","
+                                        {item?.address1
+                                            ? item.address1 + ","
                                             : null}{" "}
-                                        {item.city} {item.state} {item.zip_code}
-                                        , {item.country}
+                                        {item?.city} {item?.province_code}{" "}
+                                        {item?.zip}, {item?.country_code}
                                     </span>
                                 ),
                                 carrier_image: (
                                     <img
                                         style={{ width: "30px" }}
-                                        alt={item.nickname}
+                                        alt={item?.name}
                                         src={`images/location.png`}
                                     />
                                 ),
@@ -86,7 +75,7 @@ export function DisplayShopifyLocations({
                                                     dispatch(
                                                         toggleModalDisplay(
                                                             true,
-                                                            "LOCATION_MODAL"
+                                                            "SHOPIFY_LOCATION_MODAL"
                                                         )
                                                     );
                                                 }}
@@ -101,7 +90,7 @@ export function DisplayShopifyLocations({
                     />
                 ) : (
                     <EmptyState
-                        heading={"No shopify locations to show"}
+                        heading={"No Shopify locations to show"}
                     ></EmptyState>
                 )}
             </Card>

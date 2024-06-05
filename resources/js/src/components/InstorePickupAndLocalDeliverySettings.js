@@ -83,7 +83,7 @@ function InstorePickupAndLocalDeliverySettings({
     );
 
     return (
-        <Layout>
+        <>
             <Layout.AnnotatedSection
                 title="In-store pick up"
                 description="Shopify and your customers will use this information to contact you."
@@ -408,7 +408,7 @@ function InstorePickupAndLocalDeliverySettings({
                     />
                 </FormLayout>
             </Layout.AnnotatedSection>
-        </Layout>
+        </>
     );
 }
 

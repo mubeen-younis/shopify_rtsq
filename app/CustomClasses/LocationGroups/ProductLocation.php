@@ -7,9 +7,11 @@ namespace App\CustomClasses\LocationGroups;
 use App\Constants\Constant;
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
+use App\Http\Controllers\LocationsController;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\BoxSizes;
 use App\Models\Locations;
+use App\Models\LocationSetting;
 use App\Models\ProductSettings;
 use App\CustomClasses\LocationGroups\GetDistance;
 use App\Models\ShippingRule;
@@ -23,6 +25,8 @@ class ProductLocation
     public static $weightThresholdSettings = [];
     public static $errorManagementSettings = [];
 
+    public static $shopifyLocationID = null;
+
     /**
      * @param $objectData
      * @return array
@@ -33,6 +37,8 @@ class ProductLocation
         $shopId = $objectData['shopId'];
         $shop = $objectData['shop'];
         $items = $objectData['items'];
+        $shopifyOrigin = $objectData['requestPayload']['rate']['origin'] ?? [];
+
 
         try {
             $installedProviders = $objectData['installedProviders'] ?? [];
@@ -43,9 +49,13 @@ class ProductLocation
             $smallProviderExist = true;
         }
 
+        //Getting the type of location
+        $getUseLocationType = LocationSetting::getLocationSetting($shopId);
+
 
         self::$weightThresholdSettings = $objectData['storeGlobalSettings']['weightThresholdSettings'] ?? [];
         self::$errorManagementSettings = $objectData['storeGlobalSettings']['errorManagementSettings'] ?? [];
+        self::$shopifyLocationID = null;
         $destination = (object)$objectData['destination'];
 
         $items = self::attachTagsWithItems($items, $shop);
@@ -120,50 +130,75 @@ class ProductLocation
 
 
             /*
-             * Here we are first checking if a product is dropship enabled or not.
-             * If it is enabled then we will get the dropship location from database and then send it for that location
-             *
-             * Else in warehouse if there are multiple warehouses we will find the nearist warehouse and then use
-             * that one to group items.
-             */
-
-            if ($item['dropship_enabled'] == true) {
-
-                $dropShipLocationId = (int)data_get($item, 'dropship_location', false);
-                if (!$dropShipLocationId) {
-                    continue;
+             * Ticket# https://app.hubspot.com/contacts/4155451/record/0-5/2702366058/
+             * Date Jun 5,2024
+             * Added this if block for shopify locations*/
+            if ($getUseLocationType == 2) {
+                //Means we don't need to set self::$shopifyLocationID with every item
+                if (blank(self::$shopifyLocationID)) {
+                    [self::$shopifyLocationID, $nickname] = self::getShopifyLocationIDAndName($shopifyOrigin, $shop);
                 }
 
-                if (!in_array($dropShipLocationId, $dropShipLocationIds)) {
-                    $dropShipLocation = optional(Locations::getDropship($dropShipLocationId))->toArray();
-                    $dropShip = (new self)->getLocationDistance($dropShipLocation, $destination);
-                    $dropShipLocationIds[] = $dropShipLocationId;
-                    $dropShipLocations[$dropShipLocationId] = $dropShip;
-                    $dropShipLocations[$dropShipLocationId]['is_hazardous'] = self::checkHazardous($item);
-                }
+                $formattedOrigin = !empty($formattedOrigin) ? $formattedOrigin : self::getFormattedOriginForShopifyLoc($shopifyOrigin, $nickname ?? null);
+                $shopifyLocationDetails = !empty($shopifyLocationDetails) ? $shopifyLocationDetails : (new self)->getLocationDistance($formattedOrigin, $destination);
 
-
-                $groupedItems['d' . $dropShipLocationId]['items'][] = $item;
-                $groupedItems['d' . $dropShipLocationId]['location_info'] = $dropShipLocations[$dropShipLocationId];
-                //  $groupedItems['d' . $dropShipLocationId]['hazardous'] = ;
-            } else {
-                /*
-                 * We will choose one location if there are multiple warehouses added. And to choose from multiple warehouses
-                 * what we are doing is one by one for each warehouse we will get the distance between origin and the
-                 * destination and the warehouse with the nearest warehouse will then be choosen as the origin for it.
-                 */
                 if (!self::$warehouseHazardous) {
                     self::$warehouseHazardous = self::checkHazardous($item);
                 }
 
-                $nearestAddr = (isset($nearestAddr) && !empty($nearestAddr)) ? $nearestAddr : (new self)->findNearest($destination, $shopId);
-                $groupedItems['w' . $nearestAddr['id']]['items'][] = $item;
-                $groupedItems['w' . $nearestAddr['id']]['location_info'] = $nearestAddr;
-                $groupedItems['w' . $nearestAddr['id']]['location_info']['is_hazardous'] = self::$warehouseHazardous;
+                $groupedItems['sl' . self::$shopifyLocationID]['items'][] = $item;
+                $groupedItems['sl' . self::$shopifyLocationID]['location_info'] = $shopifyLocationDetails;
+                $groupedItems['sl' . self::$shopifyLocationID]['location_info']['is_hazardous'] = self::$warehouseHazardous;
 
+
+            } else {
+                //Using default app's warehouses and dropship locations
+
+                /*
+                        * Here we are first checking if a product is dropship enabled or not.
+                        * If it is enabled then we will get the dropship location from database and then send it for that location
+                        *
+                        * Else in warehouse if there are multiple warehouses we will find the nearist warehouse and then use
+                        * that one to group items.
+                        */
+
+                if ($item['dropship_enabled'] == true) {
+
+                    $dropShipLocationId = (int)data_get($item, 'dropship_location', false);
+                    if (!$dropShipLocationId) {
+                        continue;
+                    }
+
+                    if (!in_array($dropShipLocationId, $dropShipLocationIds)) {
+                        $dropShipLocation = optional(Locations::getDropship($dropShipLocationId))->toArray();
+                        $dropShip = (new self)->getLocationDistance($dropShipLocation, $destination);
+                        $dropShipLocationIds[] = $dropShipLocationId;
+                        $dropShipLocations[$dropShipLocationId] = $dropShip;
+                        $dropShipLocations[$dropShipLocationId]['is_hazardous'] = self::checkHazardous($item);
+                    }
+
+
+                    $groupedItems['d' . $dropShipLocationId]['items'][] = $item;
+                    $groupedItems['d' . $dropShipLocationId]['location_info'] = $dropShipLocations[$dropShipLocationId];
+                    //  $groupedItems['d' . $dropShipLocationId]['hazardous'] = ;
+                } else {
+                    /*
+                     * We will choose one location if there are multiple warehouses added. And to choose from multiple warehouses
+                     * what we are doing is one by one for each warehouse we will get the distance between origin and the
+                     * destination and the warehouse with the nearest warehouse will then be choosen as the origin for it.
+                     */
+                    if (!self::$warehouseHazardous) {
+                        self::$warehouseHazardous = self::checkHazardous($item);
+                    }
+
+                    $nearestAddr = (isset($nearestAddr) && !empty($nearestAddr)) ? $nearestAddr : (new self)->findNearest($destination, $shopId);
+                    $groupedItems['w' . $nearestAddr['id']]['items'][] = $item;
+                    $groupedItems['w' . $nearestAddr['id']]['location_info'] = $nearestAddr;
+                    $groupedItems['w' . $nearestAddr['id']]['location_info']['is_hazardous'] = self::$warehouseHazardous;
+
+                }
             }
         }
-
 // Checking if Ltl Item Exists IN SHipment then treating whole shipment as ltl
         foreach ($groupedItems as $locID => $itemDetails) {
 
@@ -189,6 +224,47 @@ class ProductLocation
             'freeShipAppliedOnAnyProd' => $freeShipAppliedOnAnyProd
         ];
 
+    }
+
+
+    /**
+     * @param $origin
+     * @param $shop
+     * @return array
+     */
+    public static function getShopifyLocationIDAndName($origin, $shop)
+    {
+        $shopifyLocations = (new LocationsController())->getShopifyLocations($shop);
+        if (blank($shopifyLocations)) {
+            return [$origin['postal_code'], ''];
+        }
+        //$where = ['zip' => $origin['postal_code'], 'city' => $origin['city'], 'province_code' => $origin['province'], 'country_code' => $origin['country']];
+        //dd(33, $where);
+        $location = collect($shopifyLocations)
+            ->where('zip', $origin['postal_code'])
+            ->where('city', $origin['city'])
+            ->where('province_code', $origin['province'])
+            ->where('country_code', $origin['country'])
+            ->first();
+        return [$location['id'] ?? $origin['postal_code'], $location['name'] ?? ''];
+
+    }
+
+
+    /**
+     * @param $origin
+     * @param $nickname
+     * @return array
+     */
+    public static function getFormattedOriginForShopifyLoc($origin, $nickname = "")
+    {
+        $formattedOrigin['city'] = $origin['city'];
+        $formattedOrigin['state'] = $origin['province'] ?? "";
+        $formattedOrigin['zip_code'] = $origin['postal_code'] ?? "";
+        $formattedOrigin['country'] = $origin['country'] ?? "";
+        $formattedOrigin['shopify_location'] = true;
+        $formattedOrigin['nickname'] = $nickname;
+        return $formattedOrigin;
     }
 
     /**
