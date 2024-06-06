@@ -8,12 +8,15 @@ use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
 use App\Jobs\TestJob;
 use App\Models\Locations;
+use App\Models\LocationSetting;
 use App\Models\PackagingCache;
 use App\Models\ProductSettings;
+use App\Models\ShopifyLocations;
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -33,20 +36,52 @@ class LocationsController extends Controller
         $this->curlRequest = new CurlRequest();
     }
 
+    /**
+     * @param Request $request
+     * @return ResponseFactory|Response
+     */
     public function getLocations(Request $request)
     {
         $storeId = $request->store_id;
         $shop = $request->store_url;
         //1 for apps warehouse and locations and 2 for Shopify Locations
-        $useLocation = 1; //TODO:Need to get from DB
+        $useLocation = LocationSetting::getLocationSetting($storeId);
+
         $warehouses = Locations::locations(['type' => Constant::WAREHOUSE, 'store_id' => $storeId]);
         $dropships = Locations::locations(['type' => Constant::DROPSHIP, 'store_id' => $storeId]);
+        //Getting Shopify locations from shopify
         $shopifyLocations = $this->getShopifyLocations($shop);
         return responseContent(arrayOfResponse(false, '', [
             'use_location' => $useLocation,
             'warehouses' => $warehouses,
             'dropships' => $dropships,
             'shopify_locations' => $shopifyLocations]));
+    }
+
+    /**
+     * @param Request $request
+     * @return ResponseFactory|Response
+     */
+    public function addOrUpdateLocationSetting(Request $request)
+    {
+        try {
+
+            $storeId = $request->store_id;
+            $useLocationValue = $request->useLocationType ?? 1;
+            $locationSetting = LocationSetting::addOrUpdateLocationSetting($storeId, $useLocationValue);
+
+            return responseContent(arrayOfResponse(false, 'Location settings changed successfully', [
+                'use_location' => $locationSetting]));
+
+        } catch (\Exception|Throwable $exception) {
+
+            Log::info('Exception on updating location setting value ' . jsonEncode(getExceptionLogArr($exception)));
+            return responseContent(arrayOfResponse(true, $exception->getMessage(), [
+                'use_location' => 1]));
+
+        }
+
+
     }
 
     /**
@@ -104,6 +139,11 @@ class LocationsController extends Controller
      */
     public function store(Request $request)
     {
+        // We are adding or updating shopify location
+        if (isset($request->submitShopifyLocation) && $request->submitShopifyLocation == "shopify_location") {
+            return $this->addOrUpdateShopifyLocation($request);
+        }
+
         $rules = [
             'city' => 'required',
             'state' => 'required',
@@ -130,6 +170,29 @@ class LocationsController extends Controller
         PackagingCache::deleteAllPackingCacheOfStore($request->store_id ?? "");
 
         return responseContent($resp);
+    }
+
+    /**
+     * @param $request
+     * @return ResponseFactory|Response
+     */
+    public function addOrUpdateShopifyLocation($request)
+    {
+        $storeID = $request->store_id;
+        $shopifyLocationID = $request->location_id ?? null;
+        if (blank($shopifyLocationID) || blank($storeID)) {
+            return responseContent(arrayOfResponse(true, 'Request Not Properly Formatted'));
+        }
+
+        //Removing unneccessary index from the request e.g only getting instore and local delivery
+        $formattedRequest = Arr::only($request->all(),
+            ['instore_pickup', 'instore_pickup_data', 'local_delivery', 'local_delivery_data', 'suppress_rates']
+        );
+
+        ShopifyLocations::addOrUpdateShopifyLocation($shopifyLocationID, $storeID, $formattedRequest);
+        return responseContent(arrayOfResponse(false, 'Shopify Location Updated Successfully'));
+
+
     }
 
     /**
@@ -267,7 +330,69 @@ class LocationsController extends Controller
      */
     public function getShopifyLocation(Request $request)
     {
-        dd(22, $request->location_id);
+        $locationID = $request->location_id ?? null;
+        $shop = $request->store_url ?? null;
+
+        if (blank($locationID) || blank($shop)) {
+            return responseContent(arrayOfResponse(true, 'Invalid request'));
+        }
+
+        $locationDetails = (new ShopifyFunctions())->getStoreLocationByID($shop, $locationID);
+        $locationDetails = $this->curlRequest->enSingleCurlRequest($locationDetails['endpoint'],
+            $locationDetails['request'], $locationDetails['headers'], $locationDetails['method'], false);
+
+        $locationDetails = jsonDecode($locationDetails['response'], true);
+        $locationDetails = $locationDetails['location'] ?? [];
+
+        if (blank($locationDetails)) {
+            return responseContent(arrayOfResponse(true, 'No location details found against this location ID'));
+
+        }
+
+        $locationDetails = $this->appendAdditionalDBDetails($locationDetails, $locationID);
+        return responseContent(arrayOfResponse(false, '', ['location' => $locationDetails]));
+
+
+    }
+
+    /**
+     * @param $locationDetails
+     * @param $locationID
+     * @return mixed
+     */
+    public function appendAdditionalDBDetails($locationDetails, $locationID)
+    {
+        try {
+            $locationParamsDB = ShopifyLocations::getLocationByShopifyID($locationID);
+            $locationDetails['additionals'] = blank($locationParamsDB) ? jsonEncode($this->defaultAdditionalSettings()) : $locationParamsDB;
+            return $locationDetails;
+        } catch (\Exception|Throwable $exception) {
+            return $locationDetails;
+        }
+
+    }
+
+    /**
+     * @return array
+     */
+    public function defaultAdditionalSettings()
+    {
+        return [
+            'instore_pickup' => false,
+            'instore_pickup_data' => [
+                'miles' => "",
+                'postalCodes' => [],
+                'checkout_description' => "",
+            ],
+            'local_delivery' => false,
+            'local_delivery_data' => [
+                'miles' => "",
+                'postalCodes' => [],
+                'checkout_description' => "",
+                'local_delivery_fee' => "",
+            ],
+            'suppress_rates' => false,
+        ];
     }
 
 

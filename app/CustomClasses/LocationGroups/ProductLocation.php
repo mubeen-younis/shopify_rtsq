@@ -15,6 +15,7 @@ use App\Models\LocationSetting;
 use App\Models\ProductSettings;
 use App\CustomClasses\LocationGroups\GetDistance;
 use App\Models\ShippingRule;
+use App\Models\ShopifyLocations;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
@@ -139,15 +140,21 @@ class ProductLocation
                     [self::$shopifyLocationID, $nickname] = self::getShopifyLocationIDAndName($shopifyOrigin, $shop);
                 }
 
+                //Formatting origin only one type in items loops
                 $formattedOrigin = !empty($formattedOrigin) ? $formattedOrigin : self::getFormattedOriginForShopifyLoc($shopifyOrigin, $nickname ?? null);
+
+                //Getting location miles detail for only once
                 $shopifyLocationDetails = !empty($shopifyLocationDetails) ? $shopifyLocationDetails : (new self)->getLocationDistance($formattedOrigin, $destination);
 
+                //Setting hazardous if any of the items hazardous is set
                 if (!self::$warehouseHazardous) {
                     self::$warehouseHazardous = self::checkHazardous($item);
                 }
-
+                //Setting items in $groupedItems array
+                //sl stands for shopify location
                 $groupedItems['sl' . self::$shopifyLocationID]['items'][] = $item;
                 $groupedItems['sl' . self::$shopifyLocationID]['location_info'] = $shopifyLocationDetails;
+                //Setting hazardous flag
                 $groupedItems['sl' . self::$shopifyLocationID]['location_info']['is_hazardous'] = self::$warehouseHazardous;
 
 
@@ -199,24 +206,9 @@ class ProductLocation
                 }
             }
         }
-// Checking if Ltl Item Exists IN SHipment then treating whole shipment as ltl
-        foreach ($groupedItems as $locID => $itemDetails) {
 
-            $groupedItems[$locID]['is_ltl'] = 0;
-            $groupedItems[$locID]['is_shipment_parcel'] = 0;
-
-            if (self::checkLtlItemExists($itemDetails['items'])) {
-                $groupedItems[$locID]['is_ltl'] = 1;
-            } else if (self::weightThresholdSuppressParcel($itemDetails['items'])) {
-                $groupedItems[$locID]['is_ltl'] = 1;
-            } else {
-                $groupedItems[$locID]['is_shipment_parcel'] = 1;
-            }
-
-            // Combining shipments product markups wo we can add later
-            $groupedItems[$locID]['location_info']['product_markup'] = ProvidersHelperTrait::addProductLevelMarkup($itemDetails['items']);
-
-        }
+        //Setting shipment types e.g ltl or parcel according to the items
+        $groupedItems = self::markShipmentTypeInGroupedItems($groupedItems);
 
 
         return [
@@ -235,17 +227,19 @@ class ProductLocation
     public static function getShopifyLocationIDAndName($origin, $shop)
     {
         $shopifyLocations = (new LocationsController())->getShopifyLocations($shop);
+
         if (blank($shopifyLocations)) {
             return [$origin['postal_code'], ''];
         }
-        //$where = ['zip' => $origin['postal_code'], 'city' => $origin['city'], 'province_code' => $origin['province'], 'country_code' => $origin['country']];
-        //dd(33, $where);
+
+        //Getting location id by the filters from shopify locations
         $location = collect($shopifyLocations)
             ->where('zip', $origin['postal_code'])
             ->where('city', $origin['city'])
             ->where('province_code', $origin['province'])
             ->where('country_code', $origin['country'])
             ->first();
+
         return [$location['id'] ?? $origin['postal_code'], $location['name'] ?? ''];
 
     }
@@ -256,7 +250,7 @@ class ProductLocation
      * @param $nickname
      * @return array
      */
-    public static function getFormattedOriginForShopifyLoc($origin, $nickname = "")
+    public static function getFormattedOriginForShopifyLoc($origin, $nickname = ""): array
     {
         $formattedOrigin['city'] = $origin['city'];
         $formattedOrigin['state'] = $origin['province'] ?? "";
@@ -264,7 +258,39 @@ class ProductLocation
         $formattedOrigin['country'] = $origin['country'] ?? "";
         $formattedOrigin['shopify_location'] = true;
         $formattedOrigin['nickname'] = $nickname;
+
+        $formattedOrigin['additionals'] = null;
+        //Appending instore and local delivery details
+        if (!empty(self::$shopifyLocationID)) {
+            $locationParamsDetail = ShopifyLocations::getLocationByShopifyID(self::$shopifyLocationID);
+            $formattedOrigin['additionals'] = !empty($locationParamsDetail) ? $locationParamsDetail : null;
+        }
+
         return $formattedOrigin;
+    }
+
+    public static function markShipmentTypeInGroupedItems($groupedItems): array
+    {
+        // Checking if Ltl Item Exists IN SHipment then treating whole shipment as ltl
+        foreach ($groupedItems as $locID => $itemDetails) {
+
+            $groupedItems[$locID]['is_ltl'] = 0;
+            $groupedItems[$locID]['is_shipment_parcel'] = 0;
+
+            if (self::checkLtlItemExists($itemDetails['items'])) {
+                $groupedItems[$locID]['is_ltl'] = 1;
+            } else if (self::weightThresholdSuppressParcel($itemDetails['items'])) {
+                $groupedItems[$locID]['is_ltl'] = 1;
+            } else {
+                $groupedItems[$locID]['is_shipment_parcel'] = 1;
+            }
+
+            // Combining shipments product markups wo we can add later
+            $groupedItems[$locID]['location_info']['product_markup'] = ProvidersHelperTrait::addProductLevelMarkup($itemDetails['items']);
+
+        }
+
+        return $groupedItems;
     }
 
     /**

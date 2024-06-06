@@ -22,13 +22,7 @@ class Endpoints
 
     public static function getSaiaEndpoint()
     {
-        if (App::environment('local')) {
-            return self::$wsDevEndpoint;
-        } elseif (App::environment('staging')) {
-            return self::$wsQaEndpoint;
-        } else {
             return 'ws080.eniture.com';
-        }
     }
 
 
