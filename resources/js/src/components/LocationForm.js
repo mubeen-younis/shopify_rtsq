@@ -1,8 +1,6 @@
-import { useCallback, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
     Button,
-    Checkbox,
     Form,
     FormLayout,
     Layout,
@@ -10,33 +8,12 @@ import {
     Select,
     Spinner,
     TextField,
-    Stack,
-    Tag,
-    Tooltip,
 } from "@shopify/polaris";
-import { dispatchAlert, toggleModalDisplay } from "../Actions/Locations";
+import { toggleModalDisplay } from "../Actions/Locations";
 import ModalWrapper from "../utils/ModalComponent";
-import useFocus from "../Hooks/useFocus";
-import { nonNegaiveValue } from "../utils/helper";
-
-const sp_tool_tip = (
-    <p>
-        Suppress other rates{" "}
-        <Tooltip
-            preferredPosition="mostSpace"
-            content="This setting only supresses rates that would otherwise be returned by this app."
-        >
-            <Button plain> [ ? ]</Button>
-        </Tooltip>
-    </p>
-);
+import InstorePickupAndLocalDeliverySettings from "./InstorePickupAndLocalDeliverySettings";
 
 const LocationForm = (props) => {
-    const [isTag, setIsTag] = useState("");
-    const [ldTag, setldTag] = useState("");
-    const [isInputRef, setIsInputFocus] = useFocus();
-    const [ldInputRef, setLdInputFocus] = useFocus();
-
     const dispatch = useDispatch();
     const { alertMessageType } = useSelector((state) => state.app);
     const {
@@ -49,51 +26,6 @@ const LocationForm = (props) => {
         getGoogleLocation,
     } = props;
 
-    const addTag = useCallback(
-        (setValue, val, field, enterKey = false) => {
-            setValue(val);
-
-            const code = val.substring(
-                0,
-                enterKey ? val.length : val.length - 1
-            );
-            if (locationDetail[field]["postalCodes"]?.includes(code)) {
-                dispatch(dispatchAlert(true, "Duplicate postal code", "error"));
-                return;
-            }
-
-            if (val.includes(",") || enterKey) {
-                setLocationDetail((prevDetail) => ({
-                    ...prevDetail,
-                    [field]: {
-                        ...prevDetail[field],
-                        postalCodes: [
-                            ...locationDetail[field]["postalCodes"],
-                            code,
-                        ],
-                    },
-                }));
-
-                setValue("");
-            }
-        },
-        [dispatch, locationDetail, setLocationDetail]
-    );
-
-    const removeTag = useCallback(
-        (code, field_name) => () => {
-            setLocationDetail((prevState) => ({
-                ...prevState,
-                [field_name]: {
-                    ...prevState[field_name],
-                    postalCodes: prevState[field_name]?.postalCodes?.filter(
-                        (p_code) => p_code !== code
-                    ),
-                },
-            }));
-        },
-        [setLocationDetail]
-    );
     const handleLocationSpecificChange = (value, index) => {
         let locationSpecificData = locationDetail?.location_specific_data?.map(
             (item, itemIndex) => {
@@ -121,7 +53,7 @@ const LocationForm = (props) => {
                     {locationDetail !== null ? (
                         <Form
                             preventDefault={true}
-                            onSubmit={handleSubmit}
+                            onSubmit={() => handleSubmit(false)}
                             noValidate={false}
                             implicitSubmit={false}
                         >
@@ -251,7 +183,13 @@ const LocationForm = (props) => {
                                     </FormLayout>
                                 </Layout.AnnotatedSection>
 
-                                <Layout.AnnotatedSection
+                                <InstorePickupAndLocalDeliverySettings
+                                    locationDetail={locationDetail}
+                                    handleChange={handleChange}
+                                    setLocationDetail={setLocationDetail}
+                                />
+
+                                {/* <Layout.AnnotatedSection
                                     title="In-store pick up"
                                     description="Shopify and your customers will use this information to contact you."
                                 >
@@ -427,9 +365,9 @@ const LocationForm = (props) => {
                                             }
                                         />
                                     </FormLayout>
-                                </Layout.AnnotatedSection>
+                                </Layout.AnnotatedSection> */}
 
-                                <Layout.AnnotatedSection
+                                {/* <Layout.AnnotatedSection
                                     title="Local Delivery"
                                     description="Shopify and your customers will use this information to contact you."
                                 >
@@ -642,7 +580,7 @@ const LocationForm = (props) => {
                                             }
                                         />
                                     </FormLayout>
-                                </Layout.AnnotatedSection>
+                                </Layout.AnnotatedSection> */}
 
                                 <div
                                     style={{
