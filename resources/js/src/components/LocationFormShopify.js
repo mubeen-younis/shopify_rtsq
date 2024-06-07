@@ -31,7 +31,7 @@ const LocationFormShopify = (props) => {
                     {locationDetail !== null ? (
                         <Form
                             preventDefault={true}
-                            onSubmit={handleSubmit}
+                            onSubmit={() => handleSubmit(true)}
                             noValidate={false}
                             implicitSubmit={false}
                         >
@@ -41,46 +41,44 @@ const LocationFormShopify = (props) => {
                                         <TextField
                                             label="Nickname"
                                             value={locationDetail?.nickname}
-                                            disabled={true}
+                                            readOnly={true}
                                         />
 
                                         <TextField
                                             label="Address"
                                             value={locationDetail?.address}
-                                            disabled={true}
+                                            readOnly={true}
                                         />
 
                                         <TextField
                                             label="Apartment"
                                             value={locationDetail?.apartment}
-                                            disabled={true}
+                                            readOnly={true}
                                         />
 
                                         <TextField
                                             label="Postal code"
                                             id="zip_code"
                                             value={locationDetail?.zip_code}
-                                            disabled={true}
+                                            readOnly={true}
                                         />
 
                                         <TextField
                                             label="City"
                                             value={locationDetail?.city}
-                                            disabled={true}
+                                            readOnly={true}
                                         />
 
                                         <TextField
                                             label="State"
                                             value={locationDetail?.state}
-                                            disabled={true}
+                                            readOnly={true}
                                         />
                                         <TextField
                                             label="Country"
                                             maxLength={2}
                                             value={locationDetail.country}
-                                            onChange={(val) =>
-                                                handleChange(val, "country")
-                                            }
+                                            readOnly={true}
                                         />
                                     </FormLayout>
                                 </Layout.AnnotatedSection>

@@ -313,8 +313,8 @@ trait ProvidersHelperTrait
      */
     public static function getRequestArray($endpoint, $request, $headers)
     {
-            return ['endpoint' => $endpoint,
-                'request' => http_build_query($request), 'headers' => $headers];
+        return ['endpoint' => $endpoint,
+            'request' => http_build_query($request), 'headers' => $headers];
     }
 
     public static function getOriginFromLocId($locId)
@@ -343,7 +343,7 @@ trait ProvidersHelperTrait
     {
         $items = $originWithItems[$locId]['items'];
         $origin = $originWithItems[$locId]['location_info'];
-        $origin = collect($origin)->only(['city', 'state', 'zip_code', 'country', 'is_hazardous', 'product_markup'])->toArray();
+        $origin = collect($origin)->only(['city', 'state', 'zip_code', 'country', 'is_hazardous', 'product_markup', 'shopify_location', 'nickname'])->toArray();
         return ['origin' => $origin, 'items' => $items];
     }
 

@@ -144,13 +144,17 @@ trait OrderWidgetHelperTrait
         $addrString = '';
 
         $locationId = (int)filter_var($shipmentId, FILTER_SANITIZE_NUMBER_INT);
-
         $location = Locations::getDropship($locationId);
 
-        $addrString .= preg_replace('/[0-9]+/', '', trim($shipmentId)) == 'd' ? 'Dropship' : 'Warehouse';
-        // Adding a separator after shipment type - Warehouse or Dropship
+        $locationType = preg_replace('/[0-9]+/', '', trim($shipmentId));
+        $addrString .= $locationType == 'd' ? 'Dropship' : ($locationType == "sl" ? 'Shopify Location' : 'Warehouse');
+
+        // Adding a separator after shipment type - Warehouse or Dropship or Shopify Location
         $addrString .= ' - ';
-        $addrString .= isset($location['nickname']) && !blank($location['nickname']) ? $location['nickname'] . ', ' : ' ';
+
+        //Setting nickname - For shopify location nickname is in origin for dropship or warehouse we are getting from location
+        $nickname = !empty($origin['nickname']) ? $origin['nickname'] : (!empty($location['nickname']) ? $location['nickname'] : '');
+        $addrString .= !empty($nickname) ? $nickname . ', ' : ' ';
 
         $addrString .= !empty($address['city']) ? $address['city'] . ' ' : '';
         $addrString .= isset($address['state']) ? $address['state'] . ' ' : '';
