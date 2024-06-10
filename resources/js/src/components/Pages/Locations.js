@@ -313,7 +313,7 @@ const Locations = () => {
     );
 
     const handleSubmit = useCallback(
-        (e) => {
+        (submitShopifyLocation = false) => {
             const {
                 zip_code,
                 city: ld_city,
@@ -330,18 +330,21 @@ const Locations = () => {
                 postalCodes: ld_pc,
             } = locationDetail.local_delivery_data;
 
-            if (
-                !zip_code?.length ||
-                !ld_city?.length ||
-                !state?.length ||
-                !country?.length
-            ) {
-                dispatchErrors(
-                    true,
-                    "Zip, city, state and country are required fields.",
-                    "error"
-                );
-                return;
+            //Not Validatig city state zip if it is a shopify location
+            if (!submitShopifyLocation) {
+                if (
+                    !zip_code?.length ||
+                    !ld_city?.length ||
+                    !state?.length ||
+                    !country?.length
+                ) {
+                    dispatchErrors(
+                        true,
+                        "Zip, city, state and country are required fields.",
+                        "error"
+                    );
+                    return;
+                }
             }
 
             if (instore_pickup && !is_miles?.length && !postalCodes?.length) {
@@ -424,10 +427,16 @@ const Locations = () => {
                 },
             };
 
-            const data =
+            let data =
                 city.length > 0
                     ? { ...updatedLocationDetails, city }
                     : updatedLocationDetails;
+
+            // Added this to change the save function for shopify location in backend
+            data.submitShopifyLocation = submitShopifyLocation
+                ? "shopify_location"
+                : "";
+
             dispatch(saveLocation(shopOrigin, data));
         },
         [locationDetail, city, dispatch, shopOrigin, dispatchErrors]

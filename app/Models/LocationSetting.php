@@ -9,16 +9,16 @@ class LocationSetting extends Model
 {
     use HasFactory;
 
-    protected $table = "location_setting";
+    protected $table = "shipment_origin";
 
     /**
      * @param $storeID
-     * @return int|mixed
+     * @return int
      */
     public static function getLocationSetting($storeID)
     {
         //Returning default 1 for app's warehouses and dropships
-        return optional(self::where('store_id', $storeID)->first())->use_location ?? 1;
+        return (int)optional(self::where('store_id', $storeID)->first())->origin_type ?? 1;
     }
 
 
@@ -33,11 +33,11 @@ class LocationSetting extends Model
         if ($locationSetting == null) {
             $locationSetting = new self();
         }
-        $locationSetting->use_location = $useLocationValue;
+        $locationSetting->origin_type = $useLocationValue;
         $locationSetting->store_id = $storeID;
         $locationSetting->save();
 
-        return (int)$locationSetting->use_location;
+        return (int)$locationSetting->origin_type;
 
 
     }
