@@ -34,7 +34,7 @@ class SaiaCompileOrderWidget
             foreach ($shipments as $key => $shipment) {
                 $shipmentCount = (int)array_search($key, array_keys($shipments));
                 $textString = $this->getNormalCarrierString($key, $shipment);
-                $notes = array_merge($notes, $this->finalizeNotes($shipmentCount, $shipment, $textString, $key, $packagingDetail));
+                $notes = array_merge($notes, $this->finalizeNotes($shipmentCount, $shipment, $textString, $key, $packagingDetail,$extraParams));
             }
         }
 

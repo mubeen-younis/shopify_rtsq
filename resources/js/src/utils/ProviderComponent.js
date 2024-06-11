@@ -25,6 +25,7 @@ import EstesConnectionSettings from "../components/installed_providers/Estes/Con
 import ODFLConnectionSettings from "../components/installed_providers/ODFL/ConnectionSettings";
 import UniShippersLtlConnectionSettings from "../components/installed_providers/UniShippersLtl/ConnectionSettings";
 import ABFFreightConnectionSettings from "../components/installed_providers/ABFFreight/ConnectionSettings";
+import RoadRunnerLtlConnectionSettings from "../components/installed_providers/RoadRunner/ConnectionSettings";
 
 import slugs from "../Constants/constants";
 
@@ -57,6 +58,7 @@ export const providerComponent = (slug) => {
         <ODFLConnectionSettings />,
         <UniShippersLtlConnectionSettings />,
         <ABFFreightConnectionSettings />,
+        <RoadRunnerLtlConnectionSettings />,
     ];
 
     return providerComponents[Object.values(slugs).indexOf(slug)];

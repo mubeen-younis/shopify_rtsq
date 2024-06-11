@@ -156,6 +156,19 @@ const OrderDetail = () => {
                                     ))}
                                 </List>
                             </FormLayout>
+
+                            {shipment?.source && (
+                                <FormLayout>
+                                    <br />
+                                    <DisplayText size="small">
+                                        <TextStyle variation="strong">
+                                            {" "}
+                                            Source :{" "}
+                                        </TextStyle>
+                                        {shipment?.source}
+                                    </DisplayText>
+                                </FormLayout>
+                            )}
                         </Card.Section>
                     ))}
                 </Layout.AnnotatedSection>

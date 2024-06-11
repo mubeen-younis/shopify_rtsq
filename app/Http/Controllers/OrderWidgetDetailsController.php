@@ -9,6 +9,7 @@ use App\Models\InstalledProviders;
 use App\Models\Locations;
 use App\Models\OrderWidgetService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
 class OrderWidgetDetailsController extends Controller
@@ -27,7 +28,7 @@ class OrderWidgetDetailsController extends Controller
         if (!blank($orderId)) {
             // Now we will get details of order from shopify
             $orderDetails = $this->getOrderDetailsFromShopify($orderId, $shop);
-            
+
             //Added this condition for test order details
             if (isset($request->dev_mode) && $request->dev_mode == "on") {
                 $orderDetails = $this->testOrderDetails($request->code);
@@ -67,6 +68,11 @@ class OrderWidgetDetailsController extends Controller
     }
 
 
+    /**
+     * @param $shipments
+     * @param $orderWidgetDataDb
+     * @return array|mixed
+     */
     public function formatShipmentData($shipments, $orderWidgetDataDb)
     {
         $notes = [];
@@ -78,8 +84,12 @@ class OrderWidgetDetailsController extends Controller
             $extraParams = ['packaging_id' => $orderWidgetDataDb['packaging_id'] ?? null];
             if (!blank($shipments) && !blank($providerClass)) {
                 $notes = $providerClass::getProviderOrderDetails($shipments, $extraParams);
+                //Added this code for showing source in single provider shipments - Means only LTL or only small
+                $notes = self::appendSourceForSingleProvShipments($notes, $orderWidgetDataDb['installed_provider_id'], true);
+
             }
         }
+
         return $notes;
     }
 
@@ -99,7 +109,7 @@ class OrderWidgetDetailsController extends Controller
         return array(
             'order' =>
                 array(
-                    'id' => 4669095542955,
+                    'id' => 4966235209880,
                     'admin_graphql_api_id' => 'gid://shopify/Order/4669095542955',
                     'app_id' => 580111,
                     'browser_ip' => '116.206.164.250',

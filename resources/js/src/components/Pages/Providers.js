@@ -395,7 +395,7 @@ function Providers() {
                                                         type: "GET_PROVIDER_CONNECTION_SETTINGS",
                                                         payload: {},
                                                     });
-                                                    setSearch("");
+                                                    // setSearch("");
                                                 }}
                                                 loading={
                                                     component === null &&

@@ -100,28 +100,47 @@ trait OrderWidgetHelperTrait
     }
 
 
-    public function finalizeNotes($shipmentCount, $shipment, $textString, $locId = null, $packagingDetail = null)
+    /**
+     * @param $shipmentCount
+     * @param $shipment
+     * @param $textString
+     * @param $locId
+     * @param $packagingDetail
+     * @param $extraParams
+     * @return mixed
+     */
+    public function finalizeNotes($shipmentCount, $shipment, $textString, $locId = null, $packagingDetail = null, $extraParams = [])
     {
         $notes = [];
-        $shipWidgetHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Origin & Services';
+        $shipmentCount = $shipmentCount + 1;
+        $installedProviderID = $extraParams['installed_provider_id'] ?? null;
+        $shipWidgetHeading = 'Shipment ' . $shipmentCount . ' > Origin & Services';
         $notes[$shipWidgetHeading] = $textString;
+
         /*For Pallet Packaging*/
         $packing = null;
         if (!blank($locId) && !blank($packagingDetail)) {
             $packing = $this->getShipmentPallets($locId, $packagingDetail);
         }
+
         if (blank($packing)) {
-            $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
+            $itemsHeading = 'Shipment ' . $shipmentCount . ' > Items';
             $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
-            return $notes;
         }
         ///-----///////
-        $shipmentCount = $shipmentCount + 1;
-        foreach ($packing as $key => $box) {
-            $boxCount = $key + 1;
-            $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Pallet ' . ($boxCount);
-            $notes[$boxHeading] = $this->formatPalletString($shipment['items'], $box);
+
+        if (!empty($packing)) {
+            foreach ($packing as $key => $box) {
+                $boxCount = $key + 1;
+                $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Pallet ' . ($boxCount);
+                $notes[$boxHeading] = $this->formatPalletString($shipment['items'], $box);
+            }
         }
+
+
+        //Appedning source for order widget
+        $notes = self::appendSourceForOrderWidgetShopify($notes, $installedProviderID, $shipmentCount);
+
         return $notes;
     }
 
@@ -296,30 +315,37 @@ trait OrderWidgetHelperTrait
      * @param $textString
      * @param $locId
      * @param $packagingDetail
-     * @return array
+     * @param $installedProviderID
+     * @return mixed
      */
-    public function finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail = [])
+    public function finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail = [], $installedProviderID = null)
     {
         $notes = [];
-        $shipWidgetHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Origin & Services';
+        $shipmentCount = $shipmentCount + 1;
+        $shipWidgetHeading = 'Shipment ' . $shipmentCount . ' > Origin & Services';
         $notes[$shipWidgetHeading] = $textString;
         $packing = $this->getShipmentBoxes($locId, $packagingDetail);
 
         if (blank($packing)) {
-            $itemsHeading = 'Shipment ' . ($shipmentCount + 1) . ' > Items';
+            $itemsHeading = 'Shipment ' . $shipmentCount . ' > Items';
             $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
-            return $notes;
         }
-        $shipmentCount = $shipmentCount + 1;
-        foreach ($packing as $key => $box) {
-            $boxCount = $key + 1;
-            $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Box ' . ($boxCount);
-            $notes[$boxHeading] = $this->formatBoxString($shipment['items'], $box);
+
+        if (!blank($packing)) {
+            foreach ($packing as $key => $box) {
+                $boxCount = $key + 1;
+                $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Box ' . ($boxCount);
+                $notes[$boxHeading] = $this->formatBoxString($shipment['items'], $box);
+            }
         }
+
+        //Appedning source for order widget
+        $notes = self::appendSourceForOrderWidgetShopify($notes, $installedProviderID, $shipmentCount);
+
         return $notes;
 
-
     }
+
 
     public function getShipmentPallets($locId, $packagingDetail)
     {
@@ -592,6 +618,12 @@ trait OrderWidgetHelperTrait
     }
 
 
+    /**
+     * The function is for order detail widget on order page
+     * @param $orderWidgetDataDb
+     * @param $shipmentsData
+     * @return array|null
+     */
     public function getMultiProviderOrderWidgetData($orderWidgetDataDb, $shipmentsData)
     {
         $multiProviderData = $shipmentsData['multi_provider_order_widget'] ?? [];
@@ -601,56 +633,189 @@ trait OrderWidgetHelperTrait
         $notes = [];
         $shipmentCount = 0;
         foreach ($multiProviderData as $instProvId => $provShipments) {
+
             $providerClass = ProvidersHelperTrait::getProviderClassByInsProvId($instProvId);
             if (blank($providerClass)) {
                 return null;
             }
+
             foreach ($provShipments as $locId => $shipment) {
                 $shipments = [];
                 $shipmentCount = $shipmentCount + 1;
                 $shipments[$locId] = $shipment;
                 $extraParams = ['packaging_id' => $orderWidgetDataDb['packaging_id'] ?? null,
                     'shipment_count' => $shipmentCount];
+
+                //Appending installed provider ID to show installed provider
+                $extraParams['installed_provider_id'] = $instProvId;
+
                 $providerData = $providerClass::getProviderOrderWidgetData($shipments, $extraParams);
+
                 if (!blank($providerData)) {
+                    //Appending app source name in order widget
+                    // $providerData = self::appendSourceNameInOrderWidgetForMultiProvider($shipmentCount, $instProvId, $providerData);
                     $notes = array_merge($notes, $providerData);
                 }
 
             }
         }
+
         return $notes;
     }
 
 
+    /**
+     * @param $shipmentCount
+     * @param $instProvId
+     * @param $notesData
+     * @return mixed
+     */
+    public static function appendSourceNameInOrderWidgetForMultiProvider($shipmentCount, $instProvId, $notesData, $forOrderDetailPage = false)
+    {
+        /*
+          * Ticket#
+          * Date May28,2024
+          * Added this block of code to show provider name in order widget for multi shipment
+          * */
+        $index = $forOrderDetailPage ? "source" : self::getStringIndexOfSource($shipmentCount);
+        $notesData[$index] = self::getSourceName($instProvId);
+        return $notesData;
+    }
+
+
+    /**
+     * @param $shipmentCount
+     * @return string
+     */
+    public static function getStringIndexOfSource($shipmentCount)
+    {
+        $space = str_repeat(" ", $shipmentCount);
+        return "Source " . $space;
+        //return "Shipment " . $shipmentCount . " > Source";
+    }
+
+    /**
+     * @param $instProvId
+     * @return string
+     */
+    public static function getSourceName($instProvId)
+    {
+        return InstalledProviders::getProvNameByInstProviderId($instProvId) . ' - Real Time Shipping Quotes';
+    }
+
+    /**
+     * @param $notes
+     * @param $instProvID
+     * @return mixed
+     */
+    public static function appendSourceForSingleProvShipments($notes, $instProvID, $forOrderDetailPage = false)
+    {
+        try {
+            if (empty($notes)) {
+                return $notes;
+            }
+            /*
+          * Ticket#
+          * Date May28,2024
+          * Added this block of code to show provider name in order widget
+           * */
+
+            if ($forOrderDetailPage) {
+                foreach ($notes as $key => $note) {
+                    //Appending app source name in order widget for order detail page
+                    $notes[$key]['source'] = self::getSourceName($instProvID);
+                }
+                return $notes;
+
+            } else {
+
+                $newNotesWithSourceAppend = [];
+                $shipmentCount = 1;
+
+                foreach ($notes as $key => $value) {
+                    $newNotesWithSourceAppend[$key] = $value;
+                    // Checking if key contains any of the second index which could be e.g Shipment 1 Pallet or Shipment 1 > Box or simple item
+                    // We appending the source
+                    if (checkStringExist($key, ['Items', 'Pallet', 'Box'])) {
+                        $index = self::getStringIndexOfSource($shipmentCount);
+                        $newNotesWithSourceAppend[$index] = self::getSourceName($instProvID);
+                        $shipmentCount++;
+                    }
+                }
+
+                return $newNotesWithSourceAppend;
+
+            }
+
+
+            //////////////---------//////////////////
+        } catch (\Exception|\Throwable $exception) {
+            return $notes;
+        }
+    }
+
+    public static function appendSourceForOrderWidgetShopify($notes, $installedProviderID, $shipmentCount)
+    {
+        if (!empty($installedProviderID)) {
+            $index = self::getStringIndexOfSource($shipmentCount);
+            $notes[$index] = self::getSourceName($installedProviderID);
+        }
+        return $notes;
+    }
+
+
+    /**
+     *  The function is for order detail page on More actions > Order detail page
+     * @param $orderWidgetDataDb
+     * @param $shipmentsData
+     * @return array
+     */
     public function getMultiProviderOrderDetails($orderWidgetDataDb, $shipmentsData)
     {
         $multiProviderData = $shipmentsData['multi_provider_order_widget'] ?? [];
         if (blank($multiProviderData)) {
             return [];
         }
+
         $details = [];
         $shipmentCount = 0;
+
         foreach ($multiProviderData as $instProvId => $provShipments) {
             $providerClass = ProvidersHelperTrait::getProviderClassByInsProvId($instProvId);
+
             if (blank($providerClass)) {
                 return [];
             }
+
             foreach ($provShipments as $locId => $shipment) {
                 $shipments = [];
                 $shipmentCount = $shipmentCount + 1;
                 $shipments[$locId] = $shipment;
+
+
                 $extraParams = ['packaging_id' => $orderWidgetDataDb['packaging_id'] ?? null,
                     'shipment_count' => $shipmentCount];
+
                 $providerData = $providerClass::getProviderOrderDetails($shipments, $extraParams);
+
                 if (!blank($providerData)) {
+                    $firstKey = array_key_first($providerData);
+                    //Appending Provider name as a source in order detail page
+                    $providerData[$firstKey] = self::appendSourceNameInOrderWidgetForMultiProvider($shipmentCount, $instProvId, $providerData[$firstKey], true);
                     $details = array_merge($details, $providerData);
                 }
 
             }
         }
+
         return $details;
     }
 
+
+    /**
+     * @param $orderWidgetDataDb
+     * @return false|mixed
+     */
     public function getOrderWidgetDetails($orderWidgetDataDb)
     {
         $orderWidgetDataIndex = $orderWidgetDataDb['order_widget_data'] ?? null;
