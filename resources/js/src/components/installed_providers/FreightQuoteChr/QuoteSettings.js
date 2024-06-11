@@ -18,6 +18,8 @@ const initialSettings = {
     truckload_label_as: "",
     truckload_weight_threshold: "",
     quote_ltl_above_threshold: false,
+    truckload_cubic_volume_threshold:"",
+    quote_ltl_above_cubic_volume_threshold:false
 };
 
 const truckloadCarriers = ["VAN", "REFG", "FLATBED"];
@@ -152,6 +154,31 @@ function Settings(props) {
                                             handleChange(
                                                 val,
                                                 "quote_ltl_above_threshold"
+                                            )
+                                        }
+                                    />
+
+                                    <TextField
+                                        label="Truckload cubic volume threshold"
+                                        helpText="When the cubic volume of the cart is greater than this value then Truckload rate should be returned."
+                                        value={state?.truckload_cubic_volume_threshold}
+                                        onChange={(val) =>
+                                            handleChange(
+                                                val,
+                                                "truckload_cubic_volume_threshold"
+                                            )
+                                        }
+                                    />
+
+                                    <Checkbox
+                                        label="Quote LTL freight above the cubic volume threshold"
+                                        checked={
+                                            state?.quote_ltl_above_cubic_volume_threshold
+                                        }
+                                        onChange={(val) =>
+                                            handleChange(
+                                                val,
+                                                "quote_ltl_above_cubic_volume_threshold"
                                             )
                                         }
                                     />

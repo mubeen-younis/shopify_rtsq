@@ -113,6 +113,13 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
             $requestData['TLWeightThreshold'] = self::$quoteSettings['truckload_weight_threshold'] ?? '';
             $requestData['TLEquipmentType'] = self::getTruckLoadServiceType(self::$quoteSettings['truckload_option']) ?? 'Van';
             $requestData['quoteLTLAboveThreshold'] = isset(self::$quoteSettings['quote_ltl_above_threshold']) && self::$quoteSettings['quote_ltl_above_threshold'] ? '1' : '0';
+
+            /*
+             * Date Jun 10,2024*/
+            //Truckload volume threshold settings
+            $requestData['TLVolumeThreshold'] = self::$quoteSettings['truckload_cubic_volume_threshold'] ?? '';
+            $requestData['quoteLTLAboveVolumeThreshold'] = self::$quoteSettings['quote_ltl_above_cubic_volume_threshold'] ?? false;
+
         }
 
         //Setting Cut off details for LTL Carriers
