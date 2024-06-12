@@ -388,15 +388,25 @@ class QuoteController extends Controller
                 $this->isInstoreEnabled = true;
             }
         }
+
+
+        $checkoutDescription = "";
         $inStoreMiles = $locationInfo['instore_pickup_data']['miles'] ?? '';
         if ((!empty($inStoreMiles) && !empty($wareHouseDistanceInMiles)) &&
             ($inStoreMiles > $wareHouseDistanceInMiles)
         ) {
+            try {
+                $checkoutDescription = $inStoreMiles . " miles away | " . $locationInfo['city'] . ', ' . $locationInfo['state'] . ' ' . $locationInfo['zip_code'];
+
+            } catch (\Exception|\Throwable $exception) {
+                Log::info('Exception on appending instore description ' . jsonEncode(getExceptionLogArr($exception)));
+            }
             $this->isInstoreEnabled = true;
         }
+
         if ($this->isInstoreEnabled) {
             $checkoutHeading = $locationInfo['instore_pickup_data']['checkout_description'] ?? 'In-Store Pickup';
-            $this->inStoreRates[] = shopifyServicesArray($checkoutHeading, 0, $this->currency, '');
+            $this->inStoreRates[] = shopifyServicesArray($checkoutHeading, 0, $this->currency, $checkoutDescription);
         }
     }
 
