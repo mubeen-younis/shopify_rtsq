@@ -346,6 +346,7 @@ class QuoteController extends Controller
             $originWithItems = array_values($this->originWithItems);
             $wareHouseDistanceInMiles = $originWithItems[0]['location_info']['miles'] ?? '';
             $locationInfo = $originWithItems[0]['location_info']['additionals'] ?? [];
+            $addressInfo = $originWithItems[0]['location_info'] ?? [];
             if (empty($locationInfo)) {
                 return false;
             }
@@ -353,7 +354,7 @@ class QuoteController extends Controller
             $this->suppressRates = $locationInfo['suppress_rates'] ?? false;
 
             if (isset($locationInfo['instore_pickup']) && $locationInfo['instore_pickup']) {
-                $this->setInStoreData($locationInfo, $wareHouseDistanceInMiles);
+                $this->setInStoreData($locationInfo, $wareHouseDistanceInMiles, $addressInfo);
             }
 
             if (isset($locationInfo['local_delivery']) && $locationInfo['local_delivery']) {
@@ -379,18 +380,18 @@ class QuoteController extends Controller
      * @param $locationInfo
      * @param $wareHouseDistanceInMiles
      */
-    public function setInStoreData($locationInfo, $wareHouseDistanceInMiles)
+    public function setInStoreData($locationInfo, $wareHouseDistanceInMiles, $addressInfo = [])
     {
-        Log::info('Location Info :' . jsonEncode($locationInfo));
+        Log::info('$addressInfo :' . jsonEncode($addressInfo));
         Log::info('$wareHouseDistanceInMiles :' . jsonEncode($wareHouseDistanceInMiles));
-        
+
         $inStoreMiles = $locationInfo['instore_pickup_data']['miles'] ?? '';
 
         $checkoutDescription = "";
 
         try {
             if (!blank($inStoreMiles)) {
-                $checkoutDescription = $inStoreMiles . " miles away | " . $locationInfo['city'] . ', ' . $locationInfo['state'] . ' ' . $locationInfo['zip_code'];
+                $checkoutDescription = $inStoreMiles . " miles away | " . $addressInfo['city'] . ', ' . $addressInfo['state'] . ' ' . $addressInfo['zip_code'];
             }
         } catch (\Exception|\Throwable $exception) {
             Log::info('Exception on appending instore description ' . jsonEncode(getExceptionLogArr($exception)));
