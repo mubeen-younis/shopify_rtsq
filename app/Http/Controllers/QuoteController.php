@@ -390,7 +390,7 @@ class QuoteController extends Controller
         $checkoutDescription = "";
 
         try {
-            if (!blank($inStoreMiles)) {
+            if (!blank($wareHouseDistanceInMiles)) {
                 $checkoutDescription = $wareHouseDistanceInMiles . " miles away | " . $addressInfo['city'] . ', ' . $addressInfo['state'] . ' ' . $addressInfo['zip_code'];
             }
         } catch (\Exception|\Throwable $exception) {
