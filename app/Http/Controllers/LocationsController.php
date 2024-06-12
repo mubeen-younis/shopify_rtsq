@@ -95,6 +95,7 @@ class LocationsController extends Controller
             $locationDetails = (new CurlRequest())->enSingleCurlRequest($locationDetails['endpoint'],
                 $locationDetails['request'], $locationDetails['headers'], $locationDetails['method'], false);
             $locationDetails = jsonDecode($locationDetails['response'], true);
+            Log::info('Shopify Locations ' . jsonEncode($locationDetails));
             return $locationDetails['locations'] ?? [];
         } catch (\Exception|Throwable $exception) {
             Log::info('Exception on getting Shopify Locations : ' . jsonEncode(getExceptionLogArr($exception)));
