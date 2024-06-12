@@ -19,6 +19,22 @@ function InstorePickupAndLocalDeliverySettings({
     handleChange,
     setLocationDetail,
 }) {
+    const internalStyle = {
+        postal_code_match: {
+            fontSize: "1.4rem",
+            marginBottom: "-4px",
+        },
+        border_radius: { borderRadius: "5px" },
+        instore_loc_del_div: {
+            display: "flex",
+            flexDirection: "column",
+            border: "1px solid #ccc",
+            margin: "1px",
+            padding: "7px 8px",
+            borderRadius: "6px",
+            backgroundColor: "white",
+        },
+    };
     const sp_tool_tip = (
         <p>
             Suppress other rates{" "}
@@ -113,33 +129,16 @@ function InstorePickupAndLocalDeliverySettings({
                         }}
                     />
 
-                    <p
-                        style={{
-                            fontSize: "1.4rem",
-                            marginBottom: "-4px",
-                        }}
-                    >
+                    <p style={internalStyle?.postal_code_match}>
                         Offer if postal code matches
                     </p>
 
                     <div
-                        style={{
-                            borderRadius: "5px",
-                        }}
+                        style={internalStyle?.border_radius}
                         className="postal_codes"
                         onClick={setIsInputFocus}
                     >
-                        <div
-                            style={{
-                                display: "flex",
-                                flexDirection: "column",
-                                border: "1px solid #ccc",
-                                margin: "1px",
-                                padding: "7px 8px",
-                                borderRadius: "5px",
-                                backgroundColor: "white",
-                            }}
-                        >
+                        <div style={internalStyle?.instore_loc_del_div}>
                             {locationDetail?.instore_pickup_data.postalCodes
                                 ?.length > 0 && (
                                 <Stack spacing="tight">
@@ -263,33 +262,16 @@ function InstorePickupAndLocalDeliverySettings({
                         }}
                     />
 
-                    <p
-                        style={{
-                            fontSize: "1.4rem",
-                            marginBottom: "-4px",
-                        }}
-                    >
+                    <p style={internalStyle?.postal_code_match}>
                         Offer if postal code matches
                     </p>
 
                     <div
-                        style={{
-                            borderRadius: "6px",
-                        }}
+                        style={internalStyle?.border_radius}
                         className="postal_codes"
                         onClick={setLdInputFocus}
                     >
-                        <div
-                            style={{
-                                display: "flex",
-                                flexDirection: "column",
-                                border: "1px solid #ccc",
-                                margin: "1px",
-                                padding: "7px 8px",
-                                borderRadius: "6px",
-                                backgroundColor: "white",
-                            }}
-                        >
+                        <div style={internalStyle?.instore_loc_del_div}>
                             {locationDetail?.local_delivery_data.postalCodes
                                 ?.length > 0 && (
                                 <Stack spacing="tight">
