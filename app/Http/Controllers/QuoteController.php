@@ -382,8 +382,6 @@ class QuoteController extends Controller
      */
     public function setInStoreData($locationInfo, $wareHouseDistanceInMiles, $addressInfo = [])
     {
-        Log::info('$addressInfo :' . jsonEncode($addressInfo));
-        Log::info('$wareHouseDistanceInMiles :' . jsonEncode($wareHouseDistanceInMiles));
 
         $inStoreMiles = $locationInfo['instore_pickup_data']['miles'] ?? '';
 
