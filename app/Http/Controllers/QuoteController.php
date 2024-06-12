@@ -391,7 +391,7 @@ class QuoteController extends Controller
 
         try {
             if (!blank($inStoreMiles)) {
-                $checkoutDescription = $inStoreMiles . " miles away | " . $addressInfo['city'] . ', ' . $addressInfo['state'] . ' ' . $addressInfo['zip_code'];
+                $checkoutDescription = $wareHouseDistanceInMiles . " miles away | " . $addressInfo['city'] . ', ' . $addressInfo['state'] . ' ' . $addressInfo['zip_code'];
             }
         } catch (\Exception|\Throwable $exception) {
             Log::info('Exception on appending instore description ' . jsonEncode(getExceptionLogArr($exception)));
