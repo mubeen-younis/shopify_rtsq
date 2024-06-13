@@ -136,7 +136,7 @@ function Settings(props) {
                                     <TextField
                                         label="Truckload weight threshold"
                                         helpText="When the weight of the cart is greater than this value then Truckload rate should be returned."
-                                        maxLength={5}
+                                        maxLength={7}
                                         pattern="[0-9+.?(0-9){2}?]+$"
                                         value={state.truckload_weight_threshold}
                                         onChange={(val) => {
@@ -164,7 +164,7 @@ function Settings(props) {
                                     <TextField
                                         label="Truckload cubic volume threshold"
                                         helpText="When the cubic volume of the cart is greater than this value then Truckload rate should be returned."
-                                        maxLength={5}
+                                        maxLength={7}
                                         pattern="[0-9+.?(0-9){2}?]+$"
                                         value={
                                             state?.truckload_cubic_volume_threshold

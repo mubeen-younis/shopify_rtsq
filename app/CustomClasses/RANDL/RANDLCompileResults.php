@@ -303,7 +303,7 @@ class RANDLCompileResults extends RANDL
             $index = $service->Code;
             $price = $this->currencyFilter($service->NetCharge);
 
-            $this->quoteID = $service->quoteNumber ?? "";
+            $this->quoteID = $service->QuoteNumber ?? "";
 
             //Adding product level markup
             $price = $price + $productMarkup;
@@ -353,6 +353,7 @@ class RANDLCompileResults extends RANDL
             }
 
         }
+       
 
         return $serviceArr;
     }
