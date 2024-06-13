@@ -53,6 +53,8 @@ class RANDLCompileResults extends RANDL
 
     public $transit = "";
 
+    protected $quoteID;
+
     public function __construct()
     {
         parent::__construct();
@@ -63,6 +65,7 @@ class RANDLCompileResults extends RANDL
         $this->priceDetails = [];
         $this->quoteSettings = [];
         $this->orderWidgetDetails = [];
+        $this->quoteID = null;
 
     }
 
@@ -300,6 +303,8 @@ class RANDLCompileResults extends RANDL
             $index = $service->Code;
             $price = $this->currencyFilter($service->NetCharge);
 
+            $this->quoteID = $service->quoteNumber ?? "";
+
             //Adding product level markup
             $price = $price + $productMarkup;
 
@@ -390,6 +395,7 @@ class RANDLCompileResults extends RANDL
         $serviceArr['normal']['scac'] = $serviceType;
         $serviceArr['normal']['suffix'] = $suffix;
         $serviceArr['normal']['transit'] = $this->isAutoResidential ? $this->transit . $suffix : $this->transit;
+        $serviceArr['normal']['quote_id'] = $this->quoteID;
         // For Order Widget
         $serviceArr['normal']['order_widget_details'] = $this->additionalOptionsCheckoutWithOrd($serviceArr['normal'], $locId, $originAndItems);
 
@@ -430,6 +436,7 @@ class RANDLCompileResults extends RANDL
         $serviceArr['insideDel']['scac'] = $serviceType;
         $serviceArr['insideDel']['suffix'] = $suffix;
         $serviceArr['insideDel']['transit'] = $this->isAutoResidential ? $this->transit . ' (R|I)' : $this->transit . ' (I)';
+        $serviceArr['insideDel']['quote_id'] = $this->quoteID;
 
         // For Order Widget
         $serviceArr['insideDel']['order_widget_details'] = $this->additionalOptionsCheckoutWithOrd($serviceArr['insideDel'], $locId, $originAndItems);
@@ -457,6 +464,7 @@ class RANDLCompileResults extends RANDL
         $serviceArr['insideDelWithLfg']['scac'] = $serviceType;
         $serviceArr['insideDelWithLfg']['suffix'] = $suffix;
         $serviceArr['insideDelWithLfg']['transit'] = $this->isAutoResidential ? $this->transit . ' (R|L|I)' : $this->transit . ' (L|I)';
+        $serviceArr['insideDelWithLfg']['quote_id'] = $this->quoteID;
 
         // For Order Widget
         $serviceArr['insideDelWithLfg']['order_widget_details'] = $this->additionalOptionsCheckoutWithOrd($serviceArr['insideDelWithLfg'], $locId, $originAndItems);
@@ -485,6 +493,7 @@ class RANDLCompileResults extends RANDL
         $serviceArr['liftgate']['scac'] = $serviceType;
         $serviceArr['liftgate']['suffix'] = $suffix;
         $serviceArr['liftgate']['transit'] = $this->isAutoResidential ? $this->transit . ' (R|L)' : $this->transit . ' (L)';
+        $serviceArr['liftgate']['quote_id'] = $this->quoteID;
         // For Order Widget
         $serviceArr['liftgate']['order_widget_details'] = $this->additionalOptionsCheckoutWithOrd($serviceArr['liftgate'], $locId, $originAndItems);
         return $serviceArr['liftgate'];

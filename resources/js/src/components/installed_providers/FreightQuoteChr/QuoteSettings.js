@@ -18,8 +18,8 @@ const initialSettings = {
     truckload_label_as: "",
     truckload_weight_threshold: "",
     quote_ltl_above_threshold: false,
-    truckload_cubic_volume_threshold:"",
-    quote_ltl_above_cubic_volume_threshold:false
+    truckload_cubic_volume_threshold: "",
+    quote_ltl_above_cubic_volume_threshold: false,
 };
 
 const truckloadCarriers = ["VAN", "REFG", "FLATBED"];
@@ -136,13 +136,16 @@ function Settings(props) {
                                     <TextField
                                         label="Truckload weight threshold"
                                         helpText="When the weight of the cart is greater than this value then Truckload rate should be returned."
+                                        maxLength={5}
+                                        pattern="[0-9+.?(0-9){2}?]+$"
                                         value={state.truckload_weight_threshold}
-                                        onChange={(val) =>
-                                            handleChange(
-                                                val,
-                                                "truckload_weight_threshold"
-                                            )
-                                        }
+                                        onChange={(val) => {
+                                            if (!isNaN(val))
+                                                handleChange(
+                                                    val,
+                                                    "truckload_weight_threshold"
+                                                );
+                                        }}
                                     />
 
                                     <Checkbox
@@ -161,13 +164,18 @@ function Settings(props) {
                                     <TextField
                                         label="Truckload cubic volume threshold"
                                         helpText="When the cubic volume of the cart is greater than this value then Truckload rate should be returned."
-                                        value={state?.truckload_cubic_volume_threshold}
-                                        onChange={(val) =>
-                                            handleChange(
-                                                val,
-                                                "truckload_cubic_volume_threshold"
-                                            )
+                                        maxLength={5}
+                                        pattern="[0-9+.?(0-9){2}?]+$"
+                                        value={
+                                            state?.truckload_cubic_volume_threshold
                                         }
+                                        onChange={(val) => {
+                                            if (!isNaN(val))
+                                                handleChange(
+                                                    val,
+                                                    "truckload_cubic_volume_threshold"
+                                                );
+                                        }}
                                     />
 
                                     <Checkbox
