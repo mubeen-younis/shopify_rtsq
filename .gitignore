@@ -75,5 +75,3 @@ yarn-error.log
 /laravel-worker.conf
 /.htaccess
 /storage
-composer.lock
-package-lock.json
