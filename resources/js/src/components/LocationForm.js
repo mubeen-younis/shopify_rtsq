@@ -26,6 +26,16 @@ const LocationForm = (props) => {
         getGoogleLocation,
     } = props;
 
+    const internalStyle = {
+        div_buttons: {
+            display: "flex",
+            justifyContent: "flex-end",
+            marginTop: "10px",
+            width: "100%",
+        },
+        margin_right: { marginRight: "10px" },
+    };
+
     const handleLocationSpecificChange = (value, index) => {
         let locationSpecificData = locationDetail?.location_specific_data?.map(
             (item, itemIndex) => {
@@ -189,15 +199,8 @@ const LocationForm = (props) => {
                                     setLocationDetail={setLocationDetail}
                                 />
 
-                                <div
-                                    style={{
-                                        display: "flex",
-                                        justifyContent: "flex-end",
-                                        marginTop: "10px",
-                                        width: "100%",
-                                    }}
-                                >
-                                    <div style={{ marginRight: "10px" }}>
+                                <div style={internalStyle.div_buttons}>
+                                    <div style={internalStyle.margin_right}>
                                         <Button
                                             primary
                                             onClick={() =>
