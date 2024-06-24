@@ -1,159 +1,189 @@
-import { memo, useCallback, useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
-import '@shopify/polaris/dist/styles.css'
+import { memo, useCallback, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import "@shopify/polaris/dist/styles.css";
 import {
-	Page,
-	Card,
-	CalloutCard,
-	FormLayout,
-	TextField,
-	Button,
-	Form,
-} from '@shopify/polaris'
-import axios from '../../index'
-import { dispatchAlert } from '../../Actions/Locations'
+    Page,
+    Card,
+    CalloutCard,
+    FormLayout,
+    TextField,
+    Button,
+    Form,
+} from "@shopify/polaris";
+import axios from "../../index";
+import { dispatchAlert } from "../../Actions/Locations";
+import { appBridgeRedirect } from "../../utils/appBridge";
 
 const initialState = {
-	first_name: '',
-	last_name: '',
-	request: '',
-	email: '',
-}
+    first_name: "",
+    last_name: "",
+    request: "",
+    email: "",
+};
 
 function Support() {
-	const [mailInfo, setMailInfo] = useState(initialState)
-	const { shopOrigin, alertMessageType } = useSelector(state => state.app)
-	const dispatch = useDispatch()
+    const [mailInfo, setMailInfo] = useState(initialState);
+    const { shopOrigin, host, alertMessageType } = useSelector(
+        (state) => state.app
+    );
 
-	const onChange = useCallback((name, val) => {
-		setMailInfo(prevInfo => ({
-			...prevInfo,
-			[name]: val,
-		}))
-	}, [])
+    const dispatch = useDispatch();
 
-	const sendSupportMail = useCallback(async () => {
-		try {
-			dispatch(dispatchAlert(false, '', 'loading'))
+    const onChange = useCallback((name, val) => {
+        setMailInfo((prevInfo) => ({
+            ...prevInfo,
+            [name]: val,
+        }));
+    }, []);
 
-			const { data } = await axios.post('send_support_mail', {
-				...mailInfo,
-				store_url: shopOrigin,
-			})
+    const sendSupportMail = useCallback(async () => {
+        try {
+            dispatch(dispatchAlert(false, "", "loading"));
 
-			if (!data.error) {
-				setMailInfo(initialState)
-			}
+            const { data } = await axios.post("send_support_mail", {
+                ...mailInfo,
+                store_url: shopOrigin,
+            });
 
-			dispatch(
-				dispatchAlert(true, data.message, data.error ? 'error' : 'success')
-			)
-		} catch (error) {
-			dispatch(dispatchAlert(false, null, null))
-		}
-	}, [dispatch, mailInfo, shopOrigin])
+            if (!data.error) {
+                setMailInfo(initialState);
+            }
 
-	return (
-		<Page title='Support'>
-			<div className={'row'}>
-				<div className={'col-xl-8'}>
-					<CalloutCard
-						title='Help center'
-						primaryAction={{
-							content: 'Go to help center',
-							url: 'https://support.eniture.com/',
-							external: true,
-						}}></CalloutCard>
-					<CalloutCard
-						title='Live support'
-						primaryAction={{
-							content: '404-369-0680x2',
-						}}></CalloutCard>
-					<Card sectioned title='Email support'>
-						<Form noValidate onSubmit={sendSupportMail}>
-							<FormLayout>
-								<FormLayout.Group>
-									<TextField
-										label='First Name'
-										type='text'
-										required
-										requiredIndicator
-										value={mailInfo.first_name}
-										onChange={val => onChange('first_name', val)}
-									/>
-									<TextField
-										label='Last Name'
-										type='text'
-										required
-										requiredIndicator
-										value={mailInfo.last_name}
-										onChange={val => onChange('last_name', val)}
-									/>
-									<TextField
-										label='Email'
-										type='email'
-										required
-										requiredIndicator
-										value={mailInfo.email}
-										onChange={val => onChange('email', val)}
-									/>
-								</FormLayout.Group>
-								<FormLayout.Group>
-									<TextField
-										label='Support Request'
-										type='textarea'
-										multiline={8}
-										required
-										requiredIndicator
-										value={mailInfo.request}
-										onChange={val => onChange('request', val)}
-									/>
-								</FormLayout.Group>
-								<FormLayout.Group>
-									<Button
-										submit
-										primary
-										disabled={Object.values(mailInfo).includes(
-											''
-										)}
-										loading={alertMessageType === 'loading'}>
-										Submit
-									</Button>
-								</FormLayout.Group>
-							</FormLayout>
-						</Form>
-					</Card>
-				</div>
-				<div className={'col-xl-4'}>
-					<Card title='Support hours'>
-						<Card.Section>
-							<p>9am - 5pm EST</p>
-							<p className={'mb-3'}>Monday - Friday</p>
-							<p>
-								320 W. Lanier Avenue Suite 200, Fayetteville, GA
-								30214
-							</p>
-							<p>Phone: 404.369.0680</p>
-							<p>
-								Email:{' '}
-								<a href='mailto: info@eniture.com'>
-									info@eniture.com
-								</a>
-							</p>
-							<p>Web: eniture.com</p>
-						</Card.Section>
-						<Card.Section>
-							<Button
-								fullWidth
-								url='https://eniture.com/eniture-technology-terms-of-use/'
-								external>
-								End user licenses agreement
-							</Button>
-						</Card.Section>
-					</Card>
-				</div>
-			</div>
-		</Page>
-	)
+            dispatch(
+                dispatchAlert(
+                    true,
+                    data.message,
+                    data.error ? "error" : "success"
+                )
+            );
+        } catch (error) {
+            dispatch(dispatchAlert(false, null, null));
+        }
+    }, [dispatch, mailInfo, shopOrigin]);
+
+    const goToHelpCenter = () => {
+        const url = "https://support.eniture.com/";
+        appBridgeRedirect({ shop: shopOrigin, host }, "REMOTE", url, true);
+    };
+
+    const goToLicensesAgreement = () => {
+        const url = "https://eniture.com/eniture-technology-terms-of-use/";
+        appBridgeRedirect({ shop: shopOrigin, host }, "REMOTE", url, true);
+    };
+
+    return (
+        <Page title="Support">
+            <div className={"row"}>
+                <div className={"col-xl-8"}>
+                    <CalloutCard
+                        title="Help center"
+                        primaryAction={{
+                            content: "Go to help center",
+                            onAction: () => {
+                                goToHelpCenter();
+                            },
+                        }}
+                    ></CalloutCard>
+                    <CalloutCard
+                        title="Live support"
+                        primaryAction={{
+                            content: "404-369-0680x2",
+                        }}
+                    ></CalloutCard>
+                    <Card sectioned title="Email support">
+                        <Form noValidate onSubmit={sendSupportMail}>
+                            <FormLayout>
+                                <FormLayout.Group>
+                                    <TextField
+                                        label="First Name"
+                                        type="text"
+                                        required
+                                        requiredIndicator
+                                        value={mailInfo.first_name}
+                                        onChange={(val) =>
+                                            onChange("first_name", val)
+                                        }
+                                    />
+                                    <TextField
+                                        label="Last Name"
+                                        type="text"
+                                        required
+                                        requiredIndicator
+                                        value={mailInfo.last_name}
+                                        onChange={(val) =>
+                                            onChange("last_name", val)
+                                        }
+                                    />
+                                    <TextField
+                                        label="Email"
+                                        type="email"
+                                        required
+                                        requiredIndicator
+                                        value={mailInfo.email}
+                                        onChange={(val) =>
+                                            onChange("email", val)
+                                        }
+                                    />
+                                </FormLayout.Group>
+                                <FormLayout.Group>
+                                    <TextField
+                                        label="Support Request"
+                                        type="textarea"
+                                        multiline={8}
+                                        required
+                                        requiredIndicator
+                                        value={mailInfo.request}
+                                        onChange={(val) =>
+                                            onChange("request", val)
+                                        }
+                                    />
+                                </FormLayout.Group>
+                                <FormLayout.Group>
+                                    <Button
+                                        submit
+                                        primary
+                                        disabled={Object.values(
+                                            mailInfo
+                                        ).includes("")}
+                                        loading={alertMessageType === "loading"}
+                                    >
+                                        Submit
+                                    </Button>
+                                </FormLayout.Group>
+                            </FormLayout>
+                        </Form>
+                    </Card>
+                </div>
+                <div className={"col-xl-4"}>
+                    <Card title="Support hours">
+                        <Card.Section>
+                            <p>9am - 5pm EST</p>
+                            <p className={"mb-3"}>Monday - Friday</p>
+                            <p>
+                                320 W. Lanier Avenue Suite 200, Fayetteville, GA
+                                30214
+                            </p>
+                            <p>Phone: 404.369.0680</p>
+                            <p>
+                                Email:{" "}
+                                <a href="mailto: info@eniture.com">
+                                    info@eniture.com
+                                </a>
+                            </p>
+                            <p>Web: eniture.com</p>
+                        </Card.Section>
+                        <Card.Section>
+                            <Button
+                                onClick={() => goToLicensesAgreement()}
+                                fullWidth
+                            >
+                                End user licenses agreement
+                            </Button>
+                        </Card.Section>
+                    </Card>
+                </div>
+            </div>
+        </Page>
+    );
 }
-export default memo(Support)
+export default memo(Support);
