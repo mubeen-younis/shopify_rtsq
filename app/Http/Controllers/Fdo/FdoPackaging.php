@@ -47,7 +47,7 @@ class FdoPackaging
             return [];
         }
 
-        $packagingDetail = self::decodePackagingDetail($packagingDetail);
+        $packagingDetail = self::decodePackagingDetail($packagingDetail, 'pallet_packaging_detail');
         if (blank($packagingDetail)) {
             return [];
         }
@@ -66,9 +66,9 @@ class FdoPackaging
      * @param $packagingDetail
      * @return array|mixed
      */
-    public static function decodePackagingDetail($packagingDetail)
+    public static function decodePackagingDetail($packagingDetail, $index = 'packaging_detail')
     {
-        return !blank($packagingDetail['packaging_detail']) ? jsonDecode($packagingDetail['packaging_detail'], true) : [];
+        return !blank($packagingDetail[$index]) ? jsonDecode($packagingDetail[$index], true) : [];
     }
 
     /**
