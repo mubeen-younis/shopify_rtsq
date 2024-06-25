@@ -176,6 +176,11 @@ class OrderDetailController extends Controller
         if ($providerDetails['type'] == 1) {
             $shipDetails['packing_detail'] = FdoPackaging::getPackagingDetail($locId, $this->packagingId);
         }
+
+        if ($providerDetails['type'] == 2) {
+            $shipDetails['packing_detail'] = FdoPackaging::getPalletPackagingDetail($locId, $this->packagingId);
+        }
+
         return $shipDetails;
     }
 

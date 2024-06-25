@@ -15,7 +15,7 @@ class PackagingDetail extends Model
     {
         return optional(self::join('order_widget_services', 'order_widget_services.packaging_id', 'packaging_details.id')
             ->where('order_widget_services.uuid', $uuidCode)
-            ->select('packaging_details.packaging_detail','packaging_details.pallet_packaging_detail', 'order_widget_services.order_widget_data')
+            ->select('packaging_details.packaging_detail', 'packaging_details.pallet_packaging_detail', 'order_widget_services.order_widget_data')
             ->first())->toArray();
     }
 
