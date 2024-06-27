@@ -23,6 +23,15 @@ use App\Http\Middleware\EnsureWebhookIsValid;
 });*/
 // Route for installing app
 
+//Protected Routes
+//Route::post('/login', [\App\Http\Controllers\StoreWebTokenController::class, 'login'])->name('login');
+Route::group(['middleware' => ['auth:sanctum', 'auth.shop.header']], function () {
+    Route::get('/products', [\App\Http\Controllers\ProductAPIController::class, 'index']);
+//    Route::post('/products', [\App\Http\Controllers\ProductAPIController::class, 'store'])->name('products.store');
+//    Route::get('/products/{product_id}/{variant_id?}', [\App\Http\Controllers\ProductAPIController::class, 'show'])->name('products.show');
+
+});
+
 
 Route::any('/validate_incoming_request', [InstallationController::class, 'validateRequest']);
 Route::get('/api_logs', [\App\Http\Controllers\LogToDbController::class, 'getLogs']);
@@ -73,6 +82,12 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
     Route::get('/get_store_providers', [\App\Http\Controllers\InstalledProviderController::class, 'getStoreInstalledProviders']);
     Route::get('/get_provider_conn_sett', [\App\Http\Controllers\InstalledProviderController::class, 'getProviderConnSettings']);
     Route::middleware([\App\Http\Middleware\EnsureStoreIsValid::class])->group(function () {
+
+        //Routes for Product WEB API
+        Route::post('/create_token', [\App\Http\Controllers\StoreWebTokenController::class, 'createToken']);
+        Route::get('/get_store_tokens', [\App\Http\Controllers\StoreWebTokenController::class, 'showStoreTokens']);
+        Route::post('/delete_store_token', [\App\Http\Controllers\StoreWebTokenController::class, 'deleteToken']);
+
 
         Route::get('/is_carrier_service_registered', [\App\Http\Controllers\InstallationController::class, 'isCarrierServiceRegistered']);
         Route::post('/register_carrier_service', [\App\Http\Controllers\InstallationController::class, 'registerCarrierService']);
