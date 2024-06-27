@@ -16,19 +16,34 @@ class Endpoints
      */
     public static function getFedexEndpoint()
     {
-        return 'ws021.eniture.com';
+        if (App::environment('local', 'staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'ws021.eniture.com';
+        }
+
     }
 
 
     public static function getSaiaEndpoint()
     {
+        if (App::environment('local', 'staging')) {
+            return self::$wsQaEndpoint;
+        } else {
             return 'ws080.eniture.com';
+        }
+
     }
 
 
     public static function getDaylightEndpoint()
     {
-        return 'ws090.eniture.com';
+        if (App::environment('local', 'staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'ws090.eniture.com';
+        }
+
     }
 
     public static function getUspsEndpoint()
@@ -59,7 +74,12 @@ class Endpoints
 
     public static function getTmsLogEndpoint()
     {
-        return 'ws088tms.eniture.com';
+        if (App::environment('local', 'staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'ws088tms.eniture.com';
+        }
+
     }
 
     public static function getTqlEndpoint()
@@ -124,7 +144,12 @@ class Endpoints
      */
     public static function getRedhawkEndpoint()
     {
-        return 'ws077.eniture.com';
+        if (App::environment('local', 'staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'ws077.eniture.com';
+        }
+
     }
 
 
@@ -150,7 +175,12 @@ class Endpoints
      */
     public static function getEchoEndpoint()
     {
-        return 'ws080.eniture.com';
+        if (App::environment('local', 'staging')) {
+            return self::$wsQaEndpoint;
+        } else {
+            return 'ws080.eniture.com';
+        }
+
     }
 
 
@@ -212,6 +242,9 @@ class Endpoints
      */
     public static function getRANDLEndpoint()
     {
+        if (App::environment('staging')) {
+            return self::$wsQaEndpoint;
+        }
         return 'ws021.eniture.com';
     }
 
@@ -220,6 +253,9 @@ class Endpoints
      */
     public static function getPolarisEndpoint()
     {
+        if (App::environment('staging')) {
+            return self::$wsQaEndpoint;
+        }
         return 'ws001.eniture.com/index.php';
     }
 
@@ -247,6 +283,9 @@ class Endpoints
      */
     public static function getEstesEndpoint()
     {
+        if (App::environment('local', 'staging')) {
+            return self::$wsQaEndpoint;
+        }
         return 'ws001.eniture.com/index.php';
     }
 
@@ -255,7 +294,9 @@ class Endpoints
      */
     public static function getODFLEndpoint()
     {
-
+        if (App::environment('local', 'staging')) {
+            return self::$wsQaEndpoint;
+        }
         return 'ws033.eniture.com/index.php';
 
     }
