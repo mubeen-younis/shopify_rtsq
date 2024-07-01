@@ -27,6 +27,7 @@ const slugs = {
     UNISHIPPERS_LTL_SLUG: "UniShippersLtl",
     ABFFreight_SLUG: "ABFFreight",
     ROADRUNNER_SLUG: "RoadRunner",
+    WWEXGROUPSMALL_SLUG: "WWEXGroupSmall",
 };
 
 //export const MARKUP_REGEX = /^[1-9]{1}(\d{1,2})?(\.\d{2})?%?$/;

@@ -28,6 +28,7 @@ import ODFLQuoteSettings from "../components/installed_providers/ODFL/QuoteSetti
 import UniShippersLtlQuoteSettings from "../components/installed_providers/UniShippersLtl/QuoteSettings";
 import ABFFreightQuoteSettings from "../components/installed_providers/ABFFreight/QuoteSettings";
 import RoadRunnerLtlQuoteSettings from "../components/installed_providers/RoadRunner/QuoteSettings";
+import WWEXGroupSmallQuoteSettings from "../components/installed_providers/WWEXGroupSmall/QuoteSettings";
 
 import SLUGS from "../Constants/constants";
 
@@ -108,6 +109,8 @@ const useLoadComponent = () => {
                     return <ABFFreightQuoteSettings {...componentProps} />;
                 case SLUGS.ROADRUNNER_SLUG:
                     return <RoadRunnerLtlQuoteSettings {...componentProps} />;
+                case SLUGS.WWEXGROUPSMALL_SLUG:
+                    return <WWEXGroupSmallQuoteSettings {...componentProps} />;
                 default:
                     break;
             }
