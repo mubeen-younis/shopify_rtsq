@@ -52,7 +52,7 @@ function ConnectionSettinngs() {
             data = {
                 nickname,
                 client_id: wwex_group_small_client_id,
-                client_secret: wwex_group_small_client_secret,
+                wwex_client_secret: wwex_group_small_client_secret,
             };
 
             const { settings, error, message } = submitHandler(data, testType);

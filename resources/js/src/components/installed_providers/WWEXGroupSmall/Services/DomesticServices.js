@@ -1,7 +1,7 @@
 import Service from "./Service";
 
 const ups = "UPS ",
-    prefix = "shopify_UPS_",
+    prefix = "shopify_WWEX_",
     services = [
         {
             label: ups + "Ground",
@@ -9,14 +9,19 @@ const ups = "UPS ",
             markup: prefix + "Ground_mark",
         },
         {
-            label: ups + "2nd Day Air",
-            index: prefix + "2nd_Day_PM",
-            markup: prefix + "2nd_Day_PM_mark",
+            label: ups + "3 Day Select",
+            index: prefix + "3_Day_Select",
+            markup: prefix + "3_Day_Select_mark",
         },
         {
-            label: ups + "2nd Day Air A.M.",
-            index: prefix + "2nd_Day_AM",
-            markup: prefix + "2nd_Day_AM_mark",
+            label: ups + "2nd Day Air",
+            index: prefix + "2nd_Day_Air",
+            markup: prefix + "2nd_Day_Air_mark",
+        },
+        {
+            label: ups + "2nd Day Air Early",
+            index: prefix + "2nd_Day_Air_Early",
+            markup: prefix + "2nd_Day_Air_Early_mark",
         },
         {
             label: ups + "Next Day Air Saver",
@@ -33,18 +38,13 @@ const ups = "UPS ",
             index: prefix + "Next_Day_Early_AM",
             markup: prefix + "Next_Day_Early_AM_mark",
         },
-        {
-            label: ups + "3 Day Select",
-            index: prefix + "3_Day_Select",
-            markup: prefix + "3_Day_Select_mark",
-        },
     ];
 
 const DomesticServices = ({ state, setQuoteSettingsState }) => (
     <Service
         state={state}
         setQuoteSettingsState={setQuoteSettingsState}
-        service_type="Domestic"
+        service_type="domestic"
         services={services}
         selectAll="domestic_select_all"
         selectAllText="Select all"

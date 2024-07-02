@@ -1,12 +1,5 @@
 import { memo, useEffect, useState } from "react";
-import {
-    Card,
-    FormLayout,
-    Layout,
-    Stack,
-    TextField,
-    RadioButton,
-} from "@shopify/polaris";
+import { Card, FormLayout, Layout, Stack, TextField } from "@shopify/polaris";
 import DomesticServices from "./Services/DomesticServices";
 import DeliveryEstimateOptions from "./../../../components//DeliveryEstimateOptions";
 import CutOffTime from "./../../../components//CutOffTime";
@@ -14,26 +7,16 @@ import GroundTransit from "./../../../components//GroundTransit";
 import HazardousMaterial from "./../../../components//HazardousMaterial";
 import { percentageValue } from "../../../utils/helper";
 
-const prefix = "shopify_UPS_";
+const prefix = "shopify_wwex_";
 
 export const markups = {
-    [prefix + "Ground_mark"]: "",
-    [prefix + "2nd_Day_PM_mark"]: "",
-    [prefix + "2nd_Day_AM_mark"]: "",
+    [prefix + "ground_mark"]: "",
+    [prefix + "2nd_Day_Air_mark"]: "",
+    [prefix + "2nd_Day_Air_Early_mark"]: "",
     [prefix + "Next_Day_Air_Saver_mark"]: "",
     [prefix + "Next_Day_Air_mark"]: "",
     [prefix + "Next_Day_Early_AM_mark"]: "",
     [prefix + "3_Day_Select_mark"]: "",
-    [prefix + "standard_to_canada_mark"]: "",
-    [prefix + "worldwide_expedited_mark"]: "",
-    [prefix + "worldwide_saver_mark"]: "",
-    [prefix + "worldwide_express_mar"]: "",
-    [prefix + "worldwide_express_plus_mark"]: "",
-    [prefix + "SurePost_LT_1LB_mark"]: "",
-    [prefix + "SurePost_EG_1LB_mark"]: "",
-    [prefix + "SurePost_Bound_Printed_Matter_mark"]: "",
-    [prefix + "SurePost_Media_mark"]: "",
-    [prefix + "Ground_with_Freight_Pricing_mark"]: "",
 };
 
 const initialSettings = {
@@ -121,27 +104,6 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                     if (percentageValue(val))
                                         handleChange(val, "handling_fee");
                                 }}
-                            />
-                        </FormLayout>
-                    </Card.Section>
-                </Layout.AnnotatedSection>
-
-                <Layout.AnnotatedSection title="Rate source">
-                    <Card.Section>
-                        <FormLayout>
-                            <RadioButton
-                                label="Use my negotiated rates."
-                                checked={state.negotiated_rates === 1 || false}
-                                onChange={(val) =>
-                                    handleChange(1, "negotiated_rates")
-                                }
-                            />
-                            <RadioButton
-                                label="Use retail (list) rates."
-                                checked={state.negotiated_rates === 2 || false}
-                                onChange={(val) =>
-                                    handleChange(2, "negotiated_rates")
-                                }
                             />
                         </FormLayout>
                     </Card.Section>
