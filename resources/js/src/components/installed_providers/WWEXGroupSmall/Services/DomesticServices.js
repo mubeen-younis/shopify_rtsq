@@ -1,7 +1,7 @@
 import Service from "./Service";
 
 const ups = "UPS ",
-    prefix = "shopify_WWEX_",
+    prefix = "shopify_wwex_",
     services = [
         {
             label: ups + "Ground",

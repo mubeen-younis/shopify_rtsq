@@ -41,7 +41,7 @@ class WWEXGroupSmallTestConnection
             $request['request'], $request['headers'], $request['method'], false);
 
         $providerResp = jsonDecode($providerResp['response'], true);
-        Log::info('Ups ShipEngine Test Response ' . jsonEncode($providerResp));
+        Log::info('WWEX Group Small Test Response ' . jsonEncode($providerResp));
 
         if (isset($providerResp['severity']) && $providerResp['severity'] == "SUCCESS") {
             return responseContent(arrayOfResponse(false, Constant::TEST_CONN_SUCCESS_MSG, ['type' => 1]));
@@ -57,7 +57,7 @@ class WWEXGroupSmallTestConnection
      */
     public static function getRequest($params)
     {
-        $endPoint = self::$protocol . Endpoints::getUpsSmallViaShipEngineEndpoint();
+        $endPoint = self::$protocol . Endpoints::getWWEXGroupSmallEndpoint(true);
         $data = [
             // -------------Carrier Credentials------------- //
             'requestKey' => md5(time()),
@@ -66,8 +66,7 @@ class WWEXGroupSmallTestConnection
         ];
         $data = array_merge($data, self::getAPICreds($params));
 
-        Log::info('Ups ShipEngine Test Request : Parmas : ' . jsonEncode($params) . 'Request' . jsonEncode($data) . jsonEncode($endPoint));
-//
+        Log::info('WWEX Group Small Test Request : Parmas : ' . jsonEncode($params) . 'Request' . jsonEncode($data) . jsonEncode($endPoint));
         $requestData = http_build_query($data);
 
         return ['endpoint' => $endPoint,
@@ -83,24 +82,18 @@ class WWEXGroupSmallTestConnection
      * @param $params
      * @return array|string[]
      */
-    public static function getAPICreds($params)
+    public static function getAPICreds($params): array
     {
-        $apiData = [
-            'carrierName' => 'shipEngine',
+        return [
+
             'carrier_mode' => 'test',
             'dont_auth' => '1',
+            'ApiVersion' => '2.0',
+            'clientId' => $params['client_id'] ?? '',
+            'clientSecret' => $params['wwex_client_secret'] ?? '',
+            'platform'=>'shopify',
+            'plugin_domain_name'=>$params['store_url'] ?? '',
+
         ];
-
-        if (!empty($params['shipengine_api_key'])) {
-            $apiData['apiKey'] = $params['shipengine_api_key'];
-            $apiData['myCarriersInShipengine'] = '1';
-        }
-        if (!empty($params['carrier_id'])) {
-            $apiData['shipEngineCarrierIds'][] = $params['carrier_id'];
-            $apiData['myCarriersInShipengine'] = '1';
-        }
-
-
-        return $apiData;
     }
 }
