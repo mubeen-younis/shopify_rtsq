@@ -1,20 +1,14 @@
 <?php
 
 
-namespace App\CustomClasses\UPSShipEngine;
+namespace App\CustomClasses\WWEXGroupSmall;
 
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
-use App\CustomClasses\CurlRequest;
-use App\CustomClasses\ShopifyFunctions;
 use App\CustomClasses\SmallCompileQuotes;
-use App\Http\Traits\ProvidersHelperTrait;
-use App\Models\BoxesType;
-use App\Models\BoxSizes;
-use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Log;
 
-class UPSShipEngineCompileQuotes extends SmallCompileQuotes
+
+class WWEXGroupSmallCompileQuotes extends SmallCompileQuotes
 {
 
     public function __construct()
@@ -65,13 +59,13 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
         self::setHazardousFlag($locationInfo);
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::$connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
-        $endPoint = self::$protocol . Endpoints::getUpsSmallViaShipEngineEndpoint();
+        $endPoint = self::$protocol . Endpoints::getWWEXGroupSmallEndpoint();
         $requestData = array(
             // -------------Carrier type and Status------------- //
 
-            'carrierName' => 'shipEngine',
+            'carrierName' => 'WWE SmPkg',
             'carrier_mode' => 'pro', // use test / pro
-            'server_name' => self::$shop, // use test / pro
+            'speed_ship_domain_name' => self::$shop, // use test / pro
 
             /*
               comment "dont_auth" if you want Authentication.
@@ -79,22 +73,23 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
              */
             'dont_auth' => '1',
             'platform' => 'shopify',
+            'ApiVersion' => '2.0',
 
             // -------------Sender Address------------- //
-            'senderCity' => $locationInfo['city'] ?? '',
-            'senderState' => $locationInfo['state'] ?? '',
-            'senderZip' => $locationInfo['zip_code'] ?? '',
-            'senderCountryCode' => $locationInfo['country'] ?? null,
+            'speed_ship_senderCity' => $locationInfo['city'] ?? '',
+            'speed_ship_senderState' => $locationInfo['state'] ?? '',
+            'speed_ship_senderZip' => $locationInfo['zip_code'] ?? '',
+            'speed_ship_senderCountryCode' => $locationInfo['country'] ?? null,
 
             // -------------Receiver Address------------- //
-            'receiverCity' => self::$destination['city'] ?? '',
-            'receiverState' => self::getStateCode(self::$destination['province']),
-            'receiverZip' => self::$destination['postal_code'] ?? '',
+            'speed_ship_reciver_city' => self::$destination['city'] ?? '',
+            'speed_ship_receiver_state' => self::getStateCode(self::$destination['province']),
+            'speed_ship_receiver_zip_code' => self::$destination['postal_code'] ?? '',
             'receiverCountryCode' => self::$destination['country'] ?? '',
             // ===================Start Dangerous Goods / Hasmat=========================
 
             // ========== Residential Delivery ==========
-            'residentialDelivery' => self::$isResidential == true || self::$isAutoResidential ? 'yes' : 'no',
+            'residentials_delivery' => self::$isResidential == true || self::$isAutoResidential ? 'yes' : 'no',
             'unique_key' => md5(time()),
             'requestKey' => md5(time()),
 
@@ -102,9 +97,10 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
 
         $requestData = array_merge($requestData, self::getAPICreds());
 
-        $requestData['commdityDetails'] = self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId);
+        $lineItems = self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId);
+        $requestData = array_merge($requestData, $lineItems);
 
-        $requestData['includeDeclaredValue'] = self::$insuranceEnabled ?? false;
+        //$requestData['includeDeclaredValue'] = self::$insuranceEnabled ?? false;
 
         if (!self::$packagingEnabled) {
             $requestData['packagesType'] = self::$packagingDisabledMode;
@@ -113,6 +109,7 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
         // Added this block of code for cutoff time and delivery estimates functionality
         //Setting Cut off details for LTL Carriers
         $requestData = self::setCutOffDetailsForSmall($itemsArr, $requestData);
+
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
     }
@@ -123,18 +120,10 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
      */
     public static function getAPICreds()
     {
-        $apiData = [];
-        if (!empty(self::$connectionSettings['shipengine_api_key'])) {
-            $apiData['apiKey'] = self::$connectionSettings['shipengine_api_key'];
-            $apiData['myCarriersInShipengine'] = '1';
-        }
-        if (!empty(self::$connectionSettings['carrier_id'])) {
-            $apiData['shipEngineCarrierIds'][] = self::$connectionSettings['carrier_id'];
-            $apiData['myCarriersInShipengine'] = '1';
-        }
 
+        return ['clientId' => self::$connectionSettings['client_id'] ?? '',
+            'clientSecret' => self::$connectionSettings['wwex_client_secret'] ?? ''];
 
-        return $apiData;
     }
 
 
@@ -148,34 +137,42 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
         if (self::isPackagingExist($locId)) {
             return self::packagedItemsFrom3dBin($locId, $items);
         }
-
-        $wsLineItems = [];
+        $lineItems = [];
         self::$girth = 0;
         self::$shipmentWeight = 0;
-
+        self::$insuredItems = [];
         foreach ($items as $key => $item) {
+
+
             $length = $item['length'] ?? 0;
             $width = $item['width'] ?? 0;
             $height = $item['height'] ?? 0;
             $weight = $item['weight'] ?? 0;
-            $lineItems['ship_item_alone'] = 0;
-            $lineItems['lineItemHeight'] = strval($height);
-            $lineItems['lineItemWidth'] = strval($width);
-            $lineItems['lineItemLength'] = strval($length);
+
+
+            $lineItems['ship_item_alone'][] = 0;
+            $lineItems['product_height_array'][] = strval($height);
+            $lineItems['product_width_array'][] = strval($width);
+            $lineItems['product_length_array'][] = strval($length);
+
             $prodWeight = $weight * strval($item['quantity']);
             self::$shipmentWeight += $prodWeight;
-            $lineItems['lineItemWeight'] = $weight;
-            $lineItems['piecesOfLineItem'] = strval($item['quantity']);
-            $lineItems['lineItemPrice'] = strval($item['price']);
+            $lineItems['speed_ship_product_weight'][] = $weight;
 
-            $wsLineItems[] = $lineItems;
+            $lineItems['speed_ship_quantity_array'][] = strval($item['quantity']);
+            $lineItems['speed_ship_title_array'][] = $item['name'] ?? null;
+            $lineItems['speed_ship_product_price_array'][] = $item['price'] ?? 0;
+
             // Insurance Filter
-            if ($item['insurance'] == 1) {
+            if (!self::$insuranceEnabled && $item['insurance'] == 1) {
                 self::$insuranceEnabled = true;
+
             }
+
+
         }
 
-        return $wsLineItems;
+        return $lineItems;
 
     }
 
@@ -201,24 +198,23 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
     public static function packagedItemsFrom3dBin($locId, $items): array
     {
         self::$shipmentWeight = 0;
-        $wsLineItems = [];
+        $packedItemsInBoxes = [];
         foreach (self::$itemsPackaging[$locId]['boxes'] as $box) {
             self::$insuranceEnabled = false;
             $boxDetail = $box['bin_data'];
-            $packedItemsInBoxes['ship_item_alone'] = 1;
-
-            $packedItemsInBoxes['lineItemHeight'] = $boxDetail['h'] ?? '';
-            $packedItemsInBoxes['lineItemWidth'] = $boxDetail['w'] ?? '';
-            $packedItemsInBoxes['lineItemLength'] = $boxDetail['d'] ?? '';
-            $packedItemsInBoxes['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
+            $packedItemsInBoxes['ship_item_alone'][] = 1;
+            $packedItemsInBoxes['product_height_array'][] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes['product_width_array'][] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes['product_length_array'][] = $boxDetail['d'] ?? '';
+            $packedItemsInBoxes['speed_ship_product_weight'][] = $boxDetail['comulative_weight'] ?? '';
             self::$shipmentWeight += $boxDetail['comulative_weight'];
-            $packedItemsInBoxes['piecesOfLineItem'] = 1;
+            $packedItemsInBoxes['speed_ship_quantity_array'][] = 1;
+            $packedItemsInBoxes['speed_ship_title_array'][] = '';
             $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
-            $packedItemsInBoxes['lineItemPrice'] = $totalLineItemPriceInBox;
-            $wsLineItems[] = $packedItemsInBoxes;
+            $packedItemsInBoxes['speed_ship_product_price_array'][] = $totalLineItemPriceInBox;
 
         }
-        return $wsLineItems;
+        return $packedItemsInBoxes;
     }
 
 

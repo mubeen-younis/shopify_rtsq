@@ -48,7 +48,7 @@ class WWEXGroupSmall extends CarrierProviders
      */
     public static function getProviderQuoteRequest($provSett, $objectData)
     {
-        return UPSShipEngineCompileQuotes::getQuotesRequest($provSett, $objectData);
+        return WWEXGroupSmallCompileQuotes::getQuotesRequest($provSett, $objectData);
     }
 
 
@@ -61,7 +61,7 @@ class WWEXGroupSmall extends CarrierProviders
      */
     public static function getProviderRatesResponse($response, $providerId, $objectData)
     {
-        return UPSShipEngineCompileResults::getRatesResponse($response, $providerId, $objectData);
+        return WWEXGroupSmallCompileResults::getRatesResponse($response, $providerId, $objectData);
     }
 
     /**
@@ -97,13 +97,22 @@ class WWEXGroupSmall extends CarrierProviders
         return array_merge(self::getProvidersCommonQuoteSettings(), array(
                 'markups' =>
                     array(
-                        'shopify_wwex_ground_mark' => NULL,
-                        'shopify_wwex_2nd_day_air_mark' => NULL,
-                        'shopify_wwex_2nd_day_air_early_mark' => NULL,
-                        'shopify_wwex_next_day_air_saver_mark' => NULL,
-                        'shopify_wwex_next_day_air_mark' => NULL,
-                        'shopify_wwex_next_day_early_am_mark' => NULL,
-                        'shopify_wwex_3_day_select_mark' => NULL,
+                        //Domestic services markup
+                        'shopify_wwex_GND_mark' => NULL,
+                        'shopify_wwex_2DA_mark' => NULL,
+                        'shopify_wwex_2DM' => NULL,
+                        'shopify_wwex_1DP' => NULL,
+                        'shopify_wwex_1DA_mark' => NULL,
+                        'shopify_wwex_1DM_mark' => NULL,
+                        'shopify_wwex_3DS_mark' => NULL,
+                        //Internation services markup
+                        'shopify_wwex_01_mark' => NULL,
+                        'shopify_wwex_05_mark' => NULL,
+                        'shopify_wwex_28_mark' => NULL,
+                        'shopify_wwex_03_mark' => NULL,
+                        'shopify_wwex_21_mark' => NULL,
+
+
                     ),
                 'label_as' => NULL,
 
@@ -111,23 +120,27 @@ class WWEXGroupSmall extends CarrierProviders
                     array(
                         'domestic' =>
                             array(
-                                'shopify_wwex_ground' => true,
-                                'shopify_wwex_2nd_day_air' => true,
-                                'shopify_wwex_2nd_day_air_early' => true,
-                                'shopify_wwex_next_day_air_saver' => true,
-                                'shopify_wwex_next_day_air' => true,
-                                'shopify_wwex_next_day_early_am' => true,
-                                'shopify_wwex_3_day_select' => true,
+                                'shopify_wwex_GND' => true,
+                                'shopify_wwex_2DA' => true,
+                                'shopify_wwex_2DM' => true, //TODO:Need to change
+                                'shopify_wwex_1DP' => true, //TODO:Need to change
+                                'shopify_wwex_1DA' => true,
+                                'shopify_wwex_1DM' => true,
+                                'shopify_wwex_3DS' => true,
                             ),
                         'international' =>
                             array(
-
+                                'shopify_wwex_01' => true,
+                                'shopify_wwex_05' => true,
+                                'shopify_wwex_28' => true,
+                                'shopify_wwex_03' => true,
+                                'shopify_wwex_21' => true,
                             ),
                     ),
                 'handling_fee' => NULL,
-                'negotiated_rates' => 1,
                 'quote_details' => 1,
                 'domestic_select_all' => true,
+                'international_select_all' => true,
                 'number_of_transit_days' => NULL,
                 'show_delivery_estimate' => false,
                 'weight_of_handling_unit' => NULL,

@@ -6,22 +6,30 @@ import CutOffTime from "./../../../components//CutOffTime";
 import GroundTransit from "./../../../components//GroundTransit";
 import HazardousMaterial from "./../../../components//HazardousMaterial";
 import { percentageValue } from "../../../utils/helper";
+import InternationalServices from "./Services/InternationalServices";
 
 const prefix = "shopify_wwex_";
 
 export const markups = {
-    [prefix + "ground_mark"]: "",
-    [prefix + "2nd_Day_Air_mark"]: "",
-    [prefix + "2nd_Day_Air_Early_mark"]: "",
-    [prefix + "Next_Day_Air_Saver_mark"]: "",
-    [prefix + "Next_Day_Air_mark"]: "",
-    [prefix + "Next_Day_Early_AM_mark"]: "",
-    [prefix + "3_Day_Select_mark"]: "",
+    [prefix + "GND_mark"]: "",
+    [prefix + "3DS_mark"]: "",
+    [prefix + "2DA_mark"]: "",
+    [prefix + "2DM_mark"]: "",
+    [prefix + "1DP_mark"]: "",
+    [prefix + "1DA_mark"]: "",
+    [prefix + "1DM_mark"]: "",
+    //Internation services markup
+    [prefix + "01_mark"]: "",
+    [prefix + "05_mark"]: "",
+    [prefix + "28_mark"]: "",
+    [prefix + "03_mark"]: "",
+    [prefix + "21_mark"]: "",
 };
 
 const initialSettings = {
     services: {
         domestic: {},
+        international: {},
     },
     markups,
     delivery_estimate_options: 1,
@@ -57,19 +65,21 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                     <FormLayout>
                         <Stack vertical>
                             <h3>
-                                <b>UPS Services</b>
+                                <b>WWEX Group Small Services</b>
                             </h3>
                             <p>
                                 The services selected will display in the cart
                                 if they are available for the origin and
-                                destination addresses, and if the UPS Small
-                                Package Quotes API has been enabled for the
-                                corresponding shipping zone.
+                                destination addresses.
                             </p>
                         </Stack>
 
                         <Stack distribution="equalSpacing">
                             <DomesticServices
+                                state={state}
+                                setQuoteSettingsState={setQuoteSettingsState}
+                            />
+                            <InternationalServices
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
                             />
