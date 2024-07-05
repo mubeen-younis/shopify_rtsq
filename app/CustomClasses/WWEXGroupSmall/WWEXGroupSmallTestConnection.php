@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Log;
 
 class WWEXGroupSmallTestConnection
 {
-    protected $curlRequest;
     protected static $protocol = "https://";
+    protected $curlRequest;
 
     public function __construct()
     {
@@ -41,7 +41,7 @@ class WWEXGroupSmallTestConnection
             $request['request'], $request['headers'], $request['method'], false);
 
         $providerResp = jsonDecode($providerResp['response'], true);
-        Log::info('WWEX Group Small Test Response ' . jsonEncode($providerResp));
+        Log::info('WWEX Group Small Test Response '.jsonEncode($providerResp));
 
         if (isset($providerResp['severity']) && $providerResp['severity'] == "SUCCESS") {
             return responseContent(arrayOfResponse(false, Constant::TEST_CONN_SUCCESS_MSG, ['type' => 1]));
@@ -57,7 +57,7 @@ class WWEXGroupSmallTestConnection
      */
     public static function getRequest($params)
     {
-        $endPoint = self::$protocol . Endpoints::getWWEXGroupSmallEndpoint(true);
+        $endPoint = self::$protocol.Endpoints::getWWEXGroupSmallEndpoint(true);
         $data = [
             // -------------Carrier Credentials------------- //
             'requestKey' => md5(time()),
@@ -66,10 +66,11 @@ class WWEXGroupSmallTestConnection
         ];
         $data = array_merge($data, self::getAPICreds($params));
 
-        Log::info('WWEX Group Small Test Request : Parmas : ' . jsonEncode($params) . 'Request' . jsonEncode($data) . jsonEncode($endPoint));
+        Log::info('WWEX Group Small Test Request : Parmas : '.jsonEncode($params).'Request'.jsonEncode($data).jsonEncode($endPoint));
         $requestData = http_build_query($data);
 
-        return ['endpoint' => $endPoint,
+        return [
+            'endpoint' => $endPoint,
             'request' => $requestData,
             'method' => 'POST',
             'headers' => []
@@ -85,14 +86,14 @@ class WWEXGroupSmallTestConnection
     public static function getAPICreds($params): array
     {
         return [
-
+ 
             'carrier_mode' => 'test',
             'dont_auth' => '1',
             'ApiVersion' => '2.0',
             'clientId' => $params['client_id'] ?? '',
             'clientSecret' => $params['wwex_client_secret'] ?? '',
-            'platform'=>'shopify',
-            'plugin_domain_name'=>$params['store_url'] ?? '',
+            'platform' => 'shopify',
+            'plugin_domain_name' => $params['store_url'] ?? '',
 
         ];
     }

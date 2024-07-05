@@ -316,6 +316,18 @@ class Endpoints
     /**
      * @return string
      */
+    public static function getWWEXGroupSmallEndpoint($test = false): string
+    {
+        if ($test) {
+            return 'ws002.eniture.com/carriers/wwe-small/speedshipTest.php';
+        } else {
+            return 'ws001.eniture.com/carriers/wwe-small/speedshipQuotes.php';
+        }
+    }
+
+    /**
+     * @return string
+     */
     public static function getABFFreightEndpoint(): string
     {
         if (App::environment('staging')) {

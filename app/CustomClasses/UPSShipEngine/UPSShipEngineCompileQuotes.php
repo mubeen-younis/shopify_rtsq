@@ -5,14 +5,8 @@ namespace App\CustomClasses\UPSShipEngine;
 
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
-use App\CustomClasses\CurlRequest;
-use App\CustomClasses\ShopifyFunctions;
 use App\CustomClasses\SmallCompileQuotes;
-use App\Http\Traits\ProvidersHelperTrait;
-use App\Models\BoxesType;
-use App\Models\BoxSizes;
-use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Log;
+
 
 class UPSShipEngineCompileQuotes extends SmallCompileQuotes
 {
@@ -50,6 +44,8 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
             }
             self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
         }
+
+
         return self::$provRequestArray;
     }
 
@@ -64,8 +60,9 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
         $locationInfo = $items['location_info'] ?? [];
         self::setHazardousFlag($locationInfo);
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
-        self::$connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
-        $endPoint = self::$protocol . Endpoints::getUpsSmallViaShipEngineEndpoint();
+        self::$connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'],
+            true) : [];
+        $endPoint = self::$protocol.Endpoints::getUpsSmallViaShipEngineEndpoint();
         $requestData = array(
             // -------------Carrier type and Status------------- //
 
@@ -117,6 +114,47 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
 
     }
 
+    /**
+     * @param $locationInfo
+     * @return void
+     */
+    public static function setHazardousFlag($locationInfo)
+    {
+        if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == 1) {
+            self::$isHazardous = true;
+        }
+        self::$isHazardous = false;
+    }
+
+    /**
+     * @param $state
+     * @return string
+     */
+    public static function getStateCode($state): string
+    {
+        $state = strtolower($state);
+        switch ($state) {
+            case 'nsw':
+                $stateCode = 'NS';
+                break;
+            case 'qld':
+                $stateCode = 'QL';
+                break;
+            case 'tas':
+                $stateCode = 'TS';
+                break;
+            case 'vic':
+                $stateCode = 'VI';
+                break;
+            case 'act':
+                $stateCode = 'CT';
+                break;
+            default:
+                $stateCode = strtoupper($state);
+                break;
+        }
+        return $stateCode;
+    }
 
     /**
      * @return array
@@ -136,7 +174,6 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
 
         return $apiData;
     }
-
 
     /**
      * @param $items
@@ -179,7 +216,6 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
 
     }
 
-
     /**
      * @param $locId
      * @return bool
@@ -191,7 +227,6 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
         }
         return false;
     }
-
 
     /**
      * @param $locId
@@ -221,7 +256,6 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
         return $wsLineItems;
     }
 
-
     /**
      * @param $box
      * @param $items
@@ -242,50 +276,6 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
             }
         }
         return $sum;
-    }
-
-
-    /**
-     * @param $state
-     * @return string
-     */
-    public static function getStateCode($state): string
-    {
-        $state = strtolower($state);
-        switch ($state) {
-            case 'nsw':
-                $stateCode = 'NS';
-                break;
-            case 'qld':
-                $stateCode = 'QL';
-                break;
-            case 'tas':
-                $stateCode = 'TS';
-                break;
-            case 'vic':
-                $stateCode = 'VI';
-                break;
-            case 'act':
-                $stateCode = 'CT';
-                break;
-            default:
-                $stateCode = strtoupper($state);
-                break;
-        }
-        return $stateCode;
-    }
-
-
-    /**
-     * @param $locationInfo
-     * @return void
-     */
-    public static function setHazardousFlag($locationInfo)
-    {
-        if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == 1) {
-            self::$isHazardous = true;
-        }
-        self::$isHazardous = false;
     }
 
 }
