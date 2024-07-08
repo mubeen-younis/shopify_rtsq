@@ -1,12 +1,9 @@
 <?php
 
-
 namespace App\CustomClasses\WWEXGroupSmall;
-
 
 use App\Constants\Constant;
 use App\CustomClasses\CarrierProviders;
-
 use App\Models\InstalledProviders;
 use App\Models\QuoteSettings;
 
@@ -31,14 +28,78 @@ class WWEXGroupSmall extends CarrierProviders
         }
         // Removing Extra data from request
         $toRemoveKeys = removeCommonKeys();
-        $connectionSettings = removeKeyValues($toRemoveKeys, (array)$request);
+        $connectionSettings = removeKeyValues($toRemoveKeys, (array) $request);
         $response = InstalledProviders::addOrUpdateProviderAndConSett($request, $connectionSettings);
         if (isset($response['data']['save']) && $response['data']['save'] == 1) {
-            QuoteSettings::addOrUpdateQuoteSettings($response['data']['installed_provider_uuid'], self::defaultQuoteSettings());
+            QuoteSettings::addOrUpdateQuoteSettings($response['data']['installed_provider_uuid'],
+                self::defaultQuoteSettings());
         }
         return responseContent($response);
     }
 
+    /**
+     * @return array
+     */
+    public static function defaultQuoteSettings()
+    {
+
+        return array_merge(self::getProvidersCommonQuoteSettings(), array(
+                'markups' =>
+                    array(
+                        //Domestic services markup
+                        'shopify_wwex_GND_mark' => null,
+                        'shopify_wwex_2DA_mark' => null,
+                        'shopify_wwex_2DM' => null,
+                        'shopify_wwex_1DP' => null,
+                        'shopify_wwex_1DA_mark' => null,
+                        'shopify_wwex_1DM_mark' => null,
+                        'shopify_wwex_3DS_mark' => null,
+                        //Internation services markup
+                        'shopify_wwex_01_mark' => null,
+                        'shopify_wwex_05_mark' => null,
+                        'shopify_wwex_28_mark' => null,
+                        'shopify_wwex_03_mark' => null,
+                        'shopify_wwex_21_mark' => null,
+
+
+                    ),
+                'label_as' => null,
+
+                'services' =>
+                    array(
+                        'domestic' =>
+                            array(
+                                'shopify_wwex_GND' => true,
+                                'shopify_wwex_2DA' => true,
+                                'shopify_wwex_2DM' => true,
+                                'shopify_wwex_1DP' => true,
+                                'shopify_wwex_1DA' => true,
+                                'shopify_wwex_1DM' => true,
+                                'shopify_wwex_3DS' => true,
+                            ),
+                        'international' =>
+                            array(
+                                'shopify_wwex_01' => true,
+                                'shopify_wwex_05' => true,
+                                'shopify_wwex_28' => true,
+                                'shopify_wwex_03' => true,
+                                'shopify_wwex_21' => true,
+                            ),
+                    ),
+                'handling_fee' => null,
+                'quote_details' => 1,
+                'domestic_select_all' => true,
+                'international_select_all' => true,
+                'number_of_transit_days' => null,
+                'show_delivery_estimate' => false,
+                'weight_of_handling_unit' => null,
+                'air_hazardous_material_fee' => null,
+                'only_quote_ground_hazardous' => false,
+                'ground_hazardous_material_fee' => null,
+                'ground_transit_time_restriction' => 1,
+            )
+        );
+    }
 
     /**
      * Returns request of UPS via Shipengine
@@ -50,7 +111,6 @@ class WWEXGroupSmall extends CarrierProviders
     {
         return WWEXGroupSmallCompileQuotes::getQuotesRequest($provSett, $objectData);
     }
-
 
     /**
      * Returns provider rates response
@@ -72,9 +132,8 @@ class WWEXGroupSmall extends CarrierProviders
      */
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return UPSShipEngineCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
+        return WWEXGroupSmallCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
     }
-
 
     /**
      * Return detail for order detail page
@@ -84,72 +143,8 @@ class WWEXGroupSmall extends CarrierProviders
      */
     public static function getProviderOrderDetails($shipments, $extraParams)
     {
-        return UPSShipEngineCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
+        return WWEXGroupSmallCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
 
-    }
-
-    /**
-     * @return array
-     */
-    public static function defaultQuoteSettings()
-    {
-
-        return array_merge(self::getProvidersCommonQuoteSettings(), array(
-                'markups' =>
-                    array(
-                        //Domestic services markup
-                        'shopify_wwex_GND_mark' => NULL,
-                        'shopify_wwex_2DA_mark' => NULL,
-                        'shopify_wwex_2DM' => NULL,
-                        'shopify_wwex_1DP' => NULL,
-                        'shopify_wwex_1DA_mark' => NULL,
-                        'shopify_wwex_1DM_mark' => NULL,
-                        'shopify_wwex_3DS_mark' => NULL,
-                        //Internation services markup
-                        'shopify_wwex_01_mark' => NULL,
-                        'shopify_wwex_05_mark' => NULL,
-                        'shopify_wwex_28_mark' => NULL,
-                        'shopify_wwex_03_mark' => NULL,
-                        'shopify_wwex_21_mark' => NULL,
-
-
-                    ),
-                'label_as' => NULL,
-
-                'services' =>
-                    array(
-                        'domestic' =>
-                            array(
-                                'shopify_wwex_GND' => true,
-                                'shopify_wwex_2DA' => true,
-                                'shopify_wwex_2DM' => true, //TODO:Need to change
-                                'shopify_wwex_1DP' => true, //TODO:Need to change
-                                'shopify_wwex_1DA' => true,
-                                'shopify_wwex_1DM' => true,
-                                'shopify_wwex_3DS' => true,
-                            ),
-                        'international' =>
-                            array(
-                                'shopify_wwex_01' => true,
-                                'shopify_wwex_05' => true,
-                                'shopify_wwex_28' => true,
-                                'shopify_wwex_03' => true,
-                                'shopify_wwex_21' => true,
-                            ),
-                    ),
-                'handling_fee' => NULL,
-                'quote_details' => 1,
-                'domestic_select_all' => true,
-                'international_select_all' => true,
-                'number_of_transit_days' => NULL,
-                'show_delivery_estimate' => false,
-                'weight_of_handling_unit' => NULL,
-                'air_hazardous_material_fee' => NULL,
-                'only_quote_ground_hazardous' => false,
-                'ground_hazardous_material_fee' => NULL,
-                'ground_transit_time_restriction' => 1,
-            )
-        );
     }
 
 
