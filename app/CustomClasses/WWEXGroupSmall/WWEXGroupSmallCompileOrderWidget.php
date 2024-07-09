@@ -1,7 +1,7 @@
 <?php
 
 
-namespace App\CustomClasses\UPSShipEngine;
+namespace App\CustomClasses\WWEXGroupSmall;
 
 
 use App\Constants\Constant;
@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 /**
  * @author Saif  <saif@eniture-dev.com>
  */
-class UPSShipEngineCompileOrderWidget
+class WWEXGroupSmallCompileOrderWidget
 {
     use OrderWidgetHelperTrait;
 

@@ -90,7 +90,7 @@ if (!function_exists('fdoSuccess')) {
      * Return the success response
      *
      * @param $content
-     * @param int $status
+     * @param  int  $status
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      */
     function fdoSuccess($content, $status = 200)
@@ -113,7 +113,7 @@ if (!function_exists('getUnqServiceCode')) {
     function getUnqServiceCode($provider, $code, $serviceCount)
     {
         $sCode = substr($code, 0, 5);
-        return $provider . '_' . $sCode . '_' . $serviceCount;
+        return $provider.'_'.$sCode.'_'.$serviceCount;
     }
 }
 
@@ -140,7 +140,7 @@ if (!function_exists('sumQuoteTypesResults')) {
 if (!function_exists('convertDolsToCents')) {
     function convertDolsToCents($amountInDols)
     {
-        $amountInDols = (float)$amountInDols;
+        $amountInDols = (float) $amountInDols;
         return $amountInDols * 100;
 
     }
@@ -149,7 +149,7 @@ if (!function_exists('convertDolsToCents')) {
 if (!function_exists('convertCentsToDols')) {
     function convertCentsToDols($amountInCents)
     {
-        $amountInCents = (float)$amountInCents;
+        $amountInCents = (float) $amountInCents;
         return $amountInCents / 100;
 
     }
@@ -169,7 +169,7 @@ if (!function_exists('numberFormatForCSV')) {
         }
 
         // Remove commas and spaces using regular expressions
-        $number = (float)preg_replace('/[,\s]/', '', $number);
+        $number = (float) preg_replace('/[,\s]/', '', $number);
 
         try {
             // Determine the number of decimal places
@@ -184,7 +184,7 @@ if (!function_exists('numberFormatForCSV')) {
 
             return $formattedNumber;
         } catch (\Exception|Throwable $exception) {
-            \Illuminate\Support\Facades\Log::info('Exception in numberFormatForCSV : ' . $number . ': Error :' . jsonEncode(getExceptionLogArr($exception)));
+            \Illuminate\Support\Facades\Log::info('Exception in numberFormatForCSV : '.$number.': Error :'.jsonEncode(getExceptionLogArr($exception)));
             return $number;
         }
 
@@ -278,7 +278,9 @@ if (!function_exists('markupValidate')) {
 if (!function_exists('getExceptionLogArr')) {
     function getExceptionLogArr($exception)
     {
-        return ['message' => $exception->getMessage(), 'line' => $exception->getLine(), 'file' => $exception->getFile()];
+        return [
+            'message' => $exception->getMessage(), 'line' => $exception->getLine(), 'file' => $exception->getFile()
+        ];
 
     }
 }
@@ -307,13 +309,3 @@ if (!function_exists('checkStringExist')) {
 
     }
 }
-
-
-
-
-
-
-
-
-
-

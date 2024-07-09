@@ -85,17 +85,10 @@ class WWEXGroupSmallCompileResults extends WWEXGroupSmall
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $this->isShipmentHazardous = data_get($allOriginAndItems, $locId.'.location_info.is_hazardous', false);
             $activeServices = $this->getActiveServices();
+
             $ratesResponse = jsonDecode($wwexRates);
 
-            $wwexRates = optional($ratesResponse)->q ?? [];
-            $collection = collect($wwexRates);
-
-            // Here we are removing services where saturday delivery is true
-            $wwexRates = $collection->filter(function ($service) {
-                // Check if the index is set and the value is not false
-                return empty($service->timeInTransit->isSaturdayAvailable) ||
-                    (!empty($service->timeInTransit->isSaturdayAvailabe) && $service->timeInTransit->isSaturdayAvailabe == false);
-            });
+            $wwexRates = $this->getFilteredRates($ratesResponse);
 
 
             $servicesArr = [];
@@ -179,6 +172,24 @@ class WWEXGroupSmallCompileResults extends WWEXGroupSmall
         }
         return array_values(ProvidersHelperTrait::getEnabledServices($services));
 
+    }
+
+    /**
+     * @param $ratesResponse
+     * @return \Illuminate\Support\Collection
+     */
+    public function getFilteredRates($ratesResponse): \Illuminate\Support\Collection
+    {
+        $wwexRates = optional($ratesResponse)->q ?? [];
+        $collection = collect($wwexRates);
+
+        // Here we are removing services where saturday delivery is true
+        $wwexRates = $collection->filter(function ($service) {
+            // Check if the index is set and the value is not false
+            return empty($service->timeInTransit->isSaturdayAvailable) ||
+                (!empty($service->timeInTransit->isSaturdayAvailabe) && $service->timeInTransit->isSaturdayAvailabe == false);
+        });
+        return $wwexRates;
     }
 
     /**
