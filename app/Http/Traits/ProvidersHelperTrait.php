@@ -26,7 +26,7 @@ trait ProvidersHelperTrait
             // $provWithZip[0]= Provider Name
             // $provWithZip[1]= Provider Id
             // $provWithZip[2]= Zip Code
-            $provWithId = $provWithZip[0] . '-' . $provWithZip[1];
+            $provWithId = $provWithZip[0].'-'.$provWithZip[1];
             // [Fedex-1][32550]
             /*
              * As Fedex SMall COntains response with types e.g 'normal,smart_post'*/
@@ -41,136 +41,9 @@ trait ProvidersHelperTrait
         return $groupedResponse;
     }
 
-
-    /**
-     * @param $rates
-     * @param $handlingFee
-     * @return array
-     */
-    public function addProductMarkup3pl($rates, $productMarkup, $locId = null)
-    {
-        try {
-            if ($productMarkup != 0) {
-
-                foreach ($rates as $rateType => $serviceRates) {
-                    foreach ($serviceRates as $key => $rate) {
-
-                        $price = $rates[$rateType][$key]['total_price'] + ($productMarkup);
-
-                        $rates[$rateType][$key]['total_price'] = $price;
-
-                        if (!blank($locId)) {
-                            $rates[$rateType][$key]['order_widget_details'][$locId]['service']['total_price'] = $price < 0 ? 0 : $price;
-                        }
-
-                    }
-                }
-            }
-
-            return $rates;
-        } catch (\Exception $exception) {
-            Log::info('Exception on adding product markup in 3pl carrier ' . jsonEncode(getExceptionLogArr($exception)));
-            return $rates;
-        }
-
-    }
-
-    /**
-     * @param $rates
-     * @param $handlingFee
-     * @return array
-     */
-    public function addHandlingAmount3pl($rates, $handlingFee, $locId = null)
-    {
-        try {
-            foreach ($rates as $rateType => $serviceRates) {
-                foreach ($serviceRates as $key => $rate) {
-
-                    $price = $this->addHandlingFee($rate['total_price'], $handlingFee);
-                    $rates[$rateType][$key]['total_price'] = $price < 0 ? 0 : $price;
-
-                    if (!blank($locId)) {
-                        $rates[$rateType][$key]['order_widget_details'][$locId]['service']['total_price'] = $price < 0 ? 0 : $price;
-                    }
-
-                    if ($price <= 0) {
-                        $title = Constant::FREE_SHIPPING;
-                        $rates[$rateType][$key]['service_name'] = $title;
-                        if (!blank($locId)) {
-                            $rates[$rateType][$key]['order_widget_details'][$locId]['service']['service_name'] = $title;
-                        }
-                    }
-
-                }
-            }
-
-            return $rates;
-
-        } catch (\Exception $exception) {
-            Log::info('Exception on adding handling fee in 3pl carrier ' . jsonEncode(getExceptionLogArr($exception)));
-            return $rates;
-        }
-
-    }
-
-
     public static function addBoxFeeInQuote($quoteResp, $packaging, $locId, $rateType)
     {
         return $quoteResp;
-    }
-
-
-    /**
-     * @param $price
-     * @param $handlingFee
-     * @return float
-     */
-    public function addHandlingFee($price, $handlingFee)
-    {
-
-        /*Added this condition after product level markup in case if price is negative
-         and handling fee is also negative because it will increase more negativity
-        */
-        if ($price < 0 && strrchr($handlingFee, "-")) {
-            return $price;
-        }
-
-        $percent = false;
-        $negative = false;
-        if ($handlingFee != '' && $handlingFee != 0) {
-            $price = (float)self::getFloatPrice($price);
-            if (strrchr($handlingFee, "%")) {
-                $percent = true;
-                $negative = (bool)strrchr($handlingFee, "-");
-                $prcnt = (float)str_replace("-", "", $handlingFee);
-                $handelFeeAmt = (float)$price / 100 * $prcnt;
-                $handelFeeAmt = (float)$negative ? "-" . $handelFeeAmt : $handelFeeAmt;
-            } else {
-                $handelFeeAmt = (float)$handlingFee;
-            }
-            /* Added this condition due to a bug of php subtraction
-            e.g adding 122.25  -122.25  giving an exponential number
-            */
-            if ($percent && $negative && (isset($prcnt) && $prcnt >= 100)) {
-                $price = 0.00;
-            } else {
-                $price = $handelFeeAmt + $price;
-            }
-            return (float)$price;
-        }
-
-        return (float)$price;
-    }
-
-
-    /**
-     * @param $price
-     * @param $handlingFee
-     * @return float
-     */
-    public function addMarkupFee($price, $handlingFee)
-    {
-        return $this->addHandlingFee($price, $handlingFee);
     }
 
     /**
@@ -213,17 +86,17 @@ trait ProvidersHelperTrait
     public static function calculateMarkup($price, $itemMarkup)
     {
         try {
-            $price = (float)self::getFloatPrice($price);
+            $price = (float) self::getFloatPrice($price);
 
             if (strrchr($itemMarkup, "%")) {
 
-                $negative = (bool)strrchr($itemMarkup, "-");
-                $prcnt = (float)str_replace("-", "", $itemMarkup);
-                $handelFeeAmt = (float)$price / 100 * $prcnt;
-                $markupValue = (float)$negative ? "-" . $handelFeeAmt : $handelFeeAmt;
+                $negative = (bool) strrchr($itemMarkup, "-");
+                $prcnt = (float) str_replace("-", "", $itemMarkup);
+                $handelFeeAmt = (float) $price / 100 * $prcnt;
+                $markupValue = (float) $negative ? "-".$handelFeeAmt : $handelFeeAmt;
 
             } else {
-                $markupValue = (float)$itemMarkup;
+                $markupValue = (float) $itemMarkup;
             }
 
             return numberFormat($markupValue);
@@ -234,67 +107,12 @@ trait ProvidersHelperTrait
 
     }
 
-
-    public function gracefulRound($val, $min = 2, $max = 4)
-    {
-        $result = round($val, $min);
-        if ($result == 0 && $min < $max) {
-            return $this->gracefulRound($val, ++$min, $max);
-        } else {
-            return $result;
-        }
-    }
-
-    public function addHazardousFee($code, $price, $hazardous, $quoteSettings)
-    {
-
-        $shortCodes = array('air' => array(14, 01, 13, 59, 02, 12, 'ups_2nd_day_air_am', 'ups_next_day_air_early_am', 'ups_next_day_air',
-            'ups_next_day_air_saver', 'ups_2nd_day_air', 'ups_3_day_select', '1DA', '1DM',
-            '1DP', '3DS', 'ND', 'ND4', 'ND5', 'SC', 'SC3', 'SC25', 'SND', 'SND5',
-            'FDX_INTERNATIONAL_PRIORITY', 'FDX_INTERNATIONAL_ECONOMY', 'FDX_PRIORITY_OVERNIGHT',
-            'FDX_STANDARD_OVERNIGHT', 'FDX_FEDEX_2_DAY_AM', 'FDX_FEDEX_2_DAY', 'FDX_FEDEX_EXPRESS_SAVER',
-            'PUR_PurolatorExpress9AM', 'PUR_PurolatorExpress10:30AM', 'PUR_PurolatorExpress',
-            'FEDEX_EXPRESS_SAVER', 'FEDEX_2_DAY_AM', 'FEDEX_2_DAY', 'STANDARD_OVERNIGHT',
-            'PRIORITY_OVERNIGHT', 'FIRST_OVERNIGHT', 'INTERNATIONAL_FIRST', 'INTERNATIONAL_PRIORITY',
-            'INTERNATIONAL_ECONOMY', 'PurolatorExpress', 'PurolatorExpressU.S.',
-            'PurolatorExpressU.S.9AM', 'PurolatorExpressU.S.10:30AM',
-            'PurolatorExpress10:30AM', 'PurolatorExpress9AM', 'PuroloatorExpressU.S.9AM', 'PurolatorExpressInternational', 'PurolatorExpressInternational12:00',
-            'first_overnight', 'standard_overnight', 'priority_overnight', '2_day_am', '2_day', 'express_saver', 'international_first', 'international_priority_express', 'international_priority'));
-        $onlyQuoteGroundHazardous = $quoteSettings['hazardous_enabled'] ?? 0;
-        $airHazardousFee = $quoteSettings['air_hazardous_material_fee'] ?? 0;
-        $price = floatval($price);
-        $groundHazardousFee = $quoteSettings['ground_hazardous_material_fee'] ?? 0;
-        /*
-         * If Hazardous is enabled
-         * */
-        if ($hazardous == 1 && $price != 0) {
-            /*
-             * If It is ground Service and customer defined hazardous fee
-             * WIll add hazardous fee to service price
-             * */
-            if (!in_array($code, $shortCodes['air']) && $groundHazardousFee != 0) {
-                $price = $price + $groundHazardousFee;
-            }
-            /*
-             * If It is air service and only quote ground service for hazardous is disabled
-             * */
-            if ($onlyQuoteGroundHazardous != 1 && in_array($code, $shortCodes['air']) && floatval($airHazardousFee) != 0) {
-                $price = $price + $airHazardousFee;
-            }
-        }
-        return $price;
-    }
-
-    public static function getFloatPrice($priceStr)
-    {
-        $search = '$';
-        $replace = '';
-        $count = 0;
-        return str_replace($search, $replace, $priceStr, $count);
-    }
-
-    public static function addProviderIndexInServices($providerId, $rates, $shipmentType = 'ltl', $multiShipment = false)
-    {
+    public static function addProviderIndexInServices(
+        $providerId,
+        $rates,
+        $shipmentType = 'ltl',
+        $multiShipment = false
+    ) {
         foreach ($rates as $key => $rate) {
             $rates[$key]['provider_id'] = $providerId;
             $rates[$key]['shipment_type'] = $shipmentType;
@@ -313,15 +131,19 @@ trait ProvidersHelperTrait
      */
     public static function getRequestArray($endpoint, $request, $headers)
     {
-        return ['endpoint' => $endpoint,
-            'request' => http_build_query($request), 'headers' => $headers];
+        $request['request_from_rtsq'] = true;
+        return [
+            'endpoint' => $endpoint,
+            'request' => http_build_query($request), 'headers' => $headers
+        ];
     }
 
     public static function getOriginFromLocId($locId)
     {
         $locId = preg_replace("/[^0-9]/", "", $locId);
         $locationDet = Locations::where('id', $locId)->first();
-        return ['city' => $locationDet->city,
+        return [
+            'city' => $locationDet->city,
             'state' => $locationDet->state,
             'postal_code' => $locationDet->zip_code,
             'country' => $locationDet->country,
@@ -343,7 +165,9 @@ trait ProvidersHelperTrait
     {
         $items = $originWithItems[$locId]['items'];
         $origin = $originWithItems[$locId]['location_info'];
-        $origin = collect($origin)->only(['city', 'state', 'zip_code', 'country', 'is_hazardous', 'product_markup', 'shopify_location', 'nickname'])->toArray();
+        $origin = collect($origin)->only([
+            'city', 'state', 'zip_code', 'country', 'is_hazardous', 'product_markup', 'shopify_location', 'nickname'
+        ])->toArray();
         return ['origin' => $origin, 'items' => $items];
     }
 
@@ -367,14 +191,15 @@ trait ProvidersHelperTrait
             $estimatedDateFormat = $showTime ? 'm-d-Y h:i A' : 'm-d-Y';
             $deliveryEstimates = "";
             if (isset($quoteSettings['delivery_estimate_options']) && $quoteSettings['delivery_estimate_options'] == 2) {
-                $deliveryEstimates = !blank($days) ? " (" . Constant::DELIVERY_DAYS_LABEL . " " . $days . ")" : "";
+                $deliveryEstimates = !blank($days) ? " (".Constant::DELIVERY_DAYS_LABEL." ".$days.")" : "";
             } elseif (isset($quoteSettings['delivery_estimate_options']) && $quoteSettings['delivery_estimate_options'] == 3) {
-                $deliveryEstimates = !blank($date) ? " (" . Constant::DELIVERY_DATE_LABEL . " " . date($estimatedDateFormat, strtotime($date)) . ")" : "";
+                $deliveryEstimates = !blank($date) ? " (".Constant::DELIVERY_DATE_LABEL." ".date($estimatedDateFormat,
+                        strtotime($date)).")" : "";
             }
 
             return $deliveryEstimates;
         } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception on compiling delivery estimates ' . jsonEncode(getExceptionLogArr($exception)));
+            Log::info('Exception on compiling delivery estimates '.jsonEncode(getExceptionLogArr($exception)));
             return "";
         }
 
@@ -435,12 +260,13 @@ trait ProvidersHelperTrait
 
     }
 
-
     public static function removeUnwantedIndexFromRates($ratesResponse)
     {
         $filteredRates = [];
         foreach ($ratesResponse as $rates) {
-            $filteredRates[] = collect($rates)->only(['service_name', 'service_code', 'total_price', 'currency', 'description'])->toArray();
+            $filteredRates[] = collect($rates)->only([
+                'service_name', 'service_code', 'total_price', 'currency', 'description'
+            ])->toArray();
         }
         return $filteredRates;
 
@@ -462,13 +288,12 @@ trait ProvidersHelperTrait
         return response()->json($cc);
     }
 
-
     public static function getProviderClassByInsProvId($installedProvId)
     {
         $provider = InstalledProviders::getRouteIdByInstProviderId($installedProvId);
         $providerClass = SettingsController::getProviderClass($provider);
         if (!class_exists($providerClass)) {
-            Log::info('Class Not Found - Order Widget Request' . $providerClass);
+            Log::info('Class Not Found - Order Widget Request'.$providerClass);
             return null;
         }
         return $providerClass;
@@ -485,7 +310,6 @@ trait ProvidersHelperTrait
         return array_keys($services);
 
     }
-
 
     public static function getProviderConnectionSettings($installedProvId, $installedProviders)
     {
@@ -512,7 +336,7 @@ trait ProvidersHelperTrait
                 if ($provNameWithoutProvId[0] == "FedexSmall") {
                     foreach ($request as $type => $req) {
                         // $key = $provName . '-' . $key . '-' . $type;
-                        $requestKey = $provName . '-' . $key . '-' . $type;
+                        $requestKey = $provName.'-'.$key.'-'.$type;
                         $requestData = $req['request'];
                         $header = $req['headers'];
                         $hittingUrl = $req['endpoint'];
@@ -531,7 +355,7 @@ trait ProvidersHelperTrait
                     /*
                      * Else Condition if For All Other Carriers*/
                 } else {
-                    $requestKey = $provName . '-' . $key;
+                    $requestKey = $provName.'-'.$key;
                     $requestData = $request['request'];
                     $header = $request['headers'];
                     $hittingUrl = $request['endpoint'];
@@ -575,7 +399,6 @@ trait ProvidersHelperTrait
         return $responses;
     }
 
-
     public static function getGroupedUSPSBoxes($shopId): array
     {
         $uspsBoxes = optional(BoxSizes::getUspsSmallAvailableBoxes($shopId))->toArray() ?? [];
@@ -585,7 +408,6 @@ trait ProvidersHelperTrait
         return self::groupUspsBoxesByTypes($uspsBoxes);
 
     }
-
 
     public static function groupUspsBoxesByTypes($uspsBoxes)
     {
@@ -611,6 +433,207 @@ trait ProvidersHelperTrait
         return $originAndTypesArr;
     }
 
+    /**
+     * @return array
+     */
+    public static function getProvidersCommonQuoteSettings()
+    {
+        return array(
+            'delivery_estimate_options' => 2,
+            'order_cut_off_time' => '',
+            'fulfillment_offset_days' => '',
+            'all_week_days_select' => true,
+            'week_days' => [1, 2, 3, 4, 5],
+        );
+    }
+
+    /**
+     * @param $rates
+     * @param $handlingFee
+     * @return array
+     */
+    public function addProductMarkup3pl($rates, $productMarkup, $locId = null)
+    {
+        try {
+            if ($productMarkup != 0) {
+
+                foreach ($rates as $rateType => $serviceRates) {
+                    foreach ($serviceRates as $key => $rate) {
+
+                        $price = $rates[$rateType][$key]['total_price'] + ($productMarkup);
+
+                        $rates[$rateType][$key]['total_price'] = $price;
+
+                        if (!blank($locId)) {
+                            $rates[$rateType][$key]['order_widget_details'][$locId]['service']['total_price'] = $price < 0 ? 0 : $price;
+                        }
+
+                    }
+                }
+            }
+
+            return $rates;
+        } catch (\Exception $exception) {
+            Log::info('Exception on adding product markup in 3pl carrier '.jsonEncode(getExceptionLogArr($exception)));
+            return $rates;
+        }
+
+    }
+
+    /**
+     * @param $rates
+     * @param $handlingFee
+     * @return array
+     */
+    public function addHandlingAmount3pl($rates, $handlingFee, $locId = null)
+    {
+        try {
+            foreach ($rates as $rateType => $serviceRates) {
+                foreach ($serviceRates as $key => $rate) {
+
+                    $price = $this->addHandlingFee($rate['total_price'], $handlingFee);
+                    $rates[$rateType][$key]['total_price'] = $price < 0 ? 0 : $price;
+
+                    if (!blank($locId)) {
+                        $rates[$rateType][$key]['order_widget_details'][$locId]['service']['total_price'] = $price < 0 ? 0 : $price;
+                    }
+
+                    if ($price <= 0) {
+                        $title = Constant::FREE_SHIPPING;
+                        $rates[$rateType][$key]['service_name'] = $title;
+                        if (!blank($locId)) {
+                            $rates[$rateType][$key]['order_widget_details'][$locId]['service']['service_name'] = $title;
+                        }
+                    }
+
+                }
+            }
+
+            return $rates;
+
+        } catch (\Exception $exception) {
+            Log::info('Exception on adding handling fee in 3pl carrier '.jsonEncode(getExceptionLogArr($exception)));
+            return $rates;
+        }
+
+    }
+
+    /**
+     * @param $price
+     * @param $handlingFee
+     * @return float
+     */
+    public function addHandlingFee($price, $handlingFee)
+    {
+
+        /*Added this condition after product level markup in case if price is negative
+         and handling fee is also negative because it will increase more negativity
+        */
+        if ($price < 0 && strrchr($handlingFee, "-")) {
+            return $price;
+        }
+
+        $percent = false;
+        $negative = false;
+        if ($handlingFee != '' && $handlingFee != 0) {
+            $price = (float) self::getFloatPrice($price);
+            if (strrchr($handlingFee, "%")) {
+                $percent = true;
+                $negative = (bool) strrchr($handlingFee, "-");
+                $prcnt = (float) str_replace("-", "", $handlingFee);
+                $handelFeeAmt = (float) $price / 100 * $prcnt;
+                $handelFeeAmt = (float) $negative ? "-".$handelFeeAmt : $handelFeeAmt;
+            } else {
+                $handelFeeAmt = (float) $handlingFee;
+            }
+            /* Added this condition due to a bug of php subtraction
+            e.g adding 122.25  -122.25  giving an exponential number
+            */
+            if ($percent && $negative && (isset($prcnt) && $prcnt >= 100)) {
+                $price = 0.00;
+            } else {
+                $price = $handelFeeAmt + $price;
+            }
+            return (float) $price;
+        }
+
+        return (float) $price;
+    }
+
+    public static function getFloatPrice($priceStr)
+    {
+        $search = '$';
+        $replace = '';
+        $count = 0;
+        return str_replace($search, $replace, $priceStr, $count);
+    }
+
+    /**
+     * @param $price
+     * @param $handlingFee
+     * @return float
+     */
+    public function addMarkupFee($price, $handlingFee)
+    {
+        return $this->addHandlingFee($price, $handlingFee);
+    }
+
+    public function gracefulRound($val, $min = 2, $max = 4)
+    {
+        $result = round($val, $min);
+        if ($result == 0 && $min < $max) {
+            return $this->gracefulRound($val, ++$min, $max);
+        } else {
+            return $result;
+        }
+    }
+
+    public function addHazardousFee($code, $price, $hazardous, $quoteSettings)
+    {
+
+        $shortCodes = array(
+            'air' => array(
+                14, 01, 13, 59, 02, 12, 'ups_2nd_day_air_am', 'ups_next_day_air_early_am', 'ups_next_day_air',
+                'ups_next_day_air_saver', 'ups_2nd_day_air', 'ups_3_day_select', '1DA', '1DM',
+                '1DP', '3DS', 'ND', 'ND4', 'ND5', 'SC', 'SC3', 'SC25', 'SND', 'SND5',
+                'FDX_INTERNATIONAL_PRIORITY', 'FDX_INTERNATIONAL_ECONOMY', 'FDX_PRIORITY_OVERNIGHT',
+                'FDX_STANDARD_OVERNIGHT', 'FDX_FEDEX_2_DAY_AM', 'FDX_FEDEX_2_DAY', 'FDX_FEDEX_EXPRESS_SAVER',
+                'PUR_PurolatorExpress9AM', 'PUR_PurolatorExpress10:30AM', 'PUR_PurolatorExpress',
+                'FEDEX_EXPRESS_SAVER', 'FEDEX_2_DAY_AM', 'FEDEX_2_DAY', 'STANDARD_OVERNIGHT',
+                'PRIORITY_OVERNIGHT', 'FIRST_OVERNIGHT', 'INTERNATIONAL_FIRST', 'INTERNATIONAL_PRIORITY',
+                'INTERNATIONAL_ECONOMY', 'PurolatorExpress', 'PurolatorExpressU.S.',
+                'PurolatorExpressU.S.9AM', 'PurolatorExpressU.S.10:30AM',
+                'PurolatorExpress10:30AM', 'PurolatorExpress9AM', 'PuroloatorExpressU.S.9AM',
+                'PurolatorExpressInternational', 'PurolatorExpressInternational12:00',
+                'first_overnight', 'standard_overnight', 'priority_overnight', '2_day_am', '2_day', 'express_saver',
+                'international_first', 'international_priority_express', 'international_priority'
+            )
+        );
+        $onlyQuoteGroundHazardous = $quoteSettings['hazardous_enabled'] ?? 0;
+        $airHazardousFee = $quoteSettings['air_hazardous_material_fee'] ?? 0;
+        $price = floatval($price);
+        $groundHazardousFee = $quoteSettings['ground_hazardous_material_fee'] ?? 0;
+        /*
+         * If Hazardous is enabled
+         * */
+        if ($hazardous == 1 && $price != 0) {
+            /*
+             * If It is ground Service and customer defined hazardous fee
+             * WIll add hazardous fee to service price
+             * */
+            if (!in_array($code, $shortCodes['air']) && $groundHazardousFee != 0) {
+                $price = $price + $groundHazardousFee;
+            }
+            /*
+             * If It is air service and only quote ground service for hazardous is disabled
+             * */
+            if ($onlyQuoteGroundHazardous != 1 && in_array($code,
+                    $shortCodes['air']) && floatval($airHazardousFee) != 0) {
+                $price = $price + $airHazardousFee;
+            }
+        }
+        return $price;
+    }
 
     public function importCustomerData(Request $request)
     {
@@ -644,19 +667,5 @@ trait ProvidersHelperTrait
         }
         $noOfRowsAffected = DB::table('product_settings')->upsert($productVariants, 'variant_id');
         dd(123, $noOfRowsAffected);
-    }
-
-    /**
-     * @return array
-     */
-    public static function getProvidersCommonQuoteSettings()
-    {
-        return array(
-            'delivery_estimate_options' => 2,
-            'order_cut_off_time' => '',
-            'fulfillment_offset_days' => '',
-            'all_week_days_select' => true,
-            'week_days' => [1, 2, 3, 4, 5],
-        );
     }
 }
