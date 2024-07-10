@@ -1,263 +1,327 @@
-import { memo, useCallback, useState } from 'react'
+import { memo, useCallback, useState } from "react";
 import {
-  Caption,
-  Card,
-  Checkbox,
-  DropZone,
-  Form,
-  FormLayout,
-  Heading,
-  List,
-  Page,
-  PageActions,
-  Stack,
-  TextStyle,
-  Thumbnail,
-  TextContainer,
-  Button,
-  TextField,
-  Modal,
-} from '@shopify/polaris'
-import { NoteMinor } from '@shopify/polaris-icons'
-import ModalWrapper from './../../utils/ModalComponent'
-import { useDispatch, useSelector } from 'react-redux'
-import { toggleModalDisplay } from '../../Actions/Locations'
-import { exportProducts, importProducts } from '../../Actions/Csv'
-import CsvFields from '../../components/CsvFields'
-import { dispatchAlert } from '../../Actions/Locations'
-import axios from '../../index'
-import STATES from '../../Constants/states'
+    Caption,
+    Card,
+    Checkbox,
+    DropZone,
+    Form,
+    FormLayout,
+    Heading,
+    List,
+    Page,
+    PageActions,
+    Stack,
+    TextStyle,
+    Thumbnail,
+    TextContainer,
+    Button,
+    TextField,
+    Modal,
+} from "@shopify/polaris";
+import { NoteMinor } from "@shopify/polaris-icons";
+import ModalWrapper from "./../../utils/ModalComponent";
+import { useDispatch, useSelector } from "react-redux";
+import { toggleModalDisplay } from "../../Actions/Locations";
+import { exportProducts, importProducts } from "../../Actions/Csv";
+import CsvFields from "../../components/CsvFields";
+import { dispatchAlert } from "../../Actions/Locations";
+import axios from "../../index";
+import STATES from "../../Constants/states";
 
-const initialState = STATES.import_csv
+const initialState = STATES.import_csv;
 
 function ImportCsv() {
-  const [heading, setHeading] = useState(false)
-  const [files, setFiles] = useState([])
-  const [email, setEmail] = useState('')
-  const [fields, setFields] = useState(initialState)
+    const [heading, setHeading] = useState(false);
+    const [files, setFiles] = useState([]);
+    const [email, setEmail] = useState("");
+    const [fields, setFields] = useState(initialState);
 
-  const dispatch = useDispatch()
-  const { shopOrigin, alertMessageType, modal, csv_data } = useSelector(
-    (state) => state.app
-  )
+    const dispatch = useDispatch();
+    const { shopOrigin, alertMessageType, modal, csv_data } = useSelector(
+        (state) => state.app
+    );
 
-  const handleDropZoneDrop = useCallback(
-    (_dropFiles, acceptedFiles, _rejectedFiles) => {
-      if (acceptedFiles.length > 0) {
-        setFiles(acceptedFiles)
-      }
-    },
-    []
-  )
+    const handleDropZoneDrop = useCallback(
+        (_dropFiles, acceptedFiles, _rejectedFiles) => {
+            if (acceptedFiles.length > 0) {
+                setFiles(acceptedFiles);
+            }
+        },
+        []
+    );
 
-  const fileUpload = !files.length && <DropZone.FileUpload />
-  const uploadedFiles = files.length > 0 && (
-    <Stack vertical>
-      {files.map((file, index) => (
-        <Stack alignment='center' key={index}>
-          <Thumbnail size='large' alt={file.name} source={NoteMinor} />
-          <div>
-            {file.name} <Caption>{file.size} bytes</Caption>
-          </div>
+    const fileUpload = !files.length && <DropZone.FileUpload />;
+    const uploadedFiles = files.length > 0 && (
+        <Stack vertical>
+            {files.map((file, index) => (
+                <Stack alignment="center" key={index}>
+                    <Thumbnail
+                        size="large"
+                        alt={file.name}
+                        source={NoteMinor}
+                    />
+                    <div>
+                        {file.name} <Caption>{file.size} bytes</Caption>
+                    </div>
+                </Stack>
+            ))}
         </Stack>
-      ))}
-    </Stack>
-  )
+    );
 
-  const sendEmail = useCallback(async () => {
-    if (csv_data) {
-      const updatedFields = {}
+    const sendEmail = useCallback(async () => {
+        if (csv_data) {
+            const updatedFields = {};
 
-      fields.forEach((field) => {
-        updatedFields[field.key] = field.value
-      })
+            fields.forEach((field) => {
+                updatedFields[field.key] = field.value;
+            });
 
-      const reqData = {
-        file_name: csv_data.file_name ?? null,
-        mappings: updatedFields,
-        headers: csv_data.headers,
-        store_url: shopOrigin,
-        is_first_row_headers: csv_data.first_line_headers,
-        email_address: email,
-      }
+            const reqData = {
+                file_name: csv_data.file_name ?? null,
+                mappings: updatedFields,
+                headers: csv_data.headers,
+                store_url: shopOrigin,
+                is_first_row_headers: csv_data.first_line_headers,
+                email_address: email,
+            };
 
-      try {
-        dispatch(dispatchAlert(false, null, 'loading'))
+            try {
+                dispatch(dispatchAlert(false, null, "loading"));
 
-        const { data } = await axios.post('save_csv_mappings', reqData)
+                const { data } = await axios.post("save_csv_mappings", reqData);
 
-        dispatch(
-          dispatchAlert(true, data.message, data.error ? 'error' : 'success')
-        )
+                dispatch(
+                    dispatchAlert(
+                        true,
+                        data.message,
+                        data.error ? "error" : "success"
+                    )
+                );
 
-        if (!data.error) {
-          dispatch({
-            type: 'GET_CSV_DATA',
-            payload: null,
-          })
+                if (!data.error) {
+                    dispatch({
+                        type: "GET_CSV_DATA",
+                        payload: null,
+                    });
 
-          dispatch(toggleModalDisplay(false, null))
+                    dispatch(toggleModalDisplay(false, null));
 
-          setEmail('')
-          setFields(initialState)
-          setFiles([])
-          setHeading(false)
+                    setEmail("");
+                    setFields(initialState);
+                    setFiles([]);
+                    setHeading(false);
+                }
+            } catch (err) {
+                console.error(err);
+                dispatch(dispatchAlert(false, null, null));
+            }
+        } else {
+            dispatch(exportProducts(email, shopOrigin));
         }
-      } catch (err) {
-        console.error(err)
-        dispatch(dispatchAlert(false, null, null))
-      }
-    } else {
-      dispatch(exportProducts(email, shopOrigin))
-    }
-  }, [csv_data, dispatch, email, fields, shopOrigin])
+    }, [csv_data, dispatch, email, fields, shopOrigin]);
 
-  const handleSubmit = useCallback(() => {
-    setFields(initialState)
+    const handleSubmit = useCallback(() => {
+        setFields(initialState);
 
-    const formData = new FormData()
-    formData.append('file', files[0], files[0]?.name)
-    formData.append('store_url', shopOrigin)
-    formData.append('has_headers', heading ? 1 : 0)
+        const formData = new FormData();
+        formData.append("file", files[0], files[0]?.name);
+        formData.append("store_url", shopOrigin);
+        formData.append("has_headers", heading ? 1 : 0);
 
-    dispatch(importProducts(formData))
-  }, [dispatch, files, heading, shopOrigin])
+        dispatch(importProducts(formData));
+    }, [dispatch, files, heading, shopOrigin]);
 
-  return (
-    <Page title={`Import CSV - Step ${csv_data ? 2 : 1}`}>
-      <ModalWrapper title='Email for CSV file' type='EMAIL_MODAL'>
-        <Modal.Section>
-          <Stack vertical>
-            <Stack.Item></Stack.Item>
-            <Stack.Item fill>
-              <Form onSubmit={sendEmail}>
-                <TextField
-                  label='Email Address'
-                  value={email}
-                  onChange={(val) => setEmail(val)}
-                  type='email'
-                  pattern='^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$'
-                  required
-                  connectedRight={
-                    <Button
-                      primary
-                      loading={modal.open && alertMessageType === 'loading'}
-                      // onClick={sendEmail}
-                      disabled={!email.trim().length}
-                      submit
+    return (
+        <Page title={`Import CSV - Step ${csv_data ? 2 : 1}`}>
+            <ModalWrapper title="Email for CSV file" type="EMAIL_MODAL">
+                <Modal.Section>
+                    <Stack vertical>
+                        <Stack.Item></Stack.Item>
+                        <Stack.Item fill>
+                            <Form onSubmit={sendEmail}>
+                                <TextField
+                                    label="Email Address"
+                                    value={email}
+                                    onChange={(val) => setEmail(val)}
+                                    type="email"
+                                    pattern="^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
+                                    required
+                                    connectedRight={
+                                        <Button
+                                            primary
+                                            loading={
+                                                modal.open &&
+                                                alertMessageType === "loading"
+                                            }
+                                            // onClick={sendEmail}
+                                            disabled={!email.trim().length}
+                                            submit
+                                        >
+                                            Send Email
+                                        </Button>
+                                    }
+                                />
+                            </Form>
+                        </Stack.Item>
+                    </Stack>
+                </Modal.Section>
+            </ModalWrapper>
+
+            <Card>
+                {csv_data ? (
+                    <Card.Section>
+                        <CsvFields fields={fields} setFields={setFields} />
+                    </Card.Section>
+                ) : (
+                    <>
+                        <Card.Section>
+                            <Form onSubmit={handleSubmit}>
+                                <FormLayout>
+                                    <FormLayout.Group>
+                                        <TextContainer>
+                                            <p>
+                                                This import utility updates the
+                                                product shipping parameters of
+                                                products already created in
+                                                Shopify. The utility will not
+                                                create new products in Shopify
+                                                for rows in the CSV file that do
+                                                not already exist in Shopify
+                                            </p>
+                                            <p>
+                                                You must use this{" "}
+                                                <Button
+                                                    plain
+                                                    onClick={() =>
+                                                        dispatch(
+                                                            toggleModalDisplay(
+                                                                true,
+                                                                "EMAIL_MODAL"
+                                                            )
+                                                        )
+                                                    }
+                                                >
+                                                    template
+                                                </Button>{" "}
+                                                to import your product shipping
+                                                parameters. It contains Product
+                                                ID and Variant ID columns which
+                                                are unique identifiers assigned
+                                                to your products and product
+                                                variants that are not included
+                                                in the normal Shopify product
+                                                export file. Do not remove these
+                                                columns. Your import will fail
+                                                without them.
+                                            </p>
+                                            <p>
+                                                Eniture Technology publishes
+                                                apps that provide quotes for
+                                                Small Package (parcel) and LTL
+                                                freight. The file contains a
+                                                column with the heading "Quote
+                                                Method". For each row of your
+                                                file, input an "S" to quote the
+                                                product as Small Package
+                                                (parcel) or "L" to quote the
+                                                product as LTL Freight.
+                                            </p>
+                                            <p>
+                                                Omit columns from the file that
+                                                you do not want updated. For
+                                                example, if you don't want
+                                                product dimensions updated,
+                                                columns for length, width and
+                                                height should not be included in
+                                                the file. A file intended to
+                                                update only the weight of a
+                                                product should only have these
+                                                columns:
+                                            </p>
+                                        </TextContainer>
+                                    </FormLayout.Group>
+
+                                    <FormLayout.Group>
+                                        <List type="bullet">
+                                            <List.Item>
+                                                Product Id (Always required)
+                                            </List.Item>
+                                            <List.Item>
+                                                Variant Id (Always required)
+                                            </List.Item>
+                                            <List.Item>
+                                                Quote Method (Recommended)
+                                            </List.Item>
+                                            <List.Item>Weight</List.Item>
+                                        </List>
+                                    </FormLayout.Group>
+
+                                    <FormLayout.Group>
+                                        <Heading>Heading</Heading>
+                                        <Checkbox
+                                            label={
+                                                <TextStyle variation="strong">
+                                                    The first row contains
+                                                    column headers
+                                                </TextStyle>
+                                            }
+                                            checked={heading}
+                                            onChange={(val) => setHeading(val)}
+                                        />
+                                    </FormLayout.Group>
+
+                                    <FormLayout.Group>
+                                        <DropZone
+                                            onDrop={handleDropZoneDrop}
+                                            label="CSV"
+                                            allowMultiple={false}
+                                            accept=".csv"
+                                        >
+                                            {uploadedFiles}
+                                            {fileUpload}
+                                        </DropZone>
+                                    </FormLayout.Group>
+
+                                    <PageActions
+                                        primaryAction={{
+                                            type: "submit",
+                                            content: "Submit",
+                                            onAction: handleSubmit,
+                                            loading:
+                                                !modal.open &&
+                                                alertMessageType === "loading",
+                                            disabled: !files.length,
+                                        }}
+                                    />
+                                </FormLayout>
+                            </Form>
+                        </Card.Section>
+
+                        {/*  */}
+                    </>
+                )}
+            </Card>
+            {!csv_data && (
+                <Card title="Update product shipping parameters via the API">
+                    <Card.Section
+                        title="API tokens allow to authenticate with our application on
+                    your behalf"
                     >
-                      Send Email
-                    </Button>
-                  }
-                />
-              </Form>
-            </Stack.Item>
-          </Stack>
-        </Modal.Section>
-      </ModalWrapper>
-
-      <Card>
-        {csv_data ? (
-          <Card.Section>
-            <CsvFields fields={fields} setFields={setFields} />
-          </Card.Section>
-        ) : (
-          <Card.Section>
-            <Form onSubmit={handleSubmit}>
-              <FormLayout>
-                <FormLayout.Group>
-                  <TextContainer>
-                    <p>
-                      This import utility updates the product shipping
-                      parameters of products already created in Shopify. The
-                      utility will not create new products in Shopify for rows
-                      in the CSV file that do not already exist in Shopify
-                    </p>
-                    <p>
-                      You must use this{' '}
-                      <Button
-                        plain
-                        onClick={() =>
-                          dispatch(toggleModalDisplay(true, 'EMAIL_MODAL'))
-                        }
-                      >
-                        template
-                      </Button>{' '}
-                      to import your product shipping parameters. It contains
-                      Product ID and Variant ID columns which are unique
-                      identifiers assigned to your products and product variants
-                      that are not included in the normal Shopify product export
-                      file. Do not remove these columns. Your import will fail
-                      without them.
-                    </p>
-                    <p>
-                      Eniture Technology publishes apps that provide quotes for
-                      Small Package (parcel) and LTL freight. The file contains
-                      a column with the heading "Quote Method". For each row of
-                      your file, input an "S" to quote the product as Small
-                      Package (parcel) or "L" to quote the product as LTL
-                      Freight.
-                    </p>
-                    <p>
-                      Omit columns from the file that you do not want updated.
-                      For example, if you don't want product dimensions updated,
-                      columns for length, width and height should not be
-                      included in the file. A file intended to update only the
-                      weight of a product should only have these columns:
-                    </p>
-                  </TextContainer>
-                </FormLayout.Group>
-
-                <FormLayout.Group>
-                  <List type='bullet'>
-                    <List.Item>Product Id (Always required)</List.Item>
-                    <List.Item>Variant Id (Always required)</List.Item>
-                    <List.Item>Quote Method (Recommended)</List.Item>
-                    <List.Item>Weight</List.Item>
-                  </List>
-                </FormLayout.Group>
-
-                <FormLayout.Group>
-                  <Heading>Heading</Heading>
-                  <Checkbox
-                    label={
-                      <TextStyle variation='strong'>
-                        The first row contains column headers
-                      </TextStyle>
-                    }
-                    checked={heading}
-                    onChange={(val) => setHeading(val)}
-                  />
-                </FormLayout.Group>
-
-                <FormLayout.Group>
-                  <DropZone
-                    onDrop={handleDropZoneDrop}
-                    label='CSV'
-                    allowMultiple={false}
-                    accept='.csv'
-                  >
-                    {uploadedFiles}
-                    {fileUpload}
-                  </DropZone>
-                </FormLayout.Group>
-
-                <PageActions
-                  primaryAction={{
-                    type: 'submit',
-                    content: 'Submit',
-                    onAction: handleSubmit,
-                    loading: !modal.open && alertMessageType === 'loading',
-                    disabled: !files.length,
-                  }}
-                />
-              </FormLayout>
-            </Form>
-          </Card.Section>
-        )}
-      </Card>
-    </Page>
-  )
+                        <div
+                            style={{
+                                display: "flex",
+                                justifyContent: "center",
+                            }}
+                        >
+                            <Button primary size="medium">
+                                Create
+                            </Button>
+                        </div>
+                    </Card.Section>
+                </Card>
+            )}
+        </Page>
+    );
 }
 
-export default memo(ImportCsv)
+export default memo(ImportCsv);
