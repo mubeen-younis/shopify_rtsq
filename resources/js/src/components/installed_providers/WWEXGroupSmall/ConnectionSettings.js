@@ -16,8 +16,8 @@ import useSubmit from "../../../Hooks/useSubmit";
 function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
         nickname: "",
-        wwex_group_small_client_id: "",
-        wwex_group_small_client_secret: "",
+        client_id: "",
+        wwex_client_secret: "",
     });
 
     const [loaderId, setLoaderId] = useState("");
@@ -43,16 +43,12 @@ function ConnectionSettinngs() {
         (testType) => {
             let data = {};
 
-            const {
-                nickname,
-                wwex_group_small_client_secret,
-                wwex_group_small_client_id,
-            } = settingsState;
+            const { nickname, wwex_client_secret, client_id } = settingsState;
 
             data = {
                 nickname,
-                client_id: wwex_group_small_client_id,
-                wwex_client_secret: wwex_group_small_client_secret,
+                client_id: client_id,
+                wwex_client_secret: wwex_client_secret,
             };
 
             const { settings, error, message } = submitHandler(data, testType);
@@ -147,11 +143,11 @@ function ConnectionSettinngs() {
                     />
 
                     <TextField
-                        value={settingsState?.wwex_group_small_client_id}
+                        value={settingsState?.client_id}
                         onChange={(value) =>
                             setSettingsState({
                                 ...settingsState,
-                                wwex_group_small_client_id: value,
+                                client_id: value,
                             })
                         }
                         label="Client ID"
@@ -161,11 +157,11 @@ function ConnectionSettinngs() {
                     />
 
                     <TextField
-                        value={settingsState?.wwex_group_small_client_secret}
+                        value={settingsState?.wwex_client_secret}
                         onChange={(value) =>
                             setSettingsState({
                                 ...settingsState,
-                                wwex_group_small_client_secret: value,
+                                wwex_client_secret: value,
                             })
                         }
                         label="Client secret"
