@@ -1,4 +1,4 @@
-import { memo, useCallback, useState } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 import {
     Caption,
     Card,
@@ -17,16 +17,24 @@ import {
     Button,
     TextField,
     Modal,
+    Icon,
+    Loading,
 } from "@shopify/polaris";
-import { NoteMinor } from "@shopify/polaris-icons";
+import { NoteMinor, ClipboardMinor } from "@shopify/polaris-icons";
 import ModalWrapper from "./../../utils/ModalComponent";
 import { useDispatch, useSelector } from "react-redux";
 import { toggleModalDisplay } from "../../Actions/Locations";
-import { exportProducts, importProducts } from "../../Actions/Csv";
+import {
+    exportProducts,
+    getStoreWebTokenDetails,
+    importProducts,
+} from "../../Actions/Csv";
 import CsvFields from "../../components/CsvFields";
 import { dispatchAlert } from "../../Actions/Locations";
 import axios from "../../index";
 import STATES from "../../Constants/states";
+import PageSkeleton from "../PageSkeleton";
+import instance from "../../index";
 
 const initialState = STATES.import_csv;
 
@@ -40,6 +48,72 @@ function ImportCsv() {
     const { shopOrigin, alertMessageType, modal, csv_data } = useSelector(
         (state) => state.app
     );
+
+    const [mount, setMount] = useState(false);
+    const [createTokenLoading, setCreateTokenLoading] = useState(false);
+    const [webTokenDetails, setWebTokenDetails] = useState({
+        show: false,
+        token: null,
+    });
+    useEffect(() => {
+        if (!mount) {
+            getStoreWebTokenDetails();
+        }
+    }, [mount, dispatch, shopOrigin]);
+
+    const getStoreWebTokenDetails = async () => {
+        try {
+            const { data } = await axios.get(
+                "/get_store_web_token_details?store_url=" + shopOrigin
+            );
+            setMount(true);
+
+            if (!data.error) {
+                setWebTokenDetails((prevState) => ({
+                    ...prevState,
+                    show: data?.data?.show || false,
+                    token: data?.data?.token || null,
+                }));
+            }
+        } catch (err) {
+            setMount(true);
+        }
+    };
+
+    const createStoreWebToken = async () => {
+        try {
+            setCreateTokenLoading(true);
+            const { data } = await axios.post("/create_store_web_token", {
+                store_url: shopOrigin,
+            });
+
+            setCreateTokenLoading(false);
+            if (!data.error) {
+                setWebTokenDetails((prevState) => ({
+                    ...prevState,
+                    show: true,
+                    token: data?.data?.token,
+                }));
+                dispatch(
+                    dispatchAlert(
+                        true,
+                        "API token created successfully.",
+                        "success"
+                    )
+                );
+            }
+        } catch (err) {
+            setCreateTokenLoading(false);
+        }
+    };
+
+    const copyToClipboard = useCallback(() => {
+        navigator.clipboard.writeText(webTokenDetails?.token);
+
+        dispatch(
+            dispatchAlert(true, "API token copied to clipboard.", "success")
+        );
+    }, [webTokenDetails?.token, dispatch]);
 
     const handleDropZoneDrop = useCallback(
         (_dropFiles, acceptedFiles, _rejectedFiles) => {
@@ -67,6 +141,17 @@ function ImportCsv() {
             ))}
         </Stack>
     );
+
+    const getTokenText = () => {
+        let toShow = webTokenDetails?.show
+            ? webTokenDetails?.token
+            : "***** " + webTokenDetails?.token;
+        return (
+            <h1>
+                <strong>{toShow}</strong>
+            </h1>
+        );
+    };
 
     const sendEmail = useCallback(async () => {
         if (csv_data) {
@@ -131,7 +216,11 @@ function ImportCsv() {
         dispatch(importProducts(formData));
     }, [dispatch, files, heading, shopOrigin]);
 
-    return (
+    return !mount ? (
+        <PageSkeleton>
+            <Loading />
+        </PageSkeleton>
+    ) : (
         <Page title={`Import CSV - Step ${csv_data ? 2 : 1}`}>
             <ModalWrapper title="Email for CSV file" type="EMAIL_MODAL">
                 <Modal.Section>
@@ -285,7 +374,7 @@ function ImportCsv() {
                                     <PageActions
                                         primaryAction={{
                                             type: "submit",
-                                            content: "Submit",
+                                            content: "Next",
                                             onAction: handleSubmit,
                                             loading:
                                                 !modal.open &&
@@ -307,15 +396,33 @@ function ImportCsv() {
                         title="API tokens allow to authenticate with our application on
                     your behalf"
                     >
-                        <div
-                            style={{
-                                display: "flex",
-                                justifyContent: "center",
-                            }}
-                        >
-                            <Button primary size="medium">
+                        <div className="web-token-block">
+                            <Button
+                                primary
+                                size="medium"
+                                loading={createTokenLoading}
+                                onClick={() => createStoreWebToken()}
+                            >
                                 Create
                             </Button>
+                            <div className="create-and-show-token">
+                                {webTokenDetails?.show ? (
+                                    <>
+                                        {getTokenText()}
+                                        <span
+                                            className="copy-icon"
+                                            onClick={() => copyToClipboard()}
+                                        >
+                                            <Icon
+                                                source={ClipboardMinor}
+                                                color="success"
+                                            />
+                                        </span>
+                                    </>
+                                ) : webTokenDetails?.token ? (
+                                    getTokenText()
+                                ) : null}
+                            </div>
                         </div>
                     </Card.Section>
                 </Card>

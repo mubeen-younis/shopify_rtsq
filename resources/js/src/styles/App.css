@@ -206,6 +206,25 @@ body {
 .action-inline {
     display: inline-flex;
 }
+
+/* Import CSV web token block CSS */
+.web-token-block {
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+.create-and-show-token {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.copy-icon:hover {
+    cursor: pointer;
+}
+
 @media print {
     @page {
         margin-left: 0.5in;
