@@ -3,7 +3,6 @@ import ReactDOM from "react-dom";
 import { BrowserRouter, Switch, Route } from "react-router-dom";
 import axios from "axios";
 import { AppProvider } from "@shopify/polaris";
-import { Provider as AppBridgeProvider } from "@shopify/app-bridge-react";
 import translation from "@shopify/polaris/locales/en.json";
 import { Provider } from "react-redux";
 import qs from "query-string";
@@ -65,22 +64,7 @@ ReactDOM.render(
                             />
 
                             <Route path="/">
-                                {Object.keys(params).length > 0 ? (
-                                    <AppBridgeProvider
-                                        config={{
-                                            apiKey: process.env
-                                                .MIX_REACT_APP_SHOPIFY_API_KEY,
-                                            shopOrigin: params.shop,
-                                            host: window.btoa(
-                                                params.shop + "/admin"
-                                            ),
-                                        }}
-                                    >
-                                        <App />
-                                    </AppBridgeProvider>
-                                ) : (
-                                    <App />
-                                )}
+                                <App />
                             </Route>
                         </Switch>
                     </ErrorBoundary>
