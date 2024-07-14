@@ -64,7 +64,7 @@ const OrderDetail = () => {
                                     <Text
                                         variant="headingLg"
                                         as="p"
-                                        fontWeight="bold"
+                                        fontWeight="semibold"
                                     >
                                         {" "}
                                         Service:{" "}
@@ -79,7 +79,7 @@ const OrderDetail = () => {
                                     <Text
                                         variant="headingLg"
                                         as="p"
-                                        fontWeight="bold"
+                                        fontWeight="semibold"
                                     >
                                         Origin:{" "}
                                     </Text>
@@ -95,7 +95,7 @@ const OrderDetail = () => {
                                             <Text
                                                 variant="headingLg"
                                                 as="p"
-                                                fontWeight="bold"
+                                                fontWeight="semibold"
                                             >
                                                 {" "}
                                                 Rating method:{" "}
@@ -132,7 +132,7 @@ const OrderDetail = () => {
                                         <Text
                                             variant="headingLg"
                                             as="p"
-                                            fontWeight="bold"
+                                            fontWeight="semibold"
                                         >
                                             {" "}
                                             Quote ID(s):{" "}
@@ -149,7 +149,7 @@ const OrderDetail = () => {
                                         <Text
                                             variant="headingLg"
                                             as="p"
-                                            fontWeight="bold"
+                                            fontWeight="semibold"
                                         >
                                             Accessorial
                                         </Text>
@@ -168,7 +168,7 @@ const OrderDetail = () => {
                                     <Text
                                         variant="headingLg"
                                         as="p"
-                                        fontWeight="bold"
+                                        fontWeight="semibold"
                                     >
                                         Items
                                     </Text>
@@ -187,7 +187,7 @@ const OrderDetail = () => {
                                         <Text
                                             variant="headingLg"
                                             as="p"
-                                            fontWeight="bold"
+                                            fontWeight="semibold"
                                         >
                                             {" "}
                                             Source :{" "}

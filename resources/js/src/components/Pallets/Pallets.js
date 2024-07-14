@@ -461,7 +461,7 @@ const Pallets = () => {
                 {/* Section for pallet packaging multi poducts */}
                 <LegacyCard.Section>
                     <FormLayout>
-                        <Text variant="headingLg" as="p" fontWeight="bold">
+                        <Text variant="headingLg" as="p" fontWeight="semibold">
                             Items that ship as multiple handling units
                         </Text>
                         <Text variant="headingLg" as="p">

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-    Card,
+    LegacyCard,
     Checkbox,
     LegacyStack,
     TextField,
@@ -191,7 +191,7 @@ const BoxSizing = () => {
         (type = "", box_uuid, product_id = null) => (
             <>
                 <Button
-                    plain
+                    variant="plain"
                     onClick={() => {
                         dispatch({
                             type: "SET_BOX_SIZE_ID",
@@ -210,8 +210,8 @@ const BoxSizing = () => {
                 </Button>
                 <span> | </span>
                 <Button
-                    plain
-                    destructive
+                    variant="plain"
+                    tone="critical"
                     onClick={() => {
                         dispatch(toggleModalDisplay(true, "BOX_DELETE"));
                         dispatch({
@@ -248,7 +248,7 @@ const BoxSizing = () => {
                         max_weight,
                         box_weight,
                         <Button
-                            plain
+                            variant="plain"
                             onClick={() => {
                                 setLoaderId(uuid);
                                 dispatch(
@@ -540,7 +540,8 @@ const BoxSizing = () => {
 
                         <LegacyStack distribution="trailing" alignment="center">
                             <Button
-                                primary
+                                variant="primary"
+                                tone="success"
                                 loading={
                                     !modal.open &&
                                     alertMessageType === "loading" &&
@@ -561,7 +562,8 @@ const BoxSizing = () => {
                     <FormLayout>
                         <LegacyStack distribution="trailing">
                             <Button
-                                primary
+                                variant="primary"
+                                tone="success"
                                 onClick={() => {
                                     setBoxState(STATES.boxSizesBoxes);
                                     dispatch(
@@ -587,10 +589,10 @@ const BoxSizing = () => {
 
                 <LegacyCard.Section>
                     <FormLayout>
-                        <Text variant="headingLg" as="p" fontWeight="bold">
+                        <Text variant="headingLg" as="p" fontWeight="semibold">
                             Items that ship as multiple packages
                         </Text>
-                        <Text variant="headingLg" as="p">
+                        <Text variant="bodySm" as="p">
                             In order for an item to appear below, it must have
                             the <i>This item ships as multiple packages</i>{" "}
                             setting enabled on its Product {">"} More Actions{" "}
@@ -611,7 +613,8 @@ const BoxSizing = () => {
                                 <LegacyStack distribution="trailing">
                                     <Button
                                         size="micro"
-                                        primary
+                                        variant="primary"
+                                        tone="success"
                                         onClick={() => {
                                             setBoxState(STATES.boxSizesBoxes);
                                             dispatch(

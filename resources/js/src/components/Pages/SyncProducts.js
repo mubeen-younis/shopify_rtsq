@@ -107,7 +107,7 @@ const SyncProducts = () => {
                             </div>
                         </Fragment>
                     ) : (
-                        <Text variant="headingLg" as="p" fontWeight="bold">
+                        <Text variant="headingLg" as="p" fontWeight="semibold">
                             Syncing products shipping parameters is in progress.
                         </Text>
                     )}
