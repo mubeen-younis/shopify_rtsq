@@ -1,4 +1,4 @@
-import { Layout, Card, FormLayout, Checkbox } from "@shopify/polaris";
+import { Layout, LegacyCard, FormLayout, Checkbox } from "@shopify/polaris";
 
 const InsideDelivery = ({ handleChange, state }) => {
     return (

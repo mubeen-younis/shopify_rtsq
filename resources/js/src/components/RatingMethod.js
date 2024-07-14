@@ -1,4 +1,10 @@
-import { Card, Select, TextField, Layout, FormLayout } from "@shopify/polaris";
+import {
+    LegacyCard,
+    Select,
+    TextField,
+    Layout,
+    FormLayout,
+} from "@shopify/polaris";
 import SLUGS from "../Constants/constants";
 import DESCRIPTIONS from "../Constants/descriptions";
 import ServicesLevel from "./installed_providers/TQL/ServicesLevel";

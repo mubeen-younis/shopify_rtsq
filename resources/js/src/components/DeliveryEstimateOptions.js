@@ -1,4 +1,4 @@
-import { Card, FormLayout, Layout, RadioButton } from "@shopify/polaris";
+import { LegacyCard, FormLayout, Layout, RadioButton } from "@shopify/polaris";
 import React from "react";
 
 const DeliveryEstimateOptions = ({ state, handleChange }) => {

@@ -2,7 +2,7 @@ import { Fragment } from "react";
 
 import {
     Layout,
-    Card,
+    LegacyCard,
     FormLayout,
     TextField,
     RadioButton,

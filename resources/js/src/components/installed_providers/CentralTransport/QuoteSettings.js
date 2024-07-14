@@ -5,7 +5,7 @@ import {
     TextField,
     Checkbox,
     RadioButton,
-    Card,
+    LegacyCard,
     LegacyStack,
 } from "@shopify/polaris";
 import LiftGate from "./../../../components/LiftGate";

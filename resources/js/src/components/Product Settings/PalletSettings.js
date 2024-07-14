@@ -1,4 +1,4 @@
-import { Card, Checkbox } from "@shopify/polaris";
+import { LegacyCard, Checkbox } from "@shopify/polaris";
 
 const PalletSettings = ({ state, index, onChange, ltlPallet }) => {
     return (

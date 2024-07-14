@@ -1,6 +1,6 @@
 import { memo, useEffect, useState } from "react";
 import {
-    Card,
+    LegacyCard,
     FormLayout,
     Layout,
     LegacyStack,

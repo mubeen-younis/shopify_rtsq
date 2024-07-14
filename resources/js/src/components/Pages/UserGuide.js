@@ -1,4 +1,4 @@
-import { Card, Page } from "@shopify/polaris";
+import { LegacyCard, Page } from "@shopify/polaris";
 
 const UserGuide = () => {
     return (

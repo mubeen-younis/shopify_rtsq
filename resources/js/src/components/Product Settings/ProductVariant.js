@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import {
-    Card,
+    LegacyCard,
     FormLayout,
     LegacyStack,
     Select,

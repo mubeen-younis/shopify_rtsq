@@ -3,7 +3,7 @@ import { createApp } from "@shopify/app-bridge";
 import { Redirect } from "@shopify/app-bridge/actions";
 import {
     Button,
-    Card,
+    LegacyCard,
     Form,
     FormLayout,
     Frame,

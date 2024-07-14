@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import "@shopify/polaris/build/esm/styles.css";
 import {
     Page,
-    Card,
+    LegacyCard,
     CalloutCard,
     FormLayout,
     TextField,

@@ -1,5 +1,5 @@
 import React from "react";
-import { Page, Card, Text } from "@shopify/polaris";
+import { Page, LegacyCard, Text } from "@shopify/polaris";
 
 class ErrorBoundary extends React.Component {
     constructor(props) {

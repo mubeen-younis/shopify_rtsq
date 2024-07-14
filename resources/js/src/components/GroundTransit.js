@@ -1,5 +1,5 @@
 import {
-    Card,
+    LegacyCard,
     FormLayout,
     Layout,
     RadioButton,

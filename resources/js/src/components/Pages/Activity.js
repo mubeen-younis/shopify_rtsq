@@ -3,7 +3,7 @@ import "@shopify/polaris/build/esm/styles.css";
 import {
     Page,
     ResourceList,
-    Card,
+    LegacyCard,
     TextField,
     Filters,
     Avatar,

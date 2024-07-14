@@ -3,7 +3,7 @@ import LiftGate from "./../../../components//LiftGate";
 import DeliveryEstimateOptions from "./../../../components//DeliveryEstimateOptions";
 import CutOffTime from "./../../../components//CutOffTime";
 import {
-    Card,
+    LegacyCard,
     Checkbox,
     FormLayout,
     Layout,

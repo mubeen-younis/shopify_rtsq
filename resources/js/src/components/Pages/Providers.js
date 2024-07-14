@@ -2,7 +2,6 @@ import { memo, useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
     Button,
-    Card,
     Filters,
     Loading,
     Modal,

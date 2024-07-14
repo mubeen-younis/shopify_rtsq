@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Card, FormLayout, Loading, Page, Select } from "@shopify/polaris";
+import {
+    LegacyCard,
+    FormLayout,
+    Loading,
+    Page,
+    Select,
+} from "@shopify/polaris";
 import PageSkeleton from "../../components/PageSkeleton";
 import {
     getLocations,

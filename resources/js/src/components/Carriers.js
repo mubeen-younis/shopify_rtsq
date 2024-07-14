@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import {
-    Card,
+    LegacyCard,
     LegacyStack,
     Button,
     Loading,

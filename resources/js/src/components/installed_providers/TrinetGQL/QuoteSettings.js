@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import {
-    Card,
+    LegacyCard,
     FormLayout,
     Layout,
     LegacyStack,

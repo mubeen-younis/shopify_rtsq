@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useState } from "react";
 import {
-    Card,
+    LegacyCard,
     Checkbox,
     DropZone,
     Form,
@@ -35,7 +35,6 @@ import { dispatchAlert } from "../../Actions/Locations";
 import axios from "../../index";
 import STATES from "../../Constants/states";
 import PageSkeleton from "../PageSkeleton";
-import instance from "../../index";
 
 const initialState = STATES.import_csv;
 
@@ -284,7 +283,7 @@ function ImportCsv() {
                                             <p>
                                                 You must use this{" "}
                                                 <Button
-                                                    plain
+                                                    variant="plain"
                                                     onClick={() =>
                                                         dispatch(
                                                             toggleModalDisplay(

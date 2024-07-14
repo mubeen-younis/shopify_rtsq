@@ -1,5 +1,5 @@
 import { useSelector } from "react-redux";
-import { Layout, Card, FormLayout, Checkbox } from "@shopify/polaris";
+import { Layout, LegacyCard, FormLayout, Checkbox } from "@shopify/polaris";
 import DESCRIPTIONS from "../Constants/descriptions";
 
 const LiftGate = ({ handleChange, state }) => {

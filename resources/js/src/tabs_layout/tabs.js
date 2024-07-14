@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { Tabs, Page, Card } from "@shopify/polaris";
+import { Tabs, Page, LegacyCard } from "@shopify/polaris";
 import QuoteSettings from "../components/QuoteSettings";
 import Carriers from "../components/Carriers";
 import slugs from "../Constants/constants";

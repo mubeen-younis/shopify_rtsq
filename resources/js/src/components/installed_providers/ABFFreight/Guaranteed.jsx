@@ -1,4 +1,4 @@
-import { Card, Checkbox, FormLayout, Layout } from "@shopify/polaris";
+import { LegacyCard, Checkbox, FormLayout, Layout } from "@shopify/polaris";
 import React from "react";
 
 const Guaranteed = ({ state, handleChange }) => {

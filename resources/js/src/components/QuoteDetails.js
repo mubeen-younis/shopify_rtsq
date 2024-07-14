@@ -1,4 +1,4 @@
-import { Layout, Card, FormLayout, RadioButton } from "@shopify/polaris";
+import { Layout, LegacyCard, FormLayout, RadioButton } from "@shopify/polaris";
 
 const QuoteDetails = ({ quoteSettingsState, setQuoteSettingsState }) => {
     return (

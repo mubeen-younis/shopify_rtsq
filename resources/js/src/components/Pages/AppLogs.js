@@ -1,10 +1,4 @@
-import {
-    Card,
-    Filters,
-    DataTable,
-    Pagination,
-    LegacyCard,
-} from "@shopify/polaris";
+import { Filters, DataTable, Pagination, LegacyCard } from "@shopify/polaris";
 import { useState, useCallback, useEffect } from "react";
 import axios from "axios";
 import { useLocation } from "react-router-dom";

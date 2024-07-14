@@ -1,4 +1,4 @@
-import { Card, Checkbox } from "@shopify/polaris";
+import { LegacyCard, Checkbox } from "@shopify/polaris";
 
 const SmallBoxSize = ({ state, index, onChange, smallBox }) => {
     return (

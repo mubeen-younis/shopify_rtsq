@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import {
-    Card,
+    LegacyCard,
     Checkbox,
     FormLayout,
     Layout,

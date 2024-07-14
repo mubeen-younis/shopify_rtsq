@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
     Page,
-    Card,
+    LegacyCard,
     Spinner,
     Layout,
     Text,

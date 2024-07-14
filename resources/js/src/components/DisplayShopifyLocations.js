@@ -1,7 +1,7 @@
 import { useDispatch } from "react-redux";
 import {
     Button,
-    Card,
+    LegacyCard,
     EmptyState,
     Heading,
     Page,
