@@ -7,7 +7,7 @@ import {
 } from "@shopify/polaris";
 import { useState, useCallback, useEffect } from "react";
 import axios from "axios";
-//import { useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 
 export default function AppLogs() {
     const [queryValue, setQueryValue] = useState("");
@@ -21,11 +21,9 @@ export default function AppLogs() {
         pageSizeOptions: ["20", "30", "50", "100"],
     });
 
-    const store = "kdkdkkdd";
-
-    // const location = useLocation();
-    // const params = new URLSearchParams(location.search);
-    // const store = params.get("shop");
+    const location = useLocation();
+    const params = new URLSearchParams(location.search);
+    const store = params.get("shop");
 
     const handleFiltersQueryChange = useCallback((value) => {
         setQueryValue(value);

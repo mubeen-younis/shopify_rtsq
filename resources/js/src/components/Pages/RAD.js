@@ -3,12 +3,12 @@ import { useDispatch, useSelector } from "react-redux";
 import AnimateHeight from "react-animate-height";
 import {
     Button,
-    Card,
     Checkbox,
     Loading,
     Page,
     RadioButton,
     LegacyStack,
+    LegacyCard,
 } from "@shopify/polaris";
 import { dispatchAlert } from "../../Actions/Locations";
 import { getRADSettings, saveRADSettings } from "../../Actions/RAD";

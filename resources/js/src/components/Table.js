@@ -8,6 +8,7 @@ import {
     ResourceList,
     LegacyStack,
     Text,
+    LegacyCard,
 } from "@shopify/polaris";
 import { toggleModalDisplay } from "../Actions/Locations";
 import STATES from "../Constants/states";

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-    Card,
+    LegacyCard,
     LegacyStack,
     FormLayout,
     Button,
@@ -82,7 +82,7 @@ const ShippingRules = () => {
         (type = "", shippingRule_uuid) => (
             <div className="action-inline">
                 <Button
-                    plain
+                    variant="plain"
                     onClick={() => {
                         dispatch({
                             type: "SET_SHIPPING_RULE_ID",
@@ -101,8 +101,8 @@ const ShippingRules = () => {
                 </Button>
                 <span className="add-space-bw"> | </span>
                 <Button
-                    plain
-                    destructive
+                    variant="plain"
+                    tone="critical"
                     onClick={() => {
                         dispatch(
                             toggleModalDisplay(true, "SHIPPING_RULE_DELETE")
@@ -149,7 +149,7 @@ const ShippingRules = () => {
                           filter_name,
 
                           <Button
-                              plain
+                              variant="plain"
                               onClick={() => {
                                   setLoaderId(uuid);
                                   dispatch(
@@ -191,7 +191,8 @@ const ShippingRules = () => {
                     <FormLayout>
                         <LegacyStack distribution="trailing">
                             <Button
-                                primary
+                                variant="primary"
+                                tone="success"
                                 onClick={() => {
                                     setShippingRuleState(STATES.shippingRules);
                                     dispatch(

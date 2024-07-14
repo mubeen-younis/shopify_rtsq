@@ -13,6 +13,8 @@ import {
     LegacyStack,
     TextField,
     Thumbnail,
+    LegacyCard,
+    Text,
 } from "@shopify/polaris";
 import "@shopify/polaris/build/esm/styles.css";
 import { dispatchAlert, toggleModalDisplay } from "../../Actions/Locations";

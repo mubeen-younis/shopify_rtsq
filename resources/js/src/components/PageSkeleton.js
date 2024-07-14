@@ -1,10 +1,10 @@
 import {
-    Card,
     Layout,
     SkeletonBodyText,
     SkeletonText,
     SkeletonPage,
     TextContainer,
+    LegacyCard,
 } from "@shopify/polaris";
 
 const PageSkeleton = ({ children, small = false }) => (
