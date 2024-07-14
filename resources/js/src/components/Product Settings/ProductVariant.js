@@ -102,7 +102,7 @@ function VariantComponent({
                                 />
                             </FormLayout.Group>
 
-                            <div style={{ marginTop: "-17px" }}>
+                            <div>
                                 <FormLayout.Group>
                                     <Checkbox
                                         label="Quote as an LTL shipment"
@@ -147,7 +147,7 @@ function VariantComponent({
             </LegacyCard.Section>
 
             <LegacyCard.Section>
-                <FormLayout.Group condensed>
+                <FormLayout.Group>
                     <TextField
                         type="number"
                         step={decimalPlaces}
@@ -205,7 +205,7 @@ function VariantComponent({
                     />
                 </FormLayout.Group>
 
-                <FormLayout.Group condensed>
+                <FormLayout.Group>
                     <TextField
                         type="number"
                         step={decimalPlaces}

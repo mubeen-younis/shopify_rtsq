@@ -21,6 +21,11 @@ import OrderDetail from "./components/Order Detail/OrderDetail";
 import BoxPackaging from "./components/BoxPackaging/BoxPackaging";
 import TestLayout from "./components/TestLayout";
 
+// Styles
+import "@shopify/polaris/build/esm/styles.css";
+import "./styles/App.css";
+import "./styles/bootstrap.css";
+import "./styles/responsive.css";
 import "./styles/index.css";
 import AppLogs from "./components/Pages/AppLogs";
 

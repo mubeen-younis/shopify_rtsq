@@ -408,7 +408,7 @@ const BoxSizing = () => {
                                 </LegacyStack>
                             </LegacyStack.Item>
                         </LegacyStack>
-                        <div style={{ marginTop: "3rem" }}>
+                        <div>
                             <LegacyStack
                                 distribution="leading"
                                 alignment="baseline"
@@ -456,7 +456,7 @@ const BoxSizing = () => {
                             </LegacyStack.Item>
                         </LegacyStack>
 
-                        <div style={{ marginTop: "2rem" }}>
+                        <div>
                             <LegacyStack
                                 distribution="leading"
                                 alignment="baseline"
@@ -467,7 +467,7 @@ const BoxSizing = () => {
                                 </LegacyStack.Item>
                             </LegacyStack>
 
-                            <div style={{ marginTop: "1rem" }}></div>
+                            <div></div>
 
                             <LegacyStack
                                 distribution="leading"

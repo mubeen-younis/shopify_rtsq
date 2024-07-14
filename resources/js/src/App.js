@@ -20,11 +20,6 @@ import AppRoutes from "./components/AppRoutes";
 import Sidebar from "./components/Sidebar";
 import Alert from "./components/Toast";
 
-// Styles
-import "@shopify/polaris/build/esm/styles.css";
-import "./styles/App.css";
-import "./styles/bootstrap.css";
-import "./styles/responsive.css";
 import { dispatchAlert } from "./Actions/Locations";
 import CarrierServiceAlert from "./components/CarrierServiceAlert";
 import CSVDownloadBanner from "./components/CSVDownloadBanner";

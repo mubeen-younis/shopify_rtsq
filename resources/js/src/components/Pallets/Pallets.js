@@ -464,7 +464,7 @@ const Pallets = () => {
                         <Text variant="headingLg" as="p" fontWeight="semibold">
                             Items that ship as multiple handling units
                         </Text>
-                        <Text variant="headingLg" as="p">
+                        <Text variant="bodySm" as="p">
                             In order for an item to appear below, it must have
                             the{" "}
                             <i>This item ships as multiple handling units</i>{" "}
