@@ -6,7 +6,7 @@ import {
     Checkbox,
     FormLayout,
     Layout,
-    Stack,
+    LegacyStack,
     Tag,
     TextField,
     Tooltip,
@@ -141,7 +141,7 @@ function InstorePickupAndLocalDeliverySettings({
                         <div style={internalStyle?.instore_loc_del_div}>
                             {locationDetail?.instore_pickup_data.postalCodes
                                 ?.length > 0 && (
-                                <Stack spacing="tight">
+                                <LegacyStack spacing="tight">
                                     {locationDetail.instore_pickup_data.postalCodes.map(
                                         (code) => (
                                             <Tag
@@ -155,11 +155,11 @@ function InstorePickupAndLocalDeliverySettings({
                                             </Tag>
                                         )
                                     )}
-                                </Stack>
+                                </LegacyStack>
                             )}
 
-                            <Stack>
-                                <Stack.Item fill>
+                            <LegacyStack>
+                                <LegacyStack.Item fill>
                                     <input
                                         type="text"
                                         placeholder="Separate options with comma"
@@ -208,8 +208,8 @@ function InstorePickupAndLocalDeliverySettings({
                                             outline: "none",
                                         }}
                                     />
-                                </Stack.Item>
-                            </Stack>
+                                </LegacyStack.Item>
+                            </LegacyStack>
                         </div>
                     </div>
 
@@ -274,7 +274,7 @@ function InstorePickupAndLocalDeliverySettings({
                         <div style={internalStyle?.instore_loc_del_div}>
                             {locationDetail?.local_delivery_data.postalCodes
                                 ?.length > 0 && (
-                                <Stack spacing="tight">
+                                <LegacyStack spacing="tight">
                                     {locationDetail.local_delivery_data.postalCodes.map(
                                         (code) => (
                                             <Tag
@@ -288,11 +288,11 @@ function InstorePickupAndLocalDeliverySettings({
                                             </Tag>
                                         )
                                     )}
-                                </Stack>
+                                </LegacyStack>
                             )}
 
-                            <Stack>
-                                <Stack.Item fill>
+                            <LegacyStack>
+                                <LegacyStack.Item fill>
                                     <input
                                         type="text"
                                         placeholder="Separate options with comma"
@@ -341,8 +341,8 @@ function InstorePickupAndLocalDeliverySettings({
                                             outline: "none",
                                         }}
                                     />
-                                </Stack.Item>
-                            </Stack>
+                                </LegacyStack.Item>
+                            </LegacyStack>
                         </div>
                     </div>
 

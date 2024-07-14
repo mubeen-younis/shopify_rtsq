@@ -7,7 +7,6 @@ import {
     DisplayText,
     List,
     FormLayout,
-    TextStyle,
     EmptyState,
 } from "@shopify/polaris";
 import axios from "axios";
@@ -61,43 +60,55 @@ const OrderDetail = () => {
                     {orderDetail.shipments.map((shipment, index) => (
                         <Card.Section title={`Shipment ${index + 1}`}>
                             <FormLayout>
-                                <DisplayText size="small">
-                                    <TextStyle variation="strong">
+                                <Text variant="headingLg" as="p">
+                                    <Text
+                                        variant="headingLg"
+                                        as="p"
+                                        fontWeight="bold"
+                                    >
                                         {" "}
                                         Service:{" "}
-                                    </TextStyle>
+                                    </Text>
                                     {shipment.service}
-                                </DisplayText>
+                                </Text>
                             </FormLayout>
 
                             <FormLayout>
                                 <br />
-                                <DisplayText size="small">
-                                    <TextStyle variation="strong">
+                                <Text variant="headingLg" as="p">
+                                    <Text
+                                        variant="headingLg"
+                                        as="p"
+                                        fontWeight="bold"
+                                    >
                                         Origin:{" "}
-                                    </TextStyle>
+                                    </Text>
                                     {shipment.origin?.slice(0, -1)}
-                                </DisplayText>
+                                </Text>
                             </FormLayout>
 
                             {shipment.rating_method && (
                                 <>
                                     <FormLayout>
                                         <br />
-                                        <DisplayText size="small">
-                                            <TextStyle variation="strong">
+                                        <Text variant="headingLg" as="p">
+                                            <Text
+                                                variant="headingLg"
+                                                as="p"
+                                                fontWeight="bold"
+                                            >
                                                 {" "}
                                                 Rating method:{" "}
-                                            </TextStyle>
+                                            </Text>
                                             {shipment.rating_method.name}
-                                        </DisplayText>
+                                        </Text>
                                     </FormLayout>
 
                                     {shipment.rating_method.services && (
                                         <FormLayout>
-                                            <DisplayText size="small">
+                                            <Text variant="headingLg" as="p">
                                                 Services
-                                            </DisplayText>
+                                            </Text>
 
                                             {shipment.rating_method.services.map(
                                                 (srvc) => (
@@ -117,24 +128,32 @@ const OrderDetail = () => {
                             {shipment.quote_ids && (
                                 <FormLayout>
                                     <br />
-                                    <DisplayText size="small">
-                                        <TextStyle variation="strong">
+                                    <Text variant="headingLg" as="p">
+                                        <Text
+                                            variant="headingLg"
+                                            as="p"
+                                            fontWeight="bold"
+                                        >
                                             {" "}
                                             Quote ID(s):{" "}
-                                        </TextStyle>
+                                        </Text>
                                         {shipment.quote_ids}
-                                    </DisplayText>
+                                    </Text>
                                 </FormLayout>
                             )}
 
                             {shipment.accessorial && (
                                 <FormLayout>
                                     <br />
-                                    <DisplayText size="small">
-                                        <TextStyle variation="strong">
+                                    <Text variant="headingLg" as="p">
+                                        <Text
+                                            variant="headingLg"
+                                            as="p"
+                                            fontWeight="bold"
+                                        >
                                             Accessorial
-                                        </TextStyle>
-                                    </DisplayText>
+                                        </Text>
+                                    </Text>
                                     <List>
                                         {shipment?.accessorial.map((item) => (
                                             <List.Item>{item}</List.Item>
@@ -145,11 +164,15 @@ const OrderDetail = () => {
 
                             <FormLayout>
                                 <br />
-                                <DisplayText size="small">
-                                    <TextStyle variation="strong">
+                                <Text variant="headingLg" as="p">
+                                    <Text
+                                        variant="headingLg"
+                                        as="p"
+                                        fontWeight="bold"
+                                    >
                                         Items
-                                    </TextStyle>
-                                </DisplayText>
+                                    </Text>
+                                </Text>
                                 <List>
                                     {shipment?.items.map((item) => (
                                         <List.Item>{item}</List.Item>
@@ -160,13 +183,17 @@ const OrderDetail = () => {
                             {shipment?.source && (
                                 <FormLayout>
                                     <br />
-                                    <DisplayText size="small">
-                                        <TextStyle variation="strong">
+                                    <Text variant="headingLg" as="p">
+                                        <Text
+                                            variant="headingLg"
+                                            as="p"
+                                            fontWeight="bold"
+                                        >
                                             {" "}
                                             Source :{" "}
-                                        </TextStyle>
+                                        </Text>
                                         {shipment?.source}
-                                    </DisplayText>
+                                    </Text>
                                 </FormLayout>
                             )}
                         </Card.Section>

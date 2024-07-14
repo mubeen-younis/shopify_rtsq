@@ -24,7 +24,7 @@ import Alert from "./components/Toast";
 import "./styles/App.css";
 import "./styles/bootstrap.css";
 import "./styles/responsive.css";
-import "@shopify/polaris/dist/styles.css";
+import "@shopify/polaris/build/esm/styles.css";
 import { dispatchAlert } from "./Actions/Locations";
 import CarrierServiceAlert from "./components/CarrierServiceAlert";
 import CSVDownloadBanner from "./components/CSVDownloadBanner";

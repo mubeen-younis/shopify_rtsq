@@ -6,7 +6,8 @@ import {
     Heading,
     Page,
     ResourceList,
-    Stack,
+    LegacyStack,
+    Text,
 } from "@shopify/polaris";
 import { toggleModalDisplay } from "../Actions/Locations";
 import STATES from "../Constants/states";
@@ -98,12 +99,14 @@ export function DisplayLocations({
                                     id={id}
                                     key={id}
                                 >
-                                    <Stack alignment="center">
-                                        <Stack.Item fill>
-                                            <Heading>{nickname}</Heading>
+                                    <LegacyStack alignment="center">
+                                        <LegacyStack.Item fill>
+                                            <Text variant="headingMd" as="h2">
+                                                {nickname}
+                                            </Text>
                                             {address}
-                                        </Stack.Item>
-                                        <Stack.Item>
+                                        </LegacyStack.Item>
+                                        <LegacyStack.Item>
                                             <Button
                                                 plain
                                                 size="slim"
@@ -120,8 +123,8 @@ export function DisplayLocations({
                                             >
                                                 Edit
                                             </Button>
-                                        </Stack.Item>
-                                        <Stack.Item>
+                                        </LegacyStack.Item>
+                                        <LegacyStack.Item>
                                             <Button
                                                 plain
                                                 key={id}
@@ -149,8 +152,8 @@ export function DisplayLocations({
                                             >
                                                 Delete
                                             </Button>
-                                        </Stack.Item>
-                                    </Stack>
+                                        </LegacyStack.Item>
+                                    </LegacyStack>
                                 </ResourceList.Item>
                             );
                         }}

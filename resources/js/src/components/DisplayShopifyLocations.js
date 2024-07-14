@@ -6,7 +6,8 @@ import {
     Heading,
     Page,
     ResourceList,
-    Stack,
+    LegacyStack,
+    Text,
 } from "@shopify/polaris";
 import { toggleModalDisplay } from "../Actions/Locations";
 
@@ -60,12 +61,14 @@ export function DisplayShopifyLocations({ title, data, editShopifyLocation }) {
                                     id={id}
                                     key={id}
                                 >
-                                    <Stack alignment="center">
-                                        <Stack.Item fill>
-                                            <Heading>{nickname}</Heading>
+                                    <LegacyStack alignment="center">
+                                        <LegacyStack.Item fill>
+                                            <Text variant="headingMd" as="h2">
+                                                {nickname}
+                                            </Text>
                                             {address}
-                                        </Stack.Item>
-                                        <Stack.Item>
+                                        </LegacyStack.Item>
+                                        <LegacyStack.Item>
                                             <Button
                                                 plain
                                                 size="slim"
@@ -82,8 +85,8 @@ export function DisplayShopifyLocations({ title, data, editShopifyLocation }) {
                                             >
                                                 Edit
                                             </Button>
-                                        </Stack.Item>
-                                    </Stack>
+                                        </LegacyStack.Item>
+                                    </LegacyStack>
                                 </ResourceList.Item>
                             );
                         }}

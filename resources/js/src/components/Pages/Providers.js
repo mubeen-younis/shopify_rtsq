@@ -10,12 +10,11 @@ import {
     ResourceList,
     Spinner,
     EmptyState,
-    Stack,
+    LegacyStack,
     TextField,
-    TextStyle,
     Thumbnail,
 } from "@shopify/polaris";
-import "@shopify/polaris/dist/styles.css";
+import "@shopify/polaris/build/esm/styles.css";
 import { dispatchAlert, toggleModalDisplay } from "../../Actions/Locations";
 import {
     getInstalledProviders,
@@ -294,9 +293,9 @@ function Providers() {
                                                 </TextStyle>
                                             </div>
 
-                                            <Stack alignment="center">
+                                            <LegacyStack alignment="center">
                                                 {action}
-                                            </Stack>
+                                            </LegacyStack>
                                         </div>
                                     </ResourceList.Item>
                                 </div>

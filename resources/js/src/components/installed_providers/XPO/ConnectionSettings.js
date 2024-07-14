@@ -9,7 +9,7 @@ import {
     Thumbnail,
     Spinner,
     RadioButton,
-    Stack,
+    LegacyStack,
 } from "@shopify/polaris";
 import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
 import { dispatchAlert } from "./../../../Actions/Locations";
@@ -245,7 +245,7 @@ function ConnectionSettinngs() {
                         }
                         label="API Key"
                     />
-                    <Stack alignment="center">
+                    <LegacyStack alignment="center">
                         <RadioButton
                             label="Test Account Number"
                             checked={settingsState.test_account_number == 1}
@@ -267,7 +267,7 @@ function ConnectionSettinngs() {
                                 })
                             }
                         />
-                    </Stack>
+                    </LegacyStack>
 
                     <FormLayout.Group>
                         <div

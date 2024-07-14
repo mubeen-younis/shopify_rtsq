@@ -3,7 +3,7 @@ import {
     Card,
     FormLayout,
     Layout,
-    Stack,
+    LegacyStack,
     TextField,
     RadioButton,
 } from "@shopify/polaris";
@@ -74,7 +74,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
             <>
                 <Card.Section>
                     <FormLayout>
-                        <Stack vertical>
+                        <LegacyStack vertical>
                             <h3>
                                 <b>UPS via ShipEngine Services</b>
                             </h3>
@@ -85,9 +85,9 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 Package Quotes API has been enabled for the
                                 corresponding shipping zone.
                             </p>
-                        </Stack>
+                        </LegacyStack>
 
-                        <Stack distribution="equalSpacing">
+                        <LegacyStack distribution="equalSpacing">
                             <DomesticServices
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
@@ -96,7 +96,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
                             />
-                        </Stack>
+                        </LegacyStack>
 
                         <br />
                     </FormLayout>

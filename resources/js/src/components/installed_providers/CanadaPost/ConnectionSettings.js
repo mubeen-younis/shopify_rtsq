@@ -4,7 +4,7 @@ import {
     Form,
     FormLayout,
     Spinner,
-    Stack,
+    LegacyStack,
     TextField,
     Thumbnail,
     Tooltip,
@@ -251,7 +251,7 @@ function ConnectionSettinngs() {
 
                     <FormLayout.Group>
                         <div style={styles}>
-                            <Stack
+                            <LegacyStack
                                 distribution="trailing"
                                 alignment="trailing"
                                 spacing="extraTight"
@@ -285,7 +285,7 @@ function ConnectionSettinngs() {
                                 >
                                     Save Settings
                                 </Button>
-                            </Stack>
+                            </LegacyStack>
                         </div>
                     </FormLayout.Group>
                 </FormLayout>

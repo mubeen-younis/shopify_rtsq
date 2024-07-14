@@ -1,5 +1,11 @@
 import { useEffect } from "react";
-import { Card, FormLayout, Layout, Stack, TextField } from "@shopify/polaris";
+import {
+    Card,
+    FormLayout,
+    Layout,
+    LegacyStack,
+    TextField,
+} from "@shopify/polaris";
 import GroundTransit from "./../../../components//GroundTransit";
 import HazardousMaterial from "./../../../components//HazardousMaterial";
 import Fedex from "./Services/Fedex";
@@ -59,15 +65,15 @@ const QuoteSettings = (props) => {
         <>
             <Card.Section>
                 <FormLayout>
-                    <Stack vertical>
+                    <LegacyStack vertical>
                         <h3>
                             <b>Carrier Services</b>
                         </h3>
                         <p>{services_description}</p>
-                    </Stack>
+                    </LegacyStack>
 
                     {/* Carrier Services */}
-                    <Stack distribution="fillEvenly" spacing="extraLoose">
+                    <LegacyStack distribution="fillEvenly" spacing="extraLoose">
                         <Fedex
                             state={state}
                             setQuoteSettingsState={setQuoteSettingsState}
@@ -77,7 +83,7 @@ const QuoteSettings = (props) => {
                             state={state}
                             setQuoteSettingsState={setQuoteSettingsState}
                         />
-                    </Stack>
+                    </LegacyStack>
                 </FormLayout>
             </Card.Section>
 

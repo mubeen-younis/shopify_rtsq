@@ -4,7 +4,7 @@ import {
     FormLayout,
     Layout,
     Select,
-    Stack,
+    LegacyStack,
     TextField,
 } from "@shopify/polaris";
 import DomesticServices from "./Services/DomesticServices";
@@ -79,7 +79,7 @@ function Settings(props) {
                 </Layout.AnnotatedSection>
                 <Card.Section>
                     <FormLayout>
-                        <Stack vertical>
+                        <LegacyStack vertical>
                             <h3>
                                 <b>USPS Services</b>
                             </h3>
@@ -90,9 +90,9 @@ function Settings(props) {
                                 Package Quotes API has been enabled for the
                                 corresponding shipping zone.
                             </p>
-                        </Stack>
+                        </LegacyStack>
 
-                        <Stack distribution="equalSpacing">
+                        <LegacyStack distribution="equalSpacing">
                             <DomesticServices
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
@@ -101,7 +101,7 @@ function Settings(props) {
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
                             />
-                        </Stack>
+                        </LegacyStack>
 
                         <h4>
                             <i>

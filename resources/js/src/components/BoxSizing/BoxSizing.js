@@ -2,11 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import {
     Card,
     Checkbox,
-    Stack,
+    LegacyStack,
     TextField,
     FormLayout,
     Button,
-    TextStyle,
     DisplayText,
     DataTable,
     Loading,
@@ -316,9 +315,9 @@ const BoxSizing = () => {
                                 handleStateChange("status", !val ? 0 : 1);
                             }}
                         />
-                        <Stack>
-                            <Stack.Item>Current usage:</Stack.Item>
-                            <Stack.Item>
+                        <LegacyStack>
+                            <LegacyStack.Item>Current usage:</LegacyStack.Item>
+                            <LegacyStack.Item>
                                 $
                                 {Number(
                                     boxSizeSettings?.capped_amount_balance_used
@@ -327,22 +326,22 @@ const BoxSizing = () => {
                                 {Number(
                                     boxSizeSettings?.capped_amount
                                 )?.toFixed(2)}
-                            </Stack.Item>
-                            <Stack.Item>
+                            </LegacyStack.Item>
+                            <LegacyStack.Item>
                                 (
                                 {Number(
                                     boxSizeSettings?.percentage_of_usage
                                 )?.toFixed(2)}
                                 %)
-                            </Stack.Item>
-                        </Stack>
+                            </LegacyStack.Item>
+                        </LegacyStack>
 
-                        <Stack distribution="leading" alignment="center">
-                            <Stack.Item>Capped amount:</Stack.Item>
-                            <Stack.Item>
-                                <Stack alignment="center">
-                                    <Stack.Item>$</Stack.Item>
-                                    <Stack.Item>
+                        <LegacyStack distribution="leading" alignment="center">
+                            <LegacyStack.Item>Capped amount:</LegacyStack.Item>
+                            <LegacyStack.Item>
+                                <LegacyStack alignment="center">
+                                    <LegacyStack.Item>$</LegacyStack.Item>
+                                    <LegacyStack.Item>
                                         <TextField
                                             type="text"
                                             label=""
@@ -363,22 +362,24 @@ const BoxSizing = () => {
                                             }}
                                             readOnly={capAmoReadOnly}
                                         />
-                                    </Stack.Item>
-                                    <Stack.Item>
+                                    </LegacyStack.Item>
+                                    <LegacyStack.Item>
                                         <TextStyle variation="subdued">
                                             Cost:{" "}
                                             {boxSizeSettings?.usage_charge_desc}
                                         </TextStyle>
-                                    </Stack.Item>
-                                </Stack>
-                            </Stack.Item>
-                        </Stack>
+                                    </LegacyStack.Item>
+                                </LegacyStack>
+                            </LegacyStack.Item>
+                        </LegacyStack>
 
-                        <Stack distribution="leading" alignment="center">
-                            <Stack.Item>Notification email address:</Stack.Item>
-                            <Stack.Item>
-                                <Stack alignment="center">
-                                    <Stack.Item>
+                        <LegacyStack distribution="leading" alignment="center">
+                            <LegacyStack.Item>
+                                Notification email address:
+                            </LegacyStack.Item>
+                            <LegacyStack.Item>
+                                <LegacyStack alignment="center">
+                                    <LegacyStack.Item>
                                         <TextField
                                             type="email"
                                             label=""
@@ -393,8 +394,8 @@ const BoxSizing = () => {
                                                 )
                                             }
                                         />
-                                    </Stack.Item>
-                                    <Stack.Item>
+                                    </LegacyStack.Item>
+                                    <LegacyStack.Item>
                                         <TextStyle variation="subdued">
                                             To notify when{" "}
                                             {
@@ -403,19 +404,27 @@ const BoxSizing = () => {
                                             % of the capped amount has been
                                             used.
                                         </TextStyle>
-                                    </Stack.Item>
-                                </Stack>
-                            </Stack.Item>
-                        </Stack>
+                                    </LegacyStack.Item>
+                                </LegacyStack>
+                            </LegacyStack.Item>
+                        </LegacyStack>
                         <div style={{ marginTop: "3rem" }}>
-                            <Stack distribution="leading" alignment="baseline">
-                                <Stack.Item>Optimization mode</Stack.Item>
-                            </Stack>
+                            <LegacyStack
+                                distribution="leading"
+                                alignment="baseline"
+                            >
+                                <LegacyStack.Item>
+                                    Optimization mode
+                                </LegacyStack.Item>
+                            </LegacyStack>
                         </div>
                         {/* <div style={{ marginTop: "1rem" }}></div> */}
 
-                        <Stack distribution="leading" alignment="baseline">
-                            <Stack.Item>
+                        <LegacyStack
+                            distribution="leading"
+                            alignment="baseline"
+                        >
+                            <LegacyStack.Item>
                                 <RadioButton
                                     label="Maximize space utilization"
                                     helpText="Prioritizes the choice of box(es) to minimize the amount of unused space."
@@ -444,21 +453,27 @@ const BoxSizing = () => {
                                         )
                                     }
                                 />
-                            </Stack.Item>
-                        </Stack>
+                            </LegacyStack.Item>
+                        </LegacyStack>
 
                         <div style={{ marginTop: "2rem" }}>
-                            <Stack distribution="leading" alignment="baseline">
-                                <Stack.Item>
+                            <LegacyStack
+                                distribution="leading"
+                                alignment="baseline"
+                            >
+                                <LegacyStack.Item>
                                     Packaging method when standard box sizes is
                                     disabled
-                                </Stack.Item>
-                            </Stack>
+                                </LegacyStack.Item>
+                            </LegacyStack>
 
                             <div style={{ marginTop: "1rem" }}></div>
 
-                            <Stack distribution="leading" alignment="baseline">
-                                <Stack.Item>
+                            <LegacyStack
+                                distribution="leading"
+                                alignment="baseline"
+                            >
+                                <LegacyStack.Item>
                                     <RadioButton
                                         label="Quote each item as shipping as its own package"
                                         checked={
@@ -474,10 +489,13 @@ const BoxSizing = () => {
                                             )
                                         }
                                     />
-                                </Stack.Item>
-                            </Stack>
-                            <Stack distribution="leading" alignment="baseline">
-                                <Stack.Item>
+                                </LegacyStack.Item>
+                            </LegacyStack>
+                            <LegacyStack
+                                distribution="leading"
+                                alignment="baseline"
+                            >
+                                <LegacyStack.Item>
                                     <RadioButton
                                         label="Quote shipping as all items are in one package"
                                         id="eniture_packaging"
@@ -493,11 +511,14 @@ const BoxSizing = () => {
                                             )
                                         }
                                     />
-                                </Stack.Item>
-                            </Stack>
+                                </LegacyStack.Item>
+                            </LegacyStack>
 
-                            <Stack distribution="leading" alignment="baseline">
-                                <Stack.Item>
+                            <LegacyStack
+                                distribution="leading"
+                                alignment="baseline"
+                            >
+                                <LegacyStack.Item>
                                     <RadioButton
                                         label="Combine the weight of all items without dimensions and quote them as one package while quoting each item with dimensions as shipping as its own package"
                                         id="ship_combine_and_alone"
@@ -513,11 +534,11 @@ const BoxSizing = () => {
                                             )
                                         }
                                     />
-                                </Stack.Item>
-                            </Stack>
+                                </LegacyStack.Item>
+                            </LegacyStack>
                         </div>
 
-                        <Stack distribution="trailing" alignment="center">
+                        <LegacyStack distribution="trailing" alignment="center">
                             <Button
                                 primary
                                 loading={
@@ -532,13 +553,13 @@ const BoxSizing = () => {
                             >
                                 Save
                             </Button>
-                        </Stack>
+                        </LegacyStack>
                     </FormLayout>
                 </Card.Section>
 
                 <Card.Section>
                     <FormLayout>
-                        <Stack distribution="trailing">
+                        <LegacyStack distribution="trailing">
                             <Button
                                 primary
                                 onClick={() => {
@@ -550,7 +571,7 @@ const BoxSizing = () => {
                             >
                                 Add Box
                             </Button>
-                        </Stack>
+                        </LegacyStack>
 
                         <AddBox boxState={boxState} setBoxState={setBoxState} />
 
@@ -566,30 +587,28 @@ const BoxSizing = () => {
 
                 <Card.Section>
                     <FormLayout>
-                        <DisplayText size="small">
-                            <TextStyle variation="strong">
-                                Items that ship as multiple packages
-                            </TextStyle>
-                        </DisplayText>
-                        <TextStyle>
+                        <Text variant="headingLg" as="p" fontWeight="bold">
+                            Items that ship as multiple packages
+                        </Text>
+                        <Text variant="headingLg" as="p">
                             In order for an item to appear below, it must have
                             the <i>This item ships as multiple packages</i>{" "}
                             setting enabled on its Product {">"} More Actions{" "}
                             {">"} Real Time Shipping Quotes {">"} Boxing
                             properties
-                        </TextStyle>
+                        </Text>
 
                         {productBoxes.map((pb) => (
                             <>
-                                <Stack alignment="center">
+                                <LegacyStack alignment="center">
                                     <strong>Title: </strong>
                                     <p>{pb.name ?? ""}</p>
-                                </Stack>
-                                <Stack alignment="center">
+                                </LegacyStack>
+                                <LegacyStack alignment="center">
                                     <strong>SKU: </strong>
                                     <p>{pb.sku ?? ""}</p>
-                                </Stack>
-                                <Stack distribution="trailing">
+                                </LegacyStack>
+                                <LegacyStack distribution="trailing">
                                     <Button
                                         size="micro"
                                         primary
@@ -612,7 +631,7 @@ const BoxSizing = () => {
                                     >
                                         Add Box
                                     </Button>
-                                </Stack>
+                                </LegacyStack>
 
                                 {pb?.boxes?.length > 0 && (
                                     <DataTable

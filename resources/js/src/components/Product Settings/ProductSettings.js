@@ -9,7 +9,7 @@ import {
     Frame,
     Page,
     Spinner,
-    Stack,
+    LegacyStack,
     Toast,
 } from "@shopify/polaris";
 import axios from "axios";
@@ -278,7 +278,7 @@ const ProductSettings = () => {
                         {productVariants.length > 0 && dropships && (
                             <Card.Section>
                                 <FormLayout.Group>
-                                    <Stack distribution="trailing">
+                                    <LegacyStack distribution="trailing">
                                         <Button
                                             primary
                                             submit
@@ -286,7 +286,7 @@ const ProductSettings = () => {
                                         >
                                             Save & Return
                                         </Button>
-                                    </Stack>
+                                    </LegacyStack>
                                 </FormLayout.Group>
                             </Card.Section>
                         )}

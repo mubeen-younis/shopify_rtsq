@@ -6,7 +6,7 @@ import {
     Checkbox,
     RadioButton,
     Card,
-    Stack,
+    LegacyStack,
 } from "@shopify/polaris";
 import LiftGate from "./../../../components/LiftGate";
 import { nonNegaiveValue } from "../../../utils/helper";
@@ -159,14 +159,14 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             }}
                         />
 
-                        <Stack vertical>
-                            <Stack.Item>
+                        <LegacyStack vertical>
+                            <LegacyStack.Item>
                                 <label className="Polaris-Label__Text">
                                     What days do you ship orders?
                                 </label>
-                            </Stack.Item>
-                            <Stack.Item>
-                                <Stack>
+                            </LegacyStack.Item>
+                            <LegacyStack.Item>
+                                <LegacyStack>
                                     <Checkbox
                                         label="Select all"
                                         checked={state.all_week_days_select}
@@ -179,9 +179,9 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                                         }
                                     />
                                     {weekDaysMarkup()}
-                                </Stack>
-                            </Stack.Item>
-                        </Stack>
+                                </LegacyStack>
+                            </LegacyStack.Item>
+                        </LegacyStack>
                     </FormLayout>
                 </Card.Section>
             </Layout.AnnotatedSection>

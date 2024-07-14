@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
     Card,
-    Stack,
+    LegacyStack,
     FormLayout,
     Button,
     DataTable,
@@ -189,7 +189,7 @@ const ShippingRules = () => {
             <Card>
                 <Card.Section>
                     <FormLayout>
-                        <Stack distribution="trailing">
+                        <LegacyStack distribution="trailing">
                             <Button
                                 primary
                                 onClick={() => {
@@ -204,7 +204,7 @@ const ShippingRules = () => {
                             >
                                 Add Rule
                             </Button>
-                        </Stack>
+                        </LegacyStack>
 
                         <AddShippingRule
                             shippingRuleState={shippingRuleState}

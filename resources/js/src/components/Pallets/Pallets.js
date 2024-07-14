@@ -2,15 +2,15 @@ import { useCallback, useEffect, useState } from "react";
 import {
     Card,
     Checkbox,
-    Stack,
+    LegacyStack,
     TextField,
     FormLayout,
     Button,
-    TextStyle,
     DataTable,
     Loading,
     Page,
     DisplayText,
+    Text,
 } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "../../Actions/Locations";
 import { useDispatch, useSelector } from "react-redux";
@@ -315,9 +315,9 @@ const Pallets = () => {
                                 handleStateChange("status", !val ? 0 : 1);
                             }}
                         />
-                        <Stack>
-                            <Stack.Item>Current usage:</Stack.Item>
-                            <Stack.Item>
+                        <LegacyStack>
+                            <LegacyStack.Item>Current usage:</LegacyStack.Item>
+                            <LegacyStack.Item>
                                 $
                                 {Number(
                                     palletSettings?.capped_amount_balance_used
@@ -326,22 +326,22 @@ const Pallets = () => {
                                 {Number(palletSettings?.capped_amount)?.toFixed(
                                     2
                                 )}
-                            </Stack.Item>
-                            <Stack.Item>
+                            </LegacyStack.Item>
+                            <LegacyStack.Item>
                                 (
                                 {Number(
                                     palletSettings?.percentage_of_usage
                                 )?.toFixed(2)}
                                 %)
-                            </Stack.Item>
-                        </Stack>
+                            </LegacyStack.Item>
+                        </LegacyStack>
 
-                        <Stack distribution="leading" alignment="center">
-                            <Stack.Item>Capped amount:</Stack.Item>
-                            <Stack.Item>
-                                <Stack alignment="center">
-                                    <Stack.Item>$</Stack.Item>
-                                    <Stack.Item>
+                        <LegacyStack distribution="leading" alignment="center">
+                            <LegacyStack.Item>Capped amount:</LegacyStack.Item>
+                            <LegacyStack.Item>
+                                <LegacyStack alignment="center">
+                                    <LegacyStack.Item>$</LegacyStack.Item>
+                                    <LegacyStack.Item>
                                         <TextField
                                             type="text"
                                             label=""
@@ -362,22 +362,24 @@ const Pallets = () => {
                                             }}
                                             readOnly={capAmoReadOnly}
                                         />
-                                    </Stack.Item>
-                                    <Stack.Item>
+                                    </LegacyStack.Item>
+                                    <LegacyStack.Item>
                                         <TextStyle variation="subdued">
                                             Cost:{" "}
                                             {palletSettings?.usage_charge_desc}
                                         </TextStyle>
-                                    </Stack.Item>
-                                </Stack>
-                            </Stack.Item>
-                        </Stack>
+                                    </LegacyStack.Item>
+                                </LegacyStack>
+                            </LegacyStack.Item>
+                        </LegacyStack>
 
-                        <Stack distribution="leading" alignment="center">
-                            <Stack.Item>Notification email address:</Stack.Item>
-                            <Stack.Item>
-                                <Stack alignment="center">
-                                    <Stack.Item>
+                        <LegacyStack distribution="leading" alignment="center">
+                            <LegacyStack.Item>
+                                Notification email address:
+                            </LegacyStack.Item>
+                            <LegacyStack.Item>
+                                <LegacyStack alignment="center">
+                                    <LegacyStack.Item>
                                         <TextField
                                             type="email"
                                             label=""
@@ -392,8 +394,8 @@ const Pallets = () => {
                                                 )
                                             }
                                         />
-                                    </Stack.Item>
-                                    <Stack.Item>
+                                    </LegacyStack.Item>
+                                    <LegacyStack.Item>
                                         <TextStyle variation="subdued">
                                             To notify when{" "}
                                             {
@@ -402,12 +404,12 @@ const Pallets = () => {
                                             % of the capped amount has been
                                             used.
                                         </TextStyle>
-                                    </Stack.Item>
-                                </Stack>
-                            </Stack.Item>
-                        </Stack>
+                                    </LegacyStack.Item>
+                                </LegacyStack>
+                            </LegacyStack.Item>
+                        </LegacyStack>
 
-                        <Stack distribution="trailing" alignment="center">
+                        <LegacyStack distribution="trailing" alignment="center">
                             <Button
                                 primary
                                 loading={
@@ -422,13 +424,13 @@ const Pallets = () => {
                             >
                                 Save
                             </Button>
-                        </Stack>
+                        </LegacyStack>
                     </FormLayout>
                 </Card.Section>
 
                 <Card.Section>
                     <FormLayout>
-                        <Stack distribution="trailing">
+                        <LegacyStack distribution="trailing">
                             <Button
                                 primary
                                 onClick={() => {
@@ -440,7 +442,7 @@ const Pallets = () => {
                             >
                                 Add Pallet
                             </Button>
-                        </Stack>
+                        </LegacyStack>
 
                         <AddPallet
                             boxState={boxState}
@@ -460,31 +462,29 @@ const Pallets = () => {
                 {/* Section for pallet packaging multi poducts */}
                 <Card.Section>
                     <FormLayout>
-                        <DisplayText size="small">
-                            <TextStyle variation="strong">
-                                Items that ship as multiple handling units
-                            </TextStyle>
-                        </DisplayText>
-                        <TextStyle>
+                        <Text variant="headingLg" as="p" fontWeight="bold">
+                            Items that ship as multiple handling units
+                        </Text>
+                        <Text variant="headingLg" as="p">
                             In order for an item to appear below, it must have
                             the{" "}
                             <i>This item ships as multiple handling units</i>{" "}
                             setting enabled on its Product {">"} More Actions{" "}
                             {">"} Real Time Shipping Quotes {">"} Pallet
                             properties
-                        </TextStyle>
+                        </Text>
 
                         {productPallets.map((pp) => (
                             <>
-                                <Stack alignment="center">
+                                <LegacyStack alignment="center">
                                     <strong>Title: </strong>
                                     <p>{pp.name ?? ""}</p>
-                                </Stack>
-                                <Stack alignment="center">
+                                </LegacyStack>
+                                <LegacyStack alignment="center">
                                     <strong>SKU: </strong>
                                     <p>{pp.sku ?? ""}</p>
-                                </Stack>
-                                <Stack distribution="trailing">
+                                </LegacyStack>
+                                <LegacyStack distribution="trailing">
                                     <Button
                                         size="micro"
                                         primary
@@ -507,7 +507,7 @@ const Pallets = () => {
                                     >
                                         Add a handling unit
                                     </Button>
-                                </Stack>
+                                </LegacyStack>
 
                                 {pp?.boxes?.length > 0 && (
                                     <DataTable

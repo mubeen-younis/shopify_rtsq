@@ -1,5 +1,5 @@
 import React from "react";
-import { Page, Card, DisplayText } from "@shopify/polaris";
+import { Page, Card, Text } from "@shopify/polaris";
 
 class ErrorBoundary extends React.Component {
     constructor(props) {
@@ -29,9 +29,9 @@ class ErrorBoundary extends React.Component {
                 <Page>
                     <Card sectioned>
                         <div style={{ textAlign: "center" }}>
-                            <DisplayText size="medium">
+                            <Text variant="headingXl" as="p">
                                 Something went wrong.
-                            </DisplayText>
+                            </Text>
                         </div>
                     </Card>
                 </Page>

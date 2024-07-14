@@ -6,7 +6,7 @@ import {
     FormLayout,
     Layout,
     RadioButton,
-    Stack,
+    LegacyStack,
     TextContainer,
     TextField,
 } from "@shopify/polaris";
@@ -112,7 +112,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
             <>
                 <Card.Section>
                     <FormLayout>
-                        <Stack vertical>
+                        <LegacyStack vertical>
                             <AnimateHeight
                                 height={
                                     !boxSizeStatus &&
@@ -144,9 +144,9 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 Package Quotes API has been enabled for the
                                 corresponding shipping zone.
                             </p>
-                        </Stack>
+                        </LegacyStack>
 
-                        <Stack distribution="equalSpacing">
+                        <LegacyStack distribution="equalSpacing">
                             <DomesticServices
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
@@ -160,7 +160,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
                             />
-                        </Stack>
+                        </LegacyStack>
                     </FormLayout>
                 </Card.Section>
 

@@ -1,17 +1,32 @@
 import { Navigation } from "@shopify/polaris";
+// import {
+//     BlogMajor,
+//     CircleDownMajor,
+//     AttachmentMajor,
+//     NoteMajor,
+//     PackageMajor,
+//     SettingsMajor,
+//     ShipmentMajor,
+//     UpdateInventoryMajor,
+//     InventoryMajor,
+//     DomainNewMajor,
+//     AddProductMajor,
+//     AppExtensionMinor,
+//     CartMajor,
+// } from "@shopify/polaris-icons";
 import {
-    BlogMajor,
-    CircleDownMajor,
+    ArticleMajor as BlogMajor,
+    ArrowDownCircleMajor as CircleDownMajor,
     AttachmentMajor,
     NoteMajor,
     PackageMajor,
     SettingsMajor,
     ShipmentMajor,
-    UpdateInventoryMajor,
-    InventoryMajor,
-    DomainNewMajor,
+    RefreshMajor as UpdateInventoryMajor,
+    ProductsMajor as InventoryMajor,
+    GlobeMajor as DomainNewMajor,
     AddProductMajor,
-    AppExtensionMinor,
+    ExtensionMinor as AppExtensionMinor,
     CartMajor,
 } from "@shopify/polaris-icons";
 import { useCallback, useEffect, useState } from "react";

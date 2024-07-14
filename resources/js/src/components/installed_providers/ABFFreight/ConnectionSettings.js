@@ -8,7 +8,7 @@ import {
     Button,
     Thumbnail,
     Spinner,
-    Stack,
+    LegacyStack,
     RadioButton,
     Label,
 } from "@shopify/polaris";
@@ -111,7 +111,7 @@ function ConnectionSettinngs() {
                         requiredIndicator
                     />
 
-                    <Stack vertical>
+                    <LegacyStack vertical>
                         <Label>Request LTL freight quotes as</Label>
                         <RadioButton
                             label="shipper"
@@ -139,9 +139,9 @@ function ConnectionSettinngs() {
                                 })
                             }
                         />
-                    </Stack>
+                    </LegacyStack>
 
-                    <Stack vertical>
+                    <LegacyStack vertical>
                         <Label>ABF rates my freight on weight,</Label>
                         <RadioButton
                             label="and freight class."
@@ -174,7 +174,7 @@ function ConnectionSettinngs() {
                                 your account.
                             </p>
                         )}
-                    </Stack>
+                    </LegacyStack>
 
                     <FormLayout.Group>
                         <div style={CONNECTION_BUTTONS_STYLE}>

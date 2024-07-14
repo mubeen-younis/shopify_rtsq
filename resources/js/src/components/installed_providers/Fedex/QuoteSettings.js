@@ -6,7 +6,7 @@ import {
     Checkbox,
     RadioButton,
     Card,
-    Stack,
+    LegacyStack,
 } from "@shopify/polaris";
 import LiftGate from "./../../../components/LiftGate";
 import HoldAtTerminal from "./../../../components/HoldAtTerminal";

@@ -1,8 +1,7 @@
 import { useCallback, useState } from "react";
 import {
-    TextStyle,
     Card,
-    Stack,
+    LegacyStack,
     Button,
     Loading,
     ResourceList,
@@ -59,7 +58,7 @@ const Carriers = ({ slug, id }) => {
             />
 
             <Card.Section>
-                <Stack distribution="trailing">
+                <LegacyStack distribution="trailing">
                     <Button
                         primary
                         onClick={onSubmit}
@@ -68,7 +67,7 @@ const Carriers = ({ slug, id }) => {
                     >
                         Save
                     </Button>
-                </Stack>
+                </LegacyStack>
             </Card.Section>
         </>
     ) : (
@@ -101,8 +100,8 @@ function renderItem(item) {
             id={id}
             accessibilityLabel={`View details for ${carrier_name}`}
         >
-            <Stack distribution="equalSpacing" alignment="center">
-                <Stack.Item fill>
+            <LegacyStack distribution="equalSpacing" alignment="center">
+                <LegacyStack.Item fill>
                     <h3>
                         {/* <Tooltip
 							content={
@@ -119,15 +118,15 @@ function renderItem(item) {
 						</Tooltip> */}
                         <TextStyle variation="strong">{carrier_name}</TextStyle>
                     </h3>
-                </Stack.Item>
-                <Stack.Item>
+                </LegacyStack.Item>
+                <LegacyStack.Item>
                     <img
                         src={`/carrier_logos/${image_src}`}
                         alt={carrier_name}
                         style={setImageSize()}
                     />
-                </Stack.Item>
-            </Stack>
+                </LegacyStack.Item>
+            </LegacyStack>
         </ResourceItem>
     );
 }

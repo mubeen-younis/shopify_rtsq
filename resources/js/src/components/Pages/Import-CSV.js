@@ -10,8 +10,7 @@ import {
     List,
     Page,
     PageActions,
-    Stack,
-    TextStyle,
+    LegacyStack,
     Thumbnail,
     TextContainer,
     Button,
@@ -19,6 +18,7 @@ import {
     Modal,
     Icon,
     Loading,
+    Text,
 } from "@shopify/polaris";
 import { NoteMinor, ClipboardMinor } from "@shopify/polaris-icons";
 import ModalWrapper from "./../../utils/ModalComponent";
@@ -126,9 +126,9 @@ function ImportCsv() {
 
     const fileUpload = !files.length && <DropZone.FileUpload />;
     const uploadedFiles = files.length > 0 && (
-        <Stack vertical>
+        <LegacyStack vertical>
             {files.map((file, index) => (
-                <Stack alignment="center" key={index}>
+                <LegacyStack alignment="center" key={index}>
                     <Thumbnail
                         size="large"
                         alt={file.name}
@@ -137,9 +137,9 @@ function ImportCsv() {
                     <div>
                         {file.name} <Caption>{file.size} bytes</Caption>
                     </div>
-                </Stack>
+                </LegacyStack>
             ))}
-        </Stack>
+        </LegacyStack>
     );
 
     const getTokenText = () => {
@@ -224,9 +224,9 @@ function ImportCsv() {
         <Page title={`Import CSV - Step ${csv_data ? 2 : 1}`}>
             <ModalWrapper title="Email for CSV file" type="EMAIL_MODAL">
                 <Modal.Section>
-                    <Stack vertical>
-                        <Stack.Item></Stack.Item>
-                        <Stack.Item fill>
+                    <LegacyStack vertical>
+                        <LegacyStack.Item></LegacyStack.Item>
+                        <LegacyStack.Item fill>
                             <Form onSubmit={sendEmail}>
                                 <TextField
                                     label="Email Address"
@@ -251,8 +251,8 @@ function ImportCsv() {
                                     }
                                 />
                             </Form>
-                        </Stack.Item>
-                    </Stack>
+                        </LegacyStack.Item>
+                    </LegacyStack>
                 </Modal.Section>
             </ModalWrapper>
 
@@ -346,7 +346,9 @@ function ImportCsv() {
                                     </FormLayout.Group>
 
                                     <FormLayout.Group>
-                                        <Heading>Heading</Heading>
+                                        <Text variant="headingMd" as="h2">
+                                            Heading
+                                        </Text>
                                         <Checkbox
                                             label={
                                                 <TextStyle variation="strong">

@@ -3,7 +3,7 @@ import {
     Card,
     FormLayout,
     Layout,
-    Stack,
+    LegacyStack,
     TextField,
     RadioButton,
 } from "@shopify/polaris";
@@ -51,7 +51,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
             <>
                 <Card.Section>
                     <FormLayout>
-                        <Stack vertical>
+                        <LegacyStack vertical>
                             <h3>
                                 <b>Canada Post Services</b>
                             </h3>
@@ -62,9 +62,9 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 app is enabled for the corresponding shipping
                                 zone.
                             </p>
-                        </Stack>
+                        </LegacyStack>
 
-                        <Stack distribution="equalSpacing">
+                        <LegacyStack distribution="equalSpacing">
                             <DomesticServices
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
@@ -77,7 +77,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
                             />
-                        </Stack>
+                        </LegacyStack>
                     </FormLayout>
                 </Card.Section>
 

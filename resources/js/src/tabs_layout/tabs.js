@@ -3,7 +3,7 @@ import { Tabs, Page, Card } from "@shopify/polaris";
 import QuoteSettings from "../components/QuoteSettings";
 import Carriers from "../components/Carriers";
 import slugs from "../Constants/constants";
-import "@shopify/polaris/dist/styles.css";
+import "@shopify/polaris/build/esm/styles.css";
 
 function TabsLayout({ slug, id }) {
     const [selected, setSelected] = useState(0);
