@@ -1,6 +1,6 @@
 import { useEffect, useCallback, memo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Page, List, Card, Button, Loading } from "@shopify/polaris";
+import { Page, List, LegacyCard, Button, Loading } from "@shopify/polaris";
 import { getPlans, chargePlan } from "../../Actions/Actions";
 import PageSkeleton from "../../components/PageSkeleton";
 import "@shopify/polaris/build/esm/styles.css";
@@ -42,7 +42,8 @@ function Plans() {
                             </div>
 
                             <Button
-                                primary
+                                variant="primary"
+                                tone="success"
                                 fullWidth
                                 onClick={() => {
                                     setLoaderId(plan.id);
