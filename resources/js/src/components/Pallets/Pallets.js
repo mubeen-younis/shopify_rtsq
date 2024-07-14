@@ -9,7 +9,6 @@ import {
     DataTable,
     Loading,
     Page,
-    DisplayText,
     Text,
 } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "../../Actions/Locations";
@@ -305,8 +304,8 @@ const Pallets = () => {
 
     return palletSettings && pallets ? (
         <Page>
-            <Card>
-                <Card.Section>
+            <LegacyCard>
+                <LegacyCard.Section>
                     <FormLayout>
                         <Checkbox
                             label="Enable"
@@ -364,10 +363,10 @@ const Pallets = () => {
                                         />
                                     </LegacyStack.Item>
                                     <LegacyStack.Item>
-                                        <TextStyle variation="subdued">
+                                        <Text as="span" color="subdued">
                                             Cost:{" "}
                                             {palletSettings?.usage_charge_desc}
-                                        </TextStyle>
+                                        </Text>
                                     </LegacyStack.Item>
                                 </LegacyStack>
                             </LegacyStack.Item>
@@ -396,14 +395,14 @@ const Pallets = () => {
                                         />
                                     </LegacyStack.Item>
                                     <LegacyStack.Item>
-                                        <TextStyle variation="subdued">
+                                        <Text as="span" color="subdued">
                                             To notify when{" "}
                                             {
                                                 palletSettings?.notify_on_cap_amount_perc_usage
                                             }
                                             % of the capped amount has been
                                             used.
-                                        </TextStyle>
+                                        </Text>
                                     </LegacyStack.Item>
                                 </LegacyStack>
                             </LegacyStack.Item>
@@ -426,9 +425,9 @@ const Pallets = () => {
                             </Button>
                         </LegacyStack>
                     </FormLayout>
-                </Card.Section>
+                </LegacyCard.Section>
 
-                <Card.Section>
+                <LegacyCard.Section>
                     <FormLayout>
                         <LegacyStack distribution="trailing">
                             <Button
@@ -457,10 +456,10 @@ const Pallets = () => {
                             />
                         )}
                     </FormLayout>
-                </Card.Section>
+                </LegacyCard.Section>
 
                 {/* Section for pallet packaging multi poducts */}
-                <Card.Section>
+                <LegacyCard.Section>
                     <FormLayout>
                         <Text variant="headingLg" as="p" fontWeight="bold">
                             Items that ship as multiple handling units
@@ -541,8 +540,8 @@ const Pallets = () => {
                             </>
                         ))}
                     </FormLayout>
-                </Card.Section>
-            </Card>
+                </LegacyCard.Section>
+            </LegacyCard>
         </Page>
     ) : (
         <PageSkeleton>

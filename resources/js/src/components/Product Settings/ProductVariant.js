@@ -3,7 +3,6 @@ import {
     Card,
     FormLayout,
     LegacyStack,
-    DisplayText,
     Select,
     Checkbox,
     Button,
@@ -45,8 +44,8 @@ function VariantComponent({
     );
 
     return (
-        <Card>
-            <Card.Section>
+        <LegacyCard>
+            <LegacyCard.Section>
                 {index === 0 && (
                     <FormLayout.Group>
                         <LegacyStack distribution="center">
@@ -145,9 +144,9 @@ function VariantComponent({
                         )}
                     </LegacyStack>
                 </FormLayout.Group>
-            </Card.Section>
+            </LegacyCard.Section>
 
-            <Card.Section>
+            <LegacyCard.Section>
                 <FormLayout.Group condensed>
                     <TextField
                         type="number"
@@ -364,8 +363,8 @@ function VariantComponent({
                         </LegacyStack>
                     </FormLayout.Group>
                 )}
-            </Card.Section>
-        </Card>
+            </LegacyCard.Section>
+        </LegacyCard>
     );
 }
 

@@ -4,7 +4,6 @@ import {
     Card,
     Spinner,
     LegacyStack,
-    DisplayText,
     Button,
     Text,
 } from "@shopify/polaris";
@@ -61,7 +60,9 @@ const BoxPackaging = () => {
                     </LegacyStack.Item>
                     <LegacyStack vertical>
                         <LegacyStack.Item>
-                            <TextStyle variation="strong">Steps</TextStyle>
+                            <Text as="span" fontWeight="semibold">
+                                Steps
+                            </Text>
                         </LegacyStack.Item>
 
                         <LegacyStack>
@@ -91,7 +92,9 @@ const BoxPackaging = () => {
         for (const pd of state.packaging_data) {
             if (pd.packed) {
                 markup.push(
-                    <TextStyle variation="strong">Packed Items</TextStyle>,
+                    <Text as="span" fontWeight="semibold">
+                        Packed Items
+                    </Text>,
                     <br />,
                     <br />
                 );
@@ -124,10 +127,10 @@ const BoxPackaging = () => {
                 );
 
                 markup.push(
-                    <TextStyle variation="strong">
+                    <Text as="span" fontWeight="semibold">
                         These items were quoted as shipping as their own
                         package.
-                    </TextStyle>,
+                    </Text>,
                     <br />,
                     <br />,
                     unpackedMarkup,
@@ -154,9 +157,9 @@ const BoxPackaging = () => {
                 );
 
                 markup.push(
-                    <TextStyle variation="strong">
+                    <Text as="span" fontWeight="semibold">
                         These items were quoted as weight based.
-                    </TextStyle>,
+                    </Text>,
                     <br />,
                     <br />,
                     weightBasedMarkup,
@@ -190,7 +193,9 @@ const BoxPackaging = () => {
                     </LegacyStack.Item>
                     <LegacyStack vertical>
                         <LegacyStack.Item>
-                            <TextStyle variation="strong">Steps</TextStyle>
+                            <Text as="span" fontWeight="semibold">
+                                Steps
+                            </Text>
                         </LegacyStack.Item>
 
                         <LegacyStack>
@@ -219,7 +224,9 @@ const BoxPackaging = () => {
         for (const pd of state.pallet_packaging_data) {
             if (pd.packed) {
                 markup.push(
-                    <TextStyle variation="strong">Packed Items</TextStyle>,
+                    <Text as="span" fontWeight="semibold">
+                        Packed Items
+                    </Text>,
                     <br />,
                     <br />
                 );
@@ -254,9 +261,9 @@ const BoxPackaging = () => {
                 );
 
                 markup.push(
-                    <TextStyle variation="strong">
+                    <Text as="span" fontWeight="semibold">
                         This item ships as its own handling unit.
-                    </TextStyle>,
+                    </Text>,
                     <br />,
                     <br />,
                     unpackedMarkup,
@@ -283,9 +290,9 @@ const BoxPackaging = () => {
                 );
 
                 markup.push(
-                    <TextStyle variation="strong">
+                    <Text as="span" fontWeight="semibold">
                         These items were quoted as weight based.
-                    </TextStyle>,
+                    </Text>,
                     <br />,
                     <br />,
                     weightBasedMarkup,
@@ -331,20 +338,24 @@ const BoxPackaging = () => {
             }}
         >
             {state?.packaging_data.length !== 0 && (
-                <Card itle="Sbs Packaging" sectioned>
-                    <Card.Section>{boxPackagingMarkup()}</Card.Section>
-                </Card>
+                <LegacyCard itle="Sbs Packaging" sectioned>
+                    <LegacyCard.Section>
+                        {boxPackagingMarkup()}
+                    </LegacyCard.Section>
+                </LegacyCard>
             )}
             {state?.pallet_packaging_data.length !== 0 && (
-                <Card title="Pallet Packaging" sectioned>
-                    <Card.Section>{palletPackagingMarkup()}</Card.Section>
-                </Card>
+                <LegacyCard title="Pallet Packaging" sectioned>
+                    <LegacyCard.Section>
+                        {palletPackagingMarkup()}
+                    </LegacyCard.Section>
+                </LegacyCard>
             )}
         </Page>
     ) : (
         <Page>
-            <Card>
-                <Card.Section>
+            <LegacyCard>
+                <LegacyCard.Section>
                     {error.status && error.text.length ? (
                         <Text variant="headingXl" as="p">
                             {error.text}
@@ -354,8 +365,8 @@ const BoxPackaging = () => {
                             <Spinner size="large" />
                         </div>
                     )}
-                </Card.Section>
-            </Card>
+                </LegacyCard.Section>
+            </LegacyCard>
         </Page>
     );
 };

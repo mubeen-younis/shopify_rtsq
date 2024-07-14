@@ -58,7 +58,7 @@ export function DisplayLocations({
                 </Button>
             }
         >
-            <Card>
+            <LegacyCard>
                 {data?.length > 0 ? (
                     <ResourceList
                         resourceName={{
@@ -173,7 +173,7 @@ export function DisplayLocations({
                         </p>
                     </EmptyState>
                 )}
-            </Card>
+            </LegacyCard>
         </Page>
     );
 }

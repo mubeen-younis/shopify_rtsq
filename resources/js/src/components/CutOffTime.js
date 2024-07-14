@@ -65,7 +65,7 @@ const CutOffTime = ({ state, handleChange, setQuoteSettingsState }) => {
 
     return (
         <Layout.AnnotatedSection title="Cut off time & ship date offset">
-            <Card.Section>
+            <LegacyCard.Section>
                 <FormLayout>
                     <TextField
                         label="Order cut off time"
@@ -120,7 +120,7 @@ const CutOffTime = ({ state, handleChange, setQuoteSettingsState }) => {
                         </LegacyStack.Item>
                     </LegacyStack>
                 </FormLayout>
-            </Card.Section>
+            </LegacyCard.Section>
         </Layout.AnnotatedSection>
     );
 };

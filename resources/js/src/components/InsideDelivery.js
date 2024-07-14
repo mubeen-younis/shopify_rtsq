@@ -16,7 +16,7 @@ const InsideDelivery = ({ handleChange, state }) => {
                 </>
             }
         >
-            <Card.Section>
+            <LegacyCard.Section>
                 <FormLayout>
                     <Checkbox
                         label="Offer inside delivery as an option"
@@ -26,7 +26,7 @@ const InsideDelivery = ({ handleChange, state }) => {
                         }}
                     />
                 </FormLayout>
-            </Card.Section>
+            </LegacyCard.Section>
         </Layout.AnnotatedSection>
     );
 };

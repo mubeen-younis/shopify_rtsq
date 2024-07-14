@@ -15,19 +15,19 @@ import { Navigation } from "@shopify/polaris";
 //     CartMajor,
 // } from "@shopify/polaris-icons";
 import {
-    ArticleMajor as BlogMajor,
-    ArrowDownCircleMajor as CircleDownMajor,
-    AttachmentMajor,
-    NoteMajor,
-    PackageMajor,
-    SettingsMajor,
-    ShipmentMajor,
-    RefreshMajor as UpdateInventoryMajor,
-    ProductsMajor as InventoryMajor,
-    GlobeMajor as DomainNewMajor,
-    AddProductMajor,
-    ExtensionMinor as AppExtensionMinor,
-    CartMajor,
+    BlogIcon as BlogMajor,
+    CircleDownIcon as CircleDownMajor,
+    AttachmentIcon as AttachmentMajor,
+    NoteIcon as NoteMajor,
+    PackageFilledIcon as PackageMajor,
+    SettingsIcon as SettingsMajor,
+    DeliveryFilledIcon as ShipmentMajor,
+    InventoryUpdatedIcon as UpdateInventoryMajor,
+    InventoryFilledIcon as InventoryMajor,
+    DomainNewIcon as DomainNewMajor,
+    ProductFilledIcon as AddProductMajor,
+    AppExtensionIcon as AppExtensionMinor,
+    CartIcon as CartMajor,
 } from "@shopify/polaris-icons";
 import { useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";

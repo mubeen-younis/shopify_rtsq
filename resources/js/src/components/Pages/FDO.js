@@ -121,8 +121,8 @@ const FDO = () => {
 
     return fdoConnectivityState !== null ? (
         <Page title="Connect to FreightDesk Online">
-            <Card>
-                <Card.Section>
+            <LegacyCard>
+                <LegacyCard.Section>
                     <p>
                         FreightDesk Online{" "}
                         <a
@@ -306,8 +306,8 @@ const FDO = () => {
                             </LegacyStack>
                         </Fragment>
                     )}
-                </Card.Section>
-            </Card>
+                </LegacyCard.Section>
+            </LegacyCard>
         </Page>
     ) : (
         <PageSkeleton>

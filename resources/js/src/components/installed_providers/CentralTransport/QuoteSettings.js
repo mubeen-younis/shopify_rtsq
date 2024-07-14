@@ -84,7 +84,7 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
     return (
         <>
             <Layout.AnnotatedSection title="Delivery estimate options">
-                <Card.Section>
+                <LegacyCard.Section>
                     <FormLayout>
                         <RadioButton
                             label="Don't display delivery estimates"
@@ -120,11 +120,11 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             }
                         />
                     </FormLayout>
-                </Card.Section>
+                </LegacyCard.Section>
             </Layout.AnnotatedSection>
 
             <Layout.AnnotatedSection title="Cut off time & ship date offset">
-                <Card.Section>
+                <LegacyCard.Section>
                     <FormLayout>
                         <TextField
                             label="Order cut off time"
@@ -183,7 +183,7 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             </LegacyStack.Item>
                         </LegacyStack>
                     </FormLayout>
-                </Card.Section>
+                </LegacyCard.Section>
             </Layout.AnnotatedSection>
 
             <LiftGate state={state} handleChange={handleChange} />

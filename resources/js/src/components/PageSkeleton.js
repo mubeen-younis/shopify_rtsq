@@ -1,50 +1,50 @@
 import {
-	Card,
-	Layout,
-	SkeletonBodyText,
-	SkeletonDisplayText,
-	SkeletonPage,
-	TextContainer,
-} from '@shopify/polaris'
+    Card,
+    Layout,
+    SkeletonBodyText,
+    SkeletonText,
+    SkeletonPage,
+    TextContainer,
+} from "@shopify/polaris";
 
 const PageSkeleton = ({ children, small = false }) => (
-	<SkeletonPage primaryAction secondaryActions={2}>
-		{children ?? null}
-		<Layout>
-			<Layout.Section>
-				<Card sectioned>
-					<SkeletonBodyText />
-				</Card>
-				<Card sectioned>
-					<TextContainer>
-						<SkeletonDisplayText size='small' />
-						<SkeletonBodyText />
-					</TextContainer>
-				</Card>
-				<Card sectioned>
-					<TextContainer>
-						<SkeletonDisplayText size='small' />
-						<SkeletonBodyText />
-					</TextContainer>
-				</Card>
-			</Layout.Section>
-			{!small && (
-				<Layout.Section secondary>
-					<Card>
-						<Card.Section>
-							<TextContainer>
-								<SkeletonDisplayText size='small' />
-								<SkeletonBodyText lines={2} />
-							</TextContainer>
-						</Card.Section>
-						<Card.Section>
-							<SkeletonBodyText lines={1} />
-						</Card.Section>
-					</Card>
-				</Layout.Section>
-			)}
-		</Layout>
-	</SkeletonPage>
-)
+    <SkeletonPage primaryAction secondaryActions={2}>
+        {children ?? null}
+        <Layout>
+            <Layout.Section>
+                <LegacyCard sectioned>
+                    <SkeletonBodyText />
+                </LegacyCard>
+                <LegacyCard sectioned>
+                    <TextContainer>
+                        <SkeletonBodyText size="small" />
+                        <SkeletonBodyText />
+                    </TextContainer>
+                </LegacyCard>
+                <LegacyCard sectioned>
+                    <TextContainer>
+                        <SkeletonBodyText size="small" />
+                        <SkeletonBodyText />
+                    </TextContainer>
+                </LegacyCard>
+            </Layout.Section>
+            {!small && (
+                <Layout.Section secondary>
+                    <LegacyCard>
+                        <LegacyCard.Section>
+                            <TextContainer>
+                                <SkeletonBodyText size="small" />
+                                <SkeletonBodyText lines={2} />
+                            </TextContainer>
+                        </LegacyCard.Section>
+                        <LegacyCard.Section>
+                            <SkeletonBodyText lines={1} />
+                        </LegacyCard.Section>
+                    </LegacyCard>
+                </Layout.Section>
+            )}
+        </Layout>
+    </SkeletonPage>
+);
 
-export default PageSkeleton
+export default PageSkeleton;

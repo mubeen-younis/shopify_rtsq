@@ -107,7 +107,7 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                 title="Quote service options"
                 description={<p></p>}
             >
-                <Card.Section>
+                <LegacyCard.Section>
                     <FormLayout>
                         <Checkbox
                             label="Select all"
@@ -162,7 +162,7 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             }}
                         />
                     </FormLayout>
-                </Card.Section>
+                </LegacyCard.Section>
             </Layout.AnnotatedSection>
 
             <DeliveryEstimateOptions
@@ -177,7 +177,7 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
             />
 
             <Layout.AnnotatedSection title="Pallet rates">
-                <Card.Section>
+                <LegacyCard.Section>
                     <FormLayout>
                         <Select
                             label="I have pallet rates for the following pallet size"
@@ -205,7 +205,7 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             }}
                         />
                     </FormLayout>
-                </Card.Section>
+                </LegacyCard.Section>
             </Layout.AnnotatedSection>
 
             <LiftGate state={state} handleChange={handleChange} />
@@ -223,7 +223,7 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                     </>
                 }
             >
-                <Card.Section>
+                <LegacyCard.Section>
                     <FormLayout>
                         <Checkbox
                             label="Offer inside delivery as an option"
@@ -236,10 +236,10 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             }}
                         />
                     </FormLayout>
-                </Card.Section>
+                </LegacyCard.Section>
             </Layout.AnnotatedSection>
             <Layout.AnnotatedSection title="Hold at terminal">
-                <Card.Section>
+                <LegacyCard.Section>
                     <FormLayout>
                         <Checkbox
                             label="Standard Service"
@@ -366,7 +366,7 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             />
                         </div>
                     </FormLayout>
-                </Card.Section>
+                </LegacyCard.Section>
             </Layout.AnnotatedSection>
         </>
     );

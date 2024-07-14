@@ -75,7 +75,7 @@ function Support() {
                             content: "404-369-0680x2",
                         }}
                     ></CalloutCard>
-                    <Card sectioned title="Email support">
+                    <LegacyCard sectioned title="Email support">
                         <Form noValidate onSubmit={sendSupportMail}>
                             <FormLayout>
                                 <FormLayout.Group>
@@ -137,11 +137,11 @@ function Support() {
                                 </FormLayout.Group>
                             </FormLayout>
                         </Form>
-                    </Card>
+                    </LegacyCard>
                 </div>
                 <div className={"col-xl-4"}>
-                    <Card title="Support hours">
-                        <Card.Section>
+                    <LegacyCard title="Support hours">
+                        <LegacyCard.Section>
                             <p>9am - 5pm EST</p>
                             <p className={"mb-3"}>Monday - Friday</p>
                             <p>
@@ -156,8 +156,8 @@ function Support() {
                                 </a>
                             </p>
                             <p>Web: eniture.com</p>
-                        </Card.Section>
-                        <Card.Section>
+                        </LegacyCard.Section>
+                        <LegacyCard.Section>
                             <Button
                                 fullWidth
                                 url="https://eniture.com/eniture-technology-terms-of-use/"
@@ -165,8 +165,8 @@ function Support() {
                             >
                                 End user licenses agreement
                             </Button>
-                        </Card.Section>
-                    </Card>
+                        </LegacyCard.Section>
+                    </LegacyCard>
                 </div>
             </div>
         </Page>

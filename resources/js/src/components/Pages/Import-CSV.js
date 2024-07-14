@@ -1,12 +1,10 @@
 import { memo, useCallback, useEffect, useState } from "react";
 import {
-    Caption,
     Card,
     Checkbox,
     DropZone,
     Form,
     FormLayout,
-    Heading,
     List,
     Page,
     PageActions,
@@ -20,7 +18,10 @@ import {
     Loading,
     Text,
 } from "@shopify/polaris";
-import { NoteMinor, ClipboardMinor } from "@shopify/polaris-icons";
+import {
+    NoteIcon as NoteMinor,
+    ClipboardIcon as ClipboardMinor,
+} from "@shopify/polaris-icons";
 import ModalWrapper from "./../../utils/ModalComponent";
 import { useDispatch, useSelector } from "react-redux";
 import { toggleModalDisplay } from "../../Actions/Locations";
@@ -135,7 +136,10 @@ function ImportCsv() {
                         source={NoteMinor}
                     />
                     <div>
-                        {file.name} <Caption>{file.size} bytes</Caption>
+                        {file.name}{" "}
+                        <Text variant="bodySm" as="p">
+                            {file.size} bytes
+                        </Text>
                     </div>
                 </LegacyStack>
             ))}
@@ -256,14 +260,14 @@ function ImportCsv() {
                 </Modal.Section>
             </ModalWrapper>
 
-            <Card>
+            <LegacyCard>
                 {csv_data ? (
-                    <Card.Section>
+                    <LegacyCard.Section>
                         <CsvFields fields={fields} setFields={setFields} />
-                    </Card.Section>
+                    </LegacyCard.Section>
                 ) : (
                     <>
-                        <Card.Section>
+                        <LegacyCard.Section>
                             <Form onSubmit={handleSubmit}>
                                 <FormLayout>
                                     <FormLayout.Group>
@@ -351,10 +355,13 @@ function ImportCsv() {
                                         </Text>
                                         <Checkbox
                                             label={
-                                                <TextStyle variation="strong">
+                                                <Text
+                                                    as="span"
+                                                    fontWeight="semibold"
+                                                >
                                                     The first row contains
                                                     column headers
-                                                </TextStyle>
+                                                </Text>
                                             }
                                             checked={heading}
                                             onChange={(val) => setHeading(val)}
@@ -386,15 +393,15 @@ function ImportCsv() {
                                     />
                                 </FormLayout>
                             </Form>
-                        </Card.Section>
+                        </LegacyCard.Section>
 
                         {/*  */}
                     </>
                 )}
-            </Card>
+            </LegacyCard>
             {!csv_data && (
-                <Card title="Update product shipping parameters via the API">
-                    <Card.Section
+                <LegacyCard title="Update product shipping parameters via the API">
+                    <LegacyCard.Section
                         title="API tokens allow to authenticate with our application on
                     your behalf"
                     >
@@ -426,8 +433,8 @@ function ImportCsv() {
                                 ) : null}
                             </div>
                         </div>
-                    </Card.Section>
-                </Card>
+                    </LegacyCard.Section>
+                </LegacyCard>
             )}
         </Page>
     );

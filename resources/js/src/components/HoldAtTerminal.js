@@ -13,7 +13,7 @@ const HoldAtTerminal = ({
 }) => {
     return (
         <Layout.AnnotatedSection title="Hold at terminal">
-            <Card.Section>
+            <LegacyCard.Section>
                 <FormLayout>
                     <Checkbox
                         label="Offer hold at terminal as an option"
@@ -46,7 +46,7 @@ const HoldAtTerminal = ({
                         }}
                     />
                 </FormLayout>
-            </Card.Section>
+            </LegacyCard.Section>
         </Layout.AnnotatedSection>
     );
 };

@@ -130,7 +130,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                     </p>
                 }
             >
-                <Card.Section>
+                <LegacyCard.Section>
                     <FormLayout>
                         <Checkbox
                             label="Select all"
@@ -189,7 +189,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                             />
                         </div>
                     </FormLayout>
-                </Card.Section>
+                </LegacyCard.Section>
             </Layout.AnnotatedSection>
 
             <DeliveryEstimateOptions
@@ -205,7 +205,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
             <LiftGate state={state} handleChange={handleChange} />
 
             <Layout.AnnotatedSection title="Hold at terminal">
-                <Card.Section>
+                <LegacyCard.Section>
                     <FormLayout>
                         <Checkbox
                             label="FedEx freight economy"
@@ -291,7 +291,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                             />
                         </div>
                     </FormLayout>
-                </Card.Section>
+                </LegacyCard.Section>
             </Layout.AnnotatedSection>
         </>
     );

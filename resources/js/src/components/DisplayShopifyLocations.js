@@ -21,7 +21,7 @@ export function DisplayShopifyLocations({ title, data, editShopifyLocation }) {
                 "Changes to the warehouse locations must be made in Shopify when using Shopify Locations. You can use the Edit link to enable the options for In-store Pickup and Local Delivery."
             }
         >
-            <Card>
+            <LegacyCard>
                 {data?.length > 0 ? (
                     <ResourceList
                         resourceName={{
@@ -96,7 +96,7 @@ export function DisplayShopifyLocations({ title, data, editShopifyLocation }) {
                         heading={"No Shopify locations to show"}
                     ></EmptyState>
                 )}
-            </Card>
+            </LegacyCard>
         </Page>
     );
 }

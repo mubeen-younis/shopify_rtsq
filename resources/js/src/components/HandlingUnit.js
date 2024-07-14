@@ -25,7 +25,7 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
         ].includes(slug) && (
             <Fragment>
                 <Layout.AnnotatedSection title="Handling unit settings">
-                    <Card.Section>
+                    <LegacyCard.Section>
                         <FormLayout>
                             <TextField
                                 label="Weight of handling unit"
@@ -69,14 +69,14 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
                                 }}
                             />
                         </FormLayout>
-                    </Card.Section>
+                    </LegacyCard.Section>
                 </Layout.AnnotatedSection>
 
                 <Layout.AnnotatedSection
                     title="Handling fee / markup"
                     description={<p>{DESCRIPTIONS.handling_fee}</p>}
                 >
-                    <Card.Section>
+                    <LegacyCard.Section>
                         <FormLayout>
                             <TextField
                                 label="Handling fee / markup"
@@ -93,7 +93,7 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
                                 }}
                             />
                         </FormLayout>
-                    </Card.Section>
+                    </LegacyCard.Section>
                 </Layout.AnnotatedSection>
 
                 {/* Need to add carriers which will support weight threshold */}
@@ -120,7 +120,7 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
                     SLUGS.ROADRUNNER_SLUG,
                 ].includes(slug) && (
                     <Layout.AnnotatedSection title="Weight threshold (lbs)">
-                        <Card.Section>
+                        <LegacyCard.Section>
                             <FormLayout>
                                 <TextField
                                     label="Weight threshold (lbs)"
@@ -161,7 +161,7 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
                                     }}
                                 />
                             </FormLayout>
-                        </Card.Section>
+                        </LegacyCard.Section>
                     </Layout.AnnotatedSection>
                 )}
             </Fragment>

@@ -69,8 +69,8 @@ const RAD = () => {
 
     return radSettings ? (
         <Page title="Address Type Settings">
-            <Card>
-                <Card.Section>
+            <LegacyCard>
+                <LegacyCard.Section>
                     <br />
                     <Checkbox
                         label="Always quote residential delivery"
@@ -178,8 +178,8 @@ const RAD = () => {
                             Save
                         </Button>
                     </LegacyStack>
-                </Card.Section>
-            </Card>
+                </LegacyCard.Section>
+            </LegacyCard>
         </Page>
     ) : (
         <PageSkeleton>

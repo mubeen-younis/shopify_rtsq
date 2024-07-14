@@ -4,7 +4,7 @@ import React from "react";
 const Guaranteed = ({ state, handleChange }) => {
     return (
         <Layout.AnnotatedSection title="Show guaranteed options">
-            <Card.Section>
+            <LegacyCard.Section>
                 <FormLayout>
                     <Checkbox
                         label="Show guaranteed options"
@@ -14,7 +14,7 @@ const Guaranteed = ({ state, handleChange }) => {
                         }}
                     />
                 </FormLayout>
-            </Card.Section>
+            </LegacyCard.Section>
         </Layout.AnnotatedSection>
     );
 };

@@ -49,7 +49,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
     return (
         loadState && (
             <>
-                <Card.Section>
+                <LegacyCard.Section>
                     <FormLayout>
                         <LegacyStack vertical>
                             <h3>
@@ -79,7 +79,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                             />
                         </LegacyStack>
                     </FormLayout>
-                </Card.Section>
+                </LegacyCard.Section>
 
                 <DeliveryEstimateOptions
                     state={state}
@@ -92,7 +92,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                 />
 
                 <Layout.AnnotatedSection title="Hazardous material settings">
-                    <Card.Section>
+                    <LegacyCard.Section>
                         <FormLayout>
                             <TextField
                                 label="Hazardous material fee"
@@ -107,11 +107,11 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 }}
                             />
                         </FormLayout>
-                    </Card.Section>
+                    </LegacyCard.Section>
                 </Layout.AnnotatedSection>
 
                 <Layout.AnnotatedSection title="Other settings">
-                    <Card.Section>
+                    <LegacyCard.Section>
                         <FormLayout>
                             <TextField
                                 label="Handling fee / markup"
@@ -126,7 +126,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 }}
                             />
                         </FormLayout>
-                    </Card.Section>
+                    </LegacyCard.Section>
                 </Layout.AnnotatedSection>
             </>
         )

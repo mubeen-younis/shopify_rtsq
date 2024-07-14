@@ -50,7 +50,7 @@ function Settings(props) {
         loadState && (
             <>
                 <Layout.AnnotatedSection title="Rate tier">
-                    <Card.Section>
+                    <LegacyCard.Section>
                         <FormLayout>
                             <Select
                                 options={[
@@ -75,9 +75,9 @@ function Settings(props) {
                                 }
                             />
                         </FormLayout>
-                    </Card.Section>
+                    </LegacyCard.Section>
                 </Layout.AnnotatedSection>
-                <Card.Section>
+                <LegacyCard.Section>
                     <FormLayout>
                         <LegacyStack vertical>
                             <h3>
@@ -110,10 +110,10 @@ function Settings(props) {
                             </i>
                         </h4>
                     </FormLayout>
-                </Card.Section>
+                </LegacyCard.Section>
 
                 <Layout.AnnotatedSection title="Other settings">
-                    <Card.Section>
+                    <LegacyCard.Section>
                         <FormLayout>
                             <TextField
                                 label="Handling fee / markup"
@@ -128,7 +128,7 @@ function Settings(props) {
                                 }}
                             />
                         </FormLayout>
-                    </Card.Section>
+                    </LegacyCard.Section>
                 </Layout.AnnotatedSection>
             </>
         )

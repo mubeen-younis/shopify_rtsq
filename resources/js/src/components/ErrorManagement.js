@@ -4,7 +4,7 @@ const ErrorManagement = ({ quoteSettingsState, setQuoteSettingsState }) => {
     return (
         <>
             <Layout.AnnotatedSection title="Error Management">
-                <Card.Section>
+                <LegacyCard.Section>
                     <FormLayout>
                         <RadioButton
                             label="Quote shipping using known shipping parameters, even if other items are missing shipping parameters."
@@ -31,7 +31,7 @@ const ErrorManagement = ({ quoteSettingsState, setQuoteSettingsState }) => {
                             }}
                         />
                     </FormLayout>
-                </Card.Section>
+                </LegacyCard.Section>
             </Layout.AnnotatedSection>
         </>
     );

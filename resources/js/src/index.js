@@ -1,5 +1,5 @@
 import React from "react";
-import ReactDOM from "react-dom";
+import { createRoot } from "react-dom/client";
 import { BrowserRouter, Switch, Route } from "react-router-dom";
 import axios from "axios";
 import { AppProvider } from "@shopify/polaris";
@@ -28,7 +28,11 @@ axios.defaults.baseURL = `${process.env.MIX_REACT_APP_SHOPIFY_API_URL}`;
 
 const params = qs.parse(window.location.search),
     instance = attachBearerHeader(params);
-ReactDOM.render(
+
+const container = document.getElementById("app");
+const root = createRoot(container);
+
+root.render(
     <React.StrictMode>
         <BrowserRouter>
             <Provider store={store}>
@@ -62,7 +66,6 @@ ReactDOM.render(
                                 path="/packaging_detail"
                                 component={BoxPackaging}
                             />
-
                             <Route path="/">
                                 <App />
                             </Route>
@@ -71,8 +74,7 @@ ReactDOM.render(
                 </AppProvider>
             </Provider>
         </BrowserRouter>
-    </React.StrictMode>,
-    document.getElementById("app")
+    </React.StrictMode>
 );
 
 export default instance;

@@ -84,7 +84,7 @@ const RatingMethod = ({
                             </>
                         }
                     >
-                        <Card.Section>
+                        <LegacyCard.Section>
                             <FormLayout>
                                 {[
                                     SLUGS.GC_SLUG,
@@ -149,7 +149,7 @@ const RatingMethod = ({
                                     />
                                 )}
                             </FormLayout>
-                        </Card.Section>
+                        </LegacyCard.Section>
                     </Layout.AnnotatedSection>
                 )}
             </>

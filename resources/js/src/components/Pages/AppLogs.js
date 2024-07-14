@@ -1,7 +1,13 @@
-import { Card, Filters, DataTable, Pagination } from "@shopify/polaris";
+import {
+    Card,
+    Filters,
+    DataTable,
+    Pagination,
+    LegacyCard,
+} from "@shopify/polaris";
 import { useState, useCallback, useEffect } from "react";
 import axios from "axios";
-import { useLocation } from "react-router-dom";
+//import { useLocation } from "react-router-dom";
 
 export default function AppLogs() {
     const [queryValue, setQueryValue] = useState("");
@@ -15,9 +21,11 @@ export default function AppLogs() {
         pageSizeOptions: ["20", "30", "50", "100"],
     });
 
-    const location = useLocation();
-    const params = new URLSearchParams(location.search);
-    const store = params.get("shop");
+    const store = "kdkdkkdd";
+
+    // const location = useLocation();
+    // const params = new URLSearchParams(location.search);
+    // const store = params.get("shop");
 
     const handleFiltersQueryChange = useCallback((value) => {
         setQueryValue(value);
@@ -114,8 +122,8 @@ export default function AppLogs() {
 
     return (
         <div>
-            <Card>
-                <Card.Section>
+            <LegacyCard>
+                <LegacyCard.Section>
                     <Filters
                         queryValue={queryValue}
                         filters={filters}
@@ -124,8 +132,8 @@ export default function AppLogs() {
                         onQueryClear={handleQueryValueRemove}
                         onClearAll={handleFiltersClearAll}
                     />
-                </Card.Section>
-                <div>
+                </LegacyCard.Section>
+                <LegacyCard.Section>
                     <DataTable
                         columnContentTypes={["text", "text"]}
                         headings={headings}
@@ -134,8 +142,8 @@ export default function AppLogs() {
                         hasZebraStripingOnData
                         increasedTableDensity
                     />
-                </div>
-            </Card>
+                </LegacyCard.Section>
+            </LegacyCard>
         </div>
     );
 }

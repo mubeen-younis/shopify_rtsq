@@ -52,20 +52,20 @@ function TabsLayout({ slug, id }) {
 
     return (
         <Page>
-            <Card>
+            <LegacyCard>
                 <Tabs
                     tabs={tabs}
                     selected={selected}
                     onSelect={handleTabChange}
                 >
-                    <Card.Section>
+                    <LegacyCard.Section>
                         {selected === 0 && (
                             <QuoteSettings slug={slug} id={id} />
                         )}
                         {selected === 1 && <Carriers slug={slug} id={id} />}
-                    </Card.Section>
+                    </LegacyCard.Section>
                 </Tabs>
-            </Card>
+            </LegacyCard>
         </Page>
     );
 }

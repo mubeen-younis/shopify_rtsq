@@ -8,7 +8,7 @@ import {
     LegacyStack,
     TextField,
     FormLayout,
-    DisplayText,
+    Text,
 } from "@shopify/polaris";
 import { dispatchAlert } from "../../Actions/Locations";
 import { getStoreOwnerInfo, syncProducts } from "../../Actions/Actions";
@@ -49,8 +49,8 @@ const SyncProducts = () => {
 
     return storeOwnerInfo ? (
         <Page title="Sync Products">
-            <Card>
-                <Card.Section>
+            <LegacyCard>
+                <LegacyCard.Section>
                     <p>
                         The app detects that you have one or more other quoting
                         apps from Eniture Technology. The convention used to
@@ -111,8 +111,8 @@ const SyncProducts = () => {
                             Syncing products shipping parameters is in progress.
                         </Text>
                     )}
-                </Card.Section>
-            </Card>
+                </LegacyCard.Section>
+            </LegacyCard>
         </Page>
     ) : (
         <PageSkeleton>

@@ -28,7 +28,7 @@ const LiftGate = ({ handleChange, state }) => {
                 </>
             }
         >
-            <Card.Section>
+            <LegacyCard.Section>
                 <FormLayout>
                     <Checkbox
                         label="Always quote lift gate delivery"
@@ -81,7 +81,7 @@ const LiftGate = ({ handleChange, state }) => {
                         }
                     />
                 </FormLayout>
-            </Card.Section>
+            </LegacyCard.Section>
         </Layout.AnnotatedSection>
     );
 };

@@ -43,7 +43,7 @@ const QuoteSettings = (props) => {
 
     return (
         <>
-            <Card.Section>
+            <LegacyCard.Section>
                 <FormLayout>
                     <LegacyStack vertical>
                         <h3>
@@ -65,7 +65,7 @@ const QuoteSettings = (props) => {
                         />
                     </LegacyStack>
                 </FormLayout>
-            </Card.Section>
+            </LegacyCard.Section>
 
             <DeliveryEstimateOptions {...props} />
             <CutOffTime {...props} />
@@ -73,7 +73,7 @@ const QuoteSettings = (props) => {
             <HazardousMaterial state={state} handleChange={handleChange} />
 
             <Layout.AnnotatedSection title="Other settings">
-                <Card.Section>
+                <LegacyCard.Section>
                     <FormLayout>
                         <TextField
                             label="Handling fee / markup"
@@ -88,7 +88,7 @@ const QuoteSettings = (props) => {
                             }}
                         />
                     </FormLayout>
-                </Card.Section>
+                </LegacyCard.Section>
             </Layout.AnnotatedSection>
         </>
     );

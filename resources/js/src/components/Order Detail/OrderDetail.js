@@ -4,7 +4,7 @@ import {
     Card,
     Spinner,
     Layout,
-    DisplayText,
+    Text,
     List,
     FormLayout,
     EmptyState,
@@ -52,13 +52,13 @@ const OrderDetail = () => {
 
     return orderDetail ? (
         <Page title={orderDetail.order_name}>
-            <Card>
+            <LegacyCard>
                 <Layout.AnnotatedSection
                     title="Shipping quote details"
                     description="Shipping information"
                 >
                     {orderDetail.shipments.map((shipment, index) => (
-                        <Card.Section title={`Shipment ${index + 1}`}>
+                        <LegacyCard.Section title={`Shipment ${index + 1}`}>
                             <FormLayout>
                                 <Text variant="headingLg" as="p">
                                     <Text
@@ -196,15 +196,15 @@ const OrderDetail = () => {
                                     </Text>
                                 </FormLayout>
                             )}
-                        </Card.Section>
+                        </LegacyCard.Section>
                     ))}
                 </Layout.AnnotatedSection>
-            </Card>
+            </LegacyCard>
         </Page>
     ) : (
         <Page>
-            <Card>
-                <Card.Section>
+            <LegacyCard>
+                <LegacyCard.Section>
                     {error.type ? (
                         <EmptyState heading={error.text}>
                             {/* <p>{error.text}</p> */}
@@ -214,8 +214,8 @@ const OrderDetail = () => {
                             <Spinner size="large" />
                         </div>
                     )}
-                </Card.Section>
-            </Card>
+                </LegacyCard.Section>
+            </LegacyCard>
         </Page>
     );
 };

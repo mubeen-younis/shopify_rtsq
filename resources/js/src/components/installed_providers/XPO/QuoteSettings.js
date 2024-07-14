@@ -52,7 +52,7 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                     </>
                 }
             >
-                <Card.Section>
+                <LegacyCard.Section>
                     <FormLayout>
                         <Checkbox
                             label="Offer inside delivery as an option"
@@ -65,7 +65,7 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             }}
                         />
                     </FormLayout>
-                </Card.Section>
+                </LegacyCard.Section>
             </Layout.AnnotatedSection>
             <HoldAtTerminal state={state} handleChange={handleChange} />
         </>

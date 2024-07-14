@@ -32,7 +32,7 @@ function Plans() {
                 </div>
                 {plans.map((plan) => (
                     <div className={"col-xl-4 mb-3"} key={plan.name}>
-                        <Card sectioned title={plan.name}>
+                        <LegacyCard sectioned title={plan.name}>
                             <div
                                 className={"amount-area text-center mb-5 mt-4"}
                             >
@@ -64,7 +64,7 @@ function Plans() {
                                     <List.Item key={term}>{term}</List.Item>
                                 ))}
                             </List>
-                        </Card>
+                        </LegacyCard>
                     </div>
                 ))}
             </div>

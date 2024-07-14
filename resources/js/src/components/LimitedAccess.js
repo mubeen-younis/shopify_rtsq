@@ -25,7 +25,7 @@ const LimitedAccess = ({ handleChange, state }) => {
                 </>
             }
         >
-            <Card.Section>
+            <LegacyCard.Section>
                 <FormLayout>
                     <Checkbox
                         label="Always quote limited access delivery"
@@ -79,7 +79,7 @@ const LimitedAccess = ({ handleChange, state }) => {
                         }
                     />
                 </FormLayout>
-            </Card.Section>
+            </LegacyCard.Section>
         </Layout.AnnotatedSection>
     );
 };

@@ -110,7 +110,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
     return (
         loadState && (
             <>
-                <Card.Section>
+                <LegacyCard.Section>
                     <FormLayout>
                         <LegacyStack vertical>
                             <AnimateHeight
@@ -162,10 +162,10 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                             />
                         </LegacyStack>
                     </FormLayout>
-                </Card.Section>
+                </LegacyCard.Section>
 
                 <Layout.AnnotatedSection title=" International service descriptions">
-                    <Card.Section>
+                    <LegacyCard.Section>
                         <FormLayout>
                             <TextField
                                 helpText="Define a message that will be appended to the international service
@@ -179,7 +179,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 }
                             />
                         </FormLayout>
-                    </Card.Section>
+                    </LegacyCard.Section>
                 </Layout.AnnotatedSection>
 
                 <DeliveryEstimateOptions
@@ -194,7 +194,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                 />
 
                 <Layout.AnnotatedSection title="Ground transit time restrictions">
-                    <Card.Section>
+                    <LegacyCard.Section>
                         <FormLayout>
                             <TextField
                                 label="Number of transit days"
@@ -231,11 +231,11 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 }
                             />
                         </FormLayout>
-                    </Card.Section>
+                    </LegacyCard.Section>
                 </Layout.AnnotatedSection>
 
                 <Layout.AnnotatedSection title="Hazardous material settings">
-                    <Card.Section>
+                    <LegacyCard.Section>
                         <FormLayout>
                             <Checkbox
                                 label="Only quote ground service for hazardous materials shipments"
@@ -271,11 +271,11 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 }
                             />
                         </FormLayout>
-                    </Card.Section>
+                    </LegacyCard.Section>
                 </Layout.AnnotatedSection>
 
                 <Layout.AnnotatedSection title="Other settings">
-                    <Card.Section>
+                    <LegacyCard.Section>
                         <FormLayout>
                             <TextField
                                 label="Handling fee / markup"
@@ -300,11 +300,11 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 }
                             />
                         </FormLayout>
-                    </Card.Section>
+                    </LegacyCard.Section>
                 </Layout.AnnotatedSection>
 
                 <Layout.AnnotatedSection title="Negotiated rates">
-                    <Card.Section>
+                    <LegacyCard.Section>
                         <FormLayout>
                             <RadioButton
                                 label="Show negotiated rates."
@@ -321,7 +321,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 }
                             />
                         </FormLayout>
-                    </Card.Section>
+                    </LegacyCard.Section>
                 </Layout.AnnotatedSection>
             </>
         )

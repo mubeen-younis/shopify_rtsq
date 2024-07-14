@@ -186,8 +186,8 @@ const ShippingRules = () => {
 
     return true ? (
         <Page>
-            <Card>
-                <Card.Section>
+            <LegacyCard>
+                <LegacyCard.Section>
                     <FormLayout>
                         <LegacyStack distribution="trailing">
                             <Button
@@ -224,8 +224,8 @@ const ShippingRules = () => {
                         />
                         {/* )} */}
                     </FormLayout>
-                </Card.Section>
-            </Card>
+                </LegacyCard.Section>
+            </LegacyCard>
         </Page>
     ) : (
         <PageSkeleton>

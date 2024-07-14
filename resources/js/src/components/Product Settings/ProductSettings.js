@@ -268,15 +268,15 @@ const ProductSettings = () => {
                                 />
                             ))
                         ) : (
-                            <Card.Section>
+                            <LegacyCard.Section>
                                 <div style={{ textAlign: "center" }}>
                                     <Spinner size="large" />
                                 </div>
-                            </Card.Section>
+                            </LegacyCard.Section>
                         )}
 
                         {productVariants.length > 0 && dropships && (
-                            <Card.Section>
+                            <LegacyCard.Section>
                                 <FormLayout.Group>
                                     <LegacyStack distribution="trailing">
                                         <Button
@@ -288,7 +288,7 @@ const ProductSettings = () => {
                                         </Button>
                                     </LegacyStack>
                                 </FormLayout.Group>
-                            </Card.Section>
+                            </LegacyCard.Section>
                         )}
                     </>
                 </Form>

@@ -6,6 +6,7 @@ import {
     Loading,
     ResourceList,
     ResourceItem,
+    Text,
     // Tooltip,
     // List,
 } from "@shopify/polaris";
@@ -57,7 +58,7 @@ const Carriers = ({ slug, id }) => {
                 selectable
             />
 
-            <Card.Section>
+            <LegacyCard.Section>
                 <LegacyStack distribution="trailing">
                     <Button
                         primary
@@ -68,7 +69,7 @@ const Carriers = ({ slug, id }) => {
                         Save
                     </Button>
                 </LegacyStack>
-            </Card.Section>
+            </LegacyCard.Section>
         </>
     ) : (
         <PageSkeleton>
@@ -116,7 +117,9 @@ function renderItem(item) {
 							preferredPosition='above'
 						>
 						</Tooltip> */}
-                        <TextStyle variation="strong">{carrier_name}</TextStyle>
+                        <Text as="span" fontWeight="semibold">
+                            {carrier_name}
+                        </Text>
                     </h3>
                 </LegacyStack.Item>
                 <LegacyStack.Item>

@@ -6,11 +6,11 @@ import {
     TextField,
     FormLayout,
     Button,
-    DisplayText,
     DataTable,
     Loading,
     Page,
     RadioButton,
+    Text,
 } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "./../../Actions/Locations";
 import { useDispatch, useSelector } from "react-redux";
@@ -305,8 +305,8 @@ const BoxSizing = () => {
 
     return boxSizeSettings && boxSizeBoxes ? (
         <Page>
-            <Card>
-                <Card.Section>
+            <LegacyCard>
+                <LegacyCard.Section>
                     <FormLayout>
                         <Checkbox
                             label="Enable"
@@ -364,10 +364,10 @@ const BoxSizing = () => {
                                         />
                                     </LegacyStack.Item>
                                     <LegacyStack.Item>
-                                        <TextStyle variation="subdued">
+                                        <Text as="span" color="subdued">
                                             Cost:{" "}
                                             {boxSizeSettings?.usage_charge_desc}
-                                        </TextStyle>
+                                        </Text>
                                     </LegacyStack.Item>
                                 </LegacyStack>
                             </LegacyStack.Item>
@@ -396,14 +396,14 @@ const BoxSizing = () => {
                                         />
                                     </LegacyStack.Item>
                                     <LegacyStack.Item>
-                                        <TextStyle variation="subdued">
+                                        <Text as="span" color="subdued">
                                             To notify when{" "}
                                             {
                                                 boxSizeSettings?.notify_on_cap_amount_perc_usage
                                             }
                                             % of the capped amount has been
                                             used.
-                                        </TextStyle>
+                                        </Text>
                                     </LegacyStack.Item>
                                 </LegacyStack>
                             </LegacyStack.Item>
@@ -555,9 +555,9 @@ const BoxSizing = () => {
                             </Button>
                         </LegacyStack>
                     </FormLayout>
-                </Card.Section>
+                </LegacyCard.Section>
 
-                <Card.Section>
+                <LegacyCard.Section>
                     <FormLayout>
                         <LegacyStack distribution="trailing">
                             <Button
@@ -583,9 +583,9 @@ const BoxSizing = () => {
                             />
                         )}
                     </FormLayout>
-                </Card.Section>
+                </LegacyCard.Section>
 
-                <Card.Section>
+                <LegacyCard.Section>
                     <FormLayout>
                         <Text variant="headingLg" as="p" fontWeight="bold">
                             Items that ship as multiple packages
@@ -657,8 +657,8 @@ const BoxSizing = () => {
                             </>
                         ))}
                     </FormLayout>
-                </Card.Section>
-            </Card>
+                </LegacyCard.Section>
+            </LegacyCard>
         </Page>
     ) : (
         <PageSkeleton>

@@ -65,7 +65,7 @@ function Settings(props) {
                         truckloadCarriers.includes(ic.value)
                     )?.length > 0 && (
                         <Layout.AnnotatedSection title="Truckload settings">
-                            <Card.Section>
+                            <LegacyCard.Section>
                                 <FormLayout>
                                     {checkTruckLoadCarrier(
                                         truckloadCarriers[0]
@@ -191,7 +191,7 @@ function Settings(props) {
                                         }
                                     />
                                 </FormLayout>
-                            </Card.Section>
+                            </LegacyCard.Section>
                         </Layout.AnnotatedSection>
                     )}
 

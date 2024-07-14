@@ -60,14 +60,14 @@ function Activity() {
 
     return (
         <Page title="Activity" subtitle="Export">
-            <Card title="Setup Checklist">
-                <Card.Section
+            <LegacyCard title="Setup Checklist">
+                <LegacyCard.Section
                     title="Sync you shop data"
                     actions={[{ content: "Get Started" }]}
                 >
                     <p>View a summary of your online store’s performance.</p>
-                </Card.Section>
-                <Card.Section
+                </LegacyCard.Section>
+                <LegacyCard.Section
                     title="Sync you shop data"
                     actions={[{ content: "Get Started" }]}
                 >
@@ -75,8 +75,8 @@ function Activity() {
                         View a summary of your online store’s performance,
                         including sales, visitors, top products, and referrals.
                     </p>
-                </Card.Section>
-                <Card.Section
+                </LegacyCard.Section>
+                <LegacyCard.Section
                     title="Sync you shop data"
                     actions={[{ content: "Get Started" }]}
                 >
@@ -84,8 +84,8 @@ function Activity() {
                         View a summary of your online store’s performance,
                         including sales, visitors, top products, and referrals.
                     </p>
-                </Card.Section>
-                <Card.Section
+                </LegacyCard.Section>
+                <LegacyCard.Section
                     title="Sync you shop data"
                     actions={[{ content: "Get Started" }]}
                 >
@@ -93,8 +93,8 @@ function Activity() {
                         View a summary of your online store’s performance,
                         including sales, visitors, top products, and referrals.
                     </p>
-                </Card.Section>
-                <Card.Section
+                </LegacyCard.Section>
+                <LegacyCard.Section
                     title="Sync you shop data"
                     actions={[{ content: "Get Started" }]}
                 >
@@ -102,8 +102,8 @@ function Activity() {
                         View a summary of your online store’s performance,
                         including sales, visitors, top products, and referrals.
                     </p>
-                </Card.Section>
-                <Card.Section
+                </LegacyCard.Section>
+                <LegacyCard.Section
                     title="Sync you shop data"
                     actions={[{ content: "Get Started" }]}
                 >
@@ -111,9 +111,9 @@ function Activity() {
                         View a summary of your online store’s performance,
                         including sales, visitors, top products, and referrals.
                     </p>
-                </Card.Section>
-            </Card>
-            <Card>
+                </LegacyCard.Section>
+            </LegacyCard>
+            <LegacyCard>
                 <ResourceList
                     resourceName={{ singular: "customer", plural: "customers" }}
                     filterControl={
@@ -161,16 +161,16 @@ function Activity() {
                                 accessibilityLabel={`View details for ${name}`}
                             >
                                 <h3>
-                                    <TextStyle variation="strong">
+                                    <Text as="span" fontWeight="semibold">
                                         {name}
-                                    </TextStyle>
+                                    </Text>
                                 </h3>
                                 <div>{location}</div>
                             </ResourceList.Item>
                         );
                     }}
                 />
-            </Card>
+            </LegacyCard>
         </Page>
     );
 }

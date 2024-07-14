@@ -142,7 +142,7 @@ function Providers() {
                 onAction: toggleManageProviderActive,
             }}
         >
-            <Card>
+            <LegacyCard>
                 {installedProviders ? (
                     <ResourceList
                         resourceName={{
@@ -288,9 +288,12 @@ function Providers() {
                                             }}
                                         >
                                             <div style={{ marginLeft: "3rem" }}>
-                                                <TextStyle variation="strong">
+                                                <Text
+                                                    as="span"
+                                                    fontWeight="semibold"
+                                                >
                                                     {nickname}
-                                                </TextStyle>
+                                                </Text>
                                             </div>
 
                                             <LegacyStack alignment="center">
@@ -357,9 +360,12 @@ function Providers() {
                                             />
                                         ),
                                         name: (
-                                            <TextStyle variation="strong">
+                                            <Text
+                                                as="span"
+                                                fontWeight="semibold"
+                                            >
                                                 {provider.name}
-                                            </TextStyle>
+                                            </Text>
                                         ),
                                         nickname: (
                                             <span>{provider.nickname}</span>
@@ -501,7 +507,7 @@ function Providers() {
                             </Modal.Section>
                         </ModalWrapper>
                     )}
-            </Card>
+            </LegacyCard>
         </Page>
     );
 }

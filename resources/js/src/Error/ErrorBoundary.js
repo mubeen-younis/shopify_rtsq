@@ -27,13 +27,13 @@ class ErrorBoundary extends React.Component {
         if (this.state.hasError) {
             return (
                 <Page>
-                    <Card sectioned>
+                    <LegacyCard sectioned>
                         <div style={{ textAlign: "center" }}>
                             <Text variant="headingXl" as="p">
                                 Something went wrong.
                             </Text>
                         </div>
-                    </Card>
+                    </LegacyCard>
                 </Page>
             );
         }
