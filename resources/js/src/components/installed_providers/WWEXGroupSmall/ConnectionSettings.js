@@ -121,7 +121,7 @@ function ConnectionSettinngs() {
                 <div style={{ marginLeft: "2rem" }}>
                     <Thumbnail
                         source="../../images/wwex-group-v1.png"
-                        alt="WWEX Group Small"
+                        alt="WWEX Group Small Package"
                         size="large"
                     />
                 </div>

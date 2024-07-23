@@ -65,7 +65,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                     <FormLayout>
                         <Stack vertical>
                             <h3>
-                                <b>WWEX Group Small Services</b>
+                                <b>WWEX Group Small Package Services</b>
                             </h3>
                             <p>
                                 The services selected will display in the cart
