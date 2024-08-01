@@ -6,7 +6,6 @@ namespace App\CustomClasses\CentralTransport;
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
-use App\Http\Traits\ProvidersHelperTrait;
 use Illuminate\Support\Facades\Log;
 
 class CentralTransportCompileQuotes extends LtlCompileQuotes
@@ -28,7 +27,8 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
         $quoteSettings = jsonDecode($settings['quote_settings'], true);
         foreach ($originWithItems as $locId => $itemDetails) {
             // Checking if shipment is ltl or fall in weight threshold then setting the request
-            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails, self::$weightThresholdSettings['weight_threshold_limit'] ?? null)) {
+            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails,
+                    self::$weightThresholdSettings['weight_threshold_limit'] ?? null)) {
                 continue;
             }
             self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
@@ -45,14 +45,15 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
-        $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
+        $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'],
+            true) : [];
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::$isLiftgateEnabled = !empty(self::$quoteSettings) &&
         (self::$quoteSettings['always_quote_lift_gate_delivery'] || self::$quoteSettings['offer_lift_gate_delivery']) ||
         (self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
         self::$insideDeliveryAsOption = !empty(self::$quoteSettings) &&
         self::$quoteSettings['inside_delivery_as_option'] ? true : false;
-        $endPoint = self::$protocol . Endpoints::getCentralTransportEndpoint();
+        $endPoint = self::$protocol.Endpoints::getCentralTransportEndpoint();
         $requestData = array(
             'accessCode' => $connectionSettings['access_code'] ?? '',
             'customerNumber' => $connectionSettings['customer_number'] ?? '',
@@ -92,12 +93,30 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
             $requestData['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
         }
 
-        Log::info('Central Transport Request ' . jsonEncode($requestData));
+        Log::info('Central Transport Request '.jsonEncode($requestData));
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
 
     }
 
+    /**
+     * @param $country
+     * @return string
+     */
+    public static function getCountryCode($country)
+    {
+        $country = strtolower($country);
+        switch ($country) {
+            case 'canada':
+            case 'can':
+                $countryCode = 'CA';
+                break;
+            default:
+                $countryCode = strtoupper($country);
+                break;
+        }
+        return $countryCode;
+    }
 
     /**
      * Returns Line Item Details
@@ -149,7 +168,9 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
             $packedItemsInBoxes[$key]['lineItemWidth'] = $boxDetail['w'] ?? '';
             $packedItemsInBoxes[$key]['lineItemHeight'] = $boxDetail['h'] ?? '';
             $packedItemsInBoxes[$key]['lineItemLength'] = $boxDetail['d'] ?? '';
-            [$totalLineItemPriceInBox, $insuranceEnabled, $hazardousEnabled] = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+            [
+                $totalLineItemPriceInBox, $insuranceEnabled, $hazardousEnabled
+            ] = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
             if (!self::$insurance) {
                 self::$insurance = $insuranceEnabled;
             }
@@ -161,7 +182,6 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
         return $packedItemsInBoxes;
     }
 
-
     /**
      * @return array
      */
@@ -171,12 +191,13 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
         if (self::$isLiftgateEnabled) {
             $accsArr['LIFTGATE'] = "LIFTGATE";
         }
+
         if (self::$insideDeliveryAsOption) {
             $accsArr['INSIDEDELIVERY'] = "INSIDEDELIVERY";
 
         }
         if (self::$isResidential) {
-            $accsArr['RESIDENTIALPICKUPDELIVERY'] = "RESIDENTIALPICKUPDELIVERY";
+            $accsArr['RESIDENTIALDELIVERY'] = "RESIDENTIALDELIVERY";
 
         }
 
@@ -185,25 +206,6 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
 
         }
         return $accsArr;
-    }
-
-    /**
-     * @param $country
-     * @return string
-     */
-    public static function getCountryCode($country)
-    {
-        $country = strtolower($country);
-        switch ($country) {
-            case 'canada':
-            case 'can':
-                $countryCode = 'CA';
-                break;
-            default:
-                $countryCode = strtoupper($country);
-                break;
-        }
-        return $countryCode;
     }
 
 
