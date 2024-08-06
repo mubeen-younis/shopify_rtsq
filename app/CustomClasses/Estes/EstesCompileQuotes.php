@@ -7,7 +7,6 @@ namespace App\CustomClasses\Estes;
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
-use App\Http\Traits\ProvidersHelperTrait;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -31,7 +30,8 @@ class EstesCompileQuotes extends LtlCompileQuotes
         self::$provRequestArray = [];
         foreach ($originWithItems as $locId => $itemDetails) {
             // Checking if shipment is ltl or fall in weight threshold then setting the request
-            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails, self::$weightThresholdSettings['weight_threshold_limit'] ?? null)) {
+            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails,
+                    self::$weightThresholdSettings['weight_threshold_limit'] ?? null)) {
                 continue;
             }
             self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
@@ -51,8 +51,9 @@ class EstesCompileQuotes extends LtlCompileQuotes
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
-        $endPoint = self::$protocol . Endpoints::getEstesEndpoint();
-        $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
+        $endPoint = self::$protocol.Endpoints::getEstesEndpoint();
+        $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'],
+            true) : [];
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::$isLiftgateEnabled = !empty(self::$quoteSettings) &&
             (self::$quoteSettings['always_quote_lift_gate_delivery'] ||
@@ -103,26 +104,6 @@ class EstesCompileQuotes extends LtlCompileQuotes
 
     }
 
-
-    /**
-     * @return array
-     */
-    public static function getAccessorialArray(): array
-    {
-        $accsArr = [];
-        if (self::$isLiftgateEnabled) {
-            $accsArr['LGATE'] = 'LGATE';
-        }
-        if (self::$isResidential) {
-            $accsArr['HD'] = 'HD';
-        }
-        if (self::$isHazardous) {
-            $accsArr['HAZ'] = 'HAZ';
-        }
-        return array_values($accsArr);
-    }
-
-
     /**
      * Returns Line Item Details
      * @param $items
@@ -139,14 +120,13 @@ class EstesCompileQuotes extends LtlCompileQuotes
         $wsItemInfo = [];
         foreach ($items as $key => $item) {
             $lineItems[$key]['piecesOfLineItem'] = $item['quantity'] ?? '';
-            $lineItems[$key]['lineItemPieceType'] = $item['name'] ?? '';
             $lineItems[$key]['lineItemClass'] = $item['freight_class'] ?? '';
             $lineItems[$key]['lineItemWeight'] = $item['weight'] ?? '';
             $lineItems[$key]['lineItemWidth'] = $item['width'] ?? '';
             $lineItems[$key]['lineItemHeight'] = $item['height'] ?? '';
             $lineItems[$key]['lineItemLength'] = $item['length'] ?? '';
             $lineItems[$key]['lineItemNMFC'] = $item['nmfc'] ?? '';
-            $lineItems[$key]['lineItemPackageType'] = 'Pallet';
+
             if (!self::$isHazardous) {
                 if ($item['hazardous_enabled'] && $item['hazardous_enabled'] == 1) {
                     self::$isHazardous = true;
@@ -177,7 +157,9 @@ class EstesCompileQuotes extends LtlCompileQuotes
             $packedItemsInBoxes[$key]['lineItemWidth'] = $boxDetail['w'] ?? '';
             $packedItemsInBoxes[$key]['lineItemHeight'] = $boxDetail['h'] ?? '';
             $packedItemsInBoxes[$key]['lineItemLength'] = $boxDetail['d'] ?? '';
-            [$totalLineItemPriceInBox, $insuranceEnabled, $hazardousEnabled] = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+            [
+                $totalLineItemPriceInBox, $insuranceEnabled, $hazardousEnabled
+            ] = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
             if (!self::$insurance) {
                 self::$insurance = $insuranceEnabled;
             }
@@ -188,6 +170,24 @@ class EstesCompileQuotes extends LtlCompileQuotes
         }
         $wsItemInfo['handlingUnitDetails']['wsHandlingUnit'][0]['lineItemDetails']['wsLineItem'] = $packedItemsInBoxes;
         return $wsItemInfo;
+    }
+
+    /**
+     * @return array
+     */
+    public static function getAccessorialArray(): array
+    {
+        $accsArr = [];
+        if (self::$isLiftgateEnabled) {
+            $accsArr['LGATE'] = 'LGATE';
+        }
+        if (self::$isResidential) {
+            $accsArr['HD'] = 'HD';
+        }
+        if (self::$isHazardous) {
+            $accsArr['HAZ'] = 'HAZ';
+        }
+        return array_values($accsArr);
     }
 
 }
