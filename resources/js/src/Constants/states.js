@@ -142,6 +142,10 @@ const STATES = {
         description: null,
         flat_rate: null,
         suppress_rate: false,
+
+        //For large cart settings
+        max_items: null,
+        max_weight_per_package: null,
     },
 };
 

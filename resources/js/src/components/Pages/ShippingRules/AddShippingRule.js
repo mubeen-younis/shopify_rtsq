@@ -14,6 +14,7 @@ import OverrideRates from "./OverrideRates";
 import ApplyToChoiceList from "./ChoiceList";
 import Available from "./Available";
 import RuleNameAndType from "./RuleNameAndType";
+import LargeCartSettings from "./LargeCartSetting";
 
 const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
     const { modal, alertMessageType, shopOrigin } = useSelector(
@@ -44,6 +45,10 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
         {
             label: "Free Shipping",
             value: "freeshipping",
+        },
+        {
+            label: "Large Cart Settings",
+            value: "largecartsettings",
         },
     ]);
 
@@ -125,6 +130,13 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
             return false;
         }
 
+        if (
+            shippingRuleState["rule_type"] == "largecartsettings" &&
+            !validLargeCartSettingsField()
+        ) {
+            return false;
+        }
+
         let error = false;
         betweenFilters.forEach((filter) => {
             if (shippingRuleState[filter.index]) {
@@ -165,6 +177,20 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
 
         return true;
     }, [shippingRuleState, dispatch]);
+
+    const validLargeCartSettingsField = () => {
+        if (fieldNull("max_items")) {
+            dispatchAnError("Max items cannot be empty.");
+            return false;
+        }
+
+        if (fieldNull("max_weight_per_package")) {
+            dispatchAnError("Max weight per package cannot be empty.");
+            return false;
+        }
+
+        return true;
+    };
 
     const dispatchAnError = (message) => {
         dispatch(dispatchAlert(true, message, "error"));
@@ -220,19 +246,27 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                                     ruleTypes={ruleTypes}
                                 />
 
-                                <ApplyToChoiceList
-                                    handleShippingRuleStateChange={
-                                        handleShippingRuleStateChange
-                                    }
-                                    shippingRuleState={shippingRuleState}
-                                />
-
-                                <SurchargeDiscount
-                                    handleShippingRuleStateChange={
-                                        handleShippingRuleStateChange
-                                    }
-                                    shippingRuleState={shippingRuleState}
-                                />
+                                {shippingRuleState.rule_type !=
+                                    "largecartsettings" && (
+                                    <ApplyToChoiceList
+                                        handleShippingRuleStateChange={
+                                            handleShippingRuleStateChange
+                                        }
+                                        shippingRuleState={shippingRuleState}
+                                    />
+                                )}
+                                {shippingRuleState?.rule_type == "discount" ||
+                                    (shippingRuleState?.rule_type ==
+                                        "surcharge" && (
+                                        <SurchargeDiscount
+                                            handleShippingRuleStateChange={
+                                                handleShippingRuleStateChange
+                                            }
+                                            shippingRuleState={
+                                                shippingRuleState
+                                            }
+                                        />
+                                    ))}
 
                                 <OverrideRates
                                     handleShippingRuleStateChange={
@@ -240,6 +274,16 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                                     }
                                     shippingRuleState={shippingRuleState}
                                 />
+
+                                {shippingRuleState.rule_type ==
+                                    "largecartsettings" && (
+                                    <LargeCartSettings
+                                        handleShippingRuleStateChange={
+                                            handleShippingRuleStateChange
+                                        }
+                                        shippingRuleState={shippingRuleState}
+                                    />
+                                )}
 
                                 <FilterComponent
                                     handleShippingRuleStateChange={
