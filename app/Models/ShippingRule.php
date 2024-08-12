@@ -2,11 +2,11 @@
 
 namespace App\Models;
 
-use App\Http\Traits\ProvidersHelperTrait;
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Response;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -14,29 +14,15 @@ class ShippingRule extends Model
 {
     use HasFactory;
 
+    protected static $shippingRulesByType;
+    protected static $originsWithItems;
+    protected static $shippingRulesFilterDetail;
+    protected static $currency;
     /**
      * @var array|mixed
      */
     protected $table = 'shipping_rules';
-
     protected $fillable = ['available'];
-
-    protected static $shippingRulesByType;
-    protected static $originsWithItems;
-    protected static $shippingRulesFilterDetail;
-
-    protected static $currency;
-
-
-    /**
-     * Returns Sbs Boxes
-     * @param $storeId
-     * @return array
-     */
-    public static function getStoreShippingRules($storeId)
-    {
-        return optional(self::where('store_id', $storeId)->get()->makeHidden(['id']))->toArray() ?? [];
-    }
 
     /**
      * @param $storeId
@@ -91,7 +77,6 @@ class ShippingRule extends Model
         }
     }
 
-
     /**
      * @param $params
      * @return array|ResponseFactory|Response
@@ -103,14 +88,14 @@ class ShippingRule extends Model
             if (isset($params['shipping_rule_uuid']) && !blank($params['shipping_rule_uuid'])) {
                 $shippingRule = self::where('uuid', $params['shipping_rule_uuid'])->first();
                 if (blank($shippingRule)) {
-                    return responseContent(['error' => true, 'message' => $messageType . ' not found']);
+                    return responseContent(['error' => true, 'message' => $messageType.' not found']);
                 }
-                $message = $messageType . ' updated successfully';
+                $message = $messageType.' updated successfully';
                 $save = 0;
             } else {
                 $shippingRule = new self();
                 $shippingRule->uuid = Str::orderedUuid()->toString();
-                $message = $messageType . ' added successfully';
+                $message = $messageType.' added successfully';
                 $save = 1;
             }
             $shippingRule->rule_name = $params['rule_name'];
@@ -118,7 +103,9 @@ class ShippingRule extends Model
             $shippingRule->filter_name = $params['filter_name'] ?? null;
             $shippingRule->apply_to = $params['apply_to'] ?? null;
             $shippingRule->available = $params['available'] ?? 1;
-            $shippingRule->filter_settings = jsonEncode(removeKeyValues(['rule_name', 'rule_type', 'apply_to', 'filter_name', 'available'], $params));
+            $shippingRule->filter_settings = jsonEncode(removeKeyValues([
+                'rule_name', 'rule_type', 'apply_to', 'filter_name', 'available'
+            ], $params));
 
             $shippingRule->store_id = $params['store_id'] ?? null;
             $shippingRule->save();
@@ -128,7 +115,7 @@ class ShippingRule extends Model
 
             return arrayOfResponse(false, $message, ['save' => $save, 'shipping_rule_uuid' => $shippingRule->uuid]);
         } catch (\Exception $exception) {
-            Log::info('Exception on saving  ' . $messageType . jsonEncode($exception));
+            Log::info('Exception on saving  '.$messageType.jsonEncode($exception));
             return arrayOfResponse(true, 'Something went wrong');
         }
 
@@ -152,7 +139,7 @@ class ShippingRule extends Model
                 $quantityPrice = $itemQuantity * $item1['price_dols'];
                 $quantityWeight = $itemQuantity * $item1['weight'];
             } catch (\Exception|\Throwable $exception) {
-                Log::info('Exception on calculating price or quantity in Shipping rule ' . jsonEncode(getExceptionLogArr($exception)));
+                Log::info('Exception on calculating price or quantity in Shipping rule '.jsonEncode(getExceptionLogArr($exception)));
                 $quantityPrice = 0;
                 $quantityWeight = 0;
             }
@@ -161,8 +148,8 @@ class ShippingRule extends Model
             $quantity += $itemQuantity;
             $price += $quantityPrice;
             $weight += $quantityWeight;
-            $tags .= $key != 0 ? ',' . $item1['tags'] : $item1['tags'];
-            $vendor .= $key != 0 ? ',' . $item1['vendor'] : $item1['vendor'];
+            $tags .= $key != 0 ? ','.$item1['tags'] : $item1['tags'];
+            $vendor .= $key != 0 ? ','.$item1['vendor'] : $item1['vendor'];
         }
 
 
@@ -204,7 +191,6 @@ class ShippingRule extends Model
         return $cartLevelDetail;
     }
 
-
     /**
      * @param $shippingRulesFiltersDetail
      * @param $originsWithItems
@@ -212,8 +198,12 @@ class ShippingRule extends Model
      * @param $currency
      * @return array
      */
-    public static function groupShippingRulesByType($shippingRulesFiltersDetail, $originsWithItems, $shopID, $currency = "USD")
-    {
+    public static function groupShippingRulesByType(
+        $shippingRulesFiltersDetail,
+        $originsWithItems,
+        $shopID,
+        $currency = "USD"
+    ) {
         $groupedRules = [];
         self::$shippingRulesByType = [];
         self::$shippingRulesFilterDetail = $shippingRulesFiltersDetail;
@@ -256,7 +246,6 @@ class ShippingRule extends Model
         return jsonDecode($filterSettings, true);
     }
 
-
     /**
      * @param $groupedRules
      * @return void
@@ -288,7 +277,6 @@ class ShippingRule extends Model
 
     }
 
-
     /**
      * @param $rules
      * @return false|void
@@ -316,102 +304,6 @@ class ShippingRule extends Model
     }
 
     /**
-     * @param $rules
-     * @return void
-     */
-    public static function surcharge($rules)
-    {
-        foreach ($rules as $rule) {
-            if (empty($rule['filters']['discount_or_surcharge_amount'])) {
-                continue;
-            }
-            self::setSurchargeOrDiscount($rule, 'surcharge');
-
-        }
-
-
-    }
-
-    /**
-     * @param $rules
-     * @return void
-     */
-    public static function discount($rules)
-    {
-        foreach ($rules as $rule) {
-            if (empty($rule['filters']['discount_or_surcharge_amount'])) {
-                continue;
-            }
-            self::setSurchargeOrDiscount($rule, 'discount');
-
-        }
-    }
-
-    /**
-     * @param $rule
-     * @param $type
-     * @return void
-     */
-    public static function setSurchargeOrDiscount($rule, $type)
-    {
-        if ($rule['apply_to'] == "cart") {
-
-            if (self::fallInFilters(self::$shippingRulesFilterDetail['cart'], $rule)) {
-
-                self::$shippingRulesByType[$type]['cart'][] = $rule['filters']['discount_or_surcharge_amount'];
-            }
-
-        } else {
-
-            foreach (self::$shippingRulesFilterDetail['shipment'] as $locID => $shipmentDetail) {
-                if (self::fallInFilters($shipmentDetail, $rule)) {
-                    self::$shippingRulesByType[$type]['shipment'][$locID][] = $rule['filters']['discount_or_surcharge_amount'];
-                }
-            }
-
-        }
-    }
-
-    /**
-     * @param $rules
-     * @return void
-     */
-    public static function overrideRates($rules)
-    {
-        foreach ($rules as $rule) {
-            $label = $rule['filters']['display_as'] ?? "Flat Rate";
-            $rate = $rule['filters']['flat_rate'] ?? 0;
-            $description = $rule['filters']['description'] ?? "";
-            $suppressRates = $rule['filters']['suppress_rate'] ?? false;
-
-            if ($rule['apply_to'] == "cart") {
-
-                if (self::fallInFilters(self::$shippingRulesFilterDetail['cart'], $rule)) {
-                    self::$shippingRulesByType['overriderates']['cart'][] = shopifyServicesArray($label, $rate, self::$currency, $description, false);
-
-                    if (empty(self::$shippingRulesByType['suppressRates']['cart'])) {
-                        self::$shippingRulesByType['suppressRates']['cart'] = $suppressRates;
-                    }
-                }
-
-            } else {
-                foreach (self::$shippingRulesFilterDetail['shipment'] as $locID => $shipmentDetail) {
-                    if (self::fallInFilters($shipmentDetail, $rule)) {
-                        self::$shippingRulesByType['overriderates']['shipment'][$locID][] = shopifyServicesArray($label, $rate, self::$currency, $description, false);
-
-                        if (empty(self::$shippingRulesByType['suppressRates']['shipment'][$locID])) {
-                            self::$shippingRulesByType['suppressRates']['shipment'][$locID] = $suppressRates;
-                        }
-                    }
-                }
-
-            }
-        }
-
-    }
-
-
-    /**
      * @param $detail
      * @param $rule
      * @return bool
@@ -425,9 +317,15 @@ class ShippingRule extends Model
         $filters = $rule['filters'];
 
         $betweenFilters = [
-            'filter_by_price_check' => ['from' => 'filter_by_price_from', 'to' => 'filter_by_price_to', 'match' => 'price'],
-            'filter_by_quantity_check' => ['from' => 'filter_by_quantity_from', 'to' => 'filter_by_quantity_to', 'match' => 'quantity'],
-            'filter_by_weight_check' => ['from' => 'filter_by_weight_from', 'to' => 'filter_by_weight_to', 'match' => 'weight'],
+            'filter_by_price_check' => [
+                'from' => 'filter_by_price_from', 'to' => 'filter_by_price_to', 'match' => 'price'
+            ],
+            'filter_by_quantity_check' => [
+                'from' => 'filter_by_quantity_from', 'to' => 'filter_by_quantity_to', 'match' => 'quantity'
+            ],
+            'filter_by_weight_check' => [
+                'from' => 'filter_by_weight_from', 'to' => 'filter_by_weight_to', 'match' => 'weight'
+            ],
         ];
 
         $stringMatchFilters = [
@@ -489,6 +387,103 @@ class ShippingRule extends Model
     }
 
     /**
+     * @param $rules
+     * @return void
+     */
+    public static function surcharge($rules)
+    {
+        foreach ($rules as $rule) {
+            if (empty($rule['filters']['discount_or_surcharge_amount'])) {
+                continue;
+            }
+            self::setSurchargeOrDiscount($rule, 'surcharge');
+
+        }
+
+
+    }
+
+    /**
+     * @param $rule
+     * @param $type
+     * @return void
+     */
+    public static function setSurchargeOrDiscount($rule, $type)
+    {
+        if ($rule['apply_to'] == "cart") {
+
+            if (self::fallInFilters(self::$shippingRulesFilterDetail['cart'], $rule)) {
+
+                self::$shippingRulesByType[$type]['cart'][] = $rule['filters']['discount_or_surcharge_amount'];
+            }
+
+        } else {
+
+            foreach (self::$shippingRulesFilterDetail['shipment'] as $locID => $shipmentDetail) {
+                if (self::fallInFilters($shipmentDetail, $rule)) {
+                    self::$shippingRulesByType[$type]['shipment'][$locID][] = $rule['filters']['discount_or_surcharge_amount'];
+                }
+            }
+
+        }
+    }
+
+    /**
+     * @param $rules
+     * @return void
+     */
+    public static function discount($rules)
+    {
+        foreach ($rules as $rule) {
+            if (empty($rule['filters']['discount_or_surcharge_amount'])) {
+                continue;
+            }
+            self::setSurchargeOrDiscount($rule, 'discount');
+
+        }
+    }
+
+    /**
+     * @param $rules
+     * @return void
+     */
+    public static function overrideRates($rules)
+    {
+        foreach ($rules as $rule) {
+            $label = $rule['filters']['display_as'] ?? "Flat Rate";
+            $rate = $rule['filters']['flat_rate'] ?? 0;
+            $description = $rule['filters']['description'] ?? "";
+            $suppressRates = $rule['filters']['suppress_rate'] ?? false;
+
+            if ($rule['apply_to'] == "cart") {
+
+                if (self::fallInFilters(self::$shippingRulesFilterDetail['cart'], $rule)) {
+                    self::$shippingRulesByType['overriderates']['cart'][] = shopifyServicesArray($label, $rate,
+                        self::$currency, $description, false);
+
+                    if (empty(self::$shippingRulesByType['suppressRates']['cart'])) {
+                        self::$shippingRulesByType['suppressRates']['cart'] = $suppressRates;
+                    }
+                }
+
+            } else {
+                foreach (self::$shippingRulesFilterDetail['shipment'] as $locID => $shipmentDetail) {
+                    if (self::fallInFilters($shipmentDetail, $rule)) {
+                        self::$shippingRulesByType['overriderates']['shipment'][$locID][] = shopifyServicesArray($label,
+                            $rate, self::$currency, $description, false);
+
+                        if (empty(self::$shippingRulesByType['suppressRates']['shipment'][$locID])) {
+                            self::$shippingRulesByType['suppressRates']['shipment'][$locID] = $suppressRates;
+                        }
+                    }
+                }
+
+            }
+        }
+
+    }
+
+    /**
      * @param $price
      * @param $priceArr
      * @return float|int
@@ -500,11 +495,11 @@ class ShippingRule extends Model
         foreach ($priceArr as $value) {
             if (strrchr($value, "%")) {
 
-                $percentageAmount = (float)str_replace("-", "", $value);
-                $amount = (float)$price / 100 * $percentageAmount;
+                $percentageAmount = (float) str_replace("-", "", $value);
+                $amount = (float) $price / 100 * $percentageAmount;
 
             } else {
-                $amount = (float)$value;
+                $amount = (float) $value;
             }
 
 
@@ -529,6 +524,166 @@ class ShippingRule extends Model
 
     }
 
+    /**
+     * Checks for large cart setting rule applied and returns true if the cart falls else false
+     * @param $originWithItems
+     * @param $storeID
+     * @return array
+     */
+    public static function doNotUseSbsForLargeCart($originWithItems, $storeID, $cartItems): array
+    {
+
+        try {
+            $largeCartRule = self::getLargeCartRule($cartItems, $storeID) ?? [];
+
+            if (empty($largeCartRule || empty($originWithItems))) {
+                return [false, $originWithItems];
+            }
+
+            $maxWeightPerPackage = $largeCartRule['max_weight_per_package'] ?? null;
+            if (blank($maxWeightPerPackage)) {
+                return [false, $originWithItems];
+            }
+
+
+            $originWithItems = self::getOriginWithLCSItems($originWithItems, $maxWeightPerPackage);
+
+
+            return [true, $originWithItems];
+        } catch (\Exception|\Throwable $exception) {
+            dd(33, $exception);
+            Log::info('Exception on getting large cart items '.jsonEncode(getExceptionLogArr($exception)));
+            return [false, $originWithItems];
+        }
+
+
+    }
+
+    public static function getLargeCartRule($cartItems, $storeId)
+    {
+        // Get Large Cart Settings Shipping Rule
+        $lcsShippingRules = self::getStoreLargeCartSettingRules($storeId);
+        if (blank($lcsShippingRules)) {
+            return [];
+        }
+
+        //Total number of items in cart
+        $shipmentQuantity = collect($cartItems)->sum('quantity') ?? 0;
+
+        //Total of shipment quantity greater than the rule quantity
+        //We will get that rule
+        foreach ($lcsShippingRules as $rule) {
+
+            $decodedRule = jsonDecode($rule['filter_settings'], true);
+            $maxItems = (int) $decodedRule['max_items'] ?? null;
+
+            if (blank($maxItems)) {
+                continue;
+            }
+
+            // Check: rule is available and meet the condition
+            if ($shipmentQuantity > $maxItems) {
+                return Arr::only($decodedRule, ['max_weight_per_package', 'max_items']);
+            }
+        }
+
+        return [];
+    }
+
+    public static function getStoreLargeCartSettingRules($storeId)
+    {
+        return optional(self::where('store_id', $storeId)
+            ->where('rule_type', "largecartsettings")
+            ->where('available', 1)
+            ->get()->makeHidden(['id']))->toArray() ?? [];
+
+    }
+
+    /**
+     * @param $originWithItems
+     * @param $maxWeightPerPackage
+     * @return mixed
+     */
+    public static function getOriginWithLCSItems($originWithItems, $maxWeightPerPackage)
+    {
+        foreach ($originWithItems as $originID => $originWithItem) {
+
+            $items = collect($originWithItem['items']);
+
+            $shipmentWeight = $items->sum(function ($item) {
+                return (int) $item['quantity'] * (float) $item['weight'];
+            });
+
+            $shipmentPrice = $items->sum(function ($item) {
+                return (int) $item['quantity'] * (float) $item['price'];
+            });
+
+            // calculate total no of packages of the shipment weight
+            $totalNoOfPackages = ceil($shipmentWeight / $maxWeightPerPackage);
+            $pricePerPackage = round($shipmentPrice / $totalNoOfPackages, 2);
+
+            // creating custom packages
+            for ($i = 0; $i < $totalNoOfPackages; $i++) {
+                $shipmentWeight = $shipmentWeight - $maxWeightPerPackage ?? 0;
+                $item = self::getLCSOriginItem($shipmentWeight, $maxWeightPerPackage,
+                    $pricePerPackage);
+
+                $originWithItems[$originID]['large_cart_items'][] = $item;
+            }
+        }
+
+        return $originWithItems;
+    }
+
+    /**
+     * @param $shipmentWeight
+     * @param $maxWeightPerPackage
+     * @param  float  $pricePerPackage
+     * @return array
+     */
+    public static function getLCSOriginItem($shipmentWeight, $maxWeightPerPackage, float $pricePerPackage): array
+    {
+        /**
+         * Check: if last package weight is less than the max per package weight
+         * then assign only minimum weight not max per package weight
+         **/
+        if ($shipmentWeight < 0) {
+            $lineItemWeight = $shipmentWeight + $maxWeightPerPackage;
+        } else {
+            $lineItemWeight = $maxWeightPerPackage;
+        }
+
+        return self::getLCSAppliedItemArr($lineItemWeight, $pricePerPackage);
+    }
+
+    /**
+     * @param  int  $lineItemWeight
+     * @param  float  $pricePerPackage
+     * @return array
+     */
+    public static function getLCSAppliedItemArr(int $lineItemWeight, float $pricePerPackage): array
+    {
+        $item['quantity'] = 1;
+        $item['weight'] = $lineItemWeight ?? 0;
+        $item['length'] = '';
+        $item['width'] = '';
+        $item['height'] = '';
+        $item['name'] = '';
+        $item['ship_item_alone'] = 1;
+        $item['insurance'] = false;
+        $item['price'] = $pricePerPackage;
+        return $item;
+    }
+
+    /**
+     * Returns Sbs Boxes
+     * @param $storeId
+     * @return array
+     */
+    public static function getStoreShippingRules($storeId)
+    {
+        return optional(self::where('store_id', $storeId)->get()->makeHidden(['id']))->toArray() ?? [];
+    }
+
 
 }
-
