@@ -89,7 +89,7 @@ class ABFFreightCompileResults extends ABFFreight
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception on compiling ABF Rates ' . jsonEncode(getExceptionLogArr($exception)));
+            Log::info('Exception on compiling ABF Rates '.jsonEncode(getExceptionLogArr($exception)));
             return [];
         }
     }
@@ -125,7 +125,7 @@ class ABFFreightCompileResults extends ABFFreight
 
             $abfFreightRates = jsonDecode($abfFreightRates);
 
-            Log::info('ABF Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($abfFreightRates));
+            Log::info('ABF Rates response : Origin Id : '.$locId.'  Response : '.jsonEncode($abfFreightRates));
 
             if (self::isErrorExists($abfFreightRates)) {
                 return [];
@@ -177,12 +177,44 @@ class ABFFreightCompileResults extends ABFFreight
             $this->rates = $this->singleShipmentRates($serviceArr);
         }
 
-        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl', $this->isMultiShipment);
+        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl',
+            $this->isMultiShipment);
 
         return $this->rates;
 
     }
 
+    /**
+     * @param $objectData
+     * @return void
+     */
+    public function setAccessorialsOption($objectData)
+    {
+        $this->isResidential = $objectData['isDestResidential'] ?? false;
+        $this->isAutoResidential = $objectData['autoResidential'] ?? false;
+
+        $this->isAlwaysLfg = (bool) $this->quoteSettings['always_quote_lift_gate_delivery'];
+        // Checking if liftgate as an option is enabled
+        $this->lfgAsOptionEnable = (bool) $this->quoteSettings['offer_lift_gate_delivery'] ?? false;
+        $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
+        $this->holdAtTerminal = $this->quoteSettings['hold_at_terminal'] ?? false;
+
+        $this->insideDeliveryAsOption = false;
+
+        $this->alwaysLimitedAccess = false;
+
+        $this->limitedAccessAsOption = false;
+    }
+
+    /**
+     * @param $ratesResponse
+     * @return bool
+     */
+    public static function isErrorExists($ratesResponse): bool
+    {
+        return isset($ratesResponse->q->ERROR) || empty($ratesResponse);
+
+    }
 
     /**
      * @param $abfFreightRates
@@ -204,9 +236,9 @@ class ABFFreightCompileResults extends ABFFreight
                 $liftGatePrice = $withLiftGateCharge - $withoutLiftGateCharge;
 
             }
-            return (float)$liftGatePrice;
+            return (float) $liftGatePrice;
         } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception on getting liftgate price ' . jsonEncode(getExceptionLogArr($exception)));
+            Log::info('Exception on getting liftgate price '.jsonEncode(getExceptionLogArr($exception)));
             return 0;
         }
     }
@@ -222,7 +254,7 @@ class ABFFreightCompileResults extends ABFFreight
         $serviceLevel = "standard";
         $servicesWithAccessorial = [];
         //Setting it here because we will use that in guaranteed options as well
-        $this->liftGateFee = $params['liftGatePrice'];
+        $this->liftGateFee = $params['liftGatePrice'] ?? 0;
 
         $showGuaranteedOptions = $this->quoteSettings['show_guaranteed_abf'] ?? false;
 
@@ -269,13 +301,14 @@ class ABFFreightCompileResults extends ABFFreight
                 //Returns the price by adding all the accessorial prices within the combination
                 $price = $this->getCombinationPrice(getObjectData($this, []), $normalPrice, $accessorials);
 
-                $serviceArr[$accCombName] = $this->getServiceArray($label, $transit, $price, $serviceLevel, "", $this->currency);
-                $serviceArr[$accCombName]['service_name'] = $serviceArr[$accCombName]['service_name'] . " " . $suffix;
+                $serviceArr[$accCombName] = $this->getServiceArray($label, $transit, $price, $serviceLevel, "",
+                    $this->currency);
+                $serviceArr[$accCombName]['service_name'] = $serviceArr[$accCombName]['service_name']." ".$suffix;
                 $serviceArr[$accCombName]['description'] = $description;
                 $serviceArr[$accCombName]['accessorials'] = $accessorials;
                 $serviceArr[$accCombName]['scac'] = "";
                 $serviceArr[$accCombName]['quote_id'] = $ratesResponse->QUOTEID ?? "";
-                $serviceArr[$accCombName]['transit'] = $transit . " " . $suffix;
+                $serviceArr[$accCombName]['transit'] = $transit." ".$suffix;
                 $serviceArr[$accCombName]['suffix'] = $suffix;
 
                 // For Order Widget
@@ -292,7 +325,8 @@ class ABFFreightCompileResults extends ABFFreight
         //For hold at terminal response
         $holdAtTerminalResponse = $params['holdAtTerminalResponse'] ?? [];
         if ($this->holdAtTerminal && !empty($holdAtTerminalResponse)) {
-            $holdAtTermResp = $this->formatHoldAtTerminalResponse($holdAtTerminalResponse, $locId, "abf", $originAndItems);
+            $holdAtTermResp = $this->formatHoldAtTerminalResponse($holdAtTerminalResponse, $locId, "abf",
+                $originAndItems);
             if (!empty($holdAtTermResp)) {
                 $servicesWithAccessorial['hold_at_term'][] = $holdAtTermResp;
             }
@@ -308,7 +342,8 @@ class ABFFreightCompileResults extends ABFFreight
                 'ratesCombinations' => $ratesCombinations,
                 'productMarkup' => $productMarkup
             ];
-            $servicesWithAccessorial = $this->compileGuaranteedRates($servicesWithAccessorial, $guaranteedRates, $additionalParams);
+            $servicesWithAccessorial = $this->compileGuaranteedRates($servicesWithAccessorial, $guaranteedRates,
+                $additionalParams);
         }
 
         return $servicesWithAccessorial;
@@ -340,7 +375,7 @@ class ABFFreightCompileResults extends ABFFreight
      */
     public function getNormalPrice($carrierReturnedPrice): float
     {
-        return (float)$carrierReturnedPrice - $this->liftGateFee - $this->insideDeliveryFee;
+        return (float) $carrierReturnedPrice - $this->liftGateFee - $this->insideDeliveryFee;
     }
 
     /**
@@ -354,39 +389,6 @@ class ABFFreightCompileResults extends ABFFreight
         return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
 
     }
-
-    /**
-     * @param $objectData
-     * @return void
-     */
-    public function setAccessorialsOption($objectData)
-    {
-        $this->isResidential = $objectData['isDestResidential'] ?? false;
-        $this->isAutoResidential = $objectData['autoResidential'] ?? false;
-
-        $this->isAlwaysLfg = (bool)$this->quoteSettings['always_quote_lift_gate_delivery'];
-        // Checking if liftgate as an option is enabled
-        $this->lfgAsOptionEnable = (bool)$this->quoteSettings['offer_lift_gate_delivery'] ?? false;
-        $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
-        $this->holdAtTerminal = $this->quoteSettings['hold_at_terminal'] ?? false;
-
-        $this->insideDeliveryAsOption = false;
-
-        $this->alwaysLimitedAccess = false;
-
-        $this->limitedAccessAsOption = false;
-    }
-
-    /**
-     * @param $ratesResponse
-     * @return bool
-     */
-    public static function isErrorExists($ratesResponse): bool
-    {
-        return isset($ratesResponse->q->ERROR) || empty($ratesResponse);
-
-    }
-
 
     /**
      * @param $holdAtTerminalResponse
@@ -413,16 +415,16 @@ class ABFFreightCompileResults extends ABFFreight
                 // Concatenate all the info to make the complete string. This string will be used as a description for the
                 // service on the checkout page.
                 $holdDescription = 'Hold at terminal | ';
-                $miles != "" ? $holdDescription .= $miles . ' miles away | ' : "";
-                $address .= $holdAtTerminalResponse->address->DESTTERMADDRESS . ', ';
-                $address .= $holdAtTerminalResponse->address->DESTTERMCITY . ', ';
-                $address .= $holdAtTerminalResponse->address->DESTTERMSTATE . ', ';
+                $miles != "" ? $holdDescription .= $miles.' miles away | ' : "";
+                $address .= $holdAtTerminalResponse->address->DESTTERMADDRESS.', ';
+                $address .= $holdAtTerminalResponse->address->DESTTERMCITY.', ';
+                $address .= $holdAtTerminalResponse->address->DESTTERMSTATE.', ';
                 $address .= $holdAtTerminalResponse->address->DESTTERMZIP;
                 $phone = $holdAtTerminalResponse->address->DESTTERMPHONE;
-                $description = $holdDescription . $address . ' | T: ' . $phone;
+                $description = $holdDescription.$address.' | T: '.$phone;
 
                 $holdAtTermLabel = $this->quoteSettings['hold_at_terminal_label'] ?? "";
-                $serviceLabel = empty($holdAtTermLabel) ? "Freight " . $this->transit . ' (T)' : $holdAtTermLabel;
+                $serviceLabel = empty($holdAtTermLabel) ? "Freight ".$this->transit.' (T)' : $holdAtTermLabel;
 
                 $holdTerminal = [
                     'service_name' => $serviceLabel,
@@ -430,8 +432,10 @@ class ABFFreightCompileResults extends ABFFreight
                     'description' => $description
                 ];
 
-                $serviceArr['hold_at_term'] = $this->getServiceArray($holdTerminal['service_name'], '', $holdTerminal['total_price'], 1, 'htm', $this->currency);
-                $serviceArr['hold_at_term']['total_price'] = $this->addHandlingFee($serviceArr['hold_at_term']['total_price'], $this->quoteSettings['hold_at_terminal_price'] ?? 0);
+                $serviceArr['hold_at_term'] = $this->getServiceArray($holdTerminal['service_name'], '',
+                    $holdTerminal['total_price'], 1, 'htm', $this->currency);
+                $serviceArr['hold_at_term']['total_price'] = $this->addHandlingFee($serviceArr['hold_at_term']['total_price'],
+                    $this->quoteSettings['hold_at_terminal_price'] ?? 0);
 
                 $serviceArr['hold_at_term']['description'] = $holdTerminal['description'];
                 $serviceArr['hold_at_term']['accessorials'] = ['T'];
@@ -448,7 +452,7 @@ class ABFFreightCompileResults extends ABFFreight
             }
             return [];
         } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception on compiling hold at terminal quotes for XPO ' . jsonEncode(getExceptionLogArr($exception)));
+            Log::info('Exception on compiling hold at terminal quotes for XPO '.jsonEncode(getExceptionLogArr($exception)));
             return [];
         }
 
@@ -490,9 +494,9 @@ class ABFFreightCompileResults extends ABFFreight
                     continue;
                 }
 
-                $guaranteedText = "Guaranteed by " . $transit['deliveryDate'] . ' ' . $transit['hoursAndMinutes'];
+                $guaranteedText = "Guaranteed by ".$transit['deliveryDate'].' '.$transit['hoursAndMinutes'];
                 //Carrier Name from Quote settings
-                $label = !empty($this->quoteSettings['label_as']) ? $this->quoteSettings['label_as'] . ' ' . $guaranteedText : Constant::SIMPLE_LTL_LABEL . ' ' . $guaranteedText;
+                $label = !empty($this->quoteSettings['label_as']) ? $this->quoteSettings['label_as'].' '.$guaranteedText : Constant::SIMPLE_LTL_LABEL.' '.$guaranteedText;
                 //Iterating through all possible combinations in quote settings
                 foreach ($ratesCombinations as $accCombName => $accessorialCombination) {
                     $serviceArr = [];
@@ -508,12 +512,13 @@ class ABFFreightCompileResults extends ABFFreight
                     //Returns the price by adding all the accessorial prices within the combination
                     $price = $this->getCombinationPrice(getObjectData($this, []), $normalPrice, $accessorials);
 
-                    $serviceArr[$accCombName] = $this->getServiceArray($label, "", $price, $serviceLevel, "", $this->currency);
-                    $serviceArr[$accCombName]['service_name'] = $serviceArr[$accCombName]['service_name'] . " " . $suffix;
+                    $serviceArr[$accCombName] = $this->getServiceArray($label, "", $price, $serviceLevel, "",
+                        $this->currency);
+                    $serviceArr[$accCombName]['service_name'] = $serviceArr[$accCombName]['service_name']." ".$suffix;
                     $serviceArr[$accCombName]['description'] = $description;
                     $serviceArr[$accCombName]['accessorials'] = $accessorials;
                     $serviceArr[$accCombName]['scac'] = "";
-                    $serviceArr[$accCombName]['transit'] = $guaranteedText . " " . $suffix;
+                    $serviceArr[$accCombName]['transit'] = $guaranteedText." ".$suffix;
                     $serviceArr[$accCombName]['suffix'] = $suffix;
 
                     // For Order Widget
@@ -547,7 +552,7 @@ class ABFFreightCompileResults extends ABFFreight
             $minutes = $time[1];
             $hoursIn12HourForm = $hours > 12 ? $hours - 12 : $hours;
             $meridiem = $hours > 11 ? ($hours == 24 ? 'AM' : 'PM') : 'AM';
-            $hoursAndMinutes = $hoursIn12HourForm . ':' . $minutes . ' ' . $meridiem;
+            $hoursAndMinutes = $hoursIn12HourForm.':'.$minutes.' '.$meridiem;
             $deliveryDate = ($deliveryEstimateEnabled) ? $response->GUARANTEEDDELDATE : '';
             $deliveryDate = !empty($deliveryDate) ? (new \DateTime($deliveryDate))->format('m-d-Y') : '';
             return [
@@ -561,30 +566,20 @@ class ABFFreightCompileResults extends ABFFreight
     }
 
     /**
-     * @param $rates
-     * @return array
-     */
-    public function singleShipmentRates($rates): array
-    {
-        $collection = collect($rates);
-        $services = $collection->flatten(1);
-        return $services->values()->all();
-    }
-
-    /**
      * @param $groups
      * @return array
      */
     public function sumServiceRatesForMultiSHip($groups, $currency = "USD")
     {
         $multiResp = [];
-        $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
+        $multiLabel = Constant::MULTI_IDENTIFIER.Constant::LTL_MULTI_LABEL;
 
         $cheapestRates = [];
         foreach ($groups as $locId => $services) {
             foreach ($services as $serviceType => $rates) {
                 $collectionOfRates = collect($rates);
-                $cheapest = $collectionOfRates->where('total_price', $collectionOfRates->min('total_price'))->values()->all();
+                $cheapest = $collectionOfRates->where('total_price',
+                    $collectionOfRates->min('total_price'))->values()->all();
                 $cheapestRates[$serviceType][$locId] = reset($cheapest);
             }
 
@@ -601,7 +596,8 @@ class ABFFreightCompileResults extends ABFFreight
             $accessorials = $rates[0]['accessorials'] ?? "";
             $description = $rates[0]['description'] ?? "";
             $ordWidgetDetails = call_user_func_array('array_merge', array_column($rates, 'order_widget_details'));
-            $multiResp[] = $this->getMultiRateArray($multiLabel . " " . $suffix, $sumOfRates, $description, $accessorials, $ordWidgetDetails, $currency);
+            $multiResp[] = $this->getMultiRateArray($multiLabel." ".$suffix, $sumOfRates, $description, $accessorials,
+                $ordWidgetDetails, $currency);
         }
         return array_values($multiResp);
     }
@@ -623,6 +619,17 @@ class ABFFreightCompileResults extends ABFFreight
         $multiResp['accessorials'] = $accessorials;
         $multiResp['order_widget_details'] = $orderWidget;
         return $multiResp;
+    }
+
+    /**
+     * @param $rates
+     * @return array
+     */
+    public function singleShipmentRates($rates): array
+    {
+        $collection = collect($rates);
+        $services = $collection->flatten(1);
+        return $services->values()->all();
     }
 
 

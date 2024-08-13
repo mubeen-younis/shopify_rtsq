@@ -3,16 +3,13 @@
 namespace App\Http\Controllers\Fdo;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\SettingsController;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\InstalledProviders;
 use App\Models\OrderWidgetService;
-use App\Models\ProductSettings;
 use App\Models\QuoteSettings;
 use App\Models\StoreQuoteRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Log;
 
 class OrderDetailController extends Controller
 {
@@ -33,7 +30,7 @@ class OrderDetailController extends Controller
 
 
     /**
-     * @param Request $request
+     * @param  Request  $request
      * @param $orderId
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      */
@@ -75,6 +72,13 @@ class OrderDetailController extends Controller
         return $shipmentsData;
     }
 
+    /**
+     * @param $id
+     */
+    public function setQuotesResponse($id)
+    {
+        $this->quotesResponse = StoreQuoteRequest::getQuotesResponse($id);
+    }
 
     /**
      * @param $orderWidgetDataDb
@@ -96,14 +100,29 @@ class OrderDetailController extends Controller
 
     }
 
-    /**
-     * @param $id
-     */
-    public function setQuotesResponse($id)
+    public function getMultiProviderOrderWidgetData()
     {
-        $this->quotesResponse = StoreQuoteRequest::getQuotesResponse($id);
+        $shipmentsData = [];
+        $multiProviderData = $this->orderWidgetData['multi_provider_order_widget'] ?? [];
+        if (blank($multiProviderData)) {
+            return [];
+        }
+        foreach ($multiProviderData as $instProvId => $provShipments) {
+            $providerDetails = $this->getProviderDetails($instProvId);
+            $shipmentsData = array_merge($shipmentsData, $this->formatShipmentsData($providerDetails, $provShipments));
+        }
+        return $shipmentsData;
     }
 
+    /**
+     * @param $installedProviderId
+     * @return array
+     */
+    public function getProviderDetails($installedProviderId)
+    {
+        $providerDetail = InstalledProviders::getProviderDetailsForFdo($installedProviderId);
+        return $providerDetail;
+    }
 
     /**
      * Returns formatted shipments data
@@ -150,7 +169,6 @@ class OrderDetailController extends Controller
         return jsonDecode($quoteSettings->settings, true);
     }
 
-
     /**
      * @param $locId
      * @param $providerDetails
@@ -168,11 +186,12 @@ class OrderDetailController extends Controller
         $shipDetails['address'] = $this->getOriginDetails($shipment['origin'], $locId);
         $shipDetails['accessorials'] = $this->getAccesorials($shipment['origin'], $shipment['service']['accessorials']);
         $shipDetails['service_name'] = $this->checkoutServiceDetails['service_name'] ?? null;
-        $shipDetails['quote_id'] = "";
+        $shipDetails['quote_id'] = $shipment['service']['quote_id'] ?? null;
         $shipDetails['account_number'] = null;
         $shipDetails['hold_at_terminal_info'] = [];
         $shipDetails['product_level_markup'] = null;
         $shipDetails['loc_code'] = $locId;
+
         if ($providerDetails['type'] == 1) {
             $shipDetails['packing_detail'] = FdoPackaging::getPackagingDetail($locId, $this->packagingId);
         }
@@ -183,7 +202,6 @@ class OrderDetailController extends Controller
 
         return $shipDetails;
     }
-
 
     /**
      * @param $origin
@@ -204,7 +222,6 @@ class OrderDetailController extends Controller
         return $origin;
     }
 
-
     /**
      * @param $accessorials
      * @return mixed
@@ -217,7 +234,6 @@ class OrderDetailController extends Controller
         $accs['hazmat'] = isset($originDetails['is_hazardous']) && $originDetails['is_hazardous'] == 0 ? false : true;
         return jsonEncode($accs);
     }
-
 
     /**
      * @param $providerDetails
@@ -234,14 +250,14 @@ class OrderDetailController extends Controller
             $item['product_weight'] = $item['weight'];
             $item['ship_as_own_package'] = $item['item_ship_as'];
             $item['allow_v_rotate'] = $item['allow_vertically'];
-            $filtered = Arr::except($item, ['weight', 'height', 'length', 'weight', 'item_ship_as', 'allow_vertically']);
+            $filtered = Arr::except($item,
+                ['weight', 'height', 'length', 'weight', 'item_ship_as', 'allow_vertically']);
             $filtered['price'] = $item['price'] ?? 0;
             $formattedItems[] = $filtered;
         }
         return $formattedItems;
 
     }
-
 
     /**
      * @param $locId
@@ -252,7 +268,7 @@ class OrderDetailController extends Controller
     public function getHandlingUnitDetails($locId, $providerDetails, $shipment)
     {
 
-        $providerIndex = $providerDetails['route'] . '-' . $providerDetails['installed_provider_id'];
+        $providerIndex = $providerDetails['route'].'-'.$providerDetails['installed_provider_id'];
         $providerWsResponse = $this->quotesResponse[$providerIndex][$locId] ?? [];
         if (blank($providerWsResponse)) {
             return [];
@@ -266,31 +282,5 @@ class OrderDetailController extends Controller
             return $providerWsResponse['fdo_handling_unit'];
         }
         return [];
-    }
-
-
-    public function getMultiProviderOrderWidgetData()
-    {
-        $shipmentsData = [];
-        $multiProviderData = $this->orderWidgetData['multi_provider_order_widget'] ?? [];
-        if (blank($multiProviderData)) {
-            return [];
-        }
-        foreach ($multiProviderData as $instProvId => $provShipments) {
-            $providerDetails = $this->getProviderDetails($instProvId);
-            $shipmentsData = array_merge($shipmentsData, $this->formatShipmentsData($providerDetails, $provShipments));
-        }
-        return $shipmentsData;
-    }
-
-
-    /**
-     * @param $installedProviderId
-     * @return array
-     */
-    public function getProviderDetails($installedProviderId)
-    {
-        $providerDetail = InstalledProviders::getProviderDetailsForFdo($installedProviderId);
-        return $providerDetail;
     }
 }

@@ -7,7 +7,6 @@ use App\Constants\Constant;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\QuoteSettings;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -61,7 +60,7 @@ class EstesCompileResults extends Estes
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception $exception) {
-            Log::info('Exception on compiling Estes Rates ' . jsonEncode($exception->getTraceAsString()));
+            Log::info('Exception on compiling Estes Rates '.jsonEncode($exception->getTraceAsString()));
             return [];
         }
     }
@@ -81,12 +80,11 @@ class EstesCompileResults extends Estes
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
 
-        $this->isAlwaysLfg = ($this->quoteSettings['always_quote_lift_gate_delivery']) ?
-            true : false;
-        $this->isLfgResidential = ($this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
+        $this->isAlwaysLfg = (bool) $this->quoteSettings['always_quote_lift_gate_delivery'];
+        $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
 
         // Checking if liftgate as an option is enabled
-        $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery']) ? true : false;
+        $this->lfgAsOptionEnable = (bool) $this->quoteSettings['offer_lift_gate_delivery'];
 
         $this->holdAtTerminal = $this->quoteSettings['hold_at_terminal'] ?? false;
 
@@ -97,7 +95,7 @@ class EstesCompileResults extends Estes
 
 
         foreach ($originsRatesresponse as $locId => $estesRates) {
-            Log::info('Estes Rates Response : Provider ' . $providerId . ' Response ' . $estesRates);
+            Log::info('Estes Rates Response : Provider '.$providerId.' Response '.$estesRates);
             $serviceArr = [];
             $this->priceDetails = [];
             $estesRates = jsonDecode($estesRates);
@@ -142,31 +140,37 @@ class EstesCompileResults extends Estes
             }
 
             $transit = $this->getDeliveryEstimates($ratesResponse->ratdelivery);
-            $label = ($this->quoteSettings['label_as'] == '') ? 'Freight ' : $this->quoteSettings['label_as'] . ' ';
+            $label = ($this->quoteSettings['label_as'] == '') ? 'Freight ' : $this->quoteSettings['label_as'].' ';
             $normalPrice = $this->isAlwaysLfg ? $this->priceDetails['total_price'] : ($this->isLfgResidential ? $this->priceDetails['total_price'] : $this->priceDetails['total_price_without_liftgate']);
             // Adding Handling fee
             $normalPrice = $this->addHandlingFee($normalPrice, $this->quoteSettings['handling_fee']);
             $serviceArr['normal'] = $this->getServiceArray($label, $transit, $normalPrice, 1, 'nrm', $this->currency);
             $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
             $serviceArr['normal']['service_name'] = $this->isAutoResidential ?
-                $serviceArr['normal']['service_name'] . $suffix :
+                $serviceArr['normal']['service_name'].$suffix :
                 $serviceArr['normal']['service_name'];
             $serviceArr['normal']['description'] = $this->isAutoResidential ?
                 ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
             $serviceArr['normal']['accessorials'] = $this->getAccessorials();
+            $serviceArr['normal'] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($serviceArr['normal'],
+                $ratesResponse->ratquoteNumber ?? "");
             // For Order Widget
             $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
             $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['normal'];
             $serviceArr['normal']['order_widget_details'] = $normOrdWidDet['order_widget_details'];
             /////
             if ($this->lfgAsOptionEnable) {
-                $lfgPrice = $this->addHandlingFee($this->priceDetails['total_price'], $this->quoteSettings['handling_fee']);
-                $serviceArr['liftgate'] = $this->getServiceArray($label, $transit, $lfgPrice, 1, 'lfg', $this->currency);
+                $lfgPrice = $this->addHandlingFee($this->priceDetails['total_price'],
+                    $this->quoteSettings['handling_fee']);
+                $serviceArr['liftgate'] = $this->getServiceArray($label, $transit, $lfgPrice, 1, 'lfg',
+                    $this->currency);
                 if ($serviceArr['liftgate']['service_name'] != Constant::FREE_SHIPPING) {
-                    $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'] . ' (R|L)' : $serviceArr['liftgate']['service_name'] . ' (L)';
+                    $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'].' (R|L)' : $serviceArr['liftgate']['service_name'].' (L)';
                 }
                 $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
                 $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
+                $serviceArr['liftgate'] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($serviceArr['liftgate'],
+                    $ratesResponse->ratquoteNumber ?? "");
                 // For Order Widget
                 $lfgOrdWidDet['order_widget_details'][$locId] = $originAndItems;
                 $lfgOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['liftgate'];
@@ -177,7 +181,8 @@ class EstesCompileResults extends Estes
             if ($this->holdAtTerminal && !empty($holdAtTerminalResponse)) {
                 $holdAtTermResp = $this->formatHoldAtTerminalResponse($holdAtTerminalResponse, $label);
                 if (!empty($holdAtTermResp)) {
-                    $serviceArr['hold_at_term'] = $this->getServiceArray($holdAtTermResp['service_name'], '', $holdAtTermResp['total_price'], 1, 'htm', $this->currency);
+                    $serviceArr['hold_at_term'] = $this->getServiceArray($holdAtTermResp['service_name'], '',
+                        $holdAtTermResp['total_price'], 1, 'htm', $this->currency);
                     $serviceArr['hold_at_term']['description'] = $holdAtTermResp['description'];
                     $serviceArr['hold_at_term']['accessorials'] = ['T'];
                     $serviceArr['hold_at_term']['scac'] = 'exla';
@@ -201,21 +206,19 @@ class EstesCompileResults extends Estes
         } else {
             $this->rates = array_values($serviceArr);
         }
-        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl', $this->isMultiShipment);
+        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl',
+            $this->isMultiShipment);
         return $this->rates;
 
     }
 
-    public function getAccessorials()
+    public static function isErrorExists($estesRates)
     {
-        $accessorialsArray = [];
-        if ($this->isResidential) {
-            $accessorialsArray[] = 'R';
+        if (isset($estesRates->severity) && $estesRates->severity == "ERROR") {
+            Log::info('Estes Rates Error '.jsonEncode($estesRates->message));
+            return true;
         }
-        if ($this->isAlwaysLfg || $this->isLfgResidential) {
-            $accessorialsArray[] = 'L';
-        }
-        return $accessorialsArray;
+        return false;
     }
 
     /**
@@ -242,6 +245,35 @@ class EstesCompileResults extends Estes
         }
 
 
+    }
+
+    /**
+     * @param $serviceDetail
+     * @return string
+     */
+    public function getDeliveryEstimates($serviceDetail)
+    {
+        try {
+            $date = $serviceDetail->ratdate." ".$serviceDetail->rattime;
+            $days = $serviceDetail->totalTransitTimeInDays ?? null;
+            return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
+        } catch (\Exception $exception) {
+            return "";
+        }
+
+
+    }
+
+    public function getAccessorials()
+    {
+        $accessorialsArray = [];
+        if ($this->isResidential) {
+            $accessorialsArray[] = 'R';
+        }
+        if ($this->isAlwaysLfg || $this->isLfgResidential) {
+            $accessorialsArray[] = 'L';
+        }
+        return $accessorialsArray;
     }
 
     public function formatHoldAtTerminalResponse($holdAtTerminalResponse, $label)
@@ -274,7 +306,7 @@ class EstesCompileResults extends Estes
         $milesText = $terminalInfo->distance->text;
 
         // Only get numbers (miles) from the string
-        $miles = (float)$milesText;
+        $miles = (float) $milesText;
         // Get transit date or days according to quoteSettings
         $transit = $this->getDeliveryEstimates($holdStandardResponse->ratdelivery);
 
@@ -285,36 +317,26 @@ class EstesCompileResults extends Estes
         // Concatenate all the info to make the complete string. This string will be used as a description for the
         // service on the checkout page.
         //$holdDescription = 'Hold at terminal | ';
-        $holdDescription = $miles . ' miles away | ';
-        $address .= $terminalInfo->address->tranline1 . ', ';
-        $address .= $terminalInfo->address->trancity . ' ';
-        $address .= $terminalInfo->address->transtateProvince . ' ';
+        $holdDescription = $miles.' miles away | ';
+        $address .= $terminalInfo->address->tranline1.', ';
+        $address .= $terminalInfo->address->trancity.' ';
+        $address .= $terminalInfo->address->transtateProvince.' ';
         $address .= $terminalInfo->address->tranpostalCode;
-        $phone = $terminalInfo->phoneNumber->trancountry . '-' . $terminalInfo->phoneNumber->tranareaCode . '-' . $terminalInfo->phoneNumber->transubscriber;
-        $description = $holdDescription . $address . ' | T: ' . $phone;
+        $phone = $terminalInfo->phoneNumber->trancountry.'-'.$terminalInfo->phoneNumber->tranareaCode.'-'.$terminalInfo->phoneNumber->transubscriber;
+        $description = $holdDescription.$address.' | T: '.$phone;
         $totalPrice = $this->addHandlingFee((str_replace(',', '', $holdStandardResponse->ratpricing->rattotalPrice)),
             $this->quoteSettings['hold_at_terminal_price'] ?? 0);
 
         $holdAtTermLabel = $this->quoteSettings['hold_at_terminal_label'] ?? "";
-        $serviceLabel = empty($holdAtTermLabel) ? $label . $transit . ' (T)' : $holdAtTermLabel;
+        $serviceLabel = empty($holdAtTermLabel) ? $label.$transit.' (T)' : $holdAtTermLabel;
 
         $holdTerminal = [
             'service_name' => $serviceLabel,
             'total_price' => $totalPrice,
-            'description' => 'Hold at terminal | ' . $description
+            'description' => 'Hold at terminal | '.$description
         ];
 
         return $holdTerminal;
-    }
-
-
-    public static function isErrorExists($estesRates)
-    {
-        if (isset($estesRates->severity) && $estesRates->severity == "ERROR") {
-            Log::info('Estes Rates Error ' . jsonEncode($estesRates->message));
-            return true;
-        }
-        return false;
     }
 
     public function sumServiceRatesForMultiSHip($groups)
@@ -324,11 +346,12 @@ class EstesCompileResults extends Estes
         $normalOrderWidgetDet = call_user_func_array('array_merge', array_column($normalArr, 'order_widget_details'));
         if ($this->lfgAsOptionEnable) {
             $liftgateArr = array_column($groups, 'liftgate');
-            $liftgateOrderWidgetDet = call_user_func_array('array_merge', array_column($liftgateArr, 'order_widget_details'));
+            $liftgateOrderWidgetDet = call_user_func_array('array_merge',
+                array_column($liftgateArr, 'order_widget_details'));
         }
         $multiResp = [];
         $normalSum = self::sumQuoteTypes($groups, 'normal', 'total_price');
-        $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
+        $multiLabel = Constant::MULTI_IDENTIFIER.Constant::LTL_MULTI_LABEL;
 
         $multiResp['normal'] = $this->getServiceArray($multiLabel, '', $normalSum, 1, 'ms', $this->currency);
         $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
@@ -337,7 +360,7 @@ class EstesCompileResults extends Estes
             $multiResp['normal']['description'] = '';
             $multiResp['normal']['accessorials'] = [];
         } else {
-            $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'] . $suffix : $multiResp['normal']['service_name'];
+            $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'].$suffix : $multiResp['normal']['service_name'];
             $multiResp['normal']['description'] = $this->isAutoResidential ? $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
             $multiResp['normal']['accessorials'] = $this->getAccessorials();
         }
@@ -347,29 +370,12 @@ class EstesCompileResults extends Estes
         $liftgateSum = self::sumQuoteTypes($groups, 'liftgate', 'total_price');
         if ($liftgateSum > 0 && $this->lfgAsOptionEnable) {
             $multiResp['liftgate'] = $this->getServiceArray($multiLabel, '', $liftgateSum, 1, 'ms', $this->currency);
-            $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'] . ' (R|L)' : $multiResp['liftgate']['service_name'] . ' (L)';
+            $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'].' (R|L)' : $multiResp['liftgate']['service_name'].' (L)';
             $multiResp['liftgate']['description'] = $this->isAutoResidential ? 'with residential and liftgate delivery' : 'with liftgate delivery';
             $multiResp['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
             $multiResp['liftgate']['order_widget_details'] = $liftgateOrderWidgetDet;
         }
         return array_values($multiResp);
-    }
-
-    /**
-     * @param $serviceDetail
-     * @return string
-     */
-    public function getDeliveryEstimates($serviceDetail)
-    {
-        try {
-            $date = $serviceDetail->ratdate . " " . $serviceDetail->rattime;
-            $days = $serviceDetail->totalTransitTimeInDays ?? null;
-            return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days);
-        } catch (\Exception $exception) {
-            return "";
-        }
-
-
     }
 
     public static function sumQuoteTypes($array, $column, $toSumColumn)

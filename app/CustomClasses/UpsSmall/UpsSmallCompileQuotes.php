@@ -6,7 +6,6 @@ namespace App\CustomClasses\UpsSmall;
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\SmallCompileQuotes;
-use App\Http\Traits\ProvidersHelperTrait;
 use Illuminate\Support\Facades\Log;
 
 class UpsSmallCompileQuotes extends SmallCompileQuotes
@@ -57,10 +56,12 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
 
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
+        self::$largeCartItems = $items['large_cart_items'] ?? [];
         self::setHazardousFlag($locationInfo);
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
-        self::$connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
-        $endPoint = self::$protocol . Endpoints::getUpsSmallEndpoint();
+        self::$connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'],
+            true) : [];
+        $endPoint = self::$protocol.Endpoints::getUpsSmallEndpoint();
         $requestData = array(
             // -------------Carrier type and Status------------- //
 
@@ -120,9 +121,47 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
 
         $activeServices = self::getActiveServices($requestData);
         $requestData = array_merge($requestData, $activeServices);
-        Log::info('UPS Small request data before http build' . jsonEncode($requestData));
+        Log::info('UPS Small request data before http build'.jsonEncode($requestData));
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
+    }
+
+    /**
+     * @param $locationInfo
+     * @return void
+     */
+    public static function setHazardousFlag($locationInfo)
+    {
+        if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == 1) {
+            self::$isHazardous = true;
+        }
+        self::$isHazardous = false;
+    }
+
+    public static function getStateCode($state)
+    {
+        $state = strtolower($state);
+        switch ($state) {
+            case 'nsw':
+                $stateCode = 'NS';
+                break;
+            case 'qld':
+                $stateCode = 'QL';
+                break;
+            case 'tas':
+                $stateCode = 'TS';
+                break;
+            case 'vic':
+                $stateCode = 'VI';
+                break;
+            case 'act':
+                $stateCode = 'CT';
+                break;
+            default:
+                $stateCode = strtoupper($state);
+                break;
+        }
+        return $stateCode;
     }
 
     /**
@@ -147,6 +186,126 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
         return $cred;
     }
 
+    /**
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getLineItemsAndSetInsuranceDetails($items, $locId): array
+    {
+        if (self::isPackagingExist($locId)) {
+            return self::packagedItemsFrom3dBin($locId, $items);
+        }
+
+        //Overriding with large cart items
+        if (!empty(self::$largeCartItems)) {
+            $items = self::$largeCartItems;
+        }
+
+        $lineItems = [];
+        self::$girth = 0;
+        self::$shipmentWeight = 0;
+        self::$insuredItems = [];
+        foreach ($items as $key => $item) {
+            $length = $item['length'] ?? 0;
+            $width = $item['width'] ?? 0;
+            $height = $item['height'] ?? 0;
+            $weight = $item['weight'] ?? 0;
+            //Added for large cart item
+            $lineItems['ship_item_alone'][] = $item['ship_item_alone'] ?? 0;
+            $lineItems['ups_small_pkg_product_height'][] = strval($height);
+            $lineItems['ups_small_pkg_product_width'][] = strval($width);
+            $lineItems['ups_small_pkg_product_length'][] = strval($length);
+            $prodWeight = $weight * strval($item['quantity']);
+            self::$shipmentWeight += $prodWeight;
+            $lineItems['ups_small_pkg_product_weight'][] = $weight;
+            $lineItems['ups_small_pkg_product_quantity'][] = strval($item['quantity']);
+            $lineItems['ups_small_pkg_post_title'][] = $item['name'] ?? null;
+            $lineItems['ups_small_pkg_product_price'][] = $item['price'] ?? 0;
+
+            // Insurance Filter
+            if ($item['insurance'] == 1) {
+                self::$insuranceEnabled = true;
+                self::$insuredItems['is_insurance_active'][] = 1;
+                self::$insuredItems['insured_price'][] = $item['price'];
+            } else {
+                self::$insuredItems['is_insurance_active'][] = 0;
+                self::$insuredItems['insured_price'][] = 0;
+            }
+        }
+        
+        return $lineItems;
+
+    }
+
+    /**
+     * @param $locId
+     * @return bool
+     */
+    public static function isPackagingExist($locId): bool
+    {
+        if (self::$packagingEnabled && (isset(self::$itemsPackaging[$locId]['boxes']) && !blank(self::$itemsPackaging[$locId]['boxes']))) {
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * @param $locId
+     * @param $items
+     * @return array
+     */
+    public static function packagedItemsFrom3dBin($locId, $items): array
+    {
+        self::$shipmentWeight = 0;
+        $packedItemsInBoxes = [];
+        foreach (self::$itemsPackaging[$locId]['boxes'] as $box) {
+            self::$insuranceEnabled = false;
+            $boxDetail = $box['bin_data'];
+            $packedItemsInBoxes['ship_item_alone'][] = 1;
+            $packedItemsInBoxes['ups_small_pkg_product_height'][] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes['ups_small_pkg_product_width'][] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes['ups_small_pkg_product_length'][] = $boxDetail['d'] ?? '';
+            $packedItemsInBoxes['ups_small_pkg_product_weight'][] = $boxDetail['comulative_weight'] ?? '';
+            self::$shipmentWeight += $boxDetail['comulative_weight'];
+            $packedItemsInBoxes['ups_small_pkg_product_quantity'][] = 1;
+            $packedItemsInBoxes['ups_small_pkg_post_title'][] = '';
+            $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+            $packedItemsInBoxes['price'][] = $totalLineItemPriceInBox;
+            $packedItemsInBoxes['ups_small_pkg_product_price'][] = $totalLineItemPriceInBox;
+            if (self::$insuranceEnabled) {
+                self::$insuredItems['is_insurance_active'][] = 1;
+                self::$insuredItems['insured_price'][] = $totalLineItemPriceInBox > 0 ? $totalLineItemPriceInBox : 0;
+            } else {
+                self::$insuredItems['is_insurance_active'][] = 0;
+                self::$insuredItems['insured_price'][] = 0;
+            }
+
+        }
+        return $packedItemsInBoxes;
+    }
+
+    /**
+     * @param $box
+     * @param $items
+     * @return int|mixed
+     */
+    public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
+    {
+        $sum = 0;
+        $items = collect($items);
+        $packedItems = $box['items'];
+        foreach ($packedItems as $packedItem) {
+            $itemDetail = $items->where('id', $packedItem['id'])->first();
+            if (isset($itemDetail['price'])) {
+                $sum += $itemDetail['price'];
+            }
+            if (isset($itemDetail['insurance']) && $itemDetail['insurance'] == 1) {
+                self::$insuranceEnabled = true;
+            }
+        }
+        return $sum;
+    }
 
     /**
      * @param $requestData
@@ -184,124 +343,6 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
 
     }
 
-
-    /**
-     * @param $items
-     * @param $locId
-     * @return array
-     */
-    public static function getLineItemsAndSetInsuranceDetails($items, $locId): array
-    {
-        if (self::isPackagingExist($locId)) {
-            return self::packagedItemsFrom3dBin($locId, $items);
-        }
-        $lineItems = [];
-        self::$girth = 0;
-        self::$shipmentWeight = 0;
-        self::$insuredItems = [];
-        foreach ($items as $key => $item) {
-            $length = $item['length'] ?? 0;
-            $width = $item['width'] ?? 0;
-            $height = $item['height'] ?? 0;
-            $weight = $item['weight'] ?? 0;
-            $lineItems['ship_item_alone'][] = 0;
-            $lineItems['ups_small_pkg_product_height'][] = strval($height);
-            $lineItems['ups_small_pkg_product_width'][] = strval($width);
-            $lineItems['ups_small_pkg_product_length'][] = strval($length);
-            $prodWeight = $weight * strval($item['quantity']);
-            self::$shipmentWeight += $prodWeight;
-            $lineItems['ups_small_pkg_product_weight'][] = $weight;
-            $lineItems['ups_small_pkg_product_quantity'][] = strval($item['quantity']);
-            $lineItems['ups_small_pkg_post_title'][] = $item['name'] ?? null;
-            $lineItems['ups_small_pkg_product_price'][] = $item['price'] ?? 0;
-
-            // Insurance Filter
-            if ($item['insurance'] == 1) {
-                self::$insuranceEnabled = true;
-                self::$insuredItems['is_insurance_active'][] = 1;
-                self::$insuredItems['insured_price'][] = $item['price'];
-            } else {
-                self::$insuredItems['is_insurance_active'][] = 0;
-                self::$insuredItems['insured_price'][] = 0;
-            }
-        }
-        return $lineItems;
-
-    }
-
-
-    /**
-     * @param $locId
-     * @return bool
-     */
-    public static function isPackagingExist($locId): bool
-    {
-        if (self::$packagingEnabled && (isset(self::$itemsPackaging[$locId]['boxes']) && !blank(self::$itemsPackaging[$locId]['boxes']))) {
-            return true;
-        }
-        return false;
-    }
-
-
-    /**
-     * @param $locId
-     * @param $items
-     * @return array
-     */
-    public static function packagedItemsFrom3dBin($locId, $items): array
-    {
-        self::$shipmentWeight = 0;
-        $packedItemsInBoxes = [];
-        foreach (self::$itemsPackaging[$locId]['boxes'] as $box) {
-            self::$insuranceEnabled = false;
-            $boxDetail = $box['bin_data'];
-            $packedItemsInBoxes['ship_item_alone'][] = 1;
-            $packedItemsInBoxes['ups_small_pkg_product_height'][] = $boxDetail['h'] ?? '';
-            $packedItemsInBoxes['ups_small_pkg_product_width'][] = $boxDetail['w'] ?? '';
-            $packedItemsInBoxes['ups_small_pkg_product_length'][] = $boxDetail['d'] ?? '';
-            $packedItemsInBoxes['ups_small_pkg_product_weight'][] = $boxDetail['comulative_weight'] ?? '';
-            self::$shipmentWeight += $boxDetail['comulative_weight'];
-            $packedItemsInBoxes['ups_small_pkg_product_quantity'][] = 1;
-            $packedItemsInBoxes['ups_small_pkg_post_title'][] = '';
-            $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
-            $packedItemsInBoxes['price'][] = $totalLineItemPriceInBox;
-            $packedItemsInBoxes['ups_small_pkg_product_price'][] = $totalLineItemPriceInBox;
-            if (self::$insuranceEnabled) {
-                self::$insuredItems['is_insurance_active'][] = 1;
-                self::$insuredItems['insured_price'][] = $totalLineItemPriceInBox > 0 ? $totalLineItemPriceInBox : 0;
-            } else {
-                self::$insuredItems['is_insurance_active'][] = 0;
-                self::$insuredItems['insured_price'][] = 0;
-            }
-
-        }
-        return $packedItemsInBoxes;
-    }
-
-
-    /**
-     * @param $box
-     * @param $items
-     * @return int|mixed
-     */
-    public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
-    {
-        $sum = 0;
-        $items = collect($items);
-        $packedItems = $box['items'];
-        foreach ($packedItems as $packedItem) {
-            $itemDetail = $items->where('id', $packedItem['id'])->first();
-            if (isset($itemDetail['price'])) {
-                $sum += $itemDetail['price'];
-            }
-            if (isset($itemDetail['insurance']) && $itemDetail['insurance'] == 1) {
-                self::$insuranceEnabled = true;
-            }
-        }
-        return $sum;
-    }
-
-
     /**
      * @return array
      */
@@ -323,47 +364,8 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
                 'currency_code' => 'USD',
                 'monetary_value' => '10',
                 'maximum_list_size' => '1',
-                'saturday_delivery_info_request_indicator' => '1'];
-    }
-
-
-    public static function getStateCode($state)
-    {
-        $state = strtolower($state);
-        switch ($state) {
-            case 'nsw':
-                $stateCode = 'NS';
-                break;
-            case 'qld':
-                $stateCode = 'QL';
-                break;
-            case 'tas':
-                $stateCode = 'TS';
-                break;
-            case 'vic':
-                $stateCode = 'VI';
-                break;
-            case 'act':
-                $stateCode = 'CT';
-                break;
-            default:
-                $stateCode = strtoupper($state);
-                break;
-        }
-        return $stateCode;
-    }
-
-
-    /**
-     * @param $locationInfo
-     * @return void
-     */
-    public static function setHazardousFlag($locationInfo)
-    {
-        if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == 1) {
-            self::$isHazardous = true;
-        }
-        self::$isHazardous = false;
+                'saturday_delivery_info_request_indicator' => '1'
+            ];
     }
 
 }

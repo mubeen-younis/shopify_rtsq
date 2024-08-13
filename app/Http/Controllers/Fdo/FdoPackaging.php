@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Fdo;
 
 
+use App\Models\BoxSizes;
 use App\Models\PackagingDetail;
 
 /**
@@ -19,6 +20,7 @@ class FdoPackaging
     public static function getPackagingDetail($locId, $packagingId)
     {
         $packagingDetail = PackagingDetail::getPackagingDataById($packagingId);
+        $storeID = $packagingDetail['store_id'] ?? "";
         if (blank($packagingDetail)) {
             return [];
         }
@@ -32,7 +34,31 @@ class FdoPackaging
             return [];
         }
 
-        return self::returnBoxesArr($allBoxes);
+        $packagingData = self::returnBoxesArr($allBoxes);
+        //Added the functionality to return all the store boxes Date 12-08-2024
+        if (!empty($packagingData['all_boxes_rtsq']) && !empty($storeID)) {
+            $packagingData['all_store_boxes'] = BoxSizes::getAvailableBoxesOfStore($storeID);
+        }
+
+        return $packagingData;
+    }
+
+    /**
+     * @param $packagingDetail
+     * @return array|mixed
+     */
+    public static function decodePackagingDetail($packagingDetail, $index = 'packaging_detail')
+    {
+        return !blank($packagingDetail[$index]) ? jsonDecode($packagingDetail[$index], true) : [];
+    }
+
+    /**
+     * @param $allBoxes
+     * @return array
+     */
+    public static function returnBoxesArr($allBoxes): array
+    {
+        return ['all_boxes_rtsq' => $allBoxes];
     }
 
     /**
@@ -61,16 +87,6 @@ class FdoPackaging
         return self::returnBoxesArr($allBoxes);
     }
 
-
-    /**
-     * @param $packagingDetail
-     * @return array|mixed
-     */
-    public static function decodePackagingDetail($packagingDetail, $index = 'packaging_detail')
-    {
-        return !blank($packagingDetail[$index]) ? jsonDecode($packagingDetail[$index], true) : [];
-    }
-
     /**
      * @param $packagingDetail
      * @param $locId
@@ -79,15 +95,6 @@ class FdoPackaging
     public static function getAllBoxes($packagingDetail, $locId)
     {
         return $packagingDetail[$locId]['boxes'] ?? [];
-    }
-
-    /**
-     * @param $allBoxes
-     * @return array
-     */
-    public static function returnBoxesArr($allBoxes): array
-    {
-        return ['all_boxes_rtsq' => $allBoxes];
     }
 
 

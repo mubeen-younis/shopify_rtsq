@@ -89,10 +89,11 @@ class RoadRunnerCompileResults extends RoadRunner
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception on compiling RoadRunner Rates ' . jsonEncode(getExceptionLogArr($exception)));
+            Log::info('Exception on compiling RoadRunner Rates '.jsonEncode(getExceptionLogArr($exception)));
             return [];
         }
     }
+
     /**
      * @param $originsRatesResponse
      * @param $providerId
@@ -123,7 +124,7 @@ class RoadRunnerCompileResults extends RoadRunner
 
             $roadRunnerRates = jsonDecode($roadRunnerRates);
 
-            Log::info('RoadRunner Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($roadRunnerRates));
+            Log::info('RoadRunner Rates response : Origin Id : '.$locId.'  Response : '.jsonEncode($roadRunnerRates));
 
 
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
@@ -164,12 +165,35 @@ class RoadRunnerCompileResults extends RoadRunner
             $this->rates = $this->singleShipmentRates($serviceArr);
         }
 
-        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl', $this->isMultiShipment);
+        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl',
+            $this->isMultiShipment);
 
         return $this->rates;
 
     }
 
+    /**
+     * @param $objectData
+     * @return void
+     */
+    public function setAccessorialsOption($objectData)
+    {
+        $this->isResidential = $objectData['isDestResidential'] ?? false;
+        $this->isAutoResidential = $objectData['autoResidential'] ?? false;
+
+        $this->isAlwaysLfg = (bool) $this->quoteSettings['always_quote_lift_gate_delivery'];
+        // Checking if liftgate as an option is enabled
+        $this->lfgAsOptionEnable = (bool) $this->quoteSettings['offer_lift_gate_delivery'] ?? false;
+        $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
+
+        $this->holdAtTerminal = false;
+
+        $this->insideDeliveryAsOption = false;
+
+        $this->alwaysLimitedAccess = false;
+
+        $this->limitedAccessAsOption = false;
+    }
 
     /**
      * @param $roadRunnerRates
@@ -179,13 +203,56 @@ class RoadRunnerCompileResults extends RoadRunner
     public function getLiftGatePrice($roadRunnerRates)
     {
         try {
-            return (float)$this->getAdditionalCharge('LGD', $roadRunnerRates->RateDetails->QuoteDetail);
+            return (float) $this->getAdditionalCharge('LGD', $roadRunnerRates->RateDetails->QuoteDetail);
         } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception on getting liftgate price ' . jsonEncode(getExceptionLogArr($exception)));
+            Log::info('Exception on getting liftgate price '.jsonEncode(getExceptionLogArr($exception)));
             return 0;
         }
     }
 
+    /**
+     * Gets the Additional charges based on the type.
+     *
+     * @param $type
+     * @param $charges
+     *
+     * @return array|float|int
+     */
+    public function getAdditionalCharge($type, $charges)
+    {
+        $charge = array_filter($charges, function ($ar) use ($type) {
+            return ($ar->Code == $type && !empty($ar->Charge) && is_string($ar->Charge));
+        });
+
+
+        if (!empty($charge)) {
+            // Return the current element in an array
+            $charge = current($charge);
+
+            // Remove the dollar sign ($)
+            return $this->currencyFilter($charge->Charge);
+        }
+
+        return 0;
+    }
+
+    /**
+     * This function is responsible to filter the currency symbol, commas in the price string.
+     * Like if the price string is $1,457.05 then it will return us 1457.05
+     *
+     * @param $currency
+     *
+     * @return int|mixed
+     */
+    protected function currencyFilter($currency)
+    {
+        $filtered = 0;
+        if (!empty($currency)) {
+            $filtered = filter_var($currency, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
+        }
+
+        return $filtered;
+    }
 
     /**
      * @param $roadRunnerRates
@@ -245,13 +312,16 @@ class RoadRunnerCompileResults extends RoadRunner
                 //Returns the price by adding all the accessorial prices within the combination
                 $price = $this->getCombinationPrice(getObjectData($this, []), $normalPrice, $accessorials);
 
-                $serviceArr[$accCombName] = $this->getServiceArray($label, $transit, $price, $serviceLevel, "", $this->currency);
-                $serviceArr[$accCombName]['service_name'] = $serviceArr[$accCombName]['service_name'] . " " . $suffix;
+                $serviceArr[$accCombName] = $this->getServiceArray($label, $transit, $price, $serviceLevel, "",
+                    $this->currency);
+                $serviceArr[$accCombName]['service_name'] = $serviceArr[$accCombName]['service_name']." ".$suffix;
                 $serviceArr[$accCombName]['description'] = $description;
                 $serviceArr[$accCombName]['accessorials'] = $accessorials;
                 $serviceArr[$accCombName]['scac'] = "";
-                $serviceArr[$accCombName]['quote_id'] = $ratesResponse->QuoteNumber ?? "";
-                $serviceArr[$accCombName]['transit'] = $transit . " " . $suffix;
+                //Append quote id in checkout options
+                $serviceArr[$accCombName] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($serviceArr[$accCombName],
+                    $ratesResponse->QuoteNumber ?? "");
+                $serviceArr[$accCombName]['transit'] = $transit." ".$suffix;
                 $serviceArr[$accCombName]['suffix'] = $suffix;
 
                 // For Order Widget
@@ -295,7 +365,7 @@ class RoadRunnerCompileResults extends RoadRunner
      */
     public function getNormalPrice($carrierReturnedPrice): float
     {
-        return (float)$carrierReturnedPrice - $this->liftGateFee - $this->insideDeliveryFee;
+        return (float) $carrierReturnedPrice - $this->liftGateFee - $this->insideDeliveryFee;
     }
 
     /**
@@ -311,97 +381,20 @@ class RoadRunnerCompileResults extends RoadRunner
     }
 
     /**
-     * @param $objectData
-     * @return void
-     */
-    public function setAccessorialsOption($objectData)
-    {
-        $this->isResidential = $objectData['isDestResidential'] ?? false;
-        $this->isAutoResidential = $objectData['autoResidential'] ?? false;
-
-        $this->isAlwaysLfg = (bool)$this->quoteSettings['always_quote_lift_gate_delivery'];
-        // Checking if liftgate as an option is enabled
-        $this->lfgAsOptionEnable = (bool)$this->quoteSettings['offer_lift_gate_delivery'] ?? false;
-        $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
-
-        $this->holdAtTerminal = false;
-
-        $this->insideDeliveryAsOption = false;
-
-        $this->alwaysLimitedAccess = false;
-
-        $this->limitedAccessAsOption = false;
-    }
-
-    /**
-     * Gets the Additional charges based on the type.
-     *
-     * @param $type
-     * @param $charges
-     *
-     * @return array|float|int
-     */
-    public function getAdditionalCharge($type, $charges)
-    {
-        $charge = array_filter($charges, function ($ar) use ($type) {
-            return ($ar->Code == $type && !empty($ar->Charge) && is_string($ar->Charge));
-        });
-
-
-        if (!empty($charge)) {
-            // Return the current element in an array
-            $charge = current($charge);
-
-            // Remove the dollar sign ($)
-            return $this->currencyFilter($charge->Charge);
-        }
-
-        return 0;
-    }
-
-    /**
-     * This function is responsible to filter the currency symbol, commas in the price string.
-     * Like if the price string is $1,457.05 then it will return us 1457.05
-     *
-     * @param $currency
-     *
-     * @return int|mixed
-     */
-    protected function currencyFilter($currency)
-    {
-        $filtered = 0;
-        if (!empty($currency)) {
-            $filtered = filter_var($currency, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
-        }
-
-        return $filtered;
-    }
-
-    /**
-     * @param $rates
-     * @return array
-     */
-    public function singleShipmentRates($rates): array
-    {
-        $collection = collect($rates);
-        $services = $collection->flatten(1);
-        return $services->values()->all();
-    }
-
-    /**
      * @param $groups
      * @return array
      */
     public function sumServiceRatesForMultiSHip($groups, $currency = "USD")
     {
         $multiResp = [];
-        $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
+        $multiLabel = Constant::MULTI_IDENTIFIER.Constant::LTL_MULTI_LABEL;
 
         $cheapestRates = [];
         foreach ($groups as $locId => $services) {
             foreach ($services as $serviceType => $rates) {
                 $collectionOfRates = collect($rates);
-                $cheapest = $collectionOfRates->where('total_price', $collectionOfRates->min('total_price'))->values()->all();
+                $cheapest = $collectionOfRates->where('total_price',
+                    $collectionOfRates->min('total_price'))->values()->all();
                 $cheapestRates[$serviceType][$locId] = reset($cheapest);
             }
 
@@ -418,7 +411,8 @@ class RoadRunnerCompileResults extends RoadRunner
             $accessorials = $rates[0]['accessorials'] ?? "";
             $description = $rates[0]['description'] ?? "";
             $ordWidgetDetails = call_user_func_array('array_merge', array_column($rates, 'order_widget_details'));
-            $multiResp[] = $this->getMultiRateArray($multiLabel . " " . $suffix, $sumOfRates, $description, $accessorials, $ordWidgetDetails, $currency);
+            $multiResp[] = $this->getMultiRateArray($multiLabel." ".$suffix, $sumOfRates, $description, $accessorials,
+                $ordWidgetDetails, $currency);
         }
         return array_values($multiResp);
     }
@@ -440,6 +434,17 @@ class RoadRunnerCompileResults extends RoadRunner
         $multiResp['accessorials'] = $accessorials;
         $multiResp['order_widget_details'] = $orderWidget;
         return $multiResp;
+    }
+
+    /**
+     * @param $rates
+     * @return array
+     */
+    public function singleShipmentRates($rates): array
+    {
+        $collection = collect($rates);
+        $services = $collection->flatten(1);
+        return $services->values()->all();
     }
 
 

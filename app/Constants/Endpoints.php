@@ -38,11 +38,7 @@ class Endpoints
 
     public static function getDaylightEndpoint()
     {
-        if (App::environment('local', 'staging')) {
-            return self::$wsQaEndpoint;
-        } else {
-            return 'ws090.eniture.com';
-        }
+        return 'ws090.eniture.com';
 
     }
 
@@ -190,9 +186,6 @@ class Endpoints
      */
     public static function getFreightQuoteEndpoint()
     {
-        if (App::environment('staging')) {
-            return self::$wsQaEndpoint;
-        }
         return 'ws054.eniture.com';
 
     }
@@ -283,9 +276,7 @@ class Endpoints
      */
     public static function getEstesEndpoint()
     {
-        if (App::environment('local', 'staging')) {
-            return self::$wsQaEndpoint;
-        }
+
         return 'ws001.eniture.com/index.php';
     }
 

@@ -8,9 +8,9 @@ use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\InstalledProviderCarrier;
 use App\Models\MultiCarrierProvider;
 use App\Models\QuoteSettings;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-use Illuminate\Support\Arr;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -63,7 +63,7 @@ class RedhawkCompileResults extends Redhawk
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception $exception) {
-            Log::info('Exception on compiling Redhawk Rates ' . jsonEncode($exception->getTrace()));
+            Log::info('Exception on compiling Redhawk Rates '.jsonEncode($exception->getTrace()));
             return [];
         }
     }
@@ -97,7 +97,7 @@ class RedhawkCompileResults extends Redhawk
 
         foreach ($originsRatesresponse as $locId => $rhCarrierRates) {
             $rhCarrierRates = jsonDecode($rhCarrierRates);
-            Log::info('Redhawk Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($rhCarrierRates));
+            Log::info('Redhawk Rates response : Origin Id : '.$locId.'  Response : '.jsonEncode($rhCarrierRates));
             if (self::isErrorExists($rhCarrierRates)) {
                 return [];
             }
@@ -127,7 +127,8 @@ class RedhawkCompileResults extends Redhawk
         } else {
             $this->rates = $this->singleShipmentRates($serviceArr);
         }
-        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl', $this->isMultiShipment);
+        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl',
+            $this->isMultiShipment);
         return $this->rates;
 
     }
@@ -147,6 +148,15 @@ class RedhawkCompileResults extends Redhawk
         $enabledCarrierDetail = MultiCarrierProvider::getCarrierDetails($enabledCarriersId);
         $enabledCarriersScac = collect($enabledCarrierDetail)->pluck('scac', 'carrier_name')->toArray();
         return array_map('strtolower', $enabledCarriersScac);
+    }
+
+    public static function isErrorExists($ratesResponse)
+    {
+        if (isset($ratesResponse->severity) && $ratesResponse->severity == "ERROR") {
+            Log::info('Redhawk Rates Error '.jsonEncode($ratesResponse->Message));
+            return true;
+        }
+        return false;
     }
 
     public function getRatesServiceArray($redhawkRatesResponse, $locId, $originAndItems)
@@ -171,30 +181,34 @@ class RedhawkCompileResults extends Redhawk
             $transit = $this->getDeliveryEstimates($ratesResponse);
             $label = $this->carrierNameFromScac[strtolower($ratesResponse->carrierScac)] ?? $ratesResponse->carrierName;
 
-            $serviceArr['normal'] = $this->getServiceArray3pl($label, $transit, $this->priceDetails['total_price_without_liftgate'], $serviceLevel, $this->currency);
+            $serviceArr['normal'] = $this->getServiceArray3pl($label, $transit,
+                $this->priceDetails['total_price_without_liftgate'], $serviceLevel, $this->currency);
             $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
             $serviceArr['normal']['service_name'] = $this->isAutoResidential ?
-                $serviceArr['normal']['service_name'] . $suffix :
+                $serviceArr['normal']['service_name'].$suffix :
                 $serviceArr['normal']['service_name'];
             $serviceArr['normal']['description'] = $this->isAutoResidential ?
                 $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
             $serviceArr['normal']['accessorials'] = $this->getAccessorials();
             $serviceArr['normal']['scac'] = strtolower($ratesResponse->carrierName);
-            $serviceArr['normal']['quote_id'] = $ratesResponse->quoteId;
-            $serviceArr['normal']['transit'] = $this->isAutoResidential ? $transit . $suffix : $transit;
+            $serviceArr['normal'] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($serviceArr['normal'],
+                $ratesResponse->quoteId ?? "");
+            $serviceArr['normal']['transit'] = $this->isAutoResidential ? $transit.$suffix : $transit;
             // For Order Widget
             $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
             $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['normal'];
             $serviceArr['normal']['order_widget_details'] = $normOrdWidDet['order_widget_details'];
 
             if ($this->lfgAsOptionEnable) {
-                $serviceArr['liftgate'] = $this->getServiceArray3pl($label, $transit, $this->priceDetails['total_price'], $serviceLevel, $this->currency);
-                $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'] . ' (R|L)' : $serviceArr['liftgate']['service_name'] . ' (L)';
+                $serviceArr['liftgate'] = $this->getServiceArray3pl($label, $transit,
+                    $this->priceDetails['total_price'], $serviceLevel, $this->currency);
+                $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'].' (R|L)' : $serviceArr['liftgate']['service_name'].' (L)';
                 $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
                 $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
                 $serviceArr['liftgate']['scac'] = strtolower($ratesResponse->carrierName);
-                $serviceArr['liftgate']['quote_id'] = $ratesResponse->quoteId;
-                $serviceArr['liftgate']['transit'] = $this->isAutoResidential ? $transit . ' (R|L)' : $transit . ' (L)';
+                $serviceArr['liftgate'] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($serviceArr['liftgate'],
+                    $ratesResponse->quoteId ?? "");
+                $serviceArr['liftgate']['transit'] = $this->isAutoResidential ? $transit.' (R|L)' : $transit.' (L)';
 
                 // For Order Widget
                 $lfgOrdWidDet['order_widget_details'][$locId] = $originAndItems;
@@ -220,20 +234,6 @@ class RedhawkCompileResults extends Redhawk
 
     }
 
-
-    public function getAccessorials()
-    {
-        $accessorialsArray = [];
-        if ($this->isResidential) {
-            $accessorialsArray[] = 'R';
-        }
-        if ($this->isAlwaysLfg || $this->isLfgResidential) {
-            $accessorialsArray[] = 'L';
-        }
-        return $accessorialsArray;
-    }
-
-
     public function getLiftgatePrice($surchargeDetail)
     {
         if (isset($surchargeDetail->liftgateFee)) {
@@ -246,14 +246,28 @@ class RedhawkCompileResults extends Redhawk
 
     }
 
-
-    public static function isErrorExists($ratesResponse)
+    /**
+     * @param $serviceDetail
+     * @return string
+     */
+    public function getDeliveryEstimates($serviceDetail): string
     {
-        if (isset($ratesResponse->severity) && $ratesResponse->severity == "ERROR") {
-            Log::info('Redhawk Rates Error ' . jsonEncode($ratesResponse->Message));
-            return true;
+        $date = $serviceDetail->deliveryTimestamp ?? null;
+        $days = $serviceDetail->totalCalenderDaysInTransit ?? null;
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
+
+    }
+
+    public function getAccessorials()
+    {
+        $accessorialsArray = [];
+        if ($this->isResidential) {
+            $accessorialsArray[] = 'R';
         }
-        return false;
+        if ($this->isAlwaysLfg || $this->isLfgResidential) {
+            $accessorialsArray[] = 'L';
+        }
+        return $accessorialsArray;
     }
 
     public function applyRatingMethods($rates, $locId, $productMarkup = 0)
@@ -278,7 +292,6 @@ class RedhawkCompileResults extends Redhawk
         return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0, $locId);
     }
 
-
     public function getCheapest($rates)
     {
         $serviceArr = [];
@@ -286,14 +299,14 @@ class RedhawkCompileResults extends Redhawk
         $normalArr = collect(array_column($rates, 'normal'));
         $cheapestNormalService = $normalArr->where('total_price', $normalArr->min('total_price'))->first();
         //Setting the service name for displaying on checkout
-        $checkoutLabel = $this->quoteSettings['label_as'] . $cheapestNormalService['transit'];
+        $checkoutLabel = $this->quoteSettings['label_as'].$cheapestNormalService['transit'];
         $cheapestNormalService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestNormalService['service_name'];
         $serviceArr['normal'][] = $cheapestNormalService;
 
         if ($this->lfgAsOptionEnable) {
             $liftgateArr = collect(array_column($rates, 'liftgate'));
             $cheapestLfgService = $liftgateArr->where('total_price', $liftgateArr->min('total_price'))->first();
-            $checkoutLabel = $this->quoteSettings['label_as'] . $cheapestLfgService['transit'];
+            $checkoutLabel = $this->quoteSettings['label_as'].$cheapestLfgService['transit'];
             $cheapestLfgService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestLfgService['service_name'];
             $serviceArr['liftgate'][] = $cheapestLfgService;
         }
@@ -302,7 +315,6 @@ class RedhawkCompileResults extends Redhawk
         data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Cheapest');
         return $serviceArr;
     }
-
 
     public function getCheapestOptions($rates)
     {
@@ -321,7 +333,6 @@ class RedhawkCompileResults extends Redhawk
         data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Cheapest Options');
         return $serviceArr;
     }
-
 
     public function getAverage($rates)
     {
@@ -343,9 +354,11 @@ class RedhawkCompileResults extends Redhawk
         unset($originAndItems[$locId]['service']);
         $originAndItems = reset($originAndItems);
         // Creating Normal Service Array
-        $serviceArr['normal'][] = $this->getShopifyServiceArr($label, '', $normalAvgPrice, '', $locId, $originAndItems, 'normal');
+        $serviceArr['normal'][] = $this->getShopifyServiceArr($label, '', $normalAvgPrice, '', $locId, $originAndItems,
+            'normal');
         //Adding the services used to calculate the average rate for odw
-        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', array_values($filteredNormalOdwServices->all()));
+        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services',
+            array_values($filteredNormalOdwServices->all()));
         // Creating Liftgate Service Array
         if ($this->lfgAsOptionEnable) {
             $liftgateArr = collect(array_column($rates, 'liftgate'));
@@ -355,14 +368,15 @@ class RedhawkCompileResults extends Redhawk
             $filteredLfgOdwServices = $optionsTaken->map(function ($item, $key) {
                 return Arr::except($item, 'order_widget_details');
             });
-            $serviceArr['liftgate'][] = $this->getShopifyServiceArr($label, '', $liftgateAvgPrice, '', $locId, $originAndItems, 'liftgate');
-            data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services', array_values($filteredLfgOdwServices->all()));
+            $serviceArr['liftgate'][] = $this->getShopifyServiceArr($label, '', $liftgateAvgPrice, '', $locId,
+                $originAndItems, 'liftgate');
+            data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services',
+                array_values($filteredLfgOdwServices->all()));
         }
         // Adding rating_method in order widget details
         data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Average Rate');
         return $serviceArr;
     }
-
 
     public function getShopifyServiceArr($label, $transit, $price, $scac, $locId, $originAndItems, $rateType)
     {
@@ -370,13 +384,13 @@ class RedhawkCompileResults extends Redhawk
         if ($rateType == 'normal') {
             $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
             $serviceArr[$rateType]['service_name'] = $this->isAutoResidential ?
-                $serviceArr[$rateType]['service_name'] . $suffix :
+                $serviceArr[$rateType]['service_name'].$suffix :
                 $serviceArr[$rateType]['service_name'];
             $serviceArr[$rateType]['accessorials'] = $this->getAccessorials();;
             $serviceArr[$rateType]['description'] = $this->isAutoResidential ?
                 $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
         } elseif ($rateType == 'liftgate') {
-            $serviceArr[$rateType]['service_name'] = $this->isAutoResidential ? $serviceArr[$rateType]['service_name'] . ' (R|L)' : $serviceArr[$rateType]['service_name'] . ' (L)';
+            $serviceArr[$rateType]['service_name'] = $this->isAutoResidential ? $serviceArr[$rateType]['service_name'].' (R|L)' : $serviceArr[$rateType]['service_name'].' (L)';
             $serviceArr[$rateType]['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
             $serviceArr[$rateType]['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
         }
@@ -401,16 +415,16 @@ class RedhawkCompileResults extends Redhawk
         }
     }
 
-
     public function sumServiceRatesForMultiSHip($groups)
     {
         $normalArr = array_column($this->cheapestRateFromShipment, 'normal');
         $normalOrderWidgetDet = call_user_func_array('array_merge', array_column($normalArr, 'order_widget_details'));
         $normalSum = collect($normalArr)->sum('total_price');
-        $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
+        $multiLabel = Constant::MULTI_IDENTIFIER.Constant::LTL_MULTI_LABEL;
         if ($this->lfgAsOptionEnable) {
             $liftgateArr = array_column($this->cheapestRateFromShipment, 'liftgate');
-            $liftgateOrderWidgetDet = call_user_func_array('array_merge', array_column($liftgateArr, 'order_widget_details'));
+            $liftgateOrderWidgetDet = call_user_func_array('array_merge',
+                array_column($liftgateArr, 'order_widget_details'));
             $liftgateSum = collect($liftgateArr)->sum('total_price');
         }
         $multiResp = [];
@@ -422,7 +436,7 @@ class RedhawkCompileResults extends Redhawk
             $multiResp['normal']['description'] = '';
             $multiResp['normal']['accessorials'] = [];
         } else {
-            $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'] . $suffix : $multiResp['normal']['service_name'];
+            $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'].$suffix : $multiResp['normal']['service_name'];
             $multiResp['normal']['description'] = $this->isAutoResidential ? $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
             $multiResp['normal']['accessorials'] = $this->getAccessorials();
 
@@ -430,7 +444,7 @@ class RedhawkCompileResults extends Redhawk
         $multiResp['normal']['order_widget_details'] = $normalOrderWidgetDet;
         if ((isset($liftgateSum) && $liftgateSum > 0) && $this->lfgAsOptionEnable) {
             $multiResp['liftgate'] = $this->getServiceArray3pl($multiLabel, '', $liftgateSum, '', $this->currency);
-            $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'] . ' (R | L)' : $multiResp['liftgate']['service_name'] . ' (L)';
+            $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'].' (R | L)' : $multiResp['liftgate']['service_name'].' (L)';
             $multiResp['liftgate']['description'] = $this->isAutoResidential ? 'with residential and liftgate delivery' : 'with liftgate delivery';
             $multiResp['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
             $multiResp['liftgate']['order_widget_details'] = $liftgateOrderWidgetDet;
@@ -443,18 +457,6 @@ class RedhawkCompileResults extends Redhawk
         $collection = collect($rates);
         $services = $collection->flatten(1);
         return $services->values()->all();
-    }
-
-    /**
-     * @param $serviceDetail
-     * @return string
-     */
-    public function getDeliveryEstimates($serviceDetail): string
-    {
-        $date = $serviceDetail->deliveryTimestamp ?? null;
-        $days = $serviceDetail->totalCalenderDaysInTransit ?? null;
-        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
-
     }
 
     public static function sumQuoteTypes($array, $column, $toSumColumn)
