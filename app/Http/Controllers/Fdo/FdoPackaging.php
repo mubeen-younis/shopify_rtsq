@@ -69,6 +69,7 @@ class FdoPackaging
     public static function getPalletPackagingDetail($locId, $packagingId)
     {
         $packagingDetail = PackagingDetail::getPalletPackagingDataById($packagingId);
+        $storeID = $packagingDetail['store_id'] ?? "";
         if (blank($packagingDetail)) {
             return [];
         }
@@ -84,7 +85,14 @@ class FdoPackaging
             return [];
         }
 
-        return self::returnBoxesArr($allBoxes);
+
+        $packagingData = self::returnBoxesArr($allBoxes);
+        //Added the functionality to return all the store boxes Date 12-08-2024
+        if (!empty($packagingData['all_boxes_rtsq']) && !empty($storeID)) {
+            $packagingData['all_store_pallets'] = BoxSizes::getAvailablePalletsOfStore($storeID);
+        }
+
+        return $packagingData;
     }
 
     /**

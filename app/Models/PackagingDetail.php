@@ -37,7 +37,7 @@ class PackagingDetail extends Model
     public static function getPalletPackagingDataById($id)
     {
         return optional(self::where('id', $id)
-            ->select('packaging_details.pallet_packaging_detail')
+            ->select('packaging_details.pallet_packaging_detail', 'packaging_details.store_id')
             ->first())->toArray() ?? [];
     }
 
