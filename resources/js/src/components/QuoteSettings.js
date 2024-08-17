@@ -240,7 +240,7 @@ function Settings(props) {
 
                     <div style={{ textAlign: "right", marginTop: "25px" }}>
                         <Button
-                            primary
+                            variant="primary"
                             size="large"
                             loading={alertMessageType === "loading"}
                             submit

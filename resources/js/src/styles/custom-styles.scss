@@ -1,0 +1,17 @@
+// custom-styles.scss
+@import "~@shopify/polaris-tokens/dist-modern/index.scss";
+@import "~@shopify/polaris/build/esm/styles.scss";
+
+$color-scheme: (
+    "primary": (
+        "base": #28a745,
+        // Your custom green color
+        "dark": #218838,
+        "darker": #1e7e34,
+        "light": #71d88e,
+        "lighter": #b6f7c5,
+        "text": #ffffff,
+    ),
+);
+
+@include polaris-tokens($color-scheme);

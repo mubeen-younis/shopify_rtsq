@@ -406,7 +406,7 @@ function ImportCsv() {
                     >
                         <div className="web-token-block">
                             <Button
-                                primary
+                                variant="primary"
                                 size="medium"
                                 loading={createTokenLoading}
                                 onClick={() => createStoreWebToken()}

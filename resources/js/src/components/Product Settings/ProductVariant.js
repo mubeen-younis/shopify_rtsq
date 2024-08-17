@@ -355,7 +355,7 @@ function VariantComponent({
                     <FormLayout.Group>
                         <LegacyStack distribution="center">
                             <Button
-                                primary
+                                variant="primary"
                                 onClick={() => copyShippingParams()}
                             >
                                 Copy shipping parameters to all variants

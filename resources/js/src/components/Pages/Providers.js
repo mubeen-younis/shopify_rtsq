@@ -199,7 +199,7 @@ function Providers() {
                                         }}
                                     >
                                         <Button
-                                            plain
+                                            variant="plain"
                                             size="slim"
                                             key={provider.nickname}
                                             onClick={() => {
@@ -236,7 +236,12 @@ function Providers() {
                                     </span>,
                                     <span style={{ margin: "0 20px" }}>
                                         <Button
-                                            destructive={provider.status === 1}
+                                            variant="primary"
+                                            tone={
+                                                provider.status === 1
+                                                    ? "critical"
+                                                    : "success"
+                                            }
                                             key={provider.uuid}
                                             id={provider.uuid}
                                             size="slim"

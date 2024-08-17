@@ -133,7 +133,7 @@ function ConnectionSettings() {
                             }}
                         >
                             <Button
-                                primary
+                                variant="primary"
                                 id="chr_test"
                                 onClick={() => {
                                     setLoaderId("ct_test");
@@ -155,7 +155,7 @@ function ConnectionSettings() {
                                 {" "}
                             </span>
                             <Button
-                                primary
+                                variant="primary"
                                 id="ct_save"
                                 onClick={() => {
                                     setLoaderId("ct_save");

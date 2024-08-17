@@ -171,7 +171,7 @@ const RAD = () => {
                     </AnimateHeight>
                     <LegacyStack distribution="trailing">
                         <Button
-                            primary
+                            variant="primary"
                             onClick={handleSubmit}
                             loading={alertMessageType === "loading"}
                         >

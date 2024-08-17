@@ -179,7 +179,7 @@ function ConnectionSettinngs() {
                     <FormLayout.Group>
                         <div style={CONNECTION_BUTTONS_STYLE}>
                             <Button
-                                primary
+                                variant="primary"
                                 id="uniship_test"
                                 onClick={() => {
                                     setLoaderId("uniship_test");
@@ -201,7 +201,7 @@ function ConnectionSettinngs() {
                                 {" "}
                             </span>
                             <Button
-                                primary
+                                variant="primary"
                                 id="uniship_save"
                                 onClick={() => {
                                     setLoaderId("uniship_save");

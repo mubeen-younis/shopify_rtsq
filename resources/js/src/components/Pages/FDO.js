@@ -214,8 +214,8 @@ const FDO = () => {
                                 </a>
                             </p>
                             <Button
-                                primary
-                                destructive
+                                variant="primary"
+                                tone="critical"
                                 onClick={() =>
                                     dispatch(
                                         toggleModalDisplay(

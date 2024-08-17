@@ -162,7 +162,7 @@ function ConnectionSettinngs() {
                             }}
                         >
                             <Button
-                                primary
+                                variant="primary"
                                 id="fx_test"
                                 onClick={() => {
                                     setLoaderId("fx_test");
@@ -184,7 +184,7 @@ function ConnectionSettinngs() {
                                 {" "}
                             </span>
                             <Button
-                                primary
+                                variant="primary"
                                 id="fx_save"
                                 onClick={() => {
                                     setLoaderId("fx_save");

@@ -4,6 +4,8 @@ body{
 } */
 :root {
     --p-font-weight-regular: 400;
+    --p-color-bg-fill-brand: rgba(0, 128, 96, 1);
+    /* --p-font-weight-semibold: 600; */
 }
 html,
 body {

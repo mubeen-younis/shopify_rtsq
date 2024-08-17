@@ -70,7 +70,7 @@ export function DisplayShopifyLocations({ title, data, editShopifyLocation }) {
                                         </LegacyStack.Item>
                                         <LegacyStack.Item>
                                             <Button
-                                                plain
+                                                variant="plain"
                                                 size="slim"
                                                 key={id}
                                                 onClick={() => {

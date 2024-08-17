@@ -1,12 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-    Page,
-    LegacyCard,
-    Spinner,
-    LegacyStack,
-    Button,
-    Text,
-} from "@shopify/polaris";
+import { Page, LegacyCard, Spinner, LegacyStack, Text } from "@shopify/polaris";
 import qs from "query-string";
 import axios from "axios";
 import { createApp } from "@shopify/app-bridge";

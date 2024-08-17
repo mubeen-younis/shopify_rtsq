@@ -206,7 +206,7 @@ const Pallets = () => {
                 <span className="add-space-bw"> | </span>
                 <Button
                     plain
-                    destructive
+                    tone="critical"
                     onClick={() => {
                         dispatch(toggleModalDisplay(true, "PALLET_DELETE"));
                         dispatch({
@@ -410,7 +410,7 @@ const Pallets = () => {
 
                         <LegacyStack distribution="trailing" alignment="center">
                             <Button
-                                primary
+                                variant="primary"
                                 loading={
                                     !modal.open &&
                                     alertMessageType === "loading" &&
@@ -431,7 +431,7 @@ const Pallets = () => {
                     <FormLayout>
                         <LegacyStack distribution="trailing">
                             <Button
-                                primary
+                                variant="primary"
                                 onClick={() => {
                                     setBoxState(STATES.pallets);
                                     dispatch(

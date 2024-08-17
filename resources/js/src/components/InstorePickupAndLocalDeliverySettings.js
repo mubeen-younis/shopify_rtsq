@@ -21,10 +21,10 @@ function InstorePickupAndLocalDeliverySettings({
 }) {
     const internalStyle = {
         postal_code_match: {
-            fontSize: "1.4rem",
+            // fontSize: "1rem",
             marginBottom: "-4px",
         },
-        border_radius: { borderRadius: "5px" },
+        border_radius: { borderRadius: "2px" },
         instore_loc_del_div: {
             display: "flex",
             flexDirection: "column",
@@ -198,7 +198,7 @@ function InstorePickupAndLocalDeliverySettings({
                                         style={{
                                             width: "100%",
                                             border: "none",
-                                            fontSize: "1.4rem",
+                                            //fontSize: "1.4rem",
                                             marginTop:
                                                 locationDetail
                                                     ?.instore_pickup_data

@@ -36,7 +36,7 @@ export function DisplayLocations({
             }
             primaryAction={
                 <Button
-                    primary
+                    variant="primary"
                     onClick={() => {
                         dispatch(toggleModalDisplay(true, "LOCATION_MODAL"));
                         setLocationType((prevState) => ({
@@ -107,7 +107,7 @@ export function DisplayLocations({
                                         </LegacyStack.Item>
                                         <LegacyStack.Item>
                                             <Button
-                                                plain
+                                                variant="plain"
                                                 size="slim"
                                                 key={id}
                                                 onClick={() => {
@@ -125,11 +125,11 @@ export function DisplayLocations({
                                         </LegacyStack.Item>
                                         <LegacyStack.Item>
                                             <Button
-                                                plain
+                                                variant="plain"
                                                 key={id}
                                                 id={id}
                                                 size="slim"
-                                                destructive
+                                                tone="critical"
                                                 onClick={() => {
                                                     dispatch({
                                                         type: "SET_LOCATION_ID",
