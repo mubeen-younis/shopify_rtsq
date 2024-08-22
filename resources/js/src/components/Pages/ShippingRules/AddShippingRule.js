@@ -14,6 +14,7 @@ import OverrideRates from "./OverrideRates";
 import ApplyToChoiceList from "./ChoiceList";
 import Available from "./Available";
 import RuleNameAndType from "./RuleNameAndType";
+import { useAppBridge } from "@shopify/app-bridge-react";
 
 const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
     const { modal, alertMessageType, shopOrigin } = useSelector(
@@ -191,6 +192,7 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                 open={modal.open && modal.type === "SHIPPING_RULE_MODAL"}
                 primaryAction={{
                     content: "Save",
+                    //onAction: () => addShippingRule("common"),
                     onAction: () => addShippingRule("common"),
                     loading:
                         modal.open &&

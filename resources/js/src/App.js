@@ -105,23 +105,19 @@ function App() {
 
     return (
         <Fragment>
-            <Fragment>
-                <Frame>
-                    <Sidebar shopifyParams={shopifyParams} />
-                    <div className={"main_content"}>
-                        <div className={"body-main"}>
-                            {!isCarrierServiceRegistered.status && (
-                                <CarrierServiceAlert />
-                            )}
-                            {CSVDownloadLinkStatus?.status && (
-                                <CSVDownloadBanner />
-                            )}
-                            <AppRoutes />
-                        </div>
-                        <Alert content="Alert Message" />
+            <Frame>
+                <Sidebar shopifyParams={shopifyParams} />
+                <div className={"main_content"}>
+                    <div className={"body-main"}>
+                        {!isCarrierServiceRegistered.status && (
+                            <CarrierServiceAlert />
+                        )}
+                        {CSVDownloadLinkStatus?.status && <CSVDownloadBanner />}
+                        <AppRoutes />
                     </div>
-                </Frame>
-            </Fragment>
+                    <Alert content="Alert Message" />
+                </div>
+            </Frame>
         </Fragment>
     );
 }

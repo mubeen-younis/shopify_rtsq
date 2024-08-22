@@ -185,14 +185,13 @@ const ShippingRules = () => {
     );
 
     return true ? (
-        <Page>
+        <Page title="Shipping Rules">
             <LegacyCard>
                 <LegacyCard.Section>
                     <FormLayout>
                         <LegacyStack distribution="trailing">
                             <Button
                                 variant="primary"
-                                tone="success"
                                 onClick={() => {
                                     setShippingRuleState(STATES.shippingRules);
                                     dispatch(
@@ -207,10 +206,12 @@ const ShippingRules = () => {
                             </Button>
                         </LegacyStack>
 
-                        <AddShippingRule
-                            shippingRuleState={shippingRuleState}
-                            setShippingRuleState={setShippingRuleState}
-                        />
+                        {modal.open && modal.type === "SHIPPING_RULE_MODAL" && (
+                            <AddShippingRule
+                                shippingRuleState={shippingRuleState}
+                                setShippingRuleState={setShippingRuleState}
+                            />
+                        )}
 
                         {/* {shippingRules && shippingRules.length > 0 && ( */}
                         <DataTable

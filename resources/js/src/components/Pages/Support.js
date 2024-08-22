@@ -12,6 +12,9 @@ import {
 } from "@shopify/polaris";
 import axios from "../../index";
 import { dispatchAlert } from "../../Actions/Locations";
+import { Redirect } from "@shopify/app-bridge/actions";
+import { useAppBridge } from "@shopify/app-bridge-react";
+import { appBridgeRedirect } from "../../utils/appBridge";
 
 const initialState = {
     first_name: "",
@@ -22,8 +25,14 @@ const initialState = {
 
 function Support() {
     const [mailInfo, setMailInfo] = useState(initialState);
-    const { shopOrigin, alertMessageType } = useSelector((state) => state.app);
+    const { shopOrigin, alertMessageType, host } = useSelector(
+        (state) => state.app
+    );
     const dispatch = useDispatch();
+
+    const redirectWithAppBridge = (url) => {
+        appBridgeRedirect({ shop: shopOrigin, host }, "REMOTE", url, true);
+    };
 
     const onChange = useCallback((name, val) => {
         setMailInfo((prevInfo) => ({
@@ -65,8 +74,13 @@ function Support() {
                         title="Help center"
                         primaryAction={{
                             content: "Go to help center",
-                            url: "https://support.eniture.com/",
+                            //url: "https://support.eniture.com/",
                             external: true,
+                            onAction: () => {
+                                redirectWithAppBridge(
+                                    "https://support.eniture.com/"
+                                );
+                            },
                         }}
                     ></CalloutCard>
                     <CalloutCard
@@ -160,7 +174,12 @@ function Support() {
                         <LegacyCard.Section>
                             <Button
                                 fullWidth
-                                url="https://eniture.com/eniture-technology-terms-of-use/"
+                                //url="https://eniture.com/eniture-technology-terms-of-use/"
+                                onClick={() => {
+                                    redirectWithAppBridge(
+                                        "https://eniture.com/eniture-technology-terms-of-use/"
+                                    );
+                                }}
                                 external
                             >
                                 End user licenses agreement

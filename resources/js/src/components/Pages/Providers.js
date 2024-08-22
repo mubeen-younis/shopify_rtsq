@@ -28,6 +28,8 @@ import { disambiguateLabel, isEmpty } from "./../../utils/helper";
 import ModalWrapper from "./../../utils/ModalComponent";
 import axios from "../../index";
 import { providerComponent } from "./../../utils/ProviderComponent";
+import { useAppBridge } from "@shopify/app-bridge-react";
+import { Modal as AppBridgeModal } from "@shopify/app-bridge-react";
 
 function Providers() {
     const [manageProviderActive, setManageProviderActive] = useState(false);
@@ -64,6 +66,7 @@ function Providers() {
             ),
         []
     );
+    const shopify = useAppBridge();
 
     const loadComponent = useCallback(
         async (slug, action) => {
@@ -84,6 +87,7 @@ function Providers() {
                     );
 
                     if (!data.error) setComponent(providerComponent(slug));
+                    shopify.modal.hide("modal1");
 
                     dispatch(
                         dispatchAlert(
@@ -140,7 +144,8 @@ function Providers() {
             title="Providers"
             primaryAction={{
                 content: "Add provider",
-                onAction: toggleManageProviderActive,
+                //onAction: toggleManageProviderActive,
+                onAction: () => shopify.modal.show("modal1"),
             }}
         >
             <LegacyCard>
@@ -317,17 +322,19 @@ function Providers() {
                     </PageSkeleton>
                 )}
 
-                <Modal
-                    open={manageProviderActive}
-                    onClose={toggleManageProviderActive}
-                    title="Manage Providers"
-                    secondaryActions={[
-                        {
-                            content: "Cancel",
-                            onAction: toggleManageProviderActive,
-                        },
-                    ]}
-                    large={false}
+                <AppBridgeModal
+                    id="modal1"
+
+                    // open={manageProviderActive}
+                    // onClose={toggleManageProviderActive}
+                    // title="Manage Providers"
+                    // secondaryActions={[
+                    //     {
+                    //         content: "Cancel",
+                    //         onAction: toggleManageProviderActive,
+                    //     },
+                    // ]}
+                    // large={false}
                 >
                     <Modal.Section>
                         <div style={{ margin: "10px" }}>
@@ -483,7 +490,7 @@ function Providers() {
                             </div>
                         )}
                     </Modal.Section>
-                </Modal>
+                </AppBridgeModal>
                 {(component !== null || loaderId === "edit") &&
                     modal.open &&
                     modal.type === "PROVIDER_MODAL" && (

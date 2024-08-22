@@ -13,7 +13,7 @@
 <div id="app"></div>
 <!-- Excluding routes from App Bridge -->
 @if(!\Illuminate\Support\Str::contains(request()->url(),['install','app_logs']))
-    {{--    <script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>--}}
+        <script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>
 @endif
 
 <script src="{{ mix('/js/app.js') }}"></script>

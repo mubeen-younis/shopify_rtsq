@@ -238,8 +238,6 @@ class InstallationController extends Controller
         ];
 
         $authorizeURL = "https://{$shop}/admin/oauth/authorize?" . http_build_query($query);
-
-
         return redirect($authorizeURL);
     }
 

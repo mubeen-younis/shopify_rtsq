@@ -1,6 +1,6 @@
 import { useEffect, useCallback, memo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Page, List, LegacyCard, Button, Loading } from "@shopify/polaris";
+import { Page, List, Card, Button, Loading } from "@shopify/polaris";
 import { getPlans, chargePlan } from "../../Actions/Actions";
 import PageSkeleton from "../../components/PageSkeleton";
 import "@shopify/polaris/build/esm/styles.css";
@@ -32,7 +32,7 @@ function Plans() {
                 </div>
                 {plans.map((plan) => (
                     <div className={"col-xl-4 mb-3"} key={plan.name}>
-                        <LegacyCard sectioned title={plan.name}>
+                        <Card sectioned title={plan.name}>
                             <div
                                 className={"amount-area text-center mb-5 mt-4"}
                             >
@@ -43,7 +43,7 @@ function Plans() {
 
                             <Button
                                 variant="primary"
-                                tone="success"
+                                //tone="success"
                                 fullWidth
                                 onClick={() => {
                                     setLoaderId(plan.id);
@@ -60,12 +60,14 @@ function Plans() {
                                     : "Select Plan"}
                             </Button>
 
-                            <List type="bullet">
-                                {plan?.terms?.split(";").map((term) => (
-                                    <List.Item key={term}>{term}</List.Item>
-                                ))}
-                            </List>
-                        </LegacyCard>
+                            <div style={{ marginTop: "5px" }}>
+                                <List type="bullet">
+                                    {plan?.terms?.split(";").map((term) => (
+                                        <List.Item key={term}>{term}</List.Item>
+                                    ))}
+                                </List>
+                            </div>
+                        </Card>
                     </div>
                 ))}
             </div>
