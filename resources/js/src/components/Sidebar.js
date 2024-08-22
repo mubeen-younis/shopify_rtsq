@@ -25,18 +25,27 @@ const Sidebar = (props) => {
             <Link to="/" rel="home">
                 Home
             </Link>
-            <Link to="/plans">Plans</Link>
-            <Link to="/providers">Providers</Link>
-            <Link to="/locations">Warehouses</Link>
-            <Link to="/rad">Address Type Settings</Link>
-            <Link to="/shipping_rules">Shipping Rules</Link>
-            {smallProviderInstalled && <Link to="/pallets">Box Sizes</Link>}
-            {ltlProviderInstalled && <Link to="/pallets">Pallets</Link>}
-            {enitureAppsSync && <Link to="/sync_products">Sync Products</Link>}
-            <Link to="/import_csv">Import CSV</Link>
-            <Link to="/fdo">FreightDesk Online</Link>
-            <Link to="/support">Support</Link>
-            <Link to="/user_guide">User Guide</Link>
+            {activePlan && (
+                <>
+                    {" "}
+                    <Link to="/plans">Plans</Link>
+                    <Link to="/providers">Providers</Link>
+                    <Link to="/locations">Warehouses</Link>
+                    <Link to="/rad">Address Type Settings</Link>
+                    <Link to="/shipping_rules">Shipping Rules</Link>
+                    {smallProviderInstalled && (
+                        <Link to="/pallets">Box Sizes</Link>
+                    )}
+                    {ltlProviderInstalled && <Link to="/pallets">Pallets</Link>}
+                    {enitureAppsSync && (
+                        <Link to="/sync_products">Sync Products</Link>
+                    )}
+                    <Link to="/import_csv">Import CSV</Link>
+                    <Link to="/fdo">FreightDesk Online</Link>
+                    <Link to="/support">Support</Link>
+                    <Link to="/user_guide">User Guide</Link>
+                </>
+            )}
 
             {activePlan &&
                 installedProviders &&

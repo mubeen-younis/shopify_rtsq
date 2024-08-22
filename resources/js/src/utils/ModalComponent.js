@@ -31,6 +31,7 @@ const ModalComponent = (props) => {
                         onClick={props?.primaryAction.onAction}
                         //loading={props?.primaryAction?.loading}
                         disabled={true}
+                        aria-readonly={true}
                     >
                         {props?.primaryAction?.content}
                     </button>
