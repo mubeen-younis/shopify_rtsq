@@ -346,7 +346,7 @@ const Locations = () => {
                 ) {
                     dispatchErrors(
                         true,
-                        "Zip, city, state and country are required fields.",
+                        "Postal Code, city, state and country are required fields.",
                         "error"
                     );
                     return;

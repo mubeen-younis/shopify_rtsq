@@ -34,6 +34,16 @@ function InstorePickupAndLocalDeliverySettings({
             borderRadius: "6px",
             backgroundColor: "white",
         },
+        instore_loc_del_input: {
+            width: "100%",
+            border: "none",
+            //fontSize: "1.4rem",
+            marginTop:
+                locationDetail?.local_delivery_data?.postalCodes?.length > 0
+                    ? "5px"
+                    : 0,
+            outline: "none",
+        },
     };
     const sp_tool_tip = (
         <p>
@@ -195,18 +205,9 @@ function InstorePickupAndLocalDeliverySettings({
                                                 );
                                             }
                                         }}
-                                        style={{
-                                            width: "100%",
-                                            border: "none",
-                                            //fontSize: "1.4rem",
-                                            marginTop:
-                                                locationDetail
-                                                    ?.instore_pickup_data
-                                                    ?.postalCodes?.length > 0
-                                                    ? "5px"
-                                                    : 0,
-                                            outline: "none",
-                                        }}
+                                        style={
+                                            internalStyle?.instore_loc_del_input
+                                        }
                                     />
                                 </LegacyStack.Item>
                             </LegacyStack>
@@ -328,18 +329,9 @@ function InstorePickupAndLocalDeliverySettings({
                                                 );
                                             }
                                         }}
-                                        style={{
-                                            width: "100%",
-                                            border: "none",
-                                            fontSize: "1.4rem",
-                                            marginTop:
-                                                locationDetail
-                                                    ?.local_delivery_data
-                                                    ?.postalCodes?.length > 0
-                                                    ? "5px"
-                                                    : 0,
-                                            outline: "none",
-                                        }}
+                                        style={
+                                            internalStyle?.instore_loc_del_input
+                                        }
                                     />
                                 </LegacyStack.Item>
                             </LegacyStack>
