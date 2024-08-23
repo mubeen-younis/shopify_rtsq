@@ -12,7 +12,7 @@
 <body>
 <div id="app"></div>
 <!-- Excluding routes from App Bridge -->
-@if(!\Illuminate\Support\Str::contains(request()->url(),['install','app_logs']))
+@if(!\Illuminate\Support\Str::contains(request()->url(),['install','app_logs','approveCharge']))
         <script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>
 @endif
 
