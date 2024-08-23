@@ -185,11 +185,20 @@ const ShippingRules = () => {
     );
 
     return true ? (
-        <Page title="Shipping Rules">
+        <Page
+            title="Shipping Rules"
+            primaryAction={{
+                content: "Add Rule",
+                onAction: () => {
+                    setShippingRuleState(STATES.shippingRules);
+                    dispatch(toggleModalDisplay(true, "SHIPPING_RULE_MODAL"));
+                },
+            }}
+        >
             <LegacyCard>
                 <LegacyCard.Section>
                     <FormLayout>
-                        <LegacyStack distribution="trailing">
+                        {/* <LegacyStack distribution="trailing">
                             <Button
                                 variant="primary"
                                 onClick={() => {
@@ -204,7 +213,7 @@ const ShippingRules = () => {
                             >
                                 Add Rule
                             </Button>
-                        </LegacyStack>
+                        </LegacyStack> */}
 
                         {modal.open && modal.type === "SHIPPING_RULE_MODAL" && (
                             <AddShippingRule
