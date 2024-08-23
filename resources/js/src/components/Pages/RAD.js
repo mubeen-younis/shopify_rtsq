@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import AnimateHeight from "react-animate-height";
 import {
@@ -13,6 +13,8 @@ import {
 import { dispatchAlert } from "../../Actions/Locations";
 import { getRADSettings, saveRADSettings } from "../../Actions/RAD";
 import PageSkeleton from "../../components/PageSkeleton";
+import lodash from "lodash";
+import { isObjectAndNotEmpty } from "../../utils/helper";
 
 const initialState = {
     always_include_residential_pickup: false,
@@ -23,6 +25,7 @@ const initialState = {
 };
 
 const RAD = () => {
+    const initialRadSettingsRef = useRef(initialState);
     const [settingsState, setSettingsState] = useState(initialState);
     const { shopOrigin, radSettings, alertMessageType } = useSelector(
         (state) => state.app
@@ -34,10 +37,17 @@ const RAD = () => {
             dispatch(getRADSettings(shopOrigin));
         }
 
-        if (radSettings) {
+        if (radSettings && isObjectAndNotEmpty(radSettings)) {
             setSettingsState(radSettings);
+            initialRadSettingsRef.current = radSettings;
         }
     }, [dispatch, radSettings, shopOrigin]);
+
+    // Disable button if current settingsState is equal to initialState
+    const isButtonDisabled = lodash.isEqual(
+        initialRadSettingsRef.current,
+        settingsState
+    );
 
     const handleChange = useCallback((val, name) => {
         setSettingsState((prevState) => ({
@@ -174,6 +184,7 @@ const RAD = () => {
                             variant="primary"
                             onClick={handleSubmit}
                             loading={alertMessageType === "loading"}
+                            disabled={isButtonDisabled}
                         >
                             Save
                         </Button>
