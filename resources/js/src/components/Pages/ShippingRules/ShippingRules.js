@@ -215,13 +215,6 @@ const ShippingRules = () => {
                             </Button>
                         </LegacyStack> */}
 
-                        {modal.open && modal.type === "SHIPPING_RULE_MODAL" && (
-                            <AddShippingRule
-                                shippingRuleState={shippingRuleState}
-                                setShippingRuleState={setShippingRuleState}
-                            />
-                        )}
-
                         {/* {shippingRules && shippingRules.length > 0 && ( */}
                         <DataTable
                             columnContentTypes={rowTypes}
@@ -237,6 +230,13 @@ const ShippingRules = () => {
                     </FormLayout>
                 </LegacyCard.Section>
             </LegacyCard>
+
+            {modal.open && modal.type === "SHIPPING_RULE_MODAL" && (
+                <AddShippingRule
+                    shippingRuleState={shippingRuleState}
+                    setShippingRuleState={setShippingRuleState}
+                />
+            )}
         </Page>
     ) : (
         <PageSkeleton>
