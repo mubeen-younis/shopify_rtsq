@@ -575,7 +575,12 @@ const BoxSizing = () => {
                             </Button>
                         </LegacyStack>
 
-                        <AddBox boxState={boxState} setBoxState={setBoxState} />
+                        {modal.open && modal.type === "BOX_MODAL" && (
+                            <AddBox
+                                boxState={boxState}
+                                setBoxState={setBoxState}
+                            />
+                        )}
 
                         {boxSizeBoxes && boxSizeBoxes.length > 0 && (
                             <DataTable

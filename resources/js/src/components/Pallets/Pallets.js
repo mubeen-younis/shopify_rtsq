@@ -443,10 +443,12 @@ const Pallets = () => {
                             </Button>
                         </LegacyStack>
 
-                        <AddPallet
-                            boxState={boxState}
-                            setBoxState={setBoxState}
-                        />
+                        {modal.open && modal.type === "PALLET_MODAL" && (
+                            <AddPallet
+                                boxState={boxState}
+                                setBoxState={setBoxState}
+                            />
+                        )}
 
                         {pallets && pallets.length > 0 && (
                             <DataTable

@@ -34,7 +34,7 @@ const Sidebar = (props) => {
                     <Link to="/rad">Address Type Settings</Link>
                     <Link to="/shipping_rules">Shipping Rules</Link>
                     {smallProviderInstalled && (
-                        <Link to="/pallets">Box Sizes</Link>
+                        <Link to="/box_sizes">Box Sizes</Link>
                     )}
                     {ltlProviderInstalled && <Link to="/pallets">Pallets</Link>}
                     {enitureAppsSync && (
