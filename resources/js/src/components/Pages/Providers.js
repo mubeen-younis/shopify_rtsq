@@ -321,206 +321,193 @@ function Providers() {
                         <Loading />
                     </PageSkeleton>
                 )}
+            </LegacyCard>
 
-                <AppBridgeModal
-                    id="modal1"
+            <AppBridgeModal
+                id="modal1"
 
-                    // open={manageProviderActive}
-                    // onClose={toggleManageProviderActive}
-                    // title="Manage Providers"
-                    // secondaryActions={[
-                    //     {
-                    //         content: "Cancel",
-                    //         onAction: toggleManageProviderActive,
-                    //     },
-                    // ]}
-                    // large={false}
-                >
-                    <Modal.Section>
-                        <div style={{ margin: "10px" }}>
-                            <TextField
-                                placeholder="Search providers"
-                                type="search"
-                                disabled={!providers.length}
-                                value={search}
-                                onChange={(value) => {
-                                    setSearch(value);
-                                    dispatch({
-                                        type: "FILTER_PROVIDERS",
-                                        payload: value,
-                                    });
-                                }}
-                                clearButton
-                                onClearButtonClick={() => {
-                                    setSearch("");
-                                    dispatch({
-                                        type: "FILTER_PROVIDERS",
-                                        payload: "",
-                                    });
-                                }}
-                            />
-                        </div>
+                // open={manageProviderActive}
+                // onClose={toggleManageProviderActive}
+                // title="Manage Providers"
+                // secondaryActions={[
+                //     {
+                //         content: "Cancel",
+                //         onAction: toggleManageProviderActive,
+                //     },
+                // ]}
+                // large={false}
+            >
+                <Modal.Section>
+                    <div style={{ margin: "10px" }}>
+                        <TextField
+                            placeholder="Search providers"
+                            type="search"
+                            disabled={!providers.length}
+                            value={search}
+                            onChange={(value) => {
+                                setSearch(value);
+                                dispatch({
+                                    type: "FILTER_PROVIDERS",
+                                    payload: value,
+                                });
+                            }}
+                            clearButton
+                            onClearButtonClick={() => {
+                                setSearch("");
+                                dispatch({
+                                    type: "FILTER_PROVIDERS",
+                                    payload: "",
+                                });
+                            }}
+                        />
+                    </div>
 
-                        {selectedProviders && selectedProviders.length > 0 ? (
-                            <ResourceList
-                                items={
-                                    selectedProviders &&
-                                    selectedProviders.map((provider) => ({
-                                        carrier_image: (
-                                            <Thumbnail
-                                                source={`/images/${provider.image}`}
-                                                alt={provider.name}
-                                            />
-                                        ),
-                                        name: (
-                                            <Text
-                                                as="span"
-                                                fontWeight="semibold"
-                                            >
-                                                {provider.name}
-                                            </Text>
-                                        ),
-                                        nickname: (
-                                            <span>{provider.nickname}</span>
-                                        ),
-                                        carrier_desc: (
-                                            <div>{provider.description}</div>
-                                        ),
-                                        action: (
-                                            <Button
-                                                fullWidth
-                                                primary
-                                                onClick={() => {
-                                                    setLoaderId(provider.slug);
-                                                    dispatch(
-                                                        toggleModalDisplay(
-                                                            true,
-                                                            "PROVIDER_MODAL"
-                                                        )
-                                                    );
-                                                    loadComponent(
-                                                        provider.slug,
-                                                        "add"
-                                                    );
-                                                    dispatch({
-                                                        type: "SET_PROVIDER_ROUTE",
-                                                        payload: {
-                                                            route: provider.route,
-                                                            id: provider.id,
-                                                        },
-                                                    });
-                                                    dispatch({
-                                                        type: "GET_PROVIDER_CONNECTION_SETTINGS",
-                                                        payload: {},
-                                                    });
-                                                    // setSearch("");
-                                                }}
-                                                loading={
-                                                    component === null &&
-                                                    loaderId ===
-                                                        provider.slug &&
-                                                    alertMessageType ===
-                                                        "loading"
-                                                }
-                                            >
-                                                Add account
-                                            </Button>
-                                        ),
-                                    }))
-                                }
-                                renderItem={(item) => {
-                                    const {
-                                        action,
-                                        name,
-                                        carrier_image,
-                                        nickname,
-                                    } = item;
+                    {selectedProviders && selectedProviders.length > 0 ? (
+                        <ResourceList
+                            items={
+                                selectedProviders &&
+                                selectedProviders.map((provider) => ({
+                                    carrier_image: (
+                                        <Thumbnail
+                                            source={`/images/${provider.image}`}
+                                            alt={provider.name}
+                                        />
+                                    ),
+                                    name: (
+                                        <Text as="span" fontWeight="semibold">
+                                            {provider.name}
+                                        </Text>
+                                    ),
+                                    nickname: <span>{provider.nickname}</span>,
+                                    carrier_desc: (
+                                        <div>{provider.description}</div>
+                                    ),
+                                    action: (
+                                        <Button
+                                            fullWidth
+                                            primary
+                                            onClick={() => {
+                                                setLoaderId(provider.slug);
+                                                dispatch(
+                                                    toggleModalDisplay(
+                                                        true,
+                                                        "PROVIDER_MODAL"
+                                                    )
+                                                );
+                                                loadComponent(
+                                                    provider.slug,
+                                                    "add"
+                                                );
+                                                dispatch({
+                                                    type: "SET_PROVIDER_ROUTE",
+                                                    payload: {
+                                                        route: provider.route,
+                                                        id: provider.id,
+                                                    },
+                                                });
+                                                dispatch({
+                                                    type: "GET_PROVIDER_CONNECTION_SETTINGS",
+                                                    payload: {},
+                                                });
+                                                // setSearch("");
+                                            }}
+                                            loading={
+                                                component === null &&
+                                                loaderId === provider.slug &&
+                                                alertMessageType === "loading"
+                                            }
+                                        >
+                                            Add account
+                                        </Button>
+                                    ),
+                                }))
+                            }
+                            renderItem={(item) => {
+                                const {
+                                    action,
+                                    name,
+                                    carrier_image,
+                                    nickname,
+                                } = item;
 
-                                    return (
-                                        <div
-                                            className={"provider-list"}
+                                return (
+                                    <div
+                                        className={"provider-list"}
+                                        key={Math.random() * 99999 + nickname}
+                                    >
+                                        <ResourceList.Item
+                                            media={carrier_image}
+                                            id={
+                                                Math.random() * 99999 + nickname
+                                            }
                                             key={
                                                 Math.random() * 99999 + nickname
                                             }
                                         >
-                                            <ResourceList.Item
-                                                media={carrier_image}
-                                                id={
-                                                    Math.random() * 99999 +
-                                                    nickname
-                                                }
-                                                key={
-                                                    Math.random() * 99999 +
-                                                    nickname
+                                            <div
+                                                className={
+                                                    "row align-items-center mt-3"
                                                 }
                                             >
                                                 <div
                                                     className={
-                                                        "row align-items-center mt-3"
+                                                        "col-xl-7 col-lg-7 col-md-7 col-xs-12 col-sm-7 text-left"
                                                     }
                                                 >
-                                                    <div
-                                                        className={
-                                                            "col-xl-7 col-lg-7 col-md-7 col-xs-12 col-sm-7 text-left"
-                                                        }
-                                                    >
-                                                        {name}
-                                                        {/* {carrier_desc} */}
-                                                    </div>
-                                                    <div
-                                                        className={
-                                                            "col-xl-5 col-lg-5 col-md-5 col-xs-12 col-sm-5"
-                                                        }
-                                                    >
-                                                        {action}
-                                                    </div>
+                                                    {name}
+                                                    {/* {carrier_desc} */}
                                                 </div>
-                                            </ResourceList.Item>
-                                        </div>
-                                    );
-                                }}
-                            />
-                        ) : selectedProviders?.length === 0 ? (
-                            <EmptyState heading="No providers found">
-                                <p>Try changing the search term</p>
-                            </EmptyState>
-                        ) : (
-                            <div style={{ textAlign: "center" }}>
-                                <Spinner size="large" />
-                            </div>
-                        )}
-                    </Modal.Section>
-                </AppBridgeModal>
-                {(component !== null || loaderId === "edit") &&
-                    modal.open &&
-                    modal.type === "PROVIDER_MODAL" && (
-                        <ModalWrapper
-                            title="Connect Provider"
-                            secondaryActions={[
-                                {
-                                    content: "Back",
-                                    onAction: () =>
-                                        dispatch(toggleModalDisplay(false, "")),
-                                },
-                            ]}
-                            large={true}
-                            type="PROVIDER_MODAL"
-                            onClose={() =>
-                                dispatch(toggleModalDisplay(false, ""))
-                            }
-                        >
-                            <Modal.Section>
-                                {component !== null ? (
-                                    component
-                                ) : (
-                                    <div style={{ textAlign: "center" }}>
-                                        <Spinner />
+                                                <div
+                                                    className={
+                                                        "col-xl-5 col-lg-5 col-md-5 col-xs-12 col-sm-5"
+                                                    }
+                                                >
+                                                    {action}
+                                                </div>
+                                            </div>
+                                        </ResourceList.Item>
                                     </div>
-                                )}
-                            </Modal.Section>
-                        </ModalWrapper>
+                                );
+                            }}
+                        />
+                    ) : selectedProviders?.length === 0 ? (
+                        <EmptyState heading="No providers found">
+                            <p>Try changing the search term</p>
+                        </EmptyState>
+                    ) : (
+                        <div style={{ textAlign: "center" }}>
+                            <Spinner size="large" />
+                        </div>
                     )}
-            </LegacyCard>
+                </Modal.Section>
+            </AppBridgeModal>
+            {(component !== null || loaderId === "edit") &&
+                modal.open &&
+                modal.type === "PROVIDER_MODAL" && (
+                    <ModalWrapper
+                        title="Connect Provider"
+                        secondaryActions={[
+                            {
+                                content: "Back",
+                                onAction: () =>
+                                    dispatch(toggleModalDisplay(false, "")),
+                            },
+                        ]}
+                        large={true}
+                        type="PROVIDER_MODAL"
+                        onClose={() => dispatch(toggleModalDisplay(false, ""))}
+                    >
+                        <Modal.Section>
+                            {component !== null ? (
+                                component
+                            ) : (
+                                <div style={{ textAlign: "center" }}>
+                                    <Spinner />
+                                </div>
+                            )}
+                        </Modal.Section>
+                    </ModalWrapper>
+                )}
         </Page>
     );
 }
