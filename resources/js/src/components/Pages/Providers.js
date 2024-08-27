@@ -10,9 +10,11 @@ import {
     Spinner,
     EmptyState,
     LegacyStack,
+    InlineStack,
     TextField,
     Thumbnail,
     LegacyCard,
+    Card,
     Text,
 } from "@shopify/polaris";
 import "@shopify/polaris/build/esm/styles.css";
@@ -148,7 +150,7 @@ function Providers() {
                 onAction: () => shopify.modal.show("modal1"),
             }}
         >
-            <LegacyCard>
+            <Card>
                 {installedProviders ? (
                     <ResourceList
                         resourceName={{
@@ -199,7 +201,7 @@ function Providers() {
                                         style={{
                                             marginRight:
                                                 provider.status === 1
-                                                    ? "-14px"
+                                                    ? "14px"
                                                     : "auto",
                                         }}
                                     >
@@ -307,9 +309,16 @@ function Providers() {
                                                 </Text>
                                             </div>
 
-                                            <LegacyStack alignment="center">
+                                            {/* <LegacyStack alignment="center">
                                                 {action}
-                                            </LegacyStack>
+                                            </LegacyStack> */}
+
+                                             <InlineStack
+                                                align="space-between"
+                                                inlineAlign="stretch"
+                                            >
+                                                {action}
+                                            </InlineStack>
                                         </div>
                                     </ResourceList.Item>
                                 </div>
@@ -321,7 +330,7 @@ function Providers() {
                         <Loading />
                     </PageSkeleton>
                 )}
-            </LegacyCard>
+            </Card>
 
             <AppBridgeModal
                 id="modal1"

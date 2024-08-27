@@ -7,8 +7,8 @@ import {
     Loading,
     Page,
     RadioButton,
-    LegacyStack,
-    LegacyCard,
+    InlineStack,
+    Card,
 } from "@shopify/polaris";
 import { dispatchAlert } from "../../Actions/Locations";
 import { getRADSettings, saveRADSettings } from "../../Actions/RAD";
@@ -79,8 +79,8 @@ const RAD = () => {
 
     return radSettings ? (
         <Page title="Address Type Settings">
-            <LegacyCard>
-                <LegacyCard.Section>
+
+                <Card>
                     <br />
                     <Checkbox
                         label="Always quote residential delivery"
@@ -135,17 +135,17 @@ const RAD = () => {
                         }
                     >
                         <div style={{ marginLeft: "2em", marginTop: "5px" }}>
-                            <LegacyStack distribution="">
-                                <LegacyStack distribution="equalSpacing">
-                                    <LegacyStack.Item>
+                            <InlineStack distribution="">
+                                <InlineStack distribution="equalSpacing">
+                                    <InlineStack>
                                         <span>
                                             Default unconfirmed address types
                                             to:
                                         </span>
-                                    </LegacyStack.Item>
+                                    </InlineStack>
 
                                     <div style={{ marginLeft: "2em" }}>
-                                        <LegacyStack.Item>
+                                        <InlineStack gap={100}>
                                             <RadioButton
                                                 label="Residential"
                                                 checked={
@@ -173,24 +173,25 @@ const RAD = () => {
                                                     })
                                                 }
                                             />
-                                        </LegacyStack.Item>
+                                        </InlineStack>
                                     </div>
-                                </LegacyStack>
-                            </LegacyStack>
+                                </InlineStack>
+                            </InlineStack>
                         </div>
                     </AnimateHeight>
-                    <LegacyStack distribution="trailing">
+                    <InlineStack align="end">
                         <Button
                             variant="primary"
                             onClick={handleSubmit}
                             loading={alertMessageType === "loading"}
                             disabled={isButtonDisabled}
+
                         >
                             Save
                         </Button>
-                    </LegacyStack>
-                </LegacyCard.Section>
-            </LegacyCard>
+                    </InlineStack>
+                </Card>
+
         </Page>
     ) : (
         <PageSkeleton>

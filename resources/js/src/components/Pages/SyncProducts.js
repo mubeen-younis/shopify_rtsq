@@ -2,10 +2,10 @@ import { Fragment, useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
     Button,
-    LegacyCard,
+    Card,
     Loading,
     Page,
-    LegacyStack,
+    InlineStack,
     TextField,
     FormLayout,
     Text,
@@ -49,70 +49,72 @@ const SyncProducts = () => {
 
     return storeOwnerInfo ? (
         <Page title="Sync Products">
-            <LegacyCard>
-                <LegacyCard.Section>
-                    <p>
-                        The app detects that you have one or more other quoting
-                        apps from Eniture Technology. The convention used to
-                        name these apps usually begins with the shipping
-                        provider's name followed by "Small Package Quotes" or
-                        "LTL Freight Quotes". If you'd like to copy the product
-                        shipping parameters from the other apps, click on the
-                        Sync button below. Enter your email address to receive a
-                        notification when the syncing process is complete.
-                    </p>
-                    <br />
+            <Card>
+                <p>
+                    The app detects that you have one or more other quoting apps
+                    from Eniture Technology. The convention used to name these
+                    apps usually begins with the shipping provider's name
+                    followed by "Small Package Quotes" or "LTL Freight Quotes".
+                    If you'd like to copy the product shipping parameters from
+                    the other apps, click on the Sync button below. Enter your
+                    email address to receive a notification when the syncing
+                    process is complete.
+                </p>
+                <br />
 
-                    {!storeOwnerInfo?.status || storeOwnerInfo.status === 0 ? (
-                        <Fragment>
-                            <LegacyStack
-                                alignment="center"
-                                distribution="space-between"
-                            >
-                                <LegacyStack.Item>
-                                    <label htmlFor="fdo_input">
+                {!storeOwnerInfo?.status || storeOwnerInfo.status === 0 ? (
+                    <Fragment>
+                        <InlineStack blockAlign="center" gap={200}>
+                            <InlineStack>
+                                <label htmlFor="fdo_input">
                                         Notification email address
                                     </label>
-                                </LegacyStack.Item>
 
-                                <LegacyStack.Item fill>
-                                    <FormLayout>
-                                        <TextField
-                                            value={notificationEmail}
-                                            onChange={(e) => handleChange(e)}
-                                            autoComplete="off"
-                                            type="text"
-                                        />
-                                    </FormLayout>
-                                </LegacyStack.Item>
-                            </LegacyStack>
+                                {/* <TextField
+                                    label="Notification email address"
+                                    value={value}
+                                    onChange={handleChange}
+                                    autoComplete="off"
+                                /> */}
+                            </InlineStack>
 
-                            <div
-                                style={{
-                                    marginLeft: "12.4em",
-                                    marginTop: "2rem",
-                                }}
+                            <InlineStack>
+                                <FormLayout>
+                                    <TextField
+                                        value={notificationEmail}
+                                        onChange={(e) => handleChange(e)}
+                                        autoComplete="off"
+                                        type="text"
+                                    />
+                                </FormLayout>
+                            </InlineStack>
+                        </InlineStack>
+
+                        <div
+                            style={{
+                                marginLeft: "12.4em",
+                                marginTop: "2rem",
+                            }}
+                        >
+                            <Button
+                                primary
+                                loading={
+                                    alertMessageType === "loading" &&
+                                    loaderId === "sync_prod_loader"
+                                }
+                                onClick={handleSubmit}
+                                disabled={!notificationEmail.length}
                             >
-                                <Button
-                                    primary
-                                    loading={
-                                        alertMessageType === "loading" &&
-                                        loaderId === "sync_prod_loader"
-                                    }
-                                    onClick={handleSubmit}
-                                    disabled={!notificationEmail.length}
-                                >
-                                    Sync products
-                                </Button>
-                            </div>
-                        </Fragment>
-                    ) : (
-                        <Text variant="headingLg" as="p" fontWeight="semibold">
-                            Syncing products shipping parameters is in progress.
-                        </Text>
-                    )}
-                </LegacyCard.Section>
-            </LegacyCard>
+                                Sync products
+                            </Button>
+                        </div>
+                    </Fragment>
+                ) : (
+                    <Text variant="headingLg" as="p" fontWeight="semibold">
+                        Syncing products shipping parameters is in progress.
+                    </Text>
+                )}
+            </Card>
         </Page>
     ) : (
         <PageSkeleton>

@@ -1,6 +1,6 @@
 import { useEffect, useCallback, memo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Page, List, Card, Button, Loading } from "@shopify/polaris";
+import { Page, List, Card, Button, Loading, Text, } from "@shopify/polaris";
 import { getPlans, chargePlan } from "../../Actions/Actions";
 import PageSkeleton from "../../components/PageSkeleton";
 import "@shopify/polaris/build/esm/styles.css";
@@ -28,7 +28,10 @@ function Plans() {
         <Page title="Plans">
             <div className={"row pricing-cards"}>
                 <div className={"col-xl-12 mb-5 mt-4 text-center"}>
-                    <p>Select a plan that meets your needs.</p>
+                <Text variant="headingMd" as="h6">
+                Select a plan that meets your needs.
+      </Text>
+                    {/* <p>Select a plan that meets your needs.</p> */}
                 </div>
                 {plans.map((plan) => (
                     <div className={"col-xl-4 mb-3"} key={plan.name}>

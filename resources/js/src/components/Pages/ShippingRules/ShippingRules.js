@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-    LegacyCard,
-    LegacyStack,
+    Card,
     FormLayout,
     Button,
     DataTable,
@@ -195,8 +194,8 @@ const ShippingRules = () => {
                 },
             }}
         >
-            <LegacyCard>
-                <LegacyCard.Section>
+
+                <Card>
                     <FormLayout>
                         {/* <LegacyStack distribution="trailing">
                             <Button
@@ -228,8 +227,8 @@ const ShippingRules = () => {
                         />
                         {/* )} */}
                     </FormLayout>
-                </LegacyCard.Section>
-            </LegacyCard>
+                </Card>
+
 
             {modal.open && modal.type === "SHIPPING_RULE_MODAL" && (
                 <AddShippingRule

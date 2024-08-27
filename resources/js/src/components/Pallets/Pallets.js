@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import {
     LegacyCard,
+    BlockStack,
+    Card,
     Checkbox,
     LegacyStack,
+    InlineStack,
     TextField,
     FormLayout,
     Button,
@@ -304,8 +307,9 @@ const Pallets = () => {
 
     return palletSettings && pallets ? (
         <Page>
-            <LegacyCard>
-                <LegacyCard.Section>
+            <BlockStack gap={400}>
+
+                <Card>
                     <FormLayout>
                         <Checkbox
                             label="Enable"
@@ -314,9 +318,9 @@ const Pallets = () => {
                                 handleStateChange("status", !val ? 0 : 1);
                             }}
                         />
-                        <LegacyStack>
-                            <LegacyStack.Item>Current usage:</LegacyStack.Item>
-                            <LegacyStack.Item>
+                        <InlineStack gap={100}>
+                            <InlineStack>Current usage:</InlineStack>
+                            <InlineStack>
                                 $
                                 {Number(
                                     palletSettings?.capped_amount_balance_used
@@ -325,22 +329,22 @@ const Pallets = () => {
                                 {Number(palletSettings?.capped_amount)?.toFixed(
                                     2
                                 )}
-                            </LegacyStack.Item>
-                            <LegacyStack.Item>
+                            </InlineStack>
+                            <InlineStack>
                                 (
                                 {Number(
                                     palletSettings?.percentage_of_usage
                                 )?.toFixed(2)}
                                 %)
-                            </LegacyStack.Item>
-                        </LegacyStack>
+                            </InlineStack>
+                        </InlineStack>
 
-                        <LegacyStack distribution="leading" alignment="center">
-                            <LegacyStack.Item>Capped amount:</LegacyStack.Item>
-                            <LegacyStack.Item>
-                                <LegacyStack alignment="center">
-                                    <LegacyStack.Item>$</LegacyStack.Item>
-                                    <LegacyStack.Item>
+                        <InlineStack gap={100} blockAlign="center">
+                            <InlineStack>Capped amount:</InlineStack>
+                            <InlineStack>
+                                <InlineStack alignment="center" gap={100}>
+                                    <InlineStack>$</InlineStack>
+                                    <InlineStack>
                                         <TextField
                                             type="text"
                                             label=""
@@ -361,24 +365,24 @@ const Pallets = () => {
                                             }}
                                             readOnly={capAmoReadOnly}
                                         />
-                                    </LegacyStack.Item>
-                                    <LegacyStack.Item>
+                                    </InlineStack>
+                                    <InlineStack>
                                         <Text as="span" color="subdued">
                                             Cost:{" "}
                                             {palletSettings?.usage_charge_desc}
                                         </Text>
-                                    </LegacyStack.Item>
-                                </LegacyStack>
-                            </LegacyStack.Item>
-                        </LegacyStack>
+                                    </InlineStack>
+                                </InlineStack>
+                            </InlineStack>
+                        </InlineStack>
 
-                        <LegacyStack distribution="leading" alignment="center">
-                            <LegacyStack.Item>
+                        <InlineStack gap={100} blockAlign="center">
+                            <InlineStack>
                                 Notification email address:
-                            </LegacyStack.Item>
-                            <LegacyStack.Item>
-                                <LegacyStack alignment="center">
-                                    <LegacyStack.Item>
+                            </InlineStack>
+                            <InlineStack>
+                                <InlineStack blockAlign="center" gap={100}>
+                                    <InlineStack>
                                         <TextField
                                             type="email"
                                             label=""
@@ -393,8 +397,8 @@ const Pallets = () => {
                                                 )
                                             }
                                         />
-                                    </LegacyStack.Item>
-                                    <LegacyStack.Item>
+                                    </InlineStack>
+                                    <InlineStack>
                                         <Text as="span" color="subdued">
                                             To notify when{" "}
                                             {
@@ -403,12 +407,12 @@ const Pallets = () => {
                                             % of the capped amount has been
                                             used.
                                         </Text>
-                                    </LegacyStack.Item>
-                                </LegacyStack>
-                            </LegacyStack.Item>
-                        </LegacyStack>
+                                    </InlineStack>
+                                </InlineStack>
+                            </InlineStack>
+                        </InlineStack>
 
-                        <LegacyStack distribution="trailing" alignment="center">
+                        <InlineStack align="end" blockAlign="center">
                             <Button
                                 variant="primary"
                                 loading={
@@ -423,13 +427,13 @@ const Pallets = () => {
                             >
                                 Save
                             </Button>
-                        </LegacyStack>
+                        </InlineStack>
                     </FormLayout>
-                </LegacyCard.Section>
+                </Card>
 
-                <LegacyCard.Section>
+                <Card>
                     <FormLayout>
-                        <LegacyStack distribution="trailing">
+                        <InlineStack align="end">
                             <Button
                                 variant="primary"
                                 onClick={() => {
@@ -441,7 +445,7 @@ const Pallets = () => {
                             >
                                 Add Pallet
                             </Button>
-                        </LegacyStack>
+                        </InlineStack>
 
                         {modal.open && modal.type === "PALLET_MODAL" && (
                             <AddPallet
@@ -458,92 +462,94 @@ const Pallets = () => {
                             />
                         )}
                     </FormLayout>
-                </LegacyCard.Section>
+                </Card>
 
                 {/* Section for pallet packaging multi poducts */}
-                <LegacyCard.Section>
-                    <FormLayout>
-                        <Text variant="headingLg" as="p" fontWeight="semibold">
-                            Items that ship as multiple handling units
-                        </Text>
-                        <Text variant="bodySm" as="p">
-                            In order for an item to appear below, it must have
-                            the{" "}
-                            <i>This item ships as multiple handling units</i>{" "}
-                            setting enabled on its Product {">"} More Actions{" "}
-                            {">"} Real Time Shipping Quotes {">"} Pallet
-                            properties
-                        </Text>
+                <Card>
+    <FormLayout>
+        <Text variant="headingLg" as="p" fontWeight="semibold">
+            Items that ship as multiple handling units
+        </Text>
+        <Text variant="bodySm" as="p">
+            In order for an item to appear below, it must have the{" "}
+            <i>This item ships as multiple handling units</i> setting enabled
+            on its Product {">"} More Actions {">"} Real Time Shipping Quotes
+            {">"} Pallet properties
+        </Text>
 
-                        {productPallets.map((pp) => (
-                            <>
-                                <LegacyStack alignment="center">
-                                    <strong>Title: </strong>
-                                    <p>{pp.name ?? ""}</p>
-                                </LegacyStack>
-                                <LegacyStack alignment="center">
-                                    <strong>SKU: </strong>
-                                    <p>{pp.sku ?? ""}</p>
-                                </LegacyStack>
-                                <LegacyStack distribution="trailing">
-                                    <Button
-                                        size="micro"
-                                        primary
-                                        onClick={() => {
-                                            setBoxState(STATES.pallets);
-                                            dispatch(
-                                                toggleModalDisplay(
-                                                    true,
-                                                    "PRODUCT_PALLET_MODAL"
-                                                )
-                                            );
-                                            dispatch({
-                                                type: "SET_PALLET_ID",
-                                                payload: {
-                                                    product_id: pp.product_id,
-                                                    type: "",
-                                                },
-                                            });
-                                        }}
-                                    >
-                                        Add a handling unit
-                                    </Button>
-                                </LegacyStack>
+        {productPallets.length > 0 ? (
+            productPallets.map((pp) => (
+                <>
+                    <InlineStack alignment="center">
+                        <strong>Title: </strong>
+                        <p>{pp.name ?? ""}</p>
+                    </InlineStack>
+                    <InlineStack alignment="center">
+                        <strong>SKU: </strong>
+                        <p>{pp.sku ?? ""}</p>
+                    </InlineStack>
+                    <InlineStack distribution="trailing">
+                        <Button
+                            size="micro"
+                            primary
+                            onClick={() => {
+                                setBoxState(STATES.pallets);
+                                dispatch(
+                                    toggleModalDisplay(
+                                        true,
+                                        "PRODUCT_PALLET_MODAL"
+                                    )
+                                );
+                                dispatch({
+                                    type: "SET_PALLET_ID",
+                                    payload: {
+                                        product_id: pp.product_id,
+                                        type: "",
+                                    },
+                                });
+                            }}
+                        >
+                            Add a handling unit
+                        </Button>
+                    </InlineStack>
 
-                                {pp?.boxes?.length > 0 && (
-                                    <DataTable
-                                        columnContentTypes={[
-                                            "numeric",
-                                            "text",
-                                            "text",
-                                            "numeric",
-                                            "numeric",
-                                            "numeric",
-                                            "numeric",
-                                            "text",
-                                        ]}
-                                        headings={[
-                                            "Quantity",
-                                            "Nickname",
-                                            "Freight class",
-                                            "Length (in)",
-                                            "Width (in)",
-                                            "Height (in)",
-                                            "Weight (LBS)",
-                                            "Action",
-                                        ]}
-                                        rows={formatRowsData(
-                                            pp.boxes,
-                                            pp.product_id
-                                        )}
-                                    />
-                                )}
-                                <br />
-                            </>
-                        ))}
-                    </FormLayout>
-                </LegacyCard.Section>
-            </LegacyCard>
+                    {pp?.boxes?.length > 0 && (
+                        <DataTable
+                            columnContentTypes={[
+                                "numeric",
+                                "text",
+                                "text",
+                                "numeric",
+                                "numeric",
+                                "numeric",
+                                "numeric",
+                                "text",
+                            ]}
+                            headings={[
+                                "Quantity",
+                                "Nickname",
+                                "Freight class",
+                                "Length (in)",
+                                "Width (in)",
+                                "Height (in)",
+                                "Weight (LBS)",
+                                "Action",
+                            ]}
+                            rows={formatRowsData(pp.boxes, pp.product_id)}
+                        />
+                    )}
+                    <br />
+                </>
+            ))
+        ) : (
+            <Text alignment="center" variant="headingMd" as="h6" color="subdued">
+                No product marked as multi-package.
+            </Text>
+        )}
+    </FormLayout>
+</Card>
+
+                </BlockStack>
         </Page>
     ) : (
         <PageSkeleton>

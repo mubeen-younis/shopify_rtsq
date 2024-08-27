@@ -2,11 +2,12 @@ import { Fragment, useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
     Button,
-    LegacyCard,
+    Card,
     List,
     Loading,
     Page,
     LegacyStack,
+    InlineStack,
     TextField,
     FormLayout,
     Modal,
@@ -121,8 +122,8 @@ const FDO = () => {
 
     return fdoConnectivityState !== null ? (
         <Page title="Connect to FreightDesk Online">
-            <LegacyCard>
-                <LegacyCard.Section>
+
+                <Card>
                     <p>
                         FreightDesk Online{" "}
                         <a
@@ -195,7 +196,7 @@ const FDO = () => {
 
                     {fdoConnectivityState !== null &&
                     fdoConnectivityState?.connected ? (
-                        <LegacyStack
+                        <InlineStack
                             distribution="center"
                             alignment="center"
                             spacing="extraLoose"
@@ -228,14 +229,14 @@ const FDO = () => {
                                 {" "}
                                 Disconnect
                             </Button>
-                        </LegacyStack>
+                        </InlineStack>
                     ) : (
                         <Fragment>
-                            <LegacyStack
-                                alignment="center"
-                                distribution="space-between"
+                            <InlineStack
+                                blockAlign="center"
+                                gap={300}
                             >
-                                <LegacyStack.Item>
+                                <InlineStack >
                                     <label htmlFor="fdo_input">
                                         FreightDesk Online ID{" "}
                                         <a
@@ -247,9 +248,9 @@ const FDO = () => {
                                         </a>{" "}
                                         <span style={{ color: "red" }}>*</span>
                                     </label>
-                                </LegacyStack.Item>
+                                </InlineStack>
 
-                                <LegacyStack.Item fill>
+                                <InlineStack fill>
                                     <FormLayout>
                                         <TextField
                                             value={companyId}
@@ -257,8 +258,8 @@ const FDO = () => {
                                             autoComplete="off"
                                         />
                                     </FormLayout>
-                                </LegacyStack.Item>
-                            </LegacyStack>
+                                </InlineStack>
+                            </InlineStack>
 
                             <div
                                 style={{
@@ -280,7 +281,7 @@ const FDO = () => {
                             </div>
 
                             <br />
-                            <LegacyStack vertical>
+                            <InlineStack vertical>
                                 <div
                                     style={{
                                         marginLeft: "13.2em",
@@ -303,11 +304,11 @@ const FDO = () => {
                                         <List.Item>View other data</List.Item>
                                     </List>
                                 </div>
-                            </LegacyStack>
+                            </InlineStack>
                         </Fragment>
                     )}
-                </LegacyCard.Section>
-            </LegacyCard>
+                </Card>
+
         </Page>
     ) : (
         <PageSkeleton>

@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useState } from "react";
 import {
-    LegacyCard,
+    Card,
     Checkbox,
     DropZone,
     Form,
@@ -8,7 +8,7 @@ import {
     List,
     Page,
     PageActions,
-    LegacyStack,
+    InlineStack,
     Thumbnail,
     TextContainer,
     Button,
@@ -17,6 +17,7 @@ import {
     Icon,
     Loading,
     Text,
+    BlockStack,
 } from "@shopify/polaris";
 import {
     NoteIcon as NoteMinor,
@@ -126,9 +127,9 @@ function ImportCsv() {
 
     const fileUpload = !files.length && <DropZone.FileUpload />;
     const uploadedFiles = files.length > 0 && (
-        <LegacyStack vertical>
+        <InlineStack vertical>
             {files.map((file, index) => (
-                <LegacyStack alignment="center" key={index}>
+                <InlineStack alignment="center" key={index}>
                     <Thumbnail
                         size="large"
                         alt={file.name}
@@ -140,9 +141,9 @@ function ImportCsv() {
                             {file.size} bytes
                         </Text>
                     </div>
-                </LegacyStack>
+                </InlineStack>
             ))}
-        </LegacyStack>
+        </InlineStack>
     );
 
     const getTokenText = () => {
@@ -227,9 +228,9 @@ function ImportCsv() {
         <Page title={`Import CSV - Step ${csv_data ? 2 : 1}`}>
             <ModalWrapper title="Email for CSV file" type="EMAIL_MODAL">
                 <Modal.Section>
-                    <LegacyStack vertical>
-                        <LegacyStack.Item></LegacyStack.Item>
-                        <LegacyStack.Item fill>
+                    <InlineStack vertical>
+                        <InlineStack></InlineStack>
+                        <InlineStack fill>
                             <Form onSubmit={sendEmail}>
                                 <TextField
                                     label="Email Address"
@@ -254,23 +255,24 @@ function ImportCsv() {
                                     }
                                 />
                             </Form>
-                        </LegacyStack.Item>
-                    </LegacyStack>
+                        </InlineStack>
+                    </InlineStack>
                 </Modal.Section>
             </ModalWrapper>
 
-            <LegacyCard>
+
                 {csv_data ? (
-                    <LegacyCard.Section>
+                    <Card>
                         <CsvFields fields={fields} setFields={setFields} />
-                    </LegacyCard.Section>
+                    </Card>
                 ) : (
                     <>
-                        <LegacyCard.Section>
+                    <div className="mb-5">
+                        <Card>
                             <Form onSubmit={handleSubmit}>
                                 <FormLayout>
                                     <FormLayout.Group>
-                                        <TextContainer>
+                                        <BlockStack gap={200}>
                                             <p>
                                                 This import utility updates the
                                                 product shipping parameters of
@@ -330,7 +332,7 @@ function ImportCsv() {
                                                 product should only have these
                                                 columns:
                                             </p>
-                                        </TextContainer>
+                                        </BlockStack>
                                     </FormLayout.Group>
 
                                     <FormLayout.Group>
@@ -357,6 +359,7 @@ function ImportCsv() {
                                                 <Text
                                                     as="span"
                                                     fontWeight="semibold"
+                                                    alignment="end"
                                                 >
                                                     The first row contains
                                                     column headers
@@ -392,15 +395,18 @@ function ImportCsv() {
                                     />
                                 </FormLayout>
                             </Form>
-                        </LegacyCard.Section>
+                        </Card>
+                        </div>
 
                         {/*  */}
                     </>
                 )}
-            </LegacyCard>
-            {!csv_data && (
-                <LegacyCard title="Update product shipping parameters via the API">
-                    <LegacyCard.Section
+
+            {/* {!csv_data && (
+                // <Card title="Update product shipping parameters via the API">
+                <div className="mb-5">
+
+                    <Card
                         title="API tokens allow to authenticate with our application on
                     your behalf"
                     >
@@ -408,6 +414,7 @@ function ImportCsv() {
                             <Button
                                 variant="primary"
                                 size="medium"
+                                alignment="center"
                                 loading={createTokenLoading}
                                 onClick={() => createStoreWebToken()}
                             >
@@ -432,9 +439,10 @@ function ImportCsv() {
                                 ) : null}
                             </div>
                         </div>
-                    </LegacyCard.Section>
-                </LegacyCard>
-            )}
+                    </Card>
+                    </div>
+                // </Card>
+            )} */}
         </Page>
     );
 }
