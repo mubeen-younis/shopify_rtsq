@@ -24,6 +24,7 @@ const ModalComponent = (props) => {
             variant={props?.large ? "large" : "base"}
         >
             {props.children}
+
             <ui-title-bar title={props?.title}>
                 {props?.primaryAction && (
                     <button
@@ -34,6 +35,7 @@ const ModalComponent = (props) => {
                         {props?.primaryAction?.content}
                     </button>
                 )}
+
                 {props?.secondaryActions &&
                     props?.secondaryActions?.length > 0 && (
                         <button onClick={props?.secondaryActions[0]?.onAction}>

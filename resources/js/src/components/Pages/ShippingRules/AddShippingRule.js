@@ -78,7 +78,6 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
         },
     ];
 
-    const { shippingRuleInfo } = useSelector((state) => state.shippingRules);
     const dispatch = useDispatch();
 
     const handleShippingRuleStateChange = useCallback(
@@ -263,34 +262,6 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                             <Loading />
                         </PageSkeleton>
                     )}
-                </Modal.Section>
-            </ModalWrapper>
-
-            {/* Delete Confirmation Modal */}
-            <ModalWrapper
-                title="Delete Shipping Rule"
-                open={modal.open && modal.type === "SHIPPING_RULE_DELETE"}
-                primaryAction={{
-                    content: "Confirm",
-                    onAction: () =>
-                        dispatch(
-                            deleteShippingRules(shippingRuleInfo, shopOrigin)
-                        ),
-                    loading:
-                        alertMessageType === "loading" &&
-                        modal.open &&
-                        modal.type === "SHIPPING_RULE_DELETE",
-                }}
-                secondaryActions={[
-                    {
-                        content: "Cancel",
-                        onAction: () => dispatch(toggleModalDisplay(false, "")),
-                    },
-                ]}
-                type="SHIPPING_RULE_DELETE"
-            >
-                <Modal.Section>
-                    <h3>Are you sure you want to delete the Shipping Rule?</h3>
                 </Modal.Section>
             </ModalWrapper>
         </>
