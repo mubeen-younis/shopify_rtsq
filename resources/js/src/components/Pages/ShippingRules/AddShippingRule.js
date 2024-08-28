@@ -4,17 +4,13 @@ import { FormLayout, Modal, Loading, Form } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "../../../Actions/Locations";
 import ModalWrapper from "../../../utils/ModalComponent";
 import PageSkeleton from "../../../components/PageSkeleton";
-import {
-    addShippingRules,
-    deleteShippingRules,
-} from "../../../Actions/ShippingRulesAction";
+import { addShippingRules } from "../../../Actions/ShippingRulesAction";
 import FilterComponent from "./FilterComponent";
 import SurchargeDiscount from "./SurchargeDiscount";
 import OverrideRates from "./OverrideRates";
 import ApplyToChoiceList from "./ChoiceList";
 import Available from "./Available";
 import RuleNameAndType from "./RuleNameAndType";
-import { useAppBridge } from "@shopify/app-bridge-react";
 
 const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
     const { modal, alertMessageType, shopOrigin } = useSelector(

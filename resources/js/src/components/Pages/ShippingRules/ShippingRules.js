@@ -226,7 +226,7 @@ const ShippingRules = () => {
                         footerContent={
                             shippingRules && shippingRules.length
                                 ? ""
-                                : "No data found!"
+                                : "No rule defined!"
                         }
                     />
                     {/* )} */}

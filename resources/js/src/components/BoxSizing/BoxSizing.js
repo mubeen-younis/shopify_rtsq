@@ -574,27 +574,20 @@ const BoxSizing = () => {
                             </Button>
                         </InlineStack>
 
-                        {boxSizeBoxes && boxSizeBoxes.length > 0 ? (
-                            <DataTable
-                                columnContentTypes={rowTypes}
-                                headings={headings}
-                                rows={formatRowsData("boxes")}
-                            />
-                        ) : (
-                            <Text
-                                variant="headingMd"
-                                as="h6"
-                                alignment="center"
-                            >
-                                No boxes defined
-                            </Text>
-                        )}
+                        <DataTable
+                            columnContentTypes={rowTypes}
+                            headings={headings}
+                            rows={formatRowsData("boxes")}
+                            footerContent={
+                                boxSizeBoxes && boxSizeBoxes.length > 0
+                                    ? ""
+                                    : "No box defined!"
+                            }
+                        />
                     </FormLayout>
                 </Card>
 
-                {modal.open && modal.type === "BOX_MODAL" && (
-                    <AddBox boxState={boxState} setBoxState={setBoxState} />
-                )}
+                <AddBox boxState={boxState} setBoxState={setBoxState} />
 
                 <Card>
                     <FormLayout>
