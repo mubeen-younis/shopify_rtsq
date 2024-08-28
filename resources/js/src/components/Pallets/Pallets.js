@@ -308,7 +308,6 @@ const Pallets = () => {
     return palletSettings && pallets ? (
         <Page>
             <BlockStack gap={400}>
-
                 <Card>
                     <FormLayout>
                         <Checkbox
@@ -447,109 +446,120 @@ const Pallets = () => {
                             </Button>
                         </InlineStack>
 
-                        {modal.open && modal.type === "PALLET_MODAL" && (
-                            <AddPallet
-                                boxState={boxState}
-                                setBoxState={setBoxState}
-                            />
-                        )}
+                        <AddPallet
+                            boxState={boxState}
+                            setBoxState={setBoxState}
+                        />
 
-                        {pallets && pallets.length > 0 && (
-                            <DataTable
-                                columnContentTypes={rowTypes}
-                                headings={headings}
-                                rows={formatRowsData("boxes")}
-                            />
-                        )}
+                        <DataTable
+                            columnContentTypes={rowTypes}
+                            headings={headings}
+                            rows={formatRowsData("boxes")}
+                            footerContent={
+                                pallets && pallets.length > 0
+                                    ? ""
+                                    : "No pallet defined!"
+                            }
+                        />
                     </FormLayout>
                 </Card>
 
                 {/* Section for pallet packaging multi poducts */}
                 <Card>
-    <FormLayout>
-        <Text variant="headingLg" as="p" fontWeight="semibold">
-            Items that ship as multiple handling units
-        </Text>
-        <Text variant="bodySm" as="p">
-            In order for an item to appear below, it must have the{" "}
-            <i>This item ships as multiple handling units</i> setting enabled
-            on its Product {">"} More Actions {">"} Real Time Shipping Quotes
-            {">"} Pallet properties
-        </Text>
+                    <FormLayout>
+                        <Text variant="headingLg" as="p" fontWeight="semibold">
+                            Items that ship as multiple handling units
+                        </Text>
+                        <Text variant="bodySm" as="p">
+                            In order for an item to appear below, it must have
+                            the{" "}
+                            <i>This item ships as multiple handling units</i>{" "}
+                            setting enabled on its Product {">"} More Actions{" "}
+                            {">"} Real Time Shipping Quotes
+                            {">"} Pallet properties
+                        </Text>
 
-        {productPallets.length > 0 ? (
-            productPallets.map((pp) => (
-                <>
-                    <InlineStack alignment="center">
-                        <strong>Title: </strong>
-                        <p>{pp.name ?? ""}</p>
-                    </InlineStack>
-                    <InlineStack alignment="center">
-                        <strong>SKU: </strong>
-                        <p>{pp.sku ?? ""}</p>
-                    </InlineStack>
-                    <InlineStack distribution="trailing">
-                        <Button
-                            size="micro"
-                            primary
-                            onClick={() => {
-                                setBoxState(STATES.pallets);
-                                dispatch(
-                                    toggleModalDisplay(
-                                        true,
-                                        "PRODUCT_PALLET_MODAL"
-                                    )
-                                );
-                                dispatch({
-                                    type: "SET_PALLET_ID",
-                                    payload: {
-                                        product_id: pp.product_id,
-                                        type: "",
-                                    },
-                                });
-                            }}
-                        >
-                            Add a handling unit
-                        </Button>
-                    </InlineStack>
+                        {productPallets.length > 0 ? (
+                            productPallets.map((pp) => (
+                                <>
+                                    <InlineStack alignment="center">
+                                        <strong>Title: </strong>
+                                        <p>{pp.name ?? ""}</p>
+                                    </InlineStack>
+                                    <InlineStack alignment="center">
+                                        <strong>SKU: </strong>
+                                        <p>{pp.sku ?? ""}</p>
+                                    </InlineStack>
+                                    <InlineStack distribution="trailing">
+                                        <Button
+                                            size="micro"
+                                            primary
+                                            onClick={() => {
+                                                setBoxState(STATES.pallets);
+                                                dispatch(
+                                                    toggleModalDisplay(
+                                                        true,
+                                                        "PRODUCT_PALLET_MODAL"
+                                                    )
+                                                );
+                                                dispatch({
+                                                    type: "SET_PALLET_ID",
+                                                    payload: {
+                                                        product_id:
+                                                            pp.product_id,
+                                                        type: "",
+                                                    },
+                                                });
+                                            }}
+                                        >
+                                            Add a handling unit
+                                        </Button>
+                                    </InlineStack>
 
-                    {pp?.boxes?.length > 0 && (
-                        <DataTable
-                            columnContentTypes={[
-                                "numeric",
-                                "text",
-                                "text",
-                                "numeric",
-                                "numeric",
-                                "numeric",
-                                "numeric",
-                                "text",
-                            ]}
-                            headings={[
-                                "Quantity",
-                                "Nickname",
-                                "Freight class",
-                                "Length (in)",
-                                "Width (in)",
-                                "Height (in)",
-                                "Weight (LBS)",
-                                "Action",
-                            ]}
-                            rows={formatRowsData(pp.boxes, pp.product_id)}
-                        />
-                    )}
-                    <br />
-                </>
-            ))
-        ) : (
-            <Text alignment="center" variant="headingMd" as="h6" color="subdued">
-                No product marked as multi-package.
-            </Text>
-        )}
-    </FormLayout>
-</Card>
-
-                </BlockStack>
+                                    {pp?.boxes?.length > 0 && (
+                                        <DataTable
+                                            columnContentTypes={[
+                                                "numeric",
+                                                "text",
+                                                "text",
+                                                "numeric",
+                                                "numeric",
+                                                "numeric",
+                                                "numeric",
+                                                "text",
+                                            ]}
+                                            headings={[
+                                                "Quantity",
+                                                "Nickname",
+                                                "Freight class",
+                                                "Length (in)",
+                                                "Width (in)",
+                                                "Height (in)",
+                                                "Weight (LBS)",
+                                                "Action",
+                                            ]}
+                                            rows={formatRowsData(
+                                                pp.boxes,
+                                                pp.product_id
+                                            )}
+                                        />
+                                    )}
+                                    <br />
+                                </>
+                            ))
+                        ) : (
+                            <Text
+                                alignment="center"
+                                variant="headingMd"
+                                as="h6"
+                                color="subdued"
+                            >
+                                No product marked as multi-package.
+                            </Text>
+                        )}
+                    </FormLayout>
+                </Card>
+            </BlockStack>
         </Page>
     ) : (
         <PageSkeleton>
