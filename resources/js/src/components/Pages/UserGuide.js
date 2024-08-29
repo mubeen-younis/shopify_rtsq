@@ -1,4 +1,4 @@
-import { LegacyCard, Page } from "@shopify/polaris";
+import { Card, Page } from "@shopify/polaris";
 import { appBridgeRedirect } from "../../utils/appBridge";
 import { useSelector } from "react-redux";
 
@@ -6,8 +6,8 @@ const UserGuide = () => {
     const { shopOrigin, host } = useSelector((state) => state.app);
     return (
         <Page title="User Guide">
-            <LegacyCard>
-                <LegacyCard.Section>
+
+                <Card>
                     <p>
                         The User Guide for this application is maintained on the
                         publisher's website. To view it click{" "}
@@ -35,8 +35,8 @@ const UserGuide = () => {
                     </p>
                     <br />
                     https://eniture.com/shopify-real-time-shipping-quotes-2/
-                </LegacyCard.Section>
-            </LegacyCard>
+                </Card>
+
         </Page>
     );
 };

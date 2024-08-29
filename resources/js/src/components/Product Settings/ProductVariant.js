@@ -1,14 +1,14 @@
 import { Fragment } from "react";
 import {
-    LegacyCard,
+    Card,
     FormLayout,
-    LegacyStack,
     Select,
     Checkbox,
     Button,
     TextField,
     Tooltip,
     Text,
+    InlineStack,
 } from "@shopify/polaris";
 import { appBridgeRedirect } from "../../utils/appBridge";
 import SmallBoxSize from "./SmallBoxSize";
@@ -44,30 +44,30 @@ function VariantComponent({
     );
 
     return (
-        <LegacyCard>
-            <LegacyCard.Section>
+        <Card>
+            <Card>
                 {index === 0 && (
                     <FormLayout.Group>
-                        <LegacyStack distribution="center">
+                        <InlineStack align="center">
                             <Text variant="headingXl" as="p">
                                 {title}
                             </Text>
-                        </LegacyStack>
+                        </InlineStack>
                     </FormLayout.Group>
                 )}
 
                 <FormLayout.Group>
-                    <LegacyStack distribution="equalSpacing" alignment="center">
+                    <InlineStack align="space-between" blockAlign="center">
                         <Text variant="headingLg" as="p">
                             {productSettings.name ||
                                 productSettings.variant_title}
                         </Text>
                         <span></span>
-                    </LegacyStack>
+                    </InlineStack>
                 </FormLayout.Group>
 
                 <FormLayout.Group>
-                    <LegacyStack distribution="equalSpacing" alignment="center">
+                    <InlineStack align="space-between" blockAlign="center">
                         {index === 0 && (
                             <div>
                                 <img
@@ -125,28 +125,28 @@ function VariantComponent({
                                 </FormLayout.Group>
                             </div>
                         </Fragment>
-                    </LegacyStack>
+                    </InlineStack>
                 </FormLayout.Group>
 
                 <FormLayout.Group>
-                    <LegacyStack distribution="trailing">
+                    <InlineStack align="end">
                         {count > 1 && index === 0 && (
                             <FormLayout.Group>
-                                <LegacyStack distribution="center">
+                                <InlineStack align="center">
                                     <Button
                                         primary
                                         onClick={copyShippingMethod}
                                     >
                                         Copy shipping method to all variants
                                     </Button>
-                                </LegacyStack>
+                                </InlineStack>
                             </FormLayout.Group>
                         )}
-                    </LegacyStack>
+                    </InlineStack>
                 </FormLayout.Group>
-            </LegacyCard.Section>
+            </Card>
 
-            <LegacyCard.Section>
+            <Card>
                 <FormLayout.Group>
                     <TextField
                         type="number"
@@ -333,7 +333,7 @@ function VariantComponent({
                 </FormLayout.Group>
 
                 <FormLayout.Group>
-                    <LegacyStack>
+                    <InlineStack>
                         <Checkbox
                             label="Hazardous material"
                             checked={productSettings.hazardous_enabled}
@@ -348,23 +348,23 @@ function VariantComponent({
                                 onChange(index, "insurance", val)
                             }
                         />
-                    </LegacyStack>
+                    </InlineStack>
                 </FormLayout.Group>
 
                 {count > 1 && index === 0 && (
                     <FormLayout.Group>
-                        <LegacyStack distribution="center">
+                        <InlineStack align="center">
                             <Button
                                 variant="primary"
                                 onClick={() => copyShippingParams()}
                             >
                                 Copy shipping parameters to all variants
                             </Button>
-                        </LegacyStack>
+                        </InlineStack>
                     </FormLayout.Group>
                 )}
-            </LegacyCard.Section>
-        </LegacyCard>
+            </Card>
+        </Card>
     );
 }
 

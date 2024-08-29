@@ -6,7 +6,6 @@ import {
     List,
     Loading,
     Page,
-    LegacyStack,
     InlineStack,
     TextField,
     FormLayout,

@@ -1,6 +1,5 @@
 import {
     Layout,
-    LegacyCard,
     FormLayout,
     RadioButton,
     TextField,
@@ -41,7 +40,6 @@ const Discount = ({ quoteSettingsState, setQuoteSettingsState, slug }) => {
     return (
         slug === SLUGS.FEDEX_SLUG && (
             <Layout.AnnotatedSection title="Discounts">
-                <LegacyCard.Section>
                     <FormLayout>
                         <RadioButton
                             label={option1}
@@ -81,7 +79,6 @@ const Discount = ({ quoteSettingsState, setQuoteSettingsState, slug }) => {
                             disabled={quoteSettingsState.account_discount === 1}
                         />
                     </FormLayout>
-                </LegacyCard.Section>
             </Layout.AnnotatedSection>
         )
     );

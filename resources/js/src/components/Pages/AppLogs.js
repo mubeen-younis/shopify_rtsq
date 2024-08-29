@@ -1,4 +1,4 @@
-import { Filters, DataTable, Pagination, LegacyCard } from "@shopify/polaris";
+import { Filters, DataTable, Pagination, Card,} from "@shopify/polaris";
 import { useState, useCallback, useEffect } from "react";
 import axios from "axios";
 import { useLocation } from "react-router-dom";
@@ -114,8 +114,7 @@ export default function AppLogs() {
 
     return (
         <div>
-            <LegacyCard>
-                <LegacyCard.Section>
+                <Card>
                     <Filters
                         queryValue={queryValue}
                         filters={filters}
@@ -124,8 +123,8 @@ export default function AppLogs() {
                         onQueryClear={handleQueryValueRemove}
                         onClearAll={handleFiltersClearAll}
                     />
-                </LegacyCard.Section>
-                <LegacyCard.Section>
+                </Card>
+                <Card>
                     <DataTable
                         columnContentTypes={["text", "text"]}
                         headings={headings}
@@ -134,8 +133,7 @@ export default function AppLogs() {
                         hasZebraStripingOnData
                         increasedTableDensity
                     />
-                </LegacyCard.Section>
-            </LegacyCard>
+                </Card>
         </div>
     );
 }

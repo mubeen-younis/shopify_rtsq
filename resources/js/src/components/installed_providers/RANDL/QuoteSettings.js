@@ -4,7 +4,6 @@ import {
     FormLayout,
     TextField,
     Checkbox,
-    LegacyCard,
     Select,
 } from "@shopify/polaris";
 import LiftGate from "./../../../components/LiftGate";
@@ -107,7 +106,7 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                 title="Quote service options"
                 description={<p></p>}
             >
-                <LegacyCard.Section>
+
                     <FormLayout>
                         <Checkbox
                             label="Select all"
@@ -162,7 +161,6 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             }}
                         />
                     </FormLayout>
-                </LegacyCard.Section>
             </Layout.AnnotatedSection>
 
             <DeliveryEstimateOptions
@@ -177,7 +175,6 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
             />
 
             <Layout.AnnotatedSection title="Pallet rates">
-                <LegacyCard.Section>
                     <FormLayout>
                         <Select
                             label="I have pallet rates for the following pallet size"
@@ -205,7 +202,6 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             }}
                         />
                     </FormLayout>
-                </LegacyCard.Section>
             </Layout.AnnotatedSection>
 
             <LiftGate state={state} handleChange={handleChange} />
@@ -223,7 +219,6 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                     </>
                 }
             >
-                <LegacyCard.Section>
                     <FormLayout>
                         <Checkbox
                             label="Offer inside delivery as an option"
@@ -236,10 +231,8 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             }}
                         />
                     </FormLayout>
-                </LegacyCard.Section>
             </Layout.AnnotatedSection>
             <Layout.AnnotatedSection title="Hold at terminal">
-                <LegacyCard.Section>
                     <FormLayout>
                         <Checkbox
                             label="Standard Service"
@@ -366,7 +359,6 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             />
                         </div>
                     </FormLayout>
-                </LegacyCard.Section>
             </Layout.AnnotatedSection>
         </>
     );

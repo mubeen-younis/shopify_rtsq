@@ -35,6 +35,7 @@ function Plans() {
                 </div>
                 {plans.map((plan) => (
                     <div className={"col-xl-4 mb-3"} key={plan.name}>
+
                         <Card sectioned title={plan.name}>
                             <div
                                 className={"amount-area text-center mb-5 mt-4"}

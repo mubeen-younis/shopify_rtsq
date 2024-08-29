@@ -1,9 +1,9 @@
 import {
-    LegacyCard,
+    BlockStack,
     Checkbox,
     FormLayout,
+    InlineStack,
     Layout,
-    LegacyStack,
     TextField,
 } from "@shopify/polaris";
 import React, { useCallback } from "react";
@@ -65,7 +65,7 @@ const CutOffTime = ({ state, handleChange, setQuoteSettingsState }) => {
 
     return (
         <Layout.AnnotatedSection title="Cut off time & ship date offset">
-            <LegacyCard.Section>
+
                 <FormLayout>
                     <TextField
                         label="Order cut off time"
@@ -97,14 +97,14 @@ const CutOffTime = ({ state, handleChange, setQuoteSettingsState }) => {
                         disabled={state?.delivery_estimate_options === 1}
                     />
 
-                    <LegacyStack vertical>
-                        <LegacyStack.Item>
+                    <BlockStack>
+                        <InlineStack>
                             <label className="Polaris-Label__Text">
                                 What days do you ship orders?
                             </label>
-                        </LegacyStack.Item>
-                        <LegacyStack.Item>
-                            <LegacyStack>
+                        </InlineStack>
+                        <InlineStack>
+                            <InlineStack>
                                 <Checkbox
                                     label="Select all"
                                     checked={state.all_week_days_select}
@@ -116,11 +116,10 @@ const CutOffTime = ({ state, handleChange, setQuoteSettingsState }) => {
                                     }
                                 />
                                 {weekDaysMarkup()}
-                            </LegacyStack>
-                        </LegacyStack.Item>
-                    </LegacyStack>
+                            </InlineStack>
+                        </InlineStack>
+                    </BlockStack>
                 </FormLayout>
-            </LegacyCard.Section>
         </Layout.AnnotatedSection>
     );
 };

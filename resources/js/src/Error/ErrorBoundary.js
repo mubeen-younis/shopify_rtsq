@@ -1,5 +1,5 @@
 import React from "react";
-import { Page, LegacyCard, Text } from "@shopify/polaris";
+import { Page, Text, Card } from "@shopify/polaris";
 
 class ErrorBoundary extends React.Component {
     constructor(props) {
@@ -27,13 +27,13 @@ class ErrorBoundary extends React.Component {
         if (this.state.hasError) {
             return (
                 <Page>
-                    <LegacyCard sectioned>
+                    <Card sectioned>
                         <div style={{ textAlign: "center" }}>
                             <Text variant="headingXl" as="p">
                                 Something went wrong.
                             </Text>
                         </div>
-                    </LegacyCard>
+                    </Card>
                 </Page>
             );
         }

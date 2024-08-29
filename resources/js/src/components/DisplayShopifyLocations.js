@@ -1,13 +1,13 @@
 import { useDispatch } from "react-redux";
 import {
     Button,
-    LegacyCard,
+    Card,
     EmptyState,
     Heading,
     Page,
     ResourceList,
-    LegacyStack,
     Text,
+    InlineStack,
 } from "@shopify/polaris";
 import { toggleModalDisplay } from "../Actions/Locations";
 
@@ -21,7 +21,7 @@ export function DisplayShopifyLocations({ title, data, editShopifyLocation }) {
                 "Changes to the warehouse locations must be made in Shopify when using Shopify Locations. You can use the Edit link to enable the options for In-store Pickup and Local Delivery."
             }
         >
-            <LegacyCard>
+            <Card>
                 {data?.length > 0 ? (
                     <ResourceList
                         resourceName={{
@@ -61,14 +61,14 @@ export function DisplayShopifyLocations({ title, data, editShopifyLocation }) {
                                     id={id}
                                     key={id}
                                 >
-                                    <LegacyStack alignment="center">
-                                        <LegacyStack.Item fill>
+                                    <InlineStack blockAlign="center">
+                                        <InlineStack>
                                             <Text variant="headingMd" as="h2">
                                                 {nickname}
                                             </Text>
                                             {address}
-                                        </LegacyStack.Item>
-                                        <LegacyStack.Item>
+                                        </InlineStack>
+                                        <InlineStack>
                                             <Button
                                                 variant="plain"
                                                 size="slim"
@@ -85,8 +85,8 @@ export function DisplayShopifyLocations({ title, data, editShopifyLocation }) {
                                             >
                                                 Edit
                                             </Button>
-                                        </LegacyStack.Item>
-                                    </LegacyStack>
+                                        </InlineStack>
+                                    </InlineStack>
                                 </ResourceList.Item>
                             );
                         }}
@@ -96,7 +96,7 @@ export function DisplayShopifyLocations({ title, data, editShopifyLocation }) {
                         heading={"No Shopify locations to show"}
                     ></EmptyState>
                 )}
-            </LegacyCard>
+            </Card>
         </Page>
     );
 }

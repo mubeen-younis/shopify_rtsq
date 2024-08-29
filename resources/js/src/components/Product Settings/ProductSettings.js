@@ -3,14 +3,14 @@ import { createApp } from "@shopify/app-bridge";
 import { Redirect } from "@shopify/app-bridge/actions";
 import {
     Button,
-    LegacyCard,
     Form,
     FormLayout,
     Frame,
     Page,
     Spinner,
-    LegacyStack,
     Toast,
+    Card,
+    InlineStack,
 } from "@shopify/polaris";
 import axios from "axios";
 import qs from "query-string";
@@ -268,17 +268,16 @@ const ProductSettings = () => {
                                 />
                             ))
                         ) : (
-                            <LegacyCard.Section>
+                            <Card>
                                 <div style={{ textAlign: "center" }}>
                                     <Spinner size="large" />
                                 </div>
-                            </LegacyCard.Section>
+                            </Card>
                         )}
 
                         {productVariants.length > 0 && dropships && (
-                            <LegacyCard.Section>
                                 <FormLayout.Group>
-                                    <LegacyStack distribution="trailing">
+                                    <InlineStack align="end">
                                         <Button
                                             primary
                                             submit
@@ -286,9 +285,8 @@ const ProductSettings = () => {
                                         >
                                             Save & Return
                                         </Button>
-                                    </LegacyStack>
+                                    </InlineStack>
                                 </FormLayout.Group>
-                            </LegacyCard.Section>
                         )}
                     </>
                 </Form>

@@ -1,11 +1,11 @@
 import { memo, useEffect, useState } from "react";
 import {
-    LegacyCard,
     FormLayout,
     Layout,
     Select,
-    LegacyStack,
     TextField,
+    BlockStack,
+    InlineStack,
 } from "@shopify/polaris";
 import DomesticServices from "./Services/DomesticServices";
 import InternationalServices from "./Services/InternationalServices";
@@ -50,7 +50,7 @@ function Settings(props) {
         loadState && (
             <>
                 <Layout.AnnotatedSection title="Rate tier">
-                    <LegacyCard.Section>
+
                         <FormLayout>
                             <Select
                                 options={[
@@ -75,11 +75,9 @@ function Settings(props) {
                                 }
                             />
                         </FormLayout>
-                    </LegacyCard.Section>
                 </Layout.AnnotatedSection>
-                <LegacyCard.Section>
                     <FormLayout>
-                        <LegacyStack vertical>
+                        <BlockStack>
                             <h3>
                                 <b>USPS Services</b>
                             </h3>
@@ -90,9 +88,9 @@ function Settings(props) {
                                 Package Quotes API has been enabled for the
                                 corresponding shipping zone.
                             </p>
-                        </LegacyStack>
+                        </BlockStack>
 
-                        <LegacyStack distribution="equalSpacing">
+                        <InlineStack align="space-between">
                             <DomesticServices
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
@@ -101,7 +99,7 @@ function Settings(props) {
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
                             />
-                        </LegacyStack>
+                        </InlineStack>
 
                         <h4>
                             <i>
@@ -110,10 +108,8 @@ function Settings(props) {
                             </i>
                         </h4>
                     </FormLayout>
-                </LegacyCard.Section>
 
                 <Layout.AnnotatedSection title="Other settings">
-                    <LegacyCard.Section>
                         <FormLayout>
                             <TextField
                                 label="Handling fee / markup"
@@ -128,7 +124,6 @@ function Settings(props) {
                                 }}
                             />
                         </FormLayout>
-                    </LegacyCard.Section>
                 </Layout.AnnotatedSection>
             </>
         )

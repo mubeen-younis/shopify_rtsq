@@ -3,8 +3,8 @@ import {
     SkeletonBodyText,
     SkeletonText,
     SkeletonPage,
-    TextContainer,
-    LegacyCard,
+    Card,
+    BlockStack,
 } from "@shopify/polaris";
 
 const PageSkeleton = ({ children, small = false }) => (
@@ -12,35 +12,31 @@ const PageSkeleton = ({ children, small = false }) => (
         {children ?? null}
         <Layout>
             <Layout.Section>
-                <LegacyCard sectioned>
+                <Card sectioned>
                     <SkeletonBodyText />
-                </LegacyCard>
-                <LegacyCard sectioned>
-                    <TextContainer>
+                </Card>
+                <Card sectioned>
+                    <BlockStack>
                         <SkeletonBodyText size="small" />
                         <SkeletonBodyText />
-                    </TextContainer>
-                </LegacyCard>
-                <LegacyCard sectioned>
-                    <TextContainer>
+                    </BlockStack>
+                </Card>
+                <Card sectioned>
+                    <BlockStack>
                         <SkeletonBodyText size="small" />
                         <SkeletonBodyText />
-                    </TextContainer>
-                </LegacyCard>
+                    </BlockStack>
+                </Card>
             </Layout.Section>
             {!small && (
                 <Layout.Section secondary>
-                    <LegacyCard>
-                        <LegacyCard.Section>
-                            <TextContainer>
+                            <BlockStack>
                                 <SkeletonBodyText size="small" />
                                 <SkeletonBodyText lines={2} />
-                            </TextContainer>
-                        </LegacyCard.Section>
-                        <LegacyCard.Section>
+                            </BlockStack>
+                        <Card>
                             <SkeletonBodyText lines={1} />
-                        </LegacyCard.Section>
-                    </LegacyCard>
+                    </Card>
                 </Layout.Section>
             )}
         </Layout>

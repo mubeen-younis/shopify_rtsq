@@ -1,6 +1,5 @@
 import {
     Layout,
-    LegacyCard,
     FormLayout,
     Checkbox,
     TextField,
@@ -25,7 +24,6 @@ const LimitedAccess = ({ handleChange, state }) => {
                 </>
             }
         >
-            <LegacyCard.Section>
                 <FormLayout>
                     <Checkbox
                         label="Always quote limited access delivery"
@@ -79,7 +77,6 @@ const LimitedAccess = ({ handleChange, state }) => {
                         }
                     />
                 </FormLayout>
-            </LegacyCard.Section>
         </Layout.AnnotatedSection>
     );
 };

@@ -197,7 +197,7 @@ const ShippingRules = () => {
 
                 <Card>
                     <FormLayout>
-                        {/* <LegacyStack distribution="trailing">
+                        {/* <InlineStack distribution="trailing">
                             <Button
                                 variant="primary"
                                 onClick={() => {
@@ -212,7 +212,7 @@ const ShippingRules = () => {
                             >
                                 Add Rule
                             </Button>
-                        </LegacyStack> */}
+                        </InlineStack> */}
 
                         {/* {shippingRules && shippingRules.length > 0 && ( */}
                         <DataTable

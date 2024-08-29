@@ -1,12 +1,11 @@
 import { useCallback, useState } from "react";
 import {
-    LegacyCard,
-    LegacyStack,
     Button,
     Loading,
     ResourceList,
     ResourceItem,
     Text,
+    InlineStack,
     // Tooltip,
     // List,
 } from "@shopify/polaris";
@@ -58,8 +57,7 @@ const Carriers = ({ slug, id }) => {
                 selectable
             />
 
-            <LegacyCard.Section>
-                <LegacyStack distribution="trailing">
+                <InlineStack align="end" blockAlign="end">
                     <Button
                         primary
                         onClick={onSubmit}
@@ -68,8 +66,7 @@ const Carriers = ({ slug, id }) => {
                     >
                         Save
                     </Button>
-                </LegacyStack>
-            </LegacyCard.Section>
+                </InlineStack>
         </>
     ) : (
         <PageSkeleton>
@@ -101,8 +98,8 @@ function renderItem(item) {
             id={id}
             accessibilityLabel={`View details for ${carrier_name}`}
         >
-            <LegacyStack distribution="equalSpacing" alignment="center">
-                <LegacyStack.Item fill>
+            <InlineStack align="space-between" blockAlign="center">
+                <InlineStack>
                     <h3>
                         {/* <Tooltip
 							content={
@@ -121,15 +118,15 @@ function renderItem(item) {
                             {carrier_name}
                         </Text>
                     </h3>
-                </LegacyStack.Item>
-                <LegacyStack.Item>
+                </InlineStack>
+                <InlineStack>
                     <img
                         src={`/carrier_logos/${image_src}`}
                         alt={carrier_name}
                         style={setImageSize()}
                     />
-                </LegacyStack.Item>
-            </LegacyStack>
+                </InlineStack>
+            </InlineStack>
         </ResourceItem>
     );
 }

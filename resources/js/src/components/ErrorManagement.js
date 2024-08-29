@@ -1,10 +1,9 @@
-import { Layout, LegacyCard, FormLayout, RadioButton } from "@shopify/polaris";
+import { Layout, FormLayout, RadioButton } from "@shopify/polaris";
 
 const ErrorManagement = ({ quoteSettingsState, setQuoteSettingsState }) => {
     return (
         <>
             <Layout.AnnotatedSection title="Error Management">
-                <LegacyCard.Section>
                     <FormLayout>
                         <RadioButton
                             label="Quote shipping using known shipping parameters, even if other items are missing shipping parameters."
@@ -31,7 +30,6 @@ const ErrorManagement = ({ quoteSettingsState, setQuoteSettingsState }) => {
                             }}
                         />
                     </FormLayout>
-                </LegacyCard.Section>
             </Layout.AnnotatedSection>
         </>
     );

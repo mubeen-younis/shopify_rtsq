@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from "react";
-import { LegacyStack, Checkbox, TextField } from "@shopify/polaris";
+import { InlineStack, Checkbox, TextField, BlockStack } from "@shopify/polaris";
 import { markups } from "../../../../components/installed_providers/FedexCHR/QuoteSettings";
 
 const helpText = "Markup (e.g Currency 1.00 or percentage 5%)",
@@ -95,8 +95,8 @@ const Service = ({
 
     const servicesMarkup = useCallback(() => {
         return services.map(({ label, index, markup }) => (
-            <LegacyStack key={label}>
-                <LegacyStack.Item fill>
+            <InlineStack key={label} gap={200}>
+                <InlineStack fill>
                     <TextField
                         label={label}
                         helpText={helpText}
@@ -106,7 +106,8 @@ const Service = ({
                             handleStateChange(markup, value, true)
                         }
                     />
-                </LegacyStack.Item>
+                </InlineStack>
+                <InlineStack>
                 <Checkbox
                     checked={
                         (state.services &&
@@ -119,7 +120,8 @@ const Service = ({
                         handleStateChange(index, checked, false)
                     }
                 />
-            </LegacyStack>
+                </InlineStack>
+            </InlineStack>
         ));
     }, [
         handleStateChange,
@@ -156,29 +158,34 @@ const Service = ({
 
     return (
         <>
-            <LegacyStack vertical>
+            <BlockStack gap={200}>
                 {showTitle && (
-                    <LegacyStack distribution="center">
-                        <p>{service_type} services</p>
-                    </LegacyStack>
+                    <InlineStack gap={200}>
+                        <p>
+                            <b>{service_type} services</b>
+                        </p>
+                    </InlineStack>
                 )}
 
-                <LegacyStack>
-                    <LegacyStack.Item fill>
+                <InlineStack gap={200}>
+                    <InlineStack>
                         <label className="Polaris-Label__Text">
                             {selectAllText}
                         </label>
-                    </LegacyStack.Item>
-                    <Checkbox
-                        checked={state[selectAll]}
-                        onChange={(checked) => {
-                            selectAllServices(checked);
-                        }}
-                    />
-                </LegacyStack>
+                    </InlineStack>
+                    <InlineStack>
+                        <Checkbox
+                            className="ms-5"
+                            checked={state[selectAll]}
+                            onChange={(checked) => {
+                                selectAllServices(checked);
+                            }}
+                        />
+                    </InlineStack>
+                </InlineStack>
 
                 {servicesMarkup()}
-            </LegacyStack>
+            </BlockStack>
         </>
     );
 };

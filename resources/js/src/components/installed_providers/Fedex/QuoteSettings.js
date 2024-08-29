@@ -4,9 +4,8 @@ import {
     FormLayout,
     TextField,
     Checkbox,
-    RadioButton,
-    LegacyCard,
-    LegacyStack,
+
+
 } from "@shopify/polaris";
 import LiftGate from "./../../../components/LiftGate";
 import HoldAtTerminal from "./../../../components/HoldAtTerminal";
@@ -130,7 +129,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                     </p>
                 }
             >
-                <LegacyCard.Section>
+
                     <FormLayout>
                         <Checkbox
                             label="Select all"
@@ -189,7 +188,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                             />
                         </div>
                     </FormLayout>
-                </LegacyCard.Section>
+
             </Layout.AnnotatedSection>
 
             <DeliveryEstimateOptions
@@ -205,7 +204,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
             <LiftGate state={state} handleChange={handleChange} />
 
             <Layout.AnnotatedSection title="Hold at terminal">
-                <LegacyCard.Section>
+
                     <FormLayout>
                         <Checkbox
                             label="FedEx freight economy"
@@ -291,7 +290,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                             />
                         </div>
                     </FormLayout>
-                </LegacyCard.Section>
+
             </Layout.AnnotatedSection>
         </>
     );

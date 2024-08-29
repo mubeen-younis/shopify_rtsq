@@ -1,8 +1,8 @@
-import { LegacyCard, Checkbox } from "@shopify/polaris";
+import {Checkbox, Card } from "@shopify/polaris";
 
 const SmallBoxSize = ({ state, index, onChange, smallBox }) => {
     return (
-        <LegacyCard title="Boxing properties" sectioned>
+        <Card title="Boxing properties" sectioned>
             <p>
                 These settings are only active when the Standard Box Sizes
                 feature is enabled.
@@ -26,7 +26,7 @@ const SmallBoxSize = ({ state, index, onChange, smallBox }) => {
                 disabled={!smallBox}
             />
             <br />
-            {/* 
+            {/*
 			Added for ticket# 1679630086
 			 */}
             <Checkbox
@@ -47,7 +47,7 @@ const SmallBoxSize = ({ state, index, onChange, smallBox }) => {
                 }}
                 disabled={!smallBox}
             />
-        </LegacyCard>
+        </Card>
     );
 };
 

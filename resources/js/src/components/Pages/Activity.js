@@ -3,10 +3,10 @@ import "@shopify/polaris/build/esm/styles.css";
 import {
     Page,
     ResourceList,
-    LegacyCard,
     TextField,
     Filters,
     Avatar,
+    Card,
 } from "@shopify/polaris";
 import { isEmpty, disambiguateLabel } from "./../../utils/helper";
 
@@ -60,14 +60,14 @@ function Activity() {
 
     return (
         <Page title="Activity" subtitle="Export">
-            <LegacyCard title="Setup Checklist">
-                <LegacyCard.Section
+            <Card title="Setup Checklist">
+                <Card
                     title="Sync you shop data"
                     actions={[{ content: "Get Started" }]}
                 >
                     <p>View a summary of your online store’s performance.</p>
-                </LegacyCard.Section>
-                <LegacyCard.Section
+                </Card>
+                <Card
                     title="Sync you shop data"
                     actions={[{ content: "Get Started" }]}
                 >
@@ -75,8 +75,8 @@ function Activity() {
                         View a summary of your online store’s performance,
                         including sales, visitors, top products, and referrals.
                     </p>
-                </LegacyCard.Section>
-                <LegacyCard.Section
+                </Card>
+                <Card
                     title="Sync you shop data"
                     actions={[{ content: "Get Started" }]}
                 >
@@ -84,8 +84,8 @@ function Activity() {
                         View a summary of your online store’s performance,
                         including sales, visitors, top products, and referrals.
                     </p>
-                </LegacyCard.Section>
-                <LegacyCard.Section
+                </Card>
+                <Card
                     title="Sync you shop data"
                     actions={[{ content: "Get Started" }]}
                 >
@@ -93,8 +93,8 @@ function Activity() {
                         View a summary of your online store’s performance,
                         including sales, visitors, top products, and referrals.
                     </p>
-                </LegacyCard.Section>
-                <LegacyCard.Section
+                </Card>
+                <Card
                     title="Sync you shop data"
                     actions={[{ content: "Get Started" }]}
                 >
@@ -102,8 +102,8 @@ function Activity() {
                         View a summary of your online store’s performance,
                         including sales, visitors, top products, and referrals.
                     </p>
-                </LegacyCard.Section>
-                <LegacyCard.Section
+                </Card>
+                <Card
                     title="Sync you shop data"
                     actions={[{ content: "Get Started" }]}
                 >
@@ -111,9 +111,9 @@ function Activity() {
                         View a summary of your online store’s performance,
                         including sales, visitors, top products, and referrals.
                     </p>
-                </LegacyCard.Section>
-            </LegacyCard>
-            <LegacyCard>
+                </Card>
+            </Card>
+            <Card>
                 <ResourceList
                     resourceName={{ singular: "customer", plural: "customers" }}
                     filterControl={
@@ -170,7 +170,7 @@ function Activity() {
                         );
                     }}
                 />
-            </LegacyCard>
+            </Card>
         </Page>
     );
 }

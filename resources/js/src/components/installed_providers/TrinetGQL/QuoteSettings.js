@@ -1,9 +1,10 @@
 import { useEffect } from "react";
 import {
-    LegacyCard,
+
+    BlockStack,
     FormLayout,
+    InlineStack,
     Layout,
-    LegacyStack,
     TextField,
 } from "@shopify/polaris";
 import GroundTransit from "./../../../components//GroundTransit";
@@ -63,17 +64,17 @@ const QuoteSettings = (props) => {
 
     return (
         <>
-            <LegacyCard.Section>
+
                 <FormLayout>
-                    <LegacyStack vertical>
+                    <BlockStack vertical>
                         <h3>
                             <b>Carrier Services</b>
                         </h3>
                         <p>{services_description}</p>
-                    </LegacyStack>
+                    </BlockStack>
 
                     {/* Carrier Services */}
-                    <LegacyStack distribution="fillEvenly" spacing="extraLoose">
+                    <InlineStack align="space-between">
                         <Fedex
                             state={state}
                             setQuoteSettingsState={setQuoteSettingsState}
@@ -83,9 +84,9 @@ const QuoteSettings = (props) => {
                             state={state}
                             setQuoteSettingsState={setQuoteSettingsState}
                         />
-                    </LegacyStack>
+                    </InlineStack>
                 </FormLayout>
-            </LegacyCard.Section>
+
 
             <DeliveryEstimateOptions {...props} />
             <CutOffTime {...props} />
@@ -93,7 +94,7 @@ const QuoteSettings = (props) => {
             <HazardousMaterial state={state} handleChange={handleChange} />
 
             <Layout.AnnotatedSection title="Other settings">
-                <LegacyCard.Section>
+
                     <FormLayout>
                         <TextField
                             label="Handling fee / markup"
@@ -108,7 +109,7 @@ const QuoteSettings = (props) => {
                             }}
                         />
                     </FormLayout>
-                </LegacyCard.Section>
+
             </Layout.AnnotatedSection>
         </>
     );

@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from "react";
-import { LegacyStack, Checkbox, TextField } from "@shopify/polaris";
+import { Checkbox, TextField, BlockStack } from "@shopify/polaris";
 
 import { markups } from "../QuoteSettings";
 
@@ -96,8 +96,8 @@ const Service = ({
 
     const servicesMarkup = useCallback(() => {
         return services.map(({ label, index, markup }) => (
-            <LegacyStack key={label}>
-                <LegacyStack.Item fill>
+            <InlineStack key={label}>
+                <InlineStack>
                     <TextField
                         label={label}
                         helpText={helpText}
@@ -107,7 +107,7 @@ const Service = ({
                             handleStateChange(markup, value, true)
                         }
                     />
-                </LegacyStack.Item>
+                </InlineStack>
                 <Checkbox
                     checked={
                         (state.services &&
@@ -120,7 +120,7 @@ const Service = ({
                         handleStateChange(index, checked, false)
                     }
                 />
-            </LegacyStack>
+            </InlineStack>
         ));
     }, [
         handleStateChange,
@@ -157,29 +157,29 @@ const Service = ({
 
     return (
         <>
-            <LegacyStack vertical>
+            <BlockStack>
                 {showTitle && (
-                    <LegacyStack distribution="center">
+                    <InlineStack align="center">
                         <p>{service_type} services</p>
-                    </LegacyStack>
+                    </InlineStack>
                 )}
 
-                <LegacyStack>
-                    <LegacyStack.Item fill>
+                <InlineStack>
+                    <InlineStack>
                         <label className="Polaris-Label__Text">
                             {selectAllText}
                         </label>
-                    </LegacyStack.Item>
+                    </InlineStack>
                     <Checkbox
                         checked={state[selectAll]}
                         onChange={(checked) => {
                             selectAllServices(checked);
                         }}
                     />
-                </LegacyStack>
+                </InlineStack>
 
                 {servicesMarkup()}
-            </LegacyStack>
+            </BlockStack>
         </>
     );
 };

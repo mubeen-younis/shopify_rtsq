@@ -1,9 +1,9 @@
 import {
     Select,
-    TextContainer,
     FormLayout,
-    LegacyStack,
     Button,
+    BlockStack,
+    InlineStack,
 } from "@shopify/polaris";
 import { useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -59,12 +59,12 @@ const CsvFields = ({ fields, setFields }) => {
     return (
         <>
             <FormLayout.Group>
-                <TextContainer>
+                <BlockStack>
                     <p>
                         Use the dropdown fields to identify which columns in
                         your CSV file correspond to the fields on the left.
                     </p>
-                </TextContainer>
+                </BlockStack>
             </FormLayout.Group>
 
             {fields.map((field, index) => (
@@ -94,8 +94,8 @@ const CsvFields = ({ fields, setFields }) => {
             ))}
 
             <FormLayout.Group>
-                <LegacyStack distribution="trailing">
-                    <LegacyStack.Item>
+                <InlineStack align="end">
+                    <InlineStack>
                         <Button
                             onClick={() => {
                                 dispatch({
@@ -106,14 +106,14 @@ const CsvFields = ({ fields, setFields }) => {
                         >
                             Back
                         </Button>
-                    </LegacyStack.Item>
+                    </InlineStack>
 
-                    <LegacyStack.Item>
+                    <InlineStack>
                         <Button primary onClick={checkMappingsValidations}>
                             Next
                         </Button>
-                    </LegacyStack.Item>
-                </LegacyStack>
+                    </InlineStack>
+                </InlineStack>
             </FormLayout.Group>
         </>
     );

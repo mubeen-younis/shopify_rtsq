@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Page, LegacyCard, Spinner, LegacyStack, Text } from "@shopify/polaris";
+import { Page, Spinner, Text, Card, BlockStack, InlineStack } from "@shopify/polaris";
 import qs from "query-string";
 import axios from "axios";
 import { createApp } from "@shopify/app-bridge";
@@ -37,8 +37,8 @@ const BoxPackaging = () => {
             const { w, d, h } = pi.bin_data;
             box_name = pi.box_name;
             let boxTypeMarkup = (
-                <LegacyStack vertical>
-                    <LegacyStack.Item>
+                <BlockStack>
+                    <InlineStack>
                         <p>
                             Box {box_index + 1} of {count}
                         </p>
@@ -50,28 +50,28 @@ const BoxPackaging = () => {
                         <img src={pi.image_complete} alt="Box Packging" />
                         <br />
                         <br />
-                    </LegacyStack.Item>
-                    <LegacyStack vertical>
-                        <LegacyStack.Item>
+                    </InlineStack>
+                    <BlockStack>
+                        <InlineStack>
                             <Text as="span" fontWeight="semibold">
                                 Steps
                             </Text>
-                        </LegacyStack.Item>
+                        </InlineStack>
 
-                        <LegacyStack>
+                        <InlineStack>
                             {pi.items.map((item) => (
-                                <LegacyStack.Item>
+                                <InlineStack>
                                     <p>
                                         {item.d} x {item.w} x {item.h}
                                     </p>
                                     <img src={item.image_sbs} alt="Box Item" />
-                                </LegacyStack.Item>
+                                </InlineStack>
                             ))}
-                        </LegacyStack>
-                    </LegacyStack>
+                        </InlineStack>
+                    </BlockStack>
                     <br />
                     <br />
-                </LegacyStack>
+                </BlockStack>
             );
 
             return boxTypeMarkup;
@@ -101,9 +101,9 @@ const BoxPackaging = () => {
 
             if (pd.unpacked) {
                 let unpackedMarkup = (
-                    <LegacyStack>
+                    <InlineStack>
                         {pd.unpacked.map((ui) => (
-                            <LegacyStack.Item>
+                            <InlineStack>
                                 <p>
                                     {ui.bin_data.d} x {ui.bin_data.w} x{" "}
                                     {ui.bin_data.h}
@@ -112,11 +112,11 @@ const BoxPackaging = () => {
                                     src={ui.image_complete}
                                     alt="Box Packging"
                                 />
-                            </LegacyStack.Item>
+                            </InlineStack>
                         ))}
                         <br />
                         <br />
-                    </LegacyStack>
+                    </InlineStack>
                 );
 
                 markup.push(
@@ -134,19 +134,19 @@ const BoxPackaging = () => {
 
             if (pd.weight_based) {
                 let weightBasedMarkup = (
-                    <LegacyStack>
+                    <InlineStack>
                         {pd.weight_based.map((ui) => (
-                            <LegacyStack.Item>
+                            <InlineStack>
                                 <p>{ui.bin_data.weight}</p>
                                 <img
                                     src={ui.image_complete}
                                     alt="Box Packging"
                                 />
-                            </LegacyStack.Item>
+                            </InlineStack>
                         ))}
                         <br />
                         <br />
-                    </LegacyStack>
+                    </InlineStack>
                 );
 
                 markup.push(
@@ -170,8 +170,8 @@ const BoxPackaging = () => {
             const { w, d, h } = pi.pallet_data;
             box_name = pi.box_name;
             let boxTypeMarkup = (
-                <LegacyStack vertical>
-                    <LegacyStack.Item>
+                <BlockStack>
+                    <InlineStack>
                         <p>
                             Pallet {box_index + 1} of {count}
                         </p>
@@ -183,28 +183,28 @@ const BoxPackaging = () => {
                         <img src={pi.image_complete} alt="Box Packging" />
                         <br />
                         <br />
-                    </LegacyStack.Item>
-                    <LegacyStack vertical>
-                        <LegacyStack.Item>
+                    </InlineStack>
+                    <BlockStack>
+                        <InlineStack>
                             <Text as="span" fontWeight="semibold">
                                 Steps
                             </Text>
-                        </LegacyStack.Item>
+                        </InlineStack>
 
-                        <LegacyStack>
+                        <InlineStack>
                             {pi.items.map((item) => (
-                                <LegacyStack.Item>
+                                <InlineStack>
                                     <p>
                                         {item.d} x {item.w} x {item.h}
                                     </p>
                                     <img src={item.image_sbs} alt="Box Item" />
-                                </LegacyStack.Item>
+                                </InlineStack>
                             ))}
-                        </LegacyStack>
-                    </LegacyStack>
+                        </InlineStack>
+                    </BlockStack>
                     <br />
                     <br />
-                </LegacyStack>
+                </BlockStack>
             );
 
             return boxTypeMarkup;
@@ -235,9 +235,9 @@ const BoxPackaging = () => {
 
             if (pd.unpacked) {
                 let unpackedMarkup = (
-                    <LegacyStack>
+                    <InlineStack>
                         {pd.unpacked.map((ui) => (
-                            <LegacyStack.Item>
+                            <InlineStack>
                                 <p>
                                     {ui.pallet_data.d} x {ui.pallet_data.w} x{" "}
                                     {ui.pallet_data.h}
@@ -246,11 +246,11 @@ const BoxPackaging = () => {
                                     src={ui.image_complete}
                                     alt="Box Packging"
                                 />
-                            </LegacyStack.Item>
+                            </InlineStack>
                         ))}
                         <br />
                         <br />
-                    </LegacyStack>
+                    </InlineStack>
                 );
 
                 markup.push(
@@ -267,19 +267,19 @@ const BoxPackaging = () => {
 
             if (pd.weight_based) {
                 let weightBasedMarkup = (
-                    <LegacyStack>
+                    <InlineStack>
                         {pd.weight_based.map((ui) => (
-                            <LegacyStack.Item>
+                            <InlineStack>
                                 <p>{ui.pallet_data.weight}</p>
                                 <img
                                     src={ui.image_complete}
                                     alt="Box Packging"
                                 />
-                            </LegacyStack.Item>
+                            </InlineStack>
                         ))}
                         <br />
                         <br />
-                    </LegacyStack>
+                    </InlineStack>
                 );
 
                 markup.push(
@@ -331,24 +331,23 @@ const BoxPackaging = () => {
             }}
         >
             {state?.packaging_data.length !== 0 && (
-                <LegacyCard itle="Sbs Packaging" sectioned>
-                    <LegacyCard.Section>
+                <Card itle="Sbs Packaging" sectioned>
+                    <Card>
                         {boxPackagingMarkup()}
-                    </LegacyCard.Section>
-                </LegacyCard>
+                    </Card>
+                </Card>
             )}
             {state?.pallet_packaging_data.length !== 0 && (
-                <LegacyCard title="Pallet Packaging" sectioned>
-                    <LegacyCard.Section>
+                <Card title="Pallet Packaging" sectioned>
+                    <Card>
                         {palletPackagingMarkup()}
-                    </LegacyCard.Section>
-                </LegacyCard>
+                    </Card>
+                </Card>
             )}
         </Page>
     ) : (
         <Page>
-            <LegacyCard>
-                <LegacyCard.Section>
+                <Card>
                     {error.status && error.text.length ? (
                         <Text variant="headingXl" as="p">
                             {error.text}
@@ -358,8 +357,7 @@ const BoxPackaging = () => {
                             <Spinner size="large" />
                         </div>
                     )}
-                </LegacyCard.Section>
-            </LegacyCard>
+                </Card>
         </Page>
     );
 };

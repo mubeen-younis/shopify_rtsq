@@ -1,5 +1,4 @@
 import {
-    LegacyCard,
     Checkbox,
     FormLayout,
     Layout,
@@ -11,7 +10,6 @@ import { nonNegaiveValue } from "../utils/helper";
 const HazardousMaterial = ({ state, handleChange }) => {
     return (
         <Layout.AnnotatedSection title="Hazardous material settings">
-            <LegacyCard.Section>
                 <FormLayout>
                     <Checkbox
                         label="Only quote ground service for hazardous materials shipments"
@@ -44,7 +42,6 @@ const HazardousMaterial = ({ state, handleChange }) => {
                         }}
                     />
                 </FormLayout>
-            </LegacyCard.Section>
         </Layout.AnnotatedSection>
     );
 };

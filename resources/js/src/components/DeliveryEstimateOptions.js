@@ -1,10 +1,9 @@
-import { LegacyCard, FormLayout, Layout, RadioButton } from "@shopify/polaris";
+import { FormLayout, Layout, RadioButton } from "@shopify/polaris";
 import React from "react";
 
 const DeliveryEstimateOptions = ({ state, handleChange }) => {
     return (
         <Layout.AnnotatedSection title="Delivery estimate options">
-            <LegacyCard.Section>
                 <FormLayout>
                     <RadioButton
                         label="Don't display delivery estimates"
@@ -42,7 +41,6 @@ const DeliveryEstimateOptions = ({ state, handleChange }) => {
                         }
                     />
                 </FormLayout>
-            </LegacyCard.Section>
         </Layout.AnnotatedSection>
     );
 };

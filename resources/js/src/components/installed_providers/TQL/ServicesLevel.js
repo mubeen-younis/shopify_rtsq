@@ -1,6 +1,5 @@
 import {
     Layout,
-    LegacyCard,
     FormLayout,
     Checkbox,
     Select,
@@ -62,7 +61,7 @@ const ServicesLevel = ({
     return (
         <>
             <Layout.AnnotatedSection title="LTL Freight Service Levels">
-                <LegacyCard.Section>
+
                     <FormLayout>
                         <Checkbox
                             label="Standard"
@@ -82,7 +81,7 @@ const ServicesLevel = ({
                             }
                         />
                     </FormLayout>
-                </LegacyCard.Section>
+
             </Layout.AnnotatedSection>
 
             <Layout.AnnotatedSection
@@ -115,7 +114,7 @@ const ServicesLevel = ({
                     </>
                 }
             >
-                <LegacyCard.Section>
+
                     <FormLayout>
                         <Select
                             label="Rating method"
@@ -212,7 +211,7 @@ const ServicesLevel = ({
                             </>
                         )}
                     </FormLayout>
-                </LegacyCard.Section>
+
             </Layout.AnnotatedSection>
         </>
     );

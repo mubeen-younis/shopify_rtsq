@@ -1,10 +1,9 @@
-import { Layout, LegacyCard, FormLayout, RadioButton } from "@shopify/polaris";
+import { Layout, FormLayout, RadioButton } from "@shopify/polaris";
 
 const QuoteDetails = ({ quoteSettingsState, setQuoteSettingsState }) => {
     return (
         <>
             <Layout.AnnotatedSection title="Quote details">
-                <LegacyCard.Section>
                     <FormLayout>
                         <RadioButton
                             label="Write the quote details to the additional details widget"
@@ -27,7 +26,6 @@ const QuoteDetails = ({ quoteSettingsState, setQuoteSettingsState }) => {
                             }}
                         />
                     </FormLayout>
-                </LegacyCard.Section>
             </Layout.AnnotatedSection>
         </>
     );
