@@ -9,11 +9,9 @@ import {
     ResourceList,
     Spinner,
     EmptyState,
-    LegacyStack,
     InlineStack,
     TextField,
     Thumbnail,
-    LegacyCard,
     Card,
     Text,
 } from "@shopify/polaris";
@@ -309,9 +307,7 @@ function Providers() {
                                                 </Text>
                                             </div>
 
-                                            {/* <LegacyStack alignment="center">
-                                                {action}
-                                            </LegacyStack> */}
+
 
                                             <InlineStack
                                                 align="space-between"

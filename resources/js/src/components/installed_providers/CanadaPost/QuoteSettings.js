@@ -1,11 +1,11 @@
 import { memo, useEffect, useState } from "react";
 import {
-    LegacyCard,
+    Card,
     FormLayout,
     Layout,
-    LegacyStack,
     TextField,
     RadioButton,
+    BlockStack,
 } from "@shopify/polaris";
 import DomesticServices from "./Services/DomesticServices";
 import USServices from "./Services/USServices";
@@ -49,9 +49,9 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
     return (
         loadState && (
             <>
-                <LegacyCard.Section>
+
                     <FormLayout>
-                        <LegacyStack vertical>
+                        <BlockStack gap={200}>
                             <h3>
                                 <b>Canada Post Services</b>
                             </h3>
@@ -62,9 +62,10 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 app is enabled for the corresponding shipping
                                 zone.
                             </p>
-                        </LegacyStack>
+                        </BlockStack>
 
-                        <LegacyStack distribution="equalSpacing">
+                        <BlockStack gap={200}>
+
                             <DomesticServices
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
@@ -77,9 +78,9 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
                             />
-                        </LegacyStack>
+                        </BlockStack>
                     </FormLayout>
-                </LegacyCard.Section>
+
 
                 <DeliveryEstimateOptions
                     state={state}
@@ -92,7 +93,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                 />
 
                 <Layout.AnnotatedSection title="Hazardous material settings">
-                    <LegacyCard.Section>
+
                         <FormLayout>
                             <TextField
                                 label="Hazardous material fee"
@@ -107,11 +108,11 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 }}
                             />
                         </FormLayout>
-                    </LegacyCard.Section>
+
                 </Layout.AnnotatedSection>
 
                 <Layout.AnnotatedSection title="Other settings">
-                    <LegacyCard.Section>
+
                         <FormLayout>
                             <TextField
                                 label="Handling fee / markup"
@@ -126,7 +127,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 }}
                             />
                         </FormLayout>
-                    </LegacyCard.Section>
+
                 </Layout.AnnotatedSection>
             </>
         )

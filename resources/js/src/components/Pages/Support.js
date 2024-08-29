@@ -3,12 +3,13 @@ import { useDispatch, useSelector } from "react-redux";
 import "@shopify/polaris/build/esm/styles.css";
 import {
     Page,
-    LegacyCard,
+    Card,
     CalloutCard,
     FormLayout,
     TextField,
     Button,
     Form,
+    BlockStack,
 } from "@shopify/polaris";
 import axios from "../../index";
 import { dispatchAlert } from "../../Actions/Locations";
@@ -89,7 +90,7 @@ function Support() {
                             content: "404-369-0680x2",
                         }}
                     ></CalloutCard>
-                    <LegacyCard sectioned title="Email support">
+                    <Card sectioned title="Email support">
                         <Form noValidate onSubmit={sendSupportMail}>
                             <FormLayout>
                                 <FormLayout.Group>
@@ -151,11 +152,11 @@ function Support() {
                                 </FormLayout.Group>
                             </FormLayout>
                         </Form>
-                    </LegacyCard>
+                    </Card>
                 </div>
                 <div className={"col-xl-4"}>
-                    <LegacyCard title="Support hours">
-                        <LegacyCard.Section>
+                    <BlockStack gap={200} title="Support hours">
+                        <Card>
                             <p>9am - 5pm EST</p>
                             <p className={"mb-3"}>Monday - Friday</p>
                             <p>
@@ -170,9 +171,10 @@ function Support() {
                                 </a>
                             </p>
                             <p>Web: eniture.com</p>
-                        </LegacyCard.Section>
-                        <LegacyCard.Section>
+                        </Card>
+                        <Card>
                             <Button
+
                                 fullWidth
                                 //url="https://eniture.com/eniture-technology-terms-of-use/"
                                 onClick={() => {
@@ -184,8 +186,8 @@ function Support() {
                             >
                                 End user licenses agreement
                             </Button>
-                        </LegacyCard.Section>
-                    </LegacyCard>
+                        </Card>
+                    </BlockStack>
                 </div>
             </div>
         </Page>

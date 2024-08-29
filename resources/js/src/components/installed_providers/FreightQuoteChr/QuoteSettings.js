@@ -3,7 +3,7 @@ import LiftGate from "./../../../components//LiftGate";
 import DeliveryEstimateOptions from "./../../../components//DeliveryEstimateOptions";
 import CutOffTime from "./../../../components//CutOffTime";
 import {
-    LegacyCard,
+
     Checkbox,
     FormLayout,
     Layout,
@@ -65,7 +65,7 @@ function Settings(props) {
                         truckloadCarriers.includes(ic.value)
                     )?.length > 0 && (
                         <Layout.AnnotatedSection title="Truckload settings">
-                            <LegacyCard.Section>
+                            <Card>
                                 <FormLayout>
                                     {checkTruckLoadCarrier(
                                         truckloadCarriers[0]
@@ -191,7 +191,7 @@ function Settings(props) {
                                         }
                                     />
                                 </FormLayout>
-                            </LegacyCard.Section>
+                            </Card>
                         </Layout.AnnotatedSection>
                     )}
 

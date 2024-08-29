@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from "react";
-import { LegacyStack, Checkbox } from "@shopify/polaris";
+import { InlineStack, Checkbox, BlockStack } from "@shopify/polaris";
 
 const services = [
     { label: "" },
@@ -127,25 +127,25 @@ const OneRateServices = ({ state, setQuoteSettingsState, selectAll }) => {
 
     return (
         <>
-            <LegacyStack vertical>
-                <LegacyStack distribution="center">
+            <BlockStack align="">
+                <InlineStack align="">
                     <p>One rate</p>
-                </LegacyStack>
+                </InlineStack>
 
-                <LegacyStack>
-                    <LegacyStack.Item>
+                <InlineStack>
+                    <InlineStack>
                         <label className="Polaris-Label__Text"></label>
-                    </LegacyStack.Item>
+                    </InlineStack>
                     <Checkbox
                         checked={state[selectAll]}
                         onChange={(checked) => {
                             selectAllServices(checked);
                         }}
                     />
-                </LegacyStack>
+                </InlineStack>
 
                 {serviceMarkup()}
-            </LegacyStack>
+            </BlockStack>
         </>
     );
 };

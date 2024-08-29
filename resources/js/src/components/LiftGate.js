@@ -1,5 +1,5 @@
 import { useSelector } from "react-redux";
-import { Layout, LegacyCard, FormLayout, Checkbox } from "@shopify/polaris";
+import { Layout, FormLayout, Checkbox } from "@shopify/polaris";
 import DESCRIPTIONS from "../Constants/descriptions";
 
 const LiftGate = ({ handleChange, state }) => {
@@ -28,7 +28,6 @@ const LiftGate = ({ handleChange, state }) => {
                 </>
             }
         >
-            <LegacyCard.Section>
                 <FormLayout>
                     <Checkbox
                         label="Always quote lift gate delivery"
@@ -81,7 +80,6 @@ const LiftGate = ({ handleChange, state }) => {
                         }
                     />
                 </FormLayout>
-            </LegacyCard.Section>
         </Layout.AnnotatedSection>
     );
 };

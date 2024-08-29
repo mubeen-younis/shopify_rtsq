@@ -1,10 +1,10 @@
 import React, { useCallback } from "react";
 import {
     FormLayout,
-    LegacyStack,
     TextField,
     Select,
     Text,
+    InlineStack,
 } from "@shopify/polaris";
 
 const domestic_services = [
@@ -109,25 +109,25 @@ const ShopifyShipping = ({ state, handleChange }) => {
                 }
             />
 
-            <LegacyStack distribution="fillEvenly">
-                <LegacyStack.Item>
+            <InlineStack align="space-between">
+                <InlineStack>
                     <FormLayout>
-                        <LegacyStack
-                            alignment="center"
-                            distribution="equalSpacing"
+                        <InlineStack
+                            blockAlign="center"
+                            align="space-between"
                         >
                             <Text variant="headingMd" as="h2">
                                 Domestic Services:
                             </Text>
-                        </LegacyStack>
+                        </InlineStack>
 
                         {domestic_services.map((ds) => (
-                            <LegacyStack
-                                alignment="center"
-                                distribution="equalSpacing"
+                            <InlineStack
+                                blockAlign="center"
+                                align="space-between"
                             >
-                                <LegacyStack.Item>{ds.label}</LegacyStack.Item>
-                                <LegacyStack.Item>
+                                <InlineStack>{ds.label}</InlineStack>
+                                <InlineStack>
                                     <TextField
                                         type="number"
                                         step="0.01"
@@ -145,30 +145,30 @@ const ShopifyShipping = ({ state, handleChange }) => {
                                             )
                                         }
                                     />
-                                </LegacyStack.Item>
-                            </LegacyStack>
+                                </InlineStack>
+                            </InlineStack>
                         ))}
                     </FormLayout>
-                </LegacyStack.Item>
+                </InlineStack>
 
-                <LegacyStack.Item>
+                <InlineStack>
                     <FormLayout>
-                        <LegacyStack
-                            alignment="center"
-                            distribution="equalSpacing"
+                        <InlineStack
+                            blockAlign="center"
+                            align="space-between"
                         >
                             <Text variant="headingMd" as="h2">
                                 International Services:
                             </Text>
-                        </LegacyStack>
+                        </InlineStack>
 
                         {international_services.map((is) => (
-                            <LegacyStack
-                                alignment="center"
-                                distribution="equalSpacing"
+                            <InlineStack
+                                blockAlign="center"
+                                align="space-between"
                             >
-                                <LegacyStack.Item>{is.label}</LegacyStack.Item>
-                                <LegacyStack.Item>
+                                <InlineStack>{is.label}</InlineStack>
+                                <InlineStack>
                                     <TextField
                                         type="number"
                                         step="0.01"
@@ -186,12 +186,12 @@ const ShopifyShipping = ({ state, handleChange }) => {
                                             )
                                         }
                                     />
-                                </LegacyStack.Item>
-                            </LegacyStack>
+                                </InlineStack>
+                            </InlineStack>
                         ))}
                     </FormLayout>
-                </LegacyStack.Item>
-            </LegacyStack>
+                </InlineStack>
+            </InlineStack>
         </FormLayout>
     );
 };

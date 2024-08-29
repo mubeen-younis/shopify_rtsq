@@ -216,7 +216,7 @@ const ShippingRules = () => {
                             >
                                 Add Rule
                             </Button>
-                        </LegacyStack> */}
+                        </InlineStack> */}
 
                     {/* {shippingRules && shippingRules.length > 0 && ( */}
                     <DataTable

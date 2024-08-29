@@ -1,14 +1,14 @@
 import { memo, useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import {
-    LegacyCard,
+
     Checkbox,
     FormLayout,
     Layout,
     RadioButton,
-    LegacyStack,
-    TextContainer,
     TextField,
+    BlockStack,
+    InlineStack,
 } from "@shopify/polaris";
 import AnimateHeight from "react-animate-height";
 import DomesticServices from "./Services/DomesticServices";
@@ -110,9 +110,9 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
     return (
         loadState && (
             <>
-                <LegacyCard.Section>
+
                     <FormLayout>
-                        <LegacyStack vertical>
+                        <BlockStack vertical>
                             <AnimateHeight
                                 height={
                                     !boxSizeStatus &&
@@ -121,7 +121,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                         : 0
                                 }
                             >
-                                <TextContainer>
+                                <BlockStack>
                                     <p
                                         style={{
                                             backgroundColor:
@@ -132,7 +132,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                         Standard Box size feature is required
                                         for the one rate services.
                                     </p>
-                                </TextContainer>
+                                </BlockStack>
                             </AnimateHeight>
                             <h3>
                                 <b>FedEx Services</b>
@@ -144,9 +144,9 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 Package Quotes API has been enabled for the
                                 corresponding shipping zone.
                             </p>
-                        </LegacyStack>
+                        </BlockStack>
 
-                        <LegacyStack distribution="equalSpacing">
+                        <InlineStack align="space-around">
                             <DomesticServices
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
@@ -160,12 +160,12 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
                             />
-                        </LegacyStack>
+                        </InlineStack>
                     </FormLayout>
-                </LegacyCard.Section>
+
 
                 <Layout.AnnotatedSection title=" International service descriptions">
-                    <LegacyCard.Section>
+
                         <FormLayout>
                             <TextField
                                 helpText="Define a message that will be appended to the international service
@@ -179,7 +179,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 }
                             />
                         </FormLayout>
-                    </LegacyCard.Section>
+
                 </Layout.AnnotatedSection>
 
                 <DeliveryEstimateOptions
@@ -194,7 +194,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                 />
 
                 <Layout.AnnotatedSection title="Ground transit time restrictions">
-                    <LegacyCard.Section>
+
                         <FormLayout>
                             <TextField
                                 label="Number of transit days"
@@ -231,11 +231,11 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 }
                             />
                         </FormLayout>
-                    </LegacyCard.Section>
+
                 </Layout.AnnotatedSection>
 
                 <Layout.AnnotatedSection title="Hazardous material settings">
-                    <LegacyCard.Section>
+
                         <FormLayout>
                             <Checkbox
                                 label="Only quote ground service for hazardous materials shipments"
@@ -271,11 +271,11 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 }
                             />
                         </FormLayout>
-                    </LegacyCard.Section>
+
                 </Layout.AnnotatedSection>
 
                 <Layout.AnnotatedSection title="Other settings">
-                    <LegacyCard.Section>
+
                         <FormLayout>
                             <TextField
                                 label="Handling fee / markup"
@@ -300,11 +300,11 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 }
                             />
                         </FormLayout>
-                    </LegacyCard.Section>
+
                 </Layout.AnnotatedSection>
 
                 <Layout.AnnotatedSection title="Negotiated rates">
-                    <LegacyCard.Section>
+
                         <FormLayout>
                             <RadioButton
                                 label="Show negotiated rates."
@@ -321,7 +321,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 }
                             />
                         </FormLayout>
-                    </LegacyCard.Section>
+
                 </Layout.AnnotatedSection>
             </>
         )

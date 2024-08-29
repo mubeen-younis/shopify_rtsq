@@ -4,7 +4,7 @@ import {
     Form,
     FormLayout,
     Spinner,
-    LegacyStack,
+    InlineStack,
     TextField,
     Thumbnail,
     Tooltip,
@@ -251,13 +251,12 @@ function ConnectionSettinngs() {
 
                     <FormLayout.Group>
                         <div style={styles}>
-                            <LegacyStack
-                                distribution="trailing"
-                                alignment="trailing"
-                                spacing="extraTight"
+                            <InlineStack
+                            gap={200}
+                                align="end"
                             >
                                 <Button
-                                    primary
+                                    variant="primary"
                                     id="canada_test"
                                     onClick={() => {
                                         setLoaderId("canada_test");
@@ -272,7 +271,7 @@ function ConnectionSettinngs() {
                                 </Button>
 
                                 <Button
-                                    primary
+                                    variant="primary"
                                     id="canada_save"
                                     onClick={() => {
                                         setLoaderId("canada_save");
@@ -285,7 +284,7 @@ function ConnectionSettinngs() {
                                 >
                                     Save Settings
                                 </Button>
-                            </LegacyStack>
+                            </InlineStack>
                         </div>
                     </FormLayout.Group>
                 </FormLayout>

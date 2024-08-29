@@ -1,5 +1,4 @@
 import {
-    LegacyCard,
     FormLayout,
     Layout,
     RadioButton,
@@ -11,7 +10,6 @@ import { nonDecimalValue, nonNegaiveValue } from "../utils/helper";
 const GroundTransit = ({ state, handleChange }) => {
     return (
         <Layout.AnnotatedSection title="Ground transit time restrictions">
-            <LegacyCard.Section>
                 <FormLayout>
                     <TextField
                         label="Number of transit days"
@@ -43,7 +41,6 @@ const GroundTransit = ({ state, handleChange }) => {
                         }
                     />
                 </FormLayout>
-            </LegacyCard.Section>
         </Layout.AnnotatedSection>
     );
 };

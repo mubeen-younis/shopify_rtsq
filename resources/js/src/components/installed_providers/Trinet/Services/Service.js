@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from "react";
-import { LegacyStack, Checkbox } from "@shopify/polaris";
+import { InlineStack, Checkbox, BlockStack } from "@shopify/polaris";
 
 const Service = ({
     services,
@@ -71,8 +71,8 @@ const Service = ({
 
     const servicesMarkup = useCallback(() => {
         return services.map(({ label, index }) => (
-            <LegacyStack key={label}>
-                <LegacyStack.Item fill>{label}</LegacyStack.Item>
+            <InlineStack key={label}>
+                <InlineStack fill>{label}</InlineStack>
                 <Checkbox
                     checked={
                         state?.services?.[service_type.toLowerCase()]?.[
@@ -81,7 +81,7 @@ const Service = ({
                     }
                     onChange={(checked) => handleStateChange(index, checked)}
                 />
-            </LegacyStack>
+            </InlineStack>
         ));
     }, [handleStateChange, service_type, services, state.services]);
 
@@ -110,27 +110,27 @@ const Service = ({
 
     return (
         <>
-            <LegacyStack vertical>
-                <LegacyStack distribution="center">
+            <BlockStack>
+                <InlineStack align="end">
                     <p>{service_type} services</p>
-                </LegacyStack>
+                </InlineStack>
 
-                <LegacyStack>
-                    <LegacyStack.Item fill>
+                <InlineStack>
+                    <InlineStack>
                         <label className="Polaris-Label__Text">
                             Select all
                         </label>
-                    </LegacyStack.Item>
+                    </InlineStack>
                     <Checkbox
                         checked={state[selectAll]}
                         onChange={(checked) => {
                             selectAllServices(checked);
                         }}
                     />
-                </LegacyStack>
+                </InlineStack>
 
                 {servicesMarkup()}
-            </LegacyStack>
+            </BlockStack>
         </>
     );
 };

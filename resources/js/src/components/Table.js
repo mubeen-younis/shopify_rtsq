@@ -4,9 +4,9 @@ import {
     EmptyState,
     Page,
     ResourceList,
-    LegacyStack,
     Text,
-    LegacyCard,
+    Card,
+    InlineStack,
 } from "@shopify/polaris";
 import { toggleModalDisplay } from "../Actions/Locations";
 import STATES from "../Constants/states";
@@ -57,7 +57,7 @@ export function DisplayLocations({
                 </Button>
             }
         >
-            <LegacyCard>
+            <Card>
                 {data?.length > 0 ? (
                     <ResourceList
                         resourceName={{
@@ -98,14 +98,14 @@ export function DisplayLocations({
                                     id={id}
                                     key={id}
                                 >
-                                    <LegacyStack alignment="center">
-                                        <LegacyStack.Item fill>
+                                    <InlineStack blockAlign="center">
+                                        <InlineStack>
                                             <Text variant="headingMd" as="h2">
                                                 {nickname}
                                             </Text>
                                             {address}
-                                        </LegacyStack.Item>
-                                        <LegacyStack.Item>
+                                        </InlineStack>
+                                        <InlineStack>
                                             <Button
                                                 variant="plain"
                                                 size="slim"
@@ -122,8 +122,8 @@ export function DisplayLocations({
                                             >
                                                 Edit
                                             </Button>
-                                        </LegacyStack.Item>
-                                        <LegacyStack.Item>
+                                        </InlineStack>
+                                        <InlineStack>
                                             <Button
                                                 variant="plain"
                                                 key={id}
@@ -151,8 +151,8 @@ export function DisplayLocations({
                                             >
                                                 Delete
                                             </Button>
-                                        </LegacyStack.Item>
-                                    </LegacyStack>
+                                        </InlineStack>
+                                    </InlineStack>
                                 </ResourceList.Item>
                             );
                         }}
@@ -172,7 +172,7 @@ export function DisplayLocations({
                         </p>
                     </EmptyState>
                 )}
-            </LegacyCard>
+            </Card>
         </Page>
     );
 }

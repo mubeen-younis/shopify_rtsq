@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import {
     Page,
-    LegacyCard,
     Spinner,
     Layout,
     Text,
     List,
     FormLayout,
     EmptyState,
+    Card,
 } from "@shopify/polaris";
 import axios from "axios";
 import qs from "query-string";
@@ -52,13 +52,12 @@ const OrderDetail = () => {
 
     return orderDetail ? (
         <Page title={orderDetail.order_name}>
-            <LegacyCard>
                 <Layout.AnnotatedSection
                     title="Shipping quote details"
                     description="Shipping information"
                 >
                     {orderDetail.shipments.map((shipment, index) => (
-                        <LegacyCard.Section title={`Shipment ${index + 1}`}>
+                        <Card title={`Shipment ${index + 1}`}>
                             <FormLayout>
                                 <Text variant="headingLg" as="p">
                                     <Text
@@ -196,15 +195,13 @@ const OrderDetail = () => {
                                     </Text>
                                 </FormLayout>
                             )}
-                        </LegacyCard.Section>
+                        </Card>
                     ))}
                 </Layout.AnnotatedSection>
-            </LegacyCard>
         </Page>
     ) : (
         <Page>
-            <LegacyCard>
-                <LegacyCard.Section>
+                <Card>
                     {error.type ? (
                         <EmptyState heading={error.text}>
                             {/* <p>{error.text}</p> */}
@@ -214,8 +211,7 @@ const OrderDetail = () => {
                             <Spinner size="large" />
                         </div>
                     )}
-                </LegacyCard.Section>
-            </LegacyCard>
+                </Card>
         </Page>
     );
 };

@@ -1,10 +1,10 @@
-import { LegacyCard, Checkbox, FormLayout, Layout } from "@shopify/polaris";
+import { Card, Checkbox, FormLayout, Layout } from "@shopify/polaris";
 import React from "react";
 
 const Guaranteed = ({ state, handleChange }) => {
     return (
         <Layout.AnnotatedSection title="Show guaranteed options">
-            <LegacyCard.Section>
+            <Card>
                 <FormLayout>
                     <Checkbox
                         label="Show guaranteed options"
@@ -14,7 +14,7 @@ const Guaranteed = ({ state, handleChange }) => {
                         }}
                     />
                 </FormLayout>
-            </LegacyCard.Section>
+            </Card>
         </Layout.AnnotatedSection>
     );
 };

@@ -4,7 +4,7 @@ import {
     Form,
     FormLayout,
     Spinner,
-    LegacyStack,
+    InlineStack,
     TextField,
     Thumbnail,
 } from "@shopify/polaris";
@@ -139,10 +139,10 @@ function ConnectionSettinngs() {
 
                     <FormLayout.Group>
                         <div style={styles}>
-                            <LegacyStack
-                                distribution="trailing"
-                                alignment="trailing"
-                                spacing="extraTight"
+                            <InlineStack
+                                // distribution="trailing"
+                                align="end"
+                                gap={200}
                             >
                                 <Button
                                     primary
@@ -173,7 +173,7 @@ function ConnectionSettinngs() {
                                 >
                                     Save Settings
                                 </Button>
-                            </LegacyStack>
+                            </InlineStack>
                         </div>
                     </FormLayout.Group>
                 </FormLayout>

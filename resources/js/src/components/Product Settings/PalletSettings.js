@@ -1,8 +1,8 @@
-import { LegacyCard, Checkbox } from "@shopify/polaris";
+import {Checkbox, Card } from "@shopify/polaris";
 
 const PalletSettings = ({ state, index, onChange, ltlPallet }) => {
     return (
-        <LegacyCard title="Pallet properties" sectioned>
+        <Card title="Pallet properties" sectioned>
             <p>
                 These settings are only active when the Pallets feature is
                 enabled.
@@ -34,7 +34,7 @@ const PalletSettings = ({ state, index, onChange, ltlPallet }) => {
                 }
                 disabled={!ltlPallet}
             />
-        </LegacyCard>
+        </Card>
     );
 };
 

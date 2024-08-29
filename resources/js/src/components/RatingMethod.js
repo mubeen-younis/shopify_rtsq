@@ -1,5 +1,4 @@
 import {
-    LegacyCard,
     Select,
     TextField,
     Layout,
@@ -90,7 +89,6 @@ const RatingMethod = ({
                             </>
                         }
                     >
-                        <LegacyCard.Section>
                             <FormLayout>
                                 {[
                                     SLUGS.GC_SLUG,
@@ -155,7 +153,6 @@ const RatingMethod = ({
                                     />
                                 )}
                             </FormLayout>
-                        </LegacyCard.Section>
                     </Layout.AnnotatedSection>
                 )}
             </>

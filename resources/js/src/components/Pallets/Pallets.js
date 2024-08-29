@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-    LegacyCard,
     BlockStack,
     Card,
     Checkbox,
-    LegacyStack,
     InlineStack,
     TextField,
     FormLayout,

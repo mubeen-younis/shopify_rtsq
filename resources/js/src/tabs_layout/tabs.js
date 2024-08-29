@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { Tabs, Page, LegacyCard } from "@shopify/polaris";
+import { Tabs, Page, Card } from "@shopify/polaris";
 import QuoteSettings from "../components/QuoteSettings";
 import Carriers from "../components/Carriers";
 import slugs from "../Constants/constants";
@@ -52,20 +52,20 @@ function TabsLayout({ slug, id }) {
 
     return (
         <Page>
-            <LegacyCard>
+            <Card>
                 <Tabs
                     tabs={tabs}
                     selected={selected}
                     onSelect={handleTabChange}
                 >
-                    <LegacyCard.Section>
+                    <Card>
                         {selected === 0 && (
                             <QuoteSettings slug={slug} id={id} />
                         )}
                         {selected === 1 && <Carriers slug={slug} id={id} />}
-                    </LegacyCard.Section>
+                    </Card>
                 </Tabs>
-            </LegacyCard>
+            </Card>
         </Page>
     );
 }
