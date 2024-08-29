@@ -56,6 +56,7 @@ class WWEXGroupSmallCompileQuotes extends SmallCompileQuotes
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
+        self::$largeCartItems = $items['large_cart_items'] ?? [];
         self::setHazardousFlag($locationInfo);
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::$connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
@@ -109,7 +110,7 @@ class WWEXGroupSmallCompileQuotes extends SmallCompileQuotes
         // Added this block of code for cutoff time and delivery estimates functionality
         //Setting Cut off details for LTL Carriers
         $requestData = self::setCutOffDetailsForSmall($itemsArr, $requestData);
-
+        
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
     }
@@ -137,6 +138,12 @@ class WWEXGroupSmallCompileQuotes extends SmallCompileQuotes
         if (self::isPackagingExist($locId)) {
             return self::packagedItemsFrom3dBin($locId, $items);
         }
+
+        //Overriding with large cart items
+        if (!empty(self::$largeCartItems)) {
+            $items = self::$largeCartItems;
+        }
+
         $lineItems = [];
         self::$girth = 0;
         self::$shipmentWeight = 0;

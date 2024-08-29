@@ -62,7 +62,7 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
             true) : [];
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::setIsEligibleForOneRate();
-        $endPoint = self::$protocol.Endpoints::getFedexSmallEndpoint();
+        $endPoint = self::$protocol . Endpoints::getFedexSmallEndpoint();
         $requestData = array(
             // -------------Carrier type and Status------------- //
 
@@ -150,6 +150,7 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
         if (!self::$packagingEnabled) {
             $requestData['packagesType'] = self::$packagingDisabledMode;
         }
+        
 
         return self::getRequestByTypes($requestData, $endPoint);
 
@@ -258,12 +259,12 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
             }
             self::$shipmentWeight += $prodWeight;
             self::$girth += $prodgrith;
-            $lineItems['price'][] = $item['price'] > 0 ? $item['price'] / 100 : 0;
+            $lineItems['price'][] = $item['price'] ?? 0;
             // Insurance Filter
             if ($item['insurance'] == 1) {
                 self::$insuranceEnabled = true;
                 self::$insuredItems['is_insurance_active'][] = 1;
-                self::$insuredItems['insured_price'][] = strval($item['price']) / 100;
+                self::$insuredItems['insured_price'][] = $item['price'] ?? 0;
             } else {
                 self::$insuredItems['is_insurance_active'][] = 0;
                 self::$insuredItems['insured_price'][] = 0;

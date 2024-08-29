@@ -189,6 +189,21 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
             return false;
         }
 
+        if (shippingRuleState["max_items"] == 0) {
+            dispatchAnError("Max items cannot be 0.");
+            return false;
+        }
+
+        if (
+            shippingRuleState["max_weight_per_package"] <= 0 ||
+            shippingRuleState["max_weight_per_package"] > 150
+        ) {
+            dispatchAnError(
+                "Max weight per package must be greater than 0 and no more than 150."
+            );
+            return false;
+        }
+
         return true;
     };
 

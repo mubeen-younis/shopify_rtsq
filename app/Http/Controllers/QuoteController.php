@@ -79,12 +79,12 @@ class QuoteController extends Controller
 
 
     /**
-     * @param  Request  $request
+     * @param Request $request
      * @return array|\Illuminate\Http\JsonResponse
      */
     public function getQuote(Request $request)
     {
-        Log::info('Quote Request Payload'.jsonEncode($request->all()));
+        Log::info('Quote Request Payload' . jsonEncode($request->all()));
         $this->requestPayload = $request->all();
         $this->shop = $this->requestPayload['shop'];
         $this->shopId = Store::getStoreIdFromShop($this->shop);
@@ -100,7 +100,7 @@ class QuoteController extends Controller
         if (!isset($request->dev)) {
             $getResponseFromCache = RequestCache::cachedResponse($this->requestPayload, $this->shopId);
             if (!blank($getResponseFromCache)) {
-                Log::info('Returned response from Cache'.jsonEncode($getResponseFromCache));
+                Log::info('Returned response from Cache' . jsonEncode($getResponseFromCache));
                 return response()->json($getResponseFromCache);
             }
         }
@@ -136,13 +136,13 @@ class QuoteController extends Controller
         if (blank($this->originWithItems)) {
             //Checking if empty origin and items due to free shipping rule exists and items are empty due to that
             if ($this->freeShipRuleExist) {
-                Log::info('Empty origin and items due to free shipping rule : '.$this->shopId);
+                Log::info('Empty origin and items due to free shipping rule : ' . $this->shopId);
                 $freeShipRates = shopifyServicesArray(Constant::FREE_SHIPPING, 0, $this->currency, '');
                 return response()->json(['rates' => $freeShipRates]);
             }
             ///////////////----------///////////////////////////////////
 
-            Log::info('Empty origin and items array: '.$this->shopId);
+            Log::info('Empty origin and items array: ' . $this->shopId);
             return [];
         }
 
@@ -151,7 +151,7 @@ class QuoteController extends Controller
         // Setting Instore And Local Delivery Details
         $this->setInstoreAndLocDelDet();
         if ($this->suppressRates && !empty($this->locDelRates)) {
-            Log::info('Suppressed Rates : '.$this->shopId);
+            Log::info('Suppressed Rates : ' . $this->shopId);
             return $this->suppressedRates();
         }
 
@@ -159,7 +159,7 @@ class QuoteController extends Controller
         $this->setShippingRulesSettings();
 
         if (!empty($this->shippingRulesByType['hidemethods'])) {
-            Log::info('Hiding method because of filters fall for hide method rule '.jsonEncode($this->shippingRulesFiltersDetail));
+            Log::info('Hiding method because of filters fall for hide method rule ' . jsonEncode($this->shippingRulesFiltersDetail));
             return [];
         }
 
@@ -190,7 +190,7 @@ class QuoteController extends Controller
         // Applying Quote Settings and getting responses
         $this->setFinalRatesResponse();
 
-        Log::info('Final rates response '.jsonEncode($this->finalRatesResponse));
+        Log::info('Final rates response ' . jsonEncode($this->finalRatesResponse));
         // Logging Response
         $this->logQuotesResponse();
         return response()->json($this->finalRatesResponse);
@@ -316,7 +316,7 @@ class QuoteController extends Controller
 
             }
         } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception in destinationIsPOBox func '.jsonEncode(getExceptionLogArr($exception)));
+            Log::info('Exception in destinationIsPOBox func ' . jsonEncode(getExceptionLogArr($exception)));
             return false;
         }
 
@@ -329,7 +329,7 @@ class QuoteController extends Controller
     public function setItemsLocationGroupsAndHazFlag()
     {
         $locationGroupsAndHaz = ProductLocation::groupProductsLocation(getObjectData($this, []));
-        Log::info('Location groups response '.jsonEncode($locationGroupsAndHaz));
+        Log::info('Location groups response ' . jsonEncode($locationGroupsAndHaz));
         $this->originWithItems = $locationGroupsAndHaz['groupedItems'] ?? [];
         $this->freeShipRuleExist = $locationGroupsAndHaz['freeShipAppliedOnAnyProd'] ?? false;
         $this->setIsBothLtlAndSmallShipment();
@@ -350,7 +350,7 @@ class QuoteController extends Controller
             } else {
                 $this->isBothLtlAndSmallShipment = false;
             }
-            Log::info('Is Both SMall And Ltl SHipment : '.$this->isBothLtlAndSmallShipment);
+            Log::info('Is Both SMall And Ltl SHipment : ' . $this->isBothLtlAndSmallShipment);
         }
 
     }
@@ -407,10 +407,10 @@ class QuoteController extends Controller
 
         try {
             if (!blank($wareHouseDistanceInMiles)) {
-                $checkoutDescription = $wareHouseDistanceInMiles." miles away | ".$addressInfo['city'].', '.$addressInfo['state'].' '.$addressInfo['zip_code'];
+                $checkoutDescription = $wareHouseDistanceInMiles . " miles away | " . $addressInfo['city'] . ', ' . $addressInfo['state'] . ' ' . $addressInfo['zip_code'];
             }
         } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception on appending instore description '.jsonEncode(getExceptionLogArr($exception)));
+            Log::info('Exception on appending instore description ' . jsonEncode(getExceptionLogArr($exception)));
         }
 
         $inStorePostalCodes = $locationInfo['instore_pickup_data']['postalCodes'] ?? [];
@@ -578,7 +578,7 @@ class QuoteController extends Controller
         } catch (\Exception|\Throwable $exception) {
             $this->palletPackagingEnabled = false;
             $this->installedAddons['pallet'] = [];
-            Log::info('Exception on setting pallet detail '.jsonEncode(getExceptionLogArr($exception)));
+            Log::info('Exception on setting pallet detail ' . jsonEncode(getExceptionLogArr($exception)));
         }
 
     }
@@ -594,7 +594,7 @@ class QuoteController extends Controller
             $installedProvId = $provider['installed_provider_id'];
             $providerClass = SettingsController::getProviderClass($providerName);
             if (!class_exists($providerClass)) {
-                Log::info('Class Not Found Providers Request'.$providerClass);
+                Log::info('Class Not Found Providers Request' . $providerClass);
                 continue;
             }
             /*Added this condition to exclude USPS from no rates on po box address*/
@@ -606,7 +606,7 @@ class QuoteController extends Controller
             //Fedex-1[32555]
             $providerRequestArr = $providerClass::getProviderQuoteRequest($provider, getObjectData($this, []));
             if (!empty($providerRequestArr)) {
-                $this->quotesRequest[$providerName.'-'.$installedProvId] = $providerRequestArr;
+                $this->quotesRequest[$providerName . '-' . $installedProvId] = $providerRequestArr;
             }
         }
 
@@ -634,7 +634,7 @@ class QuoteController extends Controller
             $providerId = $providerWithId[1];
             $providerClass = SettingsController::getProviderClass($providerName);
             if (!class_exists($providerClass)) {
-                Log::info('Class Not Found Providers Response '.$providerClass);
+                Log::info('Class Not Found Providers Response ' . $providerClass);
                 continue;
             }
             $ratesResponse = array_merge($ratesResponse,
@@ -660,9 +660,9 @@ class QuoteController extends Controller
             $ratesResponse = CarrierProviders::getSmallAndLtlMultiShip($this->shippingOriginIdsAndType, $ratesResponse);
         } else {
             if (count($this->shippingOriginIdsAndType) > 1) {
-                Log::info('Simple Multi Rates response '.jsonEncode($ratesResponse));
+                Log::info('Simple Multi Rates response ' . jsonEncode($ratesResponse));
                 $ratesResponse = CarrierProviders::getSimpleMultiShipmentRates($ratesResponse);
-                Log::info('Simple Multi Rates response After compiling'.jsonEncode($ratesResponse));
+                Log::info('Simple Multi Rates response After compiling' . jsonEncode($ratesResponse));
 
             }
         }
@@ -718,7 +718,7 @@ class QuoteController extends Controller
     public function returnOnPackagingError()
     {
         if ($this->packagingEnabled && ((isset($this->itemsPackaging['error']) && $this->itemsPackaging['error'] == Constant::SEVERE_BOXING_ERROR))) {
-            Log::info('Packaging was enabled and some error occured on packaging '.jsonEncode($this->itemsPackaging));
+            Log::info('Packaging was enabled and some error occured on packaging ' . jsonEncode($this->itemsPackaging));
             return true;
         }
         return false;
