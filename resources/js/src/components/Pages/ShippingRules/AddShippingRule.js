@@ -4,17 +4,13 @@ import { FormLayout, Modal, Loading, Form } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "../../../Actions/Locations";
 import ModalWrapper from "../../../utils/ModalComponent";
 import PageSkeleton from "../../../components/PageSkeleton";
-import {
-    addShippingRules,
-    deleteShippingRules,
-} from "../../../Actions/ShippingRulesAction";
+import { addShippingRules } from "../../../Actions/ShippingRulesAction";
 import FilterComponent from "./FilterComponent";
 import SurchargeDiscount from "./SurchargeDiscount";
 import OverrideRates from "./OverrideRates";
 import ApplyToChoiceList from "./ChoiceList";
 import Available from "./Available";
 import RuleNameAndType from "./RuleNameAndType";
-import { useAppBridge } from "@shopify/app-bridge-react";
 
 const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
     const { modal, alertMessageType, shopOrigin } = useSelector(
@@ -78,7 +74,6 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
         },
     ];
 
-    const { shippingRuleInfo } = useSelector((state) => state.shippingRules);
     const dispatch = useDispatch();
 
     const handleShippingRuleStateChange = useCallback(
@@ -263,34 +258,6 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                             <Loading />
                         </PageSkeleton>
                     )}
-                </Modal.Section>
-            </ModalWrapper>
-
-            {/* Delete Confirmation Modal */}
-            <ModalWrapper
-                title="Delete Shipping Rule"
-                open={modal.open && modal.type === "SHIPPING_RULE_DELETE"}
-                primaryAction={{
-                    content: "Confirm",
-                    onAction: () =>
-                        dispatch(
-                            deleteShippingRules(shippingRuleInfo, shopOrigin)
-                        ),
-                    loading:
-                        alertMessageType === "loading" &&
-                        modal.open &&
-                        modal.type === "SHIPPING_RULE_DELETE",
-                }}
-                secondaryActions={[
-                    {
-                        content: "Cancel",
-                        onAction: () => dispatch(toggleModalDisplay(false, "")),
-                    },
-                ]}
-                type="SHIPPING_RULE_DELETE"
-            >
-                <Modal.Section>
-                    <h3>Are you sure you want to delete the Shipping Rule?</h3>
                 </Modal.Section>
             </ModalWrapper>
         </>

@@ -6,6 +6,7 @@ import {
     DataTable,
     Loading,
     Page,
+    Modal,
 } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "../../../Actions/Locations";
 import { useDispatch, useSelector } from "react-redux";
@@ -14,9 +15,11 @@ import PageSkeleton from "../../PageSkeleton";
 import axios from "../../../index";
 import AddShippingRule from "./AddShippingRule";
 import {
+    deleteShippingRules,
     getShippingRules,
     toggleShippingRulesAvailability,
 } from "../../../Actions/ShippingRulesAction";
+import ModalWrapper from "../../../utils/ModalComponent";
 
 const rowTypes = ["text", "numeric", "numeric", "text", "text"];
 
@@ -31,6 +34,8 @@ const ShippingRules = () => {
     const { modal, alertMessageType, shopOrigin, host } = useSelector(
         (state) => state.app
     );
+
+    const { shippingRuleInfo } = useSelector((state) => state.shippingRules);
     const { shippingRules } = useSelector((state) => state.shippingRules);
     const dispatch = useDispatch();
 
@@ -194,10 +199,9 @@ const ShippingRules = () => {
                 },
             }}
         >
-
-                <Card>
-                    <FormLayout>
-                        {/* <InlineStack distribution="trailing">
+            <Card>
+                <FormLayout>
+                    {/* <LegacyStack distribution="trailing">
                             <Button
                                 variant="primary"
                                 onClick={() => {
@@ -214,21 +218,20 @@ const ShippingRules = () => {
                             </Button>
                         </InlineStack> */}
 
-                        {/* {shippingRules && shippingRules.length > 0 && ( */}
-                        <DataTable
-                            columnContentTypes={rowTypes}
-                            headings={headings}
-                            rows={formatRowsData("shippingRules")}
-                            footerContent={
-                                shippingRules && shippingRules.length
-                                    ? ""
-                                    : "No data found!"
-                            }
-                        />
-                        {/* )} */}
-                    </FormLayout>
-                </Card>
-
+                    {/* {shippingRules && shippingRules.length > 0 && ( */}
+                    <DataTable
+                        columnContentTypes={rowTypes}
+                        headings={headings}
+                        rows={formatRowsData("shippingRules")}
+                        footerContent={
+                            shippingRules && shippingRules.length
+                                ? ""
+                                : "No rule defined!"
+                        }
+                    />
+                    {/* )} */}
+                </FormLayout>
+            </Card>
 
             {modal.open && modal.type === "SHIPPING_RULE_MODAL" && (
                 <AddShippingRule
@@ -236,6 +239,34 @@ const ShippingRules = () => {
                     setShippingRuleState={setShippingRuleState}
                 />
             )}
+
+            {/* Delete Confirmation Modal */}
+            <ModalWrapper
+                title="Delete Shipping Rule"
+                open={modal.open && modal.type === "SHIPPING_RULE_DELETE"}
+                primaryAction={{
+                    content: "Confirm",
+                    onAction: () =>
+                        dispatch(
+                            deleteShippingRules(shippingRuleInfo, shopOrigin)
+                        ),
+                    loading:
+                        alertMessageType === "loading" &&
+                        modal.open &&
+                        modal.type === "SHIPPING_RULE_DELETE",
+                }}
+                secondaryActions={[
+                    {
+                        content: "Cancel",
+                        onAction: () => dispatch(toggleModalDisplay(false, "")),
+                    },
+                ]}
+                type="SHIPPING_RULE_DELETE"
+            >
+                <Modal.Section>
+                    <h3>Are you sure you want to delete the Shipping Rule?</h3>
+                </Modal.Section>
+            </ModalWrapper>
         </Page>
     ) : (
         <PageSkeleton>
