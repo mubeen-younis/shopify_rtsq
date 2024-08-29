@@ -29,6 +29,12 @@ const ModalComponent = (props) => {
                 {props?.primaryAction && (
                     <button
                         variant="primary"
+                        // className={
+                        //     props?.primaryAction?.loading
+                        //         ? "Polaris-Button--disabled Polaris-Button--loading"
+                        //         : ""
+                        // }
+
                         onClick={props?.primaryAction.onAction}
                         disabled={props?.primaryAction?.loading}
                     >

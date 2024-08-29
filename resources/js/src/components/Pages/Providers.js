@@ -313,7 +313,7 @@ function Providers() {
                                                 {action}
                                             </LegacyStack> */}
 
-                                             <InlineStack
+                                            <InlineStack
                                                 align="space-between"
                                                 inlineAlign="stretch"
                                             >
@@ -490,6 +490,7 @@ function Providers() {
                     )}
                 </Modal.Section>
             </AppBridgeModal>
+
             {(component !== null || loaderId === "edit") &&
                 modal.open &&
                 modal.type === "PROVIDER_MODAL" && (
