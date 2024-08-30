@@ -90,7 +90,7 @@ class WWEXGroupSmallCompileQuotes extends SmallCompileQuotes
             // ===================Start Dangerous Goods / Hasmat=========================
 
             // ========== Residential Delivery ==========
-            'residentials_delivery' => self::$isResidential == true || self::$isAutoResidential ? 'yes' : 'no',
+            'residentials_delivery' => self::$isResidential || self::$isAutoResidential ? 'yes' : 'no',
             'unique_key' => md5(time()),
             'requestKey' => md5(time()),
 
@@ -101,8 +101,6 @@ class WWEXGroupSmallCompileQuotes extends SmallCompileQuotes
         $lineItems = self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId);
         $requestData = array_merge($requestData, $lineItems);
 
-        //$requestData['includeDeclaredValue'] = self::$insuranceEnabled ?? false;
-
         if (!self::$packagingEnabled) {
             $requestData['packagesType'] = self::$packagingDisabledMode;
         }
@@ -110,7 +108,7 @@ class WWEXGroupSmallCompileQuotes extends SmallCompileQuotes
         // Added this block of code for cutoff time and delivery estimates functionality
         //Setting Cut off details for LTL Carriers
         $requestData = self::setCutOffDetailsForSmall($itemsArr, $requestData);
-        
+
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
     }
