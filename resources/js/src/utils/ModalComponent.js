@@ -36,7 +36,7 @@ const ModalComponent = (props) => {
                         // }
 
                         onClick={props?.primaryAction.onAction}
-                        disabled={props?.primaryAction?.loading}
+                        disabled={props?.primaryAction?.loading || false}
                     >
                         {props?.primaryAction?.content}
                     </button>
@@ -44,7 +44,12 @@ const ModalComponent = (props) => {
 
                 {props?.secondaryActions &&
                     props?.secondaryActions?.length > 0 && (
-                        <button onClick={props?.secondaryActions[0]?.onAction}>
+                        <button
+                            onClick={props?.secondaryActions[0]?.onAction}
+                            disabled={
+                                props?.secondaryActions[0]?.loading || false
+                            }
+                        >
                             {props?.secondaryActions[0]?.content}
                         </button>
                     )}

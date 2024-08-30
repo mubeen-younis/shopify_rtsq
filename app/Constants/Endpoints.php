@@ -22,7 +22,7 @@ class Endpoints
 
     public static function getSaiaEndpoint()
     {
-            return 'ws080.eniture.com';
+        return 'ws080.eniture.com';
     }
 
 
@@ -363,8 +363,10 @@ class Endpoints
     {
         if (App::environment('production')) {
             return "https://freightdesk.online/validate-company";
-        } else {
+        } else if (App::environment('staging')) {
             return "https://freightdesk.eniture-qa.com/validate-company";
+        } else {
+            return "https://freightdesk.eniture-dev3.com/validate-company";
         }
 
     }
@@ -373,8 +375,10 @@ class Endpoints
     {
         if (App::environment('production')) {
             return "https://freightdesk.online/fdo-connectivity-to-shopify";
-        } else {
+        } elseif (App::environment('staging')) {
             return "https://freightdesk.eniture-qa.com/fdo-connectivity-to-shopify";
+        } else {
+            return "https://freightdesk.eniture-dev3.com/fdo-connectivity-to-shopify";
         }
 
     }
@@ -384,8 +388,10 @@ class Endpoints
     {
         if (App::environment('production')) {
             return "https://freightdesk.online/disconnect-shopify-connection";
-        } else {
+        } else if (App::environment('staging')) {
             return "https://freightdesk.eniture-qa.com/disconnect-shopify-connection";
+        } else {
+            return "https://freightdesk.eniture-dev3.com/disconnect-shopify-connection";
         }
 
     }

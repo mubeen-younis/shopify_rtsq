@@ -307,8 +307,6 @@ function Providers() {
                                                 </Text>
                                             </div>
 
-
-
                                             <InlineStack
                                                 align="space-between"
                                                 inlineAlign="stretch"
@@ -487,7 +485,7 @@ function Providers() {
                 </Modal.Section>
             </AppBridgeModal>
 
-            {(component !== null || loaderId === "edit") &&
+            {/* {(component !== null || loaderId === "edit") &&
                 modal.open &&
                 modal.type === "PROVIDER_MODAL" && (
                     <ModalWrapper
@@ -513,7 +511,18 @@ function Providers() {
                             )}
                         </Modal.Section>
                     </ModalWrapper>
-                )}
+                )} */}
+
+            {(component !== null || loaderId === "edit") &&
+                modal.open &&
+                modal.type === "PROVIDER_MODAL" &&
+                (component !== null ? (
+                    component
+                ) : (
+                    <div style={{ textAlign: "center" }}>
+                        <Spinner />
+                    </div>
+                ))}
         </Page>
     );
 }
