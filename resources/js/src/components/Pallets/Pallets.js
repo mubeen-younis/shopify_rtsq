@@ -187,7 +187,7 @@ const Pallets = () => {
         (type = "", box_uuid, product_id = null) => (
             <div className="action-inline">
                 <Button
-                    plain
+                    variant="plain"
                     onClick={() => {
                         dispatch({
                             type: "SET_PALLET_ID",
@@ -206,7 +206,7 @@ const Pallets = () => {
                 </Button>
                 <span className="add-space-bw"> | </span>
                 <Button
-                    plain
+                    variant="plain"
                     tone="critical"
                     onClick={() => {
                         dispatch(toggleModalDisplay(true, "PALLET_DELETE"));
@@ -246,7 +246,7 @@ const Pallets = () => {
                         max_weight,
                         box_weight,
                         <Button
-                            plain
+                            variant="plain"
                             onClick={() => {
                                 setLoaderId(uuid);
                                 dispatch(
@@ -305,7 +305,7 @@ const Pallets = () => {
 
     return palletSettings && pallets ? (
         <Page>
-            <BlockStack gap={400}>
+            <BlockStack gap={500}>
                 <Card>
                     <FormLayout>
                         <Checkbox
@@ -336,77 +336,83 @@ const Pallets = () => {
                             </InlineStack>
                         </InlineStack>
 
-                        <InlineStack gap={100} blockAlign="center">
-                            <InlineStack>Capped amount:</InlineStack>
-                            <InlineStack>
-                                <InlineStack alignment="center" gap={100}>
-                                    <InlineStack>$</InlineStack>
+                        <InlineStack gap={400}>
+                            <BlockStack gap={100} blockAlign="center">
+                                <InlineStack>
+                                    <Text fontWeight="medium">Capped amount:</Text>
+                                    </InlineStack>
+                                <InlineStack>
+                                    <BlockStack alignment="center" gap={100}>
+                                        {/* <InlineStack>$</InlineStack> */}
+                                        <InlineStack>
+                                            <TextField
+                                                type="text"
+                                                label=""
+                                                prefix="$"
+                                                value={
+                                                    (palletSettings &&
+                                                    +palletSettings.capped_amount ===
+                                                        0
+                                                        ? "60"
+                                                        : state?.capped_amount?.toString()) ||
+                                                    ""
+                                                }
+                                                onChange={(val) => {
+                                                    if (val.length < 8)
+                                                        handleStateChange(
+                                                            "capped_amount",
+                                                            val
+                                                        );
+                                                }}
+                                                readOnly={capAmoReadOnly}
+                                            />
+                                        </InlineStack>
+                                        <InlineStack>
+                                            <Text as="span" tone="disabled" color="subdued">
+                                                Cost:{" "}
+                                                {
+                                                    palletSettings?.usage_charge_desc
+                                                }
+                                            </Text>
+                                        </InlineStack>
+                                    </BlockStack>
+                                </InlineStack>
+                            </BlockStack>
+                            {/* <div style={{marginLeft:"230px"}}> */}
+                                <BlockStack gap={100} blockAlign="center">
                                     <InlineStack>
-                                        <TextField
-                                            type="text"
-                                            label=""
-                                            value={
-                                                (palletSettings &&
-                                                +palletSettings.capped_amount ===
-                                                    0
-                                                    ? "60"
-                                                    : state?.capped_amount?.toString()) ||
-                                                ""
-                                            }
-                                            onChange={(val) => {
-                                                if (val.length < 8)
+                                        <Text fontWeight="medium">Notification email address:</Text>
+                                    </InlineStack>
+                                    <BlockStack blockAlign="center" gap={100}>
+                                        <InlineStack>
+                                            <TextField
+                                                type="email"
+                                                label=""
+                                                value={
+                                                    state.notification_email_address ||
+                                                    ""
+                                                }
+                                                onChange={(val) =>
                                                     handleStateChange(
-                                                        "capped_amount",
+                                                        "notification_email_address",
                                                         val
-                                                    );
-                                            }}
-                                            readOnly={capAmoReadOnly}
-                                        />
-                                    </InlineStack>
-                                    <InlineStack>
-                                        <Text as="span" color="subdued">
-                                            Cost:{" "}
-                                            {palletSettings?.usage_charge_desc}
-                                        </Text>
-                                    </InlineStack>
-                                </InlineStack>
-                            </InlineStack>
-                        </InlineStack>
-
-                        <InlineStack gap={100} blockAlign="center">
-                            <InlineStack>
-                                Notification email address:
-                            </InlineStack>
-                            <InlineStack>
-                                <InlineStack blockAlign="center" gap={100}>
-                                    <InlineStack>
-                                        <TextField
-                                            type="email"
-                                            label=""
-                                            value={
-                                                state.notification_email_address ||
-                                                ""
-                                            }
-                                            onChange={(val) =>
-                                                handleStateChange(
-                                                    "notification_email_address",
-                                                    val
-                                                )
-                                            }
-                                        />
-                                    </InlineStack>
-                                    <InlineStack>
-                                        <Text as="span" color="subdued">
-                                            To notify when{" "}
-                                            {
-                                                palletSettings?.notify_on_cap_amount_perc_usage
-                                            }
-                                            % of the capped amount has been
-                                            used.
-                                        </Text>
-                                    </InlineStack>
-                                </InlineStack>
-                            </InlineStack>
+                                                    )
+                                                }
+                                            />
+                                        </InlineStack>
+                                        <InlineStack>
+                                            <Text as="span" tone="disabled" color="subdued">
+                                                To notify when{" "}
+                                                {
+                                                    palletSettings?.notify_on_cap_amount_perc_usage
+                                                }
+                                                % of the capped amount has been
+                                                used.
+                                            </Text>
+                                        </InlineStack>
+                                    </BlockStack>
+                                </BlockStack>
+                            {/* </div> */}
                         </InlineStack>
 
                         <InlineStack align="end" blockAlign="center">

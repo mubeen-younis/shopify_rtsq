@@ -250,6 +250,9 @@ const ProductSettings = () => {
                         dropships &&
                         isSbs !== null ? (
                             productVariants.map((pv, i) => (
+
+                                <div className="mb-5">
+
                                 <ProductVariant
                                     key={i}
                                     productSettings={pv}
@@ -266,6 +269,7 @@ const ProductSettings = () => {
                                     ltlPallet={isLtl}
                                     isLtlProvEnabled={isLtlProvEnabled}
                                 />
+                                </div>
                             ))
                         ) : (
                             <Card>
