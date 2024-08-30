@@ -8,6 +8,7 @@ import {
     BlockStack,
     Button,
     DataTable,
+    LegacyStack,
     Loading,
     Page,
     RadioButton,
@@ -316,6 +317,7 @@ const BoxSizing = () => {
                                 handleStateChange("status", !val ? 0 : 1);
                             }}
                         />
+
                         <InlineStack gap={100}>
                             <InlineStack>Current usage:</InlineStack>
                             <InlineStack gap={200}>
@@ -337,14 +339,28 @@ const BoxSizing = () => {
                             </InlineStack>
                         </InlineStack>
 
-                        <InlineStack distribution="leading" blockAlign="center">
-                            <InlineStack>Capped amount:</InlineStack>
-                            <InlineStack>
-                                <InlineStack gap={100} alignment="center">
-                                    <InlineStack>$</InlineStack>
-                                    <InlineStack>
+                        {/* Start Here */}
+                        <InlineStack
+                            // align="space-around"
+                            alignment="baseline"
+                        >
+                            <BlockStack
+                                align="start"
+                                blockAlign="start"
+                                gap={200}
+                            >
+                                <InlineStack>
+                                    <Text fontWeight="medium">
+                                        Capped amount:
+                                    </Text>
+                                </InlineStack>
+
+                                <BlockStack gap={200} alignment="center">
+                                    {/* <InlineStack>$</InlineStack> */}
+                                    <InlineStack blockAlign="end">
                                         <TextField
-                                            type="text"
+                                            type="number"
+                                            prefix="$"
                                             label=""
                                             value={
                                                 (boxSizeSettings &&
@@ -365,21 +381,34 @@ const BoxSizing = () => {
                                         />
                                     </InlineStack>
                                     <InlineStack>
-                                        <Text as="span" color="subdued">
+                                        <Text
+                                            as="span"
+                                            color="subdued"
+                                            tone="disabled"
+                                        >
                                             Cost:{" "}
                                             {boxSizeSettings?.usage_charge_desc}
                                         </Text>
                                     </InlineStack>
-                                </InlineStack>
-                            </InlineStack>
-                        </InlineStack>
+                                </BlockStack>
+                            </BlockStack>
 
-                        <InlineStack blockAlign="center" gap={100}>
-                            <InlineStack>
-                                Notification email address:
-                            </InlineStack>
-                            <InlineStack>
-                                <InlineStack alignment="center" gap={100}>
+                            <div
+                                className="ms-5"
+                                style={{ marginLeft: "230px" }}
+                            >
+                                <BlockStack
+                                    blockAlign="start"
+                                    align="start"
+                                    gap={200}
+                                >
+                                    <InlineStack>
+                                        <Text fontWeight="medium">
+                                            {" "}
+                                            Notification email address:{" "}
+                                        </Text>
+                                    </InlineStack>
+
                                     <InlineStack>
                                         <TextField
                                             type="email"
@@ -397,7 +426,11 @@ const BoxSizing = () => {
                                         />
                                     </InlineStack>
                                     <InlineStack>
-                                        <Text as="span" color="subdued">
+                                        <Text
+                                            as="span"
+                                            color="subdued"
+                                            tone="disabled"
+                                        >
                                             To notify when{" "}
                                             {
                                                 boxSizeSettings?.notify_on_cap_amount_perc_usage
@@ -406,9 +439,12 @@ const BoxSizing = () => {
                                             used.
                                         </Text>
                                     </InlineStack>
-                                </InlineStack>
-                            </InlineStack>
+                                </BlockStack>
+                            </div>
                         </InlineStack>
+
+                        {/* End Here */}
+
                         <div>
                             <InlineStack
                                 distribution="leading"
@@ -423,7 +459,7 @@ const BoxSizing = () => {
                             distribution="leading"
                             alignment="baseline"
                         >
-                            <InlineStack>
+                            <BlockStack>
                                 <RadioButton
                                     label="Maximize space utilization"
                                     helpText="Prioritizes the choice of box(es) to minimize the amount of unused space."
@@ -452,7 +488,7 @@ const BoxSizing = () => {
                                         )
                                     }
                                 />
-                            </InlineStack>
+                            </BlockStack>
                         </InlineStack>
 
                         <div>
