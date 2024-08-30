@@ -251,10 +251,7 @@ function ConnectionSettinngs() {
 
                     <FormLayout.Group>
                         <div style={styles}>
-                            <InlineStack
-                            gap={200}
-                                align="end"
-                            >
+                            <InlineStack gap={200} align="end">
                                 <Button
                                     variant="primary"
                                     id="canada_test"

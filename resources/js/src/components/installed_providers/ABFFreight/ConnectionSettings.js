@@ -104,9 +104,9 @@ function ConnectionSettinngs() {
             <Modal.Section>
                 <Fragment>
                     <Banner tone="info">
-                        <b>Note!dd</b> You must have an ABF Freight account to
-                        use this application. If you do not have one, contact
-                        ABF Freight at 800-610-5544.
+                        <b>Note!</b> You must have an ABF Freight account to use
+                        this application. If you do not have one, contact ABF
+                        Freight at 800-610-5544.
                     </Banner>
                     <br />
                     <div className={"row align-items-center mt-3"}>
