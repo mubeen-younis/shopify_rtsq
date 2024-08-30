@@ -130,7 +130,7 @@ class InstalledProviders extends Model
                 $InsProvider = new InstalledProviders();
                 $InsProvider->status = 1;
                 $InsProvider->uuid = Str::orderedUuid()->toString();
-                $message = 'Provider added Successfully';
+                $message = 'Provider added successfully';
                 $save = 1;
             }
             $InsProvider->store_id = $request['store_id'];
