@@ -23,6 +23,8 @@ import Alert from "./components/Toast";
 import { dispatchAlert } from "./Actions/Locations";
 import CarrierServiceAlert from "./components/CarrierServiceAlert";
 import CSVDownloadBanner from "./components/CSVDownloadBanner";
+import { appBridgeRedirect } from "./utils/appBridge";
+import { useHistory } from "react-router-dom/cjs/react-router-dom";
 
 function App() {
     const {
@@ -34,10 +36,27 @@ function App() {
         appStatus,
         isCarrierServiceRegistered,
         CSVDownloadLinkStatus,
+        activePlan,
     } = useSelector((state) => state.app);
     const dispatch = useDispatch();
 
     const shopifyParams = qs.parse(window.location.search);
+    const history = useHistory();
+
+    // Redirect to / if there's no active plan and trying to access any route other than /
+    useEffect(() => {
+        if (!activePlan && window.location.pathname !== "/" && host) {
+            history.push("/");
+
+            // appBridgeRedirect(
+            //     { shop: shopOrigin, host },
+            //     "App",
+            //     "/",
+            //     false,
+            //     true
+            // );
+        }
+    }, [activePlan, host]);
 
     useEffect(() => {
         const params = qs.parse(window.location.search);
