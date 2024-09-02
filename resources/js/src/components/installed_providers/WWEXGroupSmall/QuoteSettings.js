@@ -1,5 +1,5 @@
 import { memo, useEffect, useState } from "react";
-import { Card, FormLayout, Layout, Stack, TextField } from "@shopify/polaris";
+import { BlockStack, Card, FormLayout, Layout, TextField } from "@shopify/polaris";
 import DomesticServices from "./Services/DomesticServices";
 import DeliveryEstimateOptions from "./../../../components//DeliveryEstimateOptions";
 import CutOffTime from "./../../../components//CutOffTime";
@@ -63,7 +63,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
             <>
                 <Card.Section>
                     <FormLayout>
-                        <Stack vertical>
+                        <BlockStack>
                             <h3>
                                 <b>WWEX Group Small Package Services</b>
                             </h3>
@@ -72,9 +72,9 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 if they are available for the origin and
                                 destination addresses.
                             </p>
-                        </Stack>
+                        </BlockStack>
 
-                        <Stack distribution="equalSpacing">
+                        <BlockStack>
                             <DomesticServices
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
@@ -83,7 +83,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
                             />
-                        </Stack>
+                        </BlockStack>
                     </FormLayout>
                 </Card.Section>
 
