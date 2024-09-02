@@ -95,7 +95,7 @@ const Service = ({
 
     const servicesMarkup = useCallback(() => {
         return services.map(({ label, index, markup }) => (
-            <InlineStack key={label}>
+            <InlineStack gap="200" key={label}>
                 <InlineStack>
                     <TextField
                         label={label}
@@ -163,7 +163,7 @@ const Service = ({
                     </InlineStack>
                 )}
 
-                <InlineStack>
+                <InlineStack gap="200">
                     <InlineStack>
                         <label className="Polaris-Label__Text">
                             {selectAllText}
