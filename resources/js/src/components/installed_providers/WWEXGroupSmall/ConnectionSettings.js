@@ -8,10 +8,12 @@ import {
     Button,
     Thumbnail,
     Spinner,
+    Modal
 } from "@shopify/polaris";
 import { saveProviderConnectionSettings } from "../../../Actions/Providers";
 import { dispatchAlert } from "../../../Actions/Locations";
 import useSubmit from "../../../Hooks/useSubmit";
+import ModalComponent from "../../../utils/ModalComponent";
 
 function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
@@ -91,6 +93,44 @@ function ConnectionSettinngs() {
     };
 
     return connectionSettings ? (
+
+        <ModalComponent
+        title="Connect Provider"
+        primaryAction={{
+            content: "Save Settings",
+            onAction: () => {
+                setLoaderId("wwex_save");
+                handleSubmit(null);
+            },
+            loading:
+                alertMessageType === "loading" &&
+                loaderId === "wwex_save",
+            disabled:
+                alertMessageType === "loading" &&
+                loaderId === "wwex_save",
+        }}
+        secondaryActions={[
+            {
+                content: "Test Connection",
+                onAction: () => {
+                    setLoaderId("wwex_test");
+                    handleSubmit(1);
+                },
+                loading:
+                    alertMessageType === "loading" &&
+                    loaderId === "wwex_test",
+                disabled:
+                    alertMessageType === "loading" &&
+                    loaderId === "wwex_test",
+            },
+        ]}
+        large={true}
+        type="PROVIDER_MODAL"
+        onClose={() => dispatch(toggleModalDisplay(false, ""))}
+    >
+
+<Modal.Section>
+
         <Fragment>
             <Banner status="info">
                 <b>Note!</b> You must have an account with Worldwide Express or
@@ -170,7 +210,7 @@ function ConnectionSettinngs() {
                         requiredIndicator
                     />
 
-                    <FormLayout.Group>
+                    {/* <FormLayout.Group>
                         <div
                             style={{
                                 display: "flex",
@@ -217,10 +257,12 @@ function ConnectionSettinngs() {
                                 Save Settings
                             </Button>
                         </div>
-                    </FormLayout.Group>
+                    </FormLayout.Group> */}
                 </FormLayout>
             </Form>
         </Fragment>
+        </Modal.Section>
+        </ModalComponent>
     ) : (
         <div style={{ textAlign: "center" }}>
             <Spinner />
