@@ -45,7 +45,11 @@ function App() {
 
     // Redirect to / if there's no active plan and trying to access any route other than /
     useEffect(() => {
-        if (!activePlan && window.location.pathname !== "/" && host) {
+        if (
+            !activePlan &&
+            window.location.pathname !== "/" &&
+            appStatus.status
+        ) {
             history.push("/");
 
             // appBridgeRedirect(
@@ -56,7 +60,7 @@ function App() {
             //     true
             // );
         }
-    }, [activePlan, host]);
+    }, [appStatus.status, activePlan, host]);
 
     useEffect(() => {
         const params = qs.parse(window.location.search);
