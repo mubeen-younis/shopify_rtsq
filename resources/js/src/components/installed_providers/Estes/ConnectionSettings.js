@@ -8,10 +8,12 @@ import {
     Button,
     Spinner,
     Banner,
+    Modal,
 } from "@shopify/polaris";
 import { saveProviderConnectionSettings } from "../../../Actions/Providers";
 import { dispatchAlert } from "../../../Actions/Locations";
 import useSubmit from "./../../../Hooks/useSubmit";
+import ModalComponent from "../../../utils/ModalComponent";
 
 function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
@@ -61,6 +63,44 @@ function ConnectionSettinngs() {
     );
 
     return connectionSettings ? (
+
+
+        <ModalComponent
+        title="Connect Provider"
+        primaryAction={{
+            content: "Save Settings",
+            onAction: () => {
+                setLoaderId("exla_save");
+                handleSubmit(null);
+            },
+            loading:
+                alertMessageType === "loading" &&
+                loaderId === "exla_save",
+            disabled:
+                alertMessageType === "loading" &&
+                loaderId === "exla_save",
+        }}
+        secondaryActions={[
+            {
+                content: "Test Connection",
+                onAction: () => {
+                    setLoaderId("exla_test");
+                    handleSubmit(1);
+                },
+                loading:
+                    alertMessageType === "loading" &&
+                    loaderId === "exla_test",
+                disabled:
+                    alertMessageType === "loading" &&
+                    loaderId === "exla_test",
+            },
+        ]}
+        large={true}
+        type="PROVIDER_MODAL"
+        onClose={() => dispatch(toggleModalDisplay(false, ""))}
+    >
+
+<Modal.Section>
         <Fragment>
             <Banner status="info">
                 <b>Note!</b> You must have an Estes Express Lines account to use
@@ -76,7 +116,7 @@ function ConnectionSettinngs() {
             </Banner>
             <br />
             <div className={"row align-items-center mt-3"}>
-                <div style={{ marginLeft: "2rem" }}>
+                <div style={{ marginLeft: "17px" }}>
                     <Thumbnail
                         source="../../carrier_logos/exla.png"
                         alt="Saia"
@@ -142,7 +182,7 @@ function ConnectionSettinngs() {
                         />
                     </FormLayout.Group>
 
-                    <FormLayout.Group>
+                    {/* <FormLayout.Group>
                         <div
                             style={{
                                 display: "flex",
@@ -188,10 +228,12 @@ function ConnectionSettinngs() {
                                 Save Settings
                             </Button>
                         </div>
-                    </FormLayout.Group>
+                    </FormLayout.Group> */}
                 </FormLayout>
             </Form>
         </Fragment>
+        </Modal.Section>
+        </ModalComponent>
     ) : (
         <div style={{ textAlign: "center" }}>
             <Spinner />

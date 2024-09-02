@@ -7,12 +7,14 @@ import {
     InlineStack,
     TextField,
     Thumbnail,
+    Modal
 } from "@shopify/polaris";
 import { Fragment, memo, useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { dispatchAlert } from "../../../Actions/Locations";
 import { saveProviderConnectionSettings } from "../../../Actions/Providers";
 import useSubmit from "./../../../Hooks/useSubmit";
+import ModalComponent from "../../../utils/ModalComponent";
 
 function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
@@ -88,6 +90,46 @@ function ConnectionSettinngs() {
     );
 
     return connectionSettings ? (
+
+
+        <ModalComponent
+        title="Connect Provider"
+        primaryAction={{
+            content: "Save Settings",
+            onAction: () => {
+                setLoaderId("priority_save");
+                handleSubmit(null);
+            },
+            loading:
+                alertMessageType === "loading" &&
+                loaderId === "priority_save",
+            disabled:
+                alertMessageType === "loading" &&
+                loaderId === "priority_save",
+        }}
+        secondaryActions={[
+            {
+                content: "Test Connection",
+                onAction: () => {
+                    setLoaderId("priority_test");
+                    handleSubmit(1);
+                },
+                loading:
+                    alertMessageType === "loading" &&
+                    loaderId === "priority_test",
+                disabled:
+                    alertMessageType === "loading" &&
+                    loaderId === "priority_test",
+            },
+        ]}
+        large={true}
+        type="PROVIDER_MODAL"
+        onClose={() => dispatch(toggleModalDisplay(false, ""))}
+    >
+
+<Modal.Section>
+
+
         <Fragment>
             <Banner status="info">
                 <b>Note! </b> You must have a Priority 1 account to use this
@@ -98,7 +140,7 @@ function ConnectionSettinngs() {
             <div className="row align-items-center mt-3">
                 <div
                     style={{
-                        marginLeft: "2rem",
+                        marginLeft: "17px",
                     }}
                 >
                     <Thumbnail
@@ -137,7 +179,7 @@ function ConnectionSettinngs() {
                         requiredIndicator
                     />
 
-                    <FormLayout.Group>
+                    {/* <FormLayout.Group>
                         <div style={styles}>
                             <InlineStack
                                 // distribution="trailing"
@@ -175,10 +217,12 @@ function ConnectionSettinngs() {
                                 </Button>
                             </InlineStack>
                         </div>
-                    </FormLayout.Group>
+                    </FormLayout.Group> */}
                 </FormLayout>
             </Form>
         </Fragment>
+        </Modal.Section>
+        </ModalComponent>
     ) : (
         <div style={{ textAlign: "center" }}>
             <Spinner />

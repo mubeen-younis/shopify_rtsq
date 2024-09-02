@@ -8,11 +8,13 @@ import {
     Thumbnail,
     Spinner,
     Banner,
+    Modal
 } from "@shopify/polaris";
 import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
 import { dispatchAlert } from "./../../../Actions/Locations";
 import useSubmit from "./../../../Hooks/useSubmit";
 import { CONNECTION_BUTTONS_STYLE } from "../../../Constants/constants";
+import ModalComponent from "../../../utils/ModalComponent";
 
 function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
@@ -70,6 +72,44 @@ function ConnectionSettinngs() {
     );
 
     return connectionSettings ? (
+
+        <ModalComponent
+        title="Connect Provider"
+        primaryAction={{
+            content: "Save Settings",
+            onAction: () => {
+                setLoaderId("shipengine_save");
+                handleSubmit(null);
+            },
+            loading:
+                alertMessageType === "loading" &&
+                loaderId === "shipengine_save",
+            disabled:
+                alertMessageType === "loading" &&
+                loaderId === "shipengine_save",
+        }}
+        secondaryActions={[
+            {
+                content: "Test Connection",
+                onAction: () => {
+                    setLoaderId("shipengine_test");
+                    handleSubmit(1);
+                },
+                loading:
+                    alertMessageType === "loading" &&
+                    loaderId === "shipengine_test",
+                disabled:
+                    alertMessageType === "loading" &&
+                    loaderId === "shipengine_test",
+            },
+        ]}
+        large={true}
+        type="PROVIDER_MODAL"
+        onClose={() => dispatch(toggleModalDisplay(false, ""))}
+    >
+
+<Modal.Section>
+
         <Fragment>
             <Banner status="info">
                 <>
@@ -84,7 +124,7 @@ function ConnectionSettinngs() {
             </Banner>
             <br />
             <div className={"row align-items-center mt-3"}>
-                <div style={{ marginLeft: "2rem" }}>
+                <div style={{ marginLeft: "17px" }}>
                     <Thumbnail
                         source="../../images/shipengine_crop.png"
                         alt="UPS via ShipEngine"
@@ -135,7 +175,7 @@ function ConnectionSettinngs() {
                         type="text"
                     />
 
-                    <FormLayout.Group>
+                    {/* <FormLayout.Group>
                         <div style={CONNECTION_BUTTONS_STYLE}>
                             <Button
                                 variant="primary"
@@ -174,10 +214,12 @@ function ConnectionSettinngs() {
                                 Save Settings
                             </Button>
                         </div>
-                    </FormLayout.Group>
+                    </FormLayout.Group> */}
                 </FormLayout>
             </Form>
         </Fragment>
+        </Modal.Section>
+        </ModalComponent>
     ) : (
         <div style={{ textAlign: "center" }}>
             <Spinner />

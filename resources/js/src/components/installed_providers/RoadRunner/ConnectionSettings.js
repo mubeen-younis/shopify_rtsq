@@ -8,6 +8,7 @@ import {
     Button,
     Thumbnail,
     Spinner,
+    Modal
 } from "@shopify/polaris";
 import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
 import { dispatchAlert } from "./../../../Actions/Locations";
@@ -16,6 +17,7 @@ import {
     CONNECTION_BUTTONS_STYLE,
     CONNECTION_BUTTONS_WIDTH,
 } from "../../../Constants/constants";
+import ModalComponent from "../../../utils/ModalComponent";
 
 function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
@@ -64,6 +66,44 @@ function ConnectionSettinngs() {
     );
 
     return connectionSettings ? (
+
+        <ModalComponent
+        title="Connect Provider"
+        primaryAction={{
+            content: "Save Settings",
+            onAction: () => {
+                setLoaderId("roadr_save");
+                handleSubmit(null);
+            },
+            loading:
+                alertMessageType === "loading" &&
+                loaderId === "roadr_save",
+            disabled:
+                alertMessageType === "loading" &&
+                loaderId === "roadr_save",
+        }}
+        secondaryActions={[
+            {
+                content: "Test Connection",
+                onAction: () => {
+                    setLoaderId("roadr_test");
+                    handleSubmit(1);
+                },
+                loading:
+                    alertMessageType === "loading" &&
+                    loaderId === "roadr_test",
+                disabled:
+                    alertMessageType === "loading" &&
+                    loaderId === "roadr_test",
+            },
+        ]}
+        large={true}
+        type="PROVIDER_MODAL"
+        onClose={() => dispatch(toggleModalDisplay(false, ""))}
+    >
+
+<Modal.Section>
+
         <Fragment>
             <Banner status="info">
                 <b>Note!</b> You must have a Roadrunner Freight account to use
@@ -72,7 +112,7 @@ function ConnectionSettinngs() {
             </Banner>
             <br />
             <div className={"row align-items-center mt-3"}>
-                <div style={{ marginLeft: "2rem" }}>
+                <div style={{ marginLeft: "17px" }}>
                     <Thumbnail
                         source="../../images/roadrunner.png"
                         alt="RoadRunner Ltl"
@@ -122,7 +162,7 @@ function ConnectionSettinngs() {
                         requiredIndicator
                     />
 
-                    <FormLayout.Group>
+                    {/* <FormLayout.Group>
                         <div style={CONNECTION_BUTTONS_STYLE}>
                             <Button
                                 variant="primary"
@@ -154,10 +194,12 @@ function ConnectionSettinngs() {
                                 Save Settings
                             </Button>
                         </div>
-                    </FormLayout.Group>
+                    </FormLayout.Group> */}
                 </FormLayout>
             </Form>
         </Fragment>
+        </Modal.Section>
+        </ModalComponent>
     ) : (
         <div style={{ textAlign: "center" }}>
             <Spinner />

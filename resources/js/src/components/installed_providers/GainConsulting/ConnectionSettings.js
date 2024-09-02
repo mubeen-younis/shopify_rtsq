@@ -1,9 +1,10 @@
-import { Button, Form, FormLayout, Spinner, TextField, Thumbnail } from '@shopify/polaris'
+import { Button, Form, FormLayout, Spinner, TextField, Thumbnail, Modal } from '@shopify/polaris'
 import { Fragment, memo, useCallback, useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { dispatchAlert } from './../../../Actions/Locations'
 import { saveProviderConnectionSettings } from './../../../Actions/Providers'
 import useSubmit from './../../../Hooks/useSubmit'
+import ModalComponent from '../../../utils/ModalComponent'
 
 function ConnectionSettinngs() {
 	const [settingsState, setSettingsState] = useState({
@@ -43,9 +44,50 @@ function ConnectionSettinngs() {
 	)
 
 	return connectionSettings ? (
+
+
+        <ModalComponent
+        title="Connect Provider"
+        primaryAction={{
+            content: "Save Settings",
+            onAction: () => {
+                setLoaderId("tms_save");
+                handleSubmit(null);
+            },
+            loading:
+                alertMessageType === "loading" &&
+                loaderId === "tms_save",
+            disabled:
+                alertMessageType === "loading" &&
+                loaderId === "tms_save",
+        }}
+        secondaryActions={[
+            {
+                content: "Test Connection",
+                onAction: () => {
+                    setLoaderId("tms_test");
+                    handleSubmit(1);
+                },
+                loading:
+                    alertMessageType === "loading" &&
+                    loaderId === "tms_test",
+                disabled:
+                    alertMessageType === "loading" &&
+                    loaderId === "tms_test",
+            },
+        ]}
+        large={true}
+        type="PROVIDER_MODAL"
+        onClose={() => dispatch(toggleModalDisplay(false, ""))}
+    >
+
+<Modal.Section>
+
+
+
 		<Fragment>
 			<div className={'row align-items-center mt-3'}>
-				<div style={{ marginLeft: '2rem' }}>
+				<div style={{ marginLeft: '17px' }}>
 					<Thumbnail
 						source='../../images/gainconsulting.png'
 						alt='Gain Consulting'
@@ -83,7 +125,7 @@ function ConnectionSettinngs() {
 						requiredIndicator
 					/>
 
-					<FormLayout.Group>
+					{/* <FormLayout.Group>
 						<div
 							style={{
 								display: 'flex',
@@ -121,10 +163,13 @@ function ConnectionSettinngs() {
 								Save Settings
 							</Button>
 						</div>
-					</FormLayout.Group>
+					</FormLayout.Group> */}
 				</FormLayout>
 			</Form>
 		</Fragment>
+        </Modal.Section>
+        </ModalComponent>
+
 	) : (
 		<div style={{ textAlign: 'center' }}>
 			<Spinner />

@@ -110,7 +110,7 @@ function ConnectionSettinngs() {
                     </Banner>
                     <br />
                     <div className={"row align-items-center mt-3"}>
-                        <div style={{ marginLeft: "2rem" }}>
+                        <div style={{ marginLeft: "17px" }}>
                             <Thumbnail
                                 source="../../images/abfs.png"
                                 alt="ABF Ltl"
