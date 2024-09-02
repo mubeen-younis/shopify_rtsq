@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from "react";
-import { Stack, Checkbox, TextField } from "@shopify/polaris";
+import { Checkbox, TextField, InlineStack, BlockStack } from "@shopify/polaris";
 import { markups } from "../../../../components/installed_providers/UpsSmall/QuoteSettings";
 
 const helpText = "Markup (e.g Currency 1.00 or percentage 5%)",
@@ -95,8 +95,8 @@ const Service = ({
 
     const servicesMarkup = useCallback(() => {
         return services.map(({ label, index, markup }) => (
-            <Stack key={label}>
-                <Stack.Item fill>
+            <InlineStack key={label}>
+                <InlineStack>
                     <TextField
                         label={label}
                         helpText={helpText}
@@ -106,7 +106,7 @@ const Service = ({
                             handleStateChange(markup, value, true)
                         }
                     />
-                </Stack.Item>
+                </InlineStack>
                 <Checkbox
                     checked={
                         (state.services &&
@@ -119,7 +119,7 @@ const Service = ({
                         handleStateChange(index, checked, false)
                     }
                 />
-            </Stack>
+            </InlineStack>
         ));
     }, [
         handleStateChange,
@@ -156,29 +156,29 @@ const Service = ({
 
     return (
         <>
-            <Stack vertical>
+            <BlockStack>
                 {showTitle && (
-                    <Stack distribution="center">
+                    <InlineStack align="center">
                         <p>{service_type} services</p>
-                    </Stack>
+                    </InlineStack>
                 )}
 
-                <Stack>
-                    <Stack.Item fill>
+                <InlineStack>
+                    <InlineStack>
                         <label className="Polaris-Label__Text">
                             {selectAllText}
                         </label>
-                    </Stack.Item>
+                    </InlineStack>
                     <Checkbox
                         checked={state[selectAll]}
                         onChange={(checked) => {
                             selectAllServices(checked);
                         }}
                     />
-                </Stack>
+                </InlineStack>
 
                 {servicesMarkup()}
-            </Stack>
+            </BlockStack>
         </>
     );
 };
