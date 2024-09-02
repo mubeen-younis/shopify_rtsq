@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { NavMenu } from "@shopify/app-bridge-react";
 import { Link } from "react-router-dom"; // Import Link from React Router
@@ -8,9 +8,7 @@ const Sidebar = (props) => {
         (state) => state.app
     );
 
-    useEffect(() => {
-        // setstate(activePlan ? "/providers" : "/plans");
-    }, [activePlan, installedProviders]);
+    useEffect(() => {}, [activePlan, installedProviders]);
 
     const smallProviderInstalled = installedProviders.some(
         (ip) => ip.type == 1 && ip.status == 1
@@ -22,14 +20,18 @@ const Sidebar = (props) => {
 
     return (
         <NavMenu>
-            <Link to="/" rel="home">
-                Home
-            </Link>
+            {!activePlan && (
+                <Link to="/" rel="home">
+                    Home
+                </Link>
+            )}
             {activePlan && (
                 <>
                     {" "}
                     <Link to="/plans">Plans</Link>
-                    <Link to="/providers">Providers</Link>
+                    <Link to="/providers" rel="home">
+                        Providers
+                    </Link>
                     <Link to="/locations">Warehouses</Link>
                     <Link to="/rad">Address Type Settings</Link>
                     <Link to="/shipping_rules">Shipping Rules</Link>
