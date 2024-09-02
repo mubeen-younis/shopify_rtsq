@@ -5,6 +5,7 @@ import { dispatchAlert } from './../../../Actions/Locations'
 import { saveProviderConnectionSettings } from './../../../Actions/Providers'
 import useSubmit from './../../../Hooks/useSubmit'
 import ModalComponent from '../../../utils/ModalComponent'
+import "../provider.css";
 
 function ConnectionSettinngs() {
 	const [settingsState, setSettingsState] = useState({
@@ -87,7 +88,7 @@ function ConnectionSettinngs() {
 
 		<Fragment>
 			<div className={'row align-items-center mt-3'}>
-				<div style={{ marginLeft: '17px' }}>
+				<div className="logo_margin">
 					<Thumbnail
 						source='../../images/gainconsulting.png'
 						alt='Gain Consulting'
@@ -171,7 +172,7 @@ function ConnectionSettinngs() {
         </ModalComponent>
 
 	) : (
-		<div style={{ textAlign: 'center' }}>
+		<div className="spinner">
 			<Spinner />
 		</div>
 	)

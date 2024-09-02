@@ -10,6 +10,7 @@ import {
     Banner,
     Modal
 } from "@shopify/polaris";
+import "../provider.css";
 import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
 import { dispatchAlert } from "./../../../Actions/Locations";
 import useSubmit from "./../../../Hooks/useSubmit";
@@ -124,7 +125,7 @@ function ConnectionSettinngs() {
             </Banner>
             <br />
             <div className={"row align-items-center mt-3"}>
-                <div style={{ marginLeft: "17px" }}>
+                <div className="logo_margin">
                     <Thumbnail
                         source="../../images/shipengine_crop.png"
                         alt="UPS via ShipEngine"
@@ -221,7 +222,7 @@ function ConnectionSettinngs() {
         </Modal.Section>
         </ModalComponent>
     ) : (
-        <div style={{ textAlign: "center" }}>
+        <div className="spinner">
             <Spinner />
         </div>
     );

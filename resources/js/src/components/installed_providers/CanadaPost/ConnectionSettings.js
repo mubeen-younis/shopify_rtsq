@@ -10,6 +10,7 @@ import {
     Tooltip,
     Modal,
 } from "@shopify/polaris";
+import "../provider.css";
 import { Fragment, memo, useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { dispatchAlert } from "../../../Actions/Locations";
@@ -202,9 +203,7 @@ function ConnectionSettinngs() {
             <br />
             <div className="row align-items-center mt-3">
                 <div
-                    style={{
-                        marginLeft: "17px",
-                    }}
+                   className="logo_margin"
                 >
                     <Thumbnail
                         source="../../images/canada-post.png"
@@ -331,7 +330,7 @@ function ConnectionSettinngs() {
         </Modal.Section>
         </ModalComponent>
     ) : (
-        <div style={{ textAlign: "center" }}>
+        <div className="spinner">
             <Spinner />
         </div>
     );

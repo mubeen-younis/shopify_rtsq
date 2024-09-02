@@ -10,6 +10,7 @@ import {
     Spinner,
     Modal
 } from "@shopify/polaris";
+import "../provider.css";
 import { saveProviderConnectionSettings } from "../../../Actions/Providers";
 import { dispatchAlert } from "../../../Actions/Locations";
 import useSubmit from "../../../Hooks/useSubmit";
@@ -158,7 +159,7 @@ function ConnectionSettinngs() {
             </Banner>
             <br />
             <div className={"row align-items-center mt-3"}>
-                <div style={{ marginLeft: "2rem" }}>
+                <div className="logo_margin">
                     <Thumbnail
                         source="../../images/wwex-group-v1.png"
                         alt="WWEX Group Small"
@@ -264,7 +265,7 @@ function ConnectionSettinngs() {
         </Modal.Section>
         </ModalComponent>
     ) : (
-        <div style={{ textAlign: "center" }}>
+        <div className="spinner">
             <Spinner />
         </div>
     );

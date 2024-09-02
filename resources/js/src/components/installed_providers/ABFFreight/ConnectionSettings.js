@@ -1,5 +1,6 @@
 import { useState, useCallback, memo, Fragment, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import "../provider.css";
 import {
     Form,
     FormLayout,
@@ -110,7 +111,7 @@ function ConnectionSettinngs() {
                     </Banner>
                     <br />
                     <div className={"row align-items-center mt-3"}>
-                        <div style={{ marginLeft: "17px" }}>
+                        <div className="logo_margin">
                             <Thumbnail
                                 source="../../images/abfs.png"
                                 alt="ABF Ltl"
@@ -268,7 +269,7 @@ function ConnectionSettinngs() {
             </Modal.Section>
         </ModalComponent>
     ) : (
-        <div style={{ textAlign: "center" }}>
+        <div className="spinner">
             <Spinner />
         </div>
     );

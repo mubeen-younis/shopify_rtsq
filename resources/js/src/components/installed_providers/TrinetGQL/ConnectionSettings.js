@@ -8,6 +8,7 @@ import {
     Thumbnail,
     Modal
 } from "@shopify/polaris";
+import "../provider.css";
 import { Fragment, memo, useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -173,7 +174,7 @@ function ConnectionSettinngs() {
             </Banner>
             <br />
             <div className={"row align-items-center mt-3"}>
-                <div style={{ marginLeft: "17px" }}>
+                <div className="logo_margin">
                     <Thumbnail
                         source="../../images/trinet.png"
                         alt="Trinet"
@@ -291,7 +292,7 @@ function ConnectionSettinngs() {
         </Modal.Section>
         </ModalComponent>
     ) : (
-        <div style={{ textAlign: "center" }}>
+        <div className="spinner">
             <Spinner />
         </div>
     );

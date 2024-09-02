@@ -10,6 +10,7 @@ import {
     Spinner,
     Modal,
 } from "@shopify/polaris";
+import "../provider.css";
 import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
 import { dispatchAlert } from "./../../../Actions/Locations";
 import useSubmit from "./../../../Hooks/useSubmit";
@@ -116,7 +117,7 @@ function ConnectionSettings() {
             </Banner>
             <br />
             <div className={"row align-items-center mt-3"}>
-                <div style={{ marginLeft: "17px" }}>
+                <div className="logo_margin">
                     <Thumbnail
                         source="../../images/fedex-small.png"
                         alt="FedEx via CH Robinson"
@@ -217,7 +218,7 @@ function ConnectionSettings() {
         </Modal.Section>
         </ModalComponent>
     ) : (
-        <div style={{ textAlign: "center" }}>
+        <div className="spinner">
             <Spinner />
         </div>
     );
