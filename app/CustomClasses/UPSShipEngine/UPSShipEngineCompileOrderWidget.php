@@ -18,7 +18,7 @@ class UPSShipEngineCompileOrderWidget
 
     /**
      * @param $shipments
-     * @param array $extraParams
+     * @param  array  $extraParams
      * @return array
      */
     public static function formatOrderWidgetNotes($shipments, $extraParams = [])
@@ -41,9 +41,11 @@ class UPSShipEngineCompileOrderWidget
         $installedProviderID = $extraParams['installed_provider_id'] ?? null;
         if (!empty($shipments)) {
             foreach ($shipments as $locId => $shipment) {
-                $shipmentCount = isset($extraParams['shipment_count']) ? $extraParams['shipment_count'] - 1 : (int)array_search($locId, array_keys($shipments));
+                $shipmentCount = isset($extraParams['shipment_count']) ? $extraParams['shipment_count'] - 1 : (int) array_search($locId,
+                    array_keys($shipments));
                 $textString = $this->getNormalCarrierString($locId, $shipment);
-                $shipmentNote = $this->finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId, $packagingDetail, $installedProviderID);
+                $shipmentNote = $this->finalizeSmallNotes($shipmentCount, $shipment, $textString, $locId,
+                    $packagingDetail, $installedProviderID);
                 $notes = array_merge($notes, $shipmentNote);
             }
         }
@@ -84,7 +86,7 @@ class UPSShipEngineCompileOrderWidget
 
                 $origin = $origin ? $this->formatAddressString($locId, $origin) : '';
                 $service = $shipment['service'];
-                $serviceName = $service['service_name'] . ' ' . $this->formatPriceString($service);
+                $serviceName = $service['service_name'].' '.$this->formatPriceString($service);
 
                 $service['product_markup'] = $shipment['origin']['product_markup'] ?? 0;
                 $accessorials = $this->getAccessorials($service);
@@ -111,7 +113,7 @@ class UPSShipEngineCompileOrderWidget
      * Overiding Order WIdget Helper Trait method
      * @param $shipment
      * @param $locId
-     * @param array $packagingDetail
+     * @param  array  $packagingDetail
      * @return array
      */
     public function formatSmallItems($shipment, $locId, $packagingDetail = [], $serviceType = null)

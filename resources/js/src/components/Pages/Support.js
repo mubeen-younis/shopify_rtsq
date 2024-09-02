@@ -1,6 +1,10 @@
 import { memo, useCallback, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+<<<<<<< HEAD
 import "@shopify/polaris/build/esm/styles.css";
+=======
+import "@shopify/polaris/dist/styles.css";
+>>>>>>> b52e638e164c70f1c87cf9e91d57d05f651c10e8
 import {
     Page,
     Card,

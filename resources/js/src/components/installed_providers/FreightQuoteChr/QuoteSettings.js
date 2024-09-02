@@ -134,7 +134,7 @@ function Settings(props) {
                                     />
 
                                     <TextField
-                                        label="Truckload weight threshold"
+                                        label="Truckload weight threshold (pounds)"
                                         helpText="When the weight of the cart is greater than this value then Truckload rate should be returned."
                                         maxLength={7}
                                         pattern="[0-9+.?(0-9){2}?]+$"
@@ -162,7 +162,7 @@ function Settings(props) {
                                     />
 
                                     <TextField
-                                        label="Truckload cubic volume threshold"
+                                        label="Truckload cubic volume threshold (inches)"
                                         helpText="When the cubic volume of the cart is greater than this value then Truckload rate should be returned."
                                         maxLength={7}
                                         pattern="[0-9+.?(0-9){2}?]+$"

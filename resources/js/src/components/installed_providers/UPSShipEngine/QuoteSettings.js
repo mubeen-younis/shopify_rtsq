@@ -13,7 +13,6 @@ import DeliveryEstimateOptions from "./../../../components//DeliveryEstimateOpti
 import CutOffTime from "./../../../components//CutOffTime";
 import GroundTransit from "./../../../components//GroundTransit";
 import HazardousMaterial from "./../../../components//HazardousMaterial";
-import ContractServices from "./Services/ContractServices";
 import { percentageValue } from "../../../utils/helper";
 
 const prefix = "shopify_shipeng_ups_";
@@ -72,35 +71,33 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
     return (
         loadState && (
             <>
+                <FormLayout>
+                    <BlockStack>
+                        <h3>
+                            <b>UPS via ShipEngine Services</b>
+                        </h3>
+                        <p>
+                            The services selected will display in the cart if
+                            they are available for the origin and destination
+                            addresses, and if the UPS Small Package Quotes API
+                            has been enabled for the corresponding shipping
+                            zone.
+                        </p>
+                    </BlockStack>
 
-                    <FormLayout>
-                        <BlockStack>
-                            <h3>
-                                <b>UPS via ShipEngine Services</b>
-                            </h3>
-                            <p>
-                                The services selected will display in the cart
-                                if they are available for the origin and
-                                destination addresses, and if the UPS Small
-                                Package Quotes API has been enabled for the
-                                corresponding shipping zone.
-                            </p>
-                        </BlockStack>
+                    <InlineStack align="space-between">
+                        <DomesticServices
+                            state={state}
+                            setQuoteSettingsState={setQuoteSettingsState}
+                        />
+                        <InternationalServices
+                            state={state}
+                            setQuoteSettingsState={setQuoteSettingsState}
+                        />
+                    </InlineStack>
 
-                        <InlineStack align="space-between">
-                            <DomesticServices
-                                state={state}
-                                setQuoteSettingsState={setQuoteSettingsState}
-                            />
-                            <InternationalServices
-                                state={state}
-                                setQuoteSettingsState={setQuoteSettingsState}
-                            />
-                        </InlineStack>
-
-                        <br />
-                    </FormLayout>
-
+                    <br />
+                </FormLayout>
 
                 <DeliveryEstimateOptions
                     state={state}
@@ -115,23 +112,21 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                 <HazardousMaterial state={state} handleChange={handleChange} />
 
                 <Layout.AnnotatedSection title="Other settings">
-
-                        <FormLayout>
-                            <TextField
-                                label="Handling fee / markup"
-                                helpText="Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave
+                    <FormLayout>
+                        <TextField
+                            label="Handling fee / markup"
+                            helpText="Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave
 							blank to disable."
-                                type="text"
-                                maxLength={5}
-                                //pattern='[0-9+.?(0-9){2}?]+%?$'
-                                value={state.handling_fee}
-                                onChange={(val) => {
-                                    if (percentageValue(val))
-                                        handleChange(val, "handling_fee");
-                                }}
-                            />
-                        </FormLayout>
-
+                            type="text"
+                            maxLength={5}
+                            //pattern='[0-9+.?(0-9){2}?]+%?$'
+                            value={state.handling_fee}
+                            onChange={(val) => {
+                                if (percentageValue(val))
+                                    handleChange(val, "handling_fee");
+                            }}
+                        />
+                    </FormLayout>
                 </Layout.AnnotatedSection>
             </>
         )

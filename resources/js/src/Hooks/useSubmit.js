@@ -80,11 +80,12 @@ const useSubmit = () => {
                     ) {
                         str = "Account number";
                     }
-
-                    // For Unishippers LTL
+                    // For WWEX Group Small Package and LTL
                     if (
                         str.toLowerCase().replace(/ /g, "") ==
-                        "unishipclientsecret"
+                            "unishipclientsecret" ||
+                        str.toLowerCase().replace(/ /g, "") ==
+                            "wwexclientsecret"
                     ) {
                         str = "Client secret";
                     }

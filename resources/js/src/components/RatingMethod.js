@@ -34,6 +34,7 @@ const RatingMethod = ({
             SLUGS.TRINET_GQL_SLUG,
             SLUGS.UPSShipEngine_SLUG,
             SLUGS.FEDEX_CHR_SLUG,
+            SLUGS.WWEXGROUPSMALL_SLUG,
         ].includes(slug) && (
             <>
                 {slug === SLUGS.TQL_SLUG ? (

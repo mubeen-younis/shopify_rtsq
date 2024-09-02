@@ -12,20 +12,18 @@ class FdoPackaging
 {
 
     /**
-     * CarrierProviders constructor.
+     * @param $locId
+     * @param $packagingId
+     * @return array
      */
-    public function __construct()
-    {
-
-    }
-
     public static function getPackagingDetail($locId, $packagingId)
     {
         $packagingDetail = PackagingDetail::getPackagingDataById($packagingId);
         if (blank($packagingDetail)) {
             return [];
         }
-        $packagingDetail = !blank($packagingDetail['packaging_detail']) ? jsonDecode($packagingDetail['packaging_detail'], true) : [];
+
+        $packagingDetail = self::decodePackagingDetail($packagingDetail);
         if (blank($packagingDetail)) {
             return [];
         }
@@ -33,6 +31,62 @@ class FdoPackaging
         if (blank($allBoxes)) {
             return [];
         }
+
+        return self::returnBoxesArr($allBoxes);
+    }
+
+    /**
+     * @param $locId
+     * @param $packagingId
+     * @return array|array[]
+     */
+    public static function getPalletPackagingDetail($locId, $packagingId)
+    {
+        $packagingDetail = PackagingDetail::getPalletPackagingDataById($packagingId);
+        if (blank($packagingDetail)) {
+            return [];
+        }
+
+        $packagingDetail = self::decodePackagingDetail($packagingDetail, 'pallet_packaging_detail');
+        if (blank($packagingDetail)) {
+            return [];
+        }
+
+        $allBoxes = self::getAllBoxes($packagingDetail, $locId);
+
+        if (blank($allBoxes)) {
+            return [];
+        }
+
+        return self::returnBoxesArr($allBoxes);
+    }
+
+
+    /**
+     * @param $packagingDetail
+     * @return array|mixed
+     */
+    public static function decodePackagingDetail($packagingDetail, $index = 'packaging_detail')
+    {
+        return !blank($packagingDetail[$index]) ? jsonDecode($packagingDetail[$index], true) : [];
+    }
+
+    /**
+     * @param $packagingDetail
+     * @param $locId
+     * @return array|mixed
+     */
+    public static function getAllBoxes($packagingDetail, $locId)
+    {
+        return $packagingDetail[$locId]['boxes'] ?? [];
+    }
+
+    /**
+     * @param $allBoxes
+     * @return array
+     */
+    public static function returnBoxesArr($allBoxes): array
+    {
         return ['all_boxes_rtsq' => $allBoxes];
     }
 
