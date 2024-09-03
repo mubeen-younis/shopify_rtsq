@@ -37,9 +37,10 @@ Route::fallback(function (\Illuminate\Http\Request $request) {
         $hmac = $request->cookie('x_hmac');
         $shop = $request->cookie('x_shop');
         $host = $request->cookie('x_host');
-        //TODO: need to get path and replace it with /providers
+        $path = $request->path() ?? "/";
+        
         if (!empty($hmac) && !empty($shop) && !empty($host)) {
-            return redirect('/providers?embedded=1&hmac=' . $hmac . '&shop=' . $shop . '&host=' . $host)
+            return redirect('/' . $path . '?embedded=1&hmac=' . $hmac . '&shop=' . $shop . '&host=' . $host)
                 ->header('Content-Security-Policy', "frame-ancestors https://{$request->shop} https://admin.shopify.com");
         }
 
