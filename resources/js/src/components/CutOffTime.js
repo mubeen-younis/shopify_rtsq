@@ -104,7 +104,7 @@ const CutOffTime = ({ state, handleChange, setQuoteSettingsState }) => {
                             </label>
                         </InlineStack>
                         <InlineStack>
-                            <InlineStack>
+                            <InlineStack gap="300">
                                 <Checkbox
                                     label="Select all"
                                     checked={state.all_week_days_select}
