@@ -583,7 +583,7 @@ class ShippingRule extends Model
             }
 
             // Check: rule is available and meet the condition
-            if ($shipmentQuantity >= $maxItems) {
+            if ($shipmentQuantity > $maxItems) {
                 return Arr::only($decodedRule, ['max_weight_per_package', 'max_items']);
             }
         }
