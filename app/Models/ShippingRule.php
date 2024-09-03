@@ -537,7 +537,7 @@ class ShippingRule extends Model
         try {
             $largeCartRule = self::getLargeCartRule($cartItems, $storeID) ?? [];
 
-            if (empty($largeCartRule || empty($originWithItems))) {
+            if (empty($largeCartRule) || empty($originWithItems)) {
                 return [false, $originWithItems];
             }
 
