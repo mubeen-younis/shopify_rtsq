@@ -140,7 +140,7 @@ class UspsCompileQuotes extends SmallCompileQuotes
         $locationInfo = $items['location_info'] ?? [];
         self::$largeCartItems = $items['large_cart_items'] ?? [];
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
-        $endPoint = self::$protocol.Endpoints::getUspsEndpoint();
+        $endPoint = self::$protocol . Endpoints::getUspsEndpoint();
         $requestData = array(
             // -------------Carrier type and Status------------- //
 
@@ -245,7 +245,7 @@ class UspsCompileQuotes extends SmallCompileQuotes
             $WslineItems['lineItemPrice'] = $price;
             $WslineItems['lineItemWeight'] = $weight;
             $WslineItems['lineItemCount'] = strval($item['quantity']);
-            $lineItems[$item['id']] = $WslineItems;
+            $lineItems[$item['id'] ?? $key] = $WslineItems;
         }
         return $lineItems;
     }

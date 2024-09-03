@@ -88,14 +88,14 @@ class ShippingRule extends Model
             if (isset($params['shipping_rule_uuid']) && !blank($params['shipping_rule_uuid'])) {
                 $shippingRule = self::where('uuid', $params['shipping_rule_uuid'])->first();
                 if (blank($shippingRule)) {
-                    return responseContent(['error' => true, 'message' => $messageType.' not found']);
+                    return responseContent(['error' => true, 'message' => $messageType . ' not found']);
                 }
-                $message = $messageType.' updated successfully';
+                $message = $messageType . ' updated successfully';
                 $save = 0;
             } else {
                 $shippingRule = new self();
                 $shippingRule->uuid = Str::orderedUuid()->toString();
-                $message = $messageType.' added successfully';
+                $message = $messageType . ' added successfully';
                 $save = 1;
             }
             $shippingRule->rule_name = $params['rule_name'];
@@ -115,7 +115,7 @@ class ShippingRule extends Model
 
             return arrayOfResponse(false, $message, ['save' => $save, 'shipping_rule_uuid' => $shippingRule->uuid]);
         } catch (\Exception $exception) {
-            Log::info('Exception on saving  '.$messageType.jsonEncode($exception));
+            Log::info('Exception on saving  ' . $messageType . jsonEncode($exception));
             return arrayOfResponse(true, 'Something went wrong');
         }
 
@@ -139,7 +139,7 @@ class ShippingRule extends Model
                 $quantityPrice = $itemQuantity * $item1['price_dols'];
                 $quantityWeight = $itemQuantity * $item1['weight'];
             } catch (\Exception|\Throwable $exception) {
-                Log::info('Exception on calculating price or quantity in Shipping rule '.jsonEncode(getExceptionLogArr($exception)));
+                Log::info('Exception on calculating price or quantity in Shipping rule ' . jsonEncode(getExceptionLogArr($exception)));
                 $quantityPrice = 0;
                 $quantityWeight = 0;
             }
@@ -148,8 +148,8 @@ class ShippingRule extends Model
             $quantity += $itemQuantity;
             $price += $quantityPrice;
             $weight += $quantityWeight;
-            $tags .= $key != 0 ? ','.$item1['tags'] : $item1['tags'];
-            $vendor .= $key != 0 ? ','.$item1['vendor'] : $item1['vendor'];
+            $tags .= $key != 0 ? ',' . $item1['tags'] : $item1['tags'];
+            $vendor .= $key != 0 ? ',' . $item1['vendor'] : $item1['vendor'];
         }
 
 
@@ -203,7 +203,8 @@ class ShippingRule extends Model
         $originsWithItems,
         $shopID,
         $currency = "USD"
-    ) {
+    )
+    {
         $groupedRules = [];
         self::$shippingRulesByType = [];
         self::$shippingRulesFilterDetail = $shippingRulesFiltersDetail;
@@ -495,11 +496,11 @@ class ShippingRule extends Model
         foreach ($priceArr as $value) {
             if (strrchr($value, "%")) {
 
-                $percentageAmount = (float) str_replace("-", "", $value);
-                $amount = (float) $price / 100 * $percentageAmount;
+                $percentageAmount = (float)str_replace("-", "", $value);
+                $amount = (float)$price / 100 * $percentageAmount;
 
             } else {
-                $amount = (float) $value;
+                $amount = (float)$value;
             }
 
 
@@ -552,7 +553,7 @@ class ShippingRule extends Model
             return [true, $originWithItems];
         } catch (\Exception|\Throwable $exception) {
             dd(33, $exception);
-            Log::info('Exception on getting large cart items '.jsonEncode(getExceptionLogArr($exception)));
+            Log::info('Exception on getting large cart items ' . jsonEncode(getExceptionLogArr($exception)));
             return [false, $originWithItems];
         }
 
@@ -575,14 +576,14 @@ class ShippingRule extends Model
         foreach ($lcsShippingRules as $rule) {
 
             $decodedRule = jsonDecode($rule['filter_settings'], true);
-            $maxItems = (int) $decodedRule['max_items'] ?? null;
+            $maxItems = (int)$decodedRule['max_items'] ?? null;
 
             if (blank($maxItems)) {
                 continue;
             }
 
             // Check: rule is available and meet the condition
-            if ($shipmentQuantity > $maxItems) {
+            if ($shipmentQuantity >= $maxItems) {
                 return Arr::only($decodedRule, ['max_weight_per_package', 'max_items']);
             }
         }
@@ -611,11 +612,11 @@ class ShippingRule extends Model
             $items = collect($originWithItem['items']);
 
             $shipmentWeight = $items->sum(function ($item) {
-                return (int) $item['quantity'] * (float) $item['weight'];
+                return (int)$item['quantity'] * (float)$item['weight'];
             });
 
             $shipmentPrice = $items->sum(function ($item) {
-                return (int) $item['quantity'] * (float) $item['price'];
+                return (int)$item['quantity'] * (float)$item['price'];
             });
 
             // calculate total no of packages of the shipment weight
@@ -638,7 +639,7 @@ class ShippingRule extends Model
     /**
      * @param $shipmentWeight
      * @param $maxWeightPerPackage
-     * @param  float  $pricePerPackage
+     * @param float $pricePerPackage
      * @return array
      */
     public static function getLCSOriginItem($shipmentWeight, $maxWeightPerPackage, float $pricePerPackage): array
@@ -657,8 +658,8 @@ class ShippingRule extends Model
     }
 
     /**
-     * @param  int  $lineItemWeight
-     * @param  float  $pricePerPackage
+     * @param int $lineItemWeight
+     * @param float $pricePerPackage
      * @return array
      */
     public static function getLCSAppliedItemArr(int $lineItemWeight, float $pricePerPackage): array
