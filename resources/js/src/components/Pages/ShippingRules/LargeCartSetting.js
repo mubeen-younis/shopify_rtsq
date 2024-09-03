@@ -1,5 +1,6 @@
 import { ChoiceList, FormLayout, TextField } from "@shopify/polaris";
 import React from "react";
+import { nonDecimalValue, nonNegaiveValue } from "../../../utils/helper";
 
 function LargeCartSettings({
     shippingRuleState,
@@ -13,8 +14,11 @@ function LargeCartSettings({
                     value={shippingRuleState?.max_items}
                     maxLength={6}
                     onChange={(val) => {
-                        if (!isNaN(val)) {
-                            handleShippingRuleStateChange("max_items", val);
+                        if (nonNegaiveValue(val)) {
+                            handleShippingRuleStateChange(
+                                "max_items",
+                                nonDecimalValue(val)
+                            );
                         }
                     }}
                     requiredIndicator

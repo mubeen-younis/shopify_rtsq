@@ -128,6 +128,7 @@ const ShippingRules = () => {
             overriderates: "Override Rates",
             showcheapest: "Show Cheapest Rates",
             freeshipping: "Free Shipping",
+            largecartsettings: "Large Cart Settings",
         };
 
         return formattedNames[rule_type] ?? "";
