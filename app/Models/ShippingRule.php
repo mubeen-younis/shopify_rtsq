@@ -614,13 +614,12 @@ class ShippingRule extends Model
             $shipmentWeight = $items->sum(function ($item) {
                 return (int)$item['quantity'] * (float)$item['weight'];
             });
-            Log::info('$maxWeightPerPackage' . $maxWeightPerPackage);
-            Log::info('Shiment weight ' . $shipmentWeight);
+
             $shipmentPrice = $items->sum(function ($item) {
                 return (int)$item['quantity'] * (float)$item['price'];
             });
 
-            Log::info('$shipmentPrice ' . $shipmentPrice);
+
 
             // calculate total no of packages of the shipment weight
             $totalNoOfPackages = ceil($shipmentWeight / $maxWeightPerPackage);
