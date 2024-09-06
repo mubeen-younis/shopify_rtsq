@@ -36,6 +36,7 @@ import { dispatchAlert } from "../../Actions/Locations";
 import axios from "../../index";
 import STATES from "../../Constants/states";
 import PageSkeleton from "../PageSkeleton";
+import ModalComponent from "./../../utils/ModalComponent";
 
 const initialState = STATES.import_csv;
 
@@ -226,11 +227,20 @@ function ImportCsv() {
         </PageSkeleton>
     ) : (
         <Page title={`Import CSV - Step ${csv_data ? 2 : 1}`}>
-            <ModalWrapper title="Email for CSV file" type="EMAIL_MODAL">
+            {/* <ModalWrapper title="Email for CSV file" type="EMAIL_MODAL"> */}
+
+            <ModalComponent
+            title="Email for CSV file"
+
+            // large={true}
+            type="EMAIL_MODAL"
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}
+        >
+
+
                 <Modal.Section>
-                    <InlineStack vertical>
-                        <InlineStack></InlineStack>
-                        <InlineStack fill>
+                    <InlineStack>
+                        {/* <InlineStack fill> */}
                             <Form onSubmit={sendEmail}>
                                 <TextField
                                     label="Email Address"
@@ -255,10 +265,12 @@ function ImportCsv() {
                                     }
                                 />
                             </Form>
-                        </InlineStack>
+                        {/* </InlineStack> */}
                     </InlineStack>
                 </Modal.Section>
-            </ModalWrapper>
+                </ModalComponent>
+
+            {/* </ModalWrapper> */}
 
 
                 {csv_data ? (

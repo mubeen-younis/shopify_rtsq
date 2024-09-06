@@ -39,6 +39,8 @@ function Providers() {
         [queryValue, setQueryValue] = useState(null),
         [search, setSearch] = useState(""),
         [component, setComponent] = useState(0),
+        [quoteComponent, setQuoteComponent] = useState(0),
+
         [loaderId, setLoaderId] = useState();
 
     const dispatch = useDispatch();
@@ -70,7 +72,6 @@ function Providers() {
     );
     const shopify = useAppBridge();
 
-
     const loadComponent = useCallback(
         async (slug, action) => {
             if (action === "edit") {
@@ -90,6 +91,42 @@ function Providers() {
                     );
 
                     if (!data.error) setComponent(providerComponent(slug));
+                    shopify.modal.hide("modal1");
+
+                    dispatch(
+                        dispatchAlert(
+                            data.error,
+                            data.message,
+                            data.error ? "error" : "success"
+                        )
+                    );
+                } catch (err) {
+                    dispatch(dispatchAlert(false, "", null));
+                }
+            }
+        },
+        [dispatch, shopOrigin]
+    );
+
+    const loadQuoteComponent = useCallback(
+        async (slug, action) => {
+            if (action === "quote") {
+                setComponent(providerQuoteSettingsComponents(slug));
+            } else if (action === "carrier") {
+                setComponent(null);
+
+                try {
+                    dispatch(dispatchAlert(false, null, "loading"));
+
+                    const { data } = await axios.post(
+                        "is_allowed_to_add_provider",
+                        {
+                            store_url: shopOrigin,
+                            slug,
+                        }
+                    );
+
+                    if (!data.error) setComponent(providerQuoteSettingsComponents(slug));
                     shopify.modal.hide("modal1");
 
                     dispatch(
@@ -226,10 +263,52 @@ function Providers() {
                                                         dispatch(
                                                             toggleModalDisplay(
                                                                 true,
+                                                                ""
+                                                            )
+                                                        );
+                                                        loadQuoteComponent(
+                                                            provider.slug,
+                                                            "carrier"
+                                                        );
+                                                        dispatch({
+                                                            type: "SET_PROVIDER_ROUTE",
+                                                            payload: {
+                                                                route: provider.route,
+                                                                id: provider.id,
+                                                            },
+                                                        });
+                                                        dispatch({
+                                                            type: "GET_PROVIDER_CONNECTION_SETTINGS",
+                                                            payload: {},
+                                                        });
+                                                        // setSearch("");
+                                                    }}
+                                                    loading={
+                                                        component === null &&
+                                                        loaderId ===
+                                                            provider.slug &&
+                                                        alertMessageType ===
+                                                            "loading"
+                                                    }
+                                                >
+                                                     Carriers
+                                                </Button>
+
+                                                <Button
+                                                    variant="plain"
+                                                    size="large"
+                                                    primary
+                                                    onClick={() => {
+                                                        setLoaderId(
+                                                            provider.slug
+                                                        );
+                                                        dispatch(
+                                                            toggleModalDisplay(
+                                                                true,
                                                                 "QUOTE_MODAL"
                                                             )
                                                         );
-                                                        loadComponent(
+                                                        loadQuoteComponent(
                                                             provider.slug,
                                                             "quote"
                                                         );
@@ -627,35 +706,33 @@ function Providers() {
                     </div>
                 ))}
 
-
-{(component !== null || loaderId === "quote") &&
-    modal.open &&
-    modal.type === "QUOTE_MODAL" && (
-        <ModalWrapper
-            title="Quote Settings"
-            secondaryActions={[
-                {
-                    content: "Back",
-                    onAction: () => dispatch(toggleModalDisplay(false, "")),  // Close modal
-                },
-            ]}
-            large={true}
-            type="QUOTE_MODAL"
-            onClose={() => dispatch(toggleModalDisplay(false, ""))}  // Close modal
-        >
-            <Modal.Section>
-                {component !== null ? (
-                    component  // Render the quote settings component
-                ) : (
-                    <div style={{ textAlign: "center" }}>
-                        <Spinner />
-                    </div>
+            {(quoteComponent !== null || loaderId === "quote") &&
+                modal.open &&
+                modal.type === "QUOTE_MODAL" && (
+                    <ModalWrapper
+                        title="Quote Settings"
+                        secondaryActions={[
+                            {
+                                content: "Back",
+                                onAction: () =>
+                                    dispatch(toggleModalDisplay(false, "")), // Close modal
+                            },
+                        ]}
+                        large={true}
+                        type="QUOTE_MODAL"
+                        onClose={() => dispatch(toggleModalDisplay(false, ""))} // Close modal
+                    >
+                        <Modal.Section>
+                            {quoteComponent !== null ? (
+                                quoteComponent // Render the quote settings component
+                            ) : (
+                                <div style={{ textAlign: "center" }}>
+                                    <Spinner />
+                                </div>
+                            )}
+                        </Modal.Section>
+                    </ModalWrapper>
                 )}
-            </Modal.Section>
-        </ModalWrapper>
-    )}
-
-
         </Page>
     );
 }
