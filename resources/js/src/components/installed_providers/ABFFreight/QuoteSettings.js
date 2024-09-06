@@ -4,6 +4,8 @@ import DeliveryEstimateOptions from "./../../../components//DeliveryEstimateOpti
 import CutOffTime from "./../../../components//CutOffTime";
 import HoldAtTerminal from "../../HoldAtTerminal";
 import Guaranteed from "./Guaranteed";
+import ModalComponent from "../../../utils/ModalComponent";
+import { Modal } from "@shopify/polaris";
 
 function Settings(props) {
     return (

@@ -29,6 +29,7 @@ import { disambiguateLabel, isEmpty } from "./../../utils/helper";
 import ModalWrapper from "./../../utils/ModalComponent";
 import axios from "../../index";
 import { providerComponent } from "./../../utils/ProviderComponent";
+import { providerQuoteSettingsComponents } from "./../../utils/ProviderQuoteSettingsComponent";
 import { useAppBridge } from "@shopify/app-bridge-react";
 import { Modal as AppBridgeModal } from "@shopify/app-bridge-react";
 
@@ -68,6 +69,7 @@ function Providers() {
         []
     );
     const shopify = useAppBridge();
+
 
     const loadComponent = useCallback(
         async (slug, action) => {
@@ -229,7 +231,7 @@ function Providers() {
                                                         );
                                                         loadComponent(
                                                             provider.slug,
-                                                            "add"
+                                                            "quote"
                                                         );
                                                         dispatch({
                                                             type: "SET_PROVIDER_ROUTE",
@@ -362,8 +364,11 @@ function Providers() {
                                                 align="space-between"
                                                 blockAlign="center"
                                             >
-                                                <InlineStack gap={400} blockAlign="center">
-                                                {/* <div style={{height:"150px"}}> */}
+                                                <InlineStack
+                                                    gap={400}
+                                                    blockAlign="center"
+                                                >
+                                                    {/* <div style={{height:"150px"}}> */}
                                                     {carrier_image}
 
                                                     {/* <div
@@ -377,7 +382,7 @@ function Providers() {
                                                     >
                                                         {nickname}
                                                     </Text>
-                                                {/* </div> */}
+                                                    {/* </div> */}
                                                 </InlineStack>
 
                                                 <InlineStack
@@ -621,6 +626,36 @@ function Providers() {
                         <Spinner />
                     </div>
                 ))}
+
+
+{(component !== null || loaderId === "quote") &&
+    modal.open &&
+    modal.type === "QUOTE_MODAL" && (
+        <ModalWrapper
+            title="Quote Settings"
+            secondaryActions={[
+                {
+                    content: "Back",
+                    onAction: () => dispatch(toggleModalDisplay(false, "")),  // Close modal
+                },
+            ]}
+            large={true}
+            type="QUOTE_MODAL"
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}  // Close modal
+        >
+            <Modal.Section>
+                {component !== null ? (
+                    component  // Render the quote settings component
+                ) : (
+                    <div style={{ textAlign: "center" }}>
+                        <Spinner />
+                    </div>
+                )}
+            </Modal.Section>
+        </ModalWrapper>
+    )}
+
+
         </Page>
     );
 }
