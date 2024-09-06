@@ -18,6 +18,12 @@ use Illuminate\Support\Facades\Log;
 trait ProvidersHelperTrait
 {
 
+    public static function addQuoteIDInCheckoutOpt($serviceArr, $quoteID)
+    {
+        $serviceArr['quote_id'] = $quoteID;
+        return $serviceArr;
+    }
+
     public static function groupResponseByProvider($curlResponse)
     {
         $groupedResponse = [];
@@ -105,6 +111,14 @@ trait ProvidersHelperTrait
         }
 
 
+    }
+
+    public static function getFloatPrice($priceStr)
+    {
+        $search = '$';
+        $replace = '';
+        $count = 0;
+        return str_replace($search, $replace, $priceStr, $count);
     }
 
     public static function addProviderIndexInServices(
@@ -558,14 +572,6 @@ trait ProvidersHelperTrait
         }
 
         return (float) $price;
-    }
-
-    public static function getFloatPrice($priceStr)
-    {
-        $search = '$';
-        $replace = '';
-        $count = 0;
-        return str_replace($search, $replace, $priceStr, $count);
     }
 
     /**

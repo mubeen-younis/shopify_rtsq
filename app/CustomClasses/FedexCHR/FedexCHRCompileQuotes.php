@@ -5,14 +5,7 @@ namespace App\CustomClasses\FedexCHR;
 
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
-use App\CustomClasses\CurlRequest;
-use App\CustomClasses\ShopifyFunctions;
 use App\CustomClasses\SmallCompileQuotes;
-use App\Http\Traits\ProvidersHelperTrait;
-use App\Models\BoxesType;
-use App\Models\BoxSizes;
-use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Log;
 
 class FedexCHRCompileQuotes extends SmallCompileQuotes
 {
@@ -52,10 +45,12 @@ class FedexCHRCompileQuotes extends SmallCompileQuotes
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
+        self::$largeCartItems = $items['large_cart_items'] ?? [];
         self::setHazardousFlag($locationInfo);
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
-        self::$connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
-        $endPoint = self::$protocol . Endpoints::getFedexViaChrEndpoint();
+        self::$connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'],
+            true) : [];
+        $endPoint = self::$protocol.Endpoints::getFedexViaChrEndpoint();
         $requestData = array(
             // -------------Carrier type and Status------------- //
 
@@ -111,114 +106,17 @@ class FedexCHRCompileQuotes extends SmallCompileQuotes
 
     }
 
-
     /**
-     * @param $items
-     * @param $locId
-     * @return array
+     * @param $locationInfo
+     * @return void
      */
-    public static function getLineItemsAndSetInsuranceDetails($items, $locId)
+    public static function setHazardousFlag($locationInfo)
     {
-        if (self::isPackagingExist($locId)) {
-            return self::packagedItemsFrom3dBin($locId, $items);
+        if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == 1) {
+            self::$isHazardous = true;
         }
-
-        $wsLineItems = [];
-        self::$girth = 0;
-        self::$shipmentWeight = 0;
-
-        foreach ($items as $key => $item) {
-            $length = $item['length'] ?? 0;
-            $width = $item['width'] ?? 0;
-            $height = $item['height'] ?? 0;
-            $weight = $item['weight'] ?? 0;
-
-            $lineItems['ship_item_alone'] = 0;
-            $lineItems['lineItemHeight'] = strval($height);
-            $lineItems['lineItemWidth'] = strval($width);
-            $lineItems['lineItemLength'] = strval($length);
-            $prodWeight = $weight * strval($item['quantity']);
-            self::$shipmentWeight += $prodWeight;
-            $lineItems['lineItemWeight'] = $weight;
-            $lineItems['piecesOfLineItem'] = strval($item['quantity']);
-            $lineItems['lineItemPrice'] = strval($item['price']);
-
-            $wsLineItems[] = $lineItems;
-            // Insurance Filter
-            if ($item['insurance'] == 1) {
-                self::$insuranceEnabled = true;
-            }
-        }
-
-        return $wsLineItems;
-
+        self::$isHazardous = false;
     }
-
-
-    /**
-     * @param $locId
-     * @return bool
-     */
-    public static function isPackagingExist($locId)
-    {
-        if (self::$packagingEnabled && (isset(self::$itemsPackaging[$locId]['boxes']) && !blank(self::$itemsPackaging[$locId]['boxes']))) {
-            return true;
-        }
-        return false;
-    }
-
-
-    /**
-     * @param $locId
-     * @param $items
-     * @return array
-     */
-    public static function packagedItemsFrom3dBin($locId, $items): array
-    {
-        self::$shipmentWeight = 0;
-        $wsLineItems = [];
-        foreach (self::$itemsPackaging[$locId]['boxes'] as $box) {
-            self::$insuranceEnabled = false;
-            $boxDetail = $box['bin_data'];
-            $packedItemsInBoxes['ship_item_alone'] = 1;
-
-            $packedItemsInBoxes['lineItemHeight'] = $boxDetail['h'] ?? '';
-            $packedItemsInBoxes['lineItemWidth'] = $boxDetail['w'] ?? '';
-            $packedItemsInBoxes['lineItemLength'] = $boxDetail['d'] ?? '';
-            $packedItemsInBoxes['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
-            self::$shipmentWeight += $boxDetail['comulative_weight'];
-            $packedItemsInBoxes['piecesOfLineItem'] = 1;
-            $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
-            $packedItemsInBoxes['lineItemPrice'] = $totalLineItemPriceInBox;
-            $wsLineItems[] = $packedItemsInBoxes;
-
-        }
-        return $wsLineItems;
-    }
-
-
-    /**
-     * @param $box
-     * @param $items
-     * @return int|mixed
-     */
-    public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
-    {
-        $sum = 0;
-        $items = collect($items);
-        $packedItems = $box['items'];
-        foreach ($packedItems as $packedItem) {
-            $itemDetail = $items->where('id', $packedItem['id'])->first();
-            if (isset($itemDetail['price'])) {
-                $sum += $itemDetail['price'];
-            }
-            if (isset($itemDetail['insurance']) && $itemDetail['insurance'] == 1) {
-                self::$insuranceEnabled = true;
-            }
-        }
-        return $sum;
-    }
-
 
     /**
      * @param $state
@@ -250,17 +148,113 @@ class FedexCHRCompileQuotes extends SmallCompileQuotes
         return $stateCode;
     }
 
+    /**
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getLineItemsAndSetInsuranceDetails($items, $locId)
+    {
+        if (self::isPackagingExist($locId)) {
+            return self::packagedItemsFrom3dBin($locId, $items);
+        }
+
+        //Overriding with large cart items
+        if (!empty(self::$largeCartItems)) {
+            $items = self::$largeCartItems;
+        }
+
+        $wsLineItems = [];
+        self::$girth = 0;
+        self::$shipmentWeight = 0;
+
+        foreach ($items as $key => $item) {
+            $length = $item['length'] ?? 0;
+            $width = $item['width'] ?? 0;
+            $height = $item['height'] ?? 0;
+            $weight = $item['weight'] ?? 0;
+
+            $lineItems['ship_item_alone'] = $item['ship_item_alone'] ?? 0;
+            $lineItems['lineItemHeight'] = strval($height);
+            $lineItems['lineItemWidth'] = strval($width);
+            $lineItems['lineItemLength'] = strval($length);
+            $prodWeight = $weight * strval($item['quantity']);
+            self::$shipmentWeight += $prodWeight;
+            $lineItems['lineItemWeight'] = $weight;
+            $lineItems['piecesOfLineItem'] = strval($item['quantity']);
+            $lineItems['lineItemPrice'] = strval($item['price']);
+
+            $wsLineItems[] = $lineItems;
+            // Insurance Filter
+            if ($item['insurance'] == 1) {
+                self::$insuranceEnabled = true;
+            }
+        }
+
+        return $wsLineItems;
+
+    }
 
     /**
-     * @param $locationInfo
-     * @return void
+     * @param $locId
+     * @return bool
      */
-    public static function setHazardousFlag($locationInfo)
+    public static function isPackagingExist($locId)
     {
-        if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == 1) {
-            self::$isHazardous = true;
+        if (self::$packagingEnabled && (isset(self::$itemsPackaging[$locId]['boxes']) && !blank(self::$itemsPackaging[$locId]['boxes']))) {
+            return true;
         }
-        self::$isHazardous = false;
+        return false;
+    }
+
+    /**
+     * @param $locId
+     * @param $items
+     * @return array
+     */
+    public static function packagedItemsFrom3dBin($locId, $items): array
+    {
+        self::$shipmentWeight = 0;
+        $wsLineItems = [];
+        foreach (self::$itemsPackaging[$locId]['boxes'] as $box) {
+            self::$insuranceEnabled = false;
+            $boxDetail = $box['bin_data'];
+            $packedItemsInBoxes['ship_item_alone'] = 1;
+
+            $packedItemsInBoxes['lineItemHeight'] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes['lineItemWidth'] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes['lineItemLength'] = $boxDetail['d'] ?? '';
+            $packedItemsInBoxes['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
+            self::$shipmentWeight += $boxDetail['comulative_weight'];
+            $packedItemsInBoxes['piecesOfLineItem'] = 1;
+            $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+            $packedItemsInBoxes['lineItemPrice'] = $totalLineItemPriceInBox;
+            $wsLineItems[] = $packedItemsInBoxes;
+
+        }
+        return $wsLineItems;
+    }
+
+    /**
+     * @param $box
+     * @param $items
+     * @return int|mixed
+     */
+    public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
+    {
+        $sum = 0;
+        $items = collect($items);
+        $packedItems = $box['items'];
+        foreach ($packedItems as $packedItem) {
+            $itemDetail = $items->where('id', $packedItem['id'])->first();
+            if (isset($itemDetail['price'])) {
+                $sum += $itemDetail['price'];
+            }
+            if (isset($itemDetail['insurance']) && $itemDetail['insurance'] == 1) {
+                self::$insuranceEnabled = true;
+            }
+        }
+        return $sum;
     }
 
 }

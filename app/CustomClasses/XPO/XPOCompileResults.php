@@ -7,8 +7,6 @@ use App\Constants\Constant;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\QuoteSettings;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
-use phpDocumentor\Reflection\Types\True_;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -77,14 +75,14 @@ class XPOCompileResults extends XPO
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception $exception) {
-            Log::info('Exception on compiling XPO Ltl Rates ' . jsonEncode($exception->getTrace()));
+            Log::info('Exception on compiling XPO Ltl Rates '.jsonEncode($exception->getTrace()));
             return [];
         }
     }
 
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
-        Log::info('XPO Rates Response: Provider Id : ' . $providerId . ' Response : ' . jsonEncode($originsRatesresponse));
+        Log::info('XPO Rates Response: Provider Id : '.$providerId.' Response : '.jsonEncode($originsRatesresponse));
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
@@ -102,7 +100,7 @@ class XPOCompileResults extends XPO
 
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
-        $this->isAlwaysLfg = (bool)$this->quoteSettings['always_quote_lift_gate_delivery'];
+        $this->isAlwaysLfg = (bool) $this->quoteSettings['always_quote_lift_gate_delivery'];
 
         $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
 
@@ -118,14 +116,14 @@ class XPOCompileResults extends XPO
 
 
         foreach ($originsRatesresponse as $locId => $xmlResponse) {
-            Log::info('XPO Rates Response : Provider ' . $providerId . ' Response ' . $xmlResponse);
+            Log::info('XPO Rates Response : Provider '.$providerId.' Response '.$xmlResponse);
 
             $xmlResponse = jsonDecode($xmlResponse);
             if (blank($xmlResponse) || isset($xmlResponse->error)) {
                 return [];
             }
 
-            $this->lfgStatus = isset($xmlResponse->liftGateStatus) && $xmlResponse->liftGateStatus == "l" ? True : false;
+            $this->lfgStatus = isset($xmlResponse->liftGateStatus) && $xmlResponse->liftGateStatus == "l" ? true : false;
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $this->orderWidgetDetails[$locId] = $originAndItems;
 
@@ -135,11 +133,13 @@ class XPOCompileResults extends XPO
                 return [];
             }
 
-            $params = ['holdAtTerminalResponse' => $formattedResponse['holdAtTerminalResponse'] ?? [],
+            $params = [
+                'holdAtTerminalResponse' => $formattedResponse['holdAtTerminalResponse'] ?? [],
                 'additionalCharges' => $formattedResponse['additionalCharges'] ?? [],
             ];
 
-            $serviceArr = $this->getRatesServiceArray($formattedResponse['formattedResponse'], $locId, $originAndItems, $params);
+            $serviceArr = $this->getRatesServiceArray($formattedResponse['formattedResponse'], $locId, $originAndItems,
+                $params);
 
             if (blank($serviceArr)) {
                 continue;
@@ -155,7 +155,8 @@ class XPOCompileResults extends XPO
             $this->rates = $this->singleShipmentRates($serviceArr);
         }
 
-        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl', $this->isMultiShipment);
+        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl',
+            $this->isMultiShipment);
         return $this->rates;
 
     }
@@ -211,14 +212,18 @@ class XPOCompileResults extends XPO
         if ($this->currency == 'USD' && isset($xmlResponse->totalNetCharge) && $xmlResponse->totalNetCharge > 0) {
 
             $result = array('price' => $xmlResponse->totalNetCharge, 'currency' => $this->currency);
-        } else if ($this->currency == 'CAD' && isset($xmlResponse->totalNetChargeCAD) && $xmlResponse->totalNetChargeCAD > 0) {
-            $result = array('price' => $xmlResponse->totalNetChargeCAD, 'currency' => $this->currency);
         } else {
-            if (isset($xmlResponse->totalNetCharge) && $xmlResponse->totalNetCharge > 0) {
-                $result = array('price' => $xmlResponse->totalNetCharge, 'currency' => 'USD');
-            } else if (isset($xmlResponse->totalNetChargeCAD) && $xmlResponse->totalNetChargeCAD > 0) {
-                $result = array('price' => $xmlResponse->totalNetChargeCAD, 'currency' => 'CAD');
+            if ($this->currency == 'CAD' && isset($xmlResponse->totalNetChargeCAD) && $xmlResponse->totalNetChargeCAD > 0) {
+                $result = array('price' => $xmlResponse->totalNetChargeCAD, 'currency' => $this->currency);
+            } else {
+                if (isset($xmlResponse->totalNetCharge) && $xmlResponse->totalNetCharge > 0) {
+                    $result = array('price' => $xmlResponse->totalNetCharge, 'currency' => 'USD');
+                } else {
+                    if (isset($xmlResponse->totalNetChargeCAD) && $xmlResponse->totalNetChargeCAD > 0) {
+                        $result = array('price' => $xmlResponse->totalNetChargeCAD, 'currency' => 'CAD');
 
+                    }
+                }
             }
         }
         return $result;
@@ -227,7 +232,7 @@ class XPOCompileResults extends XPO
 
     public function formatSimpleCredsApiResp($xmlResponse)
     {
-        if (!isset($xmlResponse->q) || !isset($xmlResponse->q->NetCharge) || (!(array)($xmlResponse->q->NetCharge) && (count($xmlResponse->q->NetCharge) < 1))) {
+        if (!isset($xmlResponse->q) || !isset($xmlResponse->q->NetCharge) || (!(array) ($xmlResponse->q->NetCharge) && (count($xmlResponse->q->NetCharge) < 1))) {
             return [];
         }
 
@@ -259,7 +264,7 @@ class XPOCompileResults extends XPO
     {
 
         $result = [];
-        if (count((array)$charges) > 2) {
+        if (count((array) $charges) > 2) {
             $allRates = [];
 
             foreach ($charges as $charge) {
@@ -272,19 +277,17 @@ class XPOCompileResults extends XPO
 
             }
             $result = (array_key_exists($this->currency, $allRates)) ? $allRates[$this->currency] : reset($allRates);
-        } else if (count((array)$charges) == 2) {
-            $result = array('price' => $charges->{'0'} ?? $charges[0]->{'0'} ?? "", 'currency' => $charges->currency ?? $charges[0]->currency ?? "USD");
+        } else {
+            if (count((array) $charges) == 2) {
+                $result = array(
+                    'price' => $charges->{'0'} ?? $charges[0]->{'0'} ?? "",
+                    'currency' => $charges->currency ?? $charges[0]->currency ?? "USD"
+                );
+            }
         }
 
         return $result;
 
-    }
-
-    public function singleShipmentRates($rates)
-    {
-        $collection = collect($rates);
-        $services = $collection->flatten(1);
-        return $services->values()->all();
     }
 
     /**
@@ -316,7 +319,7 @@ class XPOCompileResults extends XPO
             // Price With Liftgate
             $priceWithLfg = $priceWithoutAccessorialFee + $liftgate;
             $serviceType = "xpo";
-            $this->transit = $this->getDeliveryEstimates((object)$service);
+            $this->transit = $this->getDeliveryEstimates((object) $service);
             $this->label = $this->quoteSettings['label_as'] ?? Constant::LTL_MULTI_LABEL;
 
 
@@ -331,17 +334,20 @@ class XPOCompileResults extends XPO
                     $insidePrice = $this->isAlwaysLfg ? $insidePrice + $liftgate : ($this->isLfgResidential ? $insidePrice + $liftgate : $insidePrice);
                 }
                 //-----------------//
-                $serviceArr['insideDel'][$index] = $this->getInsideDeliveryAsOption($insidePrice, $serviceType, $locId, $originAndItems);
+                $serviceArr['insideDel'][$index] = $this->getInsideDeliveryAsOption($insidePrice, $serviceType, $locId,
+                    $originAndItems);
             }
 
             /* Liftgate
              * Checking if Liftgate as an option selected
             * */
             if ($this->lfgAsOptionEnable) {
-                $serviceArr['liftgate'][$index] = $this->getLiftgateAsOption($priceWithLfg, $serviceType, $locId, $originAndItems);
+                $serviceArr['liftgate'][$index] = $this->getLiftgateAsOption($priceWithLfg, $serviceType, $locId,
+                    $originAndItems);
 
                 if ($this->insideDeliveryAsOption && $insideDeliveryCharge > 0) {
-                    $serviceArr['insideDelWithLfg'][$index] = $this->getInsideDeliveryAndLfgAsOption($price, $serviceType, $locId, $originAndItems);
+                    $serviceArr['insideDelWithLfg'][$index] = $this->getInsideDeliveryAndLfgAsOption($price,
+                        $serviceType, $locId, $originAndItems);
                 }
 
             }
@@ -351,7 +357,8 @@ class XPOCompileResults extends XPO
            * */
 
             if ($this->holdAtTerminal && !empty($holdAtTerminalResponse)) {
-                $holdAtTermResp = $this->formatHoldAtTerminalResponse($holdAtTerminalResponse, $serviceType, $locId, $serviceType, $originAndItems);
+                $holdAtTermResp = $this->formatHoldAtTerminalResponse($holdAtTerminalResponse, $serviceType, $locId,
+                    $serviceType, $originAndItems);
                 if (!empty($holdAtTermResp)) {
                     $serviceArr['hold_at_term'][$index] = $holdAtTermResp;
 
@@ -366,6 +373,59 @@ class XPOCompileResults extends XPO
         return $serviceArr;
     }
 
+    /**
+     * @param $serviceDetail
+     * @return string
+     */
+    public function getDeliveryEstimates($serviceDetail)
+    {
+        $date = $serviceDetail->deliveryDate ?? null;
+        $days = $serviceDetail->totalTransitDays ?? null;
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
+
+    }
+
+    /**
+     * @param $price
+     * @param $serviceType
+     * @param $locId
+     * @param $originAndItems
+     * @return array
+     */
+    public function getNormalRates($price, $serviceType, $locId, $originAndItems)
+    {
+        $serviceArr['normal'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'nrm', $this->currency);
+        $serviceArr['normal']['total_price'] = $this->addHandlingFee($serviceArr['normal']['total_price'],
+            $this->quoteSettings['handling_fee']);
+        $suffix = $this->isLfgResidential ? ' (R|L)' : ($this->isAutoResidential ? ' (R)' : '');
+
+        $serviceArr['normal']['service_name'] = $serviceArr['normal']['service_name'].$suffix;
+        $serviceArr['normal']['description'] = $this->isAutoResidential ?
+            ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
+
+        $serviceArr['normal']['accessorials'] = $this->getAccessorials();
+        $serviceArr['normal']['scac'] = $serviceType;
+        $serviceArr['normal']['suffix'] = $suffix;
+        $serviceArr['normal']['transit'] = $this->isAutoResidential ? $this->transit.$suffix : $this->transit;
+        $serviceArr['normal']['quote_id'] = $this->quoteID;
+        // For Order Widget
+        $serviceArr['normal']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['normal'],
+            $locId, $originAndItems);
+
+        return $serviceArr['normal'];
+    }
+
+    public function getAccessorials()
+    {
+        $accessorialsArray = [];
+        if ($this->isResidential) {
+            $accessorialsArray[] = 'R';
+        }
+        if ($this->isAlwaysLfg || $this->isLfgResidential) {
+            $accessorialsArray[] = 'L';
+        }
+        return $accessorialsArray;
+    }
 
     /**
      * @param $serviceArr
@@ -382,35 +442,6 @@ class XPOCompileResults extends XPO
 
     }
 
-
-    /**
-     * @param $price
-     * @param $serviceType
-     * @param $locId
-     * @param $originAndItems
-     * @return array
-     */
-    public function getNormalRates($price, $serviceType, $locId, $originAndItems)
-    {
-        $serviceArr['normal'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'nrm', $this->currency);
-        $serviceArr['normal']['total_price'] = $this->addHandlingFee($serviceArr['normal']['total_price'], $this->quoteSettings['handling_fee']);
-        $suffix = $this->isLfgResidential ? ' (R|L)' : ($this->isAutoResidential ? ' (R)' : '');
-
-        $serviceArr['normal']['service_name'] = $serviceArr['normal']['service_name'] . $suffix;
-        $serviceArr['normal']['description'] = $this->isAutoResidential ?
-            ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
-
-        $serviceArr['normal']['accessorials'] = $this->getAccessorials();
-        $serviceArr['normal']['scac'] = $serviceType;
-        $serviceArr['normal']['suffix'] = $suffix;
-        $serviceArr['normal']['transit'] = $this->isAutoResidential ? $this->transit . $suffix : $this->transit;
-        $serviceArr['normal']['quote_id'] = $this->quoteID;
-        // For Order Widget
-        $serviceArr['normal']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['normal'], $locId, $originAndItems);
-
-        return $serviceArr['normal'];
-    }
-
     /**
      * @param $price
      * @param $serviceType
@@ -420,8 +451,10 @@ class XPOCompileResults extends XPO
      */
     public function getInsideDeliveryAsOption($price, $serviceType, $locId, $originAndItems)
     {
-        $serviceArr['insideDel'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'ID', $this->currency);
-        $serviceArr['insideDel']['total_price'] = $this->addHandlingFee($serviceArr['insideDel']['total_price'], $this->quoteSettings['handling_fee']);
+        $serviceArr['insideDel'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'ID',
+            $this->currency);
+        $serviceArr['insideDel']['total_price'] = $this->addHandlingFee($serviceArr['insideDel']['total_price'],
+            $this->quoteSettings['handling_fee']);
 
         if ($this->isLfgResidential) {
             $suffix = ' (R|L|I)';
@@ -432,7 +465,7 @@ class XPOCompileResults extends XPO
         }
 
         if ($serviceArr['insideDel']['service_name'] != Constant::FREE_SHIPPING) {
-            $serviceArr['insideDel']['service_name'] = $serviceArr['insideDel']['service_name'] . $suffix;
+            $serviceArr['insideDel']['service_name'] = $serviceArr['insideDel']['service_name'].$suffix;
         }
 
         $serviceArr['insideDel']['description'] = $description;
@@ -445,11 +478,12 @@ class XPOCompileResults extends XPO
 
         $serviceArr['insideDel']['scac'] = $serviceType;
         $serviceArr['insideDel']['suffix'] = $suffix;
-        $serviceArr['insideDel']['transit'] = $this->transit . $suffix;
+        $serviceArr['insideDel']['transit'] = $this->transit.$suffix;
         $serviceArr['insideDel']['quote_id'] = $this->quoteID;
 
         // For Order Widget
-        $serviceArr['insideDel']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['insideDel'], $locId, $originAndItems);
+        $serviceArr['insideDel']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['insideDel'],
+            $locId, $originAndItems);
 
         return $serviceArr['insideDel'];
     }
@@ -461,26 +495,27 @@ class XPOCompileResults extends XPO
      * @param $originAndItems
      * @return array
      */
-    public function getInsideDeliveryAndLfgAsOption($price, $serviceType, $locId, $originAndItems)
+    public function getLiftgateAsOption($price, $serviceType, $locId, $originAndItems)
     {
-        $serviceArr['insideDelWithLfg'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'ID', $this->currency);
-        $serviceArr['insideDelWithLfg']['total_price'] = $this->addHandlingFee($serviceArr['insideDelWithLfg']['total_price'], $this->quoteSettings['handling_fee']);
-        $suffix = $this->isAutoResidential ? ' (R|L|I)' : ' (L|I)';
-        if ($serviceArr['insideDelWithLfg']['service_name'] != Constant::FREE_SHIPPING) {
-            $serviceArr['insideDelWithLfg']['service_name'] = $serviceArr['insideDelWithLfg']['service_name'] . $suffix;
+        $serviceArr['liftgate'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'lfg',
+            $this->currency);
+        $serviceArr['liftgate']['total_price'] = $this->addHandlingFee($serviceArr['liftgate']['total_price'],
+            $this->quoteSettings['handling_fee']);
+        $suffix = $this->isAutoResidential ? ' (R|L)' : ' (L)';
+        if ($serviceArr['liftgate']['service_name'] != Constant::FREE_SHIPPING) {
+            $serviceArr['liftgate']['service_name'] = $serviceArr['liftgate']['service_name'].$suffix;
         }
-        $serviceArr['insideDelWithLfg']['description'] = $this->isAutoResidential ? ' with residential,liftgate and inside delivery' : ' with liftgate and inside delivery';
-        $serviceArr['insideDelWithLfg']['accessorials'] = $this->isResidential ? ['R', 'L', 'I'] : ['L', 'I'];
-        $serviceArr['insideDelWithLfg']['scac'] = $serviceType;
-        $serviceArr['insideDelWithLfg']['suffix'] = $suffix;
-        $serviceArr['insideDelWithLfg']['transit'] = $this->isAutoResidential ? $this->transit . ' (R|L|I)' : $this->transit . ' (L|I)';
-
+        $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
+        $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
+        $serviceArr['liftgate']['scac'] = $serviceType;
+        $serviceArr['liftgate']['suffix'] = $suffix;
+        $serviceArr['liftgate']['transit'] = $this->transit.$suffix;
+        $serviceArr['liftgate']['quote_id'] = $this->quoteID;
         // For Order Widget
-        $serviceArr['insideDelWithLfg']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['insideDelWithLfg'], $locId, $originAndItems);
-
-        return $serviceArr['insideDelWithLfg'];
+        $serviceArr['liftgate']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['liftgate'],
+            $locId, $originAndItems);
+        return $serviceArr['liftgate'];
     }
-
 
     /**
      * @param $price
@@ -489,25 +524,28 @@ class XPOCompileResults extends XPO
      * @param $originAndItems
      * @return array
      */
-    public function getLiftgateAsOption($price, $serviceType, $locId, $originAndItems)
+    public function getInsideDeliveryAndLfgAsOption($price, $serviceType, $locId, $originAndItems)
     {
-        $serviceArr['liftgate'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'lfg', $this->currency);
-        $serviceArr['liftgate']['total_price'] = $this->addHandlingFee($serviceArr['liftgate']['total_price'], $this->quoteSettings['handling_fee']);
-        $suffix = $this->isAutoResidential ? ' (R|L)' : ' (L)';
-        if ($serviceArr['liftgate']['service_name'] != Constant::FREE_SHIPPING) {
-            $serviceArr['liftgate']['service_name'] = $serviceArr['liftgate']['service_name'] . $suffix;
+        $serviceArr['insideDelWithLfg'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'ID',
+            $this->currency);
+        $serviceArr['insideDelWithLfg']['total_price'] = $this->addHandlingFee($serviceArr['insideDelWithLfg']['total_price'],
+            $this->quoteSettings['handling_fee']);
+        $suffix = $this->isAutoResidential ? ' (R|L|I)' : ' (L|I)';
+        if ($serviceArr['insideDelWithLfg']['service_name'] != Constant::FREE_SHIPPING) {
+            $serviceArr['insideDelWithLfg']['service_name'] = $serviceArr['insideDelWithLfg']['service_name'].$suffix;
         }
-        $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
-        $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
-        $serviceArr['liftgate']['scac'] = $serviceType;
-        $serviceArr['liftgate']['suffix'] = $suffix;
-        $serviceArr['liftgate']['transit'] = $this->transit . $suffix;
-        $serviceArr['liftgate']['quote_id'] = $this->quoteID;
-        // For Order Widget
-        $serviceArr['liftgate']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['liftgate'], $locId, $originAndItems);
-        return $serviceArr['liftgate'];
-    }
+        $serviceArr['insideDelWithLfg']['description'] = $this->isAutoResidential ? ' with residential,liftgate and inside delivery' : ' with liftgate and inside delivery';
+        $serviceArr['insideDelWithLfg']['accessorials'] = $this->isResidential ? ['R', 'L', 'I'] : ['L', 'I'];
+        $serviceArr['insideDelWithLfg']['scac'] = $serviceType;
+        $serviceArr['insideDelWithLfg']['suffix'] = $suffix;
+        $serviceArr['insideDelWithLfg']['transit'] = $this->isAutoResidential ? $this->transit.' (R|L|I)' : $this->transit.' (L|I)';
 
+        // For Order Widget
+        $serviceArr['insideDelWithLfg']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['insideDelWithLfg'],
+            $locId, $originAndItems);
+
+        return $serviceArr['insideDelWithLfg'];
+    }
 
     /**
      * @param $holdAtTerminalResponse
@@ -517,8 +555,13 @@ class XPOCompileResults extends XPO
      * @param $originAndItems
      * @return array
      */
-    public function formatHoldAtTerminalResponse($holdAtTerminalResponse, $serviceCode, $locId, $serviceType, $originAndItems)
-    {
+    public function formatHoldAtTerminalResponse(
+        $holdAtTerminalResponse,
+        $serviceCode,
+        $locId,
+        $serviceType,
+        $originAndItems
+    ) {
         try {
             if (isset($holdAtTerminalResponse->totalNetCharge)) {
 
@@ -533,16 +576,16 @@ class XPOCompileResults extends XPO
                 // Concatenate all the info to make the complete string. This string will be used as a description for the
                 // service on the checkout page.
                 $holdDescription = 'Hold at terminal | ';
-                $holdDescription .= $miles . ' miles away | ';
-                $address .= $holdAtTerminalResponse->address->addressLine2 . ', ';
-                $address .= $holdAtTerminalResponse->address->cityName . ', ';
-                $address .= $holdAtTerminalResponse->address->stateCd . ', ';
+                $holdDescription .= $miles.' miles away | ';
+                $address .= $holdAtTerminalResponse->address->addressLine2.', ';
+                $address .= $holdAtTerminalResponse->address->cityName.', ';
+                $address .= $holdAtTerminalResponse->address->stateCd.', ';
                 $address .= $holdAtTerminalResponse->address->postalCd;
                 $phone = $holdAtTerminalResponse->custServicePhoneNbr;
-                $description = $holdDescription . $address . ' | T: ' . $phone;
+                $description = $holdDescription.$address.' | T: '.$phone;
 
                 $holdAtTermLabel = $this->quoteSettings['hold_at_terminal_label'] ?? "";
-                $serviceLabel = empty($holdAtTermLabel) ? $this->label . $this->transit . ' (T)' : $holdAtTermLabel;
+                $serviceLabel = empty($holdAtTermLabel) ? $this->label.$this->transit.' (T)' : $holdAtTermLabel;
 
                 $holdTerminal = [
                     'service_name' => $serviceLabel,
@@ -550,8 +593,10 @@ class XPOCompileResults extends XPO
                     'description' => $description
                 ];
 
-                $serviceArr['hold_at_term'] = $this->getServiceArray($holdTerminal['service_name'], '', $holdTerminal['total_price'], 1, 'htm', $this->currency);
-                $serviceArr['hold_at_term']['total_price'] = $this->addHandlingFee($serviceArr['hold_at_term']['total_price'], $this->quoteSettings['hold_at_terminal_price'] ?? 0);
+                $serviceArr['hold_at_term'] = $this->getServiceArray($holdTerminal['service_name'], '',
+                    $holdTerminal['total_price'], 1, 'htm', $this->currency);
+                $serviceArr['hold_at_term']['total_price'] = $this->addHandlingFee($serviceArr['hold_at_term']['total_price'],
+                    $this->quoteSettings['hold_at_terminal_price'] ?? 0);
 
                 $serviceArr['hold_at_term']['description'] = $holdTerminal['description'];
                 $serviceArr['hold_at_term']['accessorials'] = ['T'];
@@ -568,38 +613,13 @@ class XPOCompileResults extends XPO
             }
             return [];
         } catch (\Exception $exception) {
-            Log::info('Exception on compiling hold at terminal quotes for XPO ' . jsonEncode([$exception->getMessage(), $exception->getLine()]));
+            Log::info('Exception on compiling hold at terminal quotes for XPO '.jsonEncode([
+                    $exception->getMessage(), $exception->getLine()
+                ]));
             return [];
         }
 
     }
-
-    public function getAccessorials()
-    {
-        $accessorialsArray = [];
-        if ($this->isResidential) {
-            $accessorialsArray[] = 'R';
-        }
-        if ($this->isAlwaysLfg || $this->isLfgResidential) {
-            $accessorialsArray[] = 'L';
-        }
-        return $accessorialsArray;
-    }
-
-    /**
-     * @param $surchargeDetail
-     * @return void
-     */
-    public function getLiftgatePrice($surchargeDetail)
-    {
-        foreach ($surchargeDetail as $accessor) {
-            if ($accessor->SurchargeType == 'LIFTGATE_DELIVERY' && !empty($accessor->Amount->Amount)) {
-                $this->priceDetails['liftgate'] = $accessor->Amount->Amount;
-                $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $accessor->Amount->Amount;
-            }
-        }
-    }
-
 
     /**
      * @param $groups
@@ -608,13 +628,14 @@ class XPOCompileResults extends XPO
     public function sumServiceRatesForMultiSHip($groups)
     {
         $multiResp = [];
-        $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
+        $multiLabel = Constant::MULTI_IDENTIFIER.Constant::LTL_MULTI_LABEL;
 
         $cheapestRates = [];
         foreach ($groups as $locId => $services) {
             foreach ($services as $serviceType => $rates) {
                 $collectionOfRates = collect($rates);
-                $cheapest = $collectionOfRates->where('total_price', $collectionOfRates->min('total_price'))->values()->all();
+                $cheapest = $collectionOfRates->where('total_price',
+                    $collectionOfRates->min('total_price'))->values()->all();
                 $cheapestRates[$serviceType][$locId] = reset($cheapest);
             }
 
@@ -631,7 +652,8 @@ class XPOCompileResults extends XPO
             $accessorials = $rates[0]['accessorials'] ?? "";
             $description = $rates[0]['description'] ?? "";
             $ordWidgetDetails = call_user_func_array('array_merge', array_column($rates, 'order_widget_details'));
-            $multiResp[] = $this->getMultiRateArray($multiLabel . $suffix, $sumOfRates, $description, $accessorials, $ordWidgetDetails);
+            $multiResp[] = $this->getMultiRateArray($multiLabel.$suffix, $sumOfRates, $description, $accessorials,
+                $ordWidgetDetails);
         }
         return array_values($multiResp);
     }
@@ -655,99 +677,11 @@ class XPOCompileResults extends XPO
         return $multiResp;
     }
 
-    public static function sumQuoteTypes($array, $column, $toSumColumn)
+    public function singleShipmentRates($rates)
     {
-
-        $sum = collect(array_column($array, $column));
-        return $sum->sum($toSumColumn);
-
-
-    }
-
-
-    /**
-     * Check that the service needs to skipped
-     *
-     * @param $code
-     * @param $settings
-     *
-     * @return bool
-     */
-    public function skipService($code, $settings)
-    {
-        $skip = false;
-        switch ($code) {
-            case 'STD':
-                $skip = $settings['randl_standard_service'] != 1;
-                break;
-            case 'GSDS':
-                $skip = $settings['randl_guaranteed_pm'] != 1;
-                break;
-            case 'GSAM':
-                $skip = $settings['randl_guaranteed_am'] != 1;
-                break;
-            case 'GSHW':
-                $skip = $settings['randl_hourly_window'] != 1;
-                break;
-        }
-
-        return $skip;
-    }
-
-    /**
-     * Gets the Additional charges based on the type.
-     *
-     * @param $type
-     * @param $charges
-     *
-     * @return array|float|int
-     */
-    public function getAdditionalCharge($type, $charges)
-    {
-        $charge = array_filter($charges, function ($ar) use ($type) {
-            return ($ar->Type == $type && !empty($ar->Amount) && is_string($ar->Amount));
-        });
-
-        if (!empty($charge)) {
-            // Return the current element in an array
-            $charge = current($charge);
-
-            // Remove the dollar sign ($)
-            $charge = $this->currencyFilter($charge->Amount);
-        }
-
-        return $charge;
-    }
-
-    /**
-     * This function is responsible to filter the currency symbol, commas in the price string.
-     * Like if the price string is $1,457.05 then it will return us 1457.05
-     *
-     * @param $currency
-     *
-     * @return int|mixed
-     */
-    protected function currencyFilter($currency)
-    {
-        $filtered = 0;
-        if (!empty($currency)) {
-            $filtered = filter_var($currency, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
-        }
-
-        return $filtered;
-    }
-
-
-    /**
-     * @param $serviceDetail
-     * @return string
-     */
-    public function getDeliveryEstimates($serviceDetail)
-    {
-        $date = $serviceDetail->deliveryDate ?? null;
-        $days = $serviceDetail->totalTransitDays ?? null;
-        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
-
+        $collection = collect($rates);
+        $services = $collection->flatten(1);
+        return $services->values()->all();
     }
 
 

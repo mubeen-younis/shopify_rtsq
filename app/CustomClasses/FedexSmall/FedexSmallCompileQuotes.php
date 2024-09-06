@@ -56,8 +56,10 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
+        self::$largeCartItems = $items['large_cart_items'] ?? [];
         self::setHazardousFlag($locationInfo);
-        $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
+        $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'],
+            true) : [];
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::setIsEligibleForOneRate();
         $endPoint = self::$protocol . Endpoints::getFedexSmallEndpoint();
@@ -124,7 +126,9 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
         $requestData = self::setCutOffDetailsForSmall($itemsArr, $requestData);
         /*
          * For Smart post Request*/
-        $selectedServcies = self::getServicesArray(array('origin_country' => $requestData['senderCountry'], 'destination_country' => $requestData['receiverCountry']));
+        $selectedServcies = self::getServicesArray(array(
+            'origin_country' => $requestData['senderCountry'], 'destination_country' => $requestData['receiverCountry']
+        ));
 
         if ($requestData['senderCountry'] == 'US' && !empty($connectionSettings['hub_id']) && self::$shipmentWeight <= 70 && self::$girth <= 130 && isset($selectedServcies['SMART_POST'])) {
             if (!empty($connectionSettings['hub_id'])) {
@@ -146,250 +150,44 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
         if (!self::$packagingEnabled) {
             $requestData['packagesType'] = self::$packagingDisabledMode;
         }
+        
 
         return self::getRequestByTypes($requestData, $endPoint);
 
 
     }
 
-
     /**
-     * @param $items
-     * @param $locId
-     * @return array
+     * @param $locationInfo
+     * @return void
      */
-    public static function getLineItemsAndSetInsuranceDetails($items, $locId): array
+    public static function setHazardousFlag($locationInfo)
     {
-        if (self::isPackagingExist($locId)) {
-            return self::packagedItemsFrom3dBin($locId, $items);
+        if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == 1) {
+            self::$isHazardous = true;
         }
-        $lineItems = [];
-        self::$girth = 0;
-        self::$shipmentWeight = 0;
-        self::$insuredItems = [];
-        foreach ($items as $key => $item) {
-            $length = $item['length'] ?? 0;
-            $width = $item['width'] ?? 0;
-            $height = $item['height'] ?? 0;
-            $weight = $item['weight'] ?? 0;
-            $lineItems['ship_item_alone'][] = 0;
-            $lineItems['height'][] = strval($height);
-            $lineItems['width'][] = strval($width);
-            $lineItems['length'][] = strval($length);
-            $prodWeight = $weight * strval($item['quantity']);
-            $lineItems['weight'][] = $weight;
-            $lineItems['count'][] = strval($item['quantity']);
-            try {
-                $prodgrith = ($length + $width) * 2 + $height * 2 * $item['quantity'];
-            } catch (\Exception|\Throwable $exception) {
-                $prodgrith = 0;
-            }
-            self::$shipmentWeight += $prodWeight;
-            self::$girth += $prodgrith;
-            $lineItems['price'][] = $item['price'] > 0 ? $item['price'] / 100 : 0;
-            // Insurance Filter
-            if ($item['insurance'] == 1) {
-                self::$insuranceEnabled = true;
-                self::$insuredItems['is_insurance_active'][] = 1;
-                self::$insuredItems['insured_price'][] = strval($item['price']) / 100;
-            } else {
-                self::$insuredItems['is_insurance_active'][] = 0;
-                self::$insuredItems['insured_price'][] = 0;
-            }
-        }
-        return $lineItems;
-
-    }
-
-
-    /**
-     * @param $locId
-     * @return bool
-     */
-    public static function isPackagingExist($locId): bool
-    {
-        if (self::$packagingEnabled && (isset(self::$itemsPackaging[$locId]['boxes']) && !blank(self::$itemsPackaging[$locId]['boxes']))) {
-            return true;
-        }
-        return false;
-    }
-
-
-    /**
-     * @param $locId
-     * @param $items
-     * @return array
-     */
-    public static function packagedItemsFrom3dBin($locId, $items): array
-    {
-        $packedItemsInBoxes = [];
-        foreach (self::$itemsPackaging[$locId]['boxes'] as $box) {
-            self::$insuranceEnabled = false;
-            $boxDetail = $box['bin_data'];
-            $packedItemsInBoxes['ship_item_alone'][] = 1;
-            $packedItemsInBoxes['height'][] = $boxDetail['h'] ?? '';
-            $packedItemsInBoxes['width'][] = $boxDetail['w'] ?? '';
-            $packedItemsInBoxes['length'][] = $boxDetail['d'] ?? '';
-            $packedItemsInBoxes['weight'][] = $boxDetail['comulative_weight'] ?? '';
-            $packedItemsInBoxes['count'][] = 1;
-            $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
-            $packedItemsInBoxes['price'][] = $totalLineItemPriceInBox;
-            if (self::$insuranceEnabled) {
-                self::$insuredItems['is_insurance_active'][] = 1;
-                self::$insuredItems['insured_price'][] = $totalLineItemPriceInBox > 0 ? $totalLineItemPriceInBox / 100 : 0;
-            } else {
-                self::$insuredItems['is_insurance_active'][] = 0;
-                self::$insuredItems['insured_price'][] = 0;
-            }
-
-        }
-        return $packedItemsInBoxes;
-    }
-
-
-    /**
-     * @param $items
-     * @param $boxes
-     * @return array
-     */
-    public static function getFedexOneRatePackages($items, $boxes): array
-    {
-        $packedItemsInBoxes = [];
-        $boxCode = "";
-        foreach ($boxes['boxes'] as $box) {
-            $boxDetail = $box['bin_data'];
-            $boxCode = BoxesType::getBoxCode($boxDetail['id']);
-            $packedItemsInBoxes[$boxDetail['id']] = array(
-                'ship_item_alone' => '1',
-                'height' => $boxDetail['h'] ?? '',
-                'width' => $boxDetail['w'] ?? '',
-                'length' => $boxDetail['d'] ?? '',
-                'weight' => $boxDetail['comulative_weight'] ?? '',
-                'count' => '1',
-            );
-        }
-        $packageAndType['packages'] = $packedItemsInBoxes;
-        $packageAndType['type'] = $boxCode;
-        return $packageAndType;
+        self::$isHazardous = false;
     }
 
     /**
-     * @param $box
-     * @param $items
-     * @return int|mixed
+     * @return void|null
      */
-    public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
+    public static function setIsEligibleForOneRate()
     {
-        $sum = 0;
-        $items = collect($items);
-        $packedItems = $box['items'];
-        foreach ($packedItems as $packedItem) {
-            $itemDetail = $items->where('id', $packedItem['id'])->first();
-            if (isset($itemDetail['price'])) {
-                $sum += $itemDetail['price'];
-            }
-            if (isset($itemDetail['insurance']) && $itemDetail['insurance'] == 1) {
-                self::$insuranceEnabled = true;
-            }
+        $oneRateServices = self::$quoteSettings['services']['one_rate'] ?? [];
+        if (blank($oneRateServices)) {
+            self::$isEligibleForOneRate = false;
+            return null;
         }
-        return $sum;
-    }
-
-
-    /**
-     * @param $originDestination
-     * @return array|mixed
-     */
-    public static function getServicesArray($originDestination)
-    {
-        $activeServices = ($originDestination['origin_country'] == $originDestination['destination_country']) ? (!empty(self::$quoteSettings['services']['domestic']) ? self::$quoteSettings['services']['domestic'] : []) : (!empty(self::$quoteSettings['services']['international']) ? self::$quoteSettings['services']['international'] : []);
-        return $activeServices;
-    }
-
-
-    /**
-     * @param $request
-     * @param $endPoint
-     * @return array
-     */
-    public static function getRequestByTypes($request, $endPoint): array
-    {
-        $requests = [];
-        if (self::isStandardServiceEnabled()) {
-            $requests['normal'] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestByType($request, 'normal'), []);
+        $oneRateActiveServices = Arr::where($oneRateServices, function ($value, $key) {
+            return $value == true;
+        });
+        $oneRateActiveServices = array_keys($oneRateActiveServices);
+        if (!blank($oneRateActiveServices)) {
+            self::$isEligibleForOneRate = true;
+        } else {
+            self::$isEligibleForOneRate = false;
         }
-
-        // Build the one rate request
-        if (!empty($request['rate_type']['one_rate_pricing'])) {
-            $requests['one_rate'] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestByType($request, 'one_rate'), []);
-        }
-
-        $residential = self::$isResidential ? 'Y' : (self::$isAutoResidential ? 'Y' : 'N');
-        if ($residential == 'Y') {
-            $premiumHDServices = ['date_certain' => 'HOME_DELIVERY_DATE_CERTAIN', 'evening' => 'HOME_DELIVERY_EVENING', 'appointment' => 'HOME_DELIVERY_APPOINTMENT'];
-            foreach ($premiumHDServices as $type => $premiumHDService) {
-                if (isset(self::$quoteSettings['services']['domestic'][$premiumHDService]) && self::$quoteSettings['services']['domestic'][$premiumHDService] == true) {
-                    $requests[$type] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestByType($request, $type), []);
-                }
-            }
-        }
-
-        // If smart post is enabled than create a new request for other domestic services
-        if (isset(self::$quoteSettings['services']['domestic']['SMART_POST']) && self::$quoteSettings['services']['domestic']['SMART_POST'] == true) {
-            $requests['smart_post'] = ProvidersHelperTrait::getRequestArray($endPoint, self::getFilteredRequestByType($request, 'smart_post'), []);
-        }
-        return $requests;
-    }
-
-
-    /**
-     * @param $requestData
-     * @param $type
-     * @return array|mixed
-     */
-    public static function getFilteredRequestByType($requestData, $type)
-    {
-        switch ($type) {
-            case 'normal':
-                $requestData = Arr::except($requestData, ['rate_type', 'one_rate_packages', 'one_rate_package_type', 'smartPOST']);
-                break;
-            case 'one_rate':
-                unset($requestData['rate_type']['weight_based_pricing']);
-                unset($requestData['smartPOST']);
-                break;
-            case 'smart_post':
-                $requestData = Arr::except($requestData, ['rate_type', 'one_rate_packages', 'one_rate_package_type']);
-                break;
-            default:
-                // for home delivery special services − Premium services
-                $requestData = Arr::except($requestData, ['rate_type', 'one_rate_packages', 'one_rate_package_type', 'smartPOST']);
-                $requestData['isHomeDeliveryPremiumService'] = 1;
-                $requestData['homeDeliveryPremiumType'] = strtoupper($type); // We need to pass it in upper case
-                break;
-        }
-        return $requestData;
-    }
-
-    /**
-     * @param $country
-     * @return string
-     */
-    public static function getCountryCode($country): string
-    {
-        $country = strtolower($country);
-        switch ($country) {
-            case 'usa':
-                $countryCode = 'US';
-                break;
-            case 'canada':
-            case 'can':
-                $countryCode = 'CA';
-                break;
-            default:
-                $countryCode = strtoupper($country);
-                break;
-        }
-        return $countryCode;
     }
 
     /**
@@ -422,6 +220,201 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
         return $stateCode;
     }
 
+    /**
+     * @param $items
+     * @param $locId
+     * @return array
+     */
+    public static function getLineItemsAndSetInsuranceDetails($items, $locId): array
+    {
+        if (self::isPackagingExist($locId)) {
+            return self::packagedItemsFrom3dBin($locId, $items);
+        }
+
+        //Overriding with large cart items
+        if (!empty(self::$largeCartItems)) {
+            $items = self::$largeCartItems;
+        }
+
+        $lineItems = [];
+        self::$girth = 0;
+        self::$shipmentWeight = 0;
+        self::$insuredItems = [];
+        foreach ($items as $key => $item) {
+            $length = $item['length'] ?? 0;
+            $width = $item['width'] ?? 0;
+            $height = $item['height'] ?? 0;
+            $weight = $item['weight'] ?? 0;
+            $lineItems['ship_item_alone'][] = $item['ship_item_alone'] ?? 0;
+            $lineItems['height'][] = strval($height);
+            $lineItems['width'][] = strval($width);
+            $lineItems['length'][] = strval($length);
+            $prodWeight = $weight * strval($item['quantity']);
+            $lineItems['weight'][] = $weight;
+            $lineItems['count'][] = strval($item['quantity']);
+            try {
+                $prodgrith = ($length + $width) * 2 + $height * 2 * $item['quantity'];
+            } catch (\Exception|\Throwable $exception) {
+                $prodgrith = 0;
+            }
+            self::$shipmentWeight += $prodWeight;
+            self::$girth += $prodgrith;
+            $lineItems['price'][] = $item['price'] ?? 0;
+            // Insurance Filter
+            if ($item['insurance'] == 1) {
+                self::$insuranceEnabled = true;
+                self::$insuredItems['is_insurance_active'][] = 1;
+                self::$insuredItems['insured_price'][] = $item['price'] ?? 0;
+            } else {
+                self::$insuredItems['is_insurance_active'][] = 0;
+                self::$insuredItems['insured_price'][] = 0;
+            }
+        }
+        return $lineItems;
+
+    }
+
+    /**
+     * @param $locId
+     * @return bool
+     */
+    public static function isPackagingExist($locId): bool
+    {
+        if (self::$packagingEnabled && (isset(self::$itemsPackaging[$locId]['boxes']) && !blank(self::$itemsPackaging[$locId]['boxes']))) {
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * @param $locId
+     * @param $items
+     * @return array
+     */
+    public static function packagedItemsFrom3dBin($locId, $items): array
+    {
+        $packedItemsInBoxes = [];
+        foreach (self::$itemsPackaging[$locId]['boxes'] as $box) {
+            self::$insuranceEnabled = false;
+            $boxDetail = $box['bin_data'];
+            $packedItemsInBoxes['ship_item_alone'][] = 1;
+            $packedItemsInBoxes['height'][] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes['width'][] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes['length'][] = $boxDetail['d'] ?? '';
+            $packedItemsInBoxes['weight'][] = $boxDetail['comulative_weight'] ?? '';
+            $packedItemsInBoxes['count'][] = 1;
+            $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+            $packedItemsInBoxes['price'][] = $totalLineItemPriceInBox;
+            if (self::$insuranceEnabled) {
+                self::$insuredItems['is_insurance_active'][] = 1;
+                self::$insuredItems['insured_price'][] = $totalLineItemPriceInBox > 0 ? $totalLineItemPriceInBox / 100 : 0;
+            } else {
+                self::$insuredItems['is_insurance_active'][] = 0;
+                self::$insuredItems['insured_price'][] = 0;
+            }
+
+        }
+        return $packedItemsInBoxes;
+    }
+
+    /**
+     * @param $box
+     * @param $items
+     * @return int|mixed
+     */
+    public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
+    {
+        $sum = 0;
+        $items = collect($items);
+        $packedItems = $box['items'];
+        foreach ($packedItems as $packedItem) {
+            $itemDetail = $items->where('id', $packedItem['id'])->first();
+            if (isset($itemDetail['price'])) {
+                $sum += $itemDetail['price'];
+            }
+            if (isset($itemDetail['insurance']) && $itemDetail['insurance'] == 1) {
+                self::$insuranceEnabled = true;
+            }
+        }
+        return $sum;
+    }
+
+    /**
+     * @param $originDestination
+     * @return array|mixed
+     */
+    public static function getServicesArray($originDestination)
+    {
+        $activeServices = ($originDestination['origin_country'] == $originDestination['destination_country']) ? (!empty(self::$quoteSettings['services']['domestic']) ? self::$quoteSettings['services']['domestic'] : []) : (!empty(self::$quoteSettings['services']['international']) ? self::$quoteSettings['services']['international'] : []);
+        return $activeServices;
+    }
+
+    /**
+     * @param $items
+     * @param $boxes
+     * @return array
+     */
+    public static function getFedexOneRatePackages($items, $boxes): array
+    {
+        $packedItemsInBoxes = [];
+        $boxCode = "";
+        foreach ($boxes['boxes'] as $box) {
+            $boxDetail = $box['bin_data'];
+            $boxCode = BoxesType::getBoxCode($boxDetail['id']);
+            $packedItemsInBoxes[$boxDetail['id']] = array(
+                'ship_item_alone' => '1',
+                'height' => $boxDetail['h'] ?? '',
+                'width' => $boxDetail['w'] ?? '',
+                'length' => $boxDetail['d'] ?? '',
+                'weight' => $boxDetail['comulative_weight'] ?? '',
+                'count' => '1',
+            );
+        }
+        $packageAndType['packages'] = $packedItemsInBoxes;
+        $packageAndType['type'] = $boxCode;
+        return $packageAndType;
+    }
+
+    /**
+     * @param $request
+     * @param $endPoint
+     * @return array
+     */
+    public static function getRequestByTypes($request, $endPoint): array
+    {
+        $requests = [];
+        if (self::isStandardServiceEnabled()) {
+            $requests['normal'] = ProvidersHelperTrait::getRequestArray($endPoint,
+                self::getFilteredRequestByType($request, 'normal'), []);
+        }
+
+        // Build the one rate request
+        if (!empty($request['rate_type']['one_rate_pricing'])) {
+            $requests['one_rate'] = ProvidersHelperTrait::getRequestArray($endPoint,
+                self::getFilteredRequestByType($request, 'one_rate'), []);
+        }
+
+        $residential = self::$isResidential ? 'Y' : (self::$isAutoResidential ? 'Y' : 'N');
+        if ($residential == 'Y') {
+            $premiumHDServices = [
+                'date_certain' => 'HOME_DELIVERY_DATE_CERTAIN', 'evening' => 'HOME_DELIVERY_EVENING',
+                'appointment' => 'HOME_DELIVERY_APPOINTMENT'
+            ];
+            foreach ($premiumHDServices as $type => $premiumHDService) {
+                if (isset(self::$quoteSettings['services']['domestic'][$premiumHDService]) && self::$quoteSettings['services']['domestic'][$premiumHDService] == true) {
+                    $requests[$type] = ProvidersHelperTrait::getRequestArray($endPoint,
+                        self::getFilteredRequestByType($request, $type), []);
+                }
+            }
+        }
+
+        // If smart post is enabled than create a new request for other domestic services
+        if (isset(self::$quoteSettings['services']['domestic']['SMART_POST']) && self::$quoteSettings['services']['domestic']['SMART_POST'] == true) {
+            $requests['smart_post'] = ProvidersHelperTrait::getRequestArray($endPoint,
+                self::getFilteredRequestByType($request, 'smart_post'), []);
+        }
+        return $requests;
+    }
 
     /**
      * @return bool
@@ -431,7 +424,9 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
         $isEnabled = false;
         $serviceArray = self::$quoteSettings['services'] ?? [];
         if (!empty($serviceArray)) {
-            $specialServices = ['HOME_DELIVERY_DATE_CERTAIN', 'HOME_DELIVERY_EVENING', 'HOME_DELIVERY_APPOINTMENT', 'SMART_POST'];
+            $specialServices = [
+                'HOME_DELIVERY_DATE_CERTAIN', 'HOME_DELIVERY_EVENING', 'HOME_DELIVERY_APPOINTMENT', 'SMART_POST'
+            ];
             $activeDomServices = ProvidersHelperTrait::getEnabledServices($serviceArray['domestic']);
             if (count(array_diff($activeDomServices, $specialServices)) > 0) {
                 $isEnabled = true;
@@ -444,39 +439,56 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
         return $isEnabled;
     }
 
-
     /**
-     * @param $locationInfo
-     * @return void
+     * @param $requestData
+     * @param $type
+     * @return array|mixed
      */
-    public static function setHazardousFlag($locationInfo)
+    public static function getFilteredRequestByType($requestData, $type)
     {
-        if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == 1) {
-            self::$isHazardous = true;
+        switch ($type) {
+            case 'normal':
+                $requestData = Arr::except($requestData,
+                    ['rate_type', 'one_rate_packages', 'one_rate_package_type', 'smartPOST']);
+                break;
+            case 'one_rate':
+                unset($requestData['rate_type']['weight_based_pricing']);
+                unset($requestData['smartPOST']);
+                break;
+            case 'smart_post':
+                $requestData = Arr::except($requestData, ['rate_type', 'one_rate_packages', 'one_rate_package_type']);
+                break;
+            default:
+                // for home delivery special services − Premium services
+                $requestData = Arr::except($requestData,
+                    ['rate_type', 'one_rate_packages', 'one_rate_package_type', 'smartPOST']);
+                $requestData['isHomeDeliveryPremiumService'] = 1;
+                $requestData['homeDeliveryPremiumType'] = strtoupper($type); // We need to pass it in upper case
+                break;
         }
-        self::$isHazardous = false;
+        return $requestData;
     }
 
-
     /**
-     * @return void|null
+     * @param $country
+     * @return string
      */
-    public static function setIsEligibleForOneRate()
+    public static function getCountryCode($country): string
     {
-        $oneRateServices = self::$quoteSettings['services']['one_rate'] ?? [];
-        if (blank($oneRateServices)) {
-            self::$isEligibleForOneRate = false;
-            return null;
+        $country = strtolower($country);
+        switch ($country) {
+            case 'usa':
+                $countryCode = 'US';
+                break;
+            case 'canada':
+            case 'can':
+                $countryCode = 'CA';
+                break;
+            default:
+                $countryCode = strtoupper($country);
+                break;
         }
-        $oneRateActiveServices = Arr::where($oneRateServices, function ($value, $key) {
-            return $value == true;
-        });
-        $oneRateActiveServices = array_keys($oneRateActiveServices);
-        if (!blank($oneRateActiveServices)) {
-            self::$isEligibleForOneRate = true;
-        } else {
-            self::$isEligibleForOneRate = false;
-        }
+        return $countryCode;
     }
 
 }

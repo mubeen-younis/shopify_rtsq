@@ -7,7 +7,6 @@ use App\Constants\Constant;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\QuoteSettings;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -75,7 +74,7 @@ class PolarisCompileResults extends Polaris
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception $exception) {
-            Log::info('Exception on compiling Polaris Ltl Rates ' . jsonEncode($exception->getTrace()));
+            Log::info('Exception on compiling Polaris Ltl Rates '.jsonEncode($exception->getTrace()));
             return [];
         }
     }
@@ -88,7 +87,7 @@ class PolarisCompileResults extends Polaris
      */
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
-        Log::info('Polaris Rates Response: Provider Id : ' . $providerId . ' Response : ' . jsonEncode($originsRatesresponse));
+        Log::info('Polaris Rates Response: Provider Id : '.$providerId.' Response : '.jsonEncode($originsRatesresponse));
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
@@ -100,13 +99,12 @@ class PolarisCompileResults extends Polaris
 
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
-        $this->isAlwaysLfg = ($this->quoteSettings['always_quote_lift_gate_delivery']) ?
-            true : false;
+        $this->isAlwaysLfg = (bool) $this->quoteSettings['always_quote_lift_gate_delivery'];
 
-        $this->isLfgResidential = ($this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
+        $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
 
         // Checking if liftgate as an option is enabled
-        $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery']) ? true : false;
+        $this->lfgAsOptionEnable = (bool) $this->quoteSettings['offer_lift_gate_delivery'];
         $this->holdAtTerminal = $this->quoteSettings['hold_at_terminal'] ?? false;
         $this->insideDeliveryAsOption = $this->quoteSettings['inside_delivery_as_option'] ?? false;
 
@@ -117,7 +115,7 @@ class PolarisCompileResults extends Polaris
 
 
         foreach ($originsRatesresponse as $locId => $xmlResponse) {
-            Log::info('Polaris Rates Response : Provider ' . $providerId . ' Response ' . $xmlResponse);
+            Log::info('Polaris Rates Response : Provider '.$providerId.' Response '.$xmlResponse);
 
             $xmlResponse = jsonDecode($xmlResponse);
 
@@ -128,7 +126,7 @@ class PolarisCompileResults extends Polaris
                 return [];
             }
 
-            $this->lfgStatus = isset($xmlResponse->liftGateStatus) && $xmlResponse->liftGateStatus == "l" ? True : false;
+            $this->lfgStatus = isset($xmlResponse->liftGateStatus) && $xmlResponse->liftGateStatus == "l" ? true : false;
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
             $this->orderWidgetDetails[$locId] = $originAndItems;
             $ratesResponse = [];
@@ -155,20 +153,10 @@ class PolarisCompileResults extends Polaris
             $this->rates = $this->singleShipmentRates($serviceArr);
         }
 
-        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl', $this->isMultiShipment);
+        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl',
+            $this->isMultiShipment);
         return $this->rates;
 
-    }
-
-    /**
-     * @param $rates
-     * @return array
-     */
-    public function singleShipmentRates($rates)
-    {
-        $collection = collect($rates);
-        $services = $collection->flatten(1);
-        return $services->values()->all();
     }
 
     /**
@@ -230,17 +218,20 @@ class PolarisCompileResults extends Polaris
                     $insidePrice = $this->isAlwaysLfg ? $insidePrice + $liftgate : ($this->isLfgResidential ? $insidePrice + $liftgate : $insidePrice);
                 }
                 //-----------------//
-                $serviceArr['insideDel'][$index] = $this->getInsideDeliveryAsOption($insidePrice, $serviceType, $locId, $originAndItems);
+                $serviceArr['insideDel'][$index] = $this->getInsideDeliveryAsOption($insidePrice, $serviceType, $locId,
+                    $originAndItems);
             }
 
             /* Liftgate
              * Checking if Liftgate as an option selected
             * */
             if ($this->lfgAsOptionEnable) {
-                $serviceArr['liftgate'][$index] = $this->getLiftgateAsOption($priceWithLfg, $serviceType, $locId, $originAndItems);
+                $serviceArr['liftgate'][$index] = $this->getLiftgateAsOption($priceWithLfg, $serviceType, $locId,
+                    $originAndItems);
 
                 if ($this->insideDeliveryAsOption && !empty($insideDeliveryCharge)) {
-                    $serviceArr['insideDelWithLfg'][$index] = $this->getInsideDeliveryAndLfgAsOption($price, $serviceType, $locId, $originAndItems);
+                    $serviceArr['insideDelWithLfg'][$index] = $this->getInsideDeliveryAndLfgAsOption($price,
+                        $serviceType, $locId, $originAndItems);
                 }
 
             }
@@ -249,207 +240,6 @@ class PolarisCompileResults extends Polaris
         }
 
         return $serviceArr;
-    }
-
-
-    /**
-     * @param $serviceArr
-     * @param $locId
-     * @param $originAndItems
-     * @return mixed
-     */
-    public function addtionalOptionsCheckoutWithOrd($serviceArr, $locId, $originAndItems)
-    {
-        // For Order Widget
-        $ordWid['order_widget_details'][$locId] = $originAndItems;
-        $ordWid['order_widget_details'][$locId]['service'] = $serviceArr;
-        return $ordWid['order_widget_details'];
-
-    }
-
-
-    /**
-     * @param $price
-     * @param $serviceType
-     * @param $locId
-     * @param $originAndItems
-     * @return array
-     */
-    public function getNormalRates($price, $serviceType, $locId, $originAndItems)
-    {
-        $serviceArr['normal'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'nrm', $this->currency);
-        $serviceArr['normal']['total_price'] = $this->addHandlingFee($serviceArr['normal']['total_price'], $this->quoteSettings['handling_fee']);
-        $suffix = $this->isLfgResidential ? ' (R|L)' : ($this->isAutoResidential ? ' (R)' : '');
-
-        $serviceArr['normal']['service_name'] = $serviceArr['normal']['service_name'] . $suffix;
-        $serviceArr['normal']['description'] = $this->isAutoResidential ?
-            ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
-
-        $serviceArr['normal']['accessorials'] = $this->getAccessorials();
-        $serviceArr['normal']['scac'] = $serviceType;
-        $serviceArr['normal']['suffix'] = $suffix;
-        $serviceArr['normal']['transit'] = $this->isAutoResidential ? $this->transit . $suffix : $this->transit;
-        // For Order Widget
-        $serviceArr['normal']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['normal'], $locId, $originAndItems);
-
-        return $serviceArr['normal'];
-    }
-
-    /**
-     * @param $price
-     * @param $serviceType
-     * @param $locId
-     * @param $originAndItems
-     * @return array
-     */
-    public function getInsideDeliveryAsOption($price, $serviceType, $locId, $originAndItems)
-    {
-        $serviceArr['insideDel'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'ID', $this->currency);
-        $serviceArr['insideDel']['total_price'] = $this->addHandlingFee($serviceArr['insideDel']['total_price'], $this->quoteSettings['handling_fee']);
-        $suffix = $this->isAutoResidential ? ' (R|I)' : ' (I)';
-        if ($serviceArr['insideDel']['service_name'] != Constant::FREE_SHIPPING) {
-            $serviceArr['insideDel']['service_name'] = $serviceArr['insideDel']['service_name'] . $suffix;
-        }
-        $serviceArr['insideDel']['description'] = $this->isAutoResidential ? ' with residential and inside delivery' : 'with inside delivery';
-        $serviceArr['insideDel']['accessorials'] = $this->isResidential ? ['R', 'I'] : ['I'];
-
-        // Adding this if in case always lfg is enabled or the liftgate to be added in case of address residential
-        if (!$this->lfgAsOptionEnable && ($this->isAlwaysLfg || $this->isLfgResidential)) {
-            $serviceArr['insideDel']['accessorials'][] = 'L';
-        }
-
-        $serviceArr['insideDel']['scac'] = $serviceType;
-        $serviceArr['insideDel']['suffix'] = $suffix;
-        $serviceArr['insideDel']['transit'] = $this->isAutoResidential ? $this->transit . ' (R|I)' : $this->transit . ' (I)';
-
-        // For Order Widget
-        $serviceArr['insideDel']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['insideDel'], $locId, $originAndItems);
-
-        return $serviceArr['insideDel'];
-    }
-
-    /**
-     * @param $price
-     * @param $serviceType
-     * @param $locId
-     * @param $originAndItems
-     * @return array
-     */
-    public function getInsideDeliveryAndLfgAsOption($price, $serviceType, $locId, $originAndItems)
-    {
-        $serviceArr['insideDelWithLfg'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'ID', $this->currency);
-        $serviceArr['insideDelWithLfg']['total_price'] = $this->addHandlingFee($serviceArr['insideDelWithLfg']['total_price'], $this->quoteSettings['handling_fee']);
-        $suffix = $this->isAutoResidential ? ' (R|L|I)' : ' (L|I)';
-        if ($serviceArr['insideDelWithLfg']['service_name'] != Constant::FREE_SHIPPING) {
-            $serviceArr['insideDelWithLfg']['service_name'] = $serviceArr['insideDelWithLfg']['service_name'] . $suffix;
-        }
-        $serviceArr['insideDelWithLfg']['description'] = $this->isAutoResidential ? ' with residential,liftgate and inside delivery' : ' with liftgate and inside delivery';
-        $serviceArr['insideDelWithLfg']['accessorials'] = $this->isResidential ? ['R', 'L', 'I'] : ['L', 'I'];
-        $serviceArr['insideDelWithLfg']['scac'] = $serviceType;
-        $serviceArr['insideDelWithLfg']['suffix'] = $suffix;
-        $serviceArr['insideDelWithLfg']['transit'] = $this->isAutoResidential ? $this->transit . ' (R|L|I)' : $this->transit . ' (L|I)';
-
-        // For Order Widget
-        $serviceArr['insideDelWithLfg']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['insideDelWithLfg'], $locId, $originAndItems);
-
-        return $serviceArr['insideDelWithLfg'];
-    }
-
-
-    /**
-     * @param $price
-     * @param $serviceType
-     * @param $locId
-     * @param $originAndItems
-     * @return array
-     */
-    public function getLiftgateAsOption($price, $serviceType, $locId, $originAndItems)
-    {
-        $serviceArr['liftgate'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'lfg', $this->currency);
-        $serviceArr['liftgate']['total_price'] = $this->addHandlingFee($serviceArr['liftgate']['total_price'], $this->quoteSettings['handling_fee']);
-        $suffix = $this->isAutoResidential ? ' (R|L)' : ' (L)';
-        if ($serviceArr['liftgate']['service_name'] != Constant::FREE_SHIPPING) {
-            $serviceArr['liftgate']['service_name'] = $serviceArr['liftgate']['service_name'] . $suffix;
-        }
-        $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
-        $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
-        $serviceArr['liftgate']['scac'] = $serviceType;
-        $serviceArr['liftgate']['suffix'] = $suffix;
-        $serviceArr['liftgate']['transit'] = $this->isAutoResidential ? $this->transit . ' (R|L)' : $this->transit . ' (L)';
-        // For Order Widget
-        $serviceArr['liftgate']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['liftgate'], $locId, $originAndItems);
-        return $serviceArr['liftgate'];
-    }
-
-
-    /**
-     * @return array
-     */
-    public function getAccessorials()
-    {
-        $accessorialsArray = [];
-        if ($this->isResidential) {
-            $accessorialsArray[] = 'R';
-        }
-        if ($this->isAlwaysLfg || $this->isLfgResidential) {
-            $accessorialsArray[] = 'L';
-        }
-        return $accessorialsArray;
-    }
-
-
-    /**
-     * @param $groups
-     * @return array
-     */
-    public function sumServiceRatesForMultiSHip($groups)
-    {
-        $multiResp = [];
-        $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
-
-        $cheapestRates = [];
-        foreach ($groups as $locId => $services) {
-            foreach ($services as $serviceType => $rates) {
-                $collectionOfRates = collect($rates);
-                $cheapest = $collectionOfRates->where('total_price', $collectionOfRates->min('total_price'))->values()->all();
-                $cheapestRates[$serviceType][$locId] = reset($cheapest);
-            }
-
-        }
-
-        if (blank($cheapestRates)) {
-            return [];
-        }
-
-        foreach ($cheapestRates as $rates) {
-            $rates = array_values($rates);
-            $sumOfRates = collect($rates)->sum('total_price');
-            $suffix = $rates[0]['suffix'] ?? "";
-            $accessorials = $rates[0]['accessorials'] ?? "";
-            $description = $rates[0]['description'] ?? "";
-            $ordWidgetDetails = call_user_func_array('array_merge', array_column($rates, 'order_widget_details'));
-            $multiResp[] = $this->getMultiRateArray($multiLabel . $suffix, $sumOfRates, $description, $accessorials, $ordWidgetDetails);
-        }
-        return array_values($multiResp);
-    }
-
-    /**
-     * @param $serviceName
-     * @param $price
-     * @param $description
-     * @param $accessorials
-     * @param $orderWidget
-     * @return array
-     */
-    public function getMultiRateArray($serviceName, $price, $description, $accessorials, $orderWidget)
-    {
-        $multiResp = $this->getServiceArray($serviceName, '', $price, 1, 'ms', $this->currency);
-        $multiResp['service_name'] = $serviceName;
-        $multiResp['total_price'] = $price;
-        $multiResp['description'] = $description;
-        $multiResp['accessorials'] = $accessorials;
-        $multiResp['order_widget_details'] = $orderWidget;
-        return $multiResp;
     }
 
     /**
@@ -496,6 +286,238 @@ class PolarisCompileResults extends Polaris
     }
 
     /**
+     * @param $serviceDetail
+     * @return string
+     */
+    public function getDeliveryEstimates($serviceDetail): string
+    {
+        $date = $serviceDetail->Delivery_Date ?? null;
+        $days = $serviceDetail->totalTransitTimeInDays ?? null;
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
+
+    }
+
+    /**
+     * @param $price
+     * @param $serviceType
+     * @param $locId
+     * @param $originAndItems
+     * @return array
+     */
+    public function getNormalRates($price, $serviceType, $locId, $originAndItems)
+    {
+        $serviceArr['normal'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'nrm', $this->currency);
+        $serviceArr['normal']['total_price'] = $this->addHandlingFee($serviceArr['normal']['total_price'],
+            $this->quoteSettings['handling_fee']);
+        $suffix = $this->isLfgResidential ? ' (R|L)' : ($this->isAutoResidential ? ' (R)' : '');
+
+        $serviceArr['normal']['service_name'] = $serviceArr['normal']['service_name'].$suffix;
+        $serviceArr['normal']['description'] = $this->isAutoResidential ?
+            ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
+
+        $serviceArr['normal']['accessorials'] = $this->getAccessorials();
+        $serviceArr['normal']['scac'] = $serviceType;
+        $serviceArr['normal']['suffix'] = $suffix;
+        $serviceArr['normal']['transit'] = $this->isAutoResidential ? $this->transit.$suffix : $this->transit;
+        // For Order Widget
+        $serviceArr['normal']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['normal'],
+            $locId, $originAndItems);
+
+        return $serviceArr['normal'];
+    }
+
+    /**
+     * @return array
+     */
+    public function getAccessorials()
+    {
+        $accessorialsArray = [];
+        if ($this->isResidential) {
+            $accessorialsArray[] = 'R';
+        }
+        if ($this->isAlwaysLfg || $this->isLfgResidential) {
+            $accessorialsArray[] = 'L';
+        }
+        return $accessorialsArray;
+    }
+
+    /**
+     * @param $serviceArr
+     * @param $locId
+     * @param $originAndItems
+     * @return mixed
+     */
+    public function addtionalOptionsCheckoutWithOrd($serviceArr, $locId, $originAndItems)
+    {
+        // For Order Widget
+        $ordWid['order_widget_details'][$locId] = $originAndItems;
+        $ordWid['order_widget_details'][$locId]['service'] = $serviceArr;
+        return $ordWid['order_widget_details'];
+
+    }
+
+    /**
+     * @param $price
+     * @param $serviceType
+     * @param $locId
+     * @param $originAndItems
+     * @return array
+     */
+    public function getInsideDeliveryAsOption($price, $serviceType, $locId, $originAndItems)
+    {
+        $serviceArr['insideDel'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'ID',
+            $this->currency);
+        $serviceArr['insideDel']['total_price'] = $this->addHandlingFee($serviceArr['insideDel']['total_price'],
+            $this->quoteSettings['handling_fee']);
+        $suffix = $this->isAutoResidential ? ' (R|I)' : ' (I)';
+        if ($serviceArr['insideDel']['service_name'] != Constant::FREE_SHIPPING) {
+            $serviceArr['insideDel']['service_name'] = $serviceArr['insideDel']['service_name'].$suffix;
+        }
+        $serviceArr['insideDel']['description'] = $this->isAutoResidential ? ' with residential and inside delivery' : 'with inside delivery';
+        $serviceArr['insideDel']['accessorials'] = $this->isResidential ? ['R', 'I'] : ['I'];
+
+        // Adding this if in case always lfg is enabled or the liftgate to be added in case of address residential
+        if (!$this->lfgAsOptionEnable && ($this->isAlwaysLfg || $this->isLfgResidential)) {
+            $serviceArr['insideDel']['accessorials'][] = 'L';
+        }
+
+        $serviceArr['insideDel']['scac'] = $serviceType;
+        $serviceArr['insideDel']['suffix'] = $suffix;
+        $serviceArr['insideDel']['transit'] = $this->isAutoResidential ? $this->transit.' (R|I)' : $this->transit.' (I)';
+
+        // For Order Widget
+        $serviceArr['insideDel']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['insideDel'],
+            $locId, $originAndItems);
+
+        return $serviceArr['insideDel'];
+    }
+
+    /**
+     * @param $price
+     * @param $serviceType
+     * @param $locId
+     * @param $originAndItems
+     * @return array
+     */
+    public function getLiftgateAsOption($price, $serviceType, $locId, $originAndItems)
+    {
+        $serviceArr['liftgate'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'lfg',
+            $this->currency);
+        $serviceArr['liftgate']['total_price'] = $this->addHandlingFee($serviceArr['liftgate']['total_price'],
+            $this->quoteSettings['handling_fee']);
+        $suffix = $this->isAutoResidential ? ' (R|L)' : ' (L)';
+        if ($serviceArr['liftgate']['service_name'] != Constant::FREE_SHIPPING) {
+            $serviceArr['liftgate']['service_name'] = $serviceArr['liftgate']['service_name'].$suffix;
+        }
+        $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
+        $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
+        $serviceArr['liftgate']['scac'] = $serviceType;
+        $serviceArr['liftgate']['suffix'] = $suffix;
+        $serviceArr['liftgate']['transit'] = $this->isAutoResidential ? $this->transit.' (R|L)' : $this->transit.' (L)';
+        // For Order Widget
+        $serviceArr['liftgate']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['liftgate'],
+            $locId, $originAndItems);
+        return $serviceArr['liftgate'];
+    }
+
+    /**
+     * @param $price
+     * @param $serviceType
+     * @param $locId
+     * @param $originAndItems
+     * @return array
+     */
+    public function getInsideDeliveryAndLfgAsOption($price, $serviceType, $locId, $originAndItems)
+    {
+        $serviceArr['insideDelWithLfg'] = $this->getServiceArray($this->label, $this->transit, $price, 1, 'ID',
+            $this->currency);
+        $serviceArr['insideDelWithLfg']['total_price'] = $this->addHandlingFee($serviceArr['insideDelWithLfg']['total_price'],
+            $this->quoteSettings['handling_fee']);
+        $suffix = $this->isAutoResidential ? ' (R|L|I)' : ' (L|I)';
+        if ($serviceArr['insideDelWithLfg']['service_name'] != Constant::FREE_SHIPPING) {
+            $serviceArr['insideDelWithLfg']['service_name'] = $serviceArr['insideDelWithLfg']['service_name'].$suffix;
+        }
+        $serviceArr['insideDelWithLfg']['description'] = $this->isAutoResidential ? ' with residential,liftgate and inside delivery' : ' with liftgate and inside delivery';
+        $serviceArr['insideDelWithLfg']['accessorials'] = $this->isResidential ? ['R', 'L', 'I'] : ['L', 'I'];
+        $serviceArr['insideDelWithLfg']['scac'] = $serviceType;
+        $serviceArr['insideDelWithLfg']['suffix'] = $suffix;
+        $serviceArr['insideDelWithLfg']['transit'] = $this->isAutoResidential ? $this->transit.' (R|L|I)' : $this->transit.' (L|I)';
+
+        // For Order Widget
+        $serviceArr['insideDelWithLfg']['order_widget_details'] = $this->addtionalOptionsCheckoutWithOrd($serviceArr['insideDelWithLfg'],
+            $locId, $originAndItems);
+
+        return $serviceArr['insideDelWithLfg'];
+    }
+
+    /**
+     * @param $groups
+     * @return array
+     */
+    public function sumServiceRatesForMultiSHip($groups)
+    {
+        $multiResp = [];
+        $multiLabel = Constant::MULTI_IDENTIFIER.Constant::LTL_MULTI_LABEL;
+
+        $cheapestRates = [];
+        foreach ($groups as $locId => $services) {
+            foreach ($services as $serviceType => $rates) {
+                $collectionOfRates = collect($rates);
+                $cheapest = $collectionOfRates->where('total_price',
+                    $collectionOfRates->min('total_price'))->values()->all();
+                $cheapestRates[$serviceType][$locId] = reset($cheapest);
+            }
+
+        }
+
+        if (blank($cheapestRates)) {
+            return [];
+        }
+
+        foreach ($cheapestRates as $rates) {
+            $rates = array_values($rates);
+            $sumOfRates = collect($rates)->sum('total_price');
+            $suffix = $rates[0]['suffix'] ?? "";
+            $accessorials = $rates[0]['accessorials'] ?? "";
+            $description = $rates[0]['description'] ?? "";
+            $ordWidgetDetails = call_user_func_array('array_merge', array_column($rates, 'order_widget_details'));
+            $multiResp[] = $this->getMultiRateArray($multiLabel.$suffix, $sumOfRates, $description, $accessorials,
+                $ordWidgetDetails);
+        }
+        return array_values($multiResp);
+    }
+
+    /**
+     * @param $serviceName
+     * @param $price
+     * @param $description
+     * @param $accessorials
+     * @param $orderWidget
+     * @return array
+     */
+    public function getMultiRateArray($serviceName, $price, $description, $accessorials, $orderWidget)
+    {
+        $multiResp = $this->getServiceArray($serviceName, '', $price, 1, 'ms', $this->currency);
+        $multiResp['service_name'] = $serviceName;
+        $multiResp['total_price'] = $price;
+        $multiResp['description'] = $description;
+        $multiResp['accessorials'] = $accessorials;
+        $multiResp['order_widget_details'] = $orderWidget;
+        return $multiResp;
+    }
+
+    /**
+     * @param $rates
+     * @return array
+     */
+    public function singleShipmentRates($rates)
+    {
+        $collection = collect($rates);
+        $services = $collection->flatten(1);
+        return $services->values()->all();
+    }
+
+    /**
      * @param $servicePrice
      * @param $lfgPrice
      * @param $insidePrice
@@ -509,18 +531,6 @@ class PolarisCompileResults extends Polaris
             $servicePrice - $insidePrice : $servicePrice;
 
         return $servicePrice;
-    }
-
-    /**
-     * @param $serviceDetail
-     * @return string
-     */
-    public function getDeliveryEstimates($serviceDetail): string
-    {
-        $date = $serviceDetail->Delivery_Date ?? null;
-        $days = $serviceDetail->totalTransitTimeInDays ?? null;
-        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
-
     }
 
 

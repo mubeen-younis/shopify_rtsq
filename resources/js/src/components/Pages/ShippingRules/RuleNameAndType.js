@@ -10,7 +10,7 @@ function RuleNameAndType({
         <FormLayout>
             <FormLayout.Group>
                 <TextField
-                    label="Rule Name"
+                    label="Rule name"
                     value={shippingRuleState.rule_name}
                     maxLength={50}
                     onChange={(val) =>

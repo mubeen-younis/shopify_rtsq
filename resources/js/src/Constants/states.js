@@ -107,7 +107,7 @@ const STATES = {
         capped_amount: 60,
         notification_email_address: "",
         opt_mode: "bins_utilization",
-        sbs_disabled_mode: "eniture_packaging",
+        sbs_disabled_mode: "ship_as_one",
     },
     shippingRules: {
         rule_name: "",
@@ -142,6 +142,10 @@ const STATES = {
         description: null,
         flat_rate: null,
         suppress_rate: false,
+
+        //For large cart settings
+        max_items: null,
+        max_weight_per_package: null,
     },
 };
 

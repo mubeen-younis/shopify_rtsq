@@ -54,9 +54,11 @@ class Constant
     const DELIVERY_DATE_LABEL = 'Expected Delivery By';
     const DEF_PKGING_MODE = 'bins_utilization';
 
-    const DEF_PKGING_MODE_SBS_DISABLED = 'eniture_packaging';
+    const DEF_PKGING_MODE_SBS_DISABLED = 'ship_as_one';
 
     const CHEAPEST_RULE_TYPE = 'showcheapest';
+
+    const LARGE_CART_SETTING_VALUE = 'largecartsettings';
     const CHEAPEST_APPLY_TO_BOTH = 'shipmentTypeBoth';
     const CHEAPEST_APPLY_TO_LTL = 'ltl';
     const CHEAPEST_APPLY_TO_PARCEL = 'parcel';

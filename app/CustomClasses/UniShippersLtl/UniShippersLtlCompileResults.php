@@ -8,9 +8,8 @@ use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\InstalledProviderCarrier;
 use App\Models\MultiCarrierProvider;
 use App\Models\QuoteSettings;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Log;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -84,7 +83,7 @@ class UniShippersLtlCompileResults extends UniShippersLtl
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception on compiling UniShipper Rates ' . jsonEncode(getExceptionLogArr($exception)));
+            Log::info('Exception on compiling UniShipper Rates '.jsonEncode(getExceptionLogArr($exception)));
             return [];
         }
     }
@@ -119,7 +118,7 @@ class UniShippersLtlCompileResults extends UniShippersLtl
 
             $uniShipperCarrierRates = jsonDecode($uniShipperCarrierRates);
 
-            Log::info('UniShippers Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($uniShipperCarrierRates));
+            Log::info('UniShippers Rates response : Origin Id : '.$locId.'  Response : '.jsonEncode($uniShipperCarrierRates));
 
             if (self::isErrorExists($uniShipperCarrierRates)) {
                 return [];
@@ -158,7 +157,8 @@ class UniShippersLtlCompileResults extends UniShippersLtl
             $this->rates = $this->singleShipmentRates($serviceArr);
         }
 
-        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl', $this->isMultiShipment);
+        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl',
+            $this->isMultiShipment);
 
         return $this->rates;
 
@@ -181,6 +181,37 @@ class UniShippersLtlCompileResults extends UniShippersLtl
         $enabledCarriersScac = collect($enabledCarrierDetail)->pluck('scac')->toArray();
         $enabledCarriersScac = array_map('nestedLowercase', $enabledCarriersScac);
         return array_flip($enabledCarriersScac);
+
+    }
+
+    /**
+     * @param $objectData
+     * @return void
+     */
+    public function setAccessorialsOption($objectData)
+    {
+        $this->isResidential = $objectData['isDestResidential'] ?? false;
+        $this->isAutoResidential = $objectData['autoResidential'] ?? false;
+
+        $this->isAlwaysLfg = (bool) $this->quoteSettings['always_quote_lift_gate_delivery'];
+        // Checking if liftgate as an option is enabled
+        $this->lfgAsOptionEnable = (bool) $this->quoteSettings['offer_lift_gate_delivery'] ?? false;
+        $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
+
+        $this->insideDeliveryAsOption = $this->quoteSettings['inside_delivery_as_option'] ?? false;
+
+        $this->alwaysLimitedAccess = (bool) $this->quoteSettings['always_quote_limited_access_delivery'] ?? false;
+        // Checking if liftgate as an option is enabled
+        $this->limitedAccessAsOption = (bool) $this->quoteSettings['offer_limited_access_delivery'] ?? false;
+    }
+
+    /**
+     * @param $ratesResponse
+     * @return bool
+     */
+    public static function isErrorExists($ratesResponse): bool
+    {
+        return (isset($ratesResponse->severity) && $ratesResponse->severity == "ERROR") || !empty($ratesResponse->error);
 
     }
 
@@ -237,13 +268,15 @@ class UniShippersLtlCompileResults extends UniShippersLtl
                 //Returns the price by adding all the accessorial prices within the combination
                 $price = $this->getCombinationPrice(getObjectData($this, []), $normalPrice, $accessorials);
 
-                $serviceArr[$accCombName] = $this->getServiceArray3pl($label, $transit, $price, $serviceLevel, $this->currency);
-                $serviceArr[$accCombName]['service_name'] = $serviceArr[$accCombName]['service_name'] . " " . $suffix;
+                $serviceArr[$accCombName] = $this->getServiceArray3pl($label, $transit, $price, $serviceLevel,
+                    $this->currency);
+                $serviceArr[$accCombName]['service_name'] = $serviceArr[$accCombName]['service_name']." ".$suffix;
                 $serviceArr[$accCombName]['description'] = $description;
                 $serviceArr[$accCombName]['accessorials'] = $accessorials;
                 $serviceArr[$accCombName]['scac'] = strtolower(optional($ratesResponse)->timeInTransit->scac);
-                $serviceArr[$accCombName]['quote_id'] = $ratesResponse->offerId ?? "";
-                $serviceArr[$accCombName]['transit'] = $transit . " " . $suffix;
+                $serviceArr[$accCombName] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($accCombName,
+                    $ratesResponse->offerId ?? "");
+                $serviceArr[$accCombName]['transit'] = $transit." ".$suffix;
                 $serviceArr[$accCombName]['suffix'] = $suffix;
 
                 // For Order Widget
@@ -260,6 +293,14 @@ class UniShippersLtlCompileResults extends UniShippersLtl
         return $servicesWithAccessorial;
 
 
+    }
+
+    /**
+     * @return void
+     */
+    public function setQuoteSettingsManualAccessorialsFee()
+    {
+        $this->limitedAccessFee = $this->quoteSettings['limited_access_delivery_fee'] ?? 0;
     }
 
     /**
@@ -284,14 +325,6 @@ class UniShippersLtlCompileResults extends UniShippersLtl
     }
 
     /**
-     * @return void
-     */
-    public function setQuoteSettingsManualAccessorialsFee()
-    {
-        $this->limitedAccessFee = $this->quoteSettings['limited_access_delivery_fee'] ?? 0;
-    }
-
-    /**
      * @param $chargeCode
      * @param $surchargeList
      * @return int
@@ -312,14 +345,24 @@ class UniShippersLtlCompileResults extends UniShippersLtl
         return 0;
     }
 
+    /**
+     * @param $carrierReturnedPrice
+     * @return float
+     */
+    public function getNormalPrice($carrierReturnedPrice): float
+    {
+        return (float) $carrierReturnedPrice - $this->liftGateFee - $this->insideDeliveryFee;
+    }
 
     /**
-     * @param $ratesResponse
-     * @return bool
+     * @param $serviceDetail
+     * @return string
      */
-    public static function isErrorExists($ratesResponse): bool
+    public function getDeliveryEstimates($serviceDetail)
     {
-        return (isset($ratesResponse->severity) && $ratesResponse->severity == "ERROR") || !empty($ratesResponse->error);
+        $date = $serviceDetail->estimatedDeliveryDate ?? null;
+        $days = $serviceDetail->totalTransitTimeInDays ?? null;
+        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
 
     }
 
@@ -350,7 +393,6 @@ class UniShippersLtlCompileResults extends UniShippersLtl
         return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0, $locId);
     }
 
-
     /**
      * @param $rates
      * @return array
@@ -364,7 +406,7 @@ class UniShippersLtlCompileResults extends UniShippersLtl
         foreach ($cheapestRates as $combinationKey => $cheapestService) {
             $cheapestService = head($cheapestService);
             $transit = $cheapestService['transit'] ?? "";
-            $cheapestService['service_name'] = blank($labelAs) ? $cheapestService['service_name'] : $labelAs . $transit;
+            $cheapestService['service_name'] = blank($labelAs) ? $cheapestService['service_name'] : $labelAs.$transit;
             $serviceArr[$combinationKey][] = $cheapestService;
         }
 
@@ -372,7 +414,6 @@ class UniShippersLtlCompileResults extends UniShippersLtl
         data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Cheapest');
         return $serviceArr;
     }
-
 
     /**
      * @param $rates
@@ -416,10 +457,12 @@ class UniShippersLtlCompileResults extends UniShippersLtl
 
             $originAndItems = reset($originAndItems);
             // Creating Average of accessorial combination  Array
-            $averageRate = $this->getShopifyServiceArr($label, $normalAvgPrice, $locId, $originAndItems, $combinationKey, $rates[0] ?? []);
+            $averageRate = $this->getShopifyServiceArr($label, $normalAvgPrice, $locId, $originAndItems,
+                $combinationKey, $rates[0] ?? []);
 
             //Adding the services used to calculate the average rate for odw
-            data_fill($averageRate, 'order_widget_details.*.rating_method.services', array_values($filteredOdwServices->all()));
+            data_fill($averageRate, 'order_widget_details.*.rating_method.services',
+                array_values($filteredOdwServices->all()));
 
             $serviceArr[$combinationKey][] = $averageRate;
 
@@ -429,7 +472,6 @@ class UniShippersLtlCompileResults extends UniShippersLtl
         data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Average Rate');
         return $serviceArr;
     }
-
 
     /**
      * @param $label
@@ -446,7 +488,7 @@ class UniShippersLtlCompileResults extends UniShippersLtl
         $accessorials = $rate['accessorials'] ?? "";
         $description = $rate['description'] ?? "";
 
-        $suffix = !blank($suffix) ? " " . $suffix : $suffix;
+        $suffix = !blank($suffix) ? " ".$suffix : $suffix;
 
         $serviceArr[$combinationType] = $this->getServiceArray3pl($label, $suffix, $price, '', $this->currency);
 
@@ -478,18 +520,6 @@ class UniShippersLtlCompileResults extends UniShippersLtl
 
     }
 
-
-    /**
-     * @param $rates
-     * @return array
-     */
-    public function singleShipmentRates($rates): array
-    {
-        $collection = collect($rates);
-        $services = $collection->flatten(1);
-        return $services->values()->all();
-    }
-
     /**
      * @param $groups
      * @return array
@@ -497,13 +527,14 @@ class UniShippersLtlCompileResults extends UniShippersLtl
     public function sumServiceRatesForMultiSHip($groups): array
     {
         $multiResp = [];
-        $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
+        $multiLabel = Constant::MULTI_IDENTIFIER.Constant::LTL_MULTI_LABEL;
 
         $cheapestRates = [];
         foreach ($groups as $locId => $services) {
             foreach ($services as $serviceType => $rates) {
                 $collectionOfRates = collect($rates);
-                $cheapest = $collectionOfRates->where('total_price', $collectionOfRates->min('total_price'))->values()->all();
+                $cheapest = $collectionOfRates->where('total_price',
+                    $collectionOfRates->min('total_price'))->values()->all();
                 $cheapestRates[$serviceType][$locId] = reset($cheapest);
             }
 
@@ -520,7 +551,8 @@ class UniShippersLtlCompileResults extends UniShippersLtl
             $accessorials = $rates[0]['accessorials'] ?? "";
             $description = $rates[0]['description'] ?? "";
             $ordWidgetDetails = call_user_func_array('array_merge', array_column($rates, 'order_widget_details'));
-            $multiResp[] = $this->getMultiRateArray($multiLabel . " " . $suffix, $sumOfRates, $description, $accessorials, $ordWidgetDetails);
+            $multiResp[] = $this->getMultiRateArray($multiLabel." ".$suffix, $sumOfRates, $description, $accessorials,
+                $ordWidgetDetails);
         }
         return array_values($multiResp);
     }
@@ -544,17 +576,15 @@ class UniShippersLtlCompileResults extends UniShippersLtl
         return $multiResp;
     }
 
-
     /**
-     * @param $serviceDetail
-     * @return string
+     * @param $rates
+     * @return array
      */
-    public function getDeliveryEstimates($serviceDetail)
+    public function singleShipmentRates($rates): array
     {
-        $date = $serviceDetail->estimatedDeliveryDate ?? null;
-        $days = $serviceDetail->totalTransitTimeInDays ?? null;
-        return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
-
+        $collection = collect($rates);
+        $services = $collection->flatten(1);
+        return $services->values()->all();
     }
 
     /**
@@ -567,37 +597,6 @@ class UniShippersLtlCompileResults extends UniShippersLtl
     {
         $sum = collect(array_column($array, $column));
         return $sum->sum($toSumColumn);
-    }
-
-    /**
-     * @param $objectData
-     * @return void
-     */
-    public function setAccessorialsOption($objectData)
-    {
-        $this->isResidential = $objectData['isDestResidential'] ?? false;
-        $this->isAutoResidential = $objectData['autoResidential'] ?? false;
-
-        $this->isAlwaysLfg = (bool)$this->quoteSettings['always_quote_lift_gate_delivery'];
-        // Checking if liftgate as an option is enabled
-        $this->lfgAsOptionEnable = (bool)$this->quoteSettings['offer_lift_gate_delivery'] ?? false;
-        $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
-
-        $this->insideDeliveryAsOption = $this->quoteSettings['inside_delivery_as_option'] ?? false;
-
-        $this->alwaysLimitedAccess = (bool)$this->quoteSettings['always_quote_limited_access_delivery'] ?? false;
-        // Checking if liftgate as an option is enabled
-        $this->limitedAccessAsOption = (bool)$this->quoteSettings['offer_limited_access_delivery'] ?? false;
-    }
-
-
-    /**
-     * @param $carrierReturnedPrice
-     * @return float
-     */
-    public function getNormalPrice($carrierReturnedPrice): float
-    {
-        return (float)$carrierReturnedPrice - $this->liftGateFee - $this->insideDeliveryFee;
     }
 
 }
