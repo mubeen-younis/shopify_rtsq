@@ -5,8 +5,7 @@ function SurchargeDiscount({
     shippingRuleState,
     handleShippingRuleStateChange,
 }) {
-    return shippingRuleState.rule_type == "discount" ||
-        shippingRuleState.rule_type == "surcharge" ? (
+    return (
         <FormLayout>
             <FormLayout.Group>
                 <TextField
@@ -27,8 +26,6 @@ function SurchargeDiscount({
                 />
             </FormLayout.Group>
         </FormLayout>
-    ) : (
-        ""
     );
 }
 

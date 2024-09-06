@@ -56,6 +56,7 @@ class WWEXGroupSmallCompileQuotes extends SmallCompileQuotes
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
+        self::$largeCartItems = $items['large_cart_items'] ?? [];
         self::setHazardousFlag($locationInfo);
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::$connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
@@ -89,7 +90,7 @@ class WWEXGroupSmallCompileQuotes extends SmallCompileQuotes
             // ===================Start Dangerous Goods / Hasmat=========================
 
             // ========== Residential Delivery ==========
-            'residentials_delivery' => self::$isResidential == true || self::$isAutoResidential ? 'yes' : 'no',
+            'residentials_delivery' => self::$isResidential || self::$isAutoResidential ? 'yes' : 'no',
             'unique_key' => md5(time()),
             'requestKey' => md5(time()),
 
@@ -99,8 +100,6 @@ class WWEXGroupSmallCompileQuotes extends SmallCompileQuotes
 
         $lineItems = self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId);
         $requestData = array_merge($requestData, $lineItems);
-
-        //$requestData['includeDeclaredValue'] = self::$insuranceEnabled ?? false;
 
         if (!self::$packagingEnabled) {
             $requestData['packagesType'] = self::$packagingDisabledMode;
@@ -137,6 +136,12 @@ class WWEXGroupSmallCompileQuotes extends SmallCompileQuotes
         if (self::isPackagingExist($locId)) {
             return self::packagedItemsFrom3dBin($locId, $items);
         }
+
+        //Overriding with large cart items
+        if (!empty(self::$largeCartItems)) {
+            $items = self::$largeCartItems;
+        }
+
         $lineItems = [];
         self::$girth = 0;
         self::$shipmentWeight = 0;

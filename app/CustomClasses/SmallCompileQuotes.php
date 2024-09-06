@@ -44,6 +44,7 @@ class SmallCompileQuotes
     protected static $itemsPackaging;
     protected static $isEligibleForOneRate;
     protected static $packagingDisabledMode;
+    protected static $largeCartItems;
 
 
     public function __construct()
@@ -69,25 +70,7 @@ class SmallCompileQuotes
         self::$packagingEnabled = false;
         self::$itemsPackaging = [];
         self::$isEligibleForOneRate = false;
-    }
-
-
-    /**
-     * @param $objectData
-     */
-    public function setObjectDetails($objectData)
-    {
-        self::$shop = $objectData['shop'];
-        self::$storeDateTime = $objectData['storeDateTime'];
-        self::$shopId = $objectData['shopId'];
-        self::$currency = $objectData['currency'];
-        self::$destination = $objectData['destination'];
-        self::$isResidential = $objectData['isDestResidential'] ?? false;
-        self::$isAutoResidential = $objectData['autoResidential'] ?? false;
-        self::$packagingEnabled = $objectData['packagingEnabled'] ?? false;
-        self::$itemsPackaging = $objectData['itemsPackaging'] ?? [];
-        self::$packagingDisabledMode = $objectData['installedAddons']['sbs']['sbs_disabled_mode'] ?? Constant::DEF_PKGING_MODE_SBS_DISABLED;
-
+        self::$largeCartItems = [];
     }
 
     /**
@@ -109,7 +92,8 @@ class SmallCompileQuotes
                 $cutOffDetails = self::getShipDateTime(self::$quoteSettings);
                 /*Added this to replace quote settings offset days with product level offset days*/
                 $productLevelOffsetDays = ProvidersHelperTrait::getProductLevelOffsetDays($itemsArr);
-                $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays, self::$quoteSettings);
+                $cutOffDetails = ProvidersHelperTrait::shipmentOffsetDays($cutOffDetails, $productLevelOffsetDays,
+                    self::$quoteSettings);
 
 
                 $requestData = array_merge($requestData, $cutOffDetails);
@@ -118,7 +102,7 @@ class SmallCompileQuotes
             return $requestData;
 
         } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception on setting Small cutoff details ' . jsonEncode(getExceptionLogArr($exception)));
+            Log::info('Exception on setting Small cutoff details '.jsonEncode(getExceptionLogArr($exception)));
             return $requestData;
         }
 
@@ -150,6 +134,24 @@ class SmallCompileQuotes
     public static function getShipDateTime($settings)
     {
         return ProvidersHelperTrait::getShipDateTime($settings, self::$storeDateTime);
+
+    }
+
+    /**
+     * @param $objectData
+     */
+    public function setObjectDetails($objectData)
+    {
+        self::$shop = $objectData['shop'];
+        self::$storeDateTime = $objectData['storeDateTime'];
+        self::$shopId = $objectData['shopId'];
+        self::$currency = $objectData['currency'];
+        self::$destination = $objectData['destination'];
+        self::$isResidential = $objectData['isDestResidential'] ?? false;
+        self::$isAutoResidential = $objectData['autoResidential'] ?? false;
+        self::$packagingEnabled = $objectData['packagingEnabled'] ?? false;
+        self::$itemsPackaging = $objectData['itemsPackaging'] ?? [];
+        self::$packagingDisabledMode = $objectData['installedAddons']['sbs']['sbs_disabled_mode'] ?? Constant::DEF_PKGING_MODE_SBS_DISABLED;
 
     }
 

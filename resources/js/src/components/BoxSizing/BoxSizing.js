@@ -530,16 +530,16 @@ const BoxSizing = () => {
                                 <InlineStack>
                                     <RadioButton
                                         label="Quote shipping as all items are in one package"
-                                        id="eniture_packaging"
+                                        id="ship_as_one"
                                         name="sbs_disabled_mode"
                                         checked={
                                             state?.sbs_disabled_mode ===
-                                            "eniture_packaging"
+                                            "ship_as_one"
                                         }
                                         onChange={() =>
                                             handleStateChange(
                                                 "sbs_disabled_mode",
-                                                "eniture_packaging"
+                                                "ship_as_one"
                                             )
                                         }
                                     />

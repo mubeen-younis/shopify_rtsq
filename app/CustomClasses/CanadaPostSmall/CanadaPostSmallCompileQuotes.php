@@ -5,8 +5,6 @@ namespace App\CustomClasses\CanadaPostSmall;
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\SmallCompileQuotes;
-use App\Http\Traits\ProvidersHelperTrait;
-use Illuminate\Support\Arr;
 
 class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
 {
@@ -19,8 +17,8 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
     /**
      * It returns the result of the function getQuotesRequestArray()
      *
-     * @param settings
-     * @param objectData
+     * @param  settings
+     * @param  objectData
      *
      * @return An instance of the class.
      */
@@ -33,8 +31,8 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
     /**
      * If the shipment is not parcel, continue. Otherwise, set the request array.
      *
-     * @param settings array of settings for the carrier
-     * @param objectData
+     * @param  settings array of settings for the carrier
+     * @param  objectData
      *
      * @return array array of arrays.
      */
@@ -57,20 +55,22 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
     /**
      * I'm trying to get the value of the variable ['commdityDetails'] and I'm not sure how to do it
      *
-     * @param settings This is the settings array that is saved in the database.
-     * @param items This is the array of items that are being shipped.
-     * @param locId The location ID of the store.
+     * @param  settings This is the settings array that is saved in the database.
+     * @param  items This is the array of items that are being shipped.
+     * @param  locId The location ID of the store.
      */
     public static function getRequest($settings, $items, $locId)
     {
 
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
+        self::$largeCartItems = $items['large_cart_items'] ?? [];
         self::setHazardousFlag($locationInfo);
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
-        self::$connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'], true) : [];
+        self::$connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'],
+            true) : [];
 
-        $endPoint = self::$protocol . Endpoints::getCanadaPostEndPoint();
+        $endPoint = self::$protocol.Endpoints::getCanadaPostEndPoint();
         $requestData = array(
             'unique_key' => md5(time()),
             'requestKey' => md5(time()),
@@ -139,151 +139,16 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
     }
 
     /**
-     * If the connection settings are not set, return an empty array. Otherwise, return the connection settings.
-     *
-     * @return An array of credentials.
+     * @param $locationInfo
+     * @return void
      */
-    public static function getCredentialDetails()
+    public static function setHazardousFlag($locationInfo)
     {
-        $cred = [];
-
-        // -------------Carrier Credentials------------- //
-        $cred['username'] = self::$connectionSettings['username'] ?? '';
-        $cred['password'] = self::$connectionSettings['password'] ?? '';
-        $cred['customer_number'] = self::$connectionSettings['customer_number'] ?? '';
-
-        return $cred;
-    }
-
-
-    /**
-     * It takes an array of items, and returns an array of items
-     *
-     * @param items array of items
-     * @param locId The location ID of the warehouse
-     */
-    public static function getLineItemsAndSetInsuranceDetails($items, $locId)
-    {
-        if (self::isPackagingExist($locId)) {
-            return self::packagedItemsFrom3dBin($locId, $items);
+        if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == 1) {
+            self::$isHazardous = true;
         }
 
-        $lineItems = [];
-        self::$girth = 0;
-        self::$shipmentWeight = 0;
-        self::$insuredItems = [];
-
-        foreach ($items as $key => $item) {
-            $length = $item['length'] ?? 0;
-            $width = $item['width'] ?? 0;
-            $height = $item['height'] ?? 0;
-            $weight = $item['weight'] ?? 0;
-
-            $lineItems[$key]['lineItemHeight'] = strval($height);
-            $lineItems[$key]['lineItemWidth'] = strval($width);
-            $lineItems[$key]['lineItemLength'] = strval($length);
-            $prodWeight = $weight * strval($item['quantity']);
-            self::$shipmentWeight += $prodWeight;
-            $lineItems[$key]['lineItemWeight'] = $weight;
-            $lineItems[$key]['piecesOfLineItem'] = strval($item['quantity']);
-            $lineItems[$key]['lineItemPrice'] = $item['price'];
-
-            $lineItems[$key]['ship_item_alone'] = 0;
-            $lineItems[$key]['vertical_rotation'] = 0;
-            $lineItems[$key]['shipBinAlone'] = 0;
-
-        }
-
-        return $lineItems;
-    }
-
-    /**
-     * If the variable  is true and the array  has a key of  and the array
-     * [] has a key of 'canada_post' and the array []['canada_post'] has a key of
-     * 'boxes' and the array []['canada_post']['boxes'] is not blank, then return true. Otherwise,
-     * return false.
-     *
-     * @param locId The location ID of the item.
-     */
-    public static function isPackagingExist($locId)
-    {
-        if (self::$packagingEnabled && (isset(self::$itemsPackaging[$locId]['canada_post']['boxes']) && !blank(self::$itemsPackaging[$locId]['canada_post']['boxes']))) {
-            return true;
-        }
-        return false;
-    }
-
-    /**
-     * It takes an array of items and returns an array of items that have been packaged into boxes
-     *
-     * @param locId The location ID of the warehouse where the order is being shipped from.
-     * @param items array of items in the order
-     */
-    public static function packagedItemsFrom3dBin($locId, $items)
-    {
-        self::$shipmentWeight = 0;
-        $packedItemsInBoxes = [];
-
-        $itemsPackedInBoxes = self::$itemsPackaging[$locId]['canada_post']['boxes'] ?? [];
-
-        foreach ($itemsPackedInBoxes as $key => $box) {
-            self::$insuranceEnabled = false;
-            $boxDetail = $box['bin_data'];
-
-            $packedItemsInBoxes[$key]['ship_item_alone'] = 1;
-            $packedItemsInBoxes[$key]['lineItemHeight'] = $boxDetail['h'] ?? '';
-            $packedItemsInBoxes[$key]['lineItemWidth'] = $boxDetail['w'] ?? '';
-            $packedItemsInBoxes[$key]['lineItemLength'] = $boxDetail['d'] ?? '';
-            $packedItemsInBoxes[$key]['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
-            self::$shipmentWeight += $boxDetail['comulative_weight'];
-            $packedItemsInBoxes[$key]['piecesOfLineItem'] = 1;
-            $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
-            $packedItemsInBoxes[$key]['lineItemPrice'] = $totalLineItemPriceInBox;
-        }
-
-        return $packedItemsInBoxes;
-    }
-
-    /**
-     * It takes a box and a list of items, and returns the sum of the prices of the items in the box.
-     *
-     * @param box This is the box that we're currently working with.
-     * @param items
-     */
-    public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
-    {
-        $sum = 0;
-        $items = collect($items);
-        $packedItems = $box['items'];
-
-        foreach ($packedItems as $packedItem) {
-            $itemDetail = $items->where('id', $packedItem['id'])->first();
-
-            if (isset($itemDetail['price'])) {
-                $sum += $itemDetail['price'];
-            }
-
-            if (isset($itemDetail['insurance']) && $itemDetail['insurance'] == 1) {
-                self::$insuranceEnabled = true;
-            }
-        }
-
-        return $sum;
-    }
-
-
-    /**
-     * @return array
-     */
-    public static function getAccessorials(): array
-    {
-        $accessorials = [];
-
-        if (self::$isHazardous) {
-            $accessorials[] = 'DANGEROUS_GOODS';
-        }
-
-        return $accessorials;
+        self::$isHazardous = false;
     }
 
     /**
@@ -317,18 +182,155 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         return $stateCode;
     }
 
-
     /**
-     * @param $locationInfo
-     * @return void
+     * It takes an array of items, and returns an array of items
+     *
+     * @param  items array of items
+     * @param  locId The location ID of the warehouse
      */
-    public static function setHazardousFlag($locationInfo)
+    public static function getLineItemsAndSetInsuranceDetails($items, $locId)
     {
-        if (isset($locationInfo['is_hazardous']) && $locationInfo['is_hazardous'] == 1) {
-            self::$isHazardous = true;
+        if (self::isPackagingExist($locId)) {
+            return self::packagedItemsFrom3dBin($locId, $items);
         }
 
-        self::$isHazardous = false;
+        //Overriding with large cart items
+        if (!empty(self::$largeCartItems)) {
+            $items = self::$largeCartItems;
+        }
+
+        $lineItems = [];
+        self::$girth = 0;
+        self::$shipmentWeight = 0;
+        self::$insuredItems = [];
+
+        foreach ($items as $key => $item) {
+            $length = $item['length'] ?? 0;
+            $width = $item['width'] ?? 0;
+            $height = $item['height'] ?? 0;
+            $weight = $item['weight'] ?? 0;
+
+            $lineItems[$key]['lineItemHeight'] = strval($height);
+            $lineItems[$key]['lineItemWidth'] = strval($width);
+            $lineItems[$key]['lineItemLength'] = strval($length);
+            $prodWeight = $weight * strval($item['quantity']);
+            self::$shipmentWeight += $prodWeight;
+            $lineItems[$key]['lineItemWeight'] = $weight;
+            $lineItems[$key]['piecesOfLineItem'] = strval($item['quantity']);
+            $lineItems[$key]['lineItemPrice'] = $item['price'];
+
+            $lineItems[$key]['ship_item_alone'] = $item['ship_item_alone'] ?? 0;
+            $lineItems[$key]['vertical_rotation'] = 0;
+            $lineItems[$key]['shipBinAlone'] = $item['ship_item_alone'] ?? 0;
+
+        }
+
+        return $lineItems;
+    }
+
+    /**
+     * If the variable  is true and the array  has a key of  and the array
+     * [] has a key of 'canada_post' and the array []['canada_post'] has a key of
+     * 'boxes' and the array []['canada_post']['boxes'] is not blank, then return true. Otherwise,
+     * return false.
+     *
+     * @param  locId The location ID of the item.
+     */
+    public static function isPackagingExist($locId)
+    {
+        if (self::$packagingEnabled && (isset(self::$itemsPackaging[$locId]['canada_post']['boxes']) && !blank(self::$itemsPackaging[$locId]['canada_post']['boxes']))) {
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * It takes an array of items and returns an array of items that have been packaged into boxes
+     *
+     * @param  locId The location ID of the warehouse where the order is being shipped from.
+     * @param  items array of items in the order
+     */
+    public static function packagedItemsFrom3dBin($locId, $items)
+    {
+        self::$shipmentWeight = 0;
+        $packedItemsInBoxes = [];
+
+        $itemsPackedInBoxes = self::$itemsPackaging[$locId]['canada_post']['boxes'] ?? [];
+
+        foreach ($itemsPackedInBoxes as $key => $box) {
+            self::$insuranceEnabled = false;
+            $boxDetail = $box['bin_data'];
+
+            $packedItemsInBoxes[$key]['ship_item_alone'] = 1;
+            $packedItemsInBoxes[$key]['lineItemHeight'] = $boxDetail['h'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemWidth'] = $boxDetail['w'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemLength'] = $boxDetail['d'] ?? '';
+            $packedItemsInBoxes[$key]['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
+            self::$shipmentWeight += $boxDetail['comulative_weight'];
+            $packedItemsInBoxes[$key]['piecesOfLineItem'] = 1;
+            $totalLineItemPriceInBox = self::sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items);
+            $packedItemsInBoxes[$key]['lineItemPrice'] = $totalLineItemPriceInBox;
+        }
+
+        return $packedItemsInBoxes;
+    }
+
+    /**
+     * It takes a box and a list of items, and returns the sum of the prices of the items in the box.
+     *
+     * @param  box This is the box that we're currently working with.
+     * @param  items
+     */
+    public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
+    {
+        $sum = 0;
+        $items = collect($items);
+        $packedItems = $box['items'];
+
+        foreach ($packedItems as $packedItem) {
+            $itemDetail = $items->where('id', $packedItem['id'])->first();
+
+            if (isset($itemDetail['price'])) {
+                $sum += $itemDetail['price'];
+            }
+
+            if (isset($itemDetail['insurance']) && $itemDetail['insurance'] == 1) {
+                self::$insuranceEnabled = true;
+            }
+        }
+
+        return $sum;
+    }
+
+    /**
+     * If the connection settings are not set, return an empty array. Otherwise, return the connection settings.
+     *
+     * @return An array of credentials.
+     */
+    public static function getCredentialDetails()
+    {
+        $cred = [];
+
+        // -------------Carrier Credentials------------- //
+        $cred['username'] = self::$connectionSettings['username'] ?? '';
+        $cred['password'] = self::$connectionSettings['password'] ?? '';
+        $cred['customer_number'] = self::$connectionSettings['customer_number'] ?? '';
+
+        return $cred;
+    }
+
+    /**
+     * @return array
+     */
+    public static function getAccessorials(): array
+    {
+        $accessorials = [];
+
+        if (self::$isHazardous) {
+            $accessorials[] = 'DANGEROUS_GOODS';
+        }
+
+        return $accessorials;
     }
 
 }

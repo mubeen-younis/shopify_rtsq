@@ -58,6 +58,7 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
+        self::$largeCartItems = $items['large_cart_items'] ?? [];
         self::setHazardousFlag($locationInfo);
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::$connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'],
@@ -186,6 +187,11 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
             return self::packagedItemsFrom3dBin($locId, $items);
         }
 
+        //Overriding with large cart items
+        if (!empty(self::$largeCartItems)) {
+            $items = self::$largeCartItems;
+        }
+
         $wsLineItems = [];
         self::$girth = 0;
         self::$shipmentWeight = 0;
@@ -195,7 +201,7 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
             $width = $item['width'] ?? 0;
             $height = $item['height'] ?? 0;
             $weight = $item['weight'] ?? 0;
-            $lineItems['ship_item_alone'] = 0;
+            $lineItems['ship_item_alone'] = $item['ship_item_alone'] ?? 0;
             $lineItems['lineItemHeight'] = strval($height);
             $lineItems['lineItemWidth'] = strval($width);
             $lineItems['lineItemLength'] = strval($length);

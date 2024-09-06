@@ -10,8 +10,6 @@ use App\CustomClasses\LocationGroups\ProductLocation;
 use App\CustomClasses\PalletPackaging\PalletPackaging;
 use App\CustomClasses\ShippingRule\ApplyShippingRule;
 use App\CustomClasses\Smarty\CheckAddress;
-use App\CustomClasses\Webhooks\Webhooks;
-use App\CustomClasses\WSGraphData;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Models\AddonTransactions;
 use App\Models\Billing;
@@ -213,6 +211,31 @@ class QuoteController extends Controller
     }
 
     /**
+     * @return void
+     */
+    public function setStoreRequestId()
+    {
+        $this->storeRequestId = StoreQuoteRequest::saveRequestPayload($this->requestPayload, $this->shopId);
+    }
+
+    /**
+     * @return void
+     */
+    public function setStoreDateTime()
+    {
+        $this->storeDateTime = StoreDateTime::getStoreDateTime($this->shop);
+    }
+
+    /**
+     * Sets active providers count
+     * @return void
+     */
+    public function setActiveProvidersCount()
+    {
+        $this->activeProvidersCount = is_countable($this->installedProviders) ? count($this->installedProviders) : 0;
+    }
+
+    /**
      * Setting global settings of store
      * @return void
      */
@@ -222,6 +245,83 @@ class QuoteController extends Controller
         $this->storeGlobalSettings['errorManagementSettings'] = StoreGlobalSettings::getErrorManagementSettings($this->shopId);
     }
 
+    /**
+     * Will Get Residential Settings against store and set residential flag from smarty
+     */
+    public function setAddressResidentialSettingsAndResFlag($installedProviders)
+    {
+        if (is_countable($installedProviders) && count($installedProviders) < 1) {
+            $this->isDestResidential = $this->autoResidential = false;
+            return null;
+        }
+
+        $this->isDestResidential = false;
+        $residentialSettings = ResidentialSettings::getSettings($this->shopId);
+        if (blank($residentialSettings)) {
+            return false;
+        }
+        // Setting Residential Settings
+        $this->residentialSettings = jsonDecode($residentialSettings['settings'], true);
+        if (isset($this->residentialSettings['return_rates_if_post_office_address']) && $this->residentialSettings['return_rates_if_post_office_address']) {
+            $this->noRatesIfAdrPoBox = true;
+        }
+
+        if (isset($this->residentialSettings['always_quote_residential_delivery']) && $this->residentialSettings['always_quote_residential_delivery']) {
+            $this->isDestResidential = true;
+            return true;
+        }
+
+        // Residential check for TrinetGQL
+        if (count($installedProviders) == 1) {
+            $insProvider = $installedProviders[0];
+            if ($insProvider['type'] == 1 && $insProvider['slug'] == Constant::TRINET_GQL_NAME) {
+                $this->isDestResidential = $this->autoResidential = false;
+                return false;
+            }
+        }
+
+        // Setting Residential Flag
+        $this->isDestResidential = $this->autoResidential = ResidentialSettings::autoDetectResidential($this->residentialSettings,
+            $this->destination, $this->shop);
+    }
+
+    /**
+     * Checks for destination is post office
+     * @return bool
+     */
+    public function destinationIsPOBox()
+    {
+        try {
+            if ($this->destination['country'] == "US") {
+                if (is_countable($this->installedProviders) && count($this->installedProviders) < 1) {
+                    return false;
+                }
+
+                $smartStreetObj = new CheckAddress();
+                $arrangedAddress = $smartStreetObj->setAddress($this->destination['address1'],
+                    $this->destination['city'], $this->destination['province'], $this->destination['postal_code'],
+                    $this->destination['address2'] ?? "");
+
+                [$type, $zipTypePOBox] = $smartStreetObj->validateAddress($arrangedAddress);
+                return $zipTypePOBox;
+
+            } else {
+
+                return strpos(strtolower($this->destination['address1']), 'po box') !== false
+                    || strpos(strtolower($this->destination['address1']), 'post office box') !== false
+                    || strpos(strtolower($this->destination['address1']), 'p.o. box') !== false
+                    || strpos(strtolower($this->destination['address2']), 'po box') !== false
+                    || strpos(strtolower($this->destination['address2']), 'post office box') !== false
+                    || strpos(strtolower($this->destination['address2']), 'po box') !== false;
+
+            }
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception in destinationIsPOBox func ' . jsonEncode(getExceptionLogArr($exception)));
+            return false;
+        }
+
+
+    }
 
     /**
      * Will Set Location Groups and Hazmat Detail
@@ -235,107 +335,25 @@ class QuoteController extends Controller
         $this->setIsBothLtlAndSmallShipment();
     }
 
-
     /**
+     * Checks both Ltl and small shipment
      * @return void
      */
-    public function setShippingRulesSettings()
+    public function setIsBothLtlAndSmallShipment()
     {
-        foreach ($this->originWithItems as $locID => $itemDetails) {
-            $this->shippingRulesFiltersDetail['shipment'][$locID] = ShippingRule::shippingRulesShipmentDetail($itemDetails['items']);
-        }
-        $this->shippingRulesFiltersDetail['cart'] = ShippingRule::shippingRulesCartDetail($this->shippingRulesFiltersDetail['shipment']);
-
-        $this->shippingRulesByType = ShippingRule::groupShippingRulesByType($this->shippingRulesFiltersDetail, $this->originWithItems, $this->shopId);
-    }
-
-
-    /**
-     * Sets Packaging Flag And Items Packaging
-     */
-    public function setItemsPackaging()
-    {
-        // Checks for sbs packaging enabled
-        $this->setPackagingEnabled();
-        if ($this->packagingEnabled) {
-            $this->itemsPackaging = (new Boxing())->getItemsPackaging(getObjectData($this, []));
-        }
-        // Checks for pallet packaging enabled
-        $this->setPalletPackagingEnabled();
-        if ($this->palletPackagingEnabled) {
-            $this->itemsPalletPackaging = (new PalletPackaging())->getItemsPackaging(getObjectData($this, []));
-        }
-    }
-
-
-    /**
-     * Sets Packaging Flag
-     */
-    public function setPackagingEnabled()
-    {
-        $sbsDetails = StoreAddons::getSbsAddonDetails($this->shopId);
-
-        $this->installedAddons['sbs'] = $sbsDetails;
-
-        if (blank($sbsDetails)) {
-            $this->packagingEnabled = false;
-            return null;
-        }
-        if ($sbsDetails['status'] == 0) {
-            $this->packagingEnabled = false;
-            return null;
-        }
-        $billingDetails = optional(Billing::getStoreBillingDetails($this->shopId))->toArray();
-        if (blank($billingDetails) || !Boxing::canGetPackagingFrom3dBin($sbsDetails['usage_charge'], $billingDetails['capped_amount_balance_remaining'])) {
-            $this->packagingEnabled = false;
-            return null;
-        }
-        $activeSmallCarrier = InstalledProviders::isSmallProviderEnabled($this->shopId);
-        if (blank($activeSmallCarrier)) {
-            $this->packagingEnabled = false;
-            return null;
-        }
-        $orig = collect($this->originWithItems);
-        $smallShipmentExist = $orig->where('is_shipment_parcel', 1)->first();
-        if (blank($smallShipmentExist)) {
-            $this->packagingEnabled = false;
-            return null;
-        }
-        $this->packagingEnabled = true;
-    }
-
-
-    /**
-     * Sets Pallet Packaging and Installed Addons
-     * @return void
-     */
-    public function setPalletPackagingEnabled()
-    {
-        try {
-            $details = PalletPackaging::setPalletPackStatusAndDetails($this->shopId, $this->originWithItems);
-            $this->palletPackagingEnabled = $details['pallet_pack_enabled'];
-            $this->installedAddons['pallet'] = $details['pallet_packaging'];
-        } catch (\Exception|\Throwable $exception) {
-            $this->palletPackagingEnabled = false;
-            $this->installedAddons['pallet'] = [];
-            Log::info('Exception on setting pallet detail ' . jsonEncode(getExceptionLogArr($exception)));
+        if (!empty($this->originWithItems)) {
+            $originWithItems = collect($this->originWithItems);
+            $ltlShipment = $originWithItems->where('is_ltl', 1)->first();
+            $smallShipment = $originWithItems->where('is_shipment_parcel', 1)->first();
+            if (!blank($ltlShipment) && !blank($smallShipment)) {
+                $this->isBothLtlAndSmallShipment = true;
+            } else {
+                $this->isBothLtlAndSmallShipment = false;
+            }
+            Log::info('Is Both SMall And Ltl SHipment : ' . $this->isBothLtlAndSmallShipment);
         }
 
     }
-
-    /**
-     * Checks for error in packaging
-     * @return bool
-     */
-    public function returnOnPackagingError()
-    {
-        if ($this->packagingEnabled && ((isset($this->itemsPackaging['error']) && $this->itemsPackaging['error'] == Constant::SEVERE_BOXING_ERROR))) {
-            Log::info('Packaging was enabled and some error occured on packaging ' . jsonEncode($this->itemsPackaging));
-            return true;
-        }
-        return false;
-    }
-
 
     /**
      * @return false|void
@@ -366,7 +384,8 @@ class QuoteController extends Controller
             Appending Inside Delivery option and amount of inside delivery on checkout rates
 
             */
-            if (in_array($this->shop, ['dev-zeeshan-1.myshopify.com', 'gfiwebmaster.myshopify.com', 'qa-mahnoor-8.myshopify.com'])) {
+            if (in_array($this->shop,
+                ['dev-zeeshan-1.myshopify.com', 'gfiwebmaster.myshopify.com', 'qa-mahnoor-8.myshopify.com'])) {
                 if (!empty($wareHouseDistanceInMiles) && $wareHouseDistanceInMiles < 50) {
                     $this->locDelRates[] = shopifyServicesArray('Inside Delivery', 200, $this->currency, '');
                 }
@@ -374,7 +393,6 @@ class QuoteController extends Controller
 
         }
     }
-
 
     /**
      * @param $locationInfo
@@ -417,7 +435,6 @@ class QuoteController extends Controller
         }
     }
 
-
     /**
      * @param $locationInfo
      * @param $wareHouseDistanceInMiles
@@ -445,6 +462,126 @@ class QuoteController extends Controller
         }
     }
 
+    /**
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function suppressedRates()
+    {
+        $rates = array_merge($this->inStoreRates, $this->locDelRates);
+        return response()->json(['rates' => $rates]);
+    }
+
+    /**
+     * @return void
+     */
+    public function setShippingRulesSettings()
+    {
+        foreach ($this->originWithItems as $locID => $itemDetails) {
+            $this->shippingRulesFiltersDetail['shipment'][$locID] = ShippingRule::shippingRulesShipmentDetail($itemDetails['items']);
+        }
+        $this->shippingRulesFiltersDetail['cart'] = ShippingRule::shippingRulesCartDetail($this->shippingRulesFiltersDetail['shipment']);
+
+        $this->shippingRulesByType = ShippingRule::groupShippingRulesByType($this->shippingRulesFiltersDetail,
+            $this->originWithItems, $this->shopId);
+    }
+
+    /**
+     * Process store pending transactions
+     * @return void
+     */
+    public function processStorePendingTransactions()
+    {
+        AddonTransactions::processPendingTransactions($this->shopId, $this->shop);
+    }
+
+    /**
+     * Sets Packaging Flag And Items Packaging
+     */
+    public function setItemsPackaging()
+    {
+        // Checks for sbs packaging enabled
+        $this->setPackagingEnabledAndCheckForLCS();
+
+        if ($this->packagingEnabled) {
+            $this->itemsPackaging = (new Boxing())->getItemsPackaging(getObjectData($this, []));
+        }
+        // Checks for pallet packaging enabled
+        $this->setPalletPackagingEnabled();
+        if ($this->palletPackagingEnabled) {
+            $this->itemsPalletPackaging = (new PalletPackaging())->getItemsPackaging(getObjectData($this, []));
+        }
+    }
+
+    /**
+     * Sets Packaging Flag and checks for large cart settings rule
+     * if their it will add an index of large_cart_items parallel to items
+     * which we use in small carriers request
+     */
+    public function setPackagingEnabledAndCheckForLCS()
+    {
+        $sbsDetails = StoreAddons::getSbsAddonDetails($this->shopId);
+
+        $this->installedAddons['sbs'] = $sbsDetails;
+
+        if (blank($sbsDetails) || (isset($sbsDetails['status']) && !$sbsDetails['status'])) {
+            $this->packagingEnabled = false;
+            return null;
+        }
+
+        $billingDetails = optional(Billing::getStoreBillingDetails($this->shopId))->toArray();
+        if (blank($billingDetails) || !Boxing::canGetPackagingFrom3dBin($sbsDetails['usage_charge'],
+                $billingDetails['capped_amount_balance_remaining'])) {
+            $this->packagingEnabled = false;
+            return null;
+        }
+
+
+        $activeSmallCarrier = InstalledProviders::isSmallProviderEnabled($this->shopId);
+        if (blank($activeSmallCarrier)) {
+            $this->packagingEnabled = false;
+            return null;
+        }
+
+        $orig = collect($this->originWithItems);
+        $smallShipmentExist = $orig->where('is_shipment_parcel', 1)->first();
+        if (blank($smallShipmentExist)) {
+            $this->packagingEnabled = false;
+            return null;
+        }
+
+        /*Checking if customer added a large cart settings shipping rule,
+        and it falls in that rule,
+        so we will not do sbs packaging
+        */
+        [$largeCartApplied, $originWithItems] = ShippingRule::doNotUseSbsForLargeCart($this->originWithItems,
+            $this->shopId, $this->items);
+
+        if ($largeCartApplied) {
+            $this->originWithItems = $originWithItems;
+            $this->packagingEnabled = false;
+            return null;
+        }
+
+        $this->packagingEnabled = true;
+    }
+
+    /**
+     * Sets Pallet Packaging and Installed Addons
+     * @return void
+     */
+    public function setPalletPackagingEnabled()
+    {
+        try {
+            $details = PalletPackaging::setPalletPackStatusAndDetails($this->shopId, $this->originWithItems);
+            $this->palletPackagingEnabled = $details['pallet_pack_enabled'];
+            $this->installedAddons['pallet'] = $details['pallet_packaging'];
+        } catch (\Exception|\Throwable $exception) {
+            $this->palletPackagingEnabled = false;
+            $this->installedAddons['pallet'] = [];
+            Log::info('Exception on setting pallet detail ' . jsonEncode(getExceptionLogArr($exception)));
+        }
+
+    }
 
     /**
      * Will Set All Providers Request For Ws to get Quotes
@@ -475,7 +612,6 @@ class QuoteController extends Controller
 
     }
 
-
     /**
      * Will Send All Providers Request To Ws and will set quotes response
      */
@@ -483,13 +619,6 @@ class QuoteController extends Controller
     {
         $this->quotesResponse = CarrierProviders::getQuotesFromWs($this->quotesRequest);
     }
-
-
-    public function logQuotesResponse()
-    {
-        StoreQuoteRequest::updateQuotesResponse($this->storeRequestId, $this->quotesResponse, $this->finalRatesResponse);
-    }
-
 
     /**
      * Will Send responses of respective providers to there classes and will get compiled rates responses
@@ -508,8 +637,9 @@ class QuoteController extends Controller
                 Log::info('Class Not Found Providers Response ' . $providerClass);
                 continue;
             }
-            $ratesResponse = array_merge($ratesResponse, $providerClass::getProviderRatesResponse($response, $providerId, getObjectData($this, [])
-            ));
+            $ratesResponse = array_merge($ratesResponse,
+                $providerClass::getProviderRatesResponse($response, $providerId, getObjectData($this, [])
+                ));
 
         }
         /*Saving Order detail Widget , Packaging ANd Formatting Response
@@ -518,7 +648,6 @@ class QuoteController extends Controller
 
         $this->finalRatesResponse['rates'] = array_merge($this->locDelRates, $this->inStoreRates, $ratesResponse);
     }
-
 
     /**
      * @param $ratesResponse
@@ -529,11 +658,13 @@ class QuoteController extends Controller
         // it means both small and ltl type of shipments exists
         if (count($this->shippingOriginIdsAndType) > 1 && count(array_unique($this->shippingOriginIdsAndType)) > 1) {
             $ratesResponse = CarrierProviders::getSmallAndLtlMultiShip($this->shippingOriginIdsAndType, $ratesResponse);
-        } else if (count($this->shippingOriginIdsAndType) > 1) {
-            Log::info('Simple Multi Rates response ' . jsonEncode($ratesResponse));
-            $ratesResponse = CarrierProviders::getSimpleMultiShipmentRates($ratesResponse);
-            Log::info('Simple Multi Rates response After compiling' . jsonEncode($ratesResponse));
+        } else {
+            if (count($this->shippingOriginIdsAndType) > 1) {
+                Log::info('Simple Multi Rates response ' . jsonEncode($ratesResponse));
+                $ratesResponse = CarrierProviders::getSimpleMultiShipmentRates($ratesResponse);
+                Log::info('Simple Multi Rates response After compiling' . jsonEncode($ratesResponse));
 
+            }
         }
 
         /*Applying shipping rules to rates*/
@@ -545,20 +676,22 @@ class QuoteController extends Controller
             $ratesResponse = CarrierProviders::removeMultiPrefix($ratesResponse);
             $ratesResponse = ProvidersHelperTrait::convertAmountToCents($ratesResponse);
             if ($this->packagingEnabled && !blank($this->itemsPackaging)) {
-                $packagingId = PackagingDetail::savePackagingDetails($this->itemsPackaging, $this->shopId, $this->requestPayload);
+                $packagingId = PackagingDetail::savePackagingDetails($this->itemsPackaging, $this->shopId,
+                    $this->requestPayload);
             }
             if ($this->palletPackagingEnabled && !blank($this->itemsPalletPackaging)) {
-                $packagingId = PackagingDetail::savePalletPackagingDetails($this->itemsPalletPackaging, $this->shopId, $this->requestPayload, $packagingId);
+                $packagingId = PackagingDetail::savePalletPackagingDetails($this->itemsPalletPackaging, $this->shopId,
+                    $this->requestPayload, $packagingId);
             }
             // Saving all services in db for Order Widget
-            OrderWidgetService::saveOrderWidgetServices($ratesResponse, $this->shopId, $this->storeRequestId, $packagingId);
+            OrderWidgetService::saveOrderWidgetServices($ratesResponse, $this->shopId, $this->storeRequestId,
+                $packagingId);
             // Removing Unwanted indes e.g Order Wdget Data
             $ratesResponse = ProvidersHelperTrait::removeUnwantedIndexFromRates($ratesResponse);
             return $ratesResponse;
         }
         return [];
     }
-
 
     /**
      * @param $ratesResponse
@@ -572,131 +705,24 @@ class QuoteController extends Controller
         return $applyRules->applyCheapestRules($ratesResponse, $this->shopId);
     }
 
-
-    /**
-     * @return void
-     */
-    public function setStoreRequestId()
+    public function logQuotesResponse()
     {
-        $this->storeRequestId = StoreQuoteRequest::saveRequestPayload($this->requestPayload, $this->shopId);
+        StoreQuoteRequest::updateQuotesResponse($this->storeRequestId, $this->quotesResponse,
+            $this->finalRatesResponse);
     }
 
     /**
-     * @return void
-     */
-    public function setStoreDateTime()
-    {
-        $this->storeDateTime = StoreDateTime::getStoreDateTime($this->shop);
-    }
-
-
-    /**
-     * Sets active providers count
-     * @return void
-     */
-    public function setActiveProvidersCount()
-    {
-        $this->activeProvidersCount = is_countable($this->installedProviders) ? count($this->installedProviders) : 0;
-    }
-
-
-    /**
-     * Will Get Residential Settings against store and set residential flag from smarty
-     */
-    public function setAddressResidentialSettingsAndResFlag($installedProviders)
-    {
-        if (is_countable($installedProviders) && count($installedProviders) < 1) {
-            $this->isDestResidential = $this->autoResidential = false;
-            return null;
-        }
-
-        $this->isDestResidential = false;
-        $residentialSettings = ResidentialSettings::getSettings($this->shopId);
-        if (blank($residentialSettings)) {
-            return false;
-        }
-        // Setting Residential Settings
-        $this->residentialSettings = jsonDecode($residentialSettings['settings'], true);
-        if (isset($this->residentialSettings['return_rates_if_post_office_address']) && $this->residentialSettings['return_rates_if_post_office_address']) {
-            $this->noRatesIfAdrPoBox = true;
-        }
-
-        if (isset($this->residentialSettings['always_quote_residential_delivery']) && $this->residentialSettings['always_quote_residential_delivery']) {
-            $this->isDestResidential = true;
-            return true;
-        }
-
-        // Residential check for TrinetGQL
-        if (count($installedProviders) == 1) {
-            $insProvider = $installedProviders[0];
-            if ($insProvider['type'] == 1 && $insProvider['slug'] == Constant::TRINET_GQL_NAME) {
-                $this->isDestResidential = $this->autoResidential = false;
-                return false;
-            }
-        }
-
-        // Setting Residential Flag
-        $this->isDestResidential = $this->autoResidential = ResidentialSettings::autoDetectResidential($this->residentialSettings, $this->destination, $this->shop);
-    }
-
-    /**
-     * Checks for destination is post office
+     * Checks for error in packaging
      * @return bool
      */
-    public function destinationIsPOBox()
+    public function returnOnPackagingError()
     {
-        try {
-            if ($this->destination['country'] == "US") {
-                if (is_countable($this->installedProviders) && count($this->installedProviders) < 1) {
-                    return false;
-                }
-
-                $smartStreetObj = new CheckAddress();
-                $arrangedAddress = $smartStreetObj->setAddress($this->destination['address1'],
-                    $this->destination['city'], $this->destination['province'], $this->destination['postal_code'], $this->destination['address2'] ?? "");
-
-                [$type, $zipTypePOBox] = $smartStreetObj->validateAddress($arrangedAddress);
-                return $zipTypePOBox;
-
-            } else {
-
-                return strpos(strtolower($this->destination['address1']), 'po box') !== false
-                    || strpos(strtolower($this->destination['address1']), 'post office box') !== false
-                    || strpos(strtolower($this->destination['address1']), 'p.o. box') !== false
-                    || strpos(strtolower($this->destination['address2']), 'po box') !== false
-                    || strpos(strtolower($this->destination['address2']), 'post office box') !== false
-                    || strpos(strtolower($this->destination['address2']), 'po box') !== false;
-
-            }
-        } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception in destinationIsPOBox func ' . jsonEncode(getExceptionLogArr($exception)));
-            return false;
+        if ($this->packagingEnabled && ((isset($this->itemsPackaging['error']) && $this->itemsPackaging['error'] == Constant::SEVERE_BOXING_ERROR))) {
+            Log::info('Packaging was enabled and some error occured on packaging ' . jsonEncode($this->itemsPackaging));
+            return true;
         }
-
-
+        return false;
     }
-
-
-    /**
-     * Checks both Ltl and small shipment
-     * @return void
-     */
-    public function setIsBothLtlAndSmallShipment()
-    {
-        if (!empty($this->originWithItems)) {
-            $originWithItems = collect($this->originWithItems);
-            $ltlShipment = $originWithItems->where('is_ltl', 1)->first();
-            $smallShipment = $originWithItems->where('is_shipment_parcel', 1)->first();
-            if (!blank($ltlShipment) && !blank($smallShipment)) {
-                $this->isBothLtlAndSmallShipment = true;
-            } else {
-                $this->isBothLtlAndSmallShipment = false;
-            }
-            Log::info('Is Both SMall And Ltl SHipment : ' . $this->isBothLtlAndSmallShipment);
-        }
-
-    }
-
 
     /**
      * @return bool
@@ -706,26 +732,6 @@ class QuoteController extends Controller
         return isset($this->itemsPackaging['error']) && $this->itemsPackaging['error'] != Constant::SEVERE_BOXING_ERROR ? false : (!isset($this->itemsPackaging['error']) ? false : true);
 
     }
-
-
-    /**
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function suppressedRates()
-    {
-        $rates = array_merge($this->inStoreRates, $this->locDelRates);
-        return response()->json(['rates' => $rates]);
-    }
-
-    /**
-     * Process store pending transactions
-     * @return void
-     */
-    public function processStorePendingTransactions()
-    {
-        AddonTransactions::processPendingTransactions($this->shopId, $this->shop);
-    }
-
 
     /**
      * @return \Illuminate\Http\JsonResponse
