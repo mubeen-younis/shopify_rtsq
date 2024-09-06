@@ -8,7 +8,6 @@ import {
     BlockStack,
     Button,
     DataTable,
-    LegacyStack,
     Loading,
     Page,
     RadioButton,
