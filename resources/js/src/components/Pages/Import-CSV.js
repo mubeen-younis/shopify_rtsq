@@ -230,55 +230,51 @@ function ImportCsv() {
             {/* <ModalWrapper title="Email for CSV file" type="EMAIL_MODAL"> */}
 
             <ModalComponent
-            title="Email for CSV file"
-
-            // large={true}
-            type="EMAIL_MODAL"
-            onClose={() => dispatch(toggleModalDisplay(false, ""))}
-        >
-
-
+                title="Email for CSV file"
+                // large={true}
+                type="EMAIL_MODAL"
+                onClose={() => dispatch(toggleModalDisplay(false, ""))}
+            >
                 <Modal.Section>
                     <InlineStack>
                         {/* <InlineStack fill> */}
-                            <Form onSubmit={sendEmail}>
-                                <TextField
-                                    label="Email Address"
-                                    value={email}
-                                    onChange={(val) => setEmail(val)}
-                                    type="email"
-                                    pattern="^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
-                                    required
-                                    connectedRight={
-                                        <Button
-                                            primary
-                                            loading={
-                                                modal.open &&
-                                                alertMessageType === "loading"
-                                            }
-                                            // onClick={sendEmail}
-                                            disabled={!email.trim().length}
-                                            submit
-                                        >
-                                            Send Email
-                                        </Button>
-                                    }
-                                />
-                            </Form>
+                        <Form onSubmit={sendEmail}>
+                            <TextField
+                                label="Email Address"
+                                value={email}
+                                onChange={(val) => setEmail(val)}
+                                type="email"
+                                pattern="^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
+                                required
+                                connectedRight={
+                                    <Button
+                                        primary
+                                        loading={
+                                            modal.open &&
+                                            alertMessageType === "loading"
+                                        }
+                                        // onClick={sendEmail}
+                                        disabled={!email.trim().length}
+                                        submit
+                                    >
+                                        Send Email
+                                    </Button>
+                                }
+                            />
+                        </Form>
                         {/* </InlineStack> */}
                     </InlineStack>
                 </Modal.Section>
-                </ModalComponent>
+            </ModalComponent>
 
             {/* </ModalWrapper> */}
 
-
-                {csv_data ? (
-                    <Card>
-                        <CsvFields fields={fields} setFields={setFields} />
-                    </Card>
-                ) : (
-                    <>
+            {csv_data ? (
+                <Card>
+                    <CsvFields fields={fields} setFields={setFields} />
+                </Card>
+            ) : (
+                <>
                     <div className="mb-5">
                         <Card>
                             <Form onSubmit={handleSubmit}>
@@ -408,11 +404,11 @@ function ImportCsv() {
                                 </FormLayout>
                             </Form>
                         </Card>
-                        </div>
+                    </div>
 
-                        {/*  */}
-                    </>
-                )}
+                    {/*  */}
+                </>
+            )}
 
             {/* {!csv_data && (
                 // <Card title="Update product shipping parameters via the API">
