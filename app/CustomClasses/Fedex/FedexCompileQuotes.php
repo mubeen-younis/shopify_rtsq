@@ -66,10 +66,6 @@ class FedexCompileQuotes extends LtlCompileQuotes
             'carrier_mode' => 'pro',
             'dont_auth' => '1',
             'platform' => 'shopify',
-            'key' => $connectionSettings['authentication_key'] ?? '',
-            'password' => $connectionSettings['password'] ?? '',
-            'AccountNumber' => $connectionSettings['billing_account_number'] ?? '',
-            'MeterNumber' => $connectionSettings['meter_number'] ?? '',
             'billingLineAddress' => $connectionSettings['billing_address']['address'] ?? '',
             'billingCity' => $connectionSettings['billing_address']['city'] ?? '',
             'billingState' => $connectionSettings['billing_address']['state'] ?? '',
@@ -104,6 +100,18 @@ class FedexCompileQuotes extends LtlCompileQuotes
             'holdAtTerminal' => $holdAtTerminal
         );
 
+        if (isset($connectionSettings['api_type']) && $connectionSettings['api_type'] == 'new') {
+            $requestData['clientId'] = $connectionSettings['fedex_auth_key'] ?? '';
+            $requestData['clientSecret'] = $connectionSettings['fedex_secret_key'] ?? '';
+            $requestData['requestForNewAPI'] = 1;
+        } else {
+
+            $requestData['key'] = $connectionSettings['authentication_key'] ?? '';
+            $requestData['password'] = $connectionSettings['password'] ?? '';
+            $requestData['AccountNumber'] = $connectionSettings['billing_account_number'] ?? '';
+            $requestData['MeterNumber'] = $connectionSettings['meter_number'] ?? '';
+        }
+
         //Setting Cut off details for LTL Carriers
         $requestData = self::setCutOffDetailsForLTL($itemsArr, $requestData);
 
@@ -123,6 +131,7 @@ class FedexCompileQuotes extends LtlCompileQuotes
         if ($discountEnable == 1 && !blank($percentDiscount)) {
             $requestData['percentDiscount'] = $percentDiscount;
         }
+
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
 
