@@ -20,8 +20,15 @@ trait ProvidersHelperTrait
 
     public static function addQuoteIDInCheckoutOpt($serviceArr, $quoteID)
     {
-        $serviceArr['quote_id'] = $quoteID;
-        return $serviceArr;
+        try {
+            Log::info('Acc combination array ' . jsonEncode($serviceArr));
+            $serviceArr['quote_id'] = $quoteID;
+            return $serviceArr;
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception Acc combination array ' . jsonEncode(getExceptionLogArr($exception)));
+            return $serviceArr;
+        }
+
     }
 
     public static function groupResponseByProvider($curlResponse)
@@ -32,7 +39,7 @@ trait ProvidersHelperTrait
             // $provWithZip[0]= Provider Name
             // $provWithZip[1]= Provider Id
             // $provWithZip[2]= Zip Code
-            $provWithId = $provWithZip[0].'-'.$provWithZip[1];
+            $provWithId = $provWithZip[0] . '-' . $provWithZip[1];
             // [Fedex-1][32550]
             /*
              * As Fedex SMall COntains response with types e.g 'normal,smart_post'*/
@@ -92,17 +99,17 @@ trait ProvidersHelperTrait
     public static function calculateMarkup($price, $itemMarkup)
     {
         try {
-            $price = (float) self::getFloatPrice($price);
+            $price = (float)self::getFloatPrice($price);
 
             if (strrchr($itemMarkup, "%")) {
 
-                $negative = (bool) strrchr($itemMarkup, "-");
-                $prcnt = (float) str_replace("-", "", $itemMarkup);
-                $handelFeeAmt = (float) $price / 100 * $prcnt;
-                $markupValue = (float) $negative ? "-".$handelFeeAmt : $handelFeeAmt;
+                $negative = (bool)strrchr($itemMarkup, "-");
+                $prcnt = (float)str_replace("-", "", $itemMarkup);
+                $handelFeeAmt = (float)$price / 100 * $prcnt;
+                $markupValue = (float)$negative ? "-" . $handelFeeAmt : $handelFeeAmt;
 
             } else {
-                $markupValue = (float) $itemMarkup;
+                $markupValue = (float)$itemMarkup;
             }
 
             return numberFormat($markupValue);
@@ -126,7 +133,8 @@ trait ProvidersHelperTrait
         $rates,
         $shipmentType = 'ltl',
         $multiShipment = false
-    ) {
+    )
+    {
         foreach ($rates as $key => $rate) {
             $rates[$key]['provider_id'] = $providerId;
             $rates[$key]['shipment_type'] = $shipmentType;
@@ -205,15 +213,15 @@ trait ProvidersHelperTrait
             $estimatedDateFormat = $showTime ? 'm-d-Y h:i A' : 'm-d-Y';
             $deliveryEstimates = "";
             if (isset($quoteSettings['delivery_estimate_options']) && $quoteSettings['delivery_estimate_options'] == 2) {
-                $deliveryEstimates = !blank($days) ? " (".Constant::DELIVERY_DAYS_LABEL." ".$days.")" : "";
+                $deliveryEstimates = !blank($days) ? " (" . Constant::DELIVERY_DAYS_LABEL . " " . $days . ")" : "";
             } elseif (isset($quoteSettings['delivery_estimate_options']) && $quoteSettings['delivery_estimate_options'] == 3) {
-                $deliveryEstimates = !blank($date) ? " (".Constant::DELIVERY_DATE_LABEL." ".date($estimatedDateFormat,
-                        strtotime($date)).")" : "";
+                $deliveryEstimates = !blank($date) ? " (" . Constant::DELIVERY_DATE_LABEL . " " . date($estimatedDateFormat,
+                        strtotime($date)) . ")" : "";
             }
 
             return $deliveryEstimates;
         } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception on compiling delivery estimates '.jsonEncode(getExceptionLogArr($exception)));
+            Log::info('Exception on compiling delivery estimates ' . jsonEncode(getExceptionLogArr($exception)));
             return "";
         }
 
@@ -307,7 +315,7 @@ trait ProvidersHelperTrait
         $provider = InstalledProviders::getRouteIdByInstProviderId($installedProvId);
         $providerClass = SettingsController::getProviderClass($provider);
         if (!class_exists($providerClass)) {
-            Log::info('Class Not Found - Order Widget Request'.$providerClass);
+            Log::info('Class Not Found - Order Widget Request' . $providerClass);
             return null;
         }
         return $providerClass;
@@ -350,7 +358,7 @@ trait ProvidersHelperTrait
                 if ($provNameWithoutProvId[0] == "FedexSmall") {
                     foreach ($request as $type => $req) {
                         // $key = $provName . '-' . $key . '-' . $type;
-                        $requestKey = $provName.'-'.$key.'-'.$type;
+                        $requestKey = $provName . '-' . $key . '-' . $type;
                         $requestData = $req['request'];
                         $header = $req['headers'];
                         $hittingUrl = $req['endpoint'];
@@ -369,7 +377,7 @@ trait ProvidersHelperTrait
                     /*
                      * Else Condition if For All Other Carriers*/
                 } else {
-                    $requestKey = $provName.'-'.$key;
+                    $requestKey = $provName . '-' . $key;
                     $requestData = $request['request'];
                     $header = $request['headers'];
                     $hittingUrl = $request['endpoint'];
@@ -488,7 +496,7 @@ trait ProvidersHelperTrait
 
             return $rates;
         } catch (\Exception $exception) {
-            Log::info('Exception on adding product markup in 3pl carrier '.jsonEncode(getExceptionLogArr($exception)));
+            Log::info('Exception on adding product markup in 3pl carrier ' . jsonEncode(getExceptionLogArr($exception)));
             return $rates;
         }
 
@@ -526,7 +534,7 @@ trait ProvidersHelperTrait
             return $rates;
 
         } catch (\Exception $exception) {
-            Log::info('Exception on adding handling fee in 3pl carrier '.jsonEncode(getExceptionLogArr($exception)));
+            Log::info('Exception on adding handling fee in 3pl carrier ' . jsonEncode(getExceptionLogArr($exception)));
             return $rates;
         }
 
@@ -550,15 +558,15 @@ trait ProvidersHelperTrait
         $percent = false;
         $negative = false;
         if ($handlingFee != '' && $handlingFee != 0) {
-            $price = (float) self::getFloatPrice($price);
+            $price = (float)self::getFloatPrice($price);
             if (strrchr($handlingFee, "%")) {
                 $percent = true;
-                $negative = (bool) strrchr($handlingFee, "-");
-                $prcnt = (float) str_replace("-", "", $handlingFee);
-                $handelFeeAmt = (float) $price / 100 * $prcnt;
-                $handelFeeAmt = (float) $negative ? "-".$handelFeeAmt : $handelFeeAmt;
+                $negative = (bool)strrchr($handlingFee, "-");
+                $prcnt = (float)str_replace("-", "", $handlingFee);
+                $handelFeeAmt = (float)$price / 100 * $prcnt;
+                $handelFeeAmt = (float)$negative ? "-" . $handelFeeAmt : $handelFeeAmt;
             } else {
-                $handelFeeAmt = (float) $handlingFee;
+                $handelFeeAmt = (float)$handlingFee;
             }
             /* Added this condition due to a bug of php subtraction
             e.g adding 122.25  -122.25  giving an exponential number
@@ -568,10 +576,10 @@ trait ProvidersHelperTrait
             } else {
                 $price = $handelFeeAmt + $price;
             }
-            return (float) $price;
+            return (float)$price;
         }
 
-        return (float) $price;
+        return (float)$price;
     }
 
     /**
