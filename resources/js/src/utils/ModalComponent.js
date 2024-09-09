@@ -18,8 +18,8 @@ const ModalComponent = (props) => {
         // );
 
         <AppBridgeModal
-            id={props.type}
-            open={modal.open && modal.type === props.type}
+            id={props?.type}
+            open={modal?.open && modal.type === props?.type}
             onHide={() => dispatch(toggleModalDisplay(false, ""))}
             variant={props?.large ? "large" : "base"}
         >

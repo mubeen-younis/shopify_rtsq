@@ -49,7 +49,7 @@ const Sidebar = (props) => {
                 </>
             )}
 
-            {activePlan &&
+            {/* {activePlan &&
                 installedProviders &&
                 installedProviders?.length > 0 &&
                 installedProviders
@@ -58,7 +58,7 @@ const Sidebar = (props) => {
                         <Link to={`/quote_settings/${slug}/${uuid}`} key={uuid}>
                             {nickname}
                         </Link>
-                    ))}
+                    ))} */}
         </NavMenu>
     );
 };

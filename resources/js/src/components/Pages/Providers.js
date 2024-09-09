@@ -34,6 +34,9 @@ import { providerQuoteSettingsComponents } from "./../../utils/ProviderQuoteSett
 import { useAppBridge } from "@shopify/app-bridge-react";
 import { Modal as AppBridgeModal } from "@shopify/app-bridge-react";
 import "../../Constants/constants";
+import QuoteSettings from "../QuoteSettings";
+import Carriers from "../Carriers";
+import RendorProvider from "../RendorProvider";
 
 function Providers() {
     const [manageProviderActive, setManageProviderActive] = useState(false);
@@ -41,8 +44,8 @@ function Providers() {
         [queryValue, setQueryValue] = useState(null),
         [search, setSearch] = useState(""),
         [component, setComponent] = useState(0),
-        [quoteComponent, setQuoteComponent] = useState(0),
-        [loaderId, setLoaderId] = useState();
+        [quoteComponent, setQuoteComponent] = useState(""),
+        [loaderId, setLoaderId] = useState("");
 
     const dispatch = useDispatch();
     const {
@@ -109,45 +112,17 @@ function Providers() {
         [dispatch, shopOrigin]
     );
 
-    const loadQuoteComponent = useCallback(
-        async (slug, action) => {
-            if (action === "quote") {
-                const component = providerQuoteSettingsComponents(slug);
-                console.log(component);
-                setComponent(component);
-            } else if (action === "carrier") {
-                setComponent(null);
+    const loadQuoteComponent = async (id, slug, action) => {
+        // if (action === "quote") {
+        //     setQuoteComponent(<QuoteSettings id={id} slug={slug} />);
+        // } else if (action === "carrier") {
+        //     setQuoteComponent(<Carriers slug={slug} id={id} />);
+        // }
 
-                try {
-                    dispatch(dispatchAlert(false, null, "loading"));
-
-                    const { data } = await axios.post(
-                        "is_allowed_to_add_provider",
-                        {
-                            store_url: shopOrigin,
-                            slug,
-                        }
-                    );
-
-                    if (!data.error)
-                        setComponent(providerQuoteSettingsComponents(slug));
-                    shopify.modal.hide("modal1");
-
-                    dispatch(
-                        dispatchAlert(
-                            data.error,
-                            data.message,
-                            data.error ? "error" : "success"
-                        )
-                    );
-                } catch (err) {
-                    dispatch(dispatchAlert(false, "", null));
-                }
-            }
-        },
-        [dispatch, shopOrigin]
-    );
-
+        setQuoteComponent(
+            <RendorProvider id={id} slug={slug} action={action} />
+        );
+    };
     const handleQueryValueChange = useCallback(
         (value) => setQueryValue(value),
         []
@@ -264,9 +239,7 @@ function Providers() {
                                             {carrierSlugsValues.includes(
                                                 provider.slug
                                             ) && (
-                                                <div
-                                                    className="setting_btn"
-                                                >
+                                                <div className="setting_btn">
                                                     <Button
                                                         variant="plain"
                                                         size="large"
@@ -278,27 +251,28 @@ function Providers() {
                                                             dispatch(
                                                                 toggleModalDisplay(
                                                                     true,
-                                                                    ""
+                                                                    "QUOTE_MODAL"
                                                                 )
                                                             );
                                                             loadQuoteComponent(
+                                                                provider.uuid,
                                                                 provider.slug,
                                                                 "carrier"
                                                             );
-                                                            dispatch({
-                                                                type: "SET_PROVIDER_ROUTE",
-                                                                payload: {
-                                                                    route: provider.route,
-                                                                    id: provider.id,
-                                                                },
-                                                            });
-                                                            dispatch({
-                                                                type: "GET_PROVIDER_CONNECTION_SETTINGS",
-                                                                payload: {},
-                                                            });
+                                                            // dispatch({
+                                                            //     type: "SET_PROVIDER_ROUTE",
+                                                            //     payload: {
+                                                            //         route: provider.route,
+                                                            //         id: provider.id,
+                                                            //     },
+                                                            // });
+                                                            // dispatch({
+                                                            //     type: "GET_PROVIDER_CONNECTION_SETTINGS",
+                                                            //     payload: {},
+                                                            // });
                                                         }}
                                                         loading={
-                                                            component ===
+                                                            quoteComponent ===
                                                                 null &&
                                                             loaderId ===
                                                                 provider.slug &&
@@ -310,8 +284,7 @@ function Providers() {
                                                     </Button>
                                                 </div>
                                             )}
-                                            <div className="setting_btn"
-                                            >
+                                            <div className="setting_btn">
                                                 <Button
                                                     variant="plain"
                                                     size="large"
@@ -326,25 +299,28 @@ function Providers() {
                                                                 "QUOTE_MODAL"
                                                             )
                                                         );
+                                                        setQuoteComponent("");
                                                         loadQuoteComponent(
+                                                            provider.uuid,
                                                             provider.slug,
                                                             "quote"
                                                         );
-                                                        dispatch({
-                                                            type: "SET_PROVIDER_ROUTE",
-                                                            payload: {
-                                                                route: provider.route,
-                                                                id: provider.id,
-                                                            },
-                                                        });
-                                                        dispatch({
-                                                            type: "GET_PROVIDER_CONNECTION_SETTINGS",
-                                                            payload: {},
-                                                        });
+                                                        // dispatch({
+                                                        //     type: "SET_PROVIDER_ROUTE",
+                                                        //     payload: {
+                                                        //         route: provider.route,
+                                                        //         id: provider.id,
+                                                        //     },
+                                                        // });
+                                                        // dispatch({
+                                                        //     type: "GET_PROVIDER_CONNECTION_SETTINGS",
+                                                        //     payload: {},
+                                                        // });
                                                         // setSearch("");
                                                     }}
                                                     loading={
-                                                        component === null &&
+                                                        quoteComponent ===
+                                                            null &&
                                                         loaderId ===
                                                             provider.slug &&
                                                         alertMessageType ===
@@ -354,9 +330,7 @@ function Providers() {
                                                     Quote Settings
                                                 </Button>
                                             </div>
-                                            <div
-                                                className="setting_btn"
-                                            >
+                                            <div className="setting_btn">
                                                 <Button
                                                     variant="plain"
                                                     size="slim"
@@ -477,10 +451,7 @@ function Providers() {
                                                         marginLeft: "3rem",
                                                     }}
                                                 > */}
-                                                    <div
-                                                        className="nick_name"
-
-                                                    >
+                                                    <div className="nick_name">
                                                         <Text
                                                             as="span"
                                                             fontWeight="semibold"
@@ -732,33 +703,12 @@ function Providers() {
                     </div>
                 ))}
 
-            {(quoteComponent !== null || loaderId === "quote") &&
+            {quoteComponent !== null &&
                 modal.open &&
-                modal.type === "QUOTE_MODAL" && (
-                    <ModalWrapper
-                        title="Quote Settings"
-                        secondaryActions={[
-                            {
-                                content: "Back",
-                                onAction: () =>
-                                    dispatch(toggleModalDisplay(false, "")), // Close modal
-                            },
-                        ]}
-                        large={true}
-                        type="QUOTE_MODAL"
-                        onClose={() => dispatch(toggleModalDisplay(false, ""))} // Close modal
-                    >
-                        <Modal.Section>
-                            {quoteComponent !== null ? (
-                                quoteComponent // Render the quote settings component
-                            ) : (
-                                <div style={{ textAlign: "center" }}>
-                                    <Spinner />
-                                </div>
-                            )}
-                        </Modal.Section>
-                    </ModalWrapper>
-                )}
+                modal.type === "QUOTE_MODAL" &&
+                (quoteComponent !== null
+                    ? quoteComponent // Render the quote settings or carriers component
+                    : "")}
         </Page>
     );
 }

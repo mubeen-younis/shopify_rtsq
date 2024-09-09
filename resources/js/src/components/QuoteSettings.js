@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Button, Form, FormLayout, Loading } from "@shopify/polaris";
+import { Button, Form, FormLayout, Loading, Modal } from "@shopify/polaris";
 
 import PageSkeleton from "../components/PageSkeleton";
 import RatingMethod from "../components/RatingMethod";
@@ -16,12 +16,14 @@ import SLUGS, {
 } from "../Constants/constants";
 import DESCRIPTIONS from "../Constants/descriptions";
 import STATES from "../Constants/states";
-import { dispatchAlert } from "../Actions/Locations";
+import { dispatchAlert, toggleModalDisplay } from "../Actions/Locations";
 import { saveProviderQuoteSettings } from "../Actions/Providers";
 import useLoadComponent from "../Hooks/useLoadComponent";
 import ErrorManagement from "./ErrorManagement";
+import ModalWrapper from "../utils/ModalComponent";
 
 function Settings(props) {
+    console.log("propsinquotesetting", props);
     const [quoteSettingsState, setQuoteSettingsState] = useState(
         STATES.quote_settings
     );
@@ -195,66 +197,100 @@ function Settings(props) {
         saveQuoteSettings();
     }, [allServicesCheck, fedexServicesCheck, saveQuoteSettings]);
 
-    return quoteSettings ? (
-        <>
-            <Form onSubmit={handleSubmit} preventDefault={true}>
-                <FormLayout>
-                    <RatingMethod
-                        slug={props.slug}
-                        quoteSettingsState={quoteSettingsState}
-                        setQuoteSettingsState={setQuoteSettingsState}
-                        ratingText={ratingText}
-                        toggleRatingText={toggleRatingText}
-                        handleStateChange={handleStateChange}
-                    />
+    return (
+        <ModalWrapper
+            title="Quote Settings"
+            secondaryActions={[
+                {
+                    content: "Back",
+                    onAction: () => {
+                        dispatch(toggleModalDisplay(false, ""));
+                    },
+                },
+            ]}
+            large={true}
+            type="QUOTE_MODAL"
+            onClose={() => {
+                dispatch(toggleModalDisplay(false, ""));
+            }} // Close modal
+        >
+            <Modal.Section>
+                {quoteSettings ? (
+                    <>
+                        <Form onSubmit={handleSubmit} preventDefault={true}>
+                            <FormLayout>
+                                <RatingMethod
+                                    slug={props.slug}
+                                    quoteSettingsState={quoteSettingsState}
+                                    setQuoteSettingsState={
+                                        setQuoteSettingsState
+                                    }
+                                    ratingText={ratingText}
+                                    toggleRatingText={toggleRatingText}
+                                    handleStateChange={handleStateChange}
+                                />
 
-                    {loadComponent(
-                        props.slug,
-                        quoteSettingsState,
-                        setQuoteSettingsState,
-                        handleStateChange,
-                        props.id
-                    )}
+                                {loadComponent(
+                                    props.slug,
+                                    quoteSettingsState,
+                                    setQuoteSettingsState,
+                                    handleStateChange,
+                                    props.id
+                                )}
 
-                    <HandlingUnit
-                        quoteSettingsState={quoteSettingsState}
-                        handleStateChange={handleStateChange}
-                        slug={props.slug}
-                    />
+                                <HandlingUnit
+                                    quoteSettingsState={quoteSettingsState}
+                                    handleStateChange={handleStateChange}
+                                    slug={props.slug}
+                                />
 
-                    <Discount
-                        slug={props.slug}
-                        quoteSettingsState={quoteSettingsState}
-                        setQuoteSettingsState={setQuoteSettingsState}
-                    />
+                                <Discount
+                                    slug={props.slug}
+                                    quoteSettingsState={quoteSettingsState}
+                                    setQuoteSettingsState={
+                                        setQuoteSettingsState
+                                    }
+                                />
 
-                    <ErrorManagement
-                        quoteSettingsState={quoteSettingsState}
-                        setQuoteSettingsState={setQuoteSettingsState}
-                    />
+                                <ErrorManagement
+                                    quoteSettingsState={quoteSettingsState}
+                                    setQuoteSettingsState={
+                                        setQuoteSettingsState
+                                    }
+                                />
 
-                    <QuoteDetails
-                        quoteSettingsState={quoteSettingsState}
-                        setQuoteSettingsState={setQuoteSettingsState}
-                    />
+                                <QuoteDetails
+                                    quoteSettingsState={quoteSettingsState}
+                                    setQuoteSettingsState={
+                                        setQuoteSettingsState
+                                    }
+                                />
 
-                    <div style={{ textAlign: "right", marginTop: "25px" }}>
-                        <Button
-                            variant="primary"
-                            size="large"
-                            loading={alertMessageType === "loading"}
-                            submit
-                        >
-                            Save Settings
-                        </Button>
-                    </div>
-                </FormLayout>
-            </Form>
-        </>
-    ) : (
-        <PageSkeleton>
-            <Loading />
-        </PageSkeleton>
+                                <div
+                                    style={{
+                                        textAlign: "right",
+                                        marginTop: "25px",
+                                    }}
+                                >
+                                    <Button
+                                        variant="primary"
+                                        size="large"
+                                        loading={alertMessageType === "loading"}
+                                        submit
+                                    >
+                                        Save Settings
+                                    </Button>
+                                </div>
+                            </FormLayout>
+                        </Form>
+                    </>
+                ) : (
+                    <PageSkeleton>
+                        <Loading />
+                    </PageSkeleton>
+                )}
+            </Modal.Section>
+        </ModalWrapper>
     );
 }
 

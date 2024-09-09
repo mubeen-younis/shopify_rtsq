@@ -47,6 +47,7 @@ const useLoadComponent = () => {
                 handleChange: handleStateChange,
                 id: id,
             };
+            console.log("componentProps", componentProps);
 
             switch (slug) {
                 case SLUGS.CDN_SLUG:

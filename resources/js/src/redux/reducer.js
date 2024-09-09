@@ -348,9 +348,9 @@ const reducer = (state = initialState, action) => {
             return {
                 ...state,
                 modal: {
-                    open: action.payload.open,
-                    type: action.payload.type,
-                    id: action.payload.id ?? null,
+                    open: action.payload?.open ?? false,
+                    type: action.payload?.type ?? null,
+                    id: action.payload?.id ?? null,
                 },
             };
         }
