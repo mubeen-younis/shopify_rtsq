@@ -20,9 +20,15 @@ trait ProvidersHelperTrait
 
     public static function addQuoteIDInCheckoutOpt($serviceArr, $quoteID)
     {
-        Log::info('Acc combination array ' . jsonEncode($serviceArr));
-        $serviceArr['quote_id'] = $quoteID;
-        return $serviceArr;
+        try {
+            Log::info('Acc combination array ' . jsonEncode($serviceArr));
+            $serviceArr['quote_id'] = $quoteID;
+            return $serviceArr;
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception Acc combination array ' . jsonEncode(getExceptionLogArr($exception)));
+            return $serviceArr;
+        }
+
     }
 
     public static function groupResponseByProvider($curlResponse)
