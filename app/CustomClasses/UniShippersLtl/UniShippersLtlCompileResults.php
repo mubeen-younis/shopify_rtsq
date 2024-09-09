@@ -83,7 +83,7 @@ class UniShippersLtlCompileResults extends UniShippersLtl
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception on compiling UniShipper Rates '.jsonEncode(getExceptionLogArr($exception)));
+            Log::info('Exception on compiling UniShipper Rates ' . jsonEncode(getExceptionLogArr($exception)));
             return [];
         }
     }
@@ -118,7 +118,7 @@ class UniShippersLtlCompileResults extends UniShippersLtl
 
             $uniShipperCarrierRates = jsonDecode($uniShipperCarrierRates);
 
-            Log::info('UniShippers Rates response : Origin Id : '.$locId.'  Response : '.jsonEncode($uniShipperCarrierRates));
+            Log::info('UniShippers Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($uniShipperCarrierRates));
 
             if (self::isErrorExists($uniShipperCarrierRates)) {
                 return [];
@@ -193,16 +193,16 @@ class UniShippersLtlCompileResults extends UniShippersLtl
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
 
-        $this->isAlwaysLfg = (bool) $this->quoteSettings['always_quote_lift_gate_delivery'];
+        $this->isAlwaysLfg = (bool)$this->quoteSettings['always_quote_lift_gate_delivery'];
         // Checking if liftgate as an option is enabled
-        $this->lfgAsOptionEnable = (bool) $this->quoteSettings['offer_lift_gate_delivery'] ?? false;
+        $this->lfgAsOptionEnable = (bool)$this->quoteSettings['offer_lift_gate_delivery'] ?? false;
         $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
 
         $this->insideDeliveryAsOption = $this->quoteSettings['inside_delivery_as_option'] ?? false;
 
-        $this->alwaysLimitedAccess = (bool) $this->quoteSettings['always_quote_limited_access_delivery'] ?? false;
+        $this->alwaysLimitedAccess = (bool)$this->quoteSettings['always_quote_limited_access_delivery'] ?? false;
         // Checking if liftgate as an option is enabled
-        $this->limitedAccessAsOption = (bool) $this->quoteSettings['offer_limited_access_delivery'] ?? false;
+        $this->limitedAccessAsOption = (bool)$this->quoteSettings['offer_limited_access_delivery'] ?? false;
     }
 
     /**
@@ -270,13 +270,13 @@ class UniShippersLtlCompileResults extends UniShippersLtl
 
                 $serviceArr[$accCombName] = $this->getServiceArray3pl($label, $transit, $price, $serviceLevel,
                     $this->currency);
-                $serviceArr[$accCombName]['service_name'] = $serviceArr[$accCombName]['service_name']." ".$suffix;
+                $serviceArr[$accCombName]['service_name'] = $serviceArr[$accCombName]['service_name'] . " " . $suffix;
                 $serviceArr[$accCombName]['description'] = $description;
                 $serviceArr[$accCombName]['accessorials'] = $accessorials;
                 $serviceArr[$accCombName]['scac'] = strtolower(optional($ratesResponse)->timeInTransit->scac);
-                $serviceArr[$accCombName] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($accCombName,
+                $serviceArr[$accCombName] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($serviceArr[$accCombName],
                     $ratesResponse->offerId ?? "");
-                $serviceArr[$accCombName]['transit'] = $transit." ".$suffix;
+                $serviceArr[$accCombName]['transit'] = $transit . " " . $suffix;
                 $serviceArr[$accCombName]['suffix'] = $suffix;
 
                 // For Order Widget
@@ -351,7 +351,7 @@ class UniShippersLtlCompileResults extends UniShippersLtl
      */
     public function getNormalPrice($carrierReturnedPrice): float
     {
-        return (float) $carrierReturnedPrice - $this->liftGateFee - $this->insideDeliveryFee;
+        return (float)$carrierReturnedPrice - $this->liftGateFee - $this->insideDeliveryFee;
     }
 
     /**
@@ -406,7 +406,7 @@ class UniShippersLtlCompileResults extends UniShippersLtl
         foreach ($cheapestRates as $combinationKey => $cheapestService) {
             $cheapestService = head($cheapestService);
             $transit = $cheapestService['transit'] ?? "";
-            $cheapestService['service_name'] = blank($labelAs) ? $cheapestService['service_name'] : $labelAs.$transit;
+            $cheapestService['service_name'] = blank($labelAs) ? $cheapestService['service_name'] : $labelAs . $transit;
             $serviceArr[$combinationKey][] = $cheapestService;
         }
 
@@ -488,7 +488,7 @@ class UniShippersLtlCompileResults extends UniShippersLtl
         $accessorials = $rate['accessorials'] ?? "";
         $description = $rate['description'] ?? "";
 
-        $suffix = !blank($suffix) ? " ".$suffix : $suffix;
+        $suffix = !blank($suffix) ? " " . $suffix : $suffix;
 
         $serviceArr[$combinationType] = $this->getServiceArray3pl($label, $suffix, $price, '', $this->currency);
 
@@ -527,7 +527,7 @@ class UniShippersLtlCompileResults extends UniShippersLtl
     public function sumServiceRatesForMultiSHip($groups): array
     {
         $multiResp = [];
-        $multiLabel = Constant::MULTI_IDENTIFIER.Constant::LTL_MULTI_LABEL;
+        $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
 
         $cheapestRates = [];
         foreach ($groups as $locId => $services) {
@@ -551,7 +551,7 @@ class UniShippersLtlCompileResults extends UniShippersLtl
             $accessorials = $rates[0]['accessorials'] ?? "";
             $description = $rates[0]['description'] ?? "";
             $ordWidgetDetails = call_user_func_array('array_merge', array_column($rates, 'order_widget_details'));
-            $multiResp[] = $this->getMultiRateArray($multiLabel." ".$suffix, $sumOfRates, $description, $accessorials,
+            $multiResp[] = $this->getMultiRateArray($multiLabel . " " . $suffix, $sumOfRates, $description, $accessorials,
                 $ordWidgetDetails);
         }
         return array_values($multiResp);
