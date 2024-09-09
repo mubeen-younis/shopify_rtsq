@@ -30,7 +30,7 @@ import WWEXGroupSmallQuoteSettings from "../components/installed_providers/WWEXG
 
 import slugs from "../Constants/constants";
 
-export const providerComponent = (slug) => {
+export const providerQuoteSettingsComponents = (slug) => {
     const providerQuoteSettingsComponents = [
         <FedexQuoteSettings />,
         <TMSQuoteSettings />,

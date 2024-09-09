@@ -16,6 +16,7 @@ import {
     Text,
     BlockStack,
 } from "@shopify/polaris";
+import "./pages.css";
 import "@shopify/polaris/build/esm/styles.css";
 import { dispatchAlert, toggleModalDisplay } from "../../Actions/Locations";
 import {
@@ -32,6 +33,7 @@ import { providerComponent } from "./../../utils/ProviderComponent";
 import { providerQuoteSettingsComponents } from "./../../utils/ProviderQuoteSettingsComponent";
 import { useAppBridge } from "@shopify/app-bridge-react";
 import { Modal as AppBridgeModal } from "@shopify/app-bridge-react";
+import "../../Constants/constants";
 
 function Providers() {
     const [manageProviderActive, setManageProviderActive] = useState(false);
@@ -40,7 +42,6 @@ function Providers() {
         [search, setSearch] = useState(""),
         [component, setComponent] = useState(0),
         [quoteComponent, setQuoteComponent] = useState(0),
-
         [loaderId, setLoaderId] = useState();
 
     const dispatch = useDispatch();
@@ -111,7 +112,9 @@ function Providers() {
     const loadQuoteComponent = useCallback(
         async (slug, action) => {
             if (action === "quote") {
-                setComponent(providerQuoteSettingsComponents(slug));
+                const component = providerQuoteSettingsComponents(slug);
+                console.log(component);
+                setComponent(component);
             } else if (action === "carrier") {
                 setComponent(null);
 
@@ -126,7 +129,8 @@ function Providers() {
                         }
                     );
 
-                    if (!data.error) setComponent(providerQuoteSettingsComponents(slug));
+                    if (!data.error)
+                        setComponent(providerQuoteSettingsComponents(slug));
                     shopify.modal.hide("modal1");
 
                     dispatch(
@@ -178,6 +182,19 @@ function Providers() {
     const selectedInstalledProviders =
         filteredInstalledProviders ?? installedProviders;
     const selectedProviders = filteredProviders ?? providers;
+
+    const carrierSlugs = {
+        GC_SLUG: "TmsLogistics",
+        TQL_SLUG: "Tql",
+        FREIGHTQUOTE_SLUG: "FreightQuote",
+        ECHO_SLUG: "EchoLogistics",
+        REDHAWK_SLUG: "Redhawk",
+        PRIORITY_SLUG: "Priority",
+        FREIGHTQUOTE_CHR_SLUG: "FreightQuoteCHR",
+        UNISHIPPERS_LTL_SLUG: "UniShippersLtl",
+    };
+
+    const carrierSlugsValues = Object.values(carrierSlugs);
 
     return (
         <Page
@@ -243,57 +260,58 @@ function Providers() {
                                         />
                                     ),
                                     action: [
-                                        <span
-                                            style={{
-                                                marginRight:
-                                                    provider.status === 1
-                                                        ? "14px"
-                                                        : "auto",
-                                            }}
-                                        >
-                                            <InlineStack gap={400}>
-                                                <Button
-                                                    variant="plain"
-                                                    size="large"
-                                                    primary
-                                                    onClick={() => {
-                                                        setLoaderId(
-                                                            provider.slug
-                                                        );
-                                                        dispatch(
-                                                            toggleModalDisplay(
-                                                                true,
-                                                                ""
-                                                            )
-                                                        );
-                                                        loadQuoteComponent(
-                                                            provider.slug,
-                                                            "carrier"
-                                                        );
-                                                        dispatch({
-                                                            type: "SET_PROVIDER_ROUTE",
-                                                            payload: {
-                                                                route: provider.route,
-                                                                id: provider.id,
-                                                            },
-                                                        });
-                                                        dispatch({
-                                                            type: "GET_PROVIDER_CONNECTION_SETTINGS",
-                                                            payload: {},
-                                                        });
-                                                        // setSearch("");
-                                                    }}
-                                                    loading={
-                                                        component === null &&
-                                                        loaderId ===
-                                                            provider.slug &&
-                                                        alertMessageType ===
-                                                            "loading"
-                                                    }
+                                        <InlineStack gap="400">
+                                            {carrierSlugsValues.includes(
+                                                provider.slug
+                                            ) && (
+                                                <div
+                                                    className="setting_btn"
                                                 >
-                                                     Carriers
-                                                </Button>
-
+                                                    <Button
+                                                        variant="plain"
+                                                        size="large"
+                                                        primary
+                                                        onClick={() => {
+                                                            setLoaderId(
+                                                                provider.slug
+                                                            );
+                                                            dispatch(
+                                                                toggleModalDisplay(
+                                                                    true,
+                                                                    ""
+                                                                )
+                                                            );
+                                                            loadQuoteComponent(
+                                                                provider.slug,
+                                                                "carrier"
+                                                            );
+                                                            dispatch({
+                                                                type: "SET_PROVIDER_ROUTE",
+                                                                payload: {
+                                                                    route: provider.route,
+                                                                    id: provider.id,
+                                                                },
+                                                            });
+                                                            dispatch({
+                                                                type: "GET_PROVIDER_CONNECTION_SETTINGS",
+                                                                payload: {},
+                                                            });
+                                                        }}
+                                                        loading={
+                                                            component ===
+                                                                null &&
+                                                            loaderId ===
+                                                                provider.slug &&
+                                                            alertMessageType ===
+                                                                "loading"
+                                                        }
+                                                    >
+                                                        Carriers
+                                                    </Button>
+                                                </div>
+                                            )}
+                                            <div className="setting_btn"
+                                            >
                                                 <Button
                                                     variant="plain"
                                                     size="large"
@@ -335,7 +353,10 @@ function Providers() {
                                                 >
                                                     Quote Settings
                                                 </Button>
-
+                                            </div>
+                                            <div
+                                                className="setting_btn"
+                                            >
                                                 <Button
                                                     variant="plain"
                                                     size="slim"
@@ -371,8 +392,9 @@ function Providers() {
                                                 >
                                                     Connection Settings
                                                 </Button>
-                                            </InlineStack>
-                                        </span>,
+                                            </div>
+                                        </InlineStack>,
+
                                         <span style={{ margin: "0 20px" }}>
                                             <Button
                                                 variant="primary"
@@ -455,13 +477,17 @@ function Providers() {
                                                         marginLeft: "3rem",
                                                     }}
                                                 > */}
-                                                    <Text
-                                                        as="span"
-                                                        fontWeight="semibold"
+                                                    <div
+                                                        className="nick_name"
+
                                                     >
-                                                        {nickname}
-                                                    </Text>
-                                                    {/* </div> */}
+                                                        <Text
+                                                            as="span"
+                                                            fontWeight="semibold"
+                                                        >
+                                                            {nickname}
+                                                        </Text>
+                                                    </div>
                                                 </InlineStack>
 
                                                 <InlineStack
