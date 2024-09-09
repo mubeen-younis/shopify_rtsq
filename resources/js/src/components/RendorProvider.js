@@ -29,11 +29,11 @@ function FedEx({ slug, id, action = "quote" }) {
     }, [dispatch, id, installedProviders, pvdId, shopOrigin]);
 
     return (
-        <Fragment>
+        <>
             {action == "quote" && <QuoteSettings id={id} slug={slug} />}
             {action == "carrier" && <Carriers slug={slug} id={id} />}
             {/* <TabsLayout slug={slug} id={id} /> */}
-        </Fragment>
+        </>
     );
 }
 

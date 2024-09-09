@@ -5,6 +5,9 @@ import { toggleModalDisplay } from "../Actions/Locations";
 
 const ModalComponent = (props) => {
     const { modal } = useSelector((state) => state.app);
+    console.log("modallll", modal);
+    console.log("propssss", props);
+
     const dispatch = useDispatch();
 
     return (

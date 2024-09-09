@@ -44,10 +44,10 @@ const AppRoutes = (props) => {
                 <PrivateRoute path="/support" component={Support} />
                 <PrivateRoute path="/import_csv" component={ImportCsv} />
                 <PrivateRoute path="/user_guide" component={UserGuide} />
-                <PrivateRoute
+                {/* <PrivateRoute
                     path="/quote_settings/:slug/:id"
                     component={RendorProvider}
-                />
+                /> */}
             </Switch>
         </>
     );

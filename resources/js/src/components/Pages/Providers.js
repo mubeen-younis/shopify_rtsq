@@ -45,7 +45,12 @@ function Providers() {
         [search, setSearch] = useState(""),
         [component, setComponent] = useState(0),
         [quoteComponent, setQuoteComponent] = useState(""),
-        [loaderId, setLoaderId] = useState("");
+        [loaderId, setLoaderId] = useState(""),
+        [carrierDetails, setCarrierDetails] = useState({
+            slug: null,
+            id: null,
+            action: "quote",
+        });
 
     const dispatch = useDispatch();
     const {
@@ -119,9 +124,10 @@ function Providers() {
         //     setQuoteComponent(<Carriers slug={slug} id={id} />);
         // }
 
-        setQuoteComponent(
-            <RendorProvider id={id} slug={slug} action={action} />
-        );
+        // setQuoteComponent(
+        //     <RendorProvider id={id} slug={slug} action={action} />
+        // );
+        setQuoteComponent(slug);
     };
     const handleQueryValueChange = useCallback(
         (value) => setQueryValue(value),
@@ -254,6 +260,16 @@ function Providers() {
                                                                     "QUOTE_MODAL"
                                                                 )
                                                             );
+                                                            setCarrierDetails(
+                                                                (
+                                                                    prevState
+                                                                ) => ({
+                                                                    ...prevState,
+                                                                    id: provider.uuid,
+                                                                    slug: provider.slug,
+                                                                    action: "carrier",
+                                                                })
+                                                            );
                                                             loadQuoteComponent(
                                                                 provider.uuid,
                                                                 provider.slug,
@@ -290,20 +306,36 @@ function Providers() {
                                                     size="large"
                                                     primary
                                                     onClick={() => {
-                                                        setLoaderId(
-                                                            provider.slug
+                                                        // setLoaderId(
+                                                        //     provider.slug
+                                                        // );
+
+                                                        setQuoteComponent(null);
+                                                        dispatch(
+                                                            toggleModalDisplay(
+                                                                false,
+                                                                ""
+                                                            )
                                                         );
+                                                        setCarrierDetails(
+                                                            (prevState) => ({
+                                                                ...prevState,
+                                                                id: provider.uuid,
+                                                                slug: provider.slug,
+                                                                action: "quote",
+                                                            })
+                                                        );
+                                                        loadQuoteComponent(
+                                                            provider.uuid,
+                                                            provider.slug,
+                                                            "quote"
+                                                        );
+
                                                         dispatch(
                                                             toggleModalDisplay(
                                                                 true,
                                                                 "QUOTE_MODAL"
                                                             )
-                                                        );
-                                                        setQuoteComponent("");
-                                                        loadQuoteComponent(
-                                                            provider.uuid,
-                                                            provider.slug,
-                                                            "quote"
                                                         );
                                                         // dispatch({
                                                         //     type: "SET_PROVIDER_ROUTE",
@@ -706,9 +738,19 @@ function Providers() {
             {quoteComponent !== null &&
                 modal.open &&
                 modal.type === "QUOTE_MODAL" &&
-                (quoteComponent !== null
-                    ? quoteComponent // Render the quote settings or carriers component
-                    : "")}
+                carrierDetails?.slug != null &&
+                (quoteComponent !== null ? (
+                    // quoteComponent // Render the quote settings or carriers component
+                    <RendorProvider
+                        id={carrierDetails?.id}
+                        slug={carrierDetails?.slug}
+                        action={carrierDetails?.action}
+                    />
+                ) : (
+                    <div style={{ textAlign: "center" }}>
+                        <Spinner />
+                    </div>
+                ))}
         </Page>
     );
 }

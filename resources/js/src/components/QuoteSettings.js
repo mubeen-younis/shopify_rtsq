@@ -210,9 +210,7 @@ function Settings(props) {
             ]}
             large={true}
             type="QUOTE_MODAL"
-            onClose={() => {
-                dispatch(toggleModalDisplay(false, ""));
-            }} // Close modal
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}
         >
             <Modal.Section>
                 {quoteSettings ? (
@@ -284,11 +282,10 @@ function Settings(props) {
                             </FormLayout>
                         </Form>
                     </>
-                ) : (
-                    <PageSkeleton>
-                        <Loading />
-                    </PageSkeleton>
-                )}
+                ) : // <PageSkeleton>
+                //     <Loading />
+                // </PageSkeleton>
+                null}
             </Modal.Section>
         </ModalWrapper>
     );
