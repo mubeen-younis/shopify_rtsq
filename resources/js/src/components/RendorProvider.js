@@ -1,9 +1,8 @@
 import { getProviderCarriers } from "../Actions/Carrriers";
 import { getProviderQuoteSettings } from "../Actions/Providers";
-import { Fragment, memo, useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useParams } from "react-router-dom";
-import TabsLayout from "../tabs_layout/tabs";
+
 import QuoteSettings from "./QuoteSettings";
 import Carriers from "./Carriers";
 
@@ -21,7 +20,6 @@ function FedEx({ slug, id, action = "quote" }) {
                 (ip) => ip.uuid === id
             );
 
-            console.log("ddsss", uuid);
             dispatch(getProviderQuoteSettings(uuid, route, shopOrigin));
             dispatch(getProviderCarriers(shopOrigin, id));
             setPvdId(id);

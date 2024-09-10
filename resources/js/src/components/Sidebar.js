@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { NavMenu } from "@shopify/app-bridge-react";
 import { Link } from "react-router-dom"; // Import Link from React Router

@@ -1,8 +1,7 @@
 import { memo, useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Button, Form, FormLayout, Loading, Modal } from "@shopify/polaris";
+import { Form, FormLayout, Modal } from "@shopify/polaris";
 
-import PageSkeleton from "../components/PageSkeleton";
 import RatingMethod from "../components/RatingMethod";
 import HandlingUnit from "../components/HandlingUnit";
 import QuoteDetails from "../components/QuoteDetails";
@@ -208,12 +207,11 @@ function Settings(props) {
             }}
             secondaryActions={[
                 {
-                    content: "Back",
+                    content: "Close",
                     onAction: () => {
                         dispatch(toggleModalDisplay(false, ""));
                     },
                 },
-
             ]}
             large={true}
             type="QUOTE_MODAL"

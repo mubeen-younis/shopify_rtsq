@@ -1,5 +1,4 @@
 import { useSelector, useDispatch } from "react-redux";
-import { Modal } from "@shopify/polaris";
 import { Modal as AppBridgeModal } from "@shopify/app-bridge-react";
 import { toggleModalDisplay } from "../Actions/Locations";
 

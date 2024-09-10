@@ -6,6 +6,7 @@ import {
     ResourceItem,
     Text,
     InlineStack,
+    Modal,
     // Tooltip,
     // List,
 } from "@shopify/polaris";
@@ -13,6 +14,7 @@ import { useDispatch, useSelector } from "react-redux";
 import PageSkeleton from "../components/PageSkeleton";
 import { useEffect } from "react";
 import { saveEnabledProviders } from "../Actions/Carrriers";
+import ModalWrapper from "../utils/ModalComponent";
 
 const Carriers = ({ slug, id }) => {
     const { carriers, installedCarriers } = useSelector((state) => state.app);
@@ -46,32 +48,58 @@ const Carriers = ({ slug, id }) => {
         dispatch(saveEnabledProviders(slug, id, selectedCarriers, shopOrigin));
     }, [dispatch, slug, id, shopOrigin, selectedItems, carriers]);
 
-    return carriers && installedCarriers ? (
-        <>
-            <ResourceList
-                resourceName={resourceName}
-                items={carriers}
-                renderItem={renderItem}
-                selectedItems={selectedItems}
-                onSelectionChange={setSelectedItems}
-                selectable
-            />
+    return (
+        <ModalWrapper
+            title="Carriers"
+            primaryAction={{
+                content: "Save",
+                onAction: onSubmit, // Handle the form submission
+                loading: alertMessageType === "loading",
+                primary: true,
+            }}
+            secondaryActions={[
+                {
+                    content: "Close",
+                    onAction: () => {
+                        dispatch(toggleModalDisplay(false, ""));
+                    },
+                },
+            ]}
+            large={true}
+            type="QUOTE_MODAL"
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}
+        >
+            <Modal.Section>
+                {" "}
+                {carriers && installedCarriers ? (
+                    <>
+                        <ResourceList
+                            resourceName={resourceName}
+                            items={carriers}
+                            renderItem={renderItem}
+                            selectedItems={selectedItems}
+                            onSelectionChange={setSelectedItems}
+                            selectable
+                        />
 
-                <InlineStack align="end" blockAlign="end">
-                    <Button
-                        primary
-                        onClick={onSubmit}
-                        disabled={!selectedItems?.length}
-                        loading={alertMessageType === "loading"}
-                    >
-                        Save
-                    </Button>
-                </InlineStack>
-        </>
-    ) : (
-        <PageSkeleton>
-            <Loading />
-        </PageSkeleton>
+                        {/* <InlineStack align="end" blockAlign="end">
+                            <Button
+                                primary
+                                onClick={onSubmit}
+                                disabled={!selectedItems?.length}
+                                loading={alertMessageType === "loading"}
+                            >
+                                Save
+                            </Button>
+                        </InlineStack> */}
+                    </>
+                ) : (
+                    <PageSkeleton>
+                        <Loading />
+                    </PageSkeleton>
+                )}
+            </Modal.Section>
+        </ModalWrapper>
     );
 };
 

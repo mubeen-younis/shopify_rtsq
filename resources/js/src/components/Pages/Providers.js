@@ -4,7 +4,6 @@ import {
     Button,
     Filters,
     Loading,
-    Modal,
     Page,
     ResourceList,
     Spinner,
@@ -27,15 +26,10 @@ import {
 } from "../../Actions/Providers";
 import PageSkeleton from "../../components/PageSkeleton";
 import { disambiguateLabel, isEmpty } from "./../../utils/helper";
-import ModalWrapper from "./../../utils/ModalComponent";
 import axios from "../../index";
 import { providerComponent } from "./../../utils/ProviderComponent";
-import { providerQuoteSettingsComponents } from "./../../utils/ProviderQuoteSettingsComponent";
 import { useAppBridge } from "@shopify/app-bridge-react";
-import { Modal as AppBridgeModal } from "@shopify/app-bridge-react";
 import "../../Constants/constants";
-import QuoteSettings from "../QuoteSettings";
-import Carriers from "../Carriers";
 import RendorProvider from "../RendorProvider";
 
 function Providers() {
@@ -251,14 +245,11 @@ function Providers() {
                                                         size="large"
                                                         primary
                                                         onClick={() => {
-                                                            setLoaderId(
-                                                                provider.slug
-                                                            );
-                                                            dispatch(
-                                                                toggleModalDisplay(
-                                                                    true,
-                                                                    "QUOTE_MODAL"
-                                                                )
+                                                            // setLoaderId(
+                                                            //     provider.slug
+                                                            // );
+                                                            setQuoteComponent(
+                                                                null
                                                             );
                                                             setCarrierDetails(
                                                                 (
@@ -270,22 +261,19 @@ function Providers() {
                                                                     action: "carrier",
                                                                 })
                                                             );
+
                                                             loadQuoteComponent(
                                                                 provider.uuid,
                                                                 provider.slug,
                                                                 "carrier"
                                                             );
-                                                            // dispatch({
-                                                            //     type: "SET_PROVIDER_ROUTE",
-                                                            //     payload: {
-                                                            //         route: provider.route,
-                                                            //         id: provider.id,
-                                                            //     },
-                                                            // });
-                                                            // dispatch({
-                                                            //     type: "GET_PROVIDER_CONNECTION_SETTINGS",
-                                                            //     payload: {},
-                                                            // });
+
+                                                            dispatch(
+                                                                toggleModalDisplay(
+                                                                    true,
+                                                                    "QUOTE_MODAL"
+                                                                )
+                                                            );
                                                         }}
                                                         loading={
                                                             quoteComponent ===
@@ -306,17 +294,8 @@ function Providers() {
                                                     size="large"
                                                     primary
                                                     onClick={() => {
-                                                        // setLoaderId(
-                                                        //     provider.slug
-                                                        // );
-
                                                         setQuoteComponent(null);
-                                                        dispatch(
-                                                            toggleModalDisplay(
-                                                                false,
-                                                                ""
-                                                            )
-                                                        );
+
                                                         setCarrierDetails(
                                                             (prevState) => ({
                                                                 ...prevState,
@@ -337,18 +316,6 @@ function Providers() {
                                                                 "QUOTE_MODAL"
                                                             )
                                                         );
-                                                        // dispatch({
-                                                        //     type: "SET_PROVIDER_ROUTE",
-                                                        //     payload: {
-                                                        //         route: provider.route,
-                                                        //         id: provider.id,
-                                                        //     },
-                                                        // });
-                                                        // dispatch({
-                                                        //     type: "GET_PROVIDER_CONNECTION_SETTINGS",
-                                                        //     payload: {},
-                                                        // });
-                                                        // setSearch("");
                                                     }}
                                                     loading={
                                                         quoteComponent ===

@@ -1,4 +1,3 @@
-import { Toast } from "@shopify/polaris";
 import { memo, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { dispatchAlert } from "../Actions/Locations";

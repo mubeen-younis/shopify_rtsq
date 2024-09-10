@@ -6,7 +6,6 @@ import {
     FormLayout,
     TextField,
     Banner,
-    Button,
     Thumbnail,
     Spinner,
     BlockStack,
@@ -17,7 +16,6 @@ import {
 import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
 import { dispatchAlert } from "./../../../Actions/Locations";
 import useSubmit from "./../../../Hooks/useSubmit";
-import { CONNECTION_BUTTONS_STYLE } from "../../../Constants/constants";
 import ModalComponent from "../../../utils/ModalComponent";
 
 function ConnectionSettinngs() {
