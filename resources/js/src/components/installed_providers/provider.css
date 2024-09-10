@@ -5,3 +5,8 @@
 .spinner{
     text-align: center;
 }
+
+.canada_post_services{
+    display: flex;
+    justify-content: space-between;
+}

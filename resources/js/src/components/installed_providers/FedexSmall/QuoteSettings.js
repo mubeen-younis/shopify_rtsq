@@ -112,7 +112,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
             <>
 
                     <FormLayout>
-                        <BlockStack vertical>
+                        <BlockStack>
                             <AnimateHeight
                                 height={
                                     !boxSizeStatus &&
@@ -146,7 +146,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                             </p>
                         </BlockStack>
 
-                        <InlineStack align="space-around">
+                        <InlineStack align="space-between">
                             <DomesticServices
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}

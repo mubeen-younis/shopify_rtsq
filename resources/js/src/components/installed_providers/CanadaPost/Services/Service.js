@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from "react";
-import { Checkbox, TextField, InlineStack, BlockStack } from "@shopify/polaris";
+import { Checkbox, Text, TextField, InlineStack, BlockStack } from "@shopify/polaris";
 import { markups } from "../../../../components/installed_providers/UpsSmall/QuoteSettings";
+import '../../provider.css';
 
 const helpText = "Markup (e.g Currency 1.00 or percentage 5%)",
     placeholder = "Markup";
@@ -95,7 +96,7 @@ const Service = ({
 
     const servicesMarkup = useCallback(() => {
         return services.map(({ label, index, markup }) => (
-            <InlineStack key={label}>
+            <InlineStack key={label} gap="300" blockAlign="center">
                 <InlineStack>
                     <TextField
                         label={label}
@@ -167,11 +168,11 @@ const Service = ({
             <BlockStack>
                 {showTitle && (
                     <InlineStack align="center">
-                        <p>{getServicesTitle()}</p>
+                        <Text>{getServicesTitle()}</Text>
                     </InlineStack>
                 )}
 
-                <InlineStack>
+                <InlineStack gap="300" blockAlign="center">
                     <InlineStack>
                         <label className="Polaris-Label__Text">
                             {selectAllText}

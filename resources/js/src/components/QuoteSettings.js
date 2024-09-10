@@ -200,6 +200,12 @@ function Settings(props) {
     return (
         <ModalWrapper
             title="Quote Settings"
+            primaryAction={{
+                content: "Save Settings",
+                onAction: handleSubmit, // Handle the form submission
+                loading: alertMessageType === "loading",
+                primary: true,
+            }}
             secondaryActions={[
                 {
                     content: "Back",
@@ -207,6 +213,7 @@ function Settings(props) {
                         dispatch(toggleModalDisplay(false, ""));
                     },
                 },
+
             ]}
             large={true}
             type="QUOTE_MODAL"
@@ -264,7 +271,7 @@ function Settings(props) {
                                     }
                                 />
 
-                                <div
+                                {/* <div
                                     style={{
                                         textAlign: "right",
                                         marginTop: "25px",
@@ -278,7 +285,7 @@ function Settings(props) {
                                     >
                                         Save Settings
                                     </Button>
-                                </div>
+                                </div> */}
                             </FormLayout>
                         </Form>
                     </>
