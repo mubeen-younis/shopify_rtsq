@@ -1,12 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {
-
-    FormLayout,
-    Loading,
-    Page,
-    Select,
-} from "@shopify/polaris";
+import { FormLayout, Loading, Page, Select } from "@shopify/polaris";
 import PageSkeleton from "../../components/PageSkeleton";
 import {
     getLocations,
@@ -98,44 +92,46 @@ const Locations = () => {
         }
     };
 
-    if (
-        alertMessageType !== "loading" &&
-        googleLocationResponse &&
-        getLocationOn
-    ) {
-        let city = "";
+    useEffect(() => {
+        if (
+            alertMessageType !== "loading" &&
+            googleLocationResponse &&
+            getLocationOn
+        ) {
+            let city = "";
 
-        if (googleLocationResponse?.city?.length > 1) {
-            city = googleLocationResponse.city;
-            setCity(googleLocationResponse.city[0]);
-        } else {
-            city = googleLocationResponse.city[0];
-            setCity("");
+            if (googleLocationResponse?.city?.length > 1) {
+                city = googleLocationResponse.city;
+                setCity(googleLocationResponse.city[0]);
+            } else {
+                city = googleLocationResponse.city[0];
+                setCity("");
+            }
+
+            setLocationDetail({
+                ...locationDetail,
+                city,
+                state: googleLocationResponse.state,
+                country: googleLocationResponse.country,
+            });
+            setGetLocationOn(false);
         }
 
-        setLocationDetail({
-            ...locationDetail,
-            city,
-            state: googleLocationResponse.state,
-            country: googleLocationResponse.country,
-        });
-        setGetLocationOn(false);
-    }
-
-    if (
-        showAlertMessage &&
-        alertMessageType === "error" &&
-        alertMessage.includes("Zero") &&
-        getLocationOn
-    ) {
-        setLocationDetail({
-            ...locationDetail,
-            city: "",
-            state: "",
-            country: "",
-        });
-        setGetLocationOn(false);
-    }
+        if (
+            showAlertMessage &&
+            alertMessageType === "error" &&
+            alertMessage.includes("Zero") &&
+            getLocationOn
+        ) {
+            setLocationDetail({
+                ...locationDetail,
+                city: "",
+                state: "",
+                country: "",
+            });
+            setGetLocationOn(false);
+        }
+    }, [showAlertMessage, alertMessageType]);
 
     const editLocation = useCallback(
         async (location_id) => {

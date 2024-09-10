@@ -16,7 +16,8 @@ function Toaster() {
                 duration: 3000,
                 onDismiss: () =>
                     dispatch(
-                        dispatchAlert(false, alertMessage, alertMessageType)
+                        dispatchAlert(false, "", null)
+                        //dispatchAlert(false, alertMessage, alertMessageType)
                     ),
                 isError: alertMessageType === "error",
             });

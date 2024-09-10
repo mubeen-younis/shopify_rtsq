@@ -26,7 +26,7 @@ const LocationForm = (props) => {
         handleSubmit,
         getGoogleLocation,
     } = props;
-
+    console.log("alertMessageType", alertMessageType);
     const handleLocationSpecificChange = (value, index) => {
         let locationSpecificData = locationDetail?.location_specific_data?.map(
             (item, itemIndex) => {
@@ -207,4 +207,3 @@ const LocationForm = (props) => {
 };
 
 export default LocationForm;
-

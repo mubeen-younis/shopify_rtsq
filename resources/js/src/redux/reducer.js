@@ -85,6 +85,7 @@ const reducer = (state = initialState, action) => {
         }
 
         case types.ALERT_MESSAGE: {
+            console.log("action.payload", action.payload);
             return {
                 ...state,
                 showAlertMessage: action.payload?.showAlertMessage,
