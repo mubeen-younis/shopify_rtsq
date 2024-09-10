@@ -15,6 +15,7 @@ import PageSkeleton from "../components/PageSkeleton";
 import { useEffect } from "react";
 import { saveEnabledProviders } from "../Actions/Carrriers";
 import ModalWrapper from "../utils/ModalComponent";
+import { toggleModalDisplay } from "../Actions/Locations";
 
 const Carriers = ({ slug, id }) => {
     const { carriers, installedCarriers } = useSelector((state) => state.app);
