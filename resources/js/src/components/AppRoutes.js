@@ -17,9 +17,19 @@ import BoxSizes from "../components/BoxSizing/BoxSizing";
 import UserGuide from "./Pages/UserGuide";
 import Pallets from "./Pallets/Pallets";
 import ShippingRules from "./Pages/ShippingRules/ShippingRules";
+import { useHistory } from "react-router-dom/cjs/react-router-dom";
+import { useEffect } from "react";
 
 const AppRoutes = (props) => {
     const { activePlan } = useSelector((state) => state.app);
+    const history = useHistory();
+
+    // Redirect to / if there's no active plan and trying to access any route other than /
+    useEffect(() => {
+        if (!activePlan && window.location.pathname !== "/") {
+            history.push("/");
+        }
+    }, [activePlan]);
 
     return (
         <>
