@@ -88,26 +88,29 @@ const SyncProducts = () => {
                                     />
                                 </FormLayout>
                             </InlineStack>
+                            <Button
+
+variant="primary"
+size="large"
+loading={
+    alertMessageType === "loading" &&
+    loaderId === "sync_prod_loader"
+}
+onClick={handleSubmit}
+disabled={!notificationEmail.length}
+>
+Sync products
+</Button>
                         </InlineStack>
 
-                        <div
-                            style={{
-                                marginLeft: "12.4em",
-                                marginTop: "2rem",
-                            }}
-                        >
-                            <Button
-                                primary
-                                loading={
-                                    alertMessageType === "loading" &&
-                                    loaderId === "sync_prod_loader"
-                                }
-                                onClick={handleSubmit}
-                                disabled={!notificationEmail.length}
-                            >
-                                Sync products
-                            </Button>
-                        </div>
+                        {/* <div
+                            // style={{
+                            //     marginLeft: "12.4em",
+                            //     marginTop: "2rem",
+                            // }}
+                        > */}
+
+                        {/* </div> */}
                     </Fragment>
                 ) : (
                     <Text variant="headingLg" as="p" fontWeight="semibold">

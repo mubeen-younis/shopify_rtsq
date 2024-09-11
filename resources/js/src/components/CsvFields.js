@@ -58,6 +58,8 @@ const CsvFields = ({ fields, setFields }) => {
 
     return (
         <>
+                        <BlockStack gap={400}>
+
             <FormLayout.Group>
                 <BlockStack>
                     <p>
@@ -67,7 +69,9 @@ const CsvFields = ({ fields, setFields }) => {
                 </BlockStack>
             </FormLayout.Group>
 
+
             {fields.map((field, index) => (
+
                 <FormLayout.Group>
                     <p style={{ fontSize: "1.1em", marginRight: "-2em" }}>
                         {field.name}{" "}
@@ -79,7 +83,7 @@ const CsvFields = ({ fields, setFields }) => {
                     <Select
                         key={index}
                         options={[
-                            { label: "Select Field", value: "" },
+                            { label: "Select field", value: "" },
                             ...csv_data.headers.map((header, i) => ({
                                 label: header,
                                 value: i.toString(),
@@ -94,7 +98,7 @@ const CsvFields = ({ fields, setFields }) => {
             ))}
 
             <FormLayout.Group>
-                <InlineStack align="end">
+                <InlineStack align="end" gap="400">
                     <InlineStack>
                         <Button
                             onClick={() => {
@@ -115,6 +119,8 @@ const CsvFields = ({ fields, setFields }) => {
                     </InlineStack>
                 </InlineStack>
             </FormLayout.Group>
+            </BlockStack>
+
         </>
     );
 };

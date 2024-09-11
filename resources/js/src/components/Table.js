@@ -98,14 +98,17 @@ export function DisplayLocations({
                                     id={id}
                                     key={id}
                                 >
-                                    <InlineStack blockAlign="center">
-                                        <InlineStack>
+                                    <div style={{marginTop:"6px"}}>
+                                    <InlineStack align="space-between" blockAlign="center">
+                                        <InlineStack gap="400">
                                             <Text variant="headingMd" as="h2">
                                                 {nickname}
                                             </Text>
+                                            <InlineStack>
                                             {address}
+                                            </InlineStack>
                                         </InlineStack>
-                                        <InlineStack>
+                                        <InlineStack gap="400">
                                             <Button
                                                 variant="plain"
                                                 size="slim"
@@ -122,8 +125,8 @@ export function DisplayLocations({
                                             >
                                                 Edit
                                             </Button>
-                                        </InlineStack>
-                                        <InlineStack>
+
+
                                             <Button
                                                 variant="plain"
                                                 key={id}
@@ -151,8 +154,9 @@ export function DisplayLocations({
                                             >
                                                 Delete
                                             </Button>
-                                        </InlineStack>
                                     </InlineStack>
+                                    </InlineStack>
+                                    </div>
                                 </ResourceList.Item>
                             );
                         }}

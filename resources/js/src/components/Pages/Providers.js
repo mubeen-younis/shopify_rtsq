@@ -234,12 +234,13 @@ function Providers() {
                                             src={`images/${provider.image}`}
                                         />
                                     ),
+
                                     action: [
                                         <InlineStack gap="400">
                                             {carrierSlugsValues.includes(
                                                 provider.slug
                                             ) && (
-                                                <div className="setting_btn">
+                                                // <div className="setting_btn">
                                                     <Button
                                                         variant="plain"
                                                         size="large"
@@ -286,9 +287,9 @@ function Providers() {
                                                     >
                                                         Carriers
                                                     </Button>
-                                                </div>
+                                                // </div>
                                             )}
-                                            <div className="setting_btn">
+                                            {/* <div className="setting_btn"> */}
                                                 <Button
                                                     variant="plain"
                                                     size="large"
@@ -328,8 +329,8 @@ function Providers() {
                                                 >
                                                     Quote Settings
                                                 </Button>
-                                            </div>
-                                            <div className="setting_btn">
+                                            {/* </div> */}
+                                            {/* <div className="setting_btn"> */}
                                                 <Button
                                                     variant="plain"
                                                     size="slim"
@@ -365,10 +366,9 @@ function Providers() {
                                                 >
                                                     Connection Settings
                                                 </Button>
-                                            </div>
-                                        </InlineStack>,
+                                            {/* </div> */}
 
-                                        <span style={{ margin: "0 20px" }}>
+                                            <InlineStack>
                                             <Button
                                                 variant="primary"
                                                 tone={
@@ -403,7 +403,13 @@ function Providers() {
                                                     ? "Deactivate"
                                                     : "Activate"}
                                             </Button>
-                                        </span>,
+                                            </InlineStack>
+
+                                        </InlineStack>,
+
+                                        // <span style={{ margin: "0 20px" }}>
+
+                                        // {/* </span>, */}
                                     ],
                                 }))
                             }
@@ -465,7 +471,15 @@ function Providers() {
                                                     // inlineAlign="stretch"
                                                     blockAlign="end"
                                                 >
+
+
+
+
                                                     {action}
+
+
+
+
                                                 </InlineStack>
                                             </InlineStack>
                                             {/* </div> */}

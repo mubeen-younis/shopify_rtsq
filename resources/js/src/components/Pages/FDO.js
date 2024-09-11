@@ -10,6 +10,7 @@ import {
     TextField,
     FormLayout,
     Modal,
+    BlockStack,
 } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "../../Actions/Locations";
 import { connectFdo } from "../../Actions/Actions";
@@ -258,16 +259,10 @@ const FDO = () => {
                                         />
                                     </FormLayout>
                                 </InlineStack>
-                            </InlineStack>
 
-                            <div
-                                style={{
-                                    marginLeft: "13.2em",
-                                    marginTop: "2rem",
-                                }}
-                            >
                                 <Button
-                                    primary
+                                    variant="primary"
+                                    size="large"
                                     loading={
                                         alertMessageType === "loading" &&
                                         loaderId === "fdo_con"
@@ -277,16 +272,26 @@ const FDO = () => {
                                 >
                                     Connect
                                 </Button>
-                            </div>
+
+                            </InlineStack>
+
+                            {/* <div
+                                style={{
+                                    marginLeft: "13.2em",
+                                    marginTop: "2rem",
+                                }}
+                            > */}
+
+                            {/* </div> */}
 
                             <br />
-                            <InlineStack vertical>
-                                <div
+                            <BlockStack>
+                                {/* <div
                                     style={{
                                         marginLeft: "13.2em",
                                         marginTop: "2rem",
                                     }}
-                                >
+                                > */}
                                     <p>
                                         While connecting, Shopify may prompt you
                                         to authorize access to:
@@ -302,8 +307,8 @@ const FDO = () => {
                                         </List.Item>
                                         <List.Item>View other data</List.Item>
                                     </List>
-                                </div>
-                            </InlineStack>
+                                {/* </div> */}
+                            </BlockStack>
                         </Fragment>
                     )}
                 </Card>
