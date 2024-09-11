@@ -94,7 +94,8 @@ const Service = ({
 
     const servicesMarkup = useCallback(() => {
         return services.map(({ label, index, markup }) => (
-            <InlineStack gap={200} key={label}>
+
+            <InlineStack gap={{ xs: '300', sm: '400' }}  key={label}>
                 <InlineStack>
                     <TextField
                         label={label}
@@ -106,6 +107,7 @@ const Service = ({
                         }
                     />
                 </InlineStack>
+
                 <Checkbox
                     checked={
                         (state.services &&
@@ -118,7 +120,9 @@ const Service = ({
                         handleStateChange(index, checked, false)
                     }
                 />
+
             </InlineStack>
+
         ));
     }, [
         handleStateChange,

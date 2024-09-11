@@ -64,9 +64,9 @@ const QuoteSettings = (props) => {
 
     return (
         <>
-
+<div style={{marginLeft:"17px"}}>
                 <FormLayout>
-                    <BlockStack vertical>
+                    <BlockStack>
                         <h3>
                             <b>Carrier Services</b>
                         </h3>
@@ -86,6 +86,7 @@ const QuoteSettings = (props) => {
                         />
                     </InlineStack>
                 </FormLayout>
+                </div>
 
 
             <DeliveryEstimateOptions {...props} />

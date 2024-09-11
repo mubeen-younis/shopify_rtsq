@@ -9,6 +9,7 @@ import {
     Layout,
     RadioButton,
     TextField,
+    Card,
 } from "@shopify/polaris";
 import descriptions from "../../../Constants/descriptions";
 import { useSelector } from "react-redux";

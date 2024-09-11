@@ -50,8 +50,8 @@ function Settings(props) {
         loadState && (
             <>
                 <Layout.AnnotatedSection title="Rate tier">
-
-                        <FormLayout>
+                    <FormLayout>
+            <div style={{marginTop:"10px"}}>
                             <Select
                                 options={[
                                     { label: "Select rate tier", value: "" },
@@ -74,56 +74,60 @@ function Settings(props) {
                                     handleChange(val, "pricing_level")
                                 }
                             />
-                        </FormLayout>
-                </Layout.AnnotatedSection>
-                    <FormLayout>
-                        <BlockStack>
-                            <h3>
-                                <b>USPS Services</b>
-                            </h3>
-                            <p>
-                                The services selected will display in the cart
-                                if they are available for the origin and
-                                destination addresses, and if the USPS Small
-                                Package Quotes API has been enabled for the
-                                corresponding shipping zone.
-                            </p>
-                        </BlockStack>
-
-                        <InlineStack align="space-between">
-                            <DomesticServices
-                                state={state}
-                                setQuoteSettingsState={setQuoteSettingsState}
-                            />
-                            <InternationalServices
-                                state={state}
-                                setQuoteSettingsState={setQuoteSettingsState}
-                            />
-                        </InlineStack>
-
-                        <h4>
-                            <i>
-                                * Flat Rate services require the Standard Box
-                                Sizes feature.{" "}
-                            </i>
-                        </h4>
+                </div>
                     </FormLayout>
+                </Layout.AnnotatedSection>
+
+                <div style={{marginLeft:"17px"}}>
+                <FormLayout>
+                    <BlockStack>
+                        <h3>
+                            <b>USPS Services</b>
+                        </h3>
+                        <p>
+                            The services selected will display in the cart if
+                            they are available for the origin and destination
+                            addresses, and if the USPS Small Package Quotes API
+                            has been enabled for the corresponding shipping
+                            zone.
+                        </p>
+                    </BlockStack>
+
+                    <InlineStack align="space-between">
+                        <DomesticServices
+                            state={state}
+                            setQuoteSettingsState={setQuoteSettingsState}
+                        />
+                        <InternationalServices
+                            state={state}
+                            setQuoteSettingsState={setQuoteSettingsState}
+                        />
+                    </InlineStack>
+
+                    <h4>
+                        <i>
+                            * Flat Rate services require the Standard Box Sizes
+                            feature.{" "}
+                        </i>
+                    </h4>
+                </FormLayout>
+                </div>
 
                 <Layout.AnnotatedSection title="Other settings">
-                        <FormLayout>
-                            <TextField
-                                label="Handling fee / markup"
-                                helpText="Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave
+                    <FormLayout>
+                        <TextField
+                            label="Handling fee / markup"
+                            helpText="Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave
 							blank to disable."
-                                type="text"
-                                maxLength={5}
-                                value={state.handling_fee}
-                                onChange={(val) => {
-                                    if (percentageValue(val))
-                                        handleChange(val, "handling_fee");
-                                }}
-                            />
-                        </FormLayout>
+                            type="text"
+                            maxLength={5}
+                            value={state.handling_fee}
+                            onChange={(val) => {
+                                if (percentageValue(val))
+                                    handleChange(val, "handling_fee");
+                            }}
+                        />
+                    </FormLayout>
                 </Layout.AnnotatedSection>
             </>
         )

@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from "react";
-import { Checkbox, TextField, BlockStack } from "@shopify/polaris";
+import { Checkbox, TextField, BlockStack, InlineStack } from "@shopify/polaris";
 
 import { markups } from "../QuoteSettings";
 
@@ -96,7 +96,7 @@ const Service = ({
 
     const servicesMarkup = useCallback(() => {
         return services.map(({ label, index, markup }) => (
-            <InlineStack key={label}>
+            <InlineStack gap="400" key={label}>
                 <InlineStack>
                     <TextField
                         label={label}

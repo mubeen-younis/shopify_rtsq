@@ -43,17 +43,22 @@ const QuoteSettings = (props) => {
 
     return (
         <>
+            <FormLayout>
+                <BlockStack>
+                    <h3>
+                        <b>Carrier Services</b>
+                    </h3>
+                    <p>{services_description}</p>
+                </BlockStack>
 
-                <FormLayout>
-                    <BlockStack vertical>
-                        <h3>
-                            <b>Carrier Services</b>
-                        </h3>
-                        <p>{services_description}</p>
-                    </BlockStack>
-
-                    {/* Carrier Services */}
-                    <InlineStack align="space-between" >
+                {/* Carrier Services */}
+                {/* <InlineStack align="space-evenly" > */}
+                <div
+                    style={{
+                        marginLeft: "17px",
+                    }}
+                >
+                    <InlineStack align="space-between">
                         <Fedex
                             state={state}
                             setQuoteSettingsState={setQuoteSettingsState}
@@ -64,8 +69,8 @@ const QuoteSettings = (props) => {
                             setQuoteSettingsState={setQuoteSettingsState}
                         />
                     </InlineStack>
-                </FormLayout>
-
+                </div>
+            </FormLayout>
 
             <DeliveryEstimateOptions {...props} />
             <CutOffTime {...props} />
@@ -73,22 +78,20 @@ const QuoteSettings = (props) => {
             <HazardousMaterial state={state} handleChange={handleChange} />
 
             <Layout.AnnotatedSection title="Other settings">
-
-                    <FormLayout>
-                        <TextField
-                            label="Handling fee / markup"
-                            helpText="Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave
+                <FormLayout>
+                    <TextField
+                        label="Handling fee / markup"
+                        helpText="Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave
 							blank to disable."
-                            type="text"
-                            maxLength={5}
-                            value={state.handling_fee}
-                            onChange={(val) => {
-                                if (percentageValue(val))
-                                    handleChange(val, "handling_fee");
-                            }}
-                        />
-                    </FormLayout>
-
+                        type="text"
+                        maxLength={5}
+                        value={state.handling_fee}
+                        onChange={(val) => {
+                            if (percentageValue(val))
+                                handleChange(val, "handling_fee");
+                        }}
+                    />
+                </FormLayout>
             </Layout.AnnotatedSection>
         </>
     );

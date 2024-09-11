@@ -74,103 +74,107 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
     return (
         loadState && (
             <>
-                <FormLayout>
-                    <BlockStack>
-                        <h3>
-                            <b>UPS Services</b>
-                        </h3>
-                        <p>
-                            The services selected will display in the cart if
-                            they are available for the origin and destination
-                            addresses, and if the UPS Small Package Quotes API
-                            has been enabled for the corresponding shipping
-                            zone.
-                        </p>
-                    </BlockStack>
+                <div style={{ marginLeft: "17px" }}>
+                    <FormLayout>
+                        <BlockStack>
+                            <h3>
+                                <b>UPS Services</b>
+                            </h3>
+                            <p>
+                                The services selected will display in the cart
+                                if they are available for the origin and
+                                destination addresses, and if the UPS Small
+                                Package Quotes API has been enabled for the
+                                corresponding shipping zone.
+                            </p>
+                        </BlockStack>
 
-                    <InlineStack align="space-between" blockAlign="center">
-                        <DomesticServices
-                            state={state}
-                            setQuoteSettingsState={setQuoteSettingsState}
-                        />
-                        <InternationalServices
-                            state={state}
-                            setQuoteSettingsState={setQuoteSettingsState}
-                        />
-                    </InlineStack>
-
-                    <br />
-                    <Fragment>
-                        <h2 className="Polaris-Heading">
-                            UPS contract services
-                        </h2>
-                        <p>
-                            To have access to UPS contract services, they must
-                            be enabled on your account.
-                        </p>
-
-                        <InlineStack align="space-between">
-                            <InlineStack>
-                                <ContractServices
-                                    state={state}
-                                    setQuoteSettingsState={
-                                        setQuoteSettingsState
-                                    }
-                                />
-                            </InlineStack>
-                            <InlineStack></InlineStack>
+                        <InlineStack align="space-between" blockAlign="">
+                            <DomesticServices
+                                state={state}
+                                setQuoteSettingsState={setQuoteSettingsState}
+                            />
+                            <InternationalServices
+                                state={state}
+                                setQuoteSettingsState={setQuoteSettingsState}
+                            />
                         </InlineStack>
-                    </Fragment>
-                </FormLayout>
 
-                <DeliveryEstimateOptions
-                    state={state}
-                    handleChange={handleChange}
-                />
-                <CutOffTime
-                    state={state}
-                    handleChange={handleChange}
-                    setQuoteSettingsState={setQuoteSettingsState}
-                />
-                <GroundTransit state={state} handleChange={handleChange} />
-                <HazardousMaterial state={state} handleChange={handleChange} />
+                        <br />
+                        <Fragment>
+                            <h2 className="Polaris-Heading">
+                                UPS contract services
+                            </h2>
+                            <p>
+                                To have access to UPS contract services, they
+                                must be enabled on your account.
+                            </p>
 
-                <Layout.AnnotatedSection title="Other settings">
-                    <FormLayout>
-                        <TextField
-                            label="Handling fee / markup"
-                            helpText="Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave
+                            <InlineStack align="space-between">
+                                <InlineStack>
+                                    <ContractServices
+                                        state={state}
+                                        setQuoteSettingsState={
+                                            setQuoteSettingsState
+                                        }
+                                    />
+                                </InlineStack>
+                            </InlineStack>
+                        </Fragment>
+                    </FormLayout>
+                    </div>
+
+                    <DeliveryEstimateOptions
+                        state={state}
+                        handleChange={handleChange}
+                    />
+                    <CutOffTime
+                        state={state}
+                        handleChange={handleChange}
+                        setQuoteSettingsState={setQuoteSettingsState}
+                    />
+                    <GroundTransit state={state} handleChange={handleChange} />
+                    <HazardousMaterial
+                        state={state}
+                        handleChange={handleChange}
+                    />
+
+                    <Layout.AnnotatedSection title="Other settings">
+                        <FormLayout>
+                            <TextField
+                                label="Handling fee / markup"
+                                helpText="Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave
 							blank to disable."
-                            type="text"
-                            maxLength={5}
-                            //pattern='[0-9+.?(0-9){2}?]+%?$'
-                            value={state.handling_fee}
-                            onChange={(val) => {
-                                if (percentageValue(val))
-                                    handleChange(val, "handling_fee");
-                            }}
-                        />
-                    </FormLayout>
-                </Layout.AnnotatedSection>
+                                type="text"
+                                maxLength={5}
+                                //pattern='[0-9+.?(0-9){2}?]+%?$'
+                                value={state.handling_fee}
+                                onChange={(val) => {
+                                    if (percentageValue(val))
+                                        handleChange(val, "handling_fee");
+                                }}
+                            />
+                        </FormLayout>
+                    </Layout.AnnotatedSection>
 
-                <Layout.AnnotatedSection title="Rate source">
-                    <FormLayout>
-                        <RadioButton
-                            label="Use my negotiated rates."
-                            checked={state.negotiated_rates === 1 || false}
-                            onChange={(val) =>
-                                handleChange(1, "negotiated_rates")
-                            }
-                        />
-                        <RadioButton
-                            label="Use retail (list) rates."
-                            checked={state.negotiated_rates === 2 || false}
-                            onChange={(val) =>
-                                handleChange(2, "negotiated_rates")
-                            }
-                        />
-                    </FormLayout>
-                </Layout.AnnotatedSection>
+                    <Layout.AnnotatedSection title="Rate source">
+                        <FormLayout>
+                            <RadioButton
+                                label="Use my negotiated rates."
+                                checked={state.negotiated_rates === 1 || false}
+                                onChange={(val) =>
+                                    handleChange(1, "negotiated_rates")
+                                }
+                            />
+                            <RadioButton
+                                label="Use retail (list) rates."
+                                checked={state.negotiated_rates === 2 || false}
+                                onChange={(val) =>
+                                    handleChange(2, "negotiated_rates")
+                                }
+                            />
+                        </FormLayout>
+                    </Layout.AnnotatedSection>
             </>
         )
     );

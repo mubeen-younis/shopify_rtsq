@@ -61,7 +61,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
     return (
         loadState && (
             <>
-                <Card>
+                <div style={{marginLeft:"17px"}}>
                     <FormLayout>
                         <BlockStack>
                             <h3>
@@ -74,7 +74,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                             </p>
                         </BlockStack>
 
-                        <InlineStack gap="200">
+                        <InlineStack  align="space-between">
                             <DomesticServices
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
@@ -85,7 +85,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                             />
                         </InlineStack>
                     </FormLayout>
-                </Card>
+                    </div>
 
                 <DeliveryEstimateOptions
                     state={state}

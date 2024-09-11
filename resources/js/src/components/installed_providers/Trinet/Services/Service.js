@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from "react";
-import { InlineStack, Checkbox, BlockStack } from "@shopify/polaris";
+import { InlineStack, Checkbox, BlockStack, Grid, Card, InlineGrid } from "@shopify/polaris";
 
 const Service = ({
     services,
@@ -71,8 +71,11 @@ const Service = ({
 
     const servicesMarkup = useCallback(() => {
         return services.map(({ label, index }) => (
-            <InlineStack key={label}>
-                <InlineStack fill>{label}</InlineStack>
+
+
+            <InlineStack key={label} gap="400">
+                <InlineStack>{label}</InlineStack>
+                <InlineStack>
                 <Checkbox
                     checked={
                         state?.services?.[service_type.toLowerCase()]?.[
@@ -81,7 +84,10 @@ const Service = ({
                     }
                     onChange={(checked) => handleStateChange(index, checked)}
                 />
+                </InlineStack>
             </InlineStack>
+
+
         ));
     }, [handleStateChange, service_type, services, state.services]);
 
@@ -111,11 +117,11 @@ const Service = ({
     return (
         <>
             <BlockStack>
-                <InlineStack align="end">
+                <InlineStack align="center">
                     <p>{service_type} services</p>
                 </InlineStack>
 
-                <InlineStack>
+                <InlineStack gap="400">
                     <InlineStack>
                         <label className="Polaris-Label__Text">
                             Select all

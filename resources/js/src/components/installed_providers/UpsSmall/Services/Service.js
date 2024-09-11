@@ -95,31 +95,33 @@ const Service = ({
 
     const servicesMarkup = useCallback(() => {
         return services.map(({ label, index, markup }) => (
-            <InlineStack gap={200} key={label}>
-                <InlineStack>
-                    <TextField
-                        label={label}
-                        helpText={helpText}
-                        placeholder={placeholder}
-                        value={(state.markups && state?.markups[markup]) || ""}
-                        onChange={(value) =>
-                            handleStateChange(markup, value, true)
+                <InlineStack gap="400" key={label}>
+                    <InlineStack>
+                        <TextField
+                            label={label}
+                            helpText={helpText}
+                            placeholder={placeholder}
+                            value={
+                                (state.markups && state?.markups[markup]) || ""
+                            }
+                            onChange={(value) =>
+                                handleStateChange(markup, value, true)
+                            }
+                        />
+                    </InlineStack>
+                    <Checkbox
+                        checked={
+                            (state.services &&
+                                state?.services?.[service_type.toLowerCase()][
+                                    index
+                                ]) ||
+                            false
+                        }
+                        onChange={(checked) =>
+                            handleStateChange(index, checked, false)
                         }
                     />
                 </InlineStack>
-                <Checkbox
-                    checked={
-                        (state.services &&
-                            state?.services?.[service_type.toLowerCase()][
-                                index
-                            ]) ||
-                        false
-                    }
-                    onChange={(checked) =>
-                        handleStateChange(index, checked, false)
-                    }
-                />
-            </InlineStack>
         ));
     }, [
         handleStateChange,
@@ -156,6 +158,7 @@ const Service = ({
 
     return (
         <>
+
             <BlockStack>
                 {showTitle && (
                     <InlineStack align="center">
@@ -176,9 +179,9 @@ const Service = ({
                         }}
                     />
                 </InlineStack>
-
                 {servicesMarkup()}
             </BlockStack>
+
         </>
     );
 };

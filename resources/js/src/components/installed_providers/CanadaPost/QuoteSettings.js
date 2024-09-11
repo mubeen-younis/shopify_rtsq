@@ -6,6 +6,7 @@ import {
     TextField,
     RadioButton,
     BlockStack,
+    InlineStack,
 } from "@shopify/polaris";
 import DomesticServices from "./Services/DomesticServices";
 import USServices from "./Services/USServices";
@@ -65,7 +66,8 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                             </p>
                         </BlockStack>
 
-                        <div className="canada_post_services">
+                        {/* <div className="canada_post_services"> */}
+                        <InlineStack align="space-between">
                             <DomesticServices
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
@@ -78,7 +80,8 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
                             />
-                        </div>
+                            </InlineStack>
+                        {/* </div> */}
 
                     </FormLayout>
                 </BlockStack>

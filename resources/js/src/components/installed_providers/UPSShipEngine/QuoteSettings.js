@@ -71,6 +71,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
     return (
         loadState && (
             <>
+            <div style={{marginLeft:"17px"}}>
                 <FormLayout>
                     <BlockStack>
                         <h3>
@@ -98,6 +99,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
 
                     <br />
                 </FormLayout>
+                </div>
 
                 <DeliveryEstimateOptions
                     state={state}

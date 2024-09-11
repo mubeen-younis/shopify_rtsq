@@ -6,6 +6,7 @@ import {
     TextField,
     RadioButton,
     BlockStack,
+    InlineStack,
 } from "@shopify/polaris";
 import DomesticServices from "./Services/DomesticServices";
 import InternationalServices from "./Services/InternationalServices";
@@ -69,8 +70,9 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
         loadState && (
             <>
 
+                        <div style={{marginLeft:"17px"}}>
                     <FormLayout>
-                        <BlockStack gap={200} vertical>
+                        <BlockStack gap={200}>
                             <h3>
                                 <b>FedEx via CH Robinson Services</b>
                             </h3>
@@ -82,7 +84,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                             </p>
                         </BlockStack>
 
-                        <BlockStack distribution="equalSpacing">
+                        <InlineStack align="space-between">
                             <DomesticServices
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
@@ -91,10 +93,12 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
                             />
-                        </BlockStack>
+                        </InlineStack>
 
                         <br />
                     </FormLayout>
+                    </div>
+
 
 
                 <DeliveryEstimateOptions
