@@ -176,7 +176,7 @@ function ConnectionSettinngs() {
                 <FormLayout>
                     <FormLayout.Group>
                         <Select
-                            label="Which API Will You Connect To?"
+                            label="Which API will you connect to?"
                             value={settingsState?.api_type}
                             options={[
                                 {
