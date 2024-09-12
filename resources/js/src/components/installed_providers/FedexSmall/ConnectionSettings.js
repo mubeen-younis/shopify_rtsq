@@ -196,7 +196,7 @@ function ConnectionSettinngs() {
                         <FormLayout>
                             <FormLayout.Group>
                                 <TextField
-                                    label="API Key"
+                                    label="API key"
                                     type="text"
                                     value={settingsState?.fedex_auth_key}
                                     requiredIndicator
@@ -210,7 +210,7 @@ function ConnectionSettinngs() {
                             </FormLayout.Group>
                             <FormLayout.Group>
                                 <TextField
-                                    label="Secret Key"
+                                    label="Secret key"
                                     type="text"
                                     value={settingsState?.fedex_secret_key}
                                     requiredIndicator
