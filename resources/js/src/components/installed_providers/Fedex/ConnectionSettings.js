@@ -67,9 +67,19 @@ function ConnectionSettinngs() {
                 billing_address,
                 physical_address,
                 third_party_account_number,
+
+                //For OLD
+                meter_number,
+                authentication_key,
+                password,
+                billing_account_number,
+
+                //For NEW
+                fedex_auth_key,
+                fedex_secret_key,
             } = settingsState;
+
             let data = {
-                nickname,
                 api_type,
                 shipper_account_number,
                 billing_address,
@@ -78,27 +88,20 @@ function ConnectionSettinngs() {
             };
 
             if (settingsState?.api_type == "new") {
-                const { fedex_auth_key, fedex_secret_key } = settingsState;
-
                 data = {
-                    ...data,
+                    nickname,
                     fedex_auth_key,
                     fedex_secret_key,
+                    ...data,
                 };
             } else {
-                const {
-                    meter_number,
-                    authentication_key,
-                    password,
-                    billing_account_number,
-                } = settingsState;
-
                 data = {
-                    ...data,
-                    meter_number,
-                    authentication_key,
-                    password,
+                    nickname,
                     billing_account_number,
+                    meter_number,
+                    password,
+                    authentication_key,
+                    ...data,
                 };
             }
 
