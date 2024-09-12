@@ -331,12 +331,22 @@ class Endpoints
     /**
      * @return string
      */
+    public static function getQuickTransferEndpoint(): string
+    {
+        //TODO:Need to create domain
+        return 'ws001.eniture.com/index.php';
+
+    }
+
+    /**
+     * @return string
+     */
     public static function getRoadRunnerEndpoint(): string
     {
         if (App::environment('local', 'staging')) {
             return self::$wsQaEndpoint;
         }
-        //TODO:Need to check domain WS for roadrunner
+
         return 'ws030.eniture.com/index.php';
 
     }

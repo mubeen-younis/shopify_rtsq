@@ -90,6 +90,14 @@ const useSubmit = () => {
                         str = "Client secret";
                     }
 
+                    // For QuickTransfer
+                    if (
+                        str.toLowerCase().replace(/ /g, "") ==
+                        "quicktransferauthkey"
+                    ) {
+                        str = "Authentication key";
+                    }
+
                     return {
                         settings: connection_settings,
                         error: true,

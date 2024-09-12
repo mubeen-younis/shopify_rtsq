@@ -42,12 +42,13 @@ class QuickTransferTestConnection
     {
         $request = self::getRequest($params);
 
-        Log::info('ABFFreight Test Connection Request- ' . jsonEncode($request));
+        Log::info('QuickTransfer Test Connection Request- ' . jsonEncode($request));
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
-        Log::info('ABFFreight Test Connection Response- ' . jsonEncode($providerResp));
+        Log::info('QuickTransfer Test Connection Response- ' . jsonEncode($providerResp));
 
         $providerResp = jsonDecode($providerResp['response']);
+        //TODO:Need to check response
         if (isset($providerResp->q->QUOTEID)) {
             return responseContent(arrayOfResponse(false, Constant::TEST_CONN_SUCCESS_MSG, ['type' => 1]));
         }
@@ -63,64 +64,18 @@ class QuickTransferTestConnection
      */
     public static function getRequest($params)
     {
-        $endPoint = self::$protocol . Endpoints::getABFFreightEndpoint();
+        $endPoint = self::$protocol . Endpoints::getQuickTransferEndpoint();
 
         $data = array(
             'requestKey' => md5(time()),
             'unique_key' => md5(time()),
             'platform' => 'shopify',
-            'carrierName' => 'abf',
+            'carrierName' => 'quickTransfer',
             'carrier_mode' => 'test',
             'dont_auth' => '1',
-            'id' => $params['id'] ?? '',
-            'dimWeightBaseAccount' => $params['weight_base_account'] ?? '0',
+            'authKey' => $params['quick_transfer_auth_key'] ?? '',
+            'customerRefNumber' => $params['customer_reference_number'] ?? '0',
             'serverName' => $params['store_url'] ?? '',
-            'senderCity' => 'fayetteville',
-            'senderState' => 'GA',
-            'senderZip' => '30214',
-            'senderCountryCode' => 'US',
-            'receiverCity' => 'atlanta',
-            'receiverState' => 'GA',
-            'receiverZip' => '30303',
-            'receiverCountryCode' => 'US',
-            'senderConsignee' => isset($params['request_as']) && $params['request_as'] == "third_party" ? 'TPBPay' : 'ShipAff',
-            'accessorial' =>
-                array(
-                    'Acc_HAZ' => 'Y',
-                    'Acc_RDEL' => 'Y',
-                    'Acc_GRD_DEL' => 'Y',
-                ),
-            'commdityDetails' =>
-                array(
-                    0 =>
-                        array(
-                            'lineItemHeight' => '30',
-                            'lineItemLength' => '30',
-                            'lineItemWidth' => '30',
-                            'lineItemClass' => '77.5',
-                            'lineItemWeight' => '1100.10',
-                            'piecesOfLineItem' => '4',
-                            'lineItemPackageCode' => 'PLT',
-                            'lineItemPackageType' => 'Box',
-                            'lineItemPalletFlag' => '0',
-                            'lineItemNMFC' => 'ABCD',
-                        ),
-                    1 =>
-                        array(
-                            'lineItemHeight' => '30',
-                            'lineItemLength' => '30',
-                            'lineItemWidth' => '30',
-                            'lineItemClass' => '77.5',
-                            'lineItemWeight' => '1100.10',
-                            'piecesOfLineItem' => '4',
-                            'lineItemPackageCode' => 'PLT',
-                            'lineItemPackageType' => 'Box',
-                            'lineItemPalletFlag' => '0',
-                            'lineItemNMFC' => 'ABCD',
-                        )
-                ),
-            'handlingUnitWeight' => '10',
-            'maxWeightPerHandlingUnit' => '1000',
 
         );
 
