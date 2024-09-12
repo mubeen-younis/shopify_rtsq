@@ -152,7 +152,7 @@ class QuickTransferCompileQuotes extends LtlCompileQuotes
             $lineItems[$key]['lineItemNMFC'] = $item['nmfc'] ?? '';
 
             $lineItems[$key]['lineItemPalletFlag'] = 0;
-            $lineItems[$key]['lineItemPackageCode'] = 'PLT';
+            $lineItems[$key]['lineItemDescription'] = $item['name'] ?? '';
 
 
             if (!self::$isHazardous && (isset($item['hazardous_enabled']) && $item['hazardous_enabled'] == 1)) {

@@ -47,13 +47,13 @@ class QuickTransferTestConnection
             $request['request'], $request['headers'], $request['method'], false);
         Log::info('QuickTransfer Test Connection Response- ' . jsonEncode($providerResp));
 
-        $providerResp = jsonDecode($providerResp['response']);
-        //TODO:Need to check response
-        if (isset($providerResp->q->QUOTEID)) {
+        $providerResp = jsonDecode($providerResp['response'], true);
+
+        if (isset($providerResp['severity']) && $providerResp['severity'] == "SUCCESS") {
             return responseContent(arrayOfResponse(false, Constant::TEST_CONN_SUCCESS_MSG, ['type' => 1]));
         }
 
-        $message = optional($providerResp)->q->ERROR->ERRORMESSAGE ?? Constant::INVALID_CREDS_MSG;
+        $message = $providerResp['Message'] ?? Constant::INVALID_CREDS_MSG;
         return responseContent(arrayOfResponse(true, $message, ['type' => 1]));
     }
 

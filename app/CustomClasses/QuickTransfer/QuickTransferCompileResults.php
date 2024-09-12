@@ -121,34 +121,36 @@ class QuickTransferCompileResults extends QuickTransfer
             $this->isMultiShipment = true;
         }
 
-        foreach ($originsRatesResponse as $locId => $abfFreightRates) {
+        foreach ($originsRatesResponse as $locId => $quickTransferRates) {
 
-            $abfFreightRates = jsonDecode($abfFreightRates);
+            $quickTransferRates = jsonDecode($quickTransferRates);
 
-            Log::info('QuickTransfer Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($abfFreightRates));
+            dd(33, $quickTransferRates);
 
-            if (self::isErrorExists($abfFreightRates)) {
+            Log::info('QuickTransfer Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($quickTransferRates));
+
+            if (self::isErrorExists($quickTransferRates)) {
                 return [];
             }
 
-            $holdAtTerminalResponse = $abfFreightRates->holdAtTerminalResponse ?? null;
-            $quotesWithoutLiftGate = $abfFreightRates->quotesWithoutLiftgate ?? null;
+            $holdAtTerminalResponse = $quickTransferRates->holdAtTerminalResponse ?? null;
+            $quotesWithoutLiftGate = $quickTransferRates->quotesWithoutLiftgate ?? null;
 
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
-            $abfFreightRates = optional($abfFreightRates)->q ?? null;
+            $quickTransferRates = optional($quickTransferRates)->q ?? null;
 
 
-            if (blank($abfFreightRates)) {
+            if (blank($quickTransferRates)) {
                 return [];
             }
             //Setting guaranteed rates
-            $guaranteedRates = optional($abfFreightRates)->GUARANTEEDOPTIONS->OPTION ?? null;
+            $guaranteedRates = optional($quickTransferRates)->GUARANTEEDOPTIONS->OPTION ?? null;
 
 
-            //Getting liftgate price by comparing $abfFreightRates and $quotesWithoutLiftGate
-            $liftGatePrice = $this->getLiftGatePrice($abfFreightRates, $quotesWithoutLiftGate);
+            //Getting liftgate price by comparing $quickTransferRates and $quotesWithoutLiftGate
+            $liftGatePrice = $this->getLiftGatePrice($quickTransferRates, $quotesWithoutLiftGate);
 
-            $ratesResponse = $this->setIterableRatesResponse($abfFreightRates);
+            $ratesResponse = $this->setIterableRatesResponse($quickTransferRates);
 
             $params = [
                 'holdAtTerminalResponse' => $holdAtTerminalResponse,
@@ -217,20 +219,20 @@ class QuickTransferCompileResults extends QuickTransfer
     }
 
     /**
-     * @param $abfFreightRates
+     * @param $quickTransferRates
      * @param $quotesWithoutLiftGate
      * @return int|mixed|string
      */
-    public function getLiftGatePrice($abfFreightRates, $quotesWithoutLiftGate)
+    public function getLiftGatePrice($quickTransferRates, $quotesWithoutLiftGate)
     {
         try {
-            $withLiftGateCharge = $abfFreightRates->CHARGE;
+            $withLiftGateCharge = $quickTransferRates->CHARGE;
             $withoutLiftGateCharge = optional($quotesWithoutLiftGate)->CHARGE ?? 0;
 
             //Added this condition if $quotesWithoutLiftGate not return it will set the charge price as liftgate price
             if ($withoutLiftGateCharge == 0) {
                 //it means $quotesWithoutLiftGate is empty, and we need to check it from inside q, in case of always quote liftgate delivery
-                $liftGatePrice = optional($abfFreightRates)->INCLUDEDCHARGES->LIFTGATEGROUNDDELIVERY ?? null;
+                $liftGatePrice = optional($quickTransferRates)->INCLUDEDCHARGES->LIFTGATEGROUNDDELIVERY ?? null;
                 $liftGatePrice = !empty($liftGatePrice) && is_string($liftGatePrice) ? $liftGatePrice : 0;
             } else {
                 $liftGatePrice = $withLiftGateCharge - $withoutLiftGateCharge;
@@ -244,12 +246,12 @@ class QuickTransferCompileResults extends QuickTransfer
     }
 
     /**
-     * @param $abfFreightRates
+     * @param $quickTransferRates
      * @param $locId
      * @param $originAndItems
      * @return array
      */
-    public function getRatesServiceArray($abfFreightRates, $locId, $originAndItems, $params): array
+    public function getRatesServiceArray($quickTransferRates, $locId, $originAndItems, $params): array
     {
         $serviceLevel = "standard";
         $servicesWithAccessorial = [];
@@ -265,7 +267,7 @@ class QuickTransferCompileResults extends QuickTransfer
         // All the combinations of single rate with respect to quote settings
         $ratesCombinations = $this->getAccessorialCombinations(getObjectData($this, []));
 
-        foreach ($abfFreightRates as $ratesResponse) {
+        foreach ($quickTransferRates as $ratesResponse) {
 
             //Normal price,containing all accessorials prices
             $carrierReturnedPrice = $ratesResponse->CHARGE ?? 0;
