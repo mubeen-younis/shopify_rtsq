@@ -6,7 +6,7 @@ import Plans from "../components/Pages/Plans";
 import Locations from "../components/Pages/Locations";
 import Carriers from "../components/Carriers";
 
-import Providers from "../components/Pages/Providers";
+import Providers from "./Pages/Providers";
 
 import SyncProducts from "../components/Pages/SyncProducts";
 import FDO from "../components/Pages/FDO";

@@ -67,8 +67,8 @@ const SyncProducts = () => {
                         <InlineStack blockAlign="center" gap={200}>
                             <InlineStack>
                                 <label htmlFor="fdo_input">
-                                        Notification email address
-                                    </label>
+                                    Notification email address
+                                </label>
 
                                 {/* <TextField
                                     label="Notification email address"
@@ -89,18 +89,17 @@ const SyncProducts = () => {
                                 </FormLayout>
                             </InlineStack>
                             <Button
-
-variant="primary"
-size="large"
-loading={
-    alertMessageType === "loading" &&
-    loaderId === "sync_prod_loader"
-}
-onClick={handleSubmit}
-disabled={!notificationEmail.length}
->
-Sync products
-</Button>
+                                variant="primary"
+                                size="large"
+                                loading={
+                                    alertMessageType === "loading" &&
+                                    loaderId === "sync_prod_loader"
+                                }
+                                onClick={handleSubmit}
+                                disabled={!notificationEmail.length}
+                            >
+                                Sync products
+                            </Button>
                         </InlineStack>
 
                         {/* <div
