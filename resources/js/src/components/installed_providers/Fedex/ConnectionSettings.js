@@ -223,6 +223,7 @@ function ConnectionSettinngs() {
                                             fedex_auth_key: value,
                                         })
                                     }
+                                    max={100}
                                 />
                             </FormLayout.Group>
                             <FormLayout.Group>
@@ -237,6 +238,7 @@ function ConnectionSettinngs() {
                                             fedex_secret_key: value,
                                         })
                                     }
+                                    max={100}
                                 />
                             </FormLayout.Group>
                         </FormLayout>
