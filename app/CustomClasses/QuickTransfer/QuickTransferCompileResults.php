@@ -4,8 +4,12 @@
 namespace App\CustomClasses\QuickTransfer;
 
 use App\Constants\Constant;
+use App\CustomClasses\QuickTransfer\QuickTransfer;
 use App\Http\Traits\ProvidersHelperTrait;
+use App\Models\InstalledProviderCarrier;
+use App\Models\MultiCarrierProvider;
 use App\Models\QuoteSettings;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -35,12 +39,6 @@ class QuickTransferCompileResults extends QuickTransfer
      */
     public $isLfgResidential;
 
-    /**
-     * @var bool
-     *  Flag for hold at terminal
-     */
-    public $holdAtTerminal;
-
     public $enabledCarriers;
     public $cheapestRateFromShipment;
     public $limitedAccessAsOption;
@@ -50,9 +48,6 @@ class QuickTransferCompileResults extends QuickTransfer
     public $insideDeliveryFee;
     public $limitedAccessFee;
     public $notifyBDFee;
-
-    public $label = "";
-    public $transit = "";
 
 
     public function __construct()
@@ -67,7 +62,7 @@ class QuickTransferCompileResults extends QuickTransfer
         $this->priceDetails = [];
         $this->quoteSettings = [];
         $this->orderWidgetDetails = [];
-        $this->holdAtTerminal = false;
+        $this->enabledCarriers = [];
         $this->cheapestRateFromShipment = [];
 
         $this->liftGateFee = 0;
@@ -89,7 +84,7 @@ class QuickTransferCompileResults extends QuickTransfer
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception on compiling QuickTransfer Rates ' . jsonEncode(getExceptionLogArr($exception)));
+            Log::info('Exception on compiling UniShipper Rates ' . jsonEncode(getExceptionLogArr($exception)));
             return [];
         }
     }
@@ -112,11 +107,10 @@ class QuickTransferCompileResults extends QuickTransfer
         }
 
         $this->quoteSettings = jsonDecode($quoteSettings['settings'], true);
+        $this->enabledCarriers = $this->getEnabledCarriers($providerId);
 
-        //Setting all accessorial enabled options
         $this->setAccessorialsOption($objectData);
-
-        // Checking count of responses and setting multishipment
+        // Checking count of responses
         if (count($originsRatesResponse) > 1) {
             $this->isMultiShipment = true;
         }
@@ -125,44 +119,29 @@ class QuickTransferCompileResults extends QuickTransfer
 
             $quickTransferRates = jsonDecode($quickTransferRates);
 
-            dd(33, $quickTransferRates);
-
-            Log::info('QuickTransfer Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($quickTransferRates));
+            Log::info('UniShippers Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($quickTransferRates));
 
             if (self::isErrorExists($quickTransferRates)) {
                 return [];
             }
 
-            $holdAtTerminalResponse = $quickTransferRates->holdAtTerminalResponse ?? null;
-            $quotesWithoutLiftGate = $quickTransferRates->quotesWithoutLiftgate ?? null;
-
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
-            $quickTransferRates = optional($quickTransferRates)->q ?? null;
 
+            $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
 
-            if (blank($quickTransferRates)) {
+            $ratesResponse = optional($quickTransferRates)->q ?? null;
+
+            if (blank($ratesResponse)) {
                 return [];
             }
-            //Setting guaranteed rates
-            $guaranteedRates = optional($quickTransferRates)->GUARANTEEDOPTIONS->OPTION ?? null;
 
+            $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
 
-            //Getting liftgate price by comparing $quickTransferRates and $quotesWithoutLiftGate
-            $liftGatePrice = $this->getLiftGatePrice($quickTransferRates, $quotesWithoutLiftGate);
-
-            $ratesResponse = $this->setIterableRatesResponse($quickTransferRates);
-
-            $params = [
-                'holdAtTerminalResponse' => $holdAtTerminalResponse,
-                'guaranteedRates' => $guaranteedRates,
-                'liftGatePrice' => $liftGatePrice ?? 0
-            ];
-
-
-            $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems, $params);
-
-            if (blank($serviceArr)) {
-                continue;
+            if (!blank($serviceArr)) {
+                $serviceArr = $this->applyRatingMethods($serviceArr, $locId, $productMarkup);
+                $this->setCheapestForMultiShipment($locId, $serviceArr);
+            } else {
+                $serviceArr = [];
             }
 
             $groups[$locId] = $serviceArr;
@@ -174,7 +153,7 @@ class QuickTransferCompileResults extends QuickTransfer
 
         // Checking if responses and groups are greater than 1 then treating as multi shipment
         if ($this->isMultiShipment && count($groups) > 1) {
-            $this->rates = $this->sumServiceRatesForMultiSHip($groups, $this->currency);
+            $this->rates = $this->sumServiceRatesForMultiSHip($groups);
         } else {
             $this->rates = $this->singleShipmentRates($serviceArr);
         }
@@ -183,6 +162,26 @@ class QuickTransferCompileResults extends QuickTransfer
             $this->isMultiShipment);
 
         return $this->rates;
+
+    }
+
+
+    /**
+     * @param $providerId
+     * @return array|int[]|string[]
+     */
+    public function getEnabledCarriers($providerId)
+    {
+        $enabledCarriersJson = InstalledProviderCarrier::getInstCarriersFromInstProviderId($providerId);
+
+        if (blank($enabledCarriersJson)) {
+            return [];
+        }
+        $enabledCarriersId = collect(jsonDecode($enabledCarriersJson, true))->pluck('id')->toArray();
+        $enabledCarrierDetail = MultiCarrierProvider::getCarrierDetails($enabledCarriersId);
+        $enabledCarriersScac = collect($enabledCarrierDetail)->pluck('scac')->toArray();
+        $enabledCarriersScac = array_map('nestedLowercase', $enabledCarriersScac);
+        return array_flip($enabledCarriersScac);
 
     }
 
@@ -195,17 +194,16 @@ class QuickTransferCompileResults extends QuickTransfer
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
 
-        $this->isAlwaysLfg = (bool)$this->quoteSettings['always_quote_lift_gate_delivery'];
+        $this->isAlwaysLfg = $this->quoteSettings['always_quote_lift_gate_delivery'];
         // Checking if liftgate as an option is enabled
-        $this->lfgAsOptionEnable = (bool)$this->quoteSettings['offer_lift_gate_delivery'] ?? false;
+        $this->lfgAsOptionEnable = $this->quoteSettings['offer_lift_gate_delivery'] ?? false;
         $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
-        $this->holdAtTerminal = $this->quoteSettings['hold_at_terminal'] ?? false;
 
-        $this->insideDeliveryAsOption = false;
+        $this->insideDeliveryAsOption = $this->quoteSettings['inside_delivery_as_option'] ?? false;
 
-        $this->alwaysLimitedAccess = false;
-
-        $this->limitedAccessAsOption = false;
+        $this->alwaysLimitedAccess = $this->quoteSettings['always_quote_limited_access_delivery'] ?? false;
+        // Checking if liftgate as an option is enabled
+        $this->limitedAccessAsOption = $this->quoteSettings['offer_limited_access_delivery'] ?? false;
     }
 
     /**
@@ -214,84 +212,57 @@ class QuickTransferCompileResults extends QuickTransfer
      */
     public static function isErrorExists($ratesResponse): bool
     {
-        return isset($ratesResponse->q->ERROR) || empty($ratesResponse);
+        return (isset($ratesResponse->severity) && $ratesResponse->severity == "ERROR") || !empty($ratesResponse->error);
 
     }
 
     /**
-     * @param $quickTransferRates
-     * @param $quotesWithoutLiftGate
-     * @return int|mixed|string
-     */
-    public function getLiftGatePrice($quickTransferRates, $quotesWithoutLiftGate)
-    {
-        try {
-            $withLiftGateCharge = $quickTransferRates->CHARGE;
-            $withoutLiftGateCharge = optional($quotesWithoutLiftGate)->CHARGE ?? 0;
-
-            //Added this condition if $quotesWithoutLiftGate not return it will set the charge price as liftgate price
-            if ($withoutLiftGateCharge == 0) {
-                //it means $quotesWithoutLiftGate is empty, and we need to check it from inside q, in case of always quote liftgate delivery
-                $liftGatePrice = optional($quickTransferRates)->INCLUDEDCHARGES->LIFTGATEGROUNDDELIVERY ?? null;
-                $liftGatePrice = !empty($liftGatePrice) && is_string($liftGatePrice) ? $liftGatePrice : 0;
-            } else {
-                $liftGatePrice = $withLiftGateCharge - $withoutLiftGateCharge;
-
-            }
-            return (float)$liftGatePrice;
-        } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception on getting liftgate price ' . jsonEncode(getExceptionLogArr($exception)));
-            return 0;
-        }
-    }
-
-    /**
-     * @param $quickTransferRates
+     * @param $quickTransferRatesResponse
      * @param $locId
      * @param $originAndItems
      * @return array
      */
-    public function getRatesServiceArray($quickTransferRates, $locId, $originAndItems, $params): array
+    public function getRatesServiceArray($quickTransferRatesResponse, $locId, $originAndItems): array
     {
         $serviceLevel = "standard";
         $servicesWithAccessorial = [];
-        //Setting it here because we will use that in guaranteed options as well
-        $this->liftGateFee = $params['liftGatePrice'] ?? 0;
-
-        $showGuaranteedOptions = $this->quoteSettings['show_guaranteed_abf'] ?? false;
-
-        $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
 
         //The accessorials which WS carrier don't support, but we have in quote settings
         $this->setQuoteSettingsManualAccessorialsFee();
         // All the combinations of single rate with respect to quote settings
         $ratesCombinations = $this->getAccessorialCombinations(getObjectData($this, []));
 
-        foreach ($quickTransferRates as $ratesResponse) {
+        //Removing Guaranteed services from the response
+        $filteredQuickTransferRatesResponse = collect($quickTransferRatesResponse)->filter(function ($item) {
+            return strpos($item->serviceLevel ?? "", 'Guaranteed') === false;
+        });
 
+        foreach ($filteredQuickTransferRatesResponse as $ratesResponse) {
+            //Skipping service if is not selected in Carriers Page
+            if ($this->skipService($ratesResponse)) {
+                continue;
+            }
             //Normal price,containing all accessorials prices
-            $carrierReturnedPrice = $ratesResponse->CHARGE ?? 0;
+            $carrierReturnedPrice = $ratesResponse->priceTotal ?? 0;
 
             if ($carrierReturnedPrice <= 0) {
                 continue;
             }
-
             //Setting Accessorial price e.g liftGateFee
-            $this->setAccessorialsFee($ratesResponse->INCLUDEDCHARGES ?? null);
+            $this->setAccessorialsFee($ratesResponse->priceAccessorials ?? []);
+
             //Normal price is price without any accessorial, but it includes residential charges all others are subtracted
             $normalPrice = $this->getNormalPrice($carrierReturnedPrice);
-            // Adding product level markup
-            $normalPrice = $normalPrice + $productMarkup;
-            //Adding quote settings handling fee
-            $normalPrice = $this->addHandlingFee($normalPrice, $this->quoteSettings['handling_fee']);
+
             //Getting Delivery Estimates
-            $this->transit = $transit = $this->getDeliveryEstimates($ratesResponse);
-            //Carrier Name from Quote settings
-            $this->label = $label = !empty($this->quoteSettings['label_as']) ? $this->quoteSettings['label_as'] : Constant::SIMPLE_LTL_LABEL;
-            //Iterating through all possible combinations in quote settings
+            $transit = $this->getDeliveryEstimates($ratesResponse);
+
+            //Carrier Name from WS response
+            $label = $ratesResponse->carrierName ?? 'Freight';
+
             foreach ($ratesCombinations as $accCombName => $accessorialCombination) {
                 $serviceArr = [];
-                //Checking if the combination is enabled
+                //Checking if the combination is true
                 if (!$accessorialCombination['enable']) {
                     continue;
                 }
@@ -303,13 +274,14 @@ class QuickTransferCompileResults extends QuickTransfer
                 //Returns the price by adding all the accessorial prices within the combination
                 $price = $this->getCombinationPrice(getObjectData($this, []), $normalPrice, $accessorials);
 
-                $serviceArr[$accCombName] = $this->getServiceArray($label, $transit, $price, $serviceLevel, "",
+                $serviceArr[$accCombName] = $this->getServiceArray3pl($label, $transit, $price, $serviceLevel,
                     $this->currency);
                 $serviceArr[$accCombName]['service_name'] = $serviceArr[$accCombName]['service_name'] . " " . $suffix;
                 $serviceArr[$accCombName]['description'] = $description;
                 $serviceArr[$accCombName]['accessorials'] = $accessorials;
-                $serviceArr[$accCombName]['scac'] = "";
-                $serviceArr[$accCombName]['quote_id'] = $ratesResponse->QUOTEID ?? "";
+                $serviceArr[$accCombName]['scac'] = strtolower(optional($ratesResponse)->carrierSCAC);
+//                $serviceArr[$accCombName] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($accCombName,
+//                    $ratesResponse->offerId ?? "");
                 $serviceArr[$accCombName]['transit'] = $transit . " " . $suffix;
                 $serviceArr[$accCombName]['suffix'] = $suffix;
 
@@ -322,30 +294,6 @@ class QuickTransferCompileResults extends QuickTransfer
                 $servicesWithAccessorial[$accCombName][] = $serviceArr[$accCombName];
 
             }
-        }
-
-        //For hold at terminal response
-        $holdAtTerminalResponse = $params['holdAtTerminalResponse'] ?? [];
-        if ($this->holdAtTerminal && !empty($holdAtTerminalResponse)) {
-            $holdAtTermResp = $this->formatHoldAtTerminalResponse($holdAtTerminalResponse, $locId, "abf",
-                $originAndItems);
-            if (!empty($holdAtTermResp)) {
-                $servicesWithAccessorial['hold_at_term'][] = $holdAtTermResp;
-            }
-
-        }
-
-        //For guaranteed rates
-        $guaranteedRates = $params['guaranteedRates'] ?? [];
-        if ($showGuaranteedOptions && !empty($guaranteedRates) && !empty($servicesWithAccessorial)) {
-            $additionalParams = [
-                'locId' => $locId,
-                'originAndItems' => $originAndItems,
-                'ratesCombinations' => $ratesCombinations,
-                'productMarkup' => $productMarkup
-            ];
-            $servicesWithAccessorial = $this->compileGuaranteedRates($servicesWithAccessorial, $guaranteedRates,
-                $additionalParams);
         }
 
         return $servicesWithAccessorial;
@@ -362,13 +310,42 @@ class QuickTransferCompileResults extends QuickTransfer
     }
 
     /**
+     * @param $service
+     * @return bool
+     */
+    public function skipService($service): bool
+    {
+        $scac = optional($service)->carrierSCAC ?? "";
+        return !isset($this->enabledCarriers[strtolower($scac)]);
+    }
+
+    /**
      * @param $surchargeList
      * @return void
      */
     public function setAccessorialsFee($surchargeList)
     {
+        $this->liftGateFee = $this->getPriceByChargeCode('LFTD', $surchargeList);
         $this->insideDeliveryFee = 0;
         $this->notifyBDFee = 0;
+    }
+
+    /**
+     * @param $chargeCode
+     * @param $surchargeList
+     * @return int
+     */
+    public function getPriceByChargeCode($chargeCode, $surchargeList)
+    {
+        foreach ($surchargeList as $surcharge) {
+
+            if ($surcharge->accessorialCode == $chargeCode) {
+                return $surcharge->accessorialPrice ?? 0;
+            }
+
+        }
+
+        return 0;
     }
 
     /**
@@ -386,183 +363,162 @@ class QuickTransferCompileResults extends QuickTransfer
      */
     public function getDeliveryEstimates($serviceDetail)
     {
-        $date = $serviceDetail->ADVERTISEDDUEDATE ?? null;
+        $date = $serviceDetail->deliveryDate ?? null;
         $days = $serviceDetail->totalTransitTimeInDays ?? null;
         return ProvidersHelperTrait::getDeliveryEstimateString($this->quoteSettings, $date, $days, false);
 
     }
 
     /**
-     * @param $holdAtTerminalResponse
-     * @param $serviceCode
+     * @param $rates
      * @param $locId
-     * @param $serviceType
+     * @return array
+     */
+    public function applyRatingMethods($rates, $locId, $productMarkup = 0): array
+    {
+        $applyRatMethRates = [];
+        $ratingMethod = $this->quoteSettings['rating_method'] ?? 1;
+        // 1 fpr cheapest, 2 for cheapest options , 3 for average
+        switch ($ratingMethod) {
+            case 1:
+                $applyRatMethRates = $this->getCheapest($rates);
+                break;
+            case 2:
+                $applyRatMethRates = $this->getCheapestOptions($rates);
+                break;
+            case 3:
+                $applyRatMethRates = $this->getAverage($rates);
+                break;
+        }
+
+        $applyRatMethRates = $this->addProductMarkup3pl($applyRatMethRates, $productMarkup, $locId);
+
+        return $this->addHandlingAmount3pl($applyRatMethRates, $this->quoteSettings['handling_fee'] ?? 0, $locId);
+    }
+
+    /**
+     * @param $rates
+     * @return array
+     */
+    public function getCheapest($rates): array
+    {
+        $serviceArr = [];
+        $cheapestRates = $this->getNumberOfCheapest($rates, 1);
+        $labelAs = $this->quoteSettings['label_as'] ?? "";
+        //Setting the service name for displaying on checkout
+        foreach ($cheapestRates as $combinationKey => $cheapestService) {
+            $cheapestService = head($cheapestService);
+            $transit = $cheapestService['transit'] ?? "";
+            $cheapestService['service_name'] = blank($labelAs) ? $cheapestService['service_name'] : $labelAs . $transit;
+            $serviceArr[$combinationKey][] = $cheapestService;
+        }
+
+        // Adding rating_method in order widget details
+        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Cheapest');
+        return $serviceArr;
+    }
+
+    /**
+     * @param $rates
+     * @return array
+     */
+    public function getCheapestOptions($rates): array
+    {
+        $numberOfOptions = $this->quoteSettings['number_of_options'] ?? 1;
+        $serviceArr = $this->getNumberOfCheapest($rates, $numberOfOptions);
+
+        // Adding rating_method in order widget details
+        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Cheapest Options');
+        return $serviceArr;
+    }
+
+    /**
+     * @param $combinationOfRates
+     * @return array
+     */
+    public function getAverage($combinationOfRates): array
+    {
+        $serviceArr = [];
+        $numberOfOptions = $this->quoteSettings['number_of_options'] ?? 2;
+        $label = $this->quoteSettings['label_as'] ?? 'Freight';
+
+        foreach ($combinationOfRates as $combinationKey => $rates) {
+
+            $collection = collect($rates);
+            $sorted = $collection->sortBy('total_price');
+            $optionsTaken = $sorted->take($numberOfOptions);
+
+            $filteredOdwServices = $optionsTaken->map(function ($item, $key) {
+                return Arr::except($item, 'order_widget_details');
+            });
+
+            $normalAvgPrice = $optionsTaken->avg('total_price');
+            $originAndItems = (head(data_get($rates, '*.order_widget_details')));
+            $locId = key($originAndItems);
+
+            unset($originAndItems[$locId]['service']);
+
+            $originAndItems = reset($originAndItems);
+            // Creating Average of accessorial combination  Array
+            $averageRate = $this->getShopifyServiceArr($label, $normalAvgPrice, $locId, $originAndItems,
+                $combinationKey, $rates[0] ?? []);
+
+            //Adding the services used to calculate the average rate for odw
+            data_fill($averageRate, 'order_widget_details.*.rating_method.services',
+                array_values($filteredOdwServices->all()));
+
+            $serviceArr[$combinationKey][] = $averageRate;
+
+        }
+
+        // Adding rating_method in order widget details
+        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Average Rate');
+        return $serviceArr;
+    }
+
+    /**
+     * @param $label
+     * @param $price
+     * @param $locId
      * @param $originAndItems
+     * @param $combinationType
+     * @param $rate
      * @return array
      */
-    public function formatHoldAtTerminalResponse($holdAtTerminalResponse, $locId, $serviceType, $originAndItems)
+    public function getShopifyServiceArr($label, $price, $locId, $originAndItems, $combinationType, $rate): array
     {
-        try {
-            if (isset($holdAtTerminalResponse->totalNetCharge)) {
+        $suffix = $rate['suffix'] ?? "";
+        $accessorials = $rate['accessorials'] ?? "";
+        $description = $rate['description'] ?? "";
 
-                // Get the miles text form the response.
-                $milesText = $holdAtTerminalResponse->distance->text ?? "";
+        $suffix = !blank($suffix) ? " " . $suffix : $suffix;
 
-                $miles = explode(' ', $milesText);
-                $miles = $miles[0] ?? "";
+        $serviceArr[$combinationType] = $this->getServiceArray3pl($label, $suffix, $price, '', $this->currency);
 
-                // Initialize the empty address string
-                $address = '';
+        $serviceArr[$combinationType]['accessorials'] = $accessorials;
+        $serviceArr[$combinationType]['description'] = $description;
 
-                // Concatenate all the info to make the complete string. This string will be used as a description for the
-                // service on the checkout page.
-                $holdDescription = 'Hold at terminal | ';
-                $miles != "" ? $holdDescription .= $miles . ' miles away | ' : "";
-                $address .= $holdAtTerminalResponse->address->DESTTERMADDRESS . ', ';
-                $address .= $holdAtTerminalResponse->address->DESTTERMCITY . ', ';
-                $address .= $holdAtTerminalResponse->address->DESTTERMSTATE . ', ';
-                $address .= $holdAtTerminalResponse->address->DESTTERMZIP;
-                $phone = $holdAtTerminalResponse->address->DESTTERMPHONE;
-                $description = $holdDescription . $address . ' | T: ' . $phone;
 
-                $holdAtTermLabel = $this->quoteSettings['hold_at_terminal_label'] ?? "";
-                $serviceLabel = empty($holdAtTermLabel) ? "Freight " . $this->transit . ' (T)' : $holdAtTermLabel;
-
-                $holdTerminal = [
-                    'service_name' => $serviceLabel,
-                    'total_price' => $holdAtTerminalResponse->totalNetCharge,
-                    'description' => $description
-                ];
-
-                $serviceArr['hold_at_term'] = $this->getServiceArray($holdTerminal['service_name'], '',
-                    $holdTerminal['total_price'], 1, 'htm', $this->currency);
-                $serviceArr['hold_at_term']['total_price'] = $this->addHandlingFee($serviceArr['hold_at_term']['total_price'],
-                    $this->quoteSettings['hold_at_terminal_price'] ?? 0);
-
-                $serviceArr['hold_at_term']['description'] = $holdTerminal['description'];
-                $serviceArr['hold_at_term']['accessorials'] = ['T'];
-                $serviceArr['hold_at_term']['scac'] = $serviceType;
-                $serviceArr['hold_at_term']['suffix'] = ' (T)';
-                $serviceArr['hold_at_term']['transit'] = $holdTerminal['service_name'];
-
-                // For Order Widget
-                $holdAtTermOrdWid['order_widget_details'][$locId] = $originAndItems;
-                $holdAtTermOrdWid['order_widget_details'][$locId]['service'] = $serviceArr['hold_at_term'];
-                $serviceArr['hold_at_term']['order_widget_details'] = $holdAtTermOrdWid['order_widget_details'];
-
-                return $serviceArr['hold_at_term'];
-            }
-            return [];
-        } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception on compiling hold at terminal quotes for XPO ' . jsonEncode(getExceptionLogArr($exception)));
-            return [];
-        }
-
+        // For Order Widget
+        $ordWidget['order_widget_details'][$locId] = $originAndItems;
+        $ordWidget['order_widget_details'][$locId]['service'] = $serviceArr[$combinationType];
+        $serviceArr[$combinationType]['order_widget_details'] = $ordWidget['order_widget_details'];
+        return $serviceArr[$combinationType];
     }
 
     /**
-     * @param $servicesWithAccessorial
-     * @param $guaranteedRates
-     * @param $additionalParams
-     * @return array
+     * @param $locId
+     * @param $shipmentRates
+     * @return void
      */
-    public function compileGuaranteedRates($servicesWithAccessorial, $guaranteedRates, $additionalParams): array
+    public function setCheapestForMultiShipment($locId, $shipmentRates)
     {
-        try {
-            $locId = $additionalParams['locId'];
-            $originAndItems = $additionalParams['originAndItems'];
-            $ratesCombinations = $additionalParams['ratesCombinations'];
-            $productMarkup = $additionalParams['productMarkup'];
-            $serviceLevel = "guaranteed";
-
-            foreach ($guaranteedRates as $ratesResponse) {
-                //Normal price,containing all accessorials prices
-                $carrierReturnedPrice = $ratesResponse->GUARANTEEDCHARGE ?? 0;
-
-                if ($carrierReturnedPrice <= 0) {
-                    continue;
-                }
-
-                //Normal price is price without any accessorial, but it includes residential charges all others are subtracted
-                $normalPrice = $this->getNormalPrice($carrierReturnedPrice);
-                // Adding product level markup
-                $normalPrice = $normalPrice + $productMarkup;
-                //Adding quote settings handling fee
-                $normalPrice = $this->addHandlingFee($normalPrice, $this->quoteSettings['handling_fee']);
-                //Getting Delivery Estimates
-                $transit = $this->getGuaranteedDelEstimates($ratesResponse);
-
-                if (blank($transit)) {
-                    continue;
-                }
-
-                $guaranteedText = "Guaranteed by " . $transit['deliveryDate'] . ' ' . $transit['hoursAndMinutes'];
-                //Carrier Name from Quote settings
-                $label = !empty($this->quoteSettings['label_as']) ? $this->quoteSettings['label_as'] . ' ' . $guaranteedText : Constant::SIMPLE_LTL_LABEL . ' ' . $guaranteedText;
-                //Iterating through all possible combinations in quote settings
-                foreach ($ratesCombinations as $accCombName => $accessorialCombination) {
-                    $serviceArr = [];
-                    //Checking if the combination is enabled
-                    if (!$accessorialCombination['enable']) {
-                        continue;
-                    }
-
-                    $accessorials = $accessorialCombination['accessorial'];
-                    $suffix = $accessorialCombination['label_concat'];
-                    $description = $accessorialCombination['description'];
-
-                    //Returns the price by adding all the accessorial prices within the combination
-                    $price = $this->getCombinationPrice(getObjectData($this, []), $normalPrice, $accessorials);
-
-                    $serviceArr[$accCombName] = $this->getServiceArray($label, "", $price, $serviceLevel, "",
-                        $this->currency);
-                    $serviceArr[$accCombName]['service_name'] = $serviceArr[$accCombName]['service_name'] . " " . $suffix;
-                    $serviceArr[$accCombName]['description'] = $description;
-                    $serviceArr[$accCombName]['accessorials'] = $accessorials;
-                    $serviceArr[$accCombName]['scac'] = "";
-                    $serviceArr[$accCombName]['transit'] = $guaranteedText . " " . $suffix;
-                    $serviceArr[$accCombName]['suffix'] = $suffix;
-
-                    // For Order Widget
-                    $ordWidget['order_widget_details'][$locId] = $originAndItems;
-                    $ordWidget['order_widget_details'][$locId]['service'] = $serviceArr[$accCombName];
-                    $serviceArr[$accCombName]['order_widget_details'] = $ordWidget['order_widget_details'];
-
-                    //Setting it in main initialized array
-                    $servicesWithAccessorial[$accCombName][] = $serviceArr[$accCombName];
-
-                }
+        if (!blank($shipmentRates)) {
+            foreach ($shipmentRates as $serviceAccsType => $shipmentRate) {
+                $rates = collect($shipmentRate);
+                $minRate = $rates->where('total_price', $rates->min('total_price'))->first();
+                $this->cheapestRateFromShipment[$locId][$serviceAccsType] = $minRate;
             }
-            return $servicesWithAccessorial;
-
-        } catch (\Exception|\Throwable $exception) {
-            return $servicesWithAccessorial;
-        }
-
-    }
-
-    /**
-     * @param $response
-     * @return array
-     */
-    public function getGuaranteedDelEstimates($response): array
-    {
-        try {
-            $deliveryEstimateEnabled = isset($this->quoteSettings['delivery_estimate_options']) && $this->quoteSettings['delivery_estimate_options'] != 1;
-            $time = str_split($response->GUARANTEEDBYTIME, 2);
-            $hours = $time[0];
-            $minutes = $time[1];
-            $hoursIn12HourForm = $hours > 12 ? $hours - 12 : $hours;
-            $meridiem = $hours > 11 ? ($hours == 24 ? 'AM' : 'PM') : 'AM';
-            $hoursAndMinutes = $hoursIn12HourForm . ':' . $minutes . ' ' . $meridiem;
-            $deliveryDate = ($deliveryEstimateEnabled) ? $response->GUARANTEEDDELDATE : '';
-            $deliveryDate = !empty($deliveryDate) ? (new \DateTime($deliveryDate))->format('m-d-Y') : '';
-            return [
-                'deliveryDate' => $deliveryDate,
-                'hoursAndMinutes' => $hoursAndMinutes,
-            ];
-        } catch (\Exception|\Throwable $exception) {
-            return [];
         }
 
     }
@@ -571,7 +527,7 @@ class QuickTransferCompileResults extends QuickTransfer
      * @param $groups
      * @return array
      */
-    public function sumServiceRatesForMultiSHip($groups, $currency = "USD")
+    public function sumServiceRatesForMultiSHip($groups): array
     {
         $multiResp = [];
         $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
@@ -599,7 +555,7 @@ class QuickTransferCompileResults extends QuickTransfer
             $description = $rates[0]['description'] ?? "";
             $ordWidgetDetails = call_user_func_array('array_merge', array_column($rates, 'order_widget_details'));
             $multiResp[] = $this->getMultiRateArray($multiLabel . " " . $suffix, $sumOfRates, $description, $accessorials,
-                $ordWidgetDetails, $currency);
+                $ordWidgetDetails);
         }
         return array_values($multiResp);
     }
@@ -612,9 +568,9 @@ class QuickTransferCompileResults extends QuickTransfer
      * @param $orderWidget
      * @return array
      */
-    public function getMultiRateArray($serviceName, $price, $description, $accessorials, $orderWidget, $currency)
+    public function getMultiRateArray($serviceName, $price, $description, $accessorials, $orderWidget)
     {
-        $multiResp = $this->getServiceArray($serviceName, '', $price, 1, 'ms', $currency);
+        $multiResp = $this->getServiceArray($serviceName, '', $price, 1, 'ms', $this->currency);
         $multiResp['service_name'] = $serviceName;
         $multiResp['total_price'] = $price;
         $multiResp['description'] = $description;
@@ -634,5 +590,16 @@ class QuickTransferCompileResults extends QuickTransfer
         return $services->values()->all();
     }
 
+    /**
+     * @param $array
+     * @param $column
+     * @param $toSumColumn
+     * @return mixed
+     */
+    public static function sumQuoteTypes($array, $column, $toSumColumn)
+    {
+        $sum = collect(array_column($array, $column));
+        return $sum->sum($toSumColumn);
+    }
 
 }
