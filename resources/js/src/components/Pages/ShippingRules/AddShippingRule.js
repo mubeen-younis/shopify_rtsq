@@ -15,6 +15,7 @@ import ApplyToChoiceList from "./ChoiceList";
 import Available from "./Available";
 import RuleNameAndType from "./RuleNameAndType";
 import LargeCartSettings from "./LargeCartSetting";
+import InstalledProvidersMultiSelect from "./InstalledProvidersMultiSelect";
 
 const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
     const { modal, alertMessageType, shopOrigin } = useSelector(
@@ -260,6 +261,16 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                                     shippingRuleState={shippingRuleState}
                                     ruleTypes={ruleTypes}
                                 />
+
+                                {shippingRuleState.rule_type ==
+                                    "hidemethods" && (
+                                    <InstalledProvidersMultiSelect
+                                        handleShippingRuleStateChange={
+                                            handleShippingRuleStateChange
+                                        }
+                                        shippingRuleState={shippingRuleState}
+                                    />
+                                )}
 
                                 {shippingRuleState.rule_type !=
                                     "largecartsettings" && (
