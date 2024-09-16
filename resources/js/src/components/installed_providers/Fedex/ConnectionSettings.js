@@ -259,7 +259,7 @@ function ConnectionSettinngs() {
                                     }
                                 />
 
-                                <div style={{ marginTop: "2em" }}>
+                                <div className="fedex_div">
                                     <TextField
                                         label=""
                                         type="text"
@@ -369,7 +369,7 @@ function ConnectionSettinngs() {
                                     }
                                 />
 
-                                <div style={{ marginTop: "2em" }}>
+                                <div className="fedex_div">
                                     <TextField
                                         label=""
                                         type="text"

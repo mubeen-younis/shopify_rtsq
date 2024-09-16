@@ -193,7 +193,7 @@ const ShippingRules = () => {
         <Page
             title="Shipping Rules"
             primaryAction={{
-                content: "Add Rule",
+                content: "Add rule",
                 onAction: () => {
                     setShippingRuleState(STATES.shippingRules);
                     dispatch(toggleModalDisplay(true, "SHIPPING_RULE_MODAL"));

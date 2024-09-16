@@ -128,7 +128,7 @@ function Settings(props) {
         quoteSettingsState.fedex_freight_priority,
     ]);
 
-    const saveQuoteSettings = useCallback(() => {
+    const saveQuoteSettings = useCallback(async () => {
         const { uuid, route, q_uuid } = installedProviders.find(
             (ip) => ip.uuid === props.id
         );
@@ -179,7 +179,12 @@ function Settings(props) {
             q_uuid,
         };
 
-        dispatch(saveProviderQuoteSettings(settings, route));
+        try {
+            await dispatch(saveProviderQuoteSettings(settings, route)); // Assuming this action returns a promise
+            dispatch(toggleModalDisplay(false, "")); // Close the modal upon successful save
+        } catch (error) {
+            dispatch(dispatchAlert(true, "Failed to save settings.", "error"));
+        }
     }, [
         dispatch,
         installedProviders,
@@ -188,6 +193,7 @@ function Settings(props) {
         quoteSettingsState,
         shopOrigin,
     ]);
+
 
     const handleSubmit = useCallback(() => {
         if (!allServicesCheck()) return;
@@ -287,7 +293,8 @@ function Settings(props) {
                             </FormLayout>
                         </Form>
                     </>
-                ) : // <PageSkeleton>
+                ) :
+                // <PageSkeleton>
                 //     <Loading />
                 // </PageSkeleton>
                 null}

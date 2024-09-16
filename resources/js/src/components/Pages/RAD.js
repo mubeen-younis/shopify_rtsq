@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import AnimateHeight from "react-animate-height";
+import "./pages.css";
 import {
     Button,
     Checkbox,
@@ -134,7 +135,7 @@ const RAD = () => {
                                 : 0
                         }
                     >
-                        <div style={{ marginLeft: "2em", marginTop: "5px" }}>
+                        <div className="rad_div">
                             <InlineStack distribution="">
                                 <InlineStack distribution="equalSpacing">
                                     <InlineStack>
@@ -144,7 +145,7 @@ const RAD = () => {
                                         </span>
                                     </InlineStack>
 
-                                    <div style={{ marginLeft: "2em" }}>
+                                    <div className="rad_sub_div">
                                         <InlineStack gap={100}>
                                             <RadioButton
                                                 label="Residential"

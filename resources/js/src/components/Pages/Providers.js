@@ -168,7 +168,7 @@ function Providers() {
 
         carrier_image: (
             <img
-                style={{ width: "80px" }}
+                className="enabled_provider_img"
                 alt={provider.name}
                 src={`images/${provider.image}`}
             />
@@ -242,7 +242,7 @@ function Providers() {
                         alertMessageType === "loading"
                     }
                 >
-                    Quote Settings
+                    Quote settings
                 </Button>
                 {/* </div> */}
                 {/* <div className="setting_btn"> */}
@@ -266,7 +266,7 @@ function Providers() {
                         dispatch(toggleModalDisplay(true, "PROVIDER_MODAL"));
                     }}
                 >
-                    Connection Settings
+                    Connection settings
                 </Button>
                 {/* </div> */}
 
@@ -303,26 +303,22 @@ function Providers() {
     const { selectedResources, allResourcesSelected, handleSelectionChange } =
         useIndexResourceState(selectedProviders);
 
-        const rowMarkup = selectedProviders?.map(({ id, name, image, slug, route }) => (
+    const rowMarkup = selectedProviders?.map(
+        ({ id, name, image, slug, route }) => (
             <IndexTable.Row
                 id={id}
                 key={id}
                 selected={selectedResources.includes(id)}
             >
                 <IndexTable.Cell>
-
-                    <Thumbnail
-                        source={`/images/${image}`}
-                        alt={name}
-                    />
-
+                    <Thumbnail source={`/images/${image}`} alt={name} />
                 </IndexTable.Cell>
 
                 <IndexTable.Cell>
-                <Text variant="bodyMd" fontWeight="bold" as="span">
+                    <Text variant="bodyMd" fontWeight="bold" as="span">
                         {name}
                     </Text>
-                    </IndexTable.Cell>
+                </IndexTable.Cell>
 
                 <IndexTable.Cell>
                     <Button
@@ -331,7 +327,9 @@ function Providers() {
                         primary
                         onClick={() => {
                             setLoaderId(slug);
-                            dispatch(toggleModalDisplay(true, "PROVIDER_MODAL"));
+                            dispatch(
+                                toggleModalDisplay(true, "PROVIDER_MODAL")
+                            );
                             loadComponent(slug, "add");
 
                             dispatch({
@@ -351,60 +349,110 @@ function Providers() {
                     </Button>
                 </IndexTable.Cell>
             </IndexTable.Row>
-        ));
+        )
+    );
 
     return (
         <Page title="Providers">
+            <Text variant="headingMd" as="h6">
+                Installed Providers
+            </Text>
+            ,
             <Card>
-                <IndexTable
-                    resourceName={{ singular: "provider", plural: "providers" }}
-                    itemCount={selectedInstalledProviders.length}
-                    selectable={false}
-                    // selectedItemsCount={
-                    //     allResourcesSelected ? "All" : selectedResources.length
-                    // }
-                    // onSelectionChange={handleSelectionChange}
-                    headings={[
-                        { title: "Provider image" },
-                        { title: "Nickname" },
-                        { title: "Actions" },
-                    ]}
-                >
-                    {rows.map((provider, index) => (
-                        <IndexTable.Row
-                        // id={provider.id}
-                        // key={provider.id}
-                        // selected={selectedResources.includes(provider.id)}
-                        // position={index}
-                        >
-                            <IndexTable.Cell>
-                                {provider.carrier_image}
-                            </IndexTable.Cell>
-                            <IndexTable.Cell>
-                                <Text as="span" variant="bodyMd">
-                                    {provider.nickname}
-                                </Text>
-                            </IndexTable.Cell>
-                            <IndexTable.Cell>
-                                <Text as="span" alignment="end" numeric>
-                                    {provider.actions}
-                                </Text>
-                            </IndexTable.Cell>
-                        </IndexTable.Row>
-                    ))}
-                </IndexTable>
+
+
+
+
+                {selectedInstalledProviders.length === 0 ? (
+                    <BlockStack inlineAlign="center" align="center" gap={400}>
+                        {/* <Text variant="headingLg" as="h5">
+                            No installed providers found.
+                        </Text>
+                        <Text variant="bodyMd">
+                            Add one from the list of available providers below.
+                        </Text> */}
+
+                        <EmptyState
+        heading="No provider installed"
+        image="https://cdn.shopify.com/s/files/1/0262/4071/2726/files/emptystate-files.png"
+      >
+        <p>Add one from the list of available providers below.</p>
+      </EmptyState>
+
+                        </BlockStack>
+                ) : (
+
+
+
+                    <IndexTable
+                        resourceName={{
+                            singular: "provider",
+                            plural: "providers",
+                        }}
+                        itemCount={selectedInstalledProviders.length}
+                        selectable={false}
+                        headings={[
+                            { title: "Provider image" },
+                            { title: "Nickname" },
+
+                            { title: <InlineStack align="center"> Actions </InlineStack>},
+                        ]}
+                    >
+                        {rows.map((provider, index) => (
+                            <IndexTable.Row key={provider.id}>
+                                <IndexTable.Cell>
+                                    {provider.carrier_image}
+                                </IndexTable.Cell>
+                                <IndexTable.Cell>
+                                    <Text as="span" variant="bodyMd">
+                                        {provider.nickname}
+                                    </Text>
+                                </IndexTable.Cell>
+                                <IndexTable.Cell>
+                                    <Text as="span" alignment="end" numeric>
+                                        {provider.actions}
+                                    </Text>
+                                </IndexTable.Cell>
+                            </IndexTable.Row>
+                        ))}
+                    </IndexTable>
+                )}
             </Card>
-
             {/* ------------------------------------------------------------------------ */}
-
             <div className="mb-5"></div>
-
             <BlockStack gap={200}>
                 <Text variant="headingMd" as="h6">
-                    Available Providers
+                    All Providers
                 </Text>
 
                 <Card>
+
+
+                <div style={{ margin: "10px" }}>
+                        <TextField
+                            placeholder="Search providers"
+                            type="search"
+                            disabled={!providers.length}
+                            value={search}
+                            onChange={(value) => {
+                                setSearch(value);
+                                dispatch({
+                                    type: "FILTER_PROVIDERS",
+                                    payload: value,
+                                });
+                            }}
+                            clearButton
+                            onClearButtonClick={() => {
+                                setSearch("");
+                                dispatch({
+                                    type: "FILTER_PROVIDERS",
+                                    payload: "",
+                                });
+                            }}
+                        />
+                    </div>
+
+
                     <IndexTable
                         resourceName={resourceName}
                         selectable={false}
@@ -425,7 +473,6 @@ function Providers() {
                     </IndexTable>
                 </Card>
             </BlockStack>
-
             <div className="mb-5"></div>
 
             {(component !== null || loaderId === "edit") &&
@@ -434,7 +481,7 @@ function Providers() {
                 (component !== null ? (
                     component
                 ) : (
-                    <div style={{ textAlign: "center" }}>
+                    <div className="provider_modal">
                         <Spinner />
                     </div>
                 ))}
@@ -444,14 +491,13 @@ function Providers() {
                 modal.type === "QUOTE_MODAL" &&
                 carrierDetails?.slug != null &&
                 (quoteComponent !== null ? (
-
                     <RendorProvider
                         id={carrierDetails?.id}
                         slug={carrierDetails?.slug}
                         action={carrierDetails?.action}
                     />
                 ) : (
-                    <div style={{ textAlign: "center" }}>
+                    <div className="quote_modal">
                         <Spinner />
                     </div>
                 ))}

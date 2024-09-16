@@ -7,6 +7,7 @@ import {
 
 
 } from "@shopify/polaris";
+import "../provider.css";
 import LiftGate from "./../../../components/LiftGate";
 import HoldAtTerminal from "./../../../components/HoldAtTerminal";
 import DESCRIPTIONS from "../../../Constants/descriptions";
@@ -152,7 +153,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 );
                             }}
                         />
-                        <div style={{ marginTop: "-12px", marginLeft: "2em" }}>
+                        <div className="div_1">
                             <TextField
                                 label="Label as"
                                 helpText='What the user sees during checkout, e.g. "Freight". If left blank will default
@@ -176,7 +177,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 toggleOptions(checked, "fedex_freight_economy");
                             }}
                         />
-                        <div style={{ marginTop: "-12px", marginLeft: "2em" }}>
+                        <div className="div_1">
                             <TextField
                                 label="Label as"
                                 helpText='What the user sees during checkout, e.g. "Freight". If left blank will default
@@ -217,10 +218,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                             }}
                         />
                         <div
-                            style={{
-                                marginTop: "-12px",
-                                marginLeft: "2em",
-                            }}
+                           className="div_1"
                         >
                             <TextField
                                 label="Label as"
@@ -248,10 +246,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                             }}
                         />
                         <div
-                            style={{
-                                marginTop: "-12px",
-                                marginLeft: "2em",
-                            }}
+                           className="div_1"
                         >
                             <TextField
                                 label="Label as"
@@ -267,11 +262,8 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 }
                             />
                         </div>
-                        <div
-                            style={{
-                                // marginTop: "-12px",
-                                marginLeft: "2em",
-                            }}
+                        <div className="div_2"
+
                         >
                             <TextField
                                 label="Markup for hold at terminal option"

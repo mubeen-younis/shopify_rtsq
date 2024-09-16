@@ -668,7 +668,7 @@ function Providers() {
                             }}
                         />
                     ) : selectedProviders?.length === 0 ? (
-                        <EmptyState heading="No providers found">
+                        <EmptyState heading="No provider installed">
                             <p>Try changing the search term</p>
                         </EmptyState>
                     ) : (

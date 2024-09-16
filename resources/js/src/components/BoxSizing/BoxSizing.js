@@ -14,6 +14,7 @@ import {
     RadioButton,
     Text,
 } from "@shopify/polaris";
+import '../Pages/pages.css';
 import { dispatchAlert, toggleModalDisplay } from "./../../Actions/Locations";
 import { useDispatch, useSelector } from "react-redux";
 import AddBox from "./../../components/BoxSizing/AddBox";
@@ -306,7 +307,9 @@ const BoxSizing = () => {
     );
 
     return boxSizeSettings && boxSizeBoxes ? (
-        <Page>
+        <Page
+        title="Box Sizes"
+        >
             <BlockStack gap={400}>
                 <Card>
                     <FormLayout>
@@ -394,9 +397,8 @@ const BoxSizing = () => {
                             </BlockStack>
 
                             <div
-                                className="ms-5"
-                                style={{ marginLeft: "230px" }}
-                            >
+                                className="ms-5 box_sizes"
+                                >
                                 <BlockStack
                                     blockAlign="start"
                                     align="start"
@@ -453,7 +455,7 @@ const BoxSizing = () => {
                                 <InlineStack>Optimization mode</InlineStack>
                             </InlineStack>
                         </div>
-                        {/* <div style={{ marginTop: "1rem" }}></div> */}
+
 
                         <InlineStack
                             distribution="leading"
@@ -604,7 +606,7 @@ const BoxSizing = () => {
                                     );
                                 }}
                             >
-                                Add Box
+                                Add box
                             </Button>
                         </InlineStack>
 

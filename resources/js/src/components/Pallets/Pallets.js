@@ -304,7 +304,9 @@ const Pallets = () => {
     );
 
     return palletSettings && pallets ? (
-        <Page>
+        <Page
+        title="Pallets"
+        >
             <BlockStack gap={500}>
                 <Card>
                     <FormLayout>
@@ -378,7 +380,6 @@ const Pallets = () => {
                                     </BlockStack>
                                 </InlineStack>
                             </BlockStack>
-                            {/* <div style={{marginLeft:"230px"}}> */}
                                 <BlockStack gap={100} blockAlign="center">
                                     <InlineStack>
                                         <Text fontWeight="medium">Notification email address:</Text>
@@ -446,7 +447,7 @@ const Pallets = () => {
                                     );
                                 }}
                             >
-                                Add Pallet
+                                Add pallet
                             </Button>
                         </InlineStack>
 

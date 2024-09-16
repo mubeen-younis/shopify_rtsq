@@ -102,14 +102,9 @@ const SyncProducts = () => {
                             </Button>
                         </InlineStack>
 
-                        {/* <div
-                            // style={{
-                            //     marginLeft: "12.4em",
-                            //     marginTop: "2rem",
-                            // }}
-                        > */}
 
-                        {/* </div> */}
+
+
                     </Fragment>
                 ) : (
                     <Text variant="headingLg" as="p" fontWeight="semibold">

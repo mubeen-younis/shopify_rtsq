@@ -336,8 +336,6 @@ function ConnectionSettinngs() {
     );
 }
 
-const styles = {
-    marginTop: "5px",
-};
+
 
 export default memo(ConnectionSettinngs);

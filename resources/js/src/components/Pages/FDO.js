@@ -12,6 +12,7 @@ import {
     Modal,
     BlockStack,
 } from "@shopify/polaris";
+import "./pages.css";
 import { dispatchAlert, toggleModalDisplay } from "../../Actions/Locations";
 import { connectFdo } from "../../Actions/Actions";
 import PageSkeleton from "../../components/PageSkeleton";
@@ -148,10 +149,7 @@ const FDO = () => {
                     </p>
 
                     <p
-                        style={{
-                            backgroundColor: "rgba(246, 246, 247, 1)",
-                            padding: "10px",
-                        }}
+                    className="para_1"
                     >
                         <strong>Note!</strong> To establish a connection, you
                         must have a FreightDesk Online account. If you don’t
@@ -187,7 +185,9 @@ const FDO = () => {
                         type="FDO_DISCONNECT"
                     >
                         <Modal.Section>
-                            <p style={{ fontSize: "1.1em" }}>
+                            <p
+                            className="para_2"
+                            >
                                 Are you sure that you want to disconnect
                                 account?
                             </p>
@@ -246,7 +246,8 @@ const FDO = () => {
                                         >
                                             [ ? ]
                                         </a>{" "}
-                                        <span style={{ color: "red" }}>*</span>
+                                        <span className="span_1"
+                                        >*</span>
                                     </label>
                                 </InlineStack>
 
@@ -275,23 +276,10 @@ const FDO = () => {
 
                             </InlineStack>
 
-                            {/* <div
-                                style={{
-                                    marginLeft: "13.2em",
-                                    marginTop: "2rem",
-                                }}
-                            > */}
-
-                            {/* </div> */}
 
                             <br />
                             <BlockStack>
-                                {/* <div
-                                    style={{
-                                        marginLeft: "13.2em",
-                                        marginTop: "2rem",
-                                    }}
-                                > */}
+
                                     <p>
                                         While connecting, Shopify may prompt you
                                         to authorize access to:

@@ -10,3 +10,32 @@
     display: flex;
     justify-content: space-between;
 }
+
+/* FedEx Connection Setting */
+
+.fedex_div{
+    margin-top: 2em;
+}
+
+/* FedEx Quote Setting */
+.div_1{
+    margin-top: -12px;
+    margin-left: 2em;
+}
+
+.div_2{
+    margin-left: 2em;
+}
+
+/* FedEx CHR Quote Setting */
+
+.fedex_chr_quote{
+    margin-left: 17px;
+}
+
+/* FedEx Small Quote */
+
+.fedex_small_para{
+    background-color: rgba(246, 246, 247, 1);
+    padding: 10px;
+}

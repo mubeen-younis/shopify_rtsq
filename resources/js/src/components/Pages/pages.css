@@ -7,3 +7,53 @@
 .nick_name{
     margin-left: 40px;
 }
+
+.enabled_provider_img{
+    width: 80px;
+}
+
+.provider_modal{
+    text-align: center;
+}
+
+.quote_modal{
+    text-align: center;
+}
+
+/* Plans */
+
+.plan_list{
+    margin-top: 5px;
+}
+
+/* RAD */
+
+.rad_div{
+margin-top: 5px;
+margin-left: 2em;
+}
+
+.rad_sub_div{
+    margin-left: 2em;
+}
+
+/* FDO (Connect to FreightDesk Online) */
+
+.para_1{
+    background-color: rgba(246, 246, 247, 1);
+    padding: 10px;
+}
+
+.para_2{
+    font-size: 1.1em;
+}
+
+.span_1{
+    color: red;
+}
+
+/* Box Sizes */
+
+.box_sizes{
+    margin-left: 230px;
+}

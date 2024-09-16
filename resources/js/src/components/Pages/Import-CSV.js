@@ -236,31 +236,36 @@ function ImportCsv() {
                 onClose={() => dispatch(toggleModalDisplay(false, ""))}
             >
                 <Modal.Section>
-                    <InlineStack>
+                    <InlineStack align="center" blockAlign="center">
                         {/* <InlineStack fill> */}
                         <Form onSubmit={sendEmail}>
-                            <TextField
-                                label="Email Address"
-                                value={email}
-                                onChange={(val) => setEmail(val)}
-                                type="email"
-                                pattern="^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
-                                required
-                                connectedRight={
-                                    <Button
-                                        primary
-                                        loading={
-                                            modal.open &&
-                                            alertMessageType === "loading"
-                                        }
-                                        // onClick={sendEmail}
-                                        disabled={!email.trim().length}
-                                        submit
-                                    >
-                                        Send Email
-                                    </Button>
-                                }
-                            />
+                            <InlineStack gap="200">
+                                <Text variant="headingXs" as="h6">
+                                    Email Address:
+                                </Text>
+                                <TextField
+                                    // label="Email Address"
+                                    value={email}
+                                    onChange={(val) => setEmail(val)}
+                                    type="email"
+                                    pattern="^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
+                                    required
+                                    connectedRight={
+                                        <Button
+                                            variant="primary"
+                                            loading={
+                                                modal.open &&
+                                                alertMessageType === "loading"
+                                            }
+                                            // onClick={sendEmail}
+                                            disabled={!email.trim().length}
+                                            submit
+                                        >
+                                            Send Email
+                                        </Button>
+                                    }
+                                />
+                            </InlineStack>
                         </Form>
                         {/* </InlineStack> */}
                     </InlineStack>

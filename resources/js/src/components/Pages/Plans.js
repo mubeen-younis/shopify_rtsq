@@ -63,7 +63,7 @@ function Plans() {
                                     : "Select Plan"}
                             </Button>
 
-                            <div style={{ marginTop: "5px" }}>
+                            <div className="plan_list">
                                 <List type="bullet">
                                     {plan?.terms?.split(";").map((term) => (
                                         <List.Item key={term}>{term}</List.Item>

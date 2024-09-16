@@ -8,6 +8,7 @@ import {
     BlockStack,
     InlineStack,
 } from "@shopify/polaris";
+import "../provider.css";
 import DomesticServices from "./Services/DomesticServices";
 import InternationalServices from "./Services/InternationalServices";
 import DeliveryEstimateOptions from "./../../../components//DeliveryEstimateOptions";
@@ -70,7 +71,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
         loadState && (
             <>
 
-                        <div style={{marginLeft:"17px"}}>
+                        <div className="fedex_chr_quote">
                     <FormLayout>
                         <BlockStack gap={200}>
                             <h3>

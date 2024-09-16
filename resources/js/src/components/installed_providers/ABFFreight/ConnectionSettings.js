@@ -222,7 +222,7 @@ function ConnectionSettinngs() {
                             </BlockStack>
 
                             {/* <FormLayout.Group>
-                                <div style={CONNECTION_BUTTONS_STYLE}>
+                                <div >
                                     <Button
                                         variant="primary"
                                         id="uniship_test"
@@ -238,10 +238,7 @@ function ConnectionSettinngs() {
                                         Test Connection
                                     </Button>
                                     <span
-                                        style={{
-                                            display: "inline-block",
-                                            width: "5px",
-                                        }}
+
                                     >
                                         {" "}
                                     </span>

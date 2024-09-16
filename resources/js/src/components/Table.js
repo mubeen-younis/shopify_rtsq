@@ -42,20 +42,18 @@ export function DisplayLocations({
                         setLocationType((prevState) => ({
                             ...STATES.locations,
                             location_specific_data:
-                                prevState?.location_specific_data?.map(
-                                    (item) => ({
-                                        ...item,
-                                        account_number: null,
-                                    })
-                                ),
-                            location_type:
-                                title === "Warehouse Locations" ? 1 : 2,
+                                prevState?.location_specific_data?.map((item) => ({
+                                    ...item,
+                                    account_number: null,
+                                })),
+                            location_type: title === "Warehouse Locations" ? 1 : 2,
                         }));
                     }}
                 >
-                    Add
+                    {title === "Warehouse Locations" ? "Add warehouse" : "Add drop ship"}
                 </Button>
             }
+
         >
             <Card>
                 {data?.length > 0 ? (

@@ -10,6 +10,8 @@ import {
     BlockStack,
     InlineStack,
 } from "@shopify/polaris";
+
+import "../provider.css";
 import AnimateHeight from "react-animate-height";
 import DomesticServices from "./Services/DomesticServices";
 import InternationalServices from "./Services/InternationalServices";
@@ -122,12 +124,8 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 }
                             >
                                 <BlockStack>
-                                    <p
-                                        style={{
-                                            backgroundColor:
-                                                "rgba(246, 246, 247, 1)",
-                                            padding: "10px",
-                                        }}
+                                    <p className="fedex_small_para"
+
                                     >
                                         Standard Box size feature is required
                                         for the one rate services.

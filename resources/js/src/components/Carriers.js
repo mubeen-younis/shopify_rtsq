@@ -46,8 +46,18 @@ const Carriers = ({ slug, id }) => {
             }
         });
 
-        dispatch(saveEnabledProviders(slug, id, selectedCarriers, shopOrigin));
+        try {
+            // Dispatch the save action
+            await dispatch(saveEnabledProviders(slug, id, selectedCarriers, shopOrigin));
+
+            // Close the modal upon successful save
+            dispatch(toggleModalDisplay(false, ""));
+        } catch (error) {
+            console.error("Error saving carriers:", error);
+            // Optionally handle the error
+        }
     }, [dispatch, slug, id, shopOrigin, selectedItems, carriers]);
+
 
     return (
         <ModalWrapper
