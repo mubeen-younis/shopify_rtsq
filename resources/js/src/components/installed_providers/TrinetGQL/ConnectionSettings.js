@@ -6,8 +6,10 @@ import {
     Spinner,
     TextField,
     Thumbnail,
-    Modal
+    Modal,
+    Loading
 } from "@shopify/polaris";
+import PageSkeleton from "../../PageSkeleton";
 import "../provider.css";
 import { Fragment, memo, useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -292,10 +294,16 @@ function ConnectionSettinngs() {
         </Modal.Section>
         </ModalComponent>
     ) : (
-        <div className="spinner">
-            <Spinner />
-        </div>
+        <PageSkeleton>
+            <Loading />
+            </PageSkeleton>
     );
+
+    // (
+    //     <div className="spinner">
+    //         <Spinner />
+    //     </div>
+    // );
 }
 
 export default memo(ConnectionSettinngs);

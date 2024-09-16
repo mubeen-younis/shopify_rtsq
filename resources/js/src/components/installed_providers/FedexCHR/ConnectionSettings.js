@@ -9,7 +9,9 @@ import {
     Thumbnail,
     Spinner,
     Modal,
+    Loading,
 } from "@shopify/polaris";
+import PageSkeleton from "../../PageSkeleton";
 import "../provider.css";
 import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
 import { dispatchAlert } from "./../../../Actions/Locations";
@@ -218,10 +220,17 @@ function ConnectionSettings() {
         </Modal.Section>
         </ModalComponent>
     ) : (
-        <div className="spinner">
-            <Spinner />
-        </div>
+        <PageSkeleton>
+            <Loading />
+            </PageSkeleton>
     );
+
+
+    // (
+    //     <div className="spinner">
+    //         <Spinner />
+    //     </div>
+    // );
 }
 
 export default memo(ConnectionSettings);

@@ -4,6 +4,7 @@ import {
     Form,
     FormLayout,
     Spinner,
+    Loading,
     InlineStack,
     TextField,
     Thumbnail,
@@ -11,6 +12,7 @@ import {
     Modal,
 } from "@shopify/polaris";
 import "../provider.css";
+import PageSkeleton from "../../PageSkeleton";
 import { Fragment, memo, useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { dispatchAlert } from "../../../Actions/Locations";
@@ -330,10 +332,17 @@ function ConnectionSettinngs() {
         </Modal.Section>
         </ModalComponent>
     ) : (
-        <div className="spinner">
-            <Spinner />
-        </div>
+        <PageSkeleton>
+            <Loading />
+            </PageSkeleton>
     );
+
+
+    // (
+    //     <div className="spinner">
+    //         <Spinner />
+    //     </div>
+    // );
 }
 
 

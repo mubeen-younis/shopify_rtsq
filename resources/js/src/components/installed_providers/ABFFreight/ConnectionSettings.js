@@ -10,6 +10,7 @@ import {
     Spinner,
     BlockStack,
     RadioButton,
+    Loading,
     Label,
     Modal,
 } from "@shopify/polaris";
@@ -17,6 +18,8 @@ import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
 import { dispatchAlert } from "./../../../Actions/Locations";
 import useSubmit from "./../../../Hooks/useSubmit";
 import ModalComponent from "../../../utils/ModalComponent";
+import PageSkeleton from "../../PageSkeleton";
+
 
 function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
@@ -264,10 +267,16 @@ function ConnectionSettinngs() {
             </Modal.Section>
         </ModalComponent>
     ) : (
-        <div className="spinner">
-            <Spinner />
-        </div>
+        <PageSkeleton>
+            <Loading />
+            </PageSkeleton>
     );
+
+    // (
+    //     <div className="spinner">
+    //         <Spinner />
+    //     </div>
+    // );
 }
 
 export default memo(ConnectionSettinngs);

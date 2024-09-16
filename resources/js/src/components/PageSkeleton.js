@@ -7,6 +7,7 @@ import {
     BlockStack,
 } from "@shopify/polaris";
 
+
 const PageSkeleton = ({ children, small = false }) => (
     <SkeletonPage primaryAction secondaryActions={2}>
         {children ?? null}

@@ -1,11 +1,12 @@
 import { memo, useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Form, FormLayout, Modal } from "@shopify/polaris";
+import { Form, FormLayout, Modal, Loading } from "@shopify/polaris";
 
 import RatingMethod from "../components/RatingMethod";
 import HandlingUnit from "../components/HandlingUnit";
 import QuoteDetails from "../components/QuoteDetails";
 import Discount from "../components/Discount";
+import PageSkeleton from "./PageSkeleton";
 
 import SLUGS, {
     HAZARDOUS_FEE_ERROR,
@@ -293,11 +294,13 @@ function Settings(props) {
                             </FormLayout>
                         </Form>
                     </>
-                ) :
-                // <PageSkeleton>
-                //     <Loading />
-                // </PageSkeleton>
-                null}
+                ) : (
+                    <PageSkeleton>
+                        <Loading />
+                        </PageSkeleton>
+                )
+
+                }
             </Modal.Section>
         </ModalWrapper>
     );

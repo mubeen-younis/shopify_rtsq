@@ -1,5 +1,6 @@
-import { Button, Form, FormLayout, Spinner, TextField, Thumbnail, Modal } from '@shopify/polaris'
+import { Button, Form, FormLayout, Spinner, TextField, Thumbnail, Modal, Loading } from '@shopify/polaris'
 import { Fragment, memo, useCallback, useEffect, useState } from 'react'
+import PageSkeleton from "../../PageSkeleton";
 import { useDispatch, useSelector } from 'react-redux'
 import { dispatchAlert } from './../../../Actions/Locations'
 import { saveProviderConnectionSettings } from './../../../Actions/Providers'
@@ -172,10 +173,16 @@ function ConnectionSettinngs() {
         </ModalComponent>
 
 	) : (
-		<div className="spinner">
-			<Spinner />
-		</div>
-	)
+        <PageSkeleton>
+            <Loading />
+            </PageSkeleton>
+    );
+
+    // (
+	// 	<div className="spinner">
+	// 		<Spinner />
+	// 	</div>
+	// )
 }
 
 export default memo(ConnectionSettinngs)

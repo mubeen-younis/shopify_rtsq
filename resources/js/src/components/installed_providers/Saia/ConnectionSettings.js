@@ -8,9 +8,11 @@ import {
 	Button,
 	Spinner,
 	Banner,
-    Modal
+    Modal,
+    Loading
 } from '@shopify/polaris'
 import "../provider.css";
+import PageSkeleton from "../../PageSkeleton";
 import { saveProviderConnectionSettings } from './../../../Actions/Providers'
 import { dispatchAlert } from './../../../Actions/Locations'
 import useSubmit from './../../../Hooks/useSubmit'
@@ -252,10 +254,16 @@ function ConnectionSettinngs() {
         </Modal.Section>
         </ModalComponent>
 	) : (
-		<div className="spinner">
-			<Spinner />
-		</div>
-	)
+        <PageSkeleton>
+            <Loading />
+            </PageSkeleton>
+    );
+
+    // (
+	// 	<div className="spinner">
+	// 		<Spinner />
+	// 	</div>
+	// )
 }
 
 export default memo(ConnectionSettinngs)
