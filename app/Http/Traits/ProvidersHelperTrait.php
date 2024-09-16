@@ -146,6 +146,7 @@ trait ProvidersHelperTrait
     public static function getRequestArray($endpoint, $request, $headers)
     {
         $request['request_from_rtsq'] = true;
+       // $request['dontQuoteIfParamMissing'] = true;
         return [
             'endpoint' => $endpoint,
             'request' => http_build_query($request), 'headers' => $headers
