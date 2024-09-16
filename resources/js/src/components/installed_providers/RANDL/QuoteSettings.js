@@ -6,6 +6,7 @@ import {
     Checkbox,
     Select,
 } from "@shopify/polaris";
+import '../provider.css';
 import LiftGate from "./../../../components/LiftGate";
 import { useSelector } from "react-redux";
 import axios from "../../../index";
@@ -337,7 +338,7 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                                 }
                             />
                         </div>
-                        <div
+                        <div className="randl_div"
                             style={{
                                 marginLeft: "2em",
                             }}

@@ -71,7 +71,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
     return (
         loadState && (
             <>
-            <div style={{marginLeft:"17px"}}>
+            <div className="trinet_gql_div">
                 <FormLayout>
                     <BlockStack>
                         <h3>

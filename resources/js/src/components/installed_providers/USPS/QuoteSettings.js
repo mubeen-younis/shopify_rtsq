@@ -51,7 +51,7 @@ function Settings(props) {
             <>
                 <Layout.AnnotatedSection title="Rate tier">
                     <FormLayout>
-            <div style={{marginTop:"10px"}}>
+            <div className="usps_div">
                             <Select
                                 options={[
                                     { label: "Select rate tier", value: "" },
@@ -78,7 +78,7 @@ function Settings(props) {
                     </FormLayout>
                 </Layout.AnnotatedSection>
 
-                <div style={{marginLeft:"17px"}}>
+                <div className="trinet_gql_div">
                 <FormLayout>
                     <BlockStack>
                         <h3>

@@ -7,6 +7,7 @@ import {
     Layout,
     TextField,
 } from "@shopify/polaris";
+import '../provider.css'
 import GroundTransit from "./../../../components//GroundTransit";
 import HazardousMaterial from "./../../../components//HazardousMaterial";
 import Fedex from "./Services/Fedex";
@@ -64,7 +65,7 @@ const QuoteSettings = (props) => {
 
     return (
         <>
-<div style={{marginLeft:"17px"}}>
+<div className="trinet_gql_div">
                 <FormLayout>
                     <BlockStack>
                         <h3>
