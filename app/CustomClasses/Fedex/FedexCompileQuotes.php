@@ -5,13 +5,7 @@ namespace App\CustomClasses\Fedex;
 
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
-use App\CustomClasses\CurlRequest;
 use App\CustomClasses\LtlCompileQuotes;
-use App\CustomClasses\ShopifyFunctions;
-use App\Http\Traits\ProvidersHelperTrait;
-use App\Models\InstalledProviders;
-use Illuminate\Support\Facades\Log;
-use function Symfony\Component\Translation\t;
 
 class FedexCompileQuotes extends LtlCompileQuotes
 {
