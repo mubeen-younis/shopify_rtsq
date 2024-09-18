@@ -191,6 +191,7 @@ function ConnectionSettinngs() {
                         label="Nickname"
                         type="text"
                         requiredIndicator
+                        maxLength={50}
                     />
                     {settingsState?.api_type == "new" && (
                         <FormLayout>
@@ -206,7 +207,7 @@ function ConnectionSettinngs() {
                                             fedex_auth_key: value,
                                         })
                                     }
-                                    max={100}
+                                    maxLength={100}
                                 />
                             </FormLayout.Group>
                             <FormLayout.Group>
@@ -221,7 +222,7 @@ function ConnectionSettinngs() {
                                             fedex_secret_key: value,
                                         })
                                     }
-                                    max={100}
+                                    maxLength={100}
                                 />
                             </FormLayout.Group>
                         </FormLayout>
@@ -237,6 +238,7 @@ function ConnectionSettinngs() {
                         }
                         label="Account number"
                         type="text"
+                        maxLength={50}
                         requiredIndicator
                     />
 
@@ -254,6 +256,7 @@ function ConnectionSettinngs() {
                                 label="Meter number"
                                 type="text"
                                 requiredIndicator
+                                maxLength={50}
                             />
                             <FormLayout.Group>
                                 <TextField
@@ -267,6 +270,7 @@ function ConnectionSettinngs() {
                                             password: value,
                                         })
                                     }
+                                    maxLength={50}
                                 />
 
                                 <TextField
@@ -280,6 +284,7 @@ function ConnectionSettinngs() {
                                             authentication_key: value,
                                         })
                                     }
+                                    maxLength={100}
                                 />
                             </FormLayout.Group>
                             <FormLayout.Group>

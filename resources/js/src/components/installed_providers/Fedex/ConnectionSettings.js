@@ -223,7 +223,7 @@ function ConnectionSettinngs() {
                                             fedex_auth_key: value,
                                         })
                                     }
-                                    max={100}
+                                    maxLength={100}
                                 />
                             </FormLayout.Group>
                             <FormLayout.Group>
@@ -238,7 +238,7 @@ function ConnectionSettinngs() {
                                             fedex_secret_key: value,
                                         })
                                     }
-                                    max={100}
+                                    maxLength={100}
                                 />
                             </FormLayout.Group>
                         </FormLayout>
@@ -256,6 +256,7 @@ function ConnectionSettinngs() {
                                             billing_account_number: value,
                                         })
                                     }
+                                    maxLength={50}
                                 />
                             </FormLayout.Group>
                             <TextField
@@ -269,6 +270,7 @@ function ConnectionSettinngs() {
                                 label="Meter number"
                                 type="text"
                                 requiredIndicator
+                                maxLength={50}
                             />
                             <FormLayout.Group>
                                 <TextField
@@ -282,6 +284,7 @@ function ConnectionSettinngs() {
                                             password: value,
                                         })
                                     }
+                                    maxLength={50}
                                 />
                                 <TextField
                                     label="Authentication key"
@@ -294,6 +297,7 @@ function ConnectionSettinngs() {
                                             authentication_key: value,
                                         })
                                     }
+                                    maxLength={100}
                                 />
                             </FormLayout.Group>
                         </FormLayout>
@@ -311,6 +315,7 @@ function ConnectionSettinngs() {
                                     shipper_account_number: value,
                                 })
                             }
+                            maxLength={50}
                         />
                     </FormLayout.Group>
 
@@ -517,6 +522,7 @@ function ConnectionSettinngs() {
                                     third_party_account_number: value,
                                 })
                             }
+                            maxLength={100}
                         />
                     </FormLayout.Group>
 
