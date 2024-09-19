@@ -94,9 +94,8 @@ const OneRateServices = ({ state, setQuoteSettingsState, selectAll }) => {
                         }
                     />
                 </div>
-            ) : (
-                <div style={{ height: "188px" }} key={label}></div>
-            );
+            ) : // <div style={{ height: "188px" }} key={label}></div>
+            null;
         });
     }, [handleStateChange, state]);
 
@@ -143,6 +142,7 @@ const OneRateServices = ({ state, setQuoteSettingsState, selectAll }) => {
                         }}
                     />
                 </InlineStack>
+                <div style={{ width: "800px" }}></div>
 
                 {serviceMarkup()}
             </BlockStack>
