@@ -80,7 +80,7 @@ const OneRateServices = ({ state, setQuoteSettingsState, selectAll }) => {
         return services.map(({ label, index }) => {
             return label.length ? (
                 <div
-                    style={{ height: "188px", textAlign: "center" }}
+                    style={{ height: "185px", textAlign: "center" }}
                     key={label}
                 >
                     <Checkbox
@@ -142,7 +142,7 @@ const OneRateServices = ({ state, setQuoteSettingsState, selectAll }) => {
                         }}
                     />
                 </InlineStack>
-                <div style={{ height: "800px" }}></div>
+                <div style={{ height: "850px" }}></div>
 
                 {serviceMarkup()}
             </BlockStack>
