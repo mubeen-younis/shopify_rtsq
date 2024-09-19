@@ -1,11 +1,5 @@
 import { useCallback, useEffect } from "react";
-import {
-
-    InlineStack,
-    Checkbox,
-    TextField,
-    BlockStack,
-} from "@shopify/polaris";
+import { InlineStack, Checkbox, TextField, BlockStack } from "@shopify/polaris";
 import { markups } from "../QuoteSettings";
 import { labels_as } from "../QuoteSettings";
 
@@ -160,7 +154,7 @@ const Service = ({
                     <InlineStack>
                         <div
                             style={styleForLabelsAsField}
-                            className="add-space-above-field me-5"
+                            // className="add-space-above-field me-5"
                         >
                             <TextField
                                 helpText={helpText}
@@ -220,17 +214,15 @@ const Service = ({
 
                 <InlineStack>
                     {/* <InlineStack> */}
-                        <label className="Polaris-Label__Text">
-                            Select all
-                        </label>
+                    <label className="Polaris-Label__Text">Select all</label>
                     {/* </InlineStack> */}
                     {/* <InlineStack> */}
-                        <Checkbox
-                            checked={state[selectAll]}
-                            onChange={(checked) => {
-                                selectAllServices(checked);
-                            }}
-                        />
+                    <Checkbox
+                        checked={state[selectAll]}
+                        onChange={(checked) => {
+                            selectAllServices(checked);
+                        }}
+                    />
                     {/* </InlineStack> */}
                 </InlineStack>
 
