@@ -80,7 +80,7 @@ const OneRateServices = ({ state, setQuoteSettingsState, selectAll }) => {
         return services.map(({ label, index }) => {
             return label.length ? (
                 <div
-                    style={{ height: "177px", textAlign: "center" }}
+                    style={{ height: "172px", textAlign: "center" }}
                     key={label}
                 >
                     <Checkbox
@@ -95,7 +95,7 @@ const OneRateServices = ({ state, setQuoteSettingsState, selectAll }) => {
                     />
                 </div>
             ) : (
-                <div style={{ height: "177px" }} key={label}></div>
+                <div style={{ height: "172px" }} key={label}></div>
             );
         });
     }, [handleStateChange, state]);
