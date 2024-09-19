@@ -66,12 +66,6 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
         $requestData = array(
             // -------------Carrier type and Status------------- //
 
-            // -------------Carrier Credentials------------- //
-            'key' => $connectionSettings['authentication_key'] ?? '',
-            'password' => $connectionSettings['password'] ?? '',
-            'AccountNumber' => $connectionSettings['account_number'] ?? '',
-            'MeterNumber' => $connectionSettings['meter_number'] ?? '',
-            /*  carrierName is mendatory to get quotes for specific Carrier. */
 
             'carrierName' => 'fedex', // purolator
             'carrier_mode' => 'pro', // use test / pro
@@ -112,6 +106,23 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
             'insured_val' => '00',
             'adult_signature_delivery' => isset(self::$quoteSettings['adult_signature_required']) && self::$quoteSettings['adult_signature_required'] == "true" ? "on" : "off"
         );
+
+        if (isset($connectionSettings['api_type']) && $connectionSettings['api_type'] == 'new') {
+            $requestData['clientId'] = $connectionSettings['fedex_auth_key'] ?? '';
+            $requestData['clientSecret'] = $connectionSettings['fedex_secret_key'] ?? '';
+            $requestData['accountNumber'] = $connectionSettings['account_number'] ?? '';
+            $requestData['requestForNewAPI'] = 1;
+        } else {
+            // -------------Carrier Credentials------------- //
+
+            $requestData['key'] = $connectionSettings['authentication_key'] ?? '';
+            $requestData['password'] = $connectionSettings['password'] ?? '';
+            $requestData['MeterNumber'] = $connectionSettings['meter_number'] ?? '';
+            $requestData['AccountNumber'] = $connectionSettings['account_number'] ?? '';
+
+        }
+
+
         $lineItems = self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId);
         $requestData = array_merge($requestData, $lineItems);
         $requestData['product_insurance_active'] = self::$insuranceEnabled ?? false;
@@ -150,8 +161,8 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
         if (!self::$packagingEnabled) {
             $requestData['packagesType'] = self::$packagingDisabledMode;
         }
-        
 
+        
         return self::getRequestByTypes($requestData, $endPoint);
 
 

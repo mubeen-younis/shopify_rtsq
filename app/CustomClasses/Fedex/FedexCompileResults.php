@@ -44,6 +44,10 @@ class FedexCompileResults extends Fedex
      */
     public $holdAtTerminal;
     public $multiShipLabel = "Freight";
+    /**
+     * @var array|mixed
+     */
+    private $connectionSettings;
 
     public function __construct()
     {
@@ -55,6 +59,7 @@ class FedexCompileResults extends Fedex
         $this->priceDetails = [];
         $this->quoteSettings = [];
         $this->orderWidgetDetails = [];
+        $this->connectionSettings = [];
 
     }
 
@@ -63,41 +68,52 @@ class FedexCompileResults extends Fedex
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception $exception) {
-            Log::info('Exception on compiling Fedex Ltl Rates '.jsonEncode($exception->getTrace()));
+
+            Log::info('Exception on compiling Fedex Ltl Rates ' . jsonEncode($exception->getTrace()));
             return [];
         }
     }
 
-    public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
+    public function getCompiledRates($originsRatesResponse, $providerId, $objectData)
     {
-        Log::info('Fedex Rates Response: Provider Id : '.$providerId.' Response : '.jsonEncode($originsRatesresponse));
+        Log::info('Fedex Rates Response: Provider Id : ' . $providerId . ' Response : ' . jsonEncode($originsRatesResponse));
         $groups = [];
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
+
+        //For getting Connection settings
+        $providers = $objectData['installedProviders'] ?? [];
+        $this->connectionSettings = collect($providers)->where('installed_provider_id', $providerId)->first() ?? [];
+        $this->connectionSettings = jsonDecode($this->connectionSettings['connection_settings'], true);
         $quoteSettings = optional(QuoteSettings::getQuoteSettingsByInsId($providerId))->toArray();
-        if (blank($quoteSettings)) {
+
+        if (blank($this->connectionSettings) || blank($quoteSettings)) {
             return [];
         }
+
         $this->quoteSettings = jsonDecode($quoteSettings['settings'], true);
+
 
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
-        $this->isAlwaysLfg = (bool) $this->quoteSettings['always_quote_lift_gate_delivery'];
+        $this->isAlwaysLfg = (bool)$this->quoteSettings['always_quote_lift_gate_delivery'];
         $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
 
         // Checking if liftgate as an option is enabled
-        $this->lfgAsOptionEnable = (bool) $this->quoteSettings['offer_lift_gate_delivery'];
+        $this->lfgAsOptionEnable = (bool)$this->quoteSettings['offer_lift_gate_delivery'];
         $this->holdAtTerminal = (isset($this->quoteSettings['hold_at_terminal']) && $this->quoteSettings['hold_at_terminal']) ||
             (isset($this->quoteSettings['fedex_freight_economy_htm']) && $this->quoteSettings['fedex_freight_economy_htm']) ||
             (isset($this->quoteSettings['fedex_freight_priority_htm']) && $this->quoteSettings['fedex_freight_priority_htm']);
 
         // Checking count of responses
-        if (count($originsRatesresponse) > 1) {
+        if (count($originsRatesResponse) > 1) {
             $this->isMultiShipment = true;
         }
-        foreach ($originsRatesresponse as $locId => $ratesResponse) {
-            Log::info('Fedex Rates Response : Provider '.$providerId.' Response '.$ratesResponse);
+
+        foreach ($originsRatesResponse as $locId => $ratesResponse) {
+            Log::info('Fedex Rates Response : Provider ' . $providerId . ' Response ' . $ratesResponse);
             $ratesResponse = jsonDecode($ratesResponse);
+
 
             // Checking if no rates returned
             if (self::isErrorExists($ratesResponse)) {
@@ -110,21 +126,30 @@ class FedexCompileResults extends Fedex
             $this->orderWidgetDetails[$locId] = $originAndItems;
             $ratesResponse = $ratesResponse->q;
             $serviceArr = [];
+
             foreach ($ratesResponse as $service) {
                 $serviceType = strtolower($service->serviceType);
-                if (!isset($this->quoteSettings[$serviceType]) || $this->quoteSettings[$serviceType] == false) {
+
+                if (!isset($this->quoteSettings[$serviceType]) || !$this->quoteSettings[$serviceType]) {
                     continue;
                 }
+                // Added this condition to format new api response to the old api response formats used indexes
+                if (isset($this->connectionSettings['api_type']) && $this->connectionSettings['api_type'] == "new") {
+                    $service = $this->formatNewAPILikeOLDAPIResponse($service);
+                }
+
                 $serviceArr[$serviceType] = $this->getRatesServiceArray($service, $serviceType, $locId,
                     $originAndItems);
             }
+
             if (blank($serviceArr)) {
                 continue;
             }
+
             $groups[$locId] = $serviceArr;
         }
 
-        // Checking if responses and groups are greater then 1 then treating as multi shipment
+        // Checking if responses and groups are greater than 1 then treating as multi shipment
         if ($this->isMultiShipment && count($groups) > 1) {
             $this->rates = $this->sumServiceRatesForMultiSHip($groups);
         } else {
@@ -136,10 +161,30 @@ class FedexCompileResults extends Fedex
 
     }
 
+    public function formatNewAPILikeOLDAPIResponse($service)
+    {
+
+        $formattedService['totalNetCharge'] = (object)[
+            'Amount' => optional($service)->ratedShipmentDetails->ACCOUNT->totalNetCharge ?? 0,
+            'Currency' => optional($service)->ratedShipmentDetails->ACCOUNT->currency ?? "USD",
+        ];
+        $formattedService['quoteNumber'] = optional($service)->ratedShipmentDetails->ACCOUNT->quoteNumber ?? "";
+
+        $formattedService['surcharges'] = optional($service)->ratedShipmentDetails->ACCOUNT->shipmentRateDetail->surCharges ?? [];
+
+        $formattedService['deliveryTimestamp'] = optional($service)->operationalDetail->deliveryDate ?? "";
+        $formattedService['totalTransitTimeInDays'] = optional($service)->operationalDetail->totalTransitTimeInDays ?? "";
+
+        $formattedService['holdAtTerminalResponse'] = optional($service)->holdAtTerminalResponse ?? [];
+
+        return (object)$formattedService;
+
+    }
+
     public static function isErrorExists($ratesResponse)
     {
         if (isset($ratesResponse->severity)) {
-            Log::info('Fedex Rates Error '.jsonEncode($ratesResponse->Message));
+            Log::info('Fedex Rates Error ' . jsonEncode($ratesResponse->Message));
             return true;
         }
         return false;
@@ -155,6 +200,7 @@ class FedexCompileResults extends Fedex
         //Adding product level markup
         $responsePrice = $responsePrice + $productMarkup;
         $this->priceDetails['total_price'] = str_replace(',', '', $responsePrice);
+
         if ($this->lfgStatus) {
             $this->getLiftgatePrice($ratesResponse->surcharges);
         } else {
@@ -167,16 +213,17 @@ class FedexCompileResults extends Fedex
         $label = $this->getLabelByType($fedexServiceType);
         $normalPrice = $this->isAlwaysLfg ? $this->priceDetails['total_price'] : ($this->isLfgResidential ? $this->priceDetails['total_price'] : $this->priceDetails['total_price_without_liftgate']);
         $normalPrice = $this->addHandlingFee($normalPrice, $this->quoteSettings['handling_fee']);
+
         $serviceArr['normal'] = $this->getServiceArray($label, $transit, $normalPrice, 1, 'nrm', $this->currency);
         $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
         $serviceArr['normal']['service_name'] = $this->isAutoResidential ?
-            $serviceArr['normal']['service_name'].$suffix :
+            $serviceArr['normal']['service_name'] . $suffix :
             $serviceArr['normal']['service_name'];
         $serviceArr['normal']['description'] = $this->isAutoResidential ?
             ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
         $serviceArr['normal']['accessorials'] = $this->getAccessorials();
         $serviceArr['normal']['scac'] = $serviceType;
-        $serviceArr['normal']['transit'] = $this->isAutoResidential ? $transit.$suffix : $transit;
+        $serviceArr['normal']['transit'] = $this->isAutoResidential ? $transit . $suffix : $transit;
         // For Order Widget
         $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
         $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['normal'];
@@ -188,12 +235,12 @@ class FedexCompileResults extends Fedex
             $lfgPrice = $this->addHandlingFee($this->priceDetails['total_price'], $this->quoteSettings['handling_fee']);
             $serviceArr['liftgate'] = $this->getServiceArray($label, $transit, $lfgPrice, 1, 'lfg', $this->currency);
             if ($serviceArr['liftgate']['service_name'] != Constant::FREE_SHIPPING) {
-                $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'].' (R|L)' : $serviceArr['liftgate']['service_name'].' (L)';
+                $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'] . ' (R|L)' : $serviceArr['liftgate']['service_name'] . ' (L)';
             }
             $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
             $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
             $serviceArr['liftgate']['scac'] = $serviceType;
-            $serviceArr['liftgate']['transit'] = $this->isAutoResidential ? $transit.' (R|L)' : $transit.' (L)';
+            $serviceArr['liftgate']['transit'] = $this->isAutoResidential ? $transit . ' (R|L)' : $transit . ' (L)';
 
             // For Order Widget
             $lfgOrdWidDet['order_widget_details'][$locId] = $originAndItems;
@@ -208,6 +255,7 @@ class FedexCompileResults extends Fedex
         if ($this->holdAtTerminal && isset($ratesResponse->holdAtTerminalResponse)) {
             $holdAtTermResp = $this->formatHoldAtTerminalResponse($ratesResponse->holdAtTerminalResponse, $label,
                 $serviceType);
+
             if (!empty($holdAtTermResp)) {
                 $serviceArr['hold_at_term'] = $this->getServiceArray($holdAtTermResp['service_name'], '',
                     $holdAtTermResp['total_price'], 1, 'htm', $this->currency);
@@ -228,14 +276,26 @@ class FedexCompileResults extends Fedex
         return $serviceArr;
     }
 
+
     public function getLiftgatePrice($surchargeDetail)
     {
-        foreach ($surchargeDetail as $accessor) {
-            if ($accessor->SurchargeType == 'LIFTGATE_DELIVERY' && !empty($accessor->Amount->Amount)) {
-                $this->priceDetails['liftgate'] = $accessor->Amount->Amount;
-                $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $accessor->Amount->Amount;
+        try {
+            //In this condition we check for both New And OLD API Prices
+            foreach ($surchargeDetail as $accessor) {
+                if ((isset($accessor->SurchargeType) && $accessor->SurchargeType == 'LIFTGATE_DELIVERY') ||
+                    (isset($accessor->type) && $accessor->type == 'LIFTGATE_DELIVERY')
+                ) {
+
+                    $liftGatePrice = $accessor->Amount->Amount ?? $accessor->amount ?? 0;
+                    $this->priceDetails['liftgate'] = $liftGatePrice;
+                    $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $liftGatePrice;
+                }
             }
+        } catch (\Exception|\Throwable $exception) {
+
+            Log::info('Exception on getting liftgate price in fedex ' . jsonEncode(getExceptionLogArr($exception)));
         }
+
     }
 
     /**
@@ -269,9 +329,9 @@ class FedexCompileResults extends Fedex
     public function getLabelByType($fedexServiceType)
     {
         if ($fedexServiceType == "Economy") {
-            $label = isset($this->quoteSettings['economy_label']) && trim($this->quoteSettings['economy_label']) != null ? $this->quoteSettings['economy_label'].' ' : 'FedEx Freight Economy ';
+            $label = isset($this->quoteSettings['economy_label']) && trim($this->quoteSettings['economy_label']) != null ? $this->quoteSettings['economy_label'] . ' ' : 'FedEx Freight Economy ';
         } else {
-            $label = isset($this->quoteSettings['priority_label']) && trim($this->quoteSettings['priority_label']) != null ? $this->quoteSettings['priority_label'].' ' : 'FedEx Freight Priority ';
+            $label = isset($this->quoteSettings['priority_label']) && trim($this->quoteSettings['priority_label']) != null ? $this->quoteSettings['priority_label'] . ' ' : 'FedEx Freight Priority ';
         }
         return $label;
 
@@ -293,18 +353,21 @@ class FedexCompileResults extends Fedex
     {
         try {
             $serviceType = strtolower($serviceType);
-            $serviceCheck = $serviceType.'_htm';
-            if (!isset($this->quoteSettings[$serviceCheck]) || $this->quoteSettings[$serviceCheck] == false || isset($holdAtTerminalResponse->severity)) {
+            $serviceCheck = $serviceType . '_htm';
+            $htmCharge = $holdAtTerminalResponse->totalNetCharge ?? "";
+
+            if (!isset($this->quoteSettings[$serviceCheck]) || !$this->quoteSettings[$serviceCheck] || isset($holdAtTerminalResponse->severity) || empty($htmCharge)) {
                 return [];
             }
 
+            $transit = $this->getDeliveryEstimates($holdAtTerminalResponse);
             // Get the miles text form the response.
-            $milesText = $holdAtTerminalResponse->distance->Value;
+            //Added ternanry operator for managing new API and OLD FedEx API
+            $milesText = $holdAtTerminalResponse->distance->Value ?? $holdAtTerminalResponse->distance->value ?? "";
 
             // Only get numbers (miles) from the string
-            $miles = (float) $milesText;
+            $miles = (float)$milesText;
             // Get transit date or days according to quoteSettings
-            $transit = $this->getDeliveryEstimates($holdAtTerminalResponse);
 
 
             // Initialize the empty address string
@@ -313,28 +376,42 @@ class FedexCompileResults extends Fedex
             // Concatenate all the info to make the complete string. This string will be used as a description for the
             // service on the checkout page.
             //$holdDescription = 'Hold at terminal | ';
-            $holdDescription = $miles.' miles away | ';
-            $address .= (is_array($holdAtTerminalResponse->address->StreetLines) ? $holdAtTerminalResponse->address->StreetLines[0]
-                    : $holdAtTerminalResponse->address->StreetLines).', ';
-            $address .= $holdAtTerminalResponse->address->City.' ';
-            $address .= $holdAtTerminalResponse->address->StateOrProvinceCode.' ';
-            $address .= $holdAtTerminalResponse->address->PostalCode;
-            $phone = $holdAtTerminalResponse->custServicePhoneNbr->PhoneNumber;
-            $description = $holdDescription.$address.' | T: '.$phone;
-            $totalPrice = $this->addHandlingFee((str_replace(',', '', $holdAtTerminalResponse->totalNetCharge)),
+            $holdDescription = $miles . ' miles away | ';
+
+            if (isset($this->connectionSettings['api_type']) && $this->connectionSettings['api_type'] == "new") {
+                $address .= (is_array($holdAtTerminalResponse->address->streetLines) ? $holdAtTerminalResponse->address->streetLines[0]
+                        : $holdAtTerminalResponse->address->streetLines) . ', ';
+                $address .= $holdAtTerminalResponse->address->city . ' ';
+                $address .= $holdAtTerminalResponse->address->stateOrProvinceCode . ' ';
+                $address .= $holdAtTerminalResponse->address->postalCode;
+                $phone = $holdAtTerminalResponse->custServicePhoneNbr->phoneNumber;
+            } else {
+                $address .= (is_array($holdAtTerminalResponse->address->StreetLines) ? $holdAtTerminalResponse->address->StreetLines[0]
+                        : $holdAtTerminalResponse->address->StreetLines) . ', ';
+                $address .= $holdAtTerminalResponse->address->City . ' ';
+                $address .= $holdAtTerminalResponse->address->StateOrProvinceCode . ' ';
+                $address .= $holdAtTerminalResponse->address->PostalCode;
+                $phone = $holdAtTerminalResponse->custServicePhoneNbr->PhoneNumber;
+            }
+
+
+            $description = $holdDescription . $address . ' | T: ' . $phone;
+
+
+            $totalPrice = $this->addHandlingFee((str_replace(',', '', $htmCharge)),
                 $this->quoteSettings['hold_at_terminal_price'] ?? 0);
 
-            $holdAtTermLabel = $this->quoteSettings[$serviceType.'_htm_label'] ?? "";
-            $serviceLabel = empty($holdAtTermLabel) ? $label.$transit.' (T)' : $holdAtTermLabel;
+            $holdAtTermLabel = $this->quoteSettings[$serviceType . '_htm_label'] ?? "";
+            $serviceLabel = empty($holdAtTermLabel) ? $label . $transit . ' (T)' : $holdAtTermLabel;
 
-            $holdTerminal = [
+            return [
                 'service_name' => $serviceLabel,
                 'total_price' => $totalPrice,
-                'description' => 'Hold at terminal | '.$description
+                'description' => 'Hold at terminal | ' . $description
             ];
 
-            return $holdTerminal;
-        } catch (\Exception $exception) {
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on getting hold at terminal for fedex' . jsonEncode(getExceptionLogArr($exception)));
             return [];
         }
 
@@ -358,7 +435,7 @@ class FedexCompileResults extends Fedex
         $normalPrioritySum = 0;
         $liftgatePrioritySum = 0;
         $holdAtTermPrioritySum = 0;
-        $multiLabel = Constant::MULTI_IDENTIFIER.Constant::LTL_MULTI_LABEL;
+        $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
         /*
          * Checking if customer enabled fedex priority and fedex priority is there in results
          *
@@ -379,7 +456,7 @@ class FedexCompileResults extends Fedex
                 $multiResp['normal']['description'] = '';
                 $multiResp['normal']['accessorials'] = [];
             } else {
-                $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'].$suffix : $multiResp['normal']['service_name'];
+                $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'] . $suffix : $multiResp['normal']['service_name'];
                 $multiResp['normal']['description'] = $this->isAutoResidential ? $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
                 $multiResp['normal']['accessorials'] = $this->getAccessorials();
             }
@@ -393,7 +470,7 @@ class FedexCompileResults extends Fedex
                     array_column($liftgateArr, 'order_widget_details'));
                 $multiResp['liftgate'] = $this->getServiceArray($multiLabel, '', $liftgatePrioritySum, 1, 'ms',
                     $this->currency);
-                $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'].' (R|L)' : $multiResp['liftgate']['service_name'].' (L)';
+                $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'] . ' (R|L)' : $multiResp['liftgate']['service_name'] . ' (L)';
                 $multiResp['liftgate']['description'] = $this->isAutoResidential ? 'with residential and liftgate delivery' : 'with liftgate delivery';
                 $multiResp['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
                 $multiResp['liftgate']['order_widget_details'] = $liftgateOrderWidgetDet;
@@ -405,7 +482,7 @@ class FedexCompileResults extends Fedex
                     array_column($holdAtTermArr, 'order_widget_details'));
                 $multiResp['hold_at_term'] = $this->getServiceArray($multiLabel, '', $holdAtTermPrioritySum, 1, 'ms',
                     $this->currency);
-                $multiResp['hold_at_term']['service_name'] = $multiResp['hold_at_term']['service_name'].' (T)';
+                $multiResp['hold_at_term']['service_name'] = $multiResp['hold_at_term']['service_name'] . ' (T)';
                 $multiResp['hold_at_term']['description'] = '';
                 $multiResp['hold_at_term']['accessorials'] = ['T'];
                 $multiResp['hold_at_term']['order_widget_details'] = $holdAtTermOrderWidgetDet;
@@ -429,7 +506,7 @@ class FedexCompileResults extends Fedex
                 $multiResp['normal'] = $this->getServiceArray($multiLabel, '', $normalEconomySum, 1, 'ms',
                     $this->currency);
                 $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
-                $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'].$suffix : $multiResp['normal']['service_name'];
+                $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'] . $suffix : $multiResp['normal']['service_name'];
                 $multiResp['normal']['description'] = $this->isAutoResidential ? $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
                 $multiResp['normal']['accessorials'] = $this->getAccessorials();
                 $multiResp['normal']['order_widget_details'] = $normalOrderWidgetDet;
@@ -441,7 +518,7 @@ class FedexCompileResults extends Fedex
                     array_column($liftgateArr, 'order_widget_details'));
                 $multiResp['liftgate'] = $this->getServiceArray($multiLabel, '', $liftgateEconomySum, 1, 'ms',
                     $this->currency);
-                $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'].' (R|L)' : $multiResp['liftgate']['service_name'].' (L)';
+                $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'] . ' (R|L)' : $multiResp['liftgate']['service_name'] . ' (L)';
                 $multiResp['liftgate']['description'] = $this->isAutoResidential ? 'with residential and liftgate delivery' : 'with liftgate delivery';
                 $multiResp['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
                 $multiResp['liftgate']['order_widget_details'] = $liftgateOrderWidgetDet;
@@ -453,7 +530,7 @@ class FedexCompileResults extends Fedex
                     array_column($holdAtTermArr, 'order_widget_details'));
                 $multiResp['hold_at_term'] = $this->getServiceArray($multiLabel, '', $holdAtTermEconomySum, 1, 'ms',
                     $this->currency);
-                $multiResp['hold_at_term']['service_name'] = $multiResp['hold_at_term']['service_name'].' (T)';
+                $multiResp['hold_at_term']['service_name'] = $multiResp['hold_at_term']['service_name'] . ' (T)';
                 $multiResp['hold_at_term']['description'] = '';
                 $multiResp['hold_at_term']['accessorials'] = ['T'];
                 $multiResp['hold_at_term']['order_widget_details'] = $holdAtTermOrderWidgetDet;

@@ -44,6 +44,10 @@ class LtlCompileQuotes
     protected static $itemsPalletPackaging;
     protected static $insideDeliveryAsOption;
     protected static $limitedAccessEnabled;
+    /**
+     * @var array
+     */
+    protected static $errorManagementSettings;
 
     public function __construct()
     {
@@ -65,6 +69,7 @@ class LtlCompileQuotes
         self::$limitedAccessEnabled = false;
         self::$activeProvidersCount = 0;
         self::$weightThresholdSettings = [];
+        self::$errorManagementSettings = [];
     }
 
 
@@ -81,6 +86,7 @@ class LtlCompileQuotes
         self::$itemsPalletPackaging = $objectData['itemsPalletPackaging'] ?? [];
         self::$activeProvidersCount = $objectData['activeProvidersCount'] ?? 0;
         self::$weightThresholdSettings = $objectData['storeGlobalSettings']['weightThresholdSettings'] ?? [];
+        self::$errorManagementSettings = $objectData['storeGlobalSettings']['errorManagementSettings'] ?? [];
     }
 
     /**
@@ -93,6 +99,11 @@ class LtlCompileQuotes
         if (self::$activeProvidersCount > 1 && $timeLimit > 0) {
             $requestData['carrier_time_limit'] = $timeLimit;
         }
+
+        if (!empty(self::$errorManagementSettings) && isset(self::$errorManagementSettings['quote_shipping_unknown'])) {
+            $requestData['dontQuoteIfParamMissing'] = self::$errorManagementSettings['quote_shipping_unknown'] == "1" ? 0 : 1;
+        }
+
         return $requestData;
     }
 

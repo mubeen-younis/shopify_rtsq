@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from "react";
-import { InlineStack, Checkbox, BlockStack } from "@shopify/polaris";
+import { Stack, Checkbox } from "@shopify/polaris";
 
 const services = [
     { label: "" },
@@ -80,7 +80,7 @@ const OneRateServices = ({ state, setQuoteSettingsState, selectAll }) => {
         return services.map(({ label, index }) => {
             return label.length ? (
                 <div
-                    style={{ height: "89px", textAlign: "center" }}
+                    style={{ height: "172px", textAlign: "center" }}
                     key={label}
                 >
                     <Checkbox
@@ -95,7 +95,7 @@ const OneRateServices = ({ state, setQuoteSettingsState, selectAll }) => {
                     />
                 </div>
             ) : (
-                <div style={{ height: "89px" }} key={label}></div>
+                <div style={{ height: "172px" }} key={label}></div>
             );
         });
     }, [handleStateChange, state]);
@@ -127,25 +127,25 @@ const OneRateServices = ({ state, setQuoteSettingsState, selectAll }) => {
 
     return (
         <>
-            <BlockStack align="">
-                <InlineStack align="">
+            <Stack vertical>
+                <Stack distribution="center">
                     <p>One rate</p>
-                </InlineStack>
+                </Stack>
 
-                <InlineStack>
-                    <InlineStack>
+                <Stack>
+                    <Stack.Item>
                         <label className="Polaris-Label__Text"></label>
-                    </InlineStack>
+                    </Stack.Item>
                     <Checkbox
                         checked={state[selectAll]}
                         onChange={(checked) => {
                             selectAllServices(checked);
                         }}
                     />
-                </InlineStack>
+                </Stack>
 
                 {serviceMarkup()}
-            </BlockStack>
+            </Stack>
         </>
     );
 };
