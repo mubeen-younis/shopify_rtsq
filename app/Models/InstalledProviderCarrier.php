@@ -20,8 +20,8 @@ class InstalledProviderCarrier extends Model
     public static function getInstCarriersFromInstProvider($installedProviderUuid)
     {
         return optional(self::join('installed_providers', 'installed_providers.id', 'installed_multi_carrier_providers.installed_provider_id')
-                ->where('installed_providers.uuid', $installedProviderUuid)
-                ->first())->installed_provider_carriers ?? [];
+            ->where('installed_providers.uuid', $installedProviderUuid)
+            ->first())->installed_provider_carriers ?? [];
 
     }
 
@@ -32,8 +32,8 @@ class InstalledProviderCarrier extends Model
     public static function getInstCarriersFromInstProviderId($installedProviderId)
     {
         return optional(self::join('installed_providers', 'installed_providers.id', 'installed_multi_carrier_providers.installed_provider_id')
-                ->where('installed_providers.id', $installedProviderId)
-                ->first())->installed_provider_carriers ?? [];
+            ->where('installed_providers.id', $installedProviderId)
+            ->first())->installed_provider_carriers ?? [];
 
     }
 
@@ -51,6 +51,6 @@ class InstalledProviderCarrier extends Model
         $insProvCar->installed_provider_carriers = jsonEncode($providerCarriers);
         $insProvCar->updated_at = now();
         $insProvCar->save();
-        return arrayOfResponse(false, 'Updated Successfully');
+        return arrayOfResponse(false, 'Carriers updated successfully');
     }
 }

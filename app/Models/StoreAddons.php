@@ -48,7 +48,7 @@ class StoreAddons extends Model
             $sbsAddOn->addon_id = $addonId;
             $sbsAddOn->additional_settings = jsonEncode($additionalSettings);
             $sbsAddOn->save();
-            return arrayOfResponse(false, 'Updated Successfully', ['uuid' => $sbsAddOn->uuid]);
+            return arrayOfResponse(false, 'Addon updated successfully', ['uuid' => $sbsAddOn->uuid]);
         } catch (\Exception $exception) {
             return arrayOfResponse(true, 'Something went wrong', ['error' => $exception->getMessage()]);
         }

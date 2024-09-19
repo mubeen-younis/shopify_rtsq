@@ -455,7 +455,7 @@ const Locations = () => {
 
     return warehouses && dropships && !accountSpecificLocationsloading ? (
         <Page>
-            <Page title="Shipment origins">
+            <Page title="Shipment Origins">
                 <FormLayout>
                     <Select
                         label="How will your shipment origins be identified?"
