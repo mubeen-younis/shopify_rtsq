@@ -270,18 +270,16 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                                         shippingRuleState={shippingRuleState}
                                     />
                                 )}
-                                {shippingRuleState?.rule_type == "discount" ||
-                                    (shippingRuleState?.rule_type ==
-                                        "surcharge" && (
-                                        <SurchargeDiscount
-                                            handleShippingRuleStateChange={
-                                                handleShippingRuleStateChange
-                                            }
-                                            shippingRuleState={
-                                                shippingRuleState
-                                            }
-                                        />
-                                    ))}
+                                {(shippingRuleState?.rule_type == "discount" ||
+                                    shippingRuleState?.rule_type ==
+                                        "surcharge") && (
+                                    <SurchargeDiscount
+                                        handleShippingRuleStateChange={
+                                            handleShippingRuleStateChange
+                                        }
+                                        shippingRuleState={shippingRuleState}
+                                    />
+                                )}
 
                                 <OverrideRates
                                     handleShippingRuleStateChange={

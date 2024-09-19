@@ -16,11 +16,8 @@ class Endpoints
      */
     public static function getFedexEndpoint()
     {
-        if (App::environment('local', 'staging')) {
-            return self::$wsQaEndpoint;
-        } else {
-            return 'ws021.eniture.com';
-        }
+
+        return 'ws021.eniture.com';
 
     }
 

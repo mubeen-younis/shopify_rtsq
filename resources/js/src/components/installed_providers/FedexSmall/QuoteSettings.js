@@ -177,6 +177,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                         "international_service_description"
                                     )
                                 }
+                                maxLength={320}
                             />
                         </FormLayout>
                     </Card.Section>
