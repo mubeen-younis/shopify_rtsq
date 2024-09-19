@@ -133,9 +133,9 @@ const OneRateServices = ({ state, setQuoteSettingsState, selectAll }) => {
                 </InlineStack>
 
                 <InlineStack>
-                    <InlineStack>
+                    {/* <InlineStack>
                         <label className="Polaris-Label__Text"></label>
-                    </InlineStack>
+                    </InlineStack> */}
                     <Checkbox
                         checked={state[selectAll]}
                         onChange={(checked) => {
