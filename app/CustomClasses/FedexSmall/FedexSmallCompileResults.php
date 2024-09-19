@@ -693,9 +693,9 @@ class FedexSmallCompileResults extends FedexSmall
             }
 
             $serviceType = $serviceDetail->ServiceType;
-            $calendarDaysTransit = $service->CalenderDaysInTransit ?? 0;
-            $totalTransitDays = $service->totalTransitTimeInDays ?? 0;
-            $deliveryDate = $service->DeliveryTimestamp ?? "";
+            $calendarDaysTransit = $serviceDetail->CalenderDaysInTransit ?? 0;
+            $totalTransitDays = $serviceDetail->totalTransitTimeInDays ?? 0;
+            $deliveryDate = $serviceDetail->DeliveryTimestamp ?? "";
 
 
         }
