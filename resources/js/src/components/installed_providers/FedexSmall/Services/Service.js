@@ -109,7 +109,7 @@ const Service = ({
     );
 
     const servicesMarkup = useCallback(() => {
-        return services.map(({ label, index, markup, labels_as }) => (
+        return services.map(({ label, index, markup, labels_as, have_one_service }) => (
             <>
                 <InlineStack key={label} gap={200}>
                     <InlineStack>
@@ -171,6 +171,8 @@ const Service = ({
                         </div>
                     </InlineStack>
                 </InlineStack>
+
+                if{have_one_service}
             </>
         ));
     }, [
