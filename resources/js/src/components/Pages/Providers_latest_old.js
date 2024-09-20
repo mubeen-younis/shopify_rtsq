@@ -171,10 +171,6 @@ function Providers() {
 
     const carrierSlugsValues = Object.values(carrierSlugs);
 
-
-
-
-
     return (
         <Page
             title="Providers"
@@ -245,76 +241,28 @@ function Providers() {
                                                 provider.slug
                                             ) && (
                                                 // <div className="setting_btn">
-                                                    <Button
-                                                        variant="plain"
-                                                        size="large"
-                                                        primary
-                                                        onClick={() => {
-                                                            // setLoaderId(
-                                                            //     provider.slug
-                                                            // );
-                                                            setQuoteComponent(
-                                                                null
-                                                            );
-                                                            setCarrierDetails(
-                                                                (
-                                                                    prevState
-                                                                ) => ({
-                                                                    ...prevState,
-                                                                    id: provider.uuid,
-                                                                    slug: provider.slug,
-                                                                    action: "carrier",
-                                                                })
-                                                            );
-
-
-
-                                                            loadQuoteComponent(
-                                                                provider.uuid,
-                                                                provider.slug,
-                                                                "carrier"
-                                                            );
-
-                                                            dispatch(
-                                                                toggleModalDisplay(
-                                                                    true,
-                                                                    "QUOTE_MODAL"
-                                                                )
-                                                            );
-                                                        }}
-                                                        loading={
-                                                            quoteComponent ===
-                                                                null &&
-                                                            loaderId ===
-                                                                provider.slug &&
-                                                            alertMessageType ===
-                                                                "loading"
-                                                        }
-                                                    >
-                                                        Carriers
-                                                    </Button>
-                                                // </div>
-                                            )}
-                                            {/* <div className="setting_btn"> */}
                                                 <Button
                                                     variant="plain"
                                                     size="large"
                                                     primary
                                                     onClick={() => {
+                                                        // setLoaderId(
+                                                        //     provider.slug
+                                                        // );
                                                         setQuoteComponent(null);
-
                                                         setCarrierDetails(
                                                             (prevState) => ({
                                                                 ...prevState,
                                                                 id: provider.uuid,
                                                                 slug: provider.slug,
-                                                                action: "quote",
+                                                                action: "carrier",
                                                             })
                                                         );
+
                                                         loadQuoteComponent(
                                                             provider.uuid,
                                                             provider.slug,
-                                                            "quote"
+                                                            "carrier"
                                                         );
 
                                                         dispatch(
@@ -333,45 +281,86 @@ function Providers() {
                                                             "loading"
                                                     }
                                                 >
-                                                    Quote Settings
+                                                    Carriers
                                                 </Button>
+                                                // </div>
+                                            )}
+                                            {/* <div className="setting_btn"> */}
+                                            <Button
+                                                variant="plain"
+                                                size="large"
+                                                primary
+                                                onClick={() => {
+                                                    setQuoteComponent(null);
+
+                                                    setCarrierDetails(
+                                                        (prevState) => ({
+                                                            ...prevState,
+                                                            id: provider.uuid,
+                                                            slug: provider.slug,
+                                                            action: "quote",
+                                                        })
+                                                    );
+                                                    loadQuoteComponent(
+                                                        provider.uuid,
+                                                        provider.slug,
+                                                        "quote"
+                                                    );
+
+                                                    dispatch(
+                                                        toggleModalDisplay(
+                                                            true,
+                                                            "QUOTE_MODAL"
+                                                        )
+                                                    );
+                                                }}
+                                                loading={
+                                                    quoteComponent === null &&
+                                                    loaderId ===
+                                                        provider.slug &&
+                                                    alertMessageType ===
+                                                        "loading"
+                                                }
+                                            >
+                                                Quote Settings
+                                            </Button>
                                             {/* </div> */}
                                             {/* <div className="setting_btn"> */}
-                                                <Button
-                                                    variant="plain"
-                                                    size="slim"
-                                                    key={provider.nickname}
-                                                    onClick={() => {
-                                                        setLoaderId("edit");
-                                                        loadComponent(
-                                                            provider.slug,
-                                                            "edit"
-                                                        );
+                                            <Button
+                                                variant="plain"
+                                                size="slim"
+                                                key={provider.nickname}
+                                                onClick={() => {
+                                                    setLoaderId("edit");
+                                                    loadComponent(
+                                                        provider.slug,
+                                                        "edit"
+                                                    );
 
-                                                        dispatch(
-                                                            getProviderConnectionSettings(
-                                                                provider.uuid
-                                                            )
-                                                        );
-                                                        dispatch({
-                                                            type: "SET_PROVIDER_ROUTE",
-                                                            payload: {
-                                                                route: provider.route,
-                                                                id: provider.id,
-                                                                installed_provider_id:
-                                                                    provider.uuid,
-                                                            },
-                                                        });
-                                                        dispatch(
-                                                            toggleModalDisplay(
-                                                                true,
-                                                                "PROVIDER_MODAL"
-                                                            )
-                                                        );
-                                                    }}
-                                                >
-                                                    Connection Settings
-                                                </Button>
+                                                    dispatch(
+                                                        getProviderConnectionSettings(
+                                                            provider.uuid
+                                                        )
+                                                    );
+                                                    dispatch({
+                                                        type: "SET_PROVIDER_ROUTE",
+                                                        payload: {
+                                                            route: provider.route,
+                                                            id: provider.id,
+                                                            installed_provider_id:
+                                                                provider.uuid,
+                                                        },
+                                                    });
+                                                    dispatch(
+                                                        toggleModalDisplay(
+                                                            true,
+                                                            "PROVIDER_MODAL"
+                                                        )
+                                                    );
+                                                }}
+                                            >
+                                                Connection Settings
+                                            </Button>
                                             {/* </div> */}
 
                                             {/* <InlineStack> */}
@@ -410,7 +399,6 @@ function Providers() {
                                                     : "Activate"}
                                             </Button>
                                             {/* </InlineStack> */}
-
                                         </InlineStack>,
 
                                         // <span style={{ margin: "0 20px" }}>
@@ -477,15 +465,7 @@ function Providers() {
                                                     // inlineAlign="stretch"
                                                     blockAlign="end"
                                                 >
-
-
-
-
                                                     {action}
-
-
-
-
                                                 </InlineStack>
                                             </InlineStack>
                                             {/* </div> */}
@@ -668,7 +648,7 @@ function Providers() {
                             }}
                         />
                     ) : selectedProviders?.length === 0 ? (
-                        <EmptyState heading="No provider installed">
+                        <EmptyState heading="No providers installed">
                             <p>Try changing the search term</p>
                         </EmptyState>
                     ) : (
