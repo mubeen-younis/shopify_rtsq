@@ -367,7 +367,7 @@ function Providers() {
                         <Text variant="bodyMd">
                             Add one from the list of available providers below.
                         </Text> */}
-
+<div style={{height:"310px"}}>
                         <EmptyState
                             heading="No provider installed"
                             image="https://cdn.shopify.com/s/files/1/0262/4071/2726/files/emptystate-files.png"
@@ -377,6 +377,7 @@ function Providers() {
                                 below.
                             </p>
                         </EmptyState>
+                        </div>
                     </BlockStack>
                 ) : (
                     <IndexTable
