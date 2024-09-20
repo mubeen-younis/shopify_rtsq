@@ -7,6 +7,7 @@ import {
     Text,
     InlineStack,
     Modal,
+    Spinner,
     // Tooltip,
     // List,
 } from "@shopify/polaris";
@@ -104,11 +105,17 @@ const Carriers = ({ slug, id }) => {
                             </Button>
                         </InlineStack> */}
                     </>
-                ) : (
-                    <PageSkeleton>
-                        <Loading />
-                    </PageSkeleton>
-                )}
+                ) :  (
+                    <div className="spinner">
+                        <Spinner />
+                    </div>
+                )
+                // (
+                //     <PageSkeleton>
+                //         <Loading />
+                //     </PageSkeleton>
+                // )
+                }
             </Modal.Section>
         </ModalWrapper>
     );

@@ -38,6 +38,7 @@ function Providers() {
         [component, setComponent] = useState(0),
         [quoteComponent, setQuoteComponent] = useState(""),
         [loaderId, setLoaderId] = useState(""),
+        [QuoteloaderId, setQuoteLoaderId] = useState(""),
         [carrierDetails, setCarrierDetails] = useState({
             slug: null,
             id: null,
@@ -176,37 +177,39 @@ function Providers() {
                 {carrierSlugsValues.includes(provider.slug) && (
                     // <div className="setting_btn">
                     <Button
-                        variant="plain"
-                        size="large"
-                        primary
-                        onClick={() => {
-                            // setLoaderId(
-                            //     provider.slug
-                            // );
-                            setQuoteComponent(null);
-                            setCarrierDetails((prevState) => ({
-                                ...prevState,
-                                id: provider.uuid,
-                                slug: provider.slug,
-                                action: "carrier",
-                            }));
+                    variant="plain"
+                    size="large"
+                    primary
+                    loading={
+                        QuoteloaderId === provider.slug && carrierDetails.action === "carrier"
+                    }
+                    onClick={() => {
+                        setQuoteLoaderId(provider.slug); // Set loaderId to the current provider's slug
+                        setQuoteComponent(null); // Reset the quote component
 
-                            loadQuoteComponent(
-                                provider.uuid,
-                                provider.slug,
-                                "carrier"
-                            );
+                        // Update carrier details and set action to "carrier"
+                        setCarrierDetails((prevState) => ({
+                            ...prevState,
+                            id: provider.uuid,
+                            slug: provider.slug,
+                            action: "carrier",
+                        }));
 
-                            dispatch(toggleModalDisplay(true, "QUOTE_MODAL"));
-                        }}
-                        loading={
-                            quoteComponent === null &&
-                            loaderId === provider.slug &&
-                            alertMessageType === "loading"
-                        }
-                    >
-                        Carriers
-                    </Button>
+                        // Load the quote component for the selected provider
+                        loadQuoteComponent(provider.uuid, provider.slug, "carrier");
+
+                        // Dispatch action to toggle modal display
+                        dispatch(toggleModalDisplay(true, "QUOTE_MODAL"));
+
+                        // Stop the loading once modal is open
+                        setTimeout(() => {
+                            setQuoteLoaderId(null); // Reset QuoteLoaderId to stop the spinner
+                        }, 1000);
+                    }}
+                >
+                    Carriers
+                </Button>
+
                     // </div>
                 )}
                 {/* <div className="setting_btn"> */}
@@ -214,8 +217,14 @@ function Providers() {
                     variant="plain"
                     size="large"
                     primary
+                    loading={
+                        QuoteloaderId === provider.slug &&
+                        carrierDetails.action === "quote"
+                    }
                     onClick={() => {
+                        setQuoteLoaderId(provider.slug);
                         setQuoteComponent(null);
+
 
                         setCarrierDetails((prevState) => ({
                             ...prevState,
@@ -223,30 +232,36 @@ function Providers() {
                             slug: provider.slug,
                             action: "quote",
                         }));
+
+
                         loadQuoteComponent(
                             provider.uuid,
                             provider.slug,
                             "quote"
                         );
 
+
                         dispatch(toggleModalDisplay(true, "QUOTE_MODAL"));
+
+
+                        setTimeout(() => {
+                            setQuoteLoaderId(null);
+                        }, 1000);
                     }}
-                    loading={
-                        quoteComponent === null &&
-                        loaderId === provider.slug &&
-                        alertMessageType === "loading"
-                    }
                 >
                     Quote settings
                 </Button>
+
                 {/* </div> */}
                 {/* <div className="setting_btn"> */}
+
                 <Button
                     variant="plain"
                     size="slim"
                     key={provider.nickname}
+                    loading={loaderId === provider.slug}
                     onClick={() => {
-                        setLoaderId("edit");
+                        setLoaderId(provider.slug);
                         loadComponent(provider.slug, "edit");
 
                         dispatch(getProviderConnectionSettings(provider.uuid));
@@ -259,10 +274,16 @@ function Providers() {
                             },
                         });
                         dispatch(toggleModalDisplay(true, "PROVIDER_MODAL"));
+
+
+                        setTimeout(() => {
+                            setLoaderId("");
+                        }, 1000);
                     }}
                 >
                     Connection settings
                 </Button>
+
                 {/* </div> */}
 
                 {/* <InlineStack> */}
@@ -367,16 +388,16 @@ function Providers() {
                         <Text variant="bodyMd">
                             Add one from the list of available providers below.
                         </Text> */}
-<div style={{height:"310px"}}>
-                        <EmptyState
-                            heading="No providers installed"
-                            image="https://cdn.shopify.com/s/files/1/0262/4071/2726/files/emptystate-files.png"
-                        >
-                            <p>
-                                Add one from the list of available providers
-                                below.
-                            </p>
-                        </EmptyState>
+                        <div style={{ height: "310px" }}>
+                            <EmptyState
+                                heading="No providers installed"
+                                image="https://cdn.shopify.com/s/files/1/0262/4071/2726/files/emptystate-files.png"
+                            >
+                                <p>
+                                    Add one from the list of available providers
+                                    below.
+                                </p>
+                            </EmptyState>
                         </div>
                     </BlockStack>
                 ) : (

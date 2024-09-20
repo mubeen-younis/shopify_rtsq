@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Form, FormLayout, Modal, Loading } from "@shopify/polaris";
+import { Form, FormLayout, Modal, Spinner, Loading } from "@shopify/polaris";
 
 import RatingMethod from "../components/RatingMethod";
 import HandlingUnit from "../components/HandlingUnit";
@@ -294,11 +294,16 @@ function Settings(props) {
                             </FormLayout>
                         </Form>
                     </>
-                ) : (
-                    <PageSkeleton>
-                        <Loading />
-                        </PageSkeleton>
+                ) :  (
+                    <div className="spinner">
+                        <Spinner />
+                    </div>
                 )
+                // (
+                //     <PageSkeleton>
+                //         <Loading />
+                //         </PageSkeleton>
+                // )
 
                 }
             </Modal.Section>
