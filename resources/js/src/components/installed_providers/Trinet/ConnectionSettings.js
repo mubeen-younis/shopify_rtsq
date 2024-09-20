@@ -216,18 +216,19 @@ function ConnectionSettinngs() {
 		</Fragment>
         </Modal.Section>
         </ModalComponent>
-	) : (
-        <PageSkeleton>
-            <Loading />
-            </PageSkeleton>
-    );
-
-
+	) :
     // (
-	// 	<div className="spinner">
-	// 		<Spinner />
-	// 	</div>
-	// )
+    //     <PageSkeleton>
+    //         <Loading />
+    //         </PageSkeleton>
+    // );
+
+
+    (
+		<div className="spinner">
+			<Spinner />
+		</div>
+	)
 }
 
 const btnStyles = {
