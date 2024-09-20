@@ -184,6 +184,7 @@ class PalletPackaging
             }
         }
         
+
         return $items;
     }
 
@@ -282,10 +283,10 @@ class PalletPackaging
 
             foreach ($items as $key => $lineItem) {
 
-//                if (isset($lineItem['pallet_item_ship_as']) &&
-//                    ($lineItem['pallet_item_ship_as'] == 2 || $lineItem['pallet_item_ship_as'] == 1)) {
-//                    continue;
-//                }
+                if (isset($lineItem['pallet_item_ship_as']) &&
+                    ($lineItem['pallet_item_ship_as'] == 2 || $lineItem['pallet_item_ship_as'] == 1)) {
+                    continue;
+                }
 
                 if (in_array($key, $skipKeys)) {
                     continue;
