@@ -61,8 +61,9 @@ export function DisplayShopifyLocations({ title, data, editShopifyLocation }) {
                                     id={id}
                                     key={id}
                                 >
-                                    <InlineStack blockAlign="center">
-                                        <InlineStack>
+                                    <div style={{marginTop:"6px"}}>
+                                    <InlineStack blockAlign="center" align="space-between">
+                                        <InlineStack gap="400">
                                             <Text variant="headingMd" as="h2">
                                                 {nickname}
                                             </Text>
@@ -87,6 +88,7 @@ export function DisplayShopifyLocations({ title, data, editShopifyLocation }) {
                                             </Button>
                                         </InlineStack>
                                     </InlineStack>
+                                    </div>
                                 </ResourceList.Item>
                             );
                         }}
