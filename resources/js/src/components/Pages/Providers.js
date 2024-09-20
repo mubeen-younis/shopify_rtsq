@@ -1,11 +1,8 @@
-import { memo, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
     Button,
-    Filters,
-    Loading,
     Page,
-    ResourceList,
     Spinner,
     EmptyState,
     InlineStack,
@@ -26,8 +23,7 @@ import {
     getProviders,
     updateInstalledProviderStatus,
 } from "../../Actions/Providers";
-import PageSkeleton from "../PageSkeleton";
-import { disambiguateLabel, isEmpty } from "../../utils/helper";
+
 import axios from "../../index";
 import { providerComponent } from "../../utils/ProviderComponent";
 import { useAppBridge } from "@shopify/app-bridge-react";
@@ -96,7 +92,6 @@ function Providers() {
                     );
 
                     if (!data.error) setComponent(providerComponent(slug));
-                    // shopify.modal.hide("modal1");
 
                     dispatch(
                         dispatchAlert(
@@ -344,6 +339,11 @@ function Providers() {
                                 payload: {},
                             });
                         }}
+                        loading={
+                            component === null &&
+                            loaderId === slug &&
+                            alertMessageType === "loading"
+                        }
                     >
                         Add account
                     </Button>
@@ -359,10 +359,6 @@ function Providers() {
             </Text>
             ,
             <Card>
-
-
-
-
                 {selectedInstalledProviders.length === 0 ? (
                     <BlockStack inlineAlign="center" align="center" gap={400}>
                         {/* <Text variant="headingLg" as="h5">
@@ -373,17 +369,16 @@ function Providers() {
                         </Text> */}
 
                         <EmptyState
-        heading="No provider installed"
-        image="https://cdn.shopify.com/s/files/1/0262/4071/2726/files/emptystate-files.png"
-      >
-        <p>Add one from the list of available providers below.</p>
-      </EmptyState>
-
-                        </BlockStack>
+                            heading="No provider installed"
+                            image="https://cdn.shopify.com/s/files/1/0262/4071/2726/files/emptystate-files.png"
+                        >
+                            <p>
+                                Add one from the list of available providers
+                                below.
+                            </p>
+                        </EmptyState>
+                    </BlockStack>
                 ) : (
-
-
-
                     <IndexTable
                         resourceName={{
                             singular: "provider",
@@ -395,7 +390,14 @@ function Providers() {
                             { title: "Provider image" },
                             { title: "Nickname" },
 
-                            { title: <InlineStack align="center"> Actions </InlineStack>},
+                            {
+                                title: (
+                                    <InlineStack align="center">
+                                        {" "}
+                                        Actions{" "}
+                                    </InlineStack>
+                                ),
+                            },
                         ]}
                     >
                         {rows.map((provider, index) => (
@@ -426,9 +428,7 @@ function Providers() {
                 </Text>
 
                 <Card>
-
-
-                <div style={{ margin: "10px" }}>
+                    <div style={{ margin: "10px" }}>
                         <TextField
                             placeholder="Search providers"
                             type="search"
@@ -452,7 +452,6 @@ function Providers() {
                         />
                     </div>
 
-
                     <IndexTable
                         resourceName={resourceName}
                         selectable={false}
@@ -474,7 +473,6 @@ function Providers() {
                 </Card>
             </BlockStack>
             <div className="mb-5"></div>
-
             {(component !== null || loaderId === "edit") &&
                 modal.open &&
                 modal.type === "PROVIDER_MODAL" &&
@@ -485,7 +483,6 @@ function Providers() {
                         <Spinner />
                     </div>
                 ))}
-
             {quoteComponent !== null &&
                 modal.open &&
                 modal.type === "QUOTE_MODAL" &&
