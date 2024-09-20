@@ -184,10 +184,10 @@ function Providers() {
                         QuoteloaderId === provider.slug && carrierDetails.action === "carrier"
                     }
                     onClick={() => {
-                        setQuoteLoaderId(provider.slug); // Set loaderId to the current provider's slug
-                        setQuoteComponent(null); // Reset the quote component
+                        setQuoteLoaderId(provider.slug);
+                        setQuoteComponent(null);
 
-                        // Update carrier details and set action to "carrier"
+
                         setCarrierDetails((prevState) => ({
                             ...prevState,
                             id: provider.uuid,
@@ -195,15 +195,15 @@ function Providers() {
                             action: "carrier",
                         }));
 
-                        // Load the quote component for the selected provider
+
                         loadQuoteComponent(provider.uuid, provider.slug, "carrier");
 
-                        // Dispatch action to toggle modal display
+
                         dispatch(toggleModalDisplay(true, "QUOTE_MODAL"));
 
-                        // Stop the loading once modal is open
+
                         setTimeout(() => {
-                            setQuoteLoaderId(null); // Reset QuoteLoaderId to stop the spinner
+                            setQuoteLoaderId(null);
                         }, 1000);
                     }}
                 >
