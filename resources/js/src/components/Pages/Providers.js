@@ -369,7 +369,7 @@ function Providers() {
                         </Text> */}
 <div style={{height:"310px"}}>
                         <EmptyState
-                            heading="No provider installed"
+                            heading="No providers installed"
                             image="https://cdn.shopify.com/s/files/1/0262/4071/2726/files/emptystate-files.png"
                         >
                             <p>
