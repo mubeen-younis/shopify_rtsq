@@ -177,38 +177,39 @@ function Providers() {
                 {carrierSlugsValues.includes(provider.slug) && (
                     // <div className="setting_btn">
                     <Button
-                    variant="plain"
-                    size="large"
-                    primary
-                    loading={
-                        QuoteloaderId === provider.slug && carrierDetails.action === "carrier"
-                    }
-                    onClick={() => {
-                        setQuoteLoaderId(provider.slug);
-                        setQuoteComponent(null);
+                        variant="plain"
+                        size="large"
+                        primary
+                        loading={
+                            QuoteloaderId === provider.slug &&
+                            carrierDetails.action === "carrier"
+                        }
+                        onClick={() => {
+                            setQuoteLoaderId(provider.slug);
+                            setQuoteComponent(null);
 
+                            setCarrierDetails((prevState) => ({
+                                ...prevState,
+                                id: provider.uuid,
+                                slug: provider.slug,
+                                action: "carrier",
+                            }));
 
-                        setCarrierDetails((prevState) => ({
-                            ...prevState,
-                            id: provider.uuid,
-                            slug: provider.slug,
-                            action: "carrier",
-                        }));
+                            loadQuoteComponent(
+                                provider.uuid,
+                                provider.slug,
+                                "carrier"
+                            );
 
+                            dispatch(toggleModalDisplay(true, "QUOTE_MODAL"));
 
-                        loadQuoteComponent(provider.uuid, provider.slug, "carrier");
-
-
-                        dispatch(toggleModalDisplay(true, "QUOTE_MODAL"));
-
-
-                        setTimeout(() => {
-                            setQuoteLoaderId(null);
-                        }, 1000);
-                    }}
-                >
-                    Carriers
-                </Button>
+                            setTimeout(() => {
+                                setQuoteLoaderId(null);
+                            }, 1000);
+                        }}
+                    >
+                        Carriers
+                    </Button>
 
                     // </div>
                 )}
@@ -225,7 +226,6 @@ function Providers() {
                         setQuoteLoaderId(provider.slug);
                         setQuoteComponent(null);
 
-
                         setCarrierDetails((prevState) => ({
                             ...prevState,
                             id: provider.uuid,
@@ -233,16 +233,13 @@ function Providers() {
                             action: "quote",
                         }));
 
-
                         loadQuoteComponent(
                             provider.uuid,
                             provider.slug,
                             "quote"
                         );
 
-
                         dispatch(toggleModalDisplay(true, "QUOTE_MODAL"));
-
 
                         setTimeout(() => {
                             setQuoteLoaderId(null);
@@ -259,7 +256,7 @@ function Providers() {
                     variant="plain"
                     size="slim"
                     key={provider.nickname}
-                    loading={loaderId === provider.slug}
+                    // loading={loaderId === provider.slug}
                     onClick={() => {
                         setLoaderId(provider.slug);
                         loadComponent(provider.slug, "edit");
@@ -274,7 +271,6 @@ function Providers() {
                             },
                         });
                         dispatch(toggleModalDisplay(true, "PROVIDER_MODAL"));
-
 
                         setTimeout(() => {
                             setLoaderId("");
