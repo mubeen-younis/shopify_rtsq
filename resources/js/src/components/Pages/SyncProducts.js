@@ -3,7 +3,6 @@ import { useDispatch, useSelector } from "react-redux";
 import {
     Button,
     Card,
-    Loading,
     Page,
     InlineStack,
     TextField,
@@ -13,6 +12,7 @@ import {
 import { dispatchAlert } from "../../Actions/Locations";
 import { getStoreOwnerInfo, syncProducts } from "../../Actions/Actions";
 import PageSkeleton from "../../components/PageSkeleton";
+import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
 
 const SyncProducts = () => {
     const [notificationEmail, setNotificationEmail] = useState(""),
@@ -101,10 +101,6 @@ const SyncProducts = () => {
                                 Sync products
                             </Button>
                         </InlineStack>
-
-
-
-
                     </Fragment>
                 ) : (
                     <Text variant="headingLg" as="p" fontWeight="semibold">
@@ -115,7 +111,7 @@ const SyncProducts = () => {
         </Page>
     ) : (
         <PageSkeleton>
-            <Loading />
+            <AppBridgeLoaderComponent />
         </PageSkeleton>
     );
 };

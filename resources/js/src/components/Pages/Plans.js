@@ -1,9 +1,10 @@
 import { useEffect, useCallback, memo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Page, List, Card, Button, Loading, Text } from "@shopify/polaris";
+import { Page, List, Card, Button, Text } from "@shopify/polaris";
 import { getPlans, chargePlan } from "../../Actions/Actions";
 import PageSkeleton from "../../components/PageSkeleton";
 import "@shopify/polaris/build/esm/styles.css";
+import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
 
 function Plans() {
     const { plans, shopOrigin, host, activePlan, alertMessageType } =
@@ -77,7 +78,7 @@ function Plans() {
         </Page>
     ) : (
         <PageSkeleton>
-            <Loading />
+            <AppBridgeLoaderComponent />
         </PageSkeleton>
     );
 }

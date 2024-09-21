@@ -9,12 +9,11 @@ import {
     BlockStack,
     Button,
     DataTable,
-    Loading,
     Page,
     RadioButton,
     Text,
 } from "@shopify/polaris";
-import '../Pages/pages.css';
+import "../Pages/pages.css";
 import { dispatchAlert, toggleModalDisplay } from "./../../Actions/Locations";
 import { useDispatch, useSelector } from "react-redux";
 import AddBox from "./../../components/BoxSizing/AddBox";
@@ -26,6 +25,7 @@ import {
 } from "./../../Actions/BoxSizing";
 import PageSkeleton from "./../../components/PageSkeleton";
 import axios from "../../index";
+import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
 
 const rowTypes = [
     "text",
@@ -307,9 +307,7 @@ const BoxSizing = () => {
     );
 
     return boxSizeSettings && boxSizeBoxes ? (
-        <Page
-        title="Box Sizes"
-        >
+        <Page title="Box Sizes">
             <BlockStack gap={400}>
                 <Card>
                     <FormLayout>
@@ -396,9 +394,7 @@ const BoxSizing = () => {
                                 </BlockStack>
                             </BlockStack>
 
-                            <div
-                                className="ms-5 box_sizes"
-                                >
+                            <div className="ms-5 box_sizes">
                                 <BlockStack
                                     blockAlign="start"
                                     align="start"
@@ -455,7 +451,6 @@ const BoxSizing = () => {
                                 <InlineStack>Optimization mode</InlineStack>
                             </InlineStack>
                         </div>
-
 
                         <InlineStack
                             distribution="leading"
@@ -715,7 +710,7 @@ const BoxSizing = () => {
         </Page>
     ) : (
         <PageSkeleton>
-            <Loading />
+            <AppBridgeLoaderComponent />
         </PageSkeleton>
     );
 };

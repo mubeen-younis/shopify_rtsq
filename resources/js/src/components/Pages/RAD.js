@@ -5,7 +5,6 @@ import "./pages.css";
 import {
     Button,
     Checkbox,
-    Loading,
     Page,
     RadioButton,
     InlineStack,
@@ -16,6 +15,7 @@ import { getRADSettings, saveRADSettings } from "../../Actions/RAD";
 import PageSkeleton from "../../components/PageSkeleton";
 import lodash from "lodash";
 import { isObjectAndNotEmpty } from "../../utils/helper";
+import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
 
 const initialState = {
     always_include_residential_pickup: false,
@@ -80,123 +80,106 @@ const RAD = () => {
 
     return radSettings ? (
         <Page title="Address Type Settings">
-
-                <Card>
-                    <br />
-                    <Checkbox
-                        label="Always quote residential delivery"
-                        checked={
-                            settingsState.always_quote_residential_delivery
-                        }
-                        onChange={(e) => {
-                            handleChange(
-                                e,
-                                "always_quote_residential_delivery"
-                            );
-                            handleChange(
-                                false,
-                                "residential_delivery_auto_detect"
-                            );
+            <Card>
+                <br />
+                <Checkbox
+                    label="Always quote residential delivery"
+                    checked={settingsState.always_quote_residential_delivery}
+                    onChange={(e) => {
+                        handleChange(e, "always_quote_residential_delivery");
+                        handleChange(false, "residential_delivery_auto_detect");
+                        handleChange(null, "unconfirmed_address_type");
+                    }}
+                />{" "}
+                <br />
+                <Checkbox
+                    label="Do not return rate if the shipping address appears to be a post office box"
+                    checked={settingsState.return_rates_if_post_office_address}
+                    onChange={(e) => {
+                        handleChange(e, "return_rates_if_post_office_address");
+                    }}
+                />
+                <br />
+                <Checkbox
+                    label="Automatically detect residential addresses"
+                    checked={settingsState.residential_delivery_auto_detect}
+                    onChange={(e) => {
+                        handleChange(e, "residential_delivery_auto_detect");
+                        handleChange(
+                            false,
+                            "always_quote_residential_delivery"
+                        );
+                        if (e === false)
                             handleChange(null, "unconfirmed_address_type");
-                        }}
-                    />{" "}
-                    <br />
-                    <Checkbox
-                        label="Do not return rate if the shipping address appears to be a post office box"
-                        checked={
-                            settingsState.return_rates_if_post_office_address
-                        }
-                        onChange={(e) => {
-                            handleChange(
-                                e,
-                                "return_rates_if_post_office_address"
-                            );
-                        }}
-                    />
-                    <br />
-                    <Checkbox
-                        label="Automatically detect residential addresses"
-                        checked={settingsState.residential_delivery_auto_detect}
-                        onChange={(e) => {
-                            handleChange(e, "residential_delivery_auto_detect");
-                            handleChange(
-                                false,
-                                "always_quote_residential_delivery"
-                            );
-                            if (e === false)
-                                handleChange(null, "unconfirmed_address_type");
-                            else handleChange(1, "unconfirmed_address_type");
-                        }}
-                    />
-                    <AnimateHeight
-                        height={
-                            settingsState.residential_delivery_auto_detect
-                                ? "auto"
-                                : 0
-                        }
-                    >
-                        <div className="rad_div">
-                            <InlineStack distribution="">
-                                <InlineStack distribution="equalSpacing">
-                                    <InlineStack>
-                                        <span>
-                                            Default unconfirmed address types
-                                            to:
-                                        </span>
-                                    </InlineStack>
-
-                                    <div className="rad_sub_div">
-                                        <InlineStack gap={100}>
-                                            <RadioButton
-                                                label="Residential"
-                                                checked={
-                                                    settingsState.unconfirmed_address_type ===
-                                                    1
-                                                }
-                                                onChange={() =>
-                                                    setSettingsState({
-                                                        ...settingsState,
-                                                        unconfirmed_address_type: 1,
-                                                    })
-                                                }
-                                            />
-                                            <br />
-                                            <RadioButton
-                                                label="Commercial"
-                                                checked={
-                                                    settingsState.unconfirmed_address_type ===
-                                                    2
-                                                }
-                                                onChange={() =>
-                                                    setSettingsState({
-                                                        ...settingsState,
-                                                        unconfirmed_address_type: 2,
-                                                    })
-                                                }
-                                            />
-                                        </InlineStack>
-                                    </div>
+                        else handleChange(1, "unconfirmed_address_type");
+                    }}
+                />
+                <AnimateHeight
+                    height={
+                        settingsState.residential_delivery_auto_detect
+                            ? "auto"
+                            : 0
+                    }
+                >
+                    <div className="rad_div">
+                        <InlineStack distribution="">
+                            <InlineStack distribution="equalSpacing">
+                                <InlineStack>
+                                    <span>
+                                        Default unconfirmed address types to:
+                                    </span>
                                 </InlineStack>
+
+                                <div className="rad_sub_div">
+                                    <InlineStack gap={100}>
+                                        <RadioButton
+                                            label="Residential"
+                                            checked={
+                                                settingsState.unconfirmed_address_type ===
+                                                1
+                                            }
+                                            onChange={() =>
+                                                setSettingsState({
+                                                    ...settingsState,
+                                                    unconfirmed_address_type: 1,
+                                                })
+                                            }
+                                        />
+                                        <br />
+                                        <RadioButton
+                                            label="Commercial"
+                                            checked={
+                                                settingsState.unconfirmed_address_type ===
+                                                2
+                                            }
+                                            onChange={() =>
+                                                setSettingsState({
+                                                    ...settingsState,
+                                                    unconfirmed_address_type: 2,
+                                                })
+                                            }
+                                        />
+                                    </InlineStack>
+                                </div>
                             </InlineStack>
-                        </div>
-                    </AnimateHeight>
-                    <InlineStack align="end">
-                        <Button
-                            variant="primary"
-                            onClick={handleSubmit}
-                            loading={alertMessageType === "loading"}
-                            disabled={isButtonDisabled}
-
-                        >
-                            Save
-                        </Button>
-                    </InlineStack>
-                </Card>
-
+                        </InlineStack>
+                    </div>
+                </AnimateHeight>
+                <InlineStack align="end">
+                    <Button
+                        variant="primary"
+                        onClick={handleSubmit}
+                        loading={alertMessageType === "loading"}
+                        disabled={isButtonDisabled}
+                    >
+                        Save
+                    </Button>
+                </InlineStack>
+            </Card>
         </Page>
     ) : (
         <PageSkeleton>
-            <Loading />
+            <AppBridgeLoaderComponent />
         </PageSkeleton>
     );
 };

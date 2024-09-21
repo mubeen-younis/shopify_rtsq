@@ -1,7 +1,7 @@
 // Packages
 import { Fragment, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Frame, Loading } from "@shopify/polaris";
+import { Frame } from "@shopify/polaris";
 import qs from "query-string";
 
 // Action Listeners
@@ -23,7 +23,7 @@ import Alert from "./components/Toast";
 import { dispatchAlert } from "./Actions/Locations";
 import CarrierServiceAlert from "./components/CarrierServiceAlert";
 import CSVDownloadBanner from "./components/CSVDownloadBanner";
-import { useHistory } from "react-router-dom/cjs/react-router-dom";
+import AppBridgeLoaderComponent from "./utils/AppBridgeLoaderComponent";
 
 function App() {
     const {
@@ -99,7 +99,7 @@ function App() {
         return (
             <Fragment>
                 <Frame>
-                    <Loading />
+                    <AppBridgeLoaderComponent />
                 </Frame>
             </Fragment>
         );

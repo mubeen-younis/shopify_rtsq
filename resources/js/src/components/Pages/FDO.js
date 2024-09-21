@@ -4,7 +4,6 @@ import {
     Button,
     Card,
     List,
-    Loading,
     Page,
     InlineStack,
     TextField,
@@ -18,6 +17,7 @@ import { connectFdo } from "../../Actions/Actions";
 import PageSkeleton from "../../components/PageSkeleton";
 import ModalWrapper from "./../../utils/ModalComponent";
 import instance from "../../index";
+import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
 
 const FDO = () => {
     const [fdoConnectivityState, setFdoConnectivityState] = useState(null),
@@ -123,188 +123,167 @@ const FDO = () => {
 
     return fdoConnectivityState !== null ? (
         <Page title="Connect to FreightDesk Online">
-
-                <Card>
-                    <p>
-                        FreightDesk Online{" "}
-                        <a
-                            href="https://freightdesk.online/"
-                            target="_blank"
-                            rel="noreferrer"
-                        >
-                            (freightdesk.online)
-                        </a>{" "}
-                        is a cloud-based, multi-carrier shipping platform that
-                        allows its users to create and manage postal, parcel,
-                        and LTL freight shipments. Connect your store to
-                        FreightDesk Online and virtually eliminate the need for
-                        data entry when shipping orders.{" "}
-                        <a
-                            href="https://freightdesk.online/"
-                            target="_blank"
-                            rel="noreferrer"
-                        >
-                            (Learn more)
-                        </a>
-                    </p>
-
-                    <p
-                    className="para_1"
+            <Card>
+                <p>
+                    FreightDesk Online{" "}
+                    <a
+                        href="https://freightdesk.online/"
+                        target="_blank"
+                        rel="noreferrer"
                     >
-                        <strong>Note!</strong> To establish a connection, you
-                        must have a FreightDesk Online account. If you don’t
-                        have one, click{" "}
-                        <a
-                            href="https://freightdesk.online/register?trial=true"
-                            target="_blank"
-                            rel="noreferrer"
-                        >
-                            here
-                        </a>{" "}
-                        to register
-                    </p>
-
-                    <br />
-
-                    <ModalWrapper
-                        title="Disconnect account"
-                        open={modal.open && modal.type === "FDO_DISCONNECT"}
-                        primaryAction={{
-                            content: "Disconnect",
-                            onAction: () => dispatch(disconnectAccount()),
-                            loading: alertMessageType === "loading",
-                            destructive: true,
-                        }}
-                        secondaryActions={[
-                            {
-                                content: "Cancel",
-                                onAction: () =>
-                                    dispatch(toggleModalDisplay(false, "")),
-                            },
-                        ]}
-                        type="FDO_DISCONNECT"
+                        (freightdesk.online)
+                    </a>{" "}
+                    is a cloud-based, multi-carrier shipping platform that
+                    allows its users to create and manage postal, parcel, and
+                    LTL freight shipments. Connect your store to FreightDesk
+                    Online and virtually eliminate the need for data entry when
+                    shipping orders.{" "}
+                    <a
+                        href="https://freightdesk.online/"
+                        target="_blank"
+                        rel="noreferrer"
                     >
-                        <Modal.Section>
-                            <p
-                            className="para_2"
-                            >
-                                Are you sure that you want to disconnect
-                                account?
-                            </p>
-                        </Modal.Section>
-                    </ModalWrapper>
+                        (Learn more)
+                    </a>
+                </p>
 
-                    {fdoConnectivityState !== null &&
-                    fdoConnectivityState?.connected ? (
-                        <InlineStack
-                            distribution="center"
-                            alignment="center"
-                            spacing="extraLoose"
-                            vertical
+                <p className="para_1">
+                    <strong>Note!</strong> To establish a connection, you must
+                    have a FreightDesk Online account. If you don’t have one,
+                    click{" "}
+                    <a
+                        href="https://freightdesk.online/register?trial=true"
+                        target="_blank"
+                        rel="noreferrer"
+                    >
+                        here
+                    </a>{" "}
+                    to register
+                </p>
+
+                <br />
+
+                <ModalWrapper
+                    title="Disconnect account"
+                    open={modal.open && modal.type === "FDO_DISCONNECT"}
+                    primaryAction={{
+                        content: "Disconnect",
+                        onAction: () => dispatch(disconnectAccount()),
+                        loading: alertMessageType === "loading",
+                        destructive: true,
+                    }}
+                    secondaryActions={[
+                        {
+                            content: "Cancel",
+                            onAction: () =>
+                                dispatch(toggleModalDisplay(false, "")),
+                        },
+                    ]}
+                    type="FDO_DISCONNECT"
+                >
+                    <Modal.Section>
+                        <p className="para_2">
+                            Are you sure that you want to disconnect account?
+                        </p>
+                    </Modal.Section>
+                </ModalWrapper>
+
+                {fdoConnectivityState !== null &&
+                fdoConnectivityState?.connected ? (
+                    <InlineStack
+                        distribution="center"
+                        alignment="center"
+                        spacing="extraLoose"
+                        vertical
+                    >
+                        <p>
+                            Connected to FreightDesk Online using FreightDesk
+                            Online Account ID{" "}
+                            {fdoConnectivityState?.company_id || " "}{" "}
+                            <a
+                                href="https://support.eniture.com/what-is-my-freightdesk-online-id"
+                                rel="noreferrer"
+                                target="_blank"
+                            >
+                                [ ? ]
+                            </a>
+                        </p>
+                        <Button
+                            variant="primary"
+                            tone="critical"
+                            onClick={() =>
+                                dispatch(
+                                    toggleModalDisplay(true, "FDO_DISCONNECT")
+                                )
+                            }
                         >
-                            <p>
-                                Connected to FreightDesk Online using
-                                FreightDesk Online Account ID{" "}
-                                {fdoConnectivityState?.company_id || " "}{" "}
-                                <a
-                                    href="https://support.eniture.com/what-is-my-freightdesk-online-id"
-                                    rel="noreferrer"
-                                    target="_blank"
-                                >
-                                    [ ? ]
-                                </a>
-                            </p>
-                            <Button
-                                variant="primary"
-                                tone="critical"
-                                onClick={() =>
-                                    dispatch(
-                                        toggleModalDisplay(
-                                            true,
-                                            "FDO_DISCONNECT"
-                                        )
-                                    )
-                                }
-                            >
-                                {" "}
-                                Disconnect
-                            </Button>
-                        </InlineStack>
-                    ) : (
-                        <Fragment>
-                            <InlineStack
-                                blockAlign="center"
-                                gap={300}
-                            >
-                                <InlineStack >
-                                    <label htmlFor="fdo_input">
-                                        FreightDesk Online ID{" "}
-                                        <a
-                                            href="https://support.eniture.com/what-is-my-freightdesk-online-id"
-                                            target="_blank"
-                                            rel="noreferrer"
-                                        >
-                                            [ ? ]
-                                        </a>{" "}
-                                        <span className="span_1"
-                                        >*</span>
-                                    </label>
-                                </InlineStack>
-
-                                <InlineStack fill>
-                                    <FormLayout>
-                                        <TextField
-                                            value={companyId}
-                                            onChange={(e) => setCompanyId(e)}
-                                            autoComplete="off"
-                                        />
-                                    </FormLayout>
-                                </InlineStack>
-
-                                <Button
-                                    variant="primary"
-                                    size="large"
-                                    loading={
-                                        alertMessageType === "loading" &&
-                                        loaderId === "fdo_con"
-                                    }
-                                    onClick={handleSubmit}
-                                    disabled={!companyId.length}
-                                >
-                                    Connect
-                                </Button>
-
+                            {" "}
+                            Disconnect
+                        </Button>
+                    </InlineStack>
+                ) : (
+                    <Fragment>
+                        <InlineStack blockAlign="center" gap={300}>
+                            <InlineStack>
+                                <label htmlFor="fdo_input">
+                                    FreightDesk Online ID{" "}
+                                    <a
+                                        href="https://support.eniture.com/what-is-my-freightdesk-online-id"
+                                        target="_blank"
+                                        rel="noreferrer"
+                                    >
+                                        [ ? ]
+                                    </a>{" "}
+                                    <span className="span_1">*</span>
+                                </label>
                             </InlineStack>
 
+                            <InlineStack fill>
+                                <FormLayout>
+                                    <TextField
+                                        value={companyId}
+                                        onChange={(e) => setCompanyId(e)}
+                                        autoComplete="off"
+                                    />
+                                </FormLayout>
+                            </InlineStack>
 
-                            <br />
-                            <BlockStack>
+                            <Button
+                                variant="primary"
+                                size="large"
+                                loading={
+                                    alertMessageType === "loading" &&
+                                    loaderId === "fdo_con"
+                                }
+                                onClick={handleSubmit}
+                                disabled={!companyId.length}
+                            >
+                                Connect
+                            </Button>
+                        </InlineStack>
 
-                                    <p>
-                                        While connecting, Shopify may prompt you
-                                        to authorize access to:
-                                    </p>
+                        <br />
+                        <BlockStack>
+                            <p>
+                                While connecting, Shopify may prompt you to
+                                authorize access to:
+                            </p>
 
-                                    <List type="bullet">
-                                        <List.Item>
-                                            View Shopify account data
-                                        </List.Item>
-                                        <List.Item>Manage orders</List.Item>
-                                        <List.Item>
-                                            Manage your Online Store
-                                        </List.Item>
-                                        <List.Item>View other data</List.Item>
-                                    </List>
-                                {/* </div> */}
-                            </BlockStack>
-                        </Fragment>
-                    )}
-                </Card>
-
+                            <List type="bullet">
+                                <List.Item>View Shopify account data</List.Item>
+                                <List.Item>Manage orders</List.Item>
+                                <List.Item>Manage your Online Store</List.Item>
+                                <List.Item>View other data</List.Item>
+                            </List>
+                            {/* </div> */}
+                        </BlockStack>
+                    </Fragment>
+                )}
+            </Card>
         </Page>
     ) : (
         <PageSkeleton>
-            <Loading />
+            <AppBridgeLoaderComponent />
         </PageSkeleton>
     );
 };

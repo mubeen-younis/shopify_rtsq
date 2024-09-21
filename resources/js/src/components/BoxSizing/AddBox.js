@@ -6,7 +6,6 @@ import {
     FormLayout,
     Select,
     Modal,
-    Loading,
     Form,
 } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "./../../Actions/Locations";
@@ -20,6 +19,7 @@ import STATES from "./../../Constants/states";
 import PageSkeleton from "./../../components/PageSkeleton";
 import { nonNegaiveValue } from "./../../utils/helper";
 import { INTEGER_LENGTH_REGEX } from "../../Constants/constants";
+import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
 
 const AddBox = ({ boxState, setBoxState }) => {
     const { modal, alertMessageType, shopOrigin } = useSelector(
@@ -391,7 +391,7 @@ const AddBox = ({ boxState, setBoxState }) => {
                             </Form>
                         ) : (
                             <PageSkeleton small={true}>
-                                <Loading />
+                                <AppBridgeLoaderComponent />
                             </PageSkeleton>
                         )}
                     </Modal.Section>
@@ -579,7 +579,7 @@ const AddBox = ({ boxState, setBoxState }) => {
                             </Form>
                         ) : (
                             <PageSkeleton small={true}>
-                                <Loading />
+                                <AppBridgeLoaderComponent />
                             </PageSkeleton>
                         )}
                     </Modal.Section>

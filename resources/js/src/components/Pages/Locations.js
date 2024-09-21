@@ -17,6 +17,7 @@ import STATES from "../../Constants/states";
 import instance from "../../index";
 import { DisplayShopifyLocations } from "../DisplayShopifyLocations";
 import LocationFormShopify from "../LocationFormShopify";
+import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
 
 const Locations = () => {
     const [locationDetail, setLocationDetail] = useState(STATES.locations);
@@ -523,7 +524,8 @@ const Locations = () => {
         </Page>
     ) : (
         <PageSkeleton>
-            <Loading />
+            {/* <Loading /> */}
+            <AppBridgeLoaderComponent />
         </PageSkeleton>
     );
 };

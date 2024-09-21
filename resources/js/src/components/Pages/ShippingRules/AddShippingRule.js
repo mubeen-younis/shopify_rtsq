@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { FormLayout, Modal, Loading, Form } from "@shopify/polaris";
+import { FormLayout, Modal, Form } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "../../../Actions/Locations";
 import ModalWrapper from "../../../utils/ModalComponent";
 import PageSkeleton from "../../../components/PageSkeleton";
@@ -12,6 +12,7 @@ import ApplyToChoiceList from "./ChoiceList";
 import Available from "./Available";
 import RuleNameAndType from "./RuleNameAndType";
 import LargeCartSettings from "./LargeCartSetting";
+import AppBridgeLoaderComponent from "../../../utils/AppBridgeLoaderComponent";
 
 const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
     const { modal, alertMessageType, shopOrigin } = useSelector(
@@ -312,7 +313,7 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                         </Form>
                     ) : (
                         <PageSkeleton small={true}>
-                            <Loading />
+                            <AppBridgeLoaderComponent />
                         </PageSkeleton>
                     )}
                 </Modal.Section>

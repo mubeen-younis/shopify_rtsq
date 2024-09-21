@@ -8,7 +8,6 @@ import {
     FormLayout,
     Button,
     DataTable,
-    Loading,
     Page,
     Text,
 } from "@shopify/polaris";
@@ -20,6 +19,7 @@ import PageSkeleton from "../../components/PageSkeleton";
 import axios from "../../index";
 import { getPallets, savePalletSettings } from "../../Actions/PalletsAction";
 import AddPallet from "./AddPallet";
+import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
 
 const rowTypes = [
     "text",
@@ -304,9 +304,7 @@ const Pallets = () => {
     );
 
     return palletSettings && pallets ? (
-        <Page
-        title="Pallets"
-        >
+        <Page title="Pallets">
             <BlockStack gap={500}>
                 <Card>
                     <FormLayout>
@@ -341,8 +339,10 @@ const Pallets = () => {
                         <InlineStack gap={400}>
                             <BlockStack gap={100} blockAlign="center">
                                 <InlineStack>
-                                    <Text fontWeight="medium">Capped amount:</Text>
-                                    </InlineStack>
+                                    <Text fontWeight="medium">
+                                        Capped amount:
+                                    </Text>
+                                </InlineStack>
                                 <InlineStack>
                                     <BlockStack alignment="center" gap={100}>
                                         {/* <InlineStack>$</InlineStack> */}
@@ -370,7 +370,11 @@ const Pallets = () => {
                                             />
                                         </InlineStack>
                                         <InlineStack>
-                                            <Text as="span" tone="disabled" color="subdued">
+                                            <Text
+                                                as="span"
+                                                tone="disabled"
+                                                color="subdued"
+                                            >
                                                 Cost:{" "}
                                                 {
                                                     palletSettings?.usage_charge_desc
@@ -380,39 +384,45 @@ const Pallets = () => {
                                     </BlockStack>
                                 </InlineStack>
                             </BlockStack>
-                                <BlockStack gap={100} blockAlign="center">
+                            <BlockStack gap={100} blockAlign="center">
+                                <InlineStack>
+                                    <Text fontWeight="medium">
+                                        Notification email address:
+                                    </Text>
+                                </InlineStack>
+                                <BlockStack blockAlign="center" gap={100}>
                                     <InlineStack>
-                                        <Text fontWeight="medium">Notification email address:</Text>
+                                        <TextField
+                                            type="email"
+                                            label=""
+                                            value={
+                                                state.notification_email_address ||
+                                                ""
+                                            }
+                                            onChange={(val) =>
+                                                handleStateChange(
+                                                    "notification_email_address",
+                                                    val
+                                                )
+                                            }
+                                        />
                                     </InlineStack>
-                                    <BlockStack blockAlign="center" gap={100}>
-                                        <InlineStack>
-                                            <TextField
-                                                type="email"
-                                                label=""
-                                                value={
-                                                    state.notification_email_address ||
-                                                    ""
-                                                }
-                                                onChange={(val) =>
-                                                    handleStateChange(
-                                                        "notification_email_address",
-                                                        val
-                                                    )
-                                                }
-                                            />
-                                        </InlineStack>
-                                        <InlineStack>
-                                            <Text as="span" tone="disabled" color="subdued">
-                                                To notify when{" "}
-                                                {
-                                                    palletSettings?.notify_on_cap_amount_perc_usage
-                                                }
-                                                % of the capped amount has been
-                                                used.
-                                            </Text>
-                                        </InlineStack>
-                                    </BlockStack>
+                                    <InlineStack>
+                                        <Text
+                                            as="span"
+                                            tone="disabled"
+                                            color="subdued"
+                                        >
+                                            To notify when{" "}
+                                            {
+                                                palletSettings?.notify_on_cap_amount_perc_usage
+                                            }
+                                            % of the capped amount has been
+                                            used.
+                                        </Text>
+                                    </InlineStack>
                                 </BlockStack>
+                            </BlockStack>
                             {/* </div> */}
                         </InlineStack>
 
@@ -568,7 +578,7 @@ const Pallets = () => {
         </Page>
     ) : (
         <PageSkeleton>
-            <Loading />
+            <AppBridgeLoaderComponent />
         </PageSkeleton>
     );
 };

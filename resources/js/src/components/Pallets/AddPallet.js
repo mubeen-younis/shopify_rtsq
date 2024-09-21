@@ -5,7 +5,6 @@ import {
     TextField,
     FormLayout,
     Modal,
-    Loading,
     Form,
     Select,
 } from "@shopify/polaris";
@@ -19,6 +18,7 @@ import {
     deletePallet,
 } from "../../Actions/PalletsAction";
 import { nonNegaiveValue } from "../../utils/helper";
+import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
 
 const AddPallet = ({ boxState, setBoxState }) => {
     const { modal, alertMessageType, shopOrigin } = useSelector(
@@ -371,7 +371,7 @@ const AddPallet = ({ boxState, setBoxState }) => {
                             </Form>
                         ) : (
                             <PageSkeleton small={true}>
-                                <Loading />
+                                <AppBridgeLoaderComponent />
                             </PageSkeleton>
                         )}
                     </Modal.Section>
@@ -593,7 +593,7 @@ const AddPallet = ({ boxState, setBoxState }) => {
                             </Form>
                         ) : (
                             <PageSkeleton small={true}>
-                                <Loading />
+                                <AppBridgeLoaderComponent />
                             </PageSkeleton>
                         )}
                     </Modal.Section>

@@ -4,7 +4,6 @@ import {
     FormLayout,
     Button,
     DataTable,
-    Loading,
     Page,
     Modal,
 } from "@shopify/polaris";
@@ -20,6 +19,7 @@ import {
     toggleShippingRulesAvailability,
 } from "../../../Actions/ShippingRulesAction";
 import ModalWrapper from "../../../utils/ModalComponent";
+import AppBridgeLoaderComponent from "../../../utils/AppBridgeLoaderComponent";
 
 const rowTypes = ["text", "numeric", "numeric", "text", "text"];
 
@@ -271,7 +271,7 @@ const ShippingRules = () => {
         </Page>
     ) : (
         <PageSkeleton>
-            <Loading />
+            <AppBridgeLoaderComponent />
         </PageSkeleton>
     );
 };
