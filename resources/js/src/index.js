@@ -30,8 +30,8 @@ const AppLogs = lazy(() => import("./components/Pages/AppLogs"));
 import "@shopify/polaris/build/esm/styles.css";
 import "./styles/App.css";
 import "./styles/bootstrap.css";
-import "./styles/responsive.css";
-import "./styles/index.css";
+// import "./styles/responsive.css";
+// import "./styles/index.css";
 import PageSkeleton from "./components/PageSkeleton";
 import AppBridgeLoaderComponent from "./utils/AppBridgeLoaderComponent";
 
