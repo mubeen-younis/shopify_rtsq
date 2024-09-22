@@ -181,11 +181,11 @@ function Providers() {
                         size="large"
                         primary
                         loading={
-                            QuoteloaderId === provider.slug &&
-                            carrierDetails.action === "carrier"
+                            alertMessageType === "loading" &&
+                            loaderId === "carrier-" + provider.uuid
                         }
                         onClick={() => {
-                            setQuoteLoaderId(provider.slug);
+                            setLoaderId("carrier-" + provider.uuid);
                             setQuoteComponent(null);
 
                             setCarrierDetails((prevState) => ({
@@ -202,10 +202,6 @@ function Providers() {
                             );
 
                             dispatch(toggleModalDisplay(true, "QUOTE_MODAL"));
-
-                            setTimeout(() => {
-                                setQuoteLoaderId(null);
-                            }, 1000);
                         }}
                     >
                         Carriers
@@ -219,11 +215,12 @@ function Providers() {
                     size="large"
                     primary
                     loading={
-                        QuoteloaderId === provider.slug &&
-                        carrierDetails.action === "quote"
+                        alertMessageType === "loading" &&
+                        loaderId === "quote-" + provider.uuid
                     }
                     onClick={() => {
-                        setQuoteLoaderId(provider.slug);
+                        setLoaderId("quote-" + provider.uuid);
+
                         setQuoteComponent(null);
 
                         setCarrierDetails((prevState) => ({
@@ -240,10 +237,6 @@ function Providers() {
                         );
 
                         dispatch(toggleModalDisplay(true, "QUOTE_MODAL"));
-
-                        setTimeout(() => {
-                            setQuoteLoaderId(null);
-                        }, 1000);
                     }}
                 >
                     Quote settings
@@ -256,9 +249,13 @@ function Providers() {
                     variant="plain"
                     size="slim"
                     key={provider.nickname}
-                    // loading={loaderId === provider.slug}
+                    loading={
+                        alertMessageType === "loading" &&
+                        loaderId === "conn-" + provider.uuid
+                    }
                     onClick={() => {
-                        setLoaderId(provider.slug);
+                        setLoaderId("conn-" + provider.uuid);
+
                         loadComponent(provider.slug, "edit");
 
                         dispatch(getProviderConnectionSettings(provider.uuid));
@@ -271,10 +268,6 @@ function Providers() {
                             },
                         });
                         dispatch(toggleModalDisplay(true, "PROVIDER_MODAL"));
-
-                        setTimeout(() => {
-                            setLoaderId("");
-                        }, 1000);
                     }}
                 >
                     Connection settings
