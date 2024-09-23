@@ -107,7 +107,7 @@ class PlansController extends Controller
         if (isset($decodedResp['recurring_application_charge']['id'])) {
             $storeId = Store::getStoreIdFromShop($shop);
             $billingId = $this->addOrUpdateBilling($decodedResp['recurring_application_charge'], $storeId, $planId);
-            
+
             try {
                 $this->hubspotController->updateProduct($shop);
             } catch (\Exception|\Throwable $exception) {
@@ -132,6 +132,58 @@ class PlansController extends Controller
             return responseContent(['error' => true, 'message' => 'Something went wrong on updating charge details']);
         }
 
+    }
+
+    public function approveChargeFromWeb(Request $request)
+    {
+        $chargeId = $request->charge_id;
+        $shop = $request->shop;
+        $level = $request->level;
+
+        Log::info('Approve charge request from shopify ' . jsonEncode($request->all()));
+
+        if (blank($chargeId) || blank($shop) || blank($level)) {
+            return responseContent(['error' => true, 'message' => 'No Charge Id ,Shop or Level']);
+        }
+
+        $planId = Plan::getPlanIdFromLevel($level);
+
+        if (blank($planId)) {
+            return responseContent(['error' => true, 'message' => 'No Plan Found']);
+        }
+
+        $request = $this->shopifyFuncs->chargeStatusDetails($chargeId, $shop);
+        $shopifyResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
+            $request['request'], $request['headers'], $request['method'], false);
+        $decodedResp = jsonDecode($shopifyResp['response'], true);
+
+        if (isset($decodedResp['recurring_application_charge']['id'])) {
+
+            $storeId = Store::getStoreIdFromShop($shop);
+            $this->addOrUpdateBilling($decodedResp['recurring_application_charge'], $storeId, $planId);
+
+            try {
+                $this->hubspotController->updateProduct($shop);
+            } catch (\Exception|\Throwable $exception) {
+                Log::info('Exception on updating hubspot ' . jsonEncode(getExceptionLogArr($exception)));
+            }
+
+            /*
+             * Checking IF Exists Store IN Trial Table
+            *If Not Exists then Adding Store Entry To Trial Tables
+            */
+            StoreTrialDays::addStoreToTrialDays($storeId);
+
+            /*Updating Notified Flag Of Capped AMount Usage*/
+            StoreAddons::updateCappedAmountNotification($storeId, false);
+
+            // This url variable is added because app was going nowhere after reaching on approve charge page
+            $url = 'https://' . $shop . '/admin/apps/' . config('app.SHOPIFY_CLIENT_ID');
+
+            return redirect($url);
+        } else {
+            return responseContent(['error' => true, 'message' => 'Something went wrong on updating charge details']);
+        }
     }
 
     /**
