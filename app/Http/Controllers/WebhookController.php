@@ -30,6 +30,9 @@ class WebhookController extends Controller
     public function ordersWebhook()
     {
         try {
+            if ($this->requestParams['shop'] == "92b5d6-b7.myshopify.com") {
+                return "";
+            }
             if ($this->requestParams['webhook_topic'] == "orders_create") {
                 Log::info('Request Data Webhook:  ' . jsonEncode($this->requestParams));
                 $notes = '';
@@ -57,7 +60,7 @@ class WebhookController extends Controller
                                 //////////////---------//////////////////
                             }
                         }
-                       
+
                         if (!blank($notes)) {
                             $this->updateNotesShopify($notes);
                         }
