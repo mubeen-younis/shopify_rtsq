@@ -62,7 +62,7 @@ class QuickTransfer extends CarrierProviders
      */
     public static function getProviderOrderWidgetData($orderData, $extraParams = [])
     {
-        return ABFFreightCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
+        return QuickTransferCompileOrderWidget::formatOrderWidgetNotes($orderData, $extraParams);
     }
 
 
@@ -73,7 +73,7 @@ class QuickTransfer extends CarrierProviders
      */
     public static function getProviderOrderDetails($shipments, $extraParams)
     {
-        return ABFFreightCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
+        return QuickTransferCompileOrderWidget::formatOrderDetail($shipments, $extraParams);
 
     }
 
@@ -85,12 +85,17 @@ class QuickTransfer extends CarrierProviders
     {
         return array_merge(self::getProvidersCommonQuoteSettings(),
             array(
-                'label_as' => 'Quick Transfer',
+                'label_as' => '',
                 'always_quote_lift_gate_delivery' => false,
                 'offer_lift_gate_delivery' => false,
+                'always_quote_limited_access_delivery' => false,
+                'offer_limited_access_delivery' => false,
+                'limited_access_delivery_fee' => "",
                 'auto_detected_residential_addresses_Lfg' => false,
                 'weight_of_handling_unit' => '',
                 'max_weight_per_handling_unit' => '',
+                'rating_method' => 1,
+                'number_of_options' => '',
                 'handling_fee' => '',
                 'quote_details' => 1,
             )

@@ -49,6 +49,8 @@ class QuickTransferCompileResults extends QuickTransfer
     public $limitedAccessFee;
     public $notifyBDFee;
 
+    public $fedExCarrierScac;
+
 
     public function __construct()
     {
@@ -69,6 +71,7 @@ class QuickTransferCompileResults extends QuickTransfer
         $this->insideDeliveryFee = 0;
         $this->limitedAccessFee = 0;
         $this->notifyBDFee = 0;
+        $this->fedExCarrierScac = "FXFR";
 
 
     }
@@ -119,7 +122,7 @@ class QuickTransferCompileResults extends QuickTransfer
 
             $quickTransferRates = jsonDecode($quickTransferRates);
 
-            Log::info('UniShippers Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($quickTransferRates));
+            Log::info('Quick Transfer Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($quickTransferRates));
 
             if (self::isErrorExists($quickTransferRates)) {
                 return [];
@@ -258,7 +261,11 @@ class QuickTransferCompileResults extends QuickTransfer
             $transit = $this->getDeliveryEstimates($ratesResponse);
 
             //Carrier Name from WS response
-            $label = $ratesResponse->carrierName ?? 'Freight';
+            if ($ratesResponse->carrierSCAC == $this->fedExCarrierScac) {
+                $label = $this->getFedExServicesTitle($ratesResponse);
+            } else {
+                $label = $ratesResponse->carrierName ?? 'Freight';
+            }
 
             foreach ($ratesCombinations as $accCombName => $accessorialCombination) {
                 $serviceArr = [];
@@ -316,8 +323,24 @@ class QuickTransferCompileResults extends QuickTransfer
     public function skipService($service): bool
     {
         $scac = optional($service)->carrierSCAC ?? "";
+        if ($scac == $this->fedExCarrierScac) {
+            $scac = $this->getFedExServicesScac($service);
+        }
         return !isset($this->enabledCarriers[strtolower($scac)]);
     }
+
+    public function getFedExServicesScac($service)
+    {
+        return isset($service->serviceLevel) && $service->serviceLevel == "Priority" ? "FXFP" : "FXFR";
+
+    }
+
+    public function getFedExServicesTitle($service)
+    {
+        return isset($service->serviceLevel) && $service->serviceLevel == "Priority" ? "FEDEX FREIGHT PRIORITY" : "FEDEX FREIGHT ECONOMY";
+
+    }
+
 
     /**
      * @param $surchargeList
