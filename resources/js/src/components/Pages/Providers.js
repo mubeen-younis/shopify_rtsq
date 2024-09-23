@@ -109,10 +109,10 @@ function Providers() {
         [dispatch, shopOrigin]
     );
 
-    const handleQueryValueChange = useCallback(
-        (value) => setQueryValue(value),
-        []
-    );
+    // const handleQueryValueChange = useCallback(
+    //     (value) => setQueryValue(value),
+    //     []
+    // );
 
     const handleTaggedWithRemove = useCallback(() => setTaggedWith(null), []);
 
@@ -124,10 +124,10 @@ function Providers() {
         });
     }, [dispatch]);
 
-    const handleClearAll = useCallback(() => {
-        handleTaggedWithRemove();
-        handleQueryValueRemove();
-    }, [handleQueryValueRemove, handleTaggedWithRemove]);
+    // const handleClearAll = useCallback(() => {
+    //     handleTaggedWithRemove();
+    //     handleQueryValueRemove();
+    // }, [handleQueryValueRemove, handleTaggedWithRemove]);
 
     const carrierSlugs = {
         GC_SLUG: "TmsLogistics",
