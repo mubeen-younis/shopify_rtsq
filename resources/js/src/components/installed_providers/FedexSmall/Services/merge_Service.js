@@ -109,72 +109,73 @@ const Service = ({
     );
 
     const servicesMarkup = useCallback(() => {
-        return services.map(({ label, index, markup, labels_as, have_one_service }) => (
-            <>
-                <InlineStack key={label} gap={200}>
-                    <InlineStack>
-                        <div style={styleForLabelsAsField}>
-                            <TextField
-                                label={label}
-                                helpText={labelsAsHelpText}
-                                placeholder="Label as"
-                                value={
-                                    (state?.labels_as &&
-                                        state?.labels_as[labels_as]) ||
-                                    ""
+        return services.map(
+            ({ label, index, markup, labels_as, have_one_service }) => (
+                <>
+                    <InlineStack key={label} gap={200}>
+                        <InlineStack>
+                            <div style={styleForLabelsAsField}>
+                                <TextField
+                                    label={label}
+                                    helpText={labelsAsHelpText}
+                                    placeholder="Label as"
+                                    value={
+                                        (state?.labels_as &&
+                                            state?.labels_as[labels_as]) ||
+                                        ""
+                                    }
+                                    onChange={(value) =>
+                                        handleStateChange(
+                                            labels_as,
+                                            value,
+                                            false,
+                                            true
+                                        )
+                                    }
+                                />
+                            </div>
+                        </InlineStack>
+                        <InlineStack blockAlign="start">
+                            <Checkbox
+                                checked={
+                                    (state.services &&
+                                        state?.services[
+                                            service_type.toLowerCase()
+                                        ][index]) ||
+                                    false
                                 }
-                                onChange={(value) =>
-                                    handleStateChange(
-                                        labels_as,
-                                        value,
-                                        false,
-                                        true
-                                    )
-                                }
-                            />
-                        </div>
-                    </InlineStack>
-                    <InlineStack blockAlign="start">
-                        <Checkbox
-                            checked={
-                                (state.services &&
-                                    state?.services[service_type.toLowerCase()][
-                                        index
-                                    ]) ||
-                                false
-                            }
-                            onChange={(checked) =>
-                                handleStateChange(index, checked, false)
-                            }
-                        />
-                    </InlineStack>
-                </InlineStack>
-                {/* Added this for label as field for FedEx Small */}
-                <InlineStack>
-                    <InlineStack>
-                        <div
-                            style={styleForLabelsAsField}
-                            // className="add-space-above-field me-5"
-                        >
-                            <TextField
-                                helpText={helpText}
-                                placeholder={placeholder}
-                                maxLength={5}
-                                value={
-                                    (state.markups && state?.markups[markup]) ||
-                                    ""
-                                }
-                                onChange={(value) =>
-                                    handleStateChange(markup, value, true)
+                                onChange={(checked) =>
+                                    handleStateChange(index, checked, false)
                                 }
                             />
-                        </div>
+                        </InlineStack>
                     </InlineStack>
-                </InlineStack>
-
-                if{have_one_service}
-            </>
-        ));
+                    {/* Added this for label as field for FedEx Small */}
+                    <InlineStack>
+                        <InlineStack>
+                            <div
+                                style={styleForLabelsAsField}
+                                // className="add-space-above-field me-5"
+                            >
+                                <TextField
+                                    helpText={helpText}
+                                    placeholder={placeholder}
+                                    maxLength={5}
+                                    value={
+                                        (state.markups &&
+                                            state?.markups[markup]) ||
+                                        ""
+                                    }
+                                    onChange={(value) =>
+                                        handleStateChange(markup, value, true)
+                                    }
+                                />
+                            </div>
+                        </InlineStack>
+                    </InlineStack>
+                </>
+            )
+        );
     }, [
         handleStateChange,
         service_type,
