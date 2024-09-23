@@ -16,7 +16,7 @@ import ErrorBoundary from "./Error/ErrorBoundary";
 // Lazy loading the components
 const App = lazy(() => import("./App"));
 const Install = lazy(() => import("./components/Pages/Install"));
-const ApproveCharge = lazy(() => import("./components/Pages/ApproveCharge"));
+// const ApproveCharge = lazy(() => import("./components/Pages/ApproveCharge"));
 const ProductSettings = lazy(() =>
     import("./components/Product Settings/ProductSettings")
 );
@@ -64,7 +64,7 @@ const AppWrapper = () => {
             <Switch>
                 <Route exact path="/install" component={Install} />
                 <Route exact path="/app_logs" component={AppLogs} />
-                <Route exact path="/approveCharge" component={ApproveCharge} />
+                {/* <Route exact path="/approveCharge" component={ApproveCharge} /> */}
                 <Route
                     exact
                     path="/product_detail"
