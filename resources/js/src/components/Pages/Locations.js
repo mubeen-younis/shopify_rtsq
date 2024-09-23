@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { FormLayout, Loading, Page, Select } from "@shopify/polaris";
-import PageSkeleton from "../../components/PageSkeleton";
+import { FormLayout, Loading, Page, Select, Layout,
+    SkeletonBodyText,
+    SkeletonText,
+    SkeletonPage,
+    Card,
+    BlockStack,
+    SkeletonDisplayText,
+    TextContainer,
+ } from "@shopify/polaris";
 import {
     getLocations,
     getGoogleResponse,
@@ -523,10 +530,35 @@ const Locations = () => {
             <LocationModals />
         </Page>
     ) : (
-        <PageSkeleton>
-            {/* <Loading /> */}
-            <AppBridgeLoaderComponent />
-        </PageSkeleton>
+        <>
+        <SkeletonPage>
+        <Layout>
+          <Layout.Section>
+          <Card sectioned>
+            <SkeletonBodyText />
+          </Card>
+
+        </Layout.Section>
+        </Layout>
+      </SkeletonPage>
+
+
+<SkeletonPage>
+<Layout>
+  <Layout.Section>
+    <BlockStack gap={400}>
+    <Card sectioned>
+            <SkeletonBodyText />
+          </Card>
+  </BlockStack>
+  <AppBridgeLoaderComponent />
+
+</Layout.Section>
+</Layout>
+</SkeletonPage>
+
+</>
+
     );
 };
 
