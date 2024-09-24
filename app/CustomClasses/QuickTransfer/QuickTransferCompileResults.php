@@ -131,12 +131,13 @@ class QuickTransferCompileResults extends QuickTransfer
             $productMarkup = $originAndItems['origin']['product_markup'] ?? 0;
 
             $ratesResponse = optional($quickTransferRates)->q ?? null;
+            $quotesWithoutLiftGate = optional($quickTransferRates)->quotesWithoutLiftgate ?? null;
 
             if (blank($ratesResponse)) {
                 return [];
             }
 
-            $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
+            $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems, $quotesWithoutLiftGate);
 
             if (!blank($serviceArr)) {
                 $serviceArr = $this->applyRatingMethods($serviceArr, $locId, $productMarkup);
@@ -223,7 +224,7 @@ class QuickTransferCompileResults extends QuickTransfer
      * @param $originAndItems
      * @return array
      */
-    public function getRatesServiceArray($quickTransferRatesResponse, $locId, $originAndItems): array
+    public function getRatesServiceArray($quickTransferRatesResponse, $locId, $originAndItems, $quotesWithoutLiftGate): array
     {
         $serviceLevel = "standard";
         $servicesWithAccessorial = [];
@@ -238,6 +239,14 @@ class QuickTransferCompileResults extends QuickTransfer
         });
 
 
+        $filteredQuickTransferRatesResponseWithoutLFG = [];
+        if (!empty($quotesWithoutLiftGate)) {
+            $filteredQuickTransferRatesResponseWithoutLFG = collect($quotesWithoutLiftGate)->filter(function ($item) {
+                return strpos($item->serviceLevel ?? "", 'Guaranteed') === false;
+            });
+        }
+
+
         foreach ($filteredQuickTransferRatesResponse as $ratesResponse) {
             //Skipping service if is not selected in Carriers Page
             if ($this->skipService($ratesResponse)) {
@@ -249,8 +258,9 @@ class QuickTransferCompileResults extends QuickTransfer
             if ($carrierReturnedPrice <= 0) {
                 continue;
             }
+
             //Setting Accessorial price e.g liftGateFee
-            $this->setAccessorialsFee($ratesResponse->priceAccessorials ?? []);
+            $this->setAccessorialsFee($ratesResponse, $filteredQuickTransferRatesResponseWithoutLFG);
 
             //Normal price is price without any accessorial, but it includes residential charges all others are subtracted
             $normalPrice = $this->getNormalPrice($carrierReturnedPrice);
@@ -347,11 +357,28 @@ class QuickTransferCompileResults extends QuickTransfer
      * @param $surchargeList
      * @return void
      */
-    public function setAccessorialsFee($surchargeList)
+    public function setAccessorialsFee($ratesResponse, $filteredQuickTransferRatesResponseWithoutLFG)
     {
-        $this->liftGateFee = $this->getPriceByChargeCode('LFTD', $surchargeList);
+        if (!empty($filteredQuickTransferRatesResponseWithoutLFG)) {
+            $withoutLiftGateRate = collect($filteredQuickTransferRatesResponseWithoutLFG)
+                ->where('carrierSCAC', $ratesResponse->carrierSCAC)
+                ->where('serviceLevel', $ratesResponse->serviceLevel)->first();
+
+            if (!blank($withoutLiftGateRate)) {
+                $this->liftGateFee = $ratesResponse->priceTotal - $withoutLiftGateRate->priceTotal;
+            } else {
+                $this->liftGateFee = 0;
+
+            }
+
+        } else {
+            $this->liftGateFee = $this->getPriceByChargeCode('LFTD', $ratesResponse->priceAccessorials);
+
+        }
         $this->insideDeliveryFee = 0;
         $this->notifyBDFee = 0;
+
+
     }
 
     /**
