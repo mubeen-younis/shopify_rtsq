@@ -403,6 +403,17 @@ class CarrierProviders
         $offerLiftGateDeliveryOption = $objectData['lfgAsOptionEnable'] ?? false;
         $offerLiftGateDeliveryOnResidential = $objectData['isLfgResidential'] ?? false;
 
+        /*Sep 24
+        We are checking if the liftgate price is greater than zero then we are showing liftgate accessorials
+        *Otherwise setting all the accessorials related to liftgate false
+        */
+        $liftGateFee = $objectData['liftGateFee'] ?? 0;
+        if ($liftGateFee < 0) {
+            $alwaysLiftGateDelivery = false;
+            $offerLiftGateDeliveryOption = false;
+            $offerLiftGateDeliveryOnResidential = false;
+        }
+
         $insideDeliveryAsOption = $objectData['insideDeliveryAsOption'] ?? false;
 
         $offerLimitedAccessOption = $objectData['limitedAccessAsOption'] ?? false;

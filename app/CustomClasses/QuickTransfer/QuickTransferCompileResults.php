@@ -232,8 +232,7 @@ class QuickTransferCompileResults extends QuickTransfer
 
         //The accessorials which WS carrier don't support, but we have in quote settings
         $this->setQuoteSettingsManualAccessorialsFee();
-        // All the combinations of single rate with respect to quote settings
-        $ratesCombinations = $this->getAccessorialCombinations(getObjectData($this, []));
+
 
         //Removing Guaranteed services from the response
         $filteredQuickTransferRatesResponse = collect($quickTransferRatesResponse)->filter(function ($item) {
@@ -266,6 +265,9 @@ class QuickTransferCompileResults extends QuickTransfer
             } else {
                 $label = $ratesResponse->carrierName ?? 'Freight';
             }
+
+            // All the combinations of single rate with respect to quote settings
+            $ratesCombinations = $this->getAccessorialCombinations(getObjectData($this, []));
 
             foreach ($ratesCombinations as $accCombName => $accessorialCombination) {
                 $serviceArr = [];
