@@ -120,7 +120,7 @@ class QuickTransferCompileQuotes extends LtlCompileQuotes
             $accessorials[] = 'RESD';
         }
 
-        if ($alwaysQuoteLFG) {
+        if (self::$isLiftgateEnabled) {
             $accessorials[] = 'LFTD';
         }
 

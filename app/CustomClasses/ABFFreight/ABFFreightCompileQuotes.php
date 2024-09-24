@@ -113,14 +113,11 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
      */
     public static function getAccessorials(): array
     {
-        $alwaysQuoteLFG = self::$quoteSettings['always_quote_lift_gate_delivery'] ||
-            (self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']);
-
-
+        
         return [
             'Acc_HAZ' => self::$isHazardous ? 'Y' : 'N',
             'Acc_RDEL' => self::$isResidential ? 'Y' : 'N',
-            'Acc_GRD_DEL' => $alwaysQuoteLFG ? 'Y' : 'N',
+            'Acc_GRD_DEL' => self::$isLiftgateEnabled ? 'Y' : 'N',
         ];
     }
 
