@@ -122,8 +122,6 @@ class QuickTransferCompileResults extends QuickTransfer
 
             $quickTransferRates = jsonDecode($quickTransferRates);
 
-            Log::info('Quick Transfer Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($quickTransferRates));
-
             if (self::isErrorExists($quickTransferRates)) {
                 return [];
             }
@@ -239,7 +237,6 @@ class QuickTransferCompileResults extends QuickTransfer
             return strpos($item->serviceLevel ?? "", 'Guaranteed') === false;
         });
 
-        Log::info('$filteredQuickTransferRatesResponse ' . jsonEncode($filteredQuickTransferRatesResponse));
 
         foreach ($filteredQuickTransferRatesResponse as $ratesResponse) {
             //Skipping service if is not selected in Carriers Page
@@ -257,7 +254,6 @@ class QuickTransferCompileResults extends QuickTransfer
 
             //Normal price is price without any accessorial, but it includes residential charges all others are subtracted
             $normalPrice = $this->getNormalPrice($carrierReturnedPrice);
-            Log::info('Normal Price ' . $normalPrice);
 
             //Getting Delivery Estimates
             $transit = $this->getDeliveryEstimates($ratesResponse);

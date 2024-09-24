@@ -113,9 +113,6 @@ class QuickTransferCompileQuotes extends LtlCompileQuotes
     {
         $accessorials = [];
 
-        $alwaysQuoteLFG = self::$quoteSettings['always_quote_lift_gate_delivery'] ||
-            (self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']);
-
         if (self::$isResidential) {
             $accessorials[] = 'RESD';
         }
