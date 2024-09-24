@@ -239,6 +239,8 @@ class QuickTransferCompileResults extends QuickTransfer
             return strpos($item->serviceLevel ?? "", 'Guaranteed') === false;
         });
 
+        Log::info('$filteredQuickTransferRatesResponse ' . jsonEncode($filteredQuickTransferRatesResponse));
+
         foreach ($filteredQuickTransferRatesResponse as $ratesResponse) {
             //Skipping service if is not selected in Carriers Page
             if ($this->skipService($ratesResponse)) {
@@ -255,6 +257,7 @@ class QuickTransferCompileResults extends QuickTransfer
 
             //Normal price is price without any accessorial, but it includes residential charges all others are subtracted
             $normalPrice = $this->getNormalPrice($carrierReturnedPrice);
+            Log::info('Normal Price ' . $normalPrice);
 
             //Getting Delivery Estimates
             $transit = $this->getDeliveryEstimates($ratesResponse);
