@@ -62,10 +62,6 @@ class FedexTestConnection
             'carrier_mode' => 'test',
             'dont_auth' => '1',
             'platform' => 'shopify',
-            'key' => $params['authentication_key'] ?? '',
-            'password' => $params['password'] ?? '',
-            'AccountNumber' => $params['billing_account_number'] ?? '',
-            'MeterNumber' => $params['meter_number'] ?? '',
             'billingLineAddress' => $params['billing_address']['address'] ?? '',
             'billingCity' => $params['billing_address']['city'] ?? '',
             'billingState' => $params['billing_address']['state'] ?? '',
@@ -86,7 +82,7 @@ class FedexTestConnection
             'physicalPostalCode' => $params['physical_address']['zip_code'] ?? '',
             'physicalCountry' => $params['physical_address']['country'] ?? '',
             'accountType' => 'shipper', // thirdParty / shipper
-            'shipmentDate' => '05/17/2021',
+            'shipmentDate' => now()->format('m-d-Y'),
             'transactionId' => '1620844508',
             'role' => 'SHIPPER',
             'paymentType' => 'PREPAID',
@@ -126,6 +122,19 @@ class FedexTestConnection
             'unique_key' => md5(time()),
             'serverName' => $params['store_url'] ?? '',
         );
+
+        if (isset($params['api_type']) && $params['api_type'] == 'new') {
+            $data['clientId'] = $params['fedex_auth_key'] ?? '';
+            $data['clientSecret'] = $params['fedex_secret_key'] ?? '';
+            $data['requestForNewAPI'] = 1;
+        } else {
+
+            $data['key'] = $params['authentication_key'] ?? '';
+            $data['password'] = $params['password'] ?? '';
+            $data['AccountNumber'] = $params['billing_account_number'] ?? '';
+            $data['MeterNumber'] = $params['meter_number'] ?? '';
+        }
+
         Log::info('Fedex Test Request ' . jsonEncode($data));
 // convert array to build query
         $requestData = http_build_query($data);

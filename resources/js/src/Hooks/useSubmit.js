@@ -44,6 +44,7 @@ const useSubmit = () => {
                     if (field.toLowerCase().includes("api")) {
                         str = field = "API " + field.toLowerCase().substring(3);
                     }
+
                     if (field.toLowerCase().includes("id")) {
                         str = field =
                             field
@@ -80,6 +81,7 @@ const useSubmit = () => {
                     ) {
                         str = "Account number";
                     }
+
                     // For WWEX Group Small Package and LTL
                     if (
                         str.toLowerCase().replace(/ /g, "") ==
@@ -96,6 +98,16 @@ const useSubmit = () => {
                         "quicktransferauthkey"
                     ) {
                         str = "Authentication key";
+                    }
+
+                    // For FedeX NEW API
+                    if (str.toLowerCase().replace(/ /g, "") == "fedexauthkey") {
+                        str = "API key";
+                    }
+                    if (
+                        str.toLowerCase().replace(/ /g, "") == "fedexsecretkey"
+                    ) {
+                        str = "Secret key";
                     }
 
                     return {
