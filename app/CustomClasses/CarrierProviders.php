@@ -408,7 +408,8 @@ class CarrierProviders
         *Otherwise setting all the accessorials related to liftgate false
         */
         $liftGateFee = $objectData['liftGateFee'] ?? 0;
-        if ($liftGateFee < 0) {
+
+        if ($liftGateFee <= 0) {
             $alwaysLiftGateDelivery = false;
             $offerLiftGateDeliveryOption = false;
             $offerLiftGateDeliveryOnResidential = false;
