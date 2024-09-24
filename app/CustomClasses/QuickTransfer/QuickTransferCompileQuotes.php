@@ -92,6 +92,7 @@ class QuickTransferCompileQuotes extends LtlCompileQuotes
             // ---------------- Accessosial and Commodity Details --------------
             'commdityDetails' => self::getCommodityDetails($itemsArr, $locId),
             'accessorial' => self::getAccessorials(),
+            'liftGateAsAnOption' => self::$quoteSettings['offer_lift_gate_delivery'] ? "1" : "0"
 
         ];
 
@@ -113,11 +114,14 @@ class QuickTransferCompileQuotes extends LtlCompileQuotes
     {
         $accessorials = [];
 
+        $alwaysQuoteLFG = self::$quoteSettings['always_quote_lift_gate_delivery'] ||
+            (self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']);
+
         if (self::$isResidential) {
             $accessorials[] = 'RESD';
         }
 
-        if (self::$isLiftgateEnabled) {
+        if ($alwaysQuoteLFG) {
             $accessorials[] = 'LFTD';
         }
 
