@@ -328,7 +328,7 @@ class Endpoints
         if (App::environment('local', 'staging')) {
             return self::$wsQaEndpoint;
         }
-        //TODO:Need to create domain
+      
         return 'ws001.eniture.com/index.php';
 
     }

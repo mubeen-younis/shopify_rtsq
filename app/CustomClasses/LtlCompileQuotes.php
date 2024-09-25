@@ -287,6 +287,14 @@ class LtlCompileQuotes
                 self::$quoteSettings['offer_lift_gate_delivery'] ||
                 (self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']));
 
+        self::$insideDeliveryAsOption = !empty(self::$quoteSettings) &&
+            isset(self::$quoteSettings['inside_delivery_as_option']) && self::$quoteSettings['inside_delivery_as_option'];
+        self::$limitedAccessEnabled = !empty(self::$quoteSettings) &&
+            (
+                (isset(self::$quoteSettings['always_quote_limited_access_delivery']) && self::$quoteSettings['always_quote_limited_access_delivery']) ||
+                (isset(self::$quoteSettings['offer_limited_access_delivery'])) && self::$quoteSettings['offer_limited_access_delivery']
+            );
+
     }
 
     /**
