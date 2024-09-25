@@ -328,8 +328,8 @@ class Endpoints
         if (App::environment('local', 'staging')) {
             return self::$wsQaEndpoint;
         }
-      
-        return 'ws001.eniture.com/index.php';
+
+        return 'ws078.eniture.com/index.php';
 
     }
 
