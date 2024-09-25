@@ -77,13 +77,8 @@ class Endpoints
 
     public static function getTqlEndpoint()
     {
-        if (App::environment('local')) {
-            return self::$wsQaEndpoint;
-        } elseif (App::environment('staging')) {
-            return self::$wsQaEndpoint;
-        } else {
-            return 'ws078.eniture.com';
-        }
+        return 'ws078.eniture.com';
+
     }
 
     /**

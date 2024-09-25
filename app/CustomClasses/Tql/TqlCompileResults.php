@@ -171,6 +171,7 @@ class TqlCompileResults extends Tql
             } else {
                 // If there is no liftgate option enabled then actual price is without liftgate price
                 $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'];
+                $this->priceDetails['liftgate'] = 0;
             }
             $transit = $this->getDeliveryEstimates($ratesResponse);
             $label = $ratesResponse->carrier ? $ratesResponse->carrier . ' ' . $ratesResponse->serviceLevel : 'Freight ';
@@ -320,18 +321,22 @@ class TqlCompileResults extends Tql
 
         if ($this->lfgAsOptionEnable) {
             $liftgateArr = collect(array_column($rates, 'liftgate'));
-            $cheapestLfgService = $liftgateArr->where('total_price', $liftgateArr->min('total_price'))->first();
-            $checkoutLabel = $this->quoteSettings['label_as'] . $cheapestLfgService['transit'];
-            $cheapestLfgService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestLfgService['service_name'];
+            if (!$liftgateArr->isEmpty()) {
 
-            // Changing Label of service name in order widget details
-            data_set($cheapestLfgService, 'order_widget_details.*.service.service_name',
-                $cheapestLfgService['service_name']);
-            $ratingMethodServiceLiftgate[] = Arr::except($cheapestLfgService, 'order_widget_details');
-            data_fill($cheapestLfgService, 'order_widget_details.*.rating_method.services',
-                $ratingMethodServiceLiftgate);
+                $cheapestLfgService = $liftgateArr->where('total_price', $liftgateArr->min('total_price'))->first();
+                $checkoutLabel = $this->quoteSettings['label_as'] . $cheapestLfgService['transit'];
+                $cheapestLfgService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestLfgService['service_name'];
 
-            $serviceArr['liftgate'][] = $cheapestLfgService;
+                // Changing Label of service name in order widget details
+                data_set($cheapestLfgService, 'order_widget_details.*.service.service_name',
+                    $cheapestLfgService['service_name']);
+                $ratingMethodServiceLiftgate[] = Arr::except($cheapestLfgService, 'order_widget_details');
+                data_fill($cheapestLfgService, 'order_widget_details.*.rating_method.services',
+                    $ratingMethodServiceLiftgate);
+
+                $serviceArr['liftgate'][] = $cheapestLfgService;
+            }
+
         }
 
         // Adding rating_method in order widget details
@@ -363,19 +368,21 @@ class TqlCompileResults extends Tql
 
             if ($this->lfgAsOptionEnable) {
                 $liftgateArr = collect(array_column($rates, 'liftgate'));
-                $cheapestLfgService = $liftgateArr->where('total_price', $liftgateArr->min('total_price'))->first();
-                $checkoutLabel = $serviceLevelLabel . $cheapestLfgService['transit'];
-                //$cheapestLfgService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestLfgService['service_name'];
-                $cheapestLfgService['service_name'] = $checkoutLabel;
+                if (!$liftgateArr->isEmpty()) {
+                    $cheapestLfgService = $liftgateArr->where('total_price', $liftgateArr->min('total_price'))->first();
+                    $checkoutLabel = $serviceLevelLabel . $cheapestLfgService['transit'];
+                    //$cheapestLfgService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestLfgService['service_name'];
+                    $cheapestLfgService['service_name'] = $checkoutLabel;
 
-                // Changing Label of service name in order widget details
-                data_set($cheapestLfgService, 'order_widget_details.*.service.service_name',
-                    $cheapestLfgService['service_name']);
-                $ratingMethodServiceLiftgate[0] = Arr::except($cheapestLfgService, 'order_widget_details');
-                data_fill($cheapestLfgService, 'order_widget_details.*.rating_method.services',
-                    $ratingMethodServiceLiftgate);
+                    // Changing Label of service name in order widget details
+                    data_set($cheapestLfgService, 'order_widget_details.*.service.service_name',
+                        $cheapestLfgService['service_name']);
+                    $ratingMethodServiceLiftgate[0] = Arr::except($cheapestLfgService, 'order_widget_details');
+                    data_fill($cheapestLfgService, 'order_widget_details.*.rating_method.services',
+                        $ratingMethodServiceLiftgate);
 
-                $serviceArr['liftgate'][] = $cheapestLfgService;
+                    $serviceArr['liftgate'][] = $cheapestLfgService;
+                }
             }
 
             // Adding rating_method in order widget details
@@ -408,19 +415,21 @@ class TqlCompileResults extends Tql
 
         if ($this->lfgAsOptionEnable) {
             $liftgateArr = collect(array_column($rates, 'liftgate'));
-            $sorted = $liftgateArr->sortBy('total_price');
-            $optionsTaken = $sorted->take($numberOfOptions)->all();
-            // For Order WIdget
-            // Adding rating_method in order widget details
-            $servicesWithRatingMethodDetLiftgate = [];
-            foreach ($optionsTaken as $serviceDetail) {
-                $detailWithoutOrderWidget[0] = Arr::except($serviceDetail, 'order_widget_details');
-                data_fill($serviceDetail, 'order_widget_details.*.rating_method.name', 'Cheapest Options');
-                data_fill($serviceDetail, 'order_widget_details.*.rating_method.services', $detailWithoutOrderWidget);
-                $servicesWithRatingMethodDetLiftgate[] = $serviceDetail;
+            if (!$liftgateArr->isEmpty()) {
+                $sorted = $liftgateArr->sortBy('total_price');
+                $optionsTaken = $sorted->take($numberOfOptions)->all();
+                // For Order WIdget
+                // Adding rating_method in order widget details
+                $servicesWithRatingMethodDetLiftgate = [];
+                foreach ($optionsTaken as $serviceDetail) {
+                    $detailWithoutOrderWidget[0] = Arr::except($serviceDetail, 'order_widget_details');
+                    data_fill($serviceDetail, 'order_widget_details.*.rating_method.name', 'Cheapest Options');
+                    data_fill($serviceDetail, 'order_widget_details.*.rating_method.services', $detailWithoutOrderWidget);
+                    $servicesWithRatingMethodDetLiftgate[] = $serviceDetail;
+                }
+                /////
+                $serviceArr['liftgate'] = $servicesWithRatingMethodDetLiftgate;
             }
-            /////
-            $serviceArr['liftgate'] = $servicesWithRatingMethodDetLiftgate;
         }
 
         return $serviceArr;
@@ -455,21 +464,23 @@ class TqlCompileResults extends Tql
                 $servicesWithRatingMethodDetNormal) : $servicesWithRatingMethodDetNormal;
             if ($this->lfgAsOptionEnable) {
                 $liftgateArr = collect(array_column($rates, 'liftgate'));
-                $sorted = $liftgateArr->sortBy('total_price');
-                $optionsTaken = $sorted->take($numberOfOptions)->all();
-                // For Order WIdget
-                // Adding rating_method in order widget details
-                $servicesWithRatingMethodDetLiftgate = [];
-                foreach ($optionsTaken as $serviceDetail) {
-                    $detailWithoutOrderWidget[0] = Arr::except($serviceDetail, 'order_widget_details');
-                    data_fill($serviceDetail, 'order_widget_details.*.rating_method.name', 'Cheapest Options');
-                    data_fill($serviceDetail, 'order_widget_details.*.rating_method.services',
-                        $detailWithoutOrderWidget);
-                    $servicesWithRatingMethodDetLiftgate[] = $serviceDetail;
+                if (!$liftgateArr->isEmpty()) {
+                    $sorted = $liftgateArr->sortBy('total_price');
+                    $optionsTaken = $sorted->take($numberOfOptions)->all();
+                    // For Order WIdget
+                    // Adding rating_method in order widget details
+                    $servicesWithRatingMethodDetLiftgate = [];
+                    foreach ($optionsTaken as $serviceDetail) {
+                        $detailWithoutOrderWidget[0] = Arr::except($serviceDetail, 'order_widget_details');
+                        data_fill($serviceDetail, 'order_widget_details.*.rating_method.name', 'Cheapest Options');
+                        data_fill($serviceDetail, 'order_widget_details.*.rating_method.services',
+                            $detailWithoutOrderWidget);
+                        $servicesWithRatingMethodDetLiftgate[] = $serviceDetail;
+                    }
+                    /////
+                    $serviceArr['liftgate'] = isset($serviceArr['liftgate']) ? array_merge($serviceArr['liftgate'],
+                        $servicesWithRatingMethodDetLiftgate) : $servicesWithRatingMethodDetLiftgate;
                 }
-                /////
-                $serviceArr['liftgate'] = isset($serviceArr['liftgate']) ? array_merge($serviceArr['liftgate'],
-                    $servicesWithRatingMethodDetLiftgate) : $servicesWithRatingMethodDetLiftgate;
             }
         }
         return $serviceArr;
@@ -503,16 +514,18 @@ class TqlCompileResults extends Tql
         // Creating Liftgate Service Array
         if ($this->lfgAsOptionEnable) {
             $liftgateArr = collect(array_column($rates, 'liftgate'));
-            $sorted = $liftgateArr->sortBy('total_price');
-            $optionsTaken = $sorted->take($numberOfOptions);
-            $liftgateAvgPrice = $optionsTaken->avg('total_price');
-            $filteredLfgOdwServices = $optionsTaken->map(function ($item, $key) {
-                return Arr::except($item, 'order_widget_details');
-            });
-            $serviceArr['liftgate'][] = $this->getShopifyServiceArr($label, '', $liftgateAvgPrice, '', $locId,
-                $originAndItems, 'liftgate');
-            data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services',
-                array_values($filteredLfgOdwServices->all()));
+            if (!$liftgateArr->isEmpty()) {
+                $sorted = $liftgateArr->sortBy('total_price');
+                $optionsTaken = $sorted->take($numberOfOptions);
+                $liftgateAvgPrice = $optionsTaken->avg('total_price');
+                $filteredLfgOdwServices = $optionsTaken->map(function ($item, $key) {
+                    return Arr::except($item, 'order_widget_details');
+                });
+                $serviceArr['liftgate'][] = $this->getShopifyServiceArr($label, '', $liftgateAvgPrice, '', $locId,
+                    $originAndItems, 'liftgate');
+                data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services',
+                    array_values($filteredLfgOdwServices->all()));
+            }
         }
         // Adding rating_method in order widget details
         data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Average Rate');
