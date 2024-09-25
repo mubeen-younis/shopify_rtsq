@@ -21,7 +21,6 @@
         "@shopify/app-bridge-react": "^3.0.0",
         "@shopify/app-bridge-utils": "^1.26.0",
         "@shopify/polaris": "^6.1.0",
-        "acorn": "^8.12.1",
         "query-string": "^4.3.4",
         "react": "^17.0.1",
         "react-animate-height": "^2.0.23",
