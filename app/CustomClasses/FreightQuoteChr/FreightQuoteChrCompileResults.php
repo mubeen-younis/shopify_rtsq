@@ -485,20 +485,24 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         //Setting the service name for displaying on checkout
 
         $checkoutLabel = $this->quoteSettings['label_as'] . $cheapestNormalService['transit'];
+        $cheapestNormalService['service_name'] = !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestNormalService['service_name'];
         // Changing Label of service name in order widget details
-        data_set($cheapestNormalService, 'order_widget_details.*.service.service_name',
-            !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestNormalService['service_name']);
-        // This if for order widget to show quote id for tql
+        data_set($cheapestNormalService, 'order_widget_details.*.service.service_name', $cheapestNormalService['service_name']);
+        // This if for order widget to show quote id for FQ
         $ratingMethodServiceNormal[] = Arr::except($cheapestNormalService, 'order_widget_details');
+
         data_fill($cheapestNormalService, 'order_widget_details.*.rating_method.services', $ratingMethodServiceNormal);
         $serviceArr['normal'][] = $cheapestNormalService;
 
         if ($this->lfgAsOptionEnable) {
             $liftgateArr = collect(array_column($rates, 'liftgate'));
-            $cheapestLfgService = $liftgateArr->where('total_price', $liftgateArr->min('total_price'))->first();
-            $checkoutLabel = $this->quoteSettings['label_as'] . $cheapestLfgService['transit'];
-            $cheapestLfgService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestLfgService['service_name'];
-            $serviceArr['liftgate'][] = $cheapestLfgService;
+            if (!empty($liftgateArr)) {
+                $cheapestLfgService = $liftgateArr->where('total_price', $liftgateArr->min('total_price'))->first();
+                $checkoutLabel = $this->quoteSettings['label_as'] . $cheapestLfgService['transit'];
+                $cheapestLfgService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestLfgService['service_name'];
+                $serviceArr['liftgate'][] = $cheapestLfgService;
+            }
+
         }
 
         // Adding rating_method in order widget details
