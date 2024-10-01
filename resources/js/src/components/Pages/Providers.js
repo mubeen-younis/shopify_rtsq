@@ -26,24 +26,40 @@ import {
 
 import axios from "../../index";
 import { providerComponent } from "../../utils/ProviderComponent";
-import { useAppBridge } from "@shopify/app-bridge-react";
+
 import "../../Constants/constants";
 import RendorProvider from "../RendorProvider";
 
 function Providers() {
-    const [manageProviderActive, setManageProviderActive] = useState(false);
     const [taggedWith, setTaggedWith] = useState(null),
         [queryValue, setQueryValue] = useState(null),
         [search, setSearch] = useState(""),
         [component, setComponent] = useState(0),
         [quoteComponent, setQuoteComponent] = useState(""),
         [loaderId, setLoaderId] = useState(""),
-        [QuoteloaderId, setQuoteLoaderId] = useState(""),
         [carrierDetails, setCarrierDetails] = useState({
             slug: null,
             id: null,
             action: "quote",
         });
+
+    const planDetails = [
+        {
+            id: 1,
+            plan_name: "Basic",
+            limit: 1,
+        },
+        {
+            id: 2,
+            plan_name: "Standard",
+            limit: 3,
+        },
+        {
+            id: 3,
+            plan_name: "Advanced",
+            limit: 5,
+        },
+    ];
 
     const dispatch = useDispatch();
     const {
@@ -54,7 +70,21 @@ function Providers() {
         filteredInstalledProviders,
         filteredProviders,
         modal,
+
+        activePlan,
     } = useSelector((state) => state.app);
+    const [activePlanDetails, setActivePlanDetails] = useState(null);
+
+    useEffect(() => {
+        if (activePlan) {
+            const activePlanDet = planDetails.find(
+                (plan) => plan.id == activePlan.id
+            );
+            activePlanDet
+                ? setActivePlanDetails(activePlanDet)
+                : setActivePlanDetails(null);
+        }
+    }, [activePlan]);
 
     useEffect(() => {
         if (!installedProviders && shopOrigin)
@@ -64,15 +94,6 @@ function Providers() {
 
         return () => dispatch(toggleModalDisplay(false, ""));
     }, [dispatch, shopOrigin, providers, installedProviders]);
-
-    const toggleManageProviderActive = useCallback(
-        () =>
-            setManageProviderActive(
-                (manageProviderActive) => !manageProviderActive
-            ),
-        []
-    );
-    const shopify = useAppBridge();
 
     const loadComponent = useCallback(
         async (slug, action) => {
@@ -109,26 +130,6 @@ function Providers() {
         [dispatch, shopOrigin]
     );
 
-    // const handleQueryValueChange = useCallback(
-    //     (value) => setQueryValue(value),
-    //     []
-    // );
-
-    const handleTaggedWithRemove = useCallback(() => setTaggedWith(null), []);
-
-    const handleQueryValueRemove = useCallback(() => {
-        setQueryValue(null);
-        dispatch({
-            type: "FILTER_INSTALLED_PROVIDERS",
-            payload: "",
-        });
-    }, [dispatch]);
-
-    // const handleClearAll = useCallback(() => {
-    //     handleTaggedWithRemove();
-    //     handleQueryValueRemove();
-    // }, [handleQueryValueRemove, handleTaggedWithRemove]);
-
     const carrierSlugs = {
         GC_SLUG: "TmsLogistics",
         TQL_SLUG: "Tql",
@@ -155,9 +156,6 @@ function Providers() {
         singular: "provider",
         plural: "providers",
     };
-
-    // const { selectedResources, allResourcesSelected, handleSelectionChange } =
-    //     useIndexResourceState(selectedInstalledProviders);
 
     const rows = selectedInstalledProviders.map((provider, index) => ({
         id: provider.uuid,
@@ -367,16 +365,21 @@ function Providers() {
             <Text variant="headingMd" as="h6">
                 Installed Providers
             </Text>
-            <BlockStack gap="50">
-                <Text as="p" fontWeight="medium">
-                    Current plan: Standard
-                </Text>
-                <Text as="p" fontWeight="medium">
-                    Enable upto 3 providers. Click on Plans in the navigation
-                    menu to change the active plan.
-                </Text>
-            </BlockStack>
-            <br />
+            {activePlanDetails && (
+                <>
+                    <BlockStack gap="50">
+                        <Text as="p" fontWeight="medium">
+                            Current plan: {activePlanDetails?.plan_name}
+                        </Text>
+                        <Text as="p" fontWeight="medium">
+                            Enable upto {activePlanDetails?.limit} providers.
+                            Click on Plans in the navigation menu to change the
+                            active plan.
+                        </Text>
+                    </BlockStack>
+                    <br />
+                </>
+            )}
             <Card>
                 {selectedInstalledProviders?.length === 0 ? (
                     <BlockStack inlineAlign="center" align="center" gap={400}>
