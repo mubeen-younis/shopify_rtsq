@@ -31,10 +31,11 @@ Route::fallback(function (\Illuminate\Http\Request $request) {
             return (new \App\Http\Controllers\InstallationController())->redirectIfNotInstalled($request);
         }
 
-        return response()->view('frontend')->header('Content-Security-Policy', "frame-ancestors https://{$request->shop} https://admin.shopify.com")
+        return response()->view('frontend')->header('Content-Security-Policy', "frame-ancestors https://{$request->shop} https://admin.shopify.com");
 
     } else {
-        
+
+
         return "Invalid Request";
     }
 });
