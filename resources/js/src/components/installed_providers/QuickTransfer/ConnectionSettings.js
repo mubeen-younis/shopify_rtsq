@@ -70,6 +70,11 @@ function ConnectionSettinngs() {
                 application. If you do not have one, contact Quick Transfer at
                 718-302-4141.
             </Banner>
+
+            <Banner status="info">
+                <b>Note!</b> To book/schedule a shipment quoted by Quick
+                Transfer, email jacob@quicktransferinc.com.
+            </Banner>
             <br />
             <div className={"row align-items-center mt-3"}>
                 <div style={{ marginLeft: "2rem" }}>
