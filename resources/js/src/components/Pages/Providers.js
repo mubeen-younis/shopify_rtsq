@@ -367,9 +367,18 @@ function Providers() {
             <Text variant="headingMd" as="h6">
                 Installed Providers
             </Text>
-            ,
+            <BlockStack gap="50">
+                <Text as="p" fontWeight="medium">
+                    Current plan: Standard
+                </Text>
+                <Text as="p" fontWeight="medium">
+                    Enable upto 3 providers. Click on Plans in the navigation
+                    menu to change the active plan.
+                </Text>
+            </BlockStack>
+            <br />
             <Card>
-                {selectedInstalledProviders.length === 0 ? (
+                {selectedInstalledProviders?.length === 0 ? (
                     <BlockStack inlineAlign="center" align="center" gap={400}>
                         {/* <Text variant="headingLg" as="h5">
                             No installed providers found.
