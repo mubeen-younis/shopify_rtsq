@@ -17,6 +17,7 @@ use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class PlansController extends Controller
 {
@@ -66,18 +67,24 @@ class PlansController extends Controller
             return responseContent(arrayOfResponse(true, 'No Plan Found'));
         }
         $getStoreTrialDaysLeft = StoreTrialDays::getTrialDaysLeft($planDetails->trial_days ?? 14, $storeId);
-        $request = $this->shopifyFuncs->recurringChargeDetails($planDetails, $shop, $getStoreTrialDaysLeft);
+
+        $testCharge = $this->checkStoreInDevelopmentMode($shop);
+
+        $request = $this->shopifyFuncs->recurringChargeDetails($planDetails, $shop, $getStoreTrialDaysLeft, $testCharge);
         $shopifyResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
         Log::info('Shopify CHarge Response ' . $shopifyResp['response']);
         $decodedResp = jsonDecode($shopifyResp['response'], true);
+
         if (isset($decodedResp['recurring_application_charge']['id'])) {
             $storeId = Store::getStoreIdFromShop($shop);
             if (!Billing::checkIfActivePlanExist($storeId)) {
                 $billingId = $this->addOrUpdateBilling($decodedResp['recurring_application_charge'], $storeId, $planId);
             }
+
             return responseContent(['error' => false, 'message' => '',
                 'confirmation_url' => $decodedResp['recurring_application_charge']['confirmation_url']]);
+
         } else {
             return responseContent(['error' => true, 'message' => 'Something went wrong on creating a charge']);
         }
@@ -107,13 +114,14 @@ class PlansController extends Controller
         if (isset($decodedResp['recurring_application_charge']['id'])) {
             $storeId = Store::getStoreIdFromShop($shop);
             $billingId = $this->addOrUpdateBilling($decodedResp['recurring_application_charge'], $storeId, $planId);
-            
+
             try {
                 $this->hubspotController->updateProduct($shop);
             } catch (\Exception|\Throwable $exception) {
                 Log::info('Exception on updating hubspot ' . jsonEncode(getExceptionLogArr($exception)));
             }
 
+            $this->checkIfTestCharge($decodedResp['recurring_application_charge'], $shop);
             /*Checking IF Exists Store IN Trial Table
 
             *If Not Exists then Adding Store Entry To Trial Tables
@@ -160,5 +168,40 @@ class PlansController extends Controller
 
         }
         return responseContent(arrayOfResponse(false, ''));
+    }
+
+    /**
+     * Check store in development mode status
+     * @param $shop
+     * @return bool
+     */
+    protected function checkStoreInDevelopmentMode($shop)
+    {
+        try {
+            $request = $this->shopifyFuncs->getShopDetails($shop);
+            $shopifyResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
+                $request['request'], $request['headers'], $request['method'], false);
+            Log::info('Shopify shop Response ' . $shopifyResp['response']);
+            $decodedResp = jsonDecode($shopifyResp['response'], true);
+
+            $developmentStorePlansContainsText = ['developer', 'partner', 'trial', 'affiliate'];
+            $planDisplayName = $decodedResp['shop']['plan_display_name'] ?? "basic";
+            $lowerCasePlanDisplayName = strtolower($planDisplayName);
+            //  Too check if any keyword is present
+            return collect($developmentStorePlansContainsText)
+                ->contains(function ($keyword) use ($lowerCasePlanDisplayName) {
+                    return Str::contains($lowerCasePlanDisplayName, $keyword);
+                });
+
+
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on getting shopify store plan status ' . jsonEncode(getExceptionLogArr($exception)));
+            return false;
+        }
+    }
+
+    protected function checkIfTestCharge($charge, $shop)
+    {
+        //TODO:Need to add or remove store from development
     }
 }

@@ -183,7 +183,7 @@ class PalletPackaging
 
             }
         }
-        
+
 
         return $items;
     }
