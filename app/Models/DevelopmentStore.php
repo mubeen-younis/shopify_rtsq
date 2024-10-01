@@ -39,4 +39,9 @@ class DevelopmentStore extends Model
         }
 
     }
+
+    public static function removeStoreFromDevelopment($storeUrl)
+    {
+        return self::where('store_url', $storeUrl)->delete();
+    }
 }

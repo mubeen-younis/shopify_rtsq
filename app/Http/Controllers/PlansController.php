@@ -8,6 +8,7 @@ use App\CustomClasses\ShopifyFunctions;
 use App\Http\Controllers\HubspotController;
 use App\Http\Traits\PlansTrait;
 use App\Models\Billing;
+use App\Models\DevelopmentStore;
 use App\Models\Plan;
 use App\Models\Provider;
 use App\Models\Store;
@@ -111,6 +112,7 @@ class PlansController extends Controller
         $shopifyResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
         $decodedResp = jsonDecode($shopifyResp['response'], true);
+        
         if (isset($decodedResp['recurring_application_charge']['id'])) {
             $storeId = Store::getStoreIdFromShop($shop);
             $billingId = $this->addOrUpdateBilling($decodedResp['recurring_application_charge'], $storeId, $planId);
@@ -121,14 +123,15 @@ class PlansController extends Controller
                 Log::info('Exception on updating hubspot ' . jsonEncode(getExceptionLogArr($exception)));
             }
 
+            //Checking if it was a test charge then adding entity into development stores
             $this->checkIfTestCharge($decodedResp['recurring_application_charge'], $shop);
-            /*Checking IF Exists Store IN Trial Table
 
-            *If Not Exists then Adding Store Entry To Trial Tables
-             */
+            /* Checking IF Exists Store IN Trial Table
+             *If Not Exists then Adding Store Entry To Trial Tables
+            */
             StoreTrialDays::addStoreToTrialDays($storeId);
 
-            /*Updating Notifed Flag Of Capped AMount Usage*/
+            /*Updating Notified Flag Of Capped AMount Usage*/
             StoreAddons::updateCappedAmountNotification($storeId, false);
 
             /*
@@ -200,8 +203,25 @@ class PlansController extends Controller
         }
     }
 
+    /**
+     * Adds or remove store from development stores table
+     * @param $charge
+     * @param $shop
+     * @return void
+     */
     protected function checkIfTestCharge($charge, $shop)
     {
-        //TODO:Need to add or remove store from development
+        try {
+            if (isset($charge['test']) && $charge['test']) {
+                DevelopmentStore::addStore($shop);
+            } else {
+                DevelopmentStore::removeStoreFromDevelopment($shop);
+            }
+
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on checking test charge ' . jsonEncode(getExceptionLogArr($exception)));
+
+        }
+
     }
 }
