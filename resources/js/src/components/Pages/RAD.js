@@ -16,6 +16,7 @@ import PageSkeleton from "../../components/PageSkeleton";
 import lodash from "lodash";
 import { isObjectAndNotEmpty } from "../../utils/helper";
 import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
+import { SaveBar, useAppBridge } from "@shopify/app-bridge-react";
 
 const initialState = {
     always_include_residential_pickup: false,
@@ -78,8 +79,20 @@ const RAD = () => {
         dispatch(saveRADSettings(shopOrigin, settingsState));
     }, [dispatch, settingsState, shopOrigin]);
 
+    const handleDiscard = () => {
+        setSettingsState(initialRadSettingsRef.current);
+    };
+
     return radSettings ? (
         <Page title="Address Type Settings">
+            <SaveBar open={!isButtonDisabled} id="my-save-bar">
+                <button
+                    variant="primary"
+                    onClick={handleSubmit}
+                    loading={alertMessageType === "loading" ? "" : false}
+                ></button>
+                <button onClick={handleDiscard}></button>
+            </SaveBar>
             <Card>
                 <br />
                 <Checkbox
