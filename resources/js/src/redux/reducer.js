@@ -8,6 +8,7 @@ const initialState = {
     },
     host: null,
     shopOrigin: null,
+    shopifyQueryParams: null,
     loading: false,
     error: false,
     plans: null,
@@ -109,6 +110,7 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 host: action?.payload?.host,
                 shopOrigin: action?.payload?.shop,
+                shopifyQueryParams: action?.payload,
             };
         }
 
