@@ -51,7 +51,7 @@ function VariantComponent({
             <BlockStack gap={300}>
                 <div className="mb-5">
                     <div className="mb-5">
-                        {index === 0 && (
+                        {/* {index === 0 && (
                             <FormLayout.Group>
                                 <InlineStack align="center">
                                     <Text variant="headingXl" as="p">
@@ -59,7 +59,7 @@ function VariantComponent({
                                     </Text>
                                 </InlineStack>
                             </FormLayout.Group>
-                        )}
+                        )} */}
 
                         <FormLayout.Group>
                             <InlineStack

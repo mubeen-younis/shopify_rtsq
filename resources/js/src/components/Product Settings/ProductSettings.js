@@ -266,7 +266,7 @@ const ProductSettings = () => {
                         redirectToProductPage();
                     },
                 }}
-                title="Product Settings"
+                title={productTitle || ""}
             >
                 <Form onSubmit={onSubmit}>
                     <>
