@@ -501,13 +501,13 @@ const Pallets = () => {
                         {productPallets.length > 0 ? (
                             productPallets.map((pp) => (
                                 <>
-                                    <InlineStack alignment="center">
+                                    <InlineStack alignment="center" gap="200">
                                         <strong>Title: </strong>
-                                        <p>{pp.name ?? ""}</p>
+                                        <p> {pp.name ?? ""}</p>
                                     </InlineStack>
-                                    <InlineStack alignment="center">
+                                    <InlineStack alignment="center" gap="200">
                                         <strong>SKU: </strong>
-                                        <p>{pp.sku ?? ""}</p>
+                                        <p> {pp.sku ?? ""}</p>
                                     </InlineStack>
                                     <InlineStack distribution="trailing">
                                         <Button
