@@ -16,6 +16,7 @@ import {
     Text,
     BlockStack,
 } from "@shopify/polaris";
+import "./pages.css";
 import {
     NoteIcon as NoteMinor,
     ClipboardIcon as ClipboardMinor,
@@ -158,11 +159,13 @@ function ImportCsv() {
 
             <ModalComponent
                 title="Email for CSV file"
+                className="custom-modal-height"
                 // large={true}
                 type="EMAIL_MODAL"
                 onClose={() => dispatch(toggleModalDisplay(false, ""))}
             >
                 <Modal.Section>
+                <div style={{ marginTop:"45px", marginBottom:"45px"}}>
                     <InlineStack align="center" blockAlign="center">
                         {/* <InlineStack fill> */}
                         <Form onSubmit={sendEmail}>
@@ -196,8 +199,10 @@ function ImportCsv() {
                         </Form>
                         {/* </InlineStack> */}
                     </InlineStack>
+                </div>
                 </Modal.Section>
             </ModalComponent>
+
 
             {/* </ModalWrapper> */}
 
@@ -341,7 +346,9 @@ function ImportCsv() {
                     {/*  */}
                 </>
             )}
+
         </Page>
+
     );
 }
 

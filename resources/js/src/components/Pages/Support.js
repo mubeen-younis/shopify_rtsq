@@ -163,7 +163,7 @@ function Support() {
                                 320 W. Lanier Avenue Suite 200, Fayetteville, GA
                                 30214
                             </p>
-                            <p>Phone: 404.369.0680</p>
+                            <p>Phone: 404-369-0680</p>
                             <p>
                                 Email:{" "}
                                 <a href="mailto: info@eniture.com">
