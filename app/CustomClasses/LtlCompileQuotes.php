@@ -289,7 +289,6 @@ class LtlCompileQuotes
 
         self::$insideDeliveryAsOption = !empty(self::$quoteSettings) &&
             isset(self::$quoteSettings['inside_delivery_as_option']) && self::$quoteSettings['inside_delivery_as_option'];
-
         self::$limitedAccessEnabled = !empty(self::$quoteSettings) &&
             (
                 (isset(self::$quoteSettings['always_quote_limited_access_delivery']) && self::$quoteSettings['always_quote_limited_access_delivery']) ||

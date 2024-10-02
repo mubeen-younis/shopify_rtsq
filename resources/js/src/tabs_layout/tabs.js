@@ -26,6 +26,7 @@ function TabsLayout({ slug, id }) {
         slugs.PRIORITY_SLUG,
         slugs.FREIGHTQUOTE_CHR_SLUG,
         slugs.UNISHIPPERS_LTL_SLUG,
+        slugs.QUICKTRANSFER_SLUG,
     ].includes(slug)
         ? [
               {

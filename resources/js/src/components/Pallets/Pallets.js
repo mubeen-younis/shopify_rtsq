@@ -10,6 +10,10 @@ import {
     DataTable,
     Page,
     Text,
+    SkeletonPage,
+    Layout,
+    SkeletonBodyText,
+    SkeletonDisplayText,
 } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "../../Actions/Locations";
 import { useDispatch, useSelector } from "react-redux";
@@ -439,7 +443,7 @@ const Pallets = () => {
                                     boxSizeSubmit();
                                 }}
                             >
-                                Save
+                                Save Settings
                             </Button>
                         </InlineStack>
                     </FormLayout>
@@ -577,9 +581,60 @@ const Pallets = () => {
             </BlockStack>
         </Page>
     ) : (
-        <PageSkeleton>
-            <AppBridgeLoaderComponent />
-        </PageSkeleton>
+
+        <>
+
+        <SkeletonPage>
+        <Layout>
+            <Layout.Section>
+            <BlockStack gap={400}>
+                <Card>
+                    <BlockStack gap={300}>
+                        <SkeletonBodyText lines={3} />
+
+                        <BlockStack gap={300}>
+
+                                    <SkeletonDisplayText />
+
+
+
+                            <SkeletonBodyText lines={3} />
+
+
+
+
+
+                        </BlockStack>
+                    </BlockStack>
+                </Card>
+
+                <Card>
+                    <BlockStack gap={300}>
+                        <SkeletonBodyText lines={8} />
+
+
+                    </BlockStack>
+                </Card>
+
+                </BlockStack>
+
+            </Layout.Section>
+        </Layout>
+    </SkeletonPage>
+
+
+
+
+
+
+
+    </>
+
+
+
+        // <PageSkeleton>
+        //     <AppBridgeLoaderComponent />
+        // </PageSkeleton>
     );
 };
 

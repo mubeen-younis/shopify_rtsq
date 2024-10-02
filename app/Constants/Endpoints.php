@@ -78,13 +78,8 @@ class Endpoints
 
     public static function getTqlEndpoint()
     {
-        if (App::environment('local')) {
-            return self::$wsQaEndpoint;
-        } elseif (App::environment('staging')) {
-            return self::$wsQaEndpoint;
-        } else {
-            return 'ws078.eniture.com';
-        }
+        return 'ws078.eniture.com';
+
     }
 
     /**
@@ -329,12 +324,25 @@ class Endpoints
     /**
      * @return string
      */
+    public static function getQuickTransferEndpoint(): string
+    {
+        if (App::environment('local', 'staging')) {
+            return self::$wsQaEndpoint;
+        }
+
+        return 'ws078.eniture.com/index.php';
+
+    }
+
+    /**
+     * @return string
+     */
     public static function getRoadRunnerEndpoint(): string
     {
         if (App::environment('local', 'staging')) {
             return self::$wsQaEndpoint;
         }
-        //TODO:Need to check domain WS for roadrunner
+
         return 'ws030.eniture.com/index.php';
 
     }

@@ -12,6 +12,11 @@ import {
     Page,
     RadioButton,
     Text,
+    SkeletonPage,
+    Layout,
+    SkeletonBodyText,
+    TextContainer,
+    SkeletonDisplayText,
 } from "@shopify/polaris";
 import "../Pages/pages.css";
 import { dispatchAlert, toggleModalDisplay } from "./../../Actions/Locations";
@@ -709,9 +714,38 @@ const BoxSizing = () => {
             </BlockStack>
         </Page>
     ) : (
-        <PageSkeleton>
-            <AppBridgeLoaderComponent />
-        </PageSkeleton>
+        <SkeletonPage>
+            <Layout>
+                <Layout.Section>
+                    <Card>
+                        <BlockStack gap={300}>
+                            <SkeletonBodyText lines={3} />
+
+                            <BlockStack gap={300}>
+
+                                        <SkeletonDisplayText />
+
+
+
+                                <SkeletonBodyText lines={10} />
+
+<div className="ms-5">
+                                <SkeletonDisplayText />
+                                </div>
+
+                                <SkeletonBodyText lines={4} />
+
+
+                            </BlockStack>
+                        </BlockStack>
+                    </Card>
+                </Layout.Section>
+            </Layout>
+        </SkeletonPage>
+
+        // <PageSkeleton>
+        //     <AppBridgeLoaderComponent />
+        // </PageSkeleton>
     );
 };
 

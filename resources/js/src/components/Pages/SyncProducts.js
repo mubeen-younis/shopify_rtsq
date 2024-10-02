@@ -8,6 +8,11 @@ import {
     TextField,
     FormLayout,
     Text,
+    SkeletonPage,
+    Layout,
+    SkeletonBodyText,
+    SkeletonDisplayText,
+    BlockStack,
 } from "@shopify/polaris";
 import { dispatchAlert } from "../../Actions/Locations";
 import { getStoreOwnerInfo, syncProducts } from "../../Actions/Actions";
@@ -110,9 +115,41 @@ const SyncProducts = () => {
             </Card>
         </Page>
     ) : (
-        <PageSkeleton>
-            <AppBridgeLoaderComponent />
-        </PageSkeleton>
+
+        <SkeletonPage>
+        <Layout>
+            <Layout.Section>
+            <BlockStack gap={400}>
+                <Card>
+                    <BlockStack gap={300}>
+                        <SkeletonBodyText lines={5} />
+
+                        <BlockStack gap={300}>
+
+                                    <SkeletonDisplayText />
+
+
+
+
+
+
+
+
+
+                        </BlockStack>
+                    </BlockStack>
+                </Card>
+
+                </BlockStack>
+
+            </Layout.Section>
+        </Layout>
+    </SkeletonPage>
+
+
+        // <PageSkeleton>
+        //     <AppBridgeLoaderComponent />
+        // </PageSkeleton>
     );
 };
 

@@ -225,11 +225,8 @@ class UniShippersLtlCompileResults extends UniShippersLtl
     {
         $serviceLevel = "standard";
         $servicesWithAccessorial = [];
-
         //The accessorials which WS carrier don't support, but we have in quote settings
         $this->setQuoteSettingsManualAccessorialsFee();
-        // All the combinations of single rate with respect to quote settings
-        $ratesCombinations = $this->getAccessorialCombinations(getObjectData($this, []));
 
         foreach ($uniShipperRatesResponse as $ratesResponse) {
             //Skipping service if is not selected in Carriers Page
@@ -253,6 +250,9 @@ class UniShippersLtlCompileResults extends UniShippersLtl
 
             //Carrier Name from WS response
             $label = $ratesResponse->timeInTransit->carrierName ?? 'Freight';
+
+            // All the combinations of single rate with respect to quote settings
+            $ratesCombinations = $this->getAccessorialCombinations(getObjectData($this, []));
 
             foreach ($ratesCombinations as $accCombName => $accessorialCombination) {
                 $serviceArr = [];

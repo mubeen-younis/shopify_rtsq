@@ -92,6 +92,14 @@ const useSubmit = () => {
                         str = "Client secret";
                     }
 
+                    // For QuickTransfer
+                    if (
+                        str.toLowerCase().replace(/ /g, "") ==
+                        "quicktransferauthkey"
+                    ) {
+                        str = "Authentication key";
+                    }
+
                     // For FedeX NEW API
                     if (str.toLowerCase().replace(/ /g, "") == "fedexauthkey") {
                         str = "API key";
