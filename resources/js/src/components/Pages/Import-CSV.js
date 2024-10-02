@@ -137,7 +137,23 @@ function ImportCsv() {
     }, [dispatch, files, heading, shopOrigin]);
 
     return (
-        <Page title={`Import CSV - Step ${csv_data ? 2 : 1}`}>
+        <Page
+            title={`Import CSV - Step ${csv_data ? 2 : 1}`}
+            backAction={
+                csv_data
+                    ? {
+                          content: "Import CSV",
+                          // url: "#",
+                          onAction: () => {
+                              dispatch({
+                                  type: "GET_CSV_DATA",
+                                  payload: null,
+                              });
+                          },
+                      }
+                    : null
+            }
+        >
             {/* <ModalWrapper title="Email for CSV file" type="EMAIL_MODAL"> */}
 
             <ModalComponent

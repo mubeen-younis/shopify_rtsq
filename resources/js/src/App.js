@@ -24,6 +24,7 @@ import { dispatchAlert } from "./Actions/Locations";
 import CarrierServiceAlert from "./components/CarrierServiceAlert";
 import CSVDownloadBanner from "./components/CSVDownloadBanner";
 import AppBridgeLoaderComponent from "./utils/AppBridgeLoaderComponent";
+import { useLocation } from "react-router-dom";
 
 function App() {
     const {
@@ -35,11 +36,24 @@ function App() {
         appStatus,
         isCarrierServiceRegistered,
         CSVDownloadLinkStatus,
-        activePlan,
+
+        shopifyQueryParams,
     } = useSelector((state) => state.app);
     const dispatch = useDispatch();
 
-    const shopifyParams = qs.parse(window.location.search);
+    //Fixed issue of Reload frame not concatenating the required parameters
+    const location = useLocation();
+    useEffect(() => {
+        if (shopifyQueryParams) {
+            const queryString = new URLSearchParams(
+                shopifyQueryParams
+            ).toString();
+
+            const updatedUrl = `${window.location.pathname}?${queryString}`;
+            // Modify the URL before reload
+            window.history.replaceState(null, "", updatedUrl);
+        }
+    }, [location, shopifyQueryParams]); // Runs when 'location url' changes
 
     useEffect(() => {
         const params = qs.parse(window.location.search);
@@ -108,7 +122,7 @@ function App() {
     return (
         <Fragment>
             <Frame>
-                <Sidebar shopifyParams={shopifyParams} />
+                <Sidebar shopifyQueryParams={shopifyQueryParams} />
                 <div className={"main_content"}>
                     <div className={"body-main"}>
                         {!isCarrierServiceRegistered.status && (

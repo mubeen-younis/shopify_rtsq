@@ -222,7 +222,7 @@ export const checkAppStatus = (params) => async (dispatch) => {
             if (window.top === window.self) {
                 window.location.assign(permissionUrl);
             } else {
-                appBridgeRedirect(params, "REMOTE", permissionUrl);
+                appBridgeRedirect(params, "REMOTE", permissionUrl, false, true);
             }
         }
     } catch (err) {

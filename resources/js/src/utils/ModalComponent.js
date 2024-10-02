@@ -29,14 +29,10 @@ const ModalComponent = (props) => {
                 {props?.primaryAction && (
                     <button
                         variant="primary"
-                        // className={
-                        //     props?.primaryAction?.loading
-                        //         ? "Polaris-Button--disabled Polaris-Button--loading"
-                        //         : ""
-                        // }
-
                         onClick={props?.primaryAction.onAction}
                         disabled={props?.primaryAction?.loading || false}
+                        //Pasing null will load the loader
+                        loading={props?.primaryAction?.loading ? "" : false}
                     >
                         {props?.primaryAction?.content}
                     </button>
@@ -48,6 +44,9 @@ const ModalComponent = (props) => {
                             onClick={props?.secondaryActions[0]?.onAction}
                             disabled={
                                 props?.secondaryActions[0]?.loading || false
+                            }
+                            loading={
+                                props?.secondaryActions[0]?.loading ? "" : false
                             }
                         >
                             {props?.secondaryActions[0]?.content}
