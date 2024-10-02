@@ -243,6 +243,7 @@ const ProductSettings = () => {
     }, [productTitle, productVariants, showError]);
 
     const redirectToProductPage = () => {
+        const params = qs.parse(window.location.search);
         Redirect.create(
             createApp({
                 apiKey: `${process.env.MIX_REACT_APP_SHOPIFY_API_KEY}`,
