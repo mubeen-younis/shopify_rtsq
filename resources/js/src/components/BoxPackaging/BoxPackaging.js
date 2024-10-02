@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { Page, Spinner, Text, Card, BlockStack, InlineStack } from "@shopify/polaris";
+import {
+    Page,
+    Spinner,
+    Text,
+    Card,
+    BlockStack,
+    InlineStack,
+} from "@shopify/polaris";
 import qs from "query-string";
 import axios from "axios";
 import { createApp } from "@shopify/app-bridge";
@@ -318,12 +325,18 @@ const BoxPackaging = () => {
 
     return state ? (
         <Page
-            breadcrumbs={[
-                {
-                    content: "Orders",
-                    onAction: () => redirectBack(),
+            // breadcrumbs={[
+            //     {
+            //         content: "Orders",
+            //         onAction: () => redirectBack(),
+            //     },
+            // ]}
+            backAction={{
+                content: "Order",
+                onAction: () => {
+                    redirectBack();
                 },
-            ]}
+            }}
             title={"Order " + state.order_name}
             primaryAction={{
                 content: "Print",
@@ -332,32 +345,28 @@ const BoxPackaging = () => {
         >
             {state?.packaging_data.length !== 0 && (
                 <Card itle="Sbs Packaging" sectioned>
-                    <Card>
-                        {boxPackagingMarkup()}
-                    </Card>
+                    <Card>{boxPackagingMarkup()}</Card>
                 </Card>
             )}
             {state?.pallet_packaging_data.length !== 0 && (
                 <Card title="Pallet Packaging" sectioned>
-                    <Card>
-                        {palletPackagingMarkup()}
-                    </Card>
+                    <Card>{palletPackagingMarkup()}</Card>
                 </Card>
             )}
         </Page>
     ) : (
         <Page>
-                <Card>
-                    {error.status && error.text.length ? (
-                        <Text variant="headingXl" as="p">
-                            {error.text}
-                        </Text>
-                    ) : (
-                        <div style={{ textAlign: "center" }}>
-                            <Spinner size="large" />
-                        </div>
-                    )}
-                </Card>
+            <Card>
+                {error.status && error.text.length ? (
+                    <Text variant="headingXl" as="p">
+                        {error.text}
+                    </Text>
+                ) : (
+                    <div style={{ textAlign: "center" }}>
+                        <Spinner size="large" />
+                    </div>
+                )}
+            </Card>
         </Page>
     );
 };
