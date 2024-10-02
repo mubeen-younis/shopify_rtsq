@@ -220,18 +220,19 @@ const ProductSettings = () => {
                 setMessage(data?.message + " Redirecting to product page...");
 
                 setTimeout(() => {
-                    Redirect.create(
-                        createApp({
-                            apiKey: `${process.env.MIX_REACT_APP_SHOPIFY_API_KEY}`,
-                            host: params.host,
-                            shopOrigin: params.shop,
-                        })
-                    ).dispatch(Redirect.Action.ADMIN_SECTION, {
-                        name: Redirect.ResourceType.Product,
-                        resource: {
-                            id: params.id,
-                        },
-                    });
+                    // Redirect.create(
+                    //     createApp({
+                    //         apiKey: `${process.env.MIX_REACT_APP_SHOPIFY_API_KEY}`,
+                    //         host: params.host,
+                    //         shopOrigin: params.shop,
+                    //     })
+                    // ).dispatch(Redirect.Action.ADMIN_SECTION, {
+                    //     name: Redirect.ResourceType.Product,
+                    //     resource: {
+                    //         id: params.id,
+                    //     },
+                    // });
+                    redirectToProductPage();
                 }, 1500);
             } else {
                 setMessage(null);
@@ -241,34 +242,57 @@ const ProductSettings = () => {
         }
     }, [productTitle, productVariants, showError]);
 
+    const redirectToProductPage = () => {
+        Redirect.create(
+            createApp({
+                apiKey: `${process.env.MIX_REACT_APP_SHOPIFY_API_KEY}`,
+                host: params.host,
+                shopOrigin: params.shop,
+            })
+        ).dispatch(Redirect.Action.ADMIN_SECTION, {
+            name: Redirect.ResourceType.Product,
+            resource: {
+                id: params.id,
+            },
+        });
+    };
+
     return (
-        <Page>
-            <Frame>
+        <Frame>
+            <Page
+                backAction={{
+                    content: "Product Settings",
+                    onAction: () => {
+                        redirectToProductPage();
+                    },
+                }}
+                title="Product Settings"
+            >
                 <Form onSubmit={onSubmit}>
                     <>
                         {productVariants.length > 0 &&
                         dropships &&
                         isSbs !== null ? (
                             productVariants.map((pv, i) => (
-
                                 <div className="mb-5">
-
-                                <ProductVariant
-                                    key={i}
-                                    productSettings={pv}
-                                    onChange={onChangeVariant}
-                                    index={i}
-                                    dropships={dropships}
-                                    count={productVariants.length}
-                                    copyShippingMethod={copyShippingMethod}
-                                    copyShippingParams={copyShippingParams}
-                                    title={productTitle}
-                                    productImg={productImg}
-                                    params={qs.parse(window.location.search)}
-                                    smallBox={isSbs}
-                                    ltlPallet={isLtl}
-                                    isLtlProvEnabled={isLtlProvEnabled}
-                                />
+                                    <ProductVariant
+                                        key={i}
+                                        productSettings={pv}
+                                        onChange={onChangeVariant}
+                                        index={i}
+                                        dropships={dropships}
+                                        count={productVariants.length}
+                                        copyShippingMethod={copyShippingMethod}
+                                        copyShippingParams={copyShippingParams}
+                                        title={productTitle}
+                                        productImg={productImg}
+                                        params={qs.parse(
+                                            window.location.search
+                                        )}
+                                        smallBox={isSbs}
+                                        ltlPallet={isLtl}
+                                        isLtlProvEnabled={isLtlProvEnabled}
+                                    />
                                 </div>
                             ))
                         ) : (
@@ -280,17 +304,17 @@ const ProductSettings = () => {
                         )}
 
                         {productVariants.length > 0 && dropships && (
-                                <FormLayout.Group>
-                                    <InlineStack align="end">
-                                        <Button
-                                            primary
-                                            submit
-                                            loading={message === "loading"}
-                                        >
-                                            Save & Return
-                                        </Button>
-                                    </InlineStack>
-                                </FormLayout.Group>
+                            <FormLayout.Group>
+                                <InlineStack align="end">
+                                    <Button
+                                        primary
+                                        submit
+                                        loading={message === "loading"}
+                                    >
+                                        Save & Return
+                                    </Button>
+                                </InlineStack>
+                            </FormLayout.Group>
                         )}
                     </>
                 </Form>
@@ -298,8 +322,8 @@ const ProductSettings = () => {
                 {message !== null && message !== "loading" && (
                     <Toast content={message} error={error} />
                 )}
-            </Frame>
-        </Page>
+            </Page>
+        </Frame>
     );
 };
 

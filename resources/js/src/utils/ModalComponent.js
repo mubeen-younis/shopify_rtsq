@@ -30,7 +30,11 @@ const ModalComponent = (props) => {
                     <button
                         variant="primary"
                         onClick={props?.primaryAction.onAction}
-                        disabled={props?.primaryAction?.loading || false}
+                        disabled={
+                            props?.primaryAction?.disabled ||
+                            props?.primaryAction?.loading ||
+                            false
+                        }
                         //Pasing null will load the loader
                         loading={props?.primaryAction?.loading ? "" : false}
                     >
