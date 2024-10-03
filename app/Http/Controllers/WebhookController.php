@@ -30,11 +30,7 @@ class WebhookController extends Controller
     public function ordersWebhook()
     {
         try {
-            if ($this->requestParams['shop'] == "92b5d6-b7.myshopify.com") {
-                return response(true, 200);
-            }
             if ($this->requestParams['webhook_topic'] == "orders_create") {
-                Log::info('Request Data Webhook:  ' . jsonEncode($this->requestParams));
                 $notes = '';
                 $orderWidgetDataDb = $this->getOrderWidgetDataDb();
                 if (!blank($orderWidgetDataDb)) {
@@ -69,16 +65,12 @@ class WebhookController extends Controller
             }
 
         } catch (\Exception $exception) {
-            Log::info('Exception Occurred on order creating order widget' . $exception->getTraceAsString());
+            Log::info('Exception Occurred on order creating order widget' . jsonEncode(getExceptionLogArr($exception)));
             return response(true, 200);
         }
         return response(true, 200);
     }
 
-    public function appendSource()
-    {
-
-    }
 
     public function checkWriteQuoteDetails($orderWidgetDataDb)
     {
