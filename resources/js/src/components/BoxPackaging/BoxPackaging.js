@@ -93,7 +93,7 @@ const BoxPackaging = () => {
             if (pd.packed) {
                 markup.push(
                     <Text as="span" fontWeight="semibold">
-                        Packed Items
+                        Packed Items one
                     </Text>,
                     <br />,
                     <br />
@@ -109,16 +109,21 @@ const BoxPackaging = () => {
             if (pd.unpacked) {
                 let unpackedMarkup = (
                     <InlineStack>
-            {pd.unpacked.map((ui) => (
-                <InlineStack key={ui.product_name}>
-                    <p>
-                        {ui.bin_data.d} x {ui.bin_data.w} x {ui.bin_data.h}
-                    </p>
-                    <p>{ui.product_name}</p> {/* Ensure product name is rendered */}
-                    <img src={ui.image_complete} alt="Box Packaging" />
-                </InlineStack>
-            ))}
-        </InlineStack>
+                        {pd.unpacked.map((ui) => (
+                            <InlineStack>
+                                <p>
+                                    {ui.bin_data.d} x {ui.bin_data.w} x{" "}
+                                    {ui.bin_data.h}
+                                </p>
+                                <img
+                                    src={ui.image_complete}
+                                    alt="Box Packging"
+                                />
+                            </InlineStack>
+                        ))}
+                        <br />
+                        <br />
+                    </InlineStack>
                 );
 
                 markup.push(
@@ -220,7 +225,7 @@ const BoxPackaging = () => {
             if (pd.packed) {
                 markup.push(
                     <Text as="span" fontWeight="semibold">
-                        Packed Items
+                        Packed Items two
                     </Text>,
                     <br />,
                     <br />
@@ -238,21 +243,18 @@ const BoxPackaging = () => {
             if (pd.unpacked) {
                 let unpackedMarkup = (
                     <InlineStack>
-                        {pd.unpacked.map((ui) => (
-                            <InlineStack>
-                                <p>
-                                    {ui.pallet_data.d} x {ui.pallet_data.w} x{" "}
-                                    {ui.pallet_data.h}
-                                </p>
-                                <img
-                                    src={ui.image_complete}
-                                    alt="Box Packging"
-                                />
-                            </InlineStack>
-                        ))}
-                        <br />
-                        <br />
-                    </InlineStack>
+                    {pd.unpacked.map((ui) => (
+                        <InlineStack>
+                            <p><strong>Product Name:</strong> {ui.product_name}</p> {/* Displaying product name */}
+                            <p>
+                                {ui.pallet_data.d} x {ui.pallet_data.w} x {ui.pallet_data.h}
+                            </p>
+                            <img src={ui.image_complete} alt="Box Packaging" />
+                        </InlineStack>
+                    ))}
+                    <br />
+                    <br />
+                </InlineStack>
                 );
 
                 markup.push(
