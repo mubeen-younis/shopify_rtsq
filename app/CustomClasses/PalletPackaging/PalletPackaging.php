@@ -183,7 +183,7 @@ class PalletPackaging
 
             }
         }
-        
+
 
         return $items;
     }
@@ -200,6 +200,8 @@ class PalletPackaging
             $boxDetail['length'] = $item['length'] ?? '';
             $boxDetail['width'] = $item['width'] ?? '';
             $boxDetail['height'] = $item['height'] ?? '';
+            //Passes freight class as well for pallet packing in own package and multi package case
+            $boxDetail['freight_class'] = $item['freight_class'] ?? '';
 
             $boxDetail['weight'] = $item['weight'] ?? '';
             $boxDetail['id'] = $type == "weight_based" ? 'weight_based' : 'own_package';

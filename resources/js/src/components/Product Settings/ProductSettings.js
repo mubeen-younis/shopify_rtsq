@@ -308,7 +308,7 @@ const ProductSettings = () => {
                             <FormLayout.Group>
                                 <InlineStack align="end">
                                     <Button
-                                        primary
+                                        variant="primary"
                                         submit
                                         loading={message === "loading"}
                                     >
