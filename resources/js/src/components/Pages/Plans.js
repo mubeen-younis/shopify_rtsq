@@ -26,7 +26,7 @@ function Plans() {
     }, [dispatch, shopOrigin, plans]);
 
     return plans && plans.length > 0 ? (
-        <Page title="Plansdddd">
+        <Page title="Plans">
             <div className={"row pricing-cards"}>
                 <div className={"col-xl-12 mb-5 mt-4 text-center"}>
                     <Text variant="headingMd" as="h6">
