@@ -5,6 +5,7 @@ const DeliveryEstimateOptions = ({ state, handleChange }) => {
     return (
         <Layout.AnnotatedSection title="Delivery estimate options">
                 <FormLayout>
+                    <div style={{marginTop:"15px"}}>
                     <RadioButton
                         label="Don't display delivery estimates"
                         name="delivery_estimate_options"
@@ -16,9 +17,11 @@ const DeliveryEstimateOptions = ({ state, handleChange }) => {
                             handleChange("", "fulfillment_offset_days");
                         }}
                     />
+                    </div>
                 </FormLayout>
 
                 <FormLayout>
+
                     <RadioButton
                         label="Display estimated number of days"
                         name="delivery_estimate_options"

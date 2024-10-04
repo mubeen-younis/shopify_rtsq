@@ -274,6 +274,7 @@ function Providers() {
                 {/* </div> */}
 
                 {/* <InlineStack> */}
+                <div style={{width:"100px"}}>
                 <Button
                     variant="primary"
                     tone={provider.status === 1 ? "critical" : "success"}
@@ -298,6 +299,7 @@ function Providers() {
                 >
                     {provider.status === 1 ? "Deactivate" : "Activate"}
                 </Button>
+                </div>
                 {/* </InlineStack> */}
             </InlineStack>
         ),

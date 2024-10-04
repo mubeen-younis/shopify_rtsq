@@ -200,6 +200,7 @@ const FDO = () => {
                         alignment="center"
                         spacing="extraLoose"
                         vertical
+                        gap="200"
                     >
                         <p>
                             Connected to FreightDesk Online using FreightDesk

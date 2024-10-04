@@ -12,6 +12,7 @@ import {
     Tooltip,
     Modal,
 } from "@shopify/polaris";
+import './component.css'
 import { useDispatch } from "react-redux";
 import { dispatchAlert } from "../Actions/Locations";
 import ModalComponent from "../utils/ModalComponent";
@@ -50,13 +51,24 @@ function InstorePickupAndLocalDeliverySettings({
     const sp_tool_tip = (
         <p>
             Suppress other rates{" "}
-            <Tooltip
+            {/* <Tooltip
                 preferredPosition="mostSpace"
                 content="This setting only supresses rates that would otherwise be returned by this app."
             >
                 <Button plain> [ ? ]</Button>
-            </Tooltip>
+            </Tooltip> */}
+
+<div class="tooltip">
+[ ? ]
+<span class="tooltiptext">
+This setting only supresses rates that would otherwise be returned by this app.
+</span>
+</div>
+
         </p>
+
+
+
     );
     const [isTag, setIsTag] = useState("");
     const [isInputRef, setIsInputFocus] = useFocus();

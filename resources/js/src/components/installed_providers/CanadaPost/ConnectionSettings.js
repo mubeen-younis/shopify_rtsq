@@ -150,148 +150,153 @@ function ConnectionSettinngs() {
     );
 
     return connectionSettings ? (
-
-
         <ModalComponent
-        title="Connect Provider"
-        primaryAction={{
-            content: "Save Settings",
-            onAction: () => {
-                setLoaderId("canada_save");
-                handleSubmit(null);
-            },
-            loading:
-                alertMessageType === "loading" &&
-                loaderId === "canada_save",
-            disabled:
-                alertMessageType === "loading" &&
-                loaderId === "canada_save",
-        }}
-        secondaryActions={[
-            {
-                content: "Test Connection",
+            title="Connect Provider"
+            primaryAction={{
+                content: "Save Settings",
                 onAction: () => {
-                    setLoaderId("canada_test");
-                    handleSubmit(1);
+                    setLoaderId("canada_save");
+                    handleSubmit(null);
                 },
                 loading:
                     alertMessageType === "loading" &&
-                    loaderId === "canada_test",
+                    loaderId === "canada_save",
                 disabled:
                     alertMessageType === "loading" &&
-                    loaderId === "canada_test",
-            },
-        ]}
-        large={true}
-        type="PROVIDER_MODAL"
-        onClose={() => dispatch(toggleModalDisplay(false, ""))}
-    >
+                    loaderId === "canada_save",
+            }}
+            secondaryActions={[
+                {
+                    content: "Test Connection",
+                    onAction: () => {
+                        setLoaderId("canada_test");
+                        handleSubmit(1);
+                    },
+                    loading:
+                        alertMessageType === "loading" &&
+                        loaderId === "canada_test",
+                    disabled:
+                        alertMessageType === "loading" &&
+                        loaderId === "canada_test",
+                },
+            ]}
+            large={true}
+            type="PROVIDER_MODAL"
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}
+        >
+            <Modal.Section>
+                <Fragment>
+                    <Banner status="info">
+                        <b>Note! </b> You must have a Canada Post account to use
+                        this application. If you do not have one contact Canada
+                        Post at 1-877-262-5762 or{" "}
+                        <a
+                            href="https://www.canadapost-postescanada.ca/cpo/mc/app/prm/signupstep1.jsf"
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            register online.
+                        </a>
+                    </Banner>
+                    <br />
+                    <div className="row align-items-center mt-3">
+                        <div className="logo_margin">
+                            <Thumbnail
+                                source="../../images/canada-post.png"
+                                alt="UPS Small"
+                                size="large"
+                            />
+                        </div>
+                    </div>
+                    <br />
+                    <Form onSubmit={handleSubmit}>
+                        <FormLayout>
+                            <TextField
+                                value={settingsState.nickname}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        nickname: value,
+                                    })
+                                }
+                                label="Nickname"
+                                type="text"
+                                requiredIndicator
+                            />
 
+                            <TextField
+                                value={settingsState.username}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        username: value,
+                                    })
+                                }
+                                label="Username"
+                                type="text"
+                                requiredIndicator
+                            />
 
-<Modal.Section>
-        <Fragment>
-            <Banner status="info">
-                <b>Note! </b> You must have a Canada Post account to use this
-                application. If you do not have one contact Canada Post at
-                1-877-262-5762 or{" "}
-                <a
-                    href="https://www.canadapost-postescanada.ca/cpo/mc/app/prm/signupstep1.jsf"
-                    target="_blank"
-                    rel="noreferrer"
-                >
-                    register online.
-                </a>
-            </Banner>
-            <br />
-            <div className="row align-items-center mt-3">
-                <div
-                   className="logo_margin"
-                >
-                    <Thumbnail
-                        source="../../images/canada-post.png"
-                        alt="UPS Small"
-                        size="large"
-                    />
-                </div>
-            </div>
-            <br />
-            <Form onSubmit={handleSubmit}>
-                <FormLayout>
-                    <TextField
-                        value={settingsState.nickname}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                nickname: value,
-                            })
-                        }
-                        label="Nickname"
-                        type="text"
-                        requiredIndicator
-                    />
+                            <TextField
+                                value={settingsState.password}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        password: value,
+                                    })
+                                }
+                                label="Password"
+                                type="password"
+                                requiredIndicator
+                            />
 
-                    <TextField
-                        value={settingsState.username}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                username: value,
-                            })
-                        }
-                        label="Username"
-                        type="text"
-                        requiredIndicator
-                    />
+                            <TextField
+                                value={settingsState.customer_number}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        customer_number: value,
+                                    })
+                                }
+                                label="Customer Number"
+                                type="text"
+                                requiredIndicator
+                            />
 
-                    <TextField
-                        value={settingsState.password}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                password: value,
-                            })
-                        }
-                        label="Password"
-                        type="password"
-                        requiredIndicator
-                    />
-
-                    <TextField
-                        value={settingsState.customer_number}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                customer_number: value,
-                            })
-                        }
-                        label="Customer Number"
-                        type="text"
-                        requiredIndicator
-                    />
-
-                    <TextField
-                        value={settingsState.contract_id}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                contract_id: value,
-                            })
-                        }
-                        label={
-                            <p>
-                                Contract ID{" "}
-                                <Tooltip
+                            <TextField
+                                value={settingsState.contract_id}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        contract_id: value,
+                                    })
+                                }
+                                label={
+                                    <p>
+                                        Contract ID{" "}
+                                        {/* <Tooltip
                                     preferredPosition="mostSpace"
                                     content="A Contract ID is required to retrieve the discounted rates for the Customer Number provided."
                                 >
-                                    <Button plain> [ ? ]</Button>
-                                </Tooltip>
-                            </p>
-                        }
-                        type="text"
-                    />
+                                    <Button class="tooltiptext" plain> [ ? ]</Button>
+                                </Tooltip> */}
 
-                    {/* <FormLayout.Group>
+
+                                        <div class="tooltip">
+                                            [ ? ]
+                                            <span class="tooltiptext">
+                                                A Contract ID is required to
+                                                retrieve the discounted rates
+                                                for the Customer Number
+                                                provided.
+                                            </span>
+                                        </div>
+                                    </p>
+                                }
+                                type="text"
+                            />
+
+                            {/* <FormLayout.Group>
                         <div style={styles}>
                             <InlineStack gap={200} align="end">
                                 <Button
@@ -326,27 +331,22 @@ function ConnectionSettinngs() {
                             </InlineStack>
                         </div>
                     </FormLayout.Group> */}
-                </FormLayout>
-            </Form>
-        </Fragment>
-        </Modal.Section>
+                        </FormLayout>
+                    </Form>
+                </Fragment>
+            </Modal.Section>
         </ModalComponent>
-    ) :
+    ) : (
+        // (
+        //     <PageSkeleton>
+        //         <Loading />
+        //         </PageSkeleton>
+        // );
 
-    // (
-    //     <PageSkeleton>
-    //         <Loading />
-    //         </PageSkeleton>
-    // );
-
-
-    (
         <div className="spinner">
             <Spinner />
         </div>
     );
 }
-
-
 
 export default memo(ConnectionSettinngs);

@@ -23,6 +23,7 @@ const RatingMethod = ({
     ];
 
     return (
+
         ![
             SLUGS.FEDEX_SLUG,
             SLUGS.FEDEX_SMALL,
@@ -45,6 +46,7 @@ const RatingMethod = ({
                         quoteSettingsState={quoteSettingsState}
                     />
                 ) : (
+
                     <Layout.AnnotatedSection
                         title="General"
                         description={
@@ -146,6 +148,7 @@ const RatingMethod = ({
                                     </>
                                 )}
                                 {quoteSettingsState.rating_method !== "2" && (
+                                    <div style={{marginTop:"42px"}}>
                                     <TextField
                                         label="Label as"
                                         value={quoteSettingsState.label_as}
@@ -155,6 +158,7 @@ const RatingMethod = ({
                                         type="text"
                                         maxLength={50}
                                     />
+                                    </div>
                                 )}
                             </FormLayout>
                     </Layout.AnnotatedSection>

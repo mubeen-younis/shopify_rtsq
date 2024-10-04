@@ -467,6 +467,8 @@ const AddPallet = ({ boxState, setBoxState }) => {
                                         />
                                     </FormLayout.Group>
                                     <FormLayout.Group>
+                                        <div style={{maxHeight: "300px",
+    overflowY: "off"}}>
                                         <Select
                                             label="Freight class"
                                             options={[
@@ -514,6 +516,7 @@ const AddPallet = ({ boxState, setBoxState }) => {
                                                 )
                                             }
                                         />
+                                        </div>
                                     </FormLayout.Group>
 
                                     <FormLayout.Group>
