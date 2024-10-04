@@ -77,7 +77,7 @@ const OrderDetail = () => {
             }}
         >
             <Layout.AnnotatedSection
-                title="Shipping quote details"
+                title="Shipping quote "
                 description="Shipping information"
             >
                 {orderDetail.shipments.map((shipment, index) => (
