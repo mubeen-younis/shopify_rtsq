@@ -29,6 +29,7 @@ const LiftGate = ({ handleChange, state }) => {
             }
         >
                 <FormLayout>
+                    <div style={{marginTop:"45px"}}>
                     <Checkbox
                         label="Always quote lift gate delivery"
                         checked={state.always_quote_lift_gate_delivery}
@@ -41,6 +42,7 @@ const LiftGate = ({ handleChange, state }) => {
                             );
                         }}
                     />
+                    </div>
                 </FormLayout>
 
                 <FormLayout>

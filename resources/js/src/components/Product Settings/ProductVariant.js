@@ -148,7 +148,7 @@ function VariantComponent({
                         </FormLayout.Group>
 
                         <FormLayout.Group>
-                            <InlineStack align="end">
+                            <InlineStack align="center">
                                 {count > 1 && index === 0 && (
                                     <FormLayout.Group>
                                         <InlineStack align="center">
@@ -286,6 +286,7 @@ function VariantComponent({
                         </FormLayout.Group>
 
                         <FormLayout.Group>
+                            {/* <InlineStack> */}
                             <TextField
                                 label="Markup"
                                 helpText="Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave
@@ -298,7 +299,7 @@ function VariantComponent({
                                         onChange(index, "markup", val);
                                 }}
                             />
-
+                            <div style={{marginBottom:"20px"}}>
                             <TextField
                                 label={offsetLabelToolTip}
                                 type="number"
@@ -313,6 +314,8 @@ function VariantComponent({
                                         onChange(index, "offset_days", val);
                                 }}
                             />
+                            </div>
+                            {/* </InlineStack> */}
                         </FormLayout.Group>
 
                         <FormLayout.Group>
@@ -348,26 +351,24 @@ function VariantComponent({
                             </FormLayout.Group>
                         )}
 
-                        <FormLayout.Group>
-                            <Select
-                                label="Dropship location"
-                                options={[
-                                    { label: "Select Dropship", value: null },
-                                    ...dropships.map((ds) => ({
-                                        label: ds.nickname,
-                                        value: Number(ds.id) + "".toString(),
-                                    })),
-                                ]}
-                                value={
-                                    Number(productSettings.dropship_location) +
-                                        "".toString() || ""
-                                }
-                                onChange={(val) =>
-                                    onChange(index, "dropship_location", val)
-                                }
-                                disabled={!productSettings.dropship_enabled}
-                            />
-                        </FormLayout.Group>
+<FormLayout.Group>
+    <Select
+        label="Dropship location"
+        options={[
+            { label: "Select Dropship", value: null },
+            ...dropships.map((ds) => ({
+                label: `${ds.nickname} - ${ds.address}, ${ds.city}, ${ds.zip_code}, ${ds.state}`,
+                value: Number(ds.id).toString(),
+            })),
+        ]}
+        value={
+            Number(productSettings.dropship_location).toString() || ""
+        }
+        onChange={(val) => onChange(index, "dropship_location", val)}
+        disabled={!productSettings.dropship_enabled}
+    />
+</FormLayout.Group>
+
 
                         <FormLayout.Group>
                             <InlineStack gap={300}>

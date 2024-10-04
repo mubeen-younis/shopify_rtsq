@@ -73,6 +73,7 @@ export function DisplayLocations({
                                         {item.address
                                             ? item.address + ","
                                             : null}{" "}
+                                            {item.apartment ? item.apartment + ", " : null}
                                         {item.city} {item.state} {item.zip_code}
                                         , {item.country}
                                     </span>

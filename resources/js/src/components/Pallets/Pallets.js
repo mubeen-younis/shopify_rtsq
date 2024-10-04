@@ -325,11 +325,11 @@ const Pallets = () => {
                                 $
                                 {Number(
                                     palletSettings?.capped_amount_balance_used
-                                )?.toFixed(2)}{" "}
+                                )?.toFixed(2)}{" "} USD
                                 / $
                                 {Number(palletSettings?.capped_amount)?.toFixed(
                                     2
-                                )}
+                                )} USD
                             </InlineStack>
                             <InlineStack>
                                 (
