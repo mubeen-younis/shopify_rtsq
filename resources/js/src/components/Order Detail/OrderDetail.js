@@ -91,11 +91,8 @@ const OrderDetail = () => {
                                 >
                                     {" "}
                                     Service:{" "}
-                                    <p>Service 1</p>
                                 </Text>
                                 {shipment.service}
-                                <p>Service 2</p>
-                                <p></p>
                             </Text>
                         </FormLayout>
 
@@ -108,10 +105,8 @@ const OrderDetail = () => {
                                     fontWeight="semibold"
                                 >
                                     Origin:{" "}
-                                    <p>Origin 1</p>
                                 </Text>
                                 {shipment.origin?.slice(0, -1)}
-                                <p>Origin 2</p>
                             </Text>
                         </FormLayout>
 
@@ -219,10 +214,8 @@ const OrderDetail = () => {
                                     >
                                         {" "}
                                         Source :{" "}
-                                        <p>Source 1</p>
                                     </Text>
                                     {shipment?.source}
-                                    <p>Suorce 1</p>
                                 </Text>
                             </FormLayout>
                         )}
