@@ -83,7 +83,7 @@ const OrderDetail = () => {
                 {orderDetail.shipments.map((shipment, index) => (
                     <Card title={`Shipment ${index + 1}`}>
                         <FormLayout>
-                            <Text variant="headingLg" as="p">
+                            <Text  as="p">
                                 <Text
                                     variant="headingLg"
                                     as="p"
@@ -98,7 +98,7 @@ const OrderDetail = () => {
 
                         <FormLayout>
                             <br />
-                            <Text variant="headingLg" as="p">
+                            <Text  as="p">
                                 <Text
                                     variant="headingLg"
                                     as="p"
@@ -114,7 +114,7 @@ const OrderDetail = () => {
                             <>
                                 <FormLayout>
                                     <br />
-                                    <Text variant="headingLg" as="p">
+                                    <Text  as="p">
                                         <Text
                                             variant="headingLg"
                                             as="p"
