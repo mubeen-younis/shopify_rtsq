@@ -224,7 +224,14 @@ const OrderDetail = () => {
             </Layout.AnnotatedSection>
         </Page>
     ) : (
-        <Page>
+        <Page
+            backAction={{
+                content: "Order",
+                onAction: () => {
+                    redirectBack();
+                },
+            }}
+        >
             <Card>
                 {error.type ? (
                     <EmptyState heading={error.text}>
