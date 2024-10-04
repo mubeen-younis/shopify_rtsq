@@ -77,13 +77,15 @@ const OrderDetail = () => {
             }}
         >
             <Layout.AnnotatedSection
-                title="Testing quote details"
+                title="Shipping quote details"
                 description="Shipping information"
             >
                 {orderDetail.shipments.map((shipment, index) => (
                     <Card title={`Shipment ${index + 1}`}>
                         <FormLayout>
-                            <Text variant="headingLg" as="p">
+                            <Text
+                            // variant="headingLg"
+                            as="p">
                                 <Text
                                     variant="headingLg"
                                     as="p"
@@ -98,7 +100,9 @@ const OrderDetail = () => {
 
                         <FormLayout>
                             <br />
-                            <Text variant="headingLg" as="p">
+                            <Text
+                            // variant="headingLg"
+                            as="p">
                                 <Text
                                     variant="headingLg"
                                     as="p"
@@ -206,7 +210,9 @@ const OrderDetail = () => {
                         {shipment?.source && (
                             <FormLayout>
                                 <br />
-                                <Text variant="headingLg" as="p">
+                                <Text
+                                // variant="headingLg"
+                                as="p">
                                     <Text
                                         variant="headingLg"
                                         as="p"
@@ -224,14 +230,7 @@ const OrderDetail = () => {
             </Layout.AnnotatedSection>
         </Page>
     ) : (
-        <Page
-            backAction={{
-                content: "Order",
-                onAction: () => {
-                    redirectBack();
-                },
-            }}
-        >
+        <Page>
             <Card>
                 {error.type ? (
                     <EmptyState heading={error.text}>

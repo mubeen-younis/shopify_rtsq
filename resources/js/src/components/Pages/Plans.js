@@ -30,7 +30,7 @@ function Plans() {
             <div className={"row pricing-cards"}>
                 <div className={"col-xl-12 mb-5 mt-4 text-center"}>
                     <Text variant="headingMd" as="h6">
-                        Test a plan that meets your needs Test.
+                        Select a plan that meets your needs.
                     </Text>
                     {/* <p>Select a plan that meets your needs.</p> */}
                 </div>
