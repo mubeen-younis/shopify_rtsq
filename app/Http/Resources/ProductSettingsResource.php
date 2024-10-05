@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class ProductSettingsResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @return array
+     */
+    public function toArray($request)
+    {
+        // Decode the settings field
+        $settings = [];
+
+        if (!blank($this->settings)) {
+            $settings = jsonDecode($this->settings, true);
+        }
+
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'variant_id' => $this->variant_id,
+            'source_product_id' => $this->source_product_id,
+            'image_src' => $this->image_src,
+            'product_type' => $this->product_type,
+            'sku' => $this->sku ?? "",
+            'nmfc' => $this->nmfc ?? "",
+
+            // Apply removeThousandSeperator on dimensions and weight
+            'width' => !empty($this->width) ? removeThousandSeperator($this->width) : "",
+            'height' => !empty($this->height) ? removeThousandSeperator($this->height) : "",
+            'length' => !empty($this->length) ? removeThousandSeperator($this->length) : "",
+            'weight' => !empty($this->weight) ? removeThousandSeperator($this->weight) : "",
+
+            // Convert integer to boolean
+            'insurance' => (bool)$this->insurance,
+            'quote_as_ltl' => (int)$this->quote_as_ltl,
+            'freight_class' => $this->freight_class,
+            'quote_as_parcel' => (int)$this->quote_as_parcel,
+            'dropship_enabled' => (bool)$this->dropship_enabled,
+            'hazardous_enabled' => (bool)$this->hazardous_enabled,
+
+            'dropship_location' => $this->dropship_location,
+            'price' => $this->price ?? "",
+            'markup' => $this->markup ?? "",
+
+            // Convert integer to boolean
+            'item_ship_as' => $this->item_ship_as ?? false,
+            'allow_vertically' => $this->allow_vertically ?? false,
+            'pallet_item_ship_as' => $this->pallet_item_ship_as ?? false,
+            'pallet_allow_vertically' => $this->pallet_allow_vertically ?? false,
+
+            'store_id' => $this->store_id,
+
+            // Decode settings and extract offset_days
+            'offset_days' => !empty($settings['offset_days']) ? (int)$settings['offset_days'] : "",
+        ];
+    }
+}
