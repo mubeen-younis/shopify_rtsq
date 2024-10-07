@@ -177,8 +177,8 @@ const BoxPackaging = () => {
             const { w, d, h } = pi.pallet_data;
             box_name = pi.box_name;
             let boxTypeMarkup = (
-                <BlockStack>
-                    <BlockStack>
+                <BlockStack gap={400}>
+                    <BlockStack gap={400}>
                         <p>
                             Pallet {box_index + 1} of {count}
                         </p>
@@ -191,7 +191,7 @@ const BoxPackaging = () => {
                         <br />
                         <br />
                     </BlockStack>
-                    <BlockStack>
+                    <BlockStack gap={400}>
                         <InlineStack>
                             <Text as="span" fontWeight="semibold">
                                 Steps
