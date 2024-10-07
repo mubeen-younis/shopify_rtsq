@@ -187,7 +187,7 @@ const BoxPackaging = () => {
                         <p>
                             {d} x {w} x {h}
                         </p>
-                        <img src={pi.image_complete} alt="Box Packging" />
+                        <img style={{width:"200px", height:"200px"}} src={pi.image_complete} alt="Box Packging" />
                         <br />
                         <br />
                     </BlockStack>
