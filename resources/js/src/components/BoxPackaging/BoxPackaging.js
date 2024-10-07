@@ -200,12 +200,12 @@ const BoxPackaging = () => {
 
                         <BlockStack>
                             {pi.items.map((item) => (
-                                <BlockStack>
+                                <InlineStack>
                                     <p>
                                         {item.d} x {item.w} x {item.h}
                                     </p>
                                     <img src={item.image_sbs} alt="Box Item" />
-                                </BlockStack>
+                                </InlineStack>
                             ))}
                         </BlockStack>
                     </BlockStack>
@@ -225,7 +225,7 @@ const BoxPackaging = () => {
             if (pd.packed) {
                 markup.push(
                     <Text as="span" fontWeight="semibold">
-                        Packed Items threet
+                        Packed Items four
                     </Text>,
                     <br />,
                     <br />
