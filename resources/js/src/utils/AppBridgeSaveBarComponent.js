@@ -7,17 +7,16 @@ function AppBridgeSaveBarComponent({
     loading = false,
     open = false,
     id = "my-save-bar",
+    buttonTile = "Save",
 }) {
     const handleDiscard = () => {
         setFormState(initialFormState);
     };
     return (
         <SaveBar open={open} id={id}>
-            <button
-                variant="primary"
-                onClick={handleSubmit}
-                loading={loading}
-            ></button>
+            <button variant="primary" onClick={handleSubmit} loading={loading}>
+                {buttonTile}
+            </button>
             <button onClick={handleDiscard}></button>
         </SaveBar>
     );

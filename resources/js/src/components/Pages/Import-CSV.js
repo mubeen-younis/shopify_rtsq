@@ -1,4 +1,4 @@
-import { memo, useCallback, useState } from "react";
+import { memo, useCallback, useRef, useState } from "react";
 import {
     Card,
     Checkbox,
@@ -17,10 +17,7 @@ import {
     BlockStack,
 } from "@shopify/polaris";
 import "./pages.css";
-import {
-    NoteIcon as NoteMinor,
-    ClipboardIcon as ClipboardMinor,
-} from "@shopify/polaris-icons";
+import { NoteIcon as NoteMinor } from "@shopify/polaris-icons";
 
 import { useDispatch, useSelector } from "react-redux";
 import { toggleModalDisplay } from "../../Actions/Locations";
@@ -30,6 +27,8 @@ import { dispatchAlert } from "../../Actions/Locations";
 import axios from "../../index";
 import STATES from "../../Constants/states";
 import ModalComponent from "./../../utils/ModalComponent";
+import lodash from "lodash";
+import AppBridgeSaveBarComponent from "../../utils/AppBridgeSaveBarComponent";
 
 const initialState = STATES.import_csv;
 
@@ -38,6 +37,17 @@ function ImportCsv() {
     const [files, setFiles] = useState([]);
     const [email, setEmail] = useState("");
     const [fields, setFields] = useState(initialState);
+
+    const initialCSVfieldSettingsRef = useRef(initialState);
+    console.log(
+        "initialCSVfieldSettingsRef",
+        initialCSVfieldSettingsRef.current
+    );
+    // Disable button if current settingsState is equal to initialState
+    const showSaveBar = !lodash.isEqual(
+        initialCSVfieldSettingsRef.current,
+        fields
+    );
 
     const dispatch = useDispatch();
     const { shopOrigin, alertMessageType, modal, csv_data } = useSelector(
@@ -128,6 +138,7 @@ function ImportCsv() {
 
     const handleSubmit = useCallback(() => {
         setFields(initialState);
+        initialCSVfieldSettingsRef.current = initialState;
 
         const formData = new FormData();
         formData.append("file", files[0], files[0]?.name);
@@ -137,11 +148,36 @@ function ImportCsv() {
         dispatch(importProducts(formData));
     }, [dispatch, files, heading, shopOrigin]);
 
+    const showErrors = useCallback(
+        (msg) => {
+            dispatch(dispatchAlert(true, msg, "error"));
+
+            setTimeout(() => {
+                dispatch(dispatchAlert(false, msg, "error"));
+            }, 2000);
+        },
+        [dispatch]
+    );
+
+    const checkMappingsValidations = useCallback(() => {
+        for (const f of fields) {
+            if (f.key === "variant_id" && !f.value) {
+                showErrors("Variant Id is required.");
+                return;
+            } else if (f.key === "source_product_id" && !f.value) {
+                showErrors("Product Id is required.");
+                return;
+            }
+        }
+
+        dispatch(toggleModalDisplay(true, "EMAIL_MODAL"));
+    }, [dispatch, fields, showErrors]);
+
     return (
         <Page
             title={`Import CSV - Step ${csv_data ? 2 : 1}`}
             backAction={
-                csv_data
+                csv_data && !showSaveBar
                     ? {
                           content: "Import CSV",
                           // url: "#",
@@ -156,7 +192,14 @@ function ImportCsv() {
             }
         >
             {/* <ModalWrapper title="Email for CSV file" type="EMAIL_MODAL"> */}
-
+            <AppBridgeSaveBarComponent
+                handleSubmit={checkMappingsValidations}
+                initialFormState={initialCSVfieldSettingsRef.current}
+                setFormState={setFields}
+                id="csv-save-bar"
+                loading={false}
+                open={showSaveBar}
+            />
             <ModalComponent
                 title="Email for CSV file"
                 className="custom-modal-height"
@@ -165,50 +208,54 @@ function ImportCsv() {
                 onClose={() => dispatch(toggleModalDisplay(false, ""))}
             >
                 <Modal.Section>
-                <div style={{ marginTop:"45px", marginBottom:"45px"}}>
-                    <InlineStack align="center" blockAlign="center">
-                        {/* <InlineStack fill> */}
-                        <Form onSubmit={sendEmail}>
-                            <InlineStack gap="200">
-                                <Text variant="headingXs" as="h6">
-                                    Email Address:
-                                </Text>
-                                <TextField
-                                    // label="Email Address"
-                                    value={email}
-                                    onChange={(val) => setEmail(val)}
-                                    type="email"
-                                    pattern="^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
-                                    required
-                                    connectedRight={
-                                        <Button
-                                            variant="primary"
-                                            loading={
-                                                modal.open &&
-                                                alertMessageType === "loading"
-                                            }
-                                            // onClick={sendEmail}
-                                            disabled={!email.trim().length}
-                                            submit
-                                        >
-                                            Send Email
-                                        </Button>
-                                    }
-                                />
-                            </InlineStack>
-                        </Form>
-                        {/* </InlineStack> */}
-                    </InlineStack>
-                </div>
+                    <div style={{ marginTop: "45px", marginBottom: "45px" }}>
+                        <InlineStack align="center" blockAlign="center">
+                            {/* <InlineStack fill> */}
+                            <Form onSubmit={sendEmail}>
+                                <InlineStack gap="200">
+                                    <Text variant="headingXs" as="h6">
+                                        Email Address:
+                                    </Text>
+                                    <TextField
+                                        // label="Email Address"
+                                        value={email}
+                                        onChange={(val) => setEmail(val)}
+                                        type="email"
+                                        pattern="^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
+                                        required
+                                        connectedRight={
+                                            <Button
+                                                variant="primary"
+                                                loading={
+                                                    modal.open &&
+                                                    alertMessageType ===
+                                                        "loading"
+                                                }
+                                                // onClick={sendEmail}
+                                                disabled={!email.trim().length}
+                                                submit
+                                            >
+                                                Send Email
+                                            </Button>
+                                        }
+                                    />
+                                </InlineStack>
+                            </Form>
+                            {/* </InlineStack> */}
+                        </InlineStack>
+                    </div>
                 </Modal.Section>
             </ModalComponent>
-
 
             {/* </ModalWrapper> */}
 
             {csv_data ? (
                 <Card>
-                    <CsvFields fields={fields} setFields={setFields} />
+                    <CsvFields
+                        fields={fields}
+                        setFields={setFields}
+                        checkMappingsValidations={checkMappingsValidations}
+                    />
                 </Card>
             ) : (
                 <>
@@ -346,9 +393,7 @@ function ImportCsv() {
                     {/*  */}
                 </>
             )}
-
         </Page>
-
     );
 }
 
