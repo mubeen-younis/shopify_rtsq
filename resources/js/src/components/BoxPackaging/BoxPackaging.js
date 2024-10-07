@@ -45,7 +45,7 @@ const BoxPackaging = () => {
             box_name = pi.box_name;
             let boxTypeMarkup = (
                 <BlockStack>
-                    <InlineStack>
+                    <BlockStack>
                         <p>
                             Box {box_index + 1} of {count}
                         </p>
@@ -57,7 +57,7 @@ const BoxPackaging = () => {
                         <img src={pi.image_complete} alt="Box Packging" />
                         <br />
                         <br />
-                    </InlineStack>
+                    </BlockStack>
                     <BlockStack>
                         <InlineStack>
                             <Text as="span" fontWeight="semibold">
@@ -108,9 +108,9 @@ const BoxPackaging = () => {
 
             if (pd.unpacked) {
                 let unpackedMarkup = (
-                    <BlockStack>
+                    <InlineStack>
                         {pd.unpacked.map((ui) => (
-                            <BlockStack>
+                            <InlineStack>
                                 <p>
                                     {ui.bin_data.d} x {ui.bin_data.w} x{" "}
                                     {ui.bin_data.h}
@@ -119,11 +119,11 @@ const BoxPackaging = () => {
                                     src={ui.image_complete}
                                     alt="Box Packging"
                                 />
-                            </BlockStack>
+                            </InlineStack>
                         ))}
                         <br />
                         <br />
-                    </BlockStack>
+                    </InlineStack>
                 );
 
                 markup.push(
@@ -225,7 +225,7 @@ const BoxPackaging = () => {
             if (pd.packed) {
                 markup.push(
                     <Text as="span" fontWeight="semibold">
-                        Packed Items Bottom 2
+                        Packed Items Onee
                     </Text>,
                     <br />,
                     <br />
@@ -242,9 +242,9 @@ const BoxPackaging = () => {
 
             if (pd.unpacked) {
                 let unpackedMarkup = (
-                    <BlockStack>
+                    <InlineStack>
                         {pd.unpacked.map((ui) => (
-                            <BlockStack>
+                            <InlineStack>
                                 <p>
                                     {ui.pallet_data.d} x {ui.pallet_data.w} x{" "}
                                     {ui.pallet_data.h}
@@ -253,11 +253,11 @@ const BoxPackaging = () => {
                                     src={ui.image_complete}
                                     alt="Box Packging"
                                 />
-                            </BlockStack>
+                            </InlineStack>
                         ))}
                         <br />
                         <br />
-                    </BlockStack>
+                    </InlineStack>
                 );
 
                 markup.push(
@@ -344,14 +344,14 @@ const BoxPackaging = () => {
             }}
         >
             {state?.packaging_data.length !== 0 && (
-                <BlockStack title="Sbs Packaging" sectioned>
+                <Card itle="Sbs Packaging" sectioned>
                     <Card>{boxPackagingMarkup()}</Card>
-                </BlockStack>
+                </Card>
             )}
             {state?.pallet_packaging_data.length !== 0 && (
-                <BlockStack title="Pallet Packaging" sectioned>
+                <Card title="Pallet Packaging" sectioned>
                     <Card>{palletPackagingMarkup()}</Card>
-                </BlockStack>
+                </Card>
             )}
         </Page>
     ) : (
