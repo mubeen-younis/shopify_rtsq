@@ -178,7 +178,7 @@ const BoxPackaging = () => {
             box_name = pi.box_name;
             let boxTypeMarkup = (
                 <BlockStack>
-                    <InlineStack>
+                    <BlockStack>
                         <p>
                             Pallet {box_index + 1} of {count}
                         </p>
@@ -190,7 +190,7 @@ const BoxPackaging = () => {
                         <img src={pi.image_complete} alt="Box Packging" />
                         <br />
                         <br />
-                    </InlineStack>
+                    </BlockStack>
                     <BlockStack>
                         <InlineStack>
                             <Text as="span" fontWeight="semibold">
