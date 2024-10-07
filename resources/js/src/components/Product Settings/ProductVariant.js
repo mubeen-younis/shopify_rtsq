@@ -32,17 +32,16 @@ function VariantComponent({
     ltlPallet,
     isLtlProvEnabled,
 }) {
-    console.log("paramssss", params);
     const decimalPlaces = "0.001";
     const offsetLabelToolTip = (
         <p>
             Fulfillment offset days{" "}
-            <Tooltip
+            {/* <Tooltip
                 preferredPosition="mostSpace"
                 content="This setting will work when the Delivery Estimate feature is enabled."
             >
                 <Button plain> [ ? ]</Button>
-            </Tooltip>
+            </Tooltip> */}
         </p>
     );
 
@@ -299,21 +298,21 @@ function VariantComponent({
                                         onChange(index, "markup", val);
                                 }}
                             />
-                            <div style={{marginBottom:"20px"}}>
-                            <TextField
-                                label={offsetLabelToolTip}
-                                type="number"
-                                helpText="The number of days the ship date needs to be moved to allow for the processing of
+                            <div style={{ marginBottom: "20px" }}>
+                                <TextField
+                                    label={offsetLabelToolTip}
+                                    type="number"
+                                    helpText="The number of days the ship date needs to be moved to allow for the processing of
                              the order."
-                                placeholder="Fulfillment offset days, e.g. 2"
-                                min={1}
-                                max={8}
-                                value={productSettings?.offset_days}
-                                onChange={(val) => {
-                                    if (nonNegaiveValue(val))
-                                        onChange(index, "offset_days", val);
-                                }}
-                            />
+                                    placeholder="Fulfillment offset days, e.g. 2"
+                                    min={1}
+                                    max={8}
+                                    value={productSettings?.offset_days}
+                                    onChange={(val) => {
+                                        if (nonNegaiveValue(val))
+                                            onChange(index, "offset_days", val);
+                                    }}
+                                />
                             </div>
                             {/* </InlineStack> */}
                         </FormLayout.Group>
@@ -351,24 +350,27 @@ function VariantComponent({
                             </FormLayout.Group>
                         )}
 
-<FormLayout.Group>
-    <Select
-        label="Dropship location"
-        options={[
-            { label: "Select Dropship", value: null },
-            ...dropships.map((ds) => ({
-                label: `${ds.nickname} - ${ds.address}, ${ds.city}, ${ds.zip_code}, ${ds.state}`,
-                value: Number(ds.id).toString(),
-            })),
-        ]}
-        value={
-            Number(productSettings.dropship_location).toString() || ""
-        }
-        onChange={(val) => onChange(index, "dropship_location", val)}
-        disabled={!productSettings.dropship_enabled}
-    />
-</FormLayout.Group>
-
+                        <FormLayout.Group>
+                            <Select
+                                label="Dropship location"
+                                options={[
+                                    { label: "Select Dropship", value: null },
+                                    ...dropships.map((ds) => ({
+                                        label: `${ds.nickname} - ${ds.address}, ${ds.city}, ${ds.zip_code}, ${ds.state}`,
+                                        value: Number(ds.id).toString(),
+                                    })),
+                                ]}
+                                value={
+                                    Number(
+                                        productSettings.dropship_location
+                                    ).toString() || ""
+                                }
+                                onChange={(val) =>
+                                    onChange(index, "dropship_location", val)
+                                }
+                                disabled={!productSettings.dropship_enabled}
+                            />
+                        </FormLayout.Group>
 
                         <FormLayout.Group>
                             <InlineStack gap={300}>

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createApp } from "@shopify/app-bridge";
 import { Redirect } from "@shopify/app-bridge/actions";
 import {
@@ -15,10 +15,14 @@ import {
 import axios from "axios";
 import qs from "query-string";
 import ProductVariant from "../../components/Product Settings/ProductVariant";
+import AppBridgeSaveBarComponent from "../../utils/AppBridgeSaveBarComponent";
+import lodash from "lodash";
 
 const ProductSettings = () => {
     const [dropships, setDropships] = useState(null);
     const [productVariants, setProductVariants] = useState([]);
+    const initalProductSettingsRef = useRef(null);
+    const [openSaveBarCompLoaded, setopenSaveBarCompLoaded] = useState(false);
     const [message, setMessage] = useState(null);
     const [error, setError] = useState(false);
     const [productTitle, setProductTitle] = useState("");
@@ -26,6 +30,19 @@ const ProductSettings = () => {
     const [isSbs, setIsSbs] = useState(null);
     const [isLtl, setIsLtl] = useState(false);
     const [isLtlProvEnabled, setIsLtlProvEnabled] = useState(false);
+
+    // Disable button if current settingsState is equal to initialState
+    const openSaveBar = lodash.isEqual(
+        initalProductSettingsRef.current,
+        productVariants
+    );
+
+    console.log(
+        "initalProductSettingsRef.current",
+        initalProductSettingsRef.current
+    );
+
+    console.log("productVariants", productVariants);
 
     useEffect(() => {
         const params = qs.parse(window.location.search);
@@ -53,6 +70,12 @@ const ProductSettings = () => {
                             return v;
                         })
                     );
+                    initalProductSettingsRef.current = data?.data?.variants.map(
+                        (v) => {
+                            return v;
+                        }
+                    );
+                    setopenSaveBarCompLoaded(true);
 
                     setProductTitle(data?.data?.title);
                     setProductImg(data?.data?.image);
@@ -217,6 +240,7 @@ const ProductSettings = () => {
             });
 
             if (!data?.error) {
+                setopenSaveBarCompLoaded(false);
                 setMessage(data?.message + " Redirecting to product page...");
 
                 setTimeout(() => {
@@ -260,6 +284,14 @@ const ProductSettings = () => {
 
     return (
         <Frame>
+            <AppBridgeSaveBarComponent
+                handleSubmit={onSubmit}
+                initialFormState={initalProductSettingsRef.current}
+                setFormState={setProductVariants}
+                id="prod-sett-save-bar"
+                loading={message === "loading"}
+                open={!openSaveBar && openSaveBarCompLoaded}
+            />
             <Page
                 backAction={{
                     content: "Product Settings",
