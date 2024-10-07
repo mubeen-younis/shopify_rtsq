@@ -93,7 +93,7 @@ const BoxPackaging = () => {
             if (pd.packed) {
                 markup.push(
                     <Text as="span" fontWeight="semibold">
-                        Packed Items
+                        Packed Items Test
                     </Text>,
                     <br />,
                     <br />
