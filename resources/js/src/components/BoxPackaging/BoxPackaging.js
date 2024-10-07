@@ -225,7 +225,7 @@ const BoxPackaging = () => {
             if (pd.packed) {
                 markup.push(
                     <Text as="span" fontWeight="semibold">
-                        Packed Items Bottom
+                        Packed Items Bottom 2
                     </Text>,
                     <br />,
                     <br />
@@ -344,14 +344,14 @@ const BoxPackaging = () => {
             }}
         >
             {state?.packaging_data.length !== 0 && (
-                <Card itle="Sbs Packaging" sectioned>
+                <BlockStack title="Sbs Packaging" sectioned>
                     <Card>{boxPackagingMarkup()}</Card>
-                </Card>
+                </BlockStack>
             )}
             {state?.pallet_packaging_data.length !== 0 && (
-                <Card title="Pallet Packaging" sectioned>
+                <BlockStack title="Pallet Packaging" sectioned>
                     <Card>{palletPackagingMarkup()}</Card>
-                </Card>
+                </BlockStack>
             )}
         </Page>
     ) : (
