@@ -246,7 +246,7 @@ const BoxPackaging = () => {
 
             if (pd.unpacked) {
                 let unpackedMarkup = (
-                    <BlockStack>
+                    <BlockStack gap={400}>
                         {pd.unpacked.map((ui) => (
                             <InlineStack gap={400}>
                                 <p>
