@@ -181,9 +181,9 @@ const BoxPackaging = () => {
                     <BlockStack gap={400}>
                         <BlockStack gap={200}>
                         <p>
-                            Pallet {box_index + 1} of {count}
+                            <b>Pallet {box_index + 1} of {count}</b>
                         </p>
-                        <p>Number of item: {pi.items.length || ""}</p>
+                        <p><b>Number of item: {pi.items.length || ""}</b></p>
                         <p>{box_name || "Box" + (box_index + 1)}</p>
                         <p>
                             {d} x {w} x {h}
