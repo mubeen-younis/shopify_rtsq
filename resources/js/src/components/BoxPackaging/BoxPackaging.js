@@ -246,9 +246,9 @@ const BoxPackaging = () => {
 
             if (pd.unpacked) {
                 let unpackedMarkup = (
-                    <BlockStack gap={400}>
+                    <InlineStack gap={400}>
                         {pd.unpacked.map((ui) => (
-                            <InlineStack gap={400}>
+                            <BlockStack gap={400}>
                                 <p>
                                     {ui.pallet_data.d} x {ui.pallet_data.w} x{" "}
                                     {ui.pallet_data.h}
@@ -257,11 +257,11 @@ const BoxPackaging = () => {
                                     src={ui.image_complete}
                                     alt="Box Packging"
                                 />
-                            </InlineStack>
+                            </BlockStack>
                         ))}
                         <br />
                         <br />
-                    </BlockStack>
+                    </InlineStack>
                 );
 
                 markup.push(
