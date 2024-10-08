@@ -8,7 +8,13 @@ import {
 import { useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-const CsvFields = ({ fields, setFields, checkMappingsValidations }) => {
+const CsvFields = ({
+    fields,
+    setFields,
+    checkMappingsValidations,
+    validationErrors,
+    setValidationErrors,
+}) => {
     const { csv_data } = useSelector((state) => state.app);
     const dispatch = useDispatch();
 
@@ -26,6 +32,12 @@ const CsvFields = ({ fields, setFields, checkMappingsValidations }) => {
 
                 return updatedFields;
             });
+
+            // Reset the error for the field when the user starts typing
+            setValidationErrors((prevState) => ({
+                ...prevState,
+                [fields[index]?.key]: "",
+            }));
         },
         [setFields]
     );
@@ -64,6 +76,11 @@ const CsvFields = ({ fields, setFields, checkMappingsValidations }) => {
                                 handleChange(index, "value", option);
                             }}
                             value={fields[index].value}
+                            error={
+                                validationErrors[field?.key]
+                                    ? validationErrors[field?.key]
+                                    : false
+                            }
                         />
                     </FormLayout.Group>
                 ))}
