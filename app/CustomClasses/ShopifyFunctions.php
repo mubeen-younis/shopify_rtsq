@@ -37,7 +37,7 @@ class ShopifyFunctions
      * @param $shop
      * @return array
      */
-    public function recurringChargeDetails($planDetails, $shop, $storeTrialDays = 0)
+    public function recurringChargeDetails($planDetails, $shop, $storeTrialDays = 0, $testCharge = false)
     {
         $endPoint = $this->protocol . $shop . $this->apiVersion . '/recurring_application_charges.json';
         $requestParams['recurring_application_charge'] = [
@@ -48,11 +48,12 @@ class ShopifyFunctions
             'return_url' => $this->protocol . Endpoints::chargeRedirectUrl() . '?shop=' . $shop . '&level=' . $planDetails->level,
             'trial_days' => $storeTrialDays
         ];
-        // Checking if it is in test stores table
-        $developmentStores = DevelopmentStore::getDevStores();
-        if (!blank($developmentStores) && in_array($shop, $developmentStores)) {
+
+        //If we want to do charge for a development store
+        if ($testCharge) {
             $requestParams['recurring_application_charge']['test'] = true;
         }
+
         return $this->getRequestArray($endPoint, jsonEncode($requestParams), 'POST', $shop);
     }
 
