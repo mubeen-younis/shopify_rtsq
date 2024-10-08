@@ -148,7 +148,7 @@ function ConnectionSettinngs() {
         <ModalComponent
             title="Connect Provider"
             primaryAction={{
-                content: "Save Settings",
+                content: "Save",
                 onAction: () => {
                     setLoaderId("xpo_save");
                     handleSubmit(null);
@@ -353,7 +353,7 @@ function ConnectionSettinngs() {
                                     loaderId === "randl_save"
                                 }
                             >
-                                Save Settings
+                                Save
                             </Button>
                         </div>
                     </FormLayout.Group> */}
@@ -362,14 +362,13 @@ function ConnectionSettinngs() {
                 </Fragment>
             </Modal.Section>
         </ModalComponent>
-    ) :
-    // (
-    //     <PageSkeleton>
-    //         <Loading />
-    //         </PageSkeleton>
-    // );
+    ) : (
+        // (
+        //     <PageSkeleton>
+        //         <Loading />
+        //         </PageSkeleton>
+        // );
 
-    (
         <div className="spinner">
             <Spinner />
         </div>

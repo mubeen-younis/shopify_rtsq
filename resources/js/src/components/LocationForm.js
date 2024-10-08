@@ -47,7 +47,7 @@ const LocationForm = (props) => {
         <ModalComponent
             title="Location"
             primaryAction={{
-                content: "Save Settings",
+                content: "Save",
                 onAction: () => handleSubmit(false),
                 loading: alertMessageType === "loading",
             }}

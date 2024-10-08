@@ -9,7 +9,7 @@ import {
     Thumbnail,
     Spinner,
     Modal,
-    Loading
+    Loading,
 } from "@shopify/polaris";
 import PageSkeleton from "../../PageSkeleton";
 import "../provider.css";
@@ -64,98 +64,93 @@ function ConnectionSettings() {
     );
 
     return connectionSettings ? (
-
         <ModalComponent
-        title="Connect Provider"
-        primaryAction={{
-            content: "Save Settings",
-            onAction: () => {
-                setLoaderId("pol_save");
-                handleSubmit(null);
-            },
-            loading:
-                alertMessageType === "loading" &&
-                loaderId === "pol_save",
-            disabled:
-                alertMessageType === "loading" &&
-                loaderId === "pol_save",
-        }}
-        secondaryActions={[
-            {
-                content: "Test Connection",
+            title="Connect Provider"
+            primaryAction={{
+                content: "Save",
                 onAction: () => {
-                    setLoaderId("pol_test");
-                    handleSubmit(1);
+                    setLoaderId("pol_save");
+                    handleSubmit(null);
                 },
                 loading:
-                    alertMessageType === "loading" &&
-                    loaderId === "pol_test",
+                    alertMessageType === "loading" && loaderId === "pol_save",
                 disabled:
-                    alertMessageType === "loading" &&
-                    loaderId === "pol_test",
-            },
-        ]}
-        large={true}
-        type="PROVIDER_MODAL"
-        onClose={() => dispatch(toggleModalDisplay(false, ""))}
-    >
+                    alertMessageType === "loading" && loaderId === "pol_save",
+            }}
+            secondaryActions={[
+                {
+                    content: "Test Connection",
+                    onAction: () => {
+                        setLoaderId("pol_test");
+                        handleSubmit(1);
+                    },
+                    loading:
+                        alertMessageType === "loading" &&
+                        loaderId === "pol_test",
+                    disabled:
+                        alertMessageType === "loading" &&
+                        loaderId === "pol_test",
+                },
+            ]}
+            large={true}
+            type="PROVIDER_MODAL"
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}
+        >
+            <Modal.Section>
+                <Fragment>
+                    <Banner status="info">
+                        <b>Note!</b> You must have Polaris account to use this
+                        application. If you do not have one, contact Polaris at
+                        800-409-2269, or request that someone contact you by
+                        filling out this{" "}
+                        <a
+                            href="https://www.polaristransport.com/en/open-an-account.php"
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            form
+                        </a>
+                        .
+                    </Banner>
+                    <br />
+                    <div className={"row align-items-center mt-3"}>
+                        <div className="logo_margin">
+                            <Thumbnail
+                                source="../../images/polaris.png"
+                                alt="Polaris"
+                                size="large"
+                            />
+                        </div>
+                    </div>
+                    <br />
+                    <Form onSubmit={handleSubmit}>
+                        <FormLayout>
+                            <TextField
+                                value={settingsState.nickname}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        nickname: value,
+                                    })
+                                }
+                                label="Nickname"
+                                type="text"
+                                requiredIndicator
+                            />
 
-<Modal.Section>
+                            <TextField
+                                value={settingsState.api_key}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        api_key: value,
+                                    })
+                                }
+                                label="API key"
+                                requiredIndicator
+                            />
 
-        <Fragment>
-            <Banner status="info">
-                <b>Note!</b> You must have Polaris account to use this
-                application. If you do not have one, contact Polaris at
-                800-409-2269, or request that someone contact you by filling out
-                this{" "}
-                <a
-                    href="https://www.polaristransport.com/en/open-an-account.php"
-                    target="_blank"
-                    rel="noreferrer"
-                >
-                    form
-                </a>
-                .
-            </Banner>
-            <br />
-            <div className={"row align-items-center mt-3"}>
-                <div className="logo_margin">
-                    <Thumbnail
-                        source="../../images/polaris.png"
-                        alt="Polaris"
-                        size="large"
-                    />
-                </div>
-            </div>
-            <br />
-            <Form onSubmit={handleSubmit}>
-                <FormLayout>
-                    <TextField
-                        value={settingsState.nickname}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                nickname: value,
-                            })
-                        }
-                        label="Nickname"
-                        type="text"
-                        requiredIndicator
-                    />
-
-                    <TextField
-                        value={settingsState.api_key}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                api_key: value,
-                            })
-                        }
-                        label="API key"
-                        requiredIndicator
-                    />
-
-                    {/* <FormLayout.Group>
+                            {/* <FormLayout.Group>
                         <div
                             style={{
                                 display: "flex",
@@ -198,24 +193,22 @@ function ConnectionSettings() {
                                     loaderId === "polaris_save"
                                 }
                             >
-                                Save Settings
+                                Save
                             </Button>
                         </div>
                     </FormLayout.Group> */}
-                </FormLayout>
-            </Form>
-        </Fragment>
-        </Modal.Section>
+                        </FormLayout>
+                    </Form>
+                </Fragment>
+            </Modal.Section>
         </ModalComponent>
-    ) :
-    // (
-    //     <PageSkeleton>
-    //         <Loading />
-    //         </PageSkeleton>
-    // );
+    ) : (
+        // (
+        //     <PageSkeleton>
+        //         <Loading />
+        //         </PageSkeleton>
+        // );
 
-
-    (
         <div className="spinner">
             <Spinner />
         </div>

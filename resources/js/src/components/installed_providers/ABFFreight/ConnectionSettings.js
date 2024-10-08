@@ -20,7 +20,6 @@ import useSubmit from "./../../../Hooks/useSubmit";
 import ModalComponent from "../../../utils/ModalComponent";
 import PageSkeleton from "../../PageSkeleton";
 
-
 function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
         nickname: "",
@@ -72,7 +71,7 @@ function ConnectionSettinngs() {
         <ModalComponent
             title="Connect Provider"
             primaryAction={{
-                content: "Save Settings",
+                content: "Save",
                 onAction: () => {
                     setLoaderId("uniship_save");
                     handleSubmit(null);
@@ -257,7 +256,7 @@ function ConnectionSettinngs() {
                                             loaderId === "uniship_save"
                                         }
                                     >
-                                        Save Settings
+                                        Save
                                     </Button>
                                 </div>
                             </FormLayout.Group> */}
@@ -266,14 +265,13 @@ function ConnectionSettinngs() {
                 </Fragment>
             </Modal.Section>
         </ModalComponent>
-    ) :
-    // (
-    //     <PageSkeleton>
-    //         <Loading />
-    //         </PageSkeleton>
-    // );
+    ) : (
+        // (
+        //     <PageSkeleton>
+        //         <Loading />
+        //         </PageSkeleton>
+        // );
 
-    (
         <div className="spinner">
             <Spinner />
         </div>

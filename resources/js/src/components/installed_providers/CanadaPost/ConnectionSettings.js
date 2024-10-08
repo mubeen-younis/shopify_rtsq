@@ -153,7 +153,7 @@ function ConnectionSettinngs() {
         <ModalComponent
             title="Connect Provider"
             primaryAction={{
-                content: "Save Settings",
+                content: "Save",
                 onAction: () => {
                     setLoaderId("canada_save");
                     handleSubmit(null);
@@ -280,8 +280,6 @@ function ConnectionSettinngs() {
                                 >
                                     <Button class="tooltiptext" plain> [ ? ]</Button>
                                 </Tooltip> */}
-
-
                                         <div class="tooltip">
                                             [ ? ]
                                             <span class="tooltiptext">
@@ -326,7 +324,7 @@ function ConnectionSettinngs() {
                                         loaderId === "canada_save"
                                     }
                                 >
-                                    Save Settings
+                                    Save
                                 </Button>
                             </InlineStack>
                         </div>

@@ -9,7 +9,7 @@ import {
     Spinner,
     Banner,
     Modal,
-    Loading
+    Loading,
 } from "@shopify/polaris";
 import PageSkeleton from "../../PageSkeleton";
 import "../provider.css";
@@ -67,137 +67,134 @@ function ConnectionSettinngs() {
     );
 
     return connectionSettings ? (
-
-
-
         <ModalComponent
-        title="Connect Provider"
-        primaryAction={{
-            content: "Save Settings",
-            onAction: () => {
-                setLoaderId("odfl_save");
-                handleSubmit(null);
-            },
-            loading:
-                alertMessageType === "loading" &&
-                loaderId === "odfl_save",
-            disabled:
-                alertMessageType === "loading" &&
-                loaderId === "odfl_save",
-        }}
-        secondaryActions={[
-            {
-                content: "Test Connection",
+            title="Connect Provider"
+            primaryAction={{
+                content: "Save",
                 onAction: () => {
-                    setLoaderId("odfl_test");
-                    handleSubmit(1);
+                    setLoaderId("odfl_save");
+                    handleSubmit(null);
                 },
                 loading:
-                    alertMessageType === "loading" &&
-                    loaderId === "odfl_test",
+                    alertMessageType === "loading" && loaderId === "odfl_save",
                 disabled:
-                    alertMessageType === "loading" &&
-                    loaderId === "odfl_test",
-            },
-        ]}
-        large={true}
-        type="PROVIDER_MODAL"
-        onClose={() => dispatch(toggleModalDisplay(false, ""))}
-    >
+                    alertMessageType === "loading" && loaderId === "odfl_save",
+            }}
+            secondaryActions={[
+                {
+                    content: "Test Connection",
+                    onAction: () => {
+                        setLoaderId("odfl_test");
+                        handleSubmit(1);
+                    },
+                    loading:
+                        alertMessageType === "loading" &&
+                        loaderId === "odfl_test",
+                    disabled:
+                        alertMessageType === "loading" &&
+                        loaderId === "odfl_test",
+                },
+            ]}
+            large={true}
+            type="PROVIDER_MODAL"
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}
+        >
+            <Modal.Section>
+                <Fragment>
+                    <Banner status="info">
+                        <b>Note!</b> You must have an Old Dominion Freight Lines
+                        account to use this application. if you don't have one,
+                        contact Old Dominion Freight Lines at 800-235-5569, or
+                        email{" "}
+                        <a
+                            href="mailto:customer.service@odfl.com"
+                            target="_blank"
+                        >
+                            customer.service@odfl.com
+                        </a>
+                        .
+                    </Banner>
+                    <br />
+                    <div className={"row align-items-center mt-3"}>
+                        <div className="logo_margin">
+                            <Thumbnail
+                                source="../../carrier_logos/odfl.png"
+                                alt="ODFL"
+                                size="large"
+                            />
+                        </div>
+                    </div>
+                    <br />
+                    <Form onSubmit={handleSubmit}>
+                        <FormLayout>
+                            <TextField
+                                value={settingsState.nickname}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        nickname: value,
+                                    })
+                                }
+                                label="Nickname"
+                                type="text"
+                                requiredIndicator
+                            />
 
-<Modal.Section>
+                            <TextField
+                                label="Customer account number"
+                                type="number"
+                                min={1}
+                                value={settingsState.account_number}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        account_number: value,
+                                    })
+                                }
+                                requiredIndicator
+                            />
 
-        <Fragment>
-            <Banner status="info">
-                <b>Note!</b> You must have an Old Dominion Freight Lines account
-                to use this application. if you don't have one, contact Old
-                Dominion Freight Lines at 800-235-5569, or email{" "}
-                <a href="mailto:customer.service@odfl.com" target="_blank">
-                    customer.service@odfl.com
-                </a>
-                .
-            </Banner>
-            <br />
-            <div className={"row align-items-center mt-3"}>
-                <div className="logo_margin">
-                    <Thumbnail
-                        source="../../carrier_logos/odfl.png"
-                        alt="ODFL"
-                        size="large"
-                    />
-                </div>
-            </div>
-            <br />
-            <Form onSubmit={handleSubmit}>
-                <FormLayout>
-                    <TextField
-                        value={settingsState.nickname}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                nickname: value,
-                            })
-                        }
-                        label="Nickname"
-                        type="text"
-                        requiredIndicator
-                    />
+                            <FormLayout.Group>
+                                <TextField
+                                    label="Username"
+                                    type="text"
+                                    value={settingsState.username}
+                                    onChange={(value) =>
+                                        setSettingsState({
+                                            ...settingsState,
+                                            username: value,
+                                        })
+                                    }
+                                    requiredIndicator
+                                />
 
-                    <TextField
-                        label="Customer account number"
-                        type="number"
-                        min={1}
-                        value={settingsState.account_number}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                account_number: value,
-                            })
-                        }
-                        requiredIndicator
-                    />
+                                <TextField
+                                    label="Password"
+                                    type="password"
+                                    value={settingsState.password}
+                                    onChange={(value) =>
+                                        setSettingsState({
+                                            ...settingsState,
+                                            password: value,
+                                        })
+                                    }
+                                    requiredIndicator
+                                />
+                            </FormLayout.Group>
 
-                    <FormLayout.Group>
-                        <TextField
-                            label="Username"
-                            type="text"
-                            value={settingsState.username}
-                            onChange={(value) =>
-                                setSettingsState({
-                                    ...settingsState,
-                                    username: value,
-                                })
-                            }
-                            requiredIndicator
-                        />
+                            <TextField
+                                label="Billing postal code"
+                                type="number"
+                                value={settingsState.odfl_post_code}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        odfl_post_code: value,
+                                    })
+                                }
+                            />
 
-                        <TextField
-                            label="Password"
-                            type="password"
-                            value={settingsState.password}
-                            onChange={(value) =>
-                                setSettingsState({
-                                    ...settingsState,
-                                    password: value,
-                                })
-                            }
-                            requiredIndicator
-                        />
-                    </FormLayout.Group>
-
-                    <TextField
-                        label="Billing postal code"
-                        type="number"
-                        value={settingsState.odfl_post_code}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                odfl_post_code: value,
-                            })
-                        }
-                    />
-
-                    {/* <FormLayout.Group>
+                            {/* <FormLayout.Group>
                         <div
                             style={{
                                 display: "flex",
@@ -240,23 +237,22 @@ function ConnectionSettinngs() {
                                     loaderId === "fx_save"
                                 }
                             >
-                                Save Settings
+                                Save
                             </Button>
                         </div>
                     </FormLayout.Group> */}
-                </FormLayout>
-            </Form>
-        </Fragment>
-        </Modal.Section>
+                        </FormLayout>
+                    </Form>
+                </Fragment>
+            </Modal.Section>
         </ModalComponent>
-    ) :
-    // (
-    //     <PageSkeleton>
-    //         <Loading />
-    //         </PageSkeleton>
-    // );
+    ) : (
+        // (
+        //     <PageSkeleton>
+        //         <Loading />
+        //         </PageSkeleton>
+        // );
 
-    (
         <div className="spinner">
             <Spinner />
         </div>

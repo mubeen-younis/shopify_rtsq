@@ -15,8 +15,7 @@ import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
 import { dispatchAlert } from "./../../../Actions/Locations";
 import useSubmit from "./../../../Hooks/useSubmit";
 import { CONNECTION_BUTTONS_STYLE } from "../../../Constants/constants";
-import ModalComponent from '../../../utils/ModalComponent'
-
+import ModalComponent from "../../../utils/ModalComponent";
 
 const hub_id_options = [
     "Select",
@@ -133,218 +132,219 @@ function ConnectionSettinngs() {
     );
 
     return connectionSettings ? (
-
         <ModalComponent
-        title="Connect Provider"
-        primaryAction={{
-            content: "Save Settings",
-            onAction: () => {
-                setLoaderId("cdn_save");
-                handleSubmit(null);
-            },
-            loading:
-                alertMessageType === "loading" &&
-                loaderId === "cdn_save",
-            disabled:
-                alertMessageType === "loading" &&
-                loaderId === "cdn_save",
-        }}
-        secondaryActions={[
-            {
-                content: "Test Connection",
+            title="Connect Provider"
+            primaryAction={{
+                content: "Save",
                 onAction: () => {
-                    setLoaderId("cdn_test");
-                    handleSubmit(1);
+                    setLoaderId("cdn_save");
+                    handleSubmit(null);
                 },
                 loading:
-                    alertMessageType === "loading" &&
-                    loaderId === "cdn_test",
+                    alertMessageType === "loading" && loaderId === "cdn_save",
                 disabled:
-                    alertMessageType === "loading" &&
-                    loaderId === "cdn_test",
-            },
-        ]}
-        large={true}
-        type="PROVIDER_MODAL"
-        onClose={() => dispatch(toggleModalDisplay(false, ""))}
-    >
-
-<Modal.Section>
-
-        <Fragment>
-            <Banner status="info">
-                <b>Note!</b> You must have a Fedex account to use this
-                application. If you do not have one, contact FedEx at
-                800-463-3339 or{" "}
-                <a
-                    href="http://www.fedex.com/us/oadr/"
-                    target="_blank"
-                    rel="noreferrer"
-                >
-                    register online
-                </a>
-                .
-            </Banner>
-            <br />
-            <div className={"row align-items-center mt-3"}>
-                <div className="logo_margin">
-                    <Thumbnail
-                        source="../../images/fedex-small.png"
-                        alt="FedEx Small"
-                        size="large"
-                    />
-                </div>
-            </div>
-            <br />
-            <Form onSubmit={handleSubmit}>
-                <FormLayout>
-                    <FormLayout.Group>
-                        <Select
-                            label="Which API will you connect to?"
-                            value={settingsState?.api_type}
-                            options={[
-                                {
-                                    label: "New API",
-                                    value: "new",
-                                },
-                                {
-                                    label: "Legacy API",
-                                    value: "legacy",
-                                },
-                            ]}
-                            onChange={(value) => {
-                                setSettingsState({
-                                    ...settingsState,
-                                    api_type: value,
-                                });
-                            }}
-                        />
-                    </FormLayout.Group>
-
-                    <TextField
-                        value={settingsState.nickname}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                nickname: value,
-                            })
-                        }
-                        label="Nickname"
-                        type="text"
-                        requiredIndicator
-                        maxLength={50}
-                    />
-                    {settingsState?.api_type == "new" && (
+                    alertMessageType === "loading" && loaderId === "cdn_save",
+            }}
+            secondaryActions={[
+                {
+                    content: "Test Connection",
+                    onAction: () => {
+                        setLoaderId("cdn_test");
+                        handleSubmit(1);
+                    },
+                    loading:
+                        alertMessageType === "loading" &&
+                        loaderId === "cdn_test",
+                    disabled:
+                        alertMessageType === "loading" &&
+                        loaderId === "cdn_test",
+                },
+            ]}
+            large={true}
+            type="PROVIDER_MODAL"
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}
+        >
+            <Modal.Section>
+                <Fragment>
+                    <Banner status="info">
+                        <b>Note!</b> You must have a Fedex account to use this
+                        application. If you do not have one, contact FedEx at
+                        800-463-3339 or{" "}
+                        <a
+                            href="http://www.fedex.com/us/oadr/"
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            register online
+                        </a>
+                        .
+                    </Banner>
+                    <br />
+                    <div className={"row align-items-center mt-3"}>
+                        <div className="logo_margin">
+                            <Thumbnail
+                                source="../../images/fedex-small.png"
+                                alt="FedEx Small"
+                                size="large"
+                            />
+                        </div>
+                    </div>
+                    <br />
+                    <Form onSubmit={handleSubmit}>
                         <FormLayout>
                             <FormLayout.Group>
-                                <TextField
-                                    label="API key"
-                                    type="text"
-                                    value={settingsState?.fedex_auth_key}
-                                    requiredIndicator
-                                    onChange={(value) =>
+                                <Select
+                                    label="Which API will you connect to?"
+                                    value={settingsState?.api_type}
+                                    options={[
+                                        {
+                                            label: "New API",
+                                            value: "new",
+                                        },
+                                        {
+                                            label: "Legacy API",
+                                            value: "legacy",
+                                        },
+                                    ]}
+                                    onChange={(value) => {
                                         setSettingsState({
                                             ...settingsState,
-                                            fedex_auth_key: value,
-                                        })
-                                    }
-                                    maxLength={100}
+                                            api_type: value,
+                                        });
+                                    }}
                                 />
                             </FormLayout.Group>
-                            <FormLayout.Group>
-                                <TextField
-                                    label="Secret key"
-                                    type="text"
-                                    value={settingsState?.fedex_secret_key}
-                                    requiredIndicator
-                                    onChange={(value) =>
-                                        setSettingsState({
-                                            ...settingsState,
-                                            fedex_secret_key: value,
-                                        })
-                                    }
-                                    maxLength={100}
-                                />
-                            </FormLayout.Group>
-                        </FormLayout>
-                    )}
 
-                    <TextField
-                        value={settingsState.account_number}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                account_number: value,
-                            })
-                        }
-                        label="Account number"
-                        type="text"
-                        maxLength={50}
-                        requiredIndicator
-                    />
-
-                    {settingsState?.api_type == "legacy" && (
-                        <FormLayout>
-                            {" "}
                             <TextField
-                                value={settingsState.meter_number}
+                                value={settingsState.nickname}
                                 onChange={(value) =>
                                     setSettingsState({
                                         ...settingsState,
-                                        meter_number: value,
+                                        nickname: value,
                                     })
                                 }
-                                label="Meter number"
+                                label="Nickname"
                                 type="text"
                                 requiredIndicator
                                 maxLength={50}
                             />
-                            <FormLayout.Group>
-                                <TextField
-                                    label="Password"
-                                    type="password"
-                                    value={settingsState.password}
-                                    requiredIndicator
-                                    onChange={(value) =>
-                                        setSettingsState({
-                                            ...settingsState,
-                                            password: value,
-                                        })
-                                    }
-                                    maxLength={50}
-                                />
+                            {settingsState?.api_type == "new" && (
+                                <FormLayout>
+                                    <FormLayout.Group>
+                                        <TextField
+                                            label="API key"
+                                            type="text"
+                                            value={
+                                                settingsState?.fedex_auth_key
+                                            }
+                                            requiredIndicator
+                                            onChange={(value) =>
+                                                setSettingsState({
+                                                    ...settingsState,
+                                                    fedex_auth_key: value,
+                                                })
+                                            }
+                                            maxLength={100}
+                                        />
+                                    </FormLayout.Group>
+                                    <FormLayout.Group>
+                                        <TextField
+                                            label="Secret key"
+                                            type="text"
+                                            value={
+                                                settingsState?.fedex_secret_key
+                                            }
+                                            requiredIndicator
+                                            onChange={(value) =>
+                                                setSettingsState({
+                                                    ...settingsState,
+                                                    fedex_secret_key: value,
+                                                })
+                                            }
+                                            maxLength={100}
+                                        />
+                                    </FormLayout.Group>
+                                </FormLayout>
+                            )}
 
-                                <TextField
-                                    label="Authentication key"
-                                    type="text"
-                                    value={settingsState.authentication_key}
-                                    requiredIndicator
-                                    onChange={(value) =>
-                                        setSettingsState({
-                                            ...settingsState,
-                                            authentication_key: value,
-                                        })
-                                    }
-                                    maxLength={100}
-                                />
-                            </FormLayout.Group>
-                            <FormLayout.Group>
-                                <Select
-                                    label="Hub ID"
-                                    options={hub_id_options}
-                                    value={settingsState.hub_id}
-                                    onChange={(value) =>
-                                        setSettingsState({
-                                            ...settingsState,
-                                            hub_id: value,
-                                        })
-                                    }
-                                />
-                            </FormLayout.Group>
-                        </FormLayout>
-                    )}
+                            <TextField
+                                value={settingsState.account_number}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        account_number: value,
+                                    })
+                                }
+                                label="Account number"
+                                type="text"
+                                maxLength={50}
+                                requiredIndicator
+                            />
 
-                    {/* <FormLayout.Group>
+                            {settingsState?.api_type == "legacy" && (
+                                <FormLayout>
+                                    {" "}
+                                    <TextField
+                                        value={settingsState.meter_number}
+                                        onChange={(value) =>
+                                            setSettingsState({
+                                                ...settingsState,
+                                                meter_number: value,
+                                            })
+                                        }
+                                        label="Meter number"
+                                        type="text"
+                                        requiredIndicator
+                                        maxLength={50}
+                                    />
+                                    <FormLayout.Group>
+                                        <TextField
+                                            label="Password"
+                                            type="password"
+                                            value={settingsState.password}
+                                            requiredIndicator
+                                            onChange={(value) =>
+                                                setSettingsState({
+                                                    ...settingsState,
+                                                    password: value,
+                                                })
+                                            }
+                                            maxLength={50}
+                                        />
+
+                                        <TextField
+                                            label="Authentication key"
+                                            type="text"
+                                            value={
+                                                settingsState.authentication_key
+                                            }
+                                            requiredIndicator
+                                            onChange={(value) =>
+                                                setSettingsState({
+                                                    ...settingsState,
+                                                    authentication_key: value,
+                                                })
+                                            }
+                                            maxLength={100}
+                                        />
+                                    </FormLayout.Group>
+                                    <FormLayout.Group>
+                                        <Select
+                                            label="Hub ID"
+                                            options={hub_id_options}
+                                            value={settingsState.hub_id}
+                                            onChange={(value) =>
+                                                setSettingsState({
+                                                    ...settingsState,
+                                                    hub_id: value,
+                                                })
+                                            }
+                                        />
+                                    </FormLayout.Group>
+                                </FormLayout>
+                            )}
+
+                            {/* <FormLayout.Group>
                         <div style={CONNECTION_BUTTONS_STYLE}>
                             <Button
                                 primary
@@ -380,14 +380,14 @@ function ConnectionSettinngs() {
                                     loaderId === "fx_save"
                                 }
                             >
-                                Save Settings
+                                Save
                             </Button>
                         </div>
                     </FormLayout.Group> */}
-                </FormLayout>
-            </Form>
-        </Fragment>
-        </Modal.Section>
+                        </FormLayout>
+                    </Form>
+                </Fragment>
+            </Modal.Section>
         </ModalComponent>
     ) : (
         <div style={{ textAlign: "center" }}>

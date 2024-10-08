@@ -256,7 +256,7 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                 type="SHIPPING_RULE_MODAL"
                 open={modal.open && modal.type === "SHIPPING_RULE_MODAL"}
                 primaryAction={{
-                    content: "Save Settings",
+                    content: "Save",
                     //onAction: () => addShippingRule("common"),
                     onAction: () => addShippingRule("common"),
                     loading:

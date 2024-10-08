@@ -78,118 +78,113 @@ function ConnectionSettinngs() {
     );
 
     return connectionSettings ? (
-
         <ModalComponent
-        title="Connect Provider"
-        primaryAction={{
-            content: "Save Settings",
-            onAction: () => {
-                setLoaderId("randl_save");
-                handleSubmit(null);
-            },
-            loading:
-                alertMessageType === "loading" &&
-                loaderId === "randl_save",
-            disabled:
-                alertMessageType === "loading" &&
-                loaderId === "randl_save",
-        }}
-        secondaryActions={[
-            {
-                content: "Test Connection",
+            title="Connect Provider"
+            primaryAction={{
+                content: "Save",
                 onAction: () => {
-                    setLoaderId("randl_test");
-                    handleSubmit(1);
+                    setLoaderId("randl_save");
+                    handleSubmit(null);
                 },
                 loading:
-                    alertMessageType === "loading" &&
-                    loaderId === "randl_test",
+                    alertMessageType === "loading" && loaderId === "randl_save",
                 disabled:
-                    alertMessageType === "loading" &&
-                    loaderId === "randl_test",
-            },
-        ]}
-        large={true}
-        type="PROVIDER_MODAL"
-        onClose={() => dispatch(toggleModalDisplay(false, ""))}
-    >
+                    alertMessageType === "loading" && loaderId === "randl_save",
+            }}
+            secondaryActions={[
+                {
+                    content: "Test Connection",
+                    onAction: () => {
+                        setLoaderId("randl_test");
+                        handleSubmit(1);
+                    },
+                    loading:
+                        alertMessageType === "loading" &&
+                        loaderId === "randl_test",
+                    disabled:
+                        alertMessageType === "loading" &&
+                        loaderId === "randl_test",
+                },
+            ]}
+            large={true}
+            type="PROVIDER_MODAL"
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}
+        >
+            <Modal.Section>
+                <Fragment>
+                    <Banner status="info">
+                        <b>Note!</b> You must have an R+L Carriers account to
+                        use this application. If you do not have one, contact
+                        R+L Carriers at 800-543-5589, or request that someone
+                        contact you by filling out this{" "}
+                        <a
+                            href="https://www2.rlcarriers.com/contact/contact-form"
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            form
+                        </a>
+                        .
+                    </Banner>
+                    <br />
+                    <div className={"row align-items-center mt-3"}>
+                        <div className="logo_margin">
+                            <Thumbnail
+                                source="../../images/rl.png"
+                                alt="RL Carriers"
+                                size="large"
+                            />
+                        </div>
+                    </div>
+                    <br />
+                    <Form onSubmit={handleSubmit}>
+                        <FormLayout>
+                            <TextField
+                                value={settingsState.nickname}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        nickname: value,
+                                    })
+                                }
+                                label="Nickname"
+                                type="text"
+                                requiredIndicator
+                            />
 
-<Modal.Section>
+                            <TextField
+                                value={settingsState.username}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        username: value,
+                                    })
+                                }
+                                label="Username"
+                            />
+                            <TextField
+                                value={settingsState.password}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        password: value,
+                                    })
+                                }
+                                label="Password"
+                            />
+                            <TextField
+                                value={settingsState.authentication_key}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        authentication_key: value,
+                                    })
+                                }
+                                label="API Key"
+                                requiredIndicator
+                            />
 
-        <Fragment>
-            <Banner status="info">
-                <b>Note!</b> You must have an R+L Carriers account to use this
-                application. If you do not have one, contact R+L Carriers at
-                800-543-5589, or request that someone contact you by filling out
-                this{" "}
-                <a
-                    href="https://www2.rlcarriers.com/contact/contact-form"
-                    target="_blank"
-                    rel="noreferrer"
-                >
-                    form
-                </a>
-                .
-            </Banner>
-            <br />
-            <div className={"row align-items-center mt-3"}>
-                <div className="logo_margin">
-                    <Thumbnail
-                        source="../../images/rl.png"
-                        alt="RL Carriers"
-                        size="large"
-                    />
-                </div>
-            </div>
-            <br />
-            <Form onSubmit={handleSubmit}>
-                <FormLayout>
-                    <TextField
-                        value={settingsState.nickname}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                nickname: value,
-                            })
-                        }
-                        label="Nickname"
-                        type="text"
-                        requiredIndicator
-                    />
-
-                    <TextField
-                        value={settingsState.username}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                username: value,
-                            })
-                        }
-                        label="Username"
-                    />
-                    <TextField
-                        value={settingsState.password}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                password: value,
-                            })
-                        }
-                        label="Password"
-                    />
-                    <TextField
-                        value={settingsState.authentication_key}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                authentication_key: value,
-                            })
-                        }
-                        label="API Key"
-                        requiredIndicator
-                    />
-
-                    {/* <FormLayout.Group>
+                            {/* <FormLayout.Group>
                         <div
                             style={{
                                 display: "flex",
@@ -232,24 +227,22 @@ function ConnectionSettinngs() {
                                     loaderId === "randl_save"
                                 }
                             >
-                                Save Settings
+                                Save
                             </Button>
                         </div>
                     </FormLayout.Group> */}
-                </FormLayout>
-            </Form>
-        </Fragment>
-        </Modal.Section>
+                        </FormLayout>
+                    </Form>
+                </Fragment>
+            </Modal.Section>
         </ModalComponent>
-    ) :
-    // (
-    //     <PageSkeleton>
-    //         <Loading />
-    //         </PageSkeleton>
-    // );
+    ) : (
+        // (
+        //     <PageSkeleton>
+        //         <Loading />
+        //         </PageSkeleton>
+        // );
 
-
-    (
         <div className="spinner">
             <Spinner />
         </div>

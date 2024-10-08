@@ -93,94 +93,87 @@ function ConnectionSettinngs() {
     );
 
     return connectionSettings ? (
-
-
         <ModalComponent
-        title="Connect Provider"
-        primaryAction={{
-            content: "Save Settings",
-            onAction: () => {
-                setLoaderId("priority_save");
-                handleSubmit(null);
-            },
-            loading:
-                alertMessageType === "loading" &&
-                loaderId === "priority_save",
-            disabled:
-                alertMessageType === "loading" &&
-                loaderId === "priority_save",
-        }}
-        secondaryActions={[
-            {
-                content: "Test Connection",
+            title="Connect Provider"
+            primaryAction={{
+                content: "Save",
                 onAction: () => {
-                    setLoaderId("priority_test");
-                    handleSubmit(1);
+                    setLoaderId("priority_save");
+                    handleSubmit(null);
                 },
                 loading:
                     alertMessageType === "loading" &&
-                    loaderId === "priority_test",
+                    loaderId === "priority_save",
                 disabled:
                     alertMessageType === "loading" &&
-                    loaderId === "priority_test",
-            },
-        ]}
-        large={true}
-        type="PROVIDER_MODAL"
-        onClose={() => dispatch(toggleModalDisplay(false, ""))}
-    >
+                    loaderId === "priority_save",
+            }}
+            secondaryActions={[
+                {
+                    content: "Test Connection",
+                    onAction: () => {
+                        setLoaderId("priority_test");
+                        handleSubmit(1);
+                    },
+                    loading:
+                        alertMessageType === "loading" &&
+                        loaderId === "priority_test",
+                    disabled:
+                        alertMessageType === "loading" &&
+                        loaderId === "priority_test",
+                },
+            ]}
+            large={true}
+            type="PROVIDER_MODAL"
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}
+        >
+            <Modal.Section>
+                <Fragment>
+                    <Banner status="info">
+                        <b>Note! </b> You must have a Priority 1 account to use
+                        this application. If you do not have one contact
+                        Priority 1 at 480-479-4197.
+                    </Banner>
+                    <br />
+                    <div className="row align-items-center mt-3">
+                        <div className="logo_margin">
+                            <Thumbnail
+                                source="../../images/priority.png"
+                                alt="Priority 1"
+                                size="large"
+                            />
+                        </div>
+                    </div>
+                    <br />
+                    <Form onSubmit={handleSubmit}>
+                        <FormLayout>
+                            <TextField
+                                value={settingsState.nickname}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        nickname: value,
+                                    })
+                                }
+                                label="Nickname"
+                                type="text"
+                                requiredIndicator
+                            />
 
-<Modal.Section>
+                            <TextField
+                                value={settingsState.api_key}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        api_key: value,
+                                    })
+                                }
+                                label="API Key"
+                                type="text"
+                                requiredIndicator
+                            />
 
-
-        <Fragment>
-            <Banner status="info">
-                <b>Note! </b> You must have a Priority 1 account to use this
-                application. If you do not have one contact Priority 1 at
-                480-479-4197.
-            </Banner>
-            <br />
-            <div className="row align-items-center mt-3">
-                <div
-                   className="logo_margin"
-                >
-                    <Thumbnail
-                        source="../../images/priority.png"
-                        alt="Priority 1"
-                        size="large"
-                    />
-                </div>
-            </div>
-            <br />
-            <Form onSubmit={handleSubmit}>
-                <FormLayout>
-                    <TextField
-                        value={settingsState.nickname}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                nickname: value,
-                            })
-                        }
-                        label="Nickname"
-                        type="text"
-                        requiredIndicator
-                    />
-
-                    <TextField
-                        value={settingsState.api_key}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                api_key: value,
-                            })
-                        }
-                        label="API Key"
-                        type="text"
-                        requiredIndicator
-                    />
-
-                    {/* <FormLayout.Group>
+                            {/* <FormLayout.Group>
                         <div style={styles}>
                             <InlineStack
                                 // distribution="trailing"
@@ -214,31 +207,27 @@ function ConnectionSettinngs() {
                                         loaderId === "priority_save"
                                     }
                                 >
-                                    Save Settings
+                                    Save
                                 </Button>
                             </InlineStack>
                         </div>
                     </FormLayout.Group> */}
-                </FormLayout>
-            </Form>
-        </Fragment>
-        </Modal.Section>
+                        </FormLayout>
+                    </Form>
+                </Fragment>
+            </Modal.Section>
         </ModalComponent>
-    ) :
-    // (
-    //     <PageSkeleton>
-    //         <Loading />
-    //         </PageSkeleton>
-    // );
+    ) : (
+        // (
+        //     <PageSkeleton>
+        //         <Loading />
+        //         </PageSkeleton>
+        // );
 
-
-    (
         <div className="spinner">
             <Spinner />
         </div>
     );
 }
-
-
 
 export default memo(ConnectionSettinngs);

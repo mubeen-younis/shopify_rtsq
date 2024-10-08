@@ -66,109 +66,104 @@ function ConnectionSettinngs() {
     );
 
     return connectionSettings ? (
-
         <ModalComponent
-        title="Connect Provider"
-        primaryAction={{
-            content: "Save Settings",
-            onAction: () => {
-                setLoaderId("quick_save");
-                handleSubmit(null);
-            },
-            loading:
-                alertMessageType === "loading" &&
-                loaderId === "quick_save",
-            disabled:
-                alertMessageType === "loading" &&
-                loaderId === "quick_save",
-        }}
-        secondaryActions={[
-            {
-                content: "Test Connection",
+            title="Connect Provider"
+            primaryAction={{
+                content: "Save",
                 onAction: () => {
-                    setLoaderId("quick_test");
-                    handleSubmit(1);
+                    setLoaderId("quick_save");
+                    handleSubmit(null);
                 },
                 loading:
-                    alertMessageType === "loading" &&
-                    loaderId === "quick_test",
+                    alertMessageType === "loading" && loaderId === "quick_save",
                 disabled:
-                    alertMessageType === "loading" &&
-                    loaderId === "quick_test",
-            },
-        ]}
-        large={true}
-        type="PROVIDER_MODAL"
-        onClose={() => dispatch(toggleModalDisplay(false, ""))}
-    >
+                    alertMessageType === "loading" && loaderId === "quick_save",
+            }}
+            secondaryActions={[
+                {
+                    content: "Test Connection",
+                    onAction: () => {
+                        setLoaderId("quick_test");
+                        handleSubmit(1);
+                    },
+                    loading:
+                        alertMessageType === "loading" &&
+                        loaderId === "quick_test",
+                    disabled:
+                        alertMessageType === "loading" &&
+                        loaderId === "quick_test",
+                },
+            ]}
+            large={true}
+            type="PROVIDER_MODAL"
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}
+        >
+            <Modal.Section>
+                <Fragment>
+                    <Banner status="info">
+                        <b>Note!</b> You must have a Quick Transfer account to
+                        use this application. If you do not have one, contact
+                        Quick Transfer at 718-302-4141.
+                    </Banner>
 
-<Modal.Section>
+                    <Banner status="info">
+                        <b>Note!</b> To book/schedule a shipment quoted by Quick
+                        Transfer, email jacob@quicktransferinc.com.
+                    </Banner>
+                    <br />
+                    <div className={"row align-items-center mt-3"}>
+                        <div className="logo_margin">
+                            <Thumbnail
+                                source="../../images/quick-transfer.png"
+                                alt="Quick Transfer"
+                                size="large"
+                            />
+                        </div>
+                    </div>
+                    <br />
+                    <Form onSubmit={handleSubmit}>
+                        <FormLayout>
+                            <TextField
+                                value={settingsState?.nickname}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        nickname: value,
+                                    })
+                                }
+                                label="Nickname"
+                                type="text"
+                                maxLength={50}
+                                requiredIndicator
+                            />
 
-        <Fragment>
-            <Banner status="info">
-                <b>Note!</b> You must have a Quick Transfer account to use this
-                application. If you do not have one, contact Quick Transfer at
-                718-302-4141.
-            </Banner>
+                            <TextField
+                                value={settingsState?.quick_transfer_auth_key}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        quick_transfer_auth_key: value,
+                                    })
+                                }
+                                label="Authentication Key"
+                                maxLength={100}
+                                requiredIndicator
+                            />
 
-            <Banner status="info">
-                <b>Note!</b> To book/schedule a shipment quoted by Quick
-                Transfer, email jacob@quicktransferinc.com.
-            </Banner>
-            <br />
-            <div className={"row align-items-center mt-3"}>
-                <div className="logo_margin">
-                    <Thumbnail
-                        source="../../images/quick-transfer.png"
-                        alt="Quick Transfer"
-                        size="large"
-                    />
-                </div>
-            </div>
-            <br />
-            <Form onSubmit={handleSubmit}>
-                <FormLayout>
-                    <TextField
-                        value={settingsState?.nickname}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                nickname: value,
-                            })
-                        }
-                        label="Nickname"
-                        type="text"
-                        maxLength={50}
-                        requiredIndicator
-                    />
+                            <TextField
+                                value={settingsState?.customer_reference_number}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        customer_reference_number: value,
+                                    })
+                                }
+                                label="Customer Reference Number"
+                                maxLength={100}
+                                requiredIndicator
+                            />
 
-                    <TextField
-                        value={settingsState?.quick_transfer_auth_key}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                quick_transfer_auth_key: value,
-                            })
-                        }
-                        label="Authentication Key"
-                        maxLength={100}
-                        requiredIndicator
-                    />
-
-                    <TextField
-                        value={settingsState?.customer_reference_number}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                customer_reference_number: value,
-                            })
-                        }
-                        label="Customer Reference Number"
-                        maxLength={100}
-                        requiredIndicator
-                    />
-
-                    {/* <FormLayout.Group>
+                            {/* <FormLayout.Group>
                         <div style={CONNECTION_BUTTONS_STYLE}>
                             <Button
                                 primary
@@ -204,14 +199,14 @@ function ConnectionSettinngs() {
                                     loaderId === "quick_transfer_save"
                                 }
                             >
-                                Save Settings
+                                Save
                             </Button>
                         </div>
                     </FormLayout.Group> */}
-                </FormLayout>
-            </Form>
-        </Fragment>
-        </Modal.Section>
+                        </FormLayout>
+                    </Form>
+                </Fragment>
+            </Modal.Section>
         </ModalComponent>
     ) : (
         <div style={{ textAlign: "center" }}>

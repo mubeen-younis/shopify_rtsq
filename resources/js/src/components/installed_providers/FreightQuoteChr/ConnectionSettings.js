@@ -9,7 +9,7 @@ import {
     Thumbnail,
     Spinner,
     Modal,
-    Loading
+    Loading,
 } from "@shopify/polaris";
 import PageSkeleton from "../../PageSkeleton";
 import "../provider.css";
@@ -64,98 +64,92 @@ function ConnectionSettinngs() {
     );
 
     return connectionSettings ? (
-
-
         <ModalComponent
-        title="Connect Provider"
-        primaryAction={{
-            content: "Save Settings",
-            onAction: () => {
-                setLoaderId("chr_save");
-                handleSubmit(null);
-            },
-            loading:
-                alertMessageType === "loading" &&
-                loaderId === "chr_save",
-            disabled:
-                alertMessageType === "loading" &&
-                loaderId === "chr_save",
-        }}
-        secondaryActions={[
-            {
-                content: "Test Connection",
+            title="Connect Provider"
+            primaryAction={{
+                content: "Save",
                 onAction: () => {
-                    setLoaderId("chr_test");
-                    handleSubmit(1);
+                    setLoaderId("chr_save");
+                    handleSubmit(null);
                 },
                 loading:
-                    alertMessageType === "loading" &&
-                    loaderId === "chr_test",
+                    alertMessageType === "loading" && loaderId === "chr_save",
                 disabled:
-                    alertMessageType === "loading" &&
-                    loaderId === "chr_test",
-            },
-        ]}
-        large={true}
-        type="PROVIDER_MODAL"
-        onClose={() => dispatch(toggleModalDisplay(false, ""))}
-    >
+                    alertMessageType === "loading" && loaderId === "chr_save",
+            }}
+            secondaryActions={[
+                {
+                    content: "Test Connection",
+                    onAction: () => {
+                        setLoaderId("chr_test");
+                        handleSubmit(1);
+                    },
+                    loading:
+                        alertMessageType === "loading" &&
+                        loaderId === "chr_test",
+                    disabled:
+                        alertMessageType === "loading" &&
+                        loaderId === "chr_test",
+                },
+            ]}
+            large={true}
+            type="PROVIDER_MODAL"
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}
+        >
+            <Modal.Section>
+                <Fragment>
+                    <Banner status="info">
+                        <b>Note!</b> You must have a freight enabled
+                        C.H.Robinson account to use this application. If you do
+                        not have one, fill this form to{" "}
+                        <a
+                            href="https://www.freightquote.com/"
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            register online.
+                        </a>
+                        .
+                    </Banner>
+                    <br />
+                    <div className={"row align-items-center mt-3"}>
+                        <div className="logo_margin">
+                            <Thumbnail
+                                source="../../images/chr.png"
+                                alt="C.H.Robinson"
+                                size="large"
+                            />
+                        </div>
+                    </div>
+                    <br />
+                    <Form onSubmit={handleSubmit}>
+                        <FormLayout>
+                            <TextField
+                                value={settingsState.nickname}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        nickname: value,
+                                    })
+                                }
+                                label="Nickname"
+                                type="text"
+                                requiredIndicator
+                            />
 
-<Modal.Section>
+                            <TextField
+                                value={settingsState.customer_code}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        customer_code: value,
+                                    })
+                                }
+                                label="Customer Code"
+                                requiredIndicator
+                            />
 
-        <Fragment>
-            <Banner status="info">
-                <b>Note!</b> You must have a freight enabled C.H.Robinson
-                account to use this application. If you do not have one, fill
-                this form to{" "}
-                <a
-                    href="https://www.freightquote.com/"
-                    target="_blank"
-                    rel="noreferrer"
-                >
-                    register online.
-                </a>
-                .
-            </Banner>
-            <br />
-            <div className={"row align-items-center mt-3"}>
-                <div className="logo_margin">
-                    <Thumbnail
-                        source="../../images/chr.png"
-                        alt="C.H.Robinson"
-                        size="large"
-                    />
-                </div>
-            </div>
-            <br />
-            <Form onSubmit={handleSubmit}>
-                <FormLayout>
-                    <TextField
-                        value={settingsState.nickname}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                nickname: value,
-                            })
-                        }
-                        label="Nickname"
-                        type="text"
-                        requiredIndicator
-                    />
-
-                    <TextField
-                        value={settingsState.customer_code}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                customer_code: value,
-                            })
-                        }
-                        label="Customer Code"
-                        requiredIndicator
-                    />
-
-                    {/* <FormLayout.Group>
+                            {/* <FormLayout.Group>
                         <div
                             style={{
                                 display: "flex",
@@ -198,24 +192,22 @@ function ConnectionSettinngs() {
                                     loaderId === "chr_save"
                                 }
                             >
-                                Save Settings
+                                Save
                             </Button>
                         </div>
                     </FormLayout.Group> */}
-                </FormLayout>
-            </Form>
-        </Fragment>
-        </Modal.Section>
+                        </FormLayout>
+                    </Form>
+                </Fragment>
+            </Modal.Section>
         </ModalComponent>
-    ) :
-    // (
-    //     <PageSkeleton>
-    //         <Loading />
-    //         </PageSkeleton>
-    // );
+    ) : (
+        // (
+        //     <PageSkeleton>
+        //         <Loading />
+        //         </PageSkeleton>
+        // );
 
-
-    (
         <div className="spinner">
             <Spinner />
         </div>

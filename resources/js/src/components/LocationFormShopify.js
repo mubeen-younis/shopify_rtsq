@@ -31,27 +31,22 @@ const LocationFormShopify = (props) => {
 
             <ModalComponent
                 title="Location"
-
                 primaryAction={{
-                    content: "Save Settings",
+                    content: "Save",
                     onAction: () => handleSubmit(true),
                     loading: alertMessageType === "loading",
                     primary: true,
                     submit: true,
                 }}
-
                 secondaryActions={[
                     {
                         content: "Cancel",
                         onAction: () => dispatch(toggleModalDisplay(false, "")),
                     },
                 ]}
-
                 large={true}
                 footer={false}
                 type="SHOPIFY_LOCATION_MODAL"
-
-
             >
                 <Modal.Section>
                     {locationDetail !== null ? (
@@ -146,7 +141,7 @@ const LocationFormShopify = (props) => {
                                                 alertMessageType === "loading"
                                             }
                                         >
-                                            Save Settings
+                                            Save
                                         </Button>
                                     </div>
                                 </div> */}

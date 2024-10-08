@@ -9,7 +9,7 @@ import {
     Spinner,
     Banner,
     Modal,
-    Loading
+    Loading,
 } from "@shopify/polaris";
 import PageSkeleton from "../../PageSkeleton";
 import "../provider.css";
@@ -75,110 +75,109 @@ function ConnectionSettinngs() {
     );
 
     return connectionSettings ? (
-
         <ModalComponent
-        title="Connect Provider"
-        primaryAction={{
-            content: "Save Settings",
-            onAction: () => {
-                setLoaderId("shipengine_save");
-                handleSubmit(null);
-            },
-            loading:
-                alertMessageType === "loading" &&
-                loaderId === "shipengine_save",
-            disabled:
-                alertMessageType === "loading" &&
-                loaderId === "shipengine_save",
-        }}
-        secondaryActions={[
-            {
-                content: "Test Connection",
+            title="Connect Provider"
+            primaryAction={{
+                content: "Save",
                 onAction: () => {
-                    setLoaderId("shipengine_test");
-                    handleSubmit(1);
+                    setLoaderId("shipengine_save");
+                    handleSubmit(null);
                 },
                 loading:
                     alertMessageType === "loading" &&
-                    loaderId === "shipengine_test",
+                    loaderId === "shipengine_save",
                 disabled:
                     alertMessageType === "loading" &&
-                    loaderId === "shipengine_test",
-            },
-        ]}
-        large={true}
-        type="PROVIDER_MODAL"
-        onClose={() => dispatch(toggleModalDisplay(false, ""))}
-    >
+                    loaderId === "shipengine_save",
+            }}
+            secondaryActions={[
+                {
+                    content: "Test Connection",
+                    onAction: () => {
+                        setLoaderId("shipengine_test");
+                        handleSubmit(1);
+                    },
+                    loading:
+                        alertMessageType === "loading" &&
+                        loaderId === "shipengine_test",
+                    disabled:
+                        alertMessageType === "loading" &&
+                        loaderId === "shipengine_test",
+                },
+            ]}
+            large={true}
+            type="PROVIDER_MODAL"
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}
+        >
+            <Modal.Section>
+                <Fragment>
+                    <Banner status="info">
+                        <>
+                            Take advantage of our partnership with ShipEngine to
+                            save up to 62% off UPS 2nd Day Air and 48% on UPS
+                            Ground.The plugin doesn't require a Carrier ID or
+                            ShipEngine API Key to return shipping quotes.
+                            However, you may find that inputting your account's
+                            Carrier ID and ShipEngine API Key results in less
+                            expensive shipping quotes. Follow the instructions
+                            in the User Guide to locate your Carrier ID and
+                            ShipEngine API Key.
+                        </>
+                    </Banner>
+                    <br />
+                    <div className={"row align-items-center mt-3"}>
+                        <div className="logo_margin">
+                            <Thumbnail
+                                source="../../images/shipengine_crop.png"
+                                alt="UPS via ShipEngine"
+                                size="large"
+                            />
+                        </div>
+                    </div>
+                    <br />
+                    <Form onSubmit={handleSubmit}>
+                        <FormLayout>
+                            <TextField
+                                value={settingsState.nickname}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        nickname: value,
+                                    })
+                                }
+                                label="Nickname"
+                                type="text"
+                                maxLength={50}
+                                requiredIndicator
+                            />
 
-<Modal.Section>
+                            <TextField
+                                value={settingsState?.carrier_id}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        carrier_id: value,
+                                    })
+                                }
+                                label="Carrier ID"
+                                maxLength={100}
+                                type="text"
+                            />
 
-        <Fragment>
-            <Banner status="info">
-                <>
-                    Take advantage of our partnership with ShipEngine to save up
-                    to 62% off UPS 2nd Day Air and 48% on UPS Ground.The plugin
-                    doesn't require a Carrier ID or ShipEngine API Key to return
-                    shipping quotes. However, you may find that inputting your
-                    account's Carrier ID and ShipEngine API Key results in less
-                    expensive shipping quotes. Follow the instructions in the
-                    User Guide to locate your Carrier ID and ShipEngine API Key.
-                </>
-            </Banner>
-            <br />
-            <div className={"row align-items-center mt-3"}>
-                <div className="logo_margin">
-                    <Thumbnail
-                        source="../../images/shipengine_crop.png"
-                        alt="UPS via ShipEngine"
-                        size="large"
-                    />
-                </div>
-            </div>
-            <br />
-            <Form onSubmit={handleSubmit}>
-                <FormLayout>
-                    <TextField
-                        value={settingsState.nickname}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                nickname: value,
-                            })
-                        }
-                        label="Nickname"
-                        type="text"
-                        maxLength={50}
-                        requiredIndicator
-                    />
+                            <TextField
+                                value={settingsState?.shipengine_api_key}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        shipengine_api_key: value,
+                                    })
+                                }
+                                label="ShipEngine API Key"
+                                maxLength={100}
+                                type="text"
+                            />
 
-                    <TextField
-                        value={settingsState?.carrier_id}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                carrier_id: value,
-                            })
-                        }
-                        label="Carrier ID"
-                        maxLength={100}
-                        type="text"
-                    />
-
-                    <TextField
-                        value={settingsState?.shipengine_api_key}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                shipengine_api_key: value,
-                            })
-                        }
-                        label="ShipEngine API Key"
-                        maxLength={100}
-                        type="text"
-                    />
-
-                    {/* <FormLayout.Group>
+                            {/* <FormLayout.Group>
                         <div style={CONNECTION_BUTTONS_STYLE}>
                             <Button
                                 variant="primary"
@@ -214,24 +213,22 @@ function ConnectionSettinngs() {
                                     loaderId === "shipengine_save"
                                 }
                             >
-                                Save Settings
+                                Save
                             </Button>
                         </div>
                     </FormLayout.Group> */}
-                </FormLayout>
-            </Form>
-        </Fragment>
-        </Modal.Section>
+                        </FormLayout>
+                    </Form>
+                </Fragment>
+            </Modal.Section>
         </ModalComponent>
-    ) :
-    //  (
-    //     <PageSkeleton>
-    //         <Loading />
-    //         </PageSkeleton>
-    // );
+    ) : (
+        //  (
+        //     <PageSkeleton>
+        //         <Loading />
+        //         </PageSkeleton>
+        // );
 
-
-    (
         <div className="spinner">
             <Spinner />
         </div>

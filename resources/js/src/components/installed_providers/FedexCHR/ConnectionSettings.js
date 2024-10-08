@@ -65,109 +65,103 @@ function ConnectionSettings() {
     );
 
     return connectionSettings ? (
-
-
         <ModalComponent
-        title="Connect Provider"
-        primaryAction={{
-            content: "Save Settings",
-            onAction: () => {
-                setLoaderId("fxchr_save");
-                handleSubmit(null);
-            },
-            loading:
-                alertMessageType === "loading" &&
-                loaderId === "fxchr_save",
-            disabled:
-                alertMessageType === "loading" &&
-                loaderId === "fxchr_save",
-        }}
-        secondaryActions={[
-            {
-                content: "Test Connection",
+            title="Connect Provider"
+            primaryAction={{
+                content: "Save",
                 onAction: () => {
-                    setLoaderId("fxchr_test");
-                    handleSubmit(1);
+                    setLoaderId("fxchr_save");
+                    handleSubmit(null);
                 },
                 loading:
-                    alertMessageType === "loading" &&
-                    loaderId === "fxchr_test",
+                    alertMessageType === "loading" && loaderId === "fxchr_save",
                 disabled:
-                    alertMessageType === "loading" &&
-                    loaderId === "fxchr_test",
-            },
-        ]}
-        large={true}
-        type="PROVIDER_MODAL"
-        onClose={() => dispatch(toggleModalDisplay(false, ""))}
-    >
+                    alertMessageType === "loading" && loaderId === "fxchr_save",
+            }}
+            secondaryActions={[
+                {
+                    content: "Test Connection",
+                    onAction: () => {
+                        setLoaderId("fxchr_test");
+                        handleSubmit(1);
+                    },
+                    loading:
+                        alertMessageType === "loading" &&
+                        loaderId === "fxchr_test",
+                    disabled:
+                        alertMessageType === "loading" &&
+                        loaderId === "fxchr_test",
+                },
+            ]}
+            large={true}
+            type="PROVIDER_MODAL"
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}
+        >
+            <Modal.Section>
+                <Fragment>
+                    <Banner status="info">
+                        <b>Note!</b> You must have FedEx via CH Robinson account
+                        to use this application. If you do not have one, contact
+                        FedEx via CH Robinson at 1-855-229-6128 or{" "}
+                        <a
+                            href="https://www.chrobinson.com/en-us/shippers/freight-services/ltl/fed-ex-chr-parcel/"
+                            target="_blank"
+                        >
+                            register online
+                        </a>
+                        .
+                    </Banner>
+                    <br />
+                    <div className={"row align-items-center mt-3"}>
+                        <div className="logo_margin">
+                            <Thumbnail
+                                source="../../images/fedex-small.png"
+                                alt="FedEx via CH Robinson"
+                                size="large"
+                            />
+                        </div>
+                    </div>
+                    <br />
+                    <Form onSubmit={handleSubmit}>
+                        <FormLayout>
+                            <TextField
+                                value={settingsState.nickname}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        nickname: value,
+                                    })
+                                }
+                                label="Nickname"
+                                type="text"
+                                requiredIndicator
+                            />
 
-<Modal.Section>
+                            <TextField
+                                value={settingsState.customer_code}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        customer_code: value,
+                                    })
+                                }
+                                label="Customer code"
+                                requiredIndicator
+                            />
 
-        <Fragment>
-            <Banner status="info">
-                <b>Note!</b> You must have FedEx via CH Robinson account to use
-                this application. If you do not have one, contact FedEx via CH
-                Robinson at 1-855-229-6128 or{" "}
-                <a
-                    href="https://www.chrobinson.com/en-us/shippers/freight-services/ltl/fed-ex-chr-parcel/"
-                    target="_blank"
-                >
-                    register online
-                </a>
-                .
-            </Banner>
-            <br />
-            <div className={"row align-items-center mt-3"}>
-                <div className="logo_margin">
-                    <Thumbnail
-                        source="../../images/fedex-small.png"
-                        alt="FedEx via CH Robinson"
-                        size="large"
-                    />
-                </div>
-            </div>
-            <br />
-            <Form onSubmit={handleSubmit}>
-                <FormLayout>
-                    <TextField
-                        value={settingsState.nickname}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                nickname: value,
-                            })
-                        }
-                        label="Nickname"
-                        type="text"
-                        requiredIndicator
-                    />
+                            <TextField
+                                value={settingsState.api_key}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        api_key: value,
+                                    })
+                                }
+                                label="API key"
+                                requiredIndicator
+                            />
 
-                    <TextField
-                        value={settingsState.customer_code}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                customer_code: value,
-                            })
-                        }
-                        label="Customer code"
-                        requiredIndicator
-                    />
-
-                    <TextField
-                        value={settingsState.api_key}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                api_key: value,
-                            })
-                        }
-                        label="API key"
-                        requiredIndicator
-                    />
-
-                    {/* <FormLayout.Group>
+                            {/* <FormLayout.Group>
                         <div
                             style={{
                                 display: "flex",
@@ -210,24 +204,22 @@ function ConnectionSettings() {
                                     loaderId === "ct_save"
                                 }
                             >
-                                Save Settings
+                                Save
                             </Button>
                         </div>
                     </FormLayout.Group> */}
-                </FormLayout>
-            </Form>
-        </Fragment>
-        </Modal.Section>
+                        </FormLayout>
+                    </Form>
+                </Fragment>
+            </Modal.Section>
         </ModalComponent>
-    ) :
-    // (
-    //     <PageSkeleton>
-    //         <Loading />
-    //         </PageSkeleton>
-    // );
+    ) : (
+        // (
+        //     <PageSkeleton>
+        //         <Loading />
+        //         </PageSkeleton>
+        // );
 
-
-    (
         <div className="spinner">
             <Spinner />
         </div>

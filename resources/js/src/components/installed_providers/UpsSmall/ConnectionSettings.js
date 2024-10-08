@@ -10,7 +10,7 @@ import {
     Spinner,
     Select,
     Modal,
-    Loading
+    Loading,
 } from "@shopify/polaris";
 import PageSkeleton from "../../PageSkeleton";
 import "../provider.css";
@@ -150,220 +150,216 @@ function ConnectionSettinngs() {
     };
 
     return connectionSettings ? (
-
         <ModalComponent
-        title="Connect Provider"
-        primaryAction={{
-            content: "Save Settings",
-            onAction: () => {
-                setLoaderId("ups_save");
-                handleSubmit(null);
-            },
-            loading:
-                alertMessageType === "loading" &&
-                loaderId === "ups_save",
-            disabled:
-                alertMessageType === "loading" &&
-                loaderId === "ups_save",
-        }}
-        secondaryActions={[
-            {
-                content: "Test Connection",
+            title="Connect Provider"
+            primaryAction={{
+                content: "Save",
                 onAction: () => {
-                    setLoaderId("ups_test");
-                    handleSubmit(1);
+                    setLoaderId("ups_save");
+                    handleSubmit(null);
                 },
                 loading:
-                    alertMessageType === "loading" &&
-                    loaderId === "ups_test",
+                    alertMessageType === "loading" && loaderId === "ups_save",
                 disabled:
-                    alertMessageType === "loading" &&
-                    loaderId === "ups_test",
-            },
-        ]}
-        large={true}
-        type="PROVIDER_MODAL"
-        onClose={() => dispatch(toggleModalDisplay(false, ""))}
-    >
+                    alertMessageType === "loading" && loaderId === "ups_save",
+            }}
+            secondaryActions={[
+                {
+                    content: "Test Connection",
+                    onAction: () => {
+                        setLoaderId("ups_test");
+                        handleSubmit(1);
+                    },
+                    loading:
+                        alertMessageType === "loading" &&
+                        loaderId === "ups_test",
+                    disabled:
+                        alertMessageType === "loading" &&
+                        loaderId === "ups_test",
+                },
+            ]}
+            large={true}
+            type="PROVIDER_MODAL"
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}
+        >
+            <Modal.Section>
+                <Fragment>
+                    <Banner status="info">
+                        <b>Note! </b>
 
-<Modal.Section>
-
-        <Fragment>
-            <Banner status="info">
-                <b>Note! </b>
-
-                <>
-                    You must have a UPS Small account to use this application.
-                    If you do not have one contact UPS at 800-742-5877 or{" "}
-                    <a
-                        href="www.ups.com/one-to-one/login"
-                        target="_blank"
-                        rel="noreferrer"
-                    >
-                        register online.
-                    </a>
-                </>
-            </Banner>
-            <br />
-            <div className={"row align-items-center mt-3"}>
-                <div
-                    className="logo_margin"
-                >
-                    <Thumbnail
-                        source="../../images/ups-small.png"
-                        alt="UPS Small"
-                        size="large"
-                    />
-                </div>
-            </div>
-            <br />
-            <Form onSubmit={handleSubmit}>
-                <FormLayout>
-                    <Select
-                        label="Source of UPS rates"
-                        value={settingsState.rate_source}
-                        options={[
-                            {
-                                label: "Legacy API",
-                                value: "1",
-                            },
-                            {
-                                label: "New API",
-                                value: "2",
-                            },
-                        ]}
-                        onChange={(value) => {
-                            setSettingsState({
-                                ...settingsState,
-                                rate_source: value,
-                            });
-                            setFormType(value);
-                        }}
-                        style={selectStyles}
-                    />
-
-                    <TextField
-                        value={settingsState.nickname}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                nickname: value,
-                            })
-                        }
-                        label="Nickname"
-                        type="text"
-                        requiredIndicator
-                    />
-
-                    {formType == 1 && (
+                        <>
+                            You must have a UPS Small account to use this
+                            application. If you do not have one contact UPS at
+                            800-742-5877 or{" "}
+                            <a
+                                href="www.ups.com/one-to-one/login"
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                register online.
+                            </a>
+                        </>
+                    </Banner>
+                    <br />
+                    <div className={"row align-items-center mt-3"}>
+                        <div className="logo_margin">
+                            <Thumbnail
+                                source="../../images/ups-small.png"
+                                alt="UPS Small"
+                                size="large"
+                            />
+                        </div>
+                    </div>
+                    <br />
+                    <Form onSubmit={handleSubmit}>
                         <FormLayout>
-                            <div style={afterNickname}>
-                                <TextField
-                                    value={settingsState.account_number}
-                                    onChange={(value) =>
-                                        setSettingsState({
-                                            ...settingsState,
-                                            account_number: value,
-                                        })
-                                    }
-                                    label="Account number"
-                                    type="text"
-                                    requiredIndicator
-                                />
-                            </div>
-
-                            <FormLayout.Group condensed>
-                                <TextField
-                                    value={settingsState.username}
-                                    onChange={(value) =>
-                                        setSettingsState({
-                                            ...settingsState,
-                                            username: value,
-                                        })
-                                    }
-                                    label="Username"
-                                    type="text"
-                                    requiredIndicator
-                                />
-
-                                <TextField
-                                    value={settingsState.password}
-                                    onChange={(value) =>
-                                        setSettingsState({
-                                            ...settingsState,
-                                            password: value,
-                                        })
-                                    }
-                                    label="Password"
-                                    type="password"
-                                    requiredIndicator
-                                />
-                            </FormLayout.Group>
-
-                            <TextField
-                                value={settingsState.api_access_key}
-                                onChange={(value) =>
+                            <Select
+                                label="Source of UPS rates"
+                                value={settingsState.rate_source}
+                                options={[
+                                    {
+                                        label: "Legacy API",
+                                        value: "1",
+                                    },
+                                    {
+                                        label: "New API",
+                                        value: "2",
+                                    },
+                                ]}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
-                                        api_access_key: value,
-                                    })
-                                }
-                                label="API access key"
-                                type="text"
-                                requiredIndicator
-                            />
-                        </FormLayout>
-                    )}
-
-                    {formType == 2 && (
-                        <FormLayout>
-                            <div style={afterNickname}>
-                                <TextField
-                                    value={settingsState.ups_account_number}
-                                    onChange={(value) =>
-                                        setSettingsState({
-                                            ...settingsState,
-                                            ups_account_number: value,
-                                        })
-                                    }
-                                    label="Account number"
-                                    type="text"
-                                    maxLength={8}
-                                    requiredIndicator
-                                />
-                            </div>
-
-                            <TextField
-                                value={settingsState.ups_client_id}
-                                onChange={(value) =>
-                                    setSettingsState({
-                                        ...settingsState,
-                                        ups_client_id: value,
-                                    })
-                                }
-                                label="Client ID"
-                                type="text"
-                                maxLength={100}
-                                requiredIndicator
+                                        rate_source: value,
+                                    });
+                                    setFormType(value);
+                                }}
+                                style={selectStyles}
                             />
 
                             <TextField
-                                value={settingsState.ups_client_secret}
+                                value={settingsState.nickname}
                                 onChange={(value) =>
                                     setSettingsState({
                                         ...settingsState,
-                                        ups_client_secret: value,
+                                        nickname: value,
                                     })
                                 }
-                                label="Client secret"
+                                label="Nickname"
                                 type="text"
-                                maxLength={100}
                                 requiredIndicator
                             />
-                        </FormLayout>
-                    )}
 
-                    {/* <FormLayout.Group>
+                            {formType == 1 && (
+                                <FormLayout>
+                                    <div style={afterNickname}>
+                                        <TextField
+                                            value={settingsState.account_number}
+                                            onChange={(value) =>
+                                                setSettingsState({
+                                                    ...settingsState,
+                                                    account_number: value,
+                                                })
+                                            }
+                                            label="Account number"
+                                            type="text"
+                                            requiredIndicator
+                                        />
+                                    </div>
+
+                                    <FormLayout.Group condensed>
+                                        <TextField
+                                            value={settingsState.username}
+                                            onChange={(value) =>
+                                                setSettingsState({
+                                                    ...settingsState,
+                                                    username: value,
+                                                })
+                                            }
+                                            label="Username"
+                                            type="text"
+                                            requiredIndicator
+                                        />
+
+                                        <TextField
+                                            value={settingsState.password}
+                                            onChange={(value) =>
+                                                setSettingsState({
+                                                    ...settingsState,
+                                                    password: value,
+                                                })
+                                            }
+                                            label="Password"
+                                            type="password"
+                                            requiredIndicator
+                                        />
+                                    </FormLayout.Group>
+
+                                    <TextField
+                                        value={settingsState.api_access_key}
+                                        onChange={(value) =>
+                                            setSettingsState({
+                                                ...settingsState,
+                                                api_access_key: value,
+                                            })
+                                        }
+                                        label="API access key"
+                                        type="text"
+                                        requiredIndicator
+                                    />
+                                </FormLayout>
+                            )}
+
+                            {formType == 2 && (
+                                <FormLayout>
+                                    <div style={afterNickname}>
+                                        <TextField
+                                            value={
+                                                settingsState.ups_account_number
+                                            }
+                                            onChange={(value) =>
+                                                setSettingsState({
+                                                    ...settingsState,
+                                                    ups_account_number: value,
+                                                })
+                                            }
+                                            label="Account number"
+                                            type="text"
+                                            maxLength={8}
+                                            requiredIndicator
+                                        />
+                                    </div>
+
+                                    <TextField
+                                        value={settingsState.ups_client_id}
+                                        onChange={(value) =>
+                                            setSettingsState({
+                                                ...settingsState,
+                                                ups_client_id: value,
+                                            })
+                                        }
+                                        label="Client ID"
+                                        type="text"
+                                        maxLength={100}
+                                        requiredIndicator
+                                    />
+
+                                    <TextField
+                                        value={settingsState.ups_client_secret}
+                                        onChange={(value) =>
+                                            setSettingsState({
+                                                ...settingsState,
+                                                ups_client_secret: value,
+                                            })
+                                        }
+                                        label="Client secret"
+                                        type="text"
+                                        maxLength={100}
+                                        requiredIndicator
+                                    />
+                                </FormLayout>
+                            )}
+
+                            {/* <FormLayout.Group>
                         <div
                             style={{
                                 display: "flex",
@@ -407,24 +403,22 @@ function ConnectionSettinngs() {
                                     loaderId === "ups_save"
                                 }
                             >
-                                Save Settings
+                                Save
                             </Button>
                         </div>
                     </FormLayout.Group> */}
-                </FormLayout>
-            </Form>
-        </Fragment>
-        </Modal.Section>
+                        </FormLayout>
+                    </Form>
+                </Fragment>
+            </Modal.Section>
         </ModalComponent>
-    ) :
-    // (
-    //     <PageSkeleton>
-    //         <Loading />
-    //         </PageSkeleton>
-    // );
+    ) : (
+        // (
+        //     <PageSkeleton>
+        //         <Loading />
+        //         </PageSkeleton>
+        // );
 
-
-    (
         <div className="spinner">
             <Spinner />
         </div>

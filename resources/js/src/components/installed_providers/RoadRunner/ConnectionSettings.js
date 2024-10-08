@@ -9,7 +9,7 @@ import {
     Thumbnail,
     Spinner,
     Modal,
-    Loading
+    Loading,
 } from "@shopify/polaris";
 import "../provider.css";
 import PageSkeleton from "../../PageSkeleton";
@@ -69,103 +69,98 @@ function ConnectionSettinngs() {
     );
 
     return connectionSettings ? (
-
         <ModalComponent
-        title="Connect Provider"
-        primaryAction={{
-            content: "Save Settings",
-            onAction: () => {
-                setLoaderId("roadr_save");
-                handleSubmit(null);
-            },
-            loading:
-                alertMessageType === "loading" &&
-                loaderId === "roadr_save",
-            disabled:
-                alertMessageType === "loading" &&
-                loaderId === "roadr_save",
-        }}
-        secondaryActions={[
-            {
-                content: "Test Connection",
+            title="Connect Provider"
+            primaryAction={{
+                content: "Save",
                 onAction: () => {
-                    setLoaderId("roadr_test");
-                    handleSubmit(1);
+                    setLoaderId("roadr_save");
+                    handleSubmit(null);
                 },
                 loading:
-                    alertMessageType === "loading" &&
-                    loaderId === "roadr_test",
+                    alertMessageType === "loading" && loaderId === "roadr_save",
                 disabled:
-                    alertMessageType === "loading" &&
-                    loaderId === "roadr_test",
-            },
-        ]}
-        large={true}
-        type="PROVIDER_MODAL"
-        onClose={() => dispatch(toggleModalDisplay(false, ""))}
-    >
+                    alertMessageType === "loading" && loaderId === "roadr_save",
+            }}
+            secondaryActions={[
+                {
+                    content: "Test Connection",
+                    onAction: () => {
+                        setLoaderId("roadr_test");
+                        handleSubmit(1);
+                    },
+                    loading:
+                        alertMessageType === "loading" &&
+                        loaderId === "roadr_test",
+                    disabled:
+                        alertMessageType === "loading" &&
+                        loaderId === "roadr_test",
+                },
+            ]}
+            large={true}
+            type="PROVIDER_MODAL"
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}
+        >
+            <Modal.Section>
+                <Fragment>
+                    <Banner status="info">
+                        <b>Note!</b> You must have a Roadrunner Freight account
+                        to use this application. If you do not have one, contact
+                        Roadrunner Freight at 414-615-1500.
+                    </Banner>
+                    <br />
+                    <div className={"row align-items-center mt-3"}>
+                        <div className="logo_margin">
+                            <Thumbnail
+                                source="../../images/roadrunner.png"
+                                alt="RoadRunner Ltl"
+                                size="large"
+                            />
+                        </div>
+                    </div>
+                    <br />
+                    <Form onSubmit={handleSubmit}>
+                        <FormLayout>
+                            <TextField
+                                value={settingsState.nickname}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        nickname: value,
+                                    })
+                                }
+                                label="Nickname"
+                                type="text"
+                                maxLength={50}
+                                requiredIndicator
+                            />
 
-<Modal.Section>
+                            <TextField
+                                value={settingsState?.username}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        username: value,
+                                    })
+                                }
+                                label="Username"
+                                maxLength={100}
+                                requiredIndicator
+                            />
+                            <TextField
+                                value={settingsState?.password}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        password: value,
+                                    })
+                                }
+                                label="Password"
+                                maxLength={100}
+                                requiredIndicator
+                            />
 
-        <Fragment>
-            <Banner status="info">
-                <b>Note!</b> You must have a Roadrunner Freight account to use
-                this application. If you do not have one, contact Roadrunner
-                Freight at 414-615-1500.
-            </Banner>
-            <br />
-            <div className={"row align-items-center mt-3"}>
-                <div className="logo_margin">
-                    <Thumbnail
-                        source="../../images/roadrunner.png"
-                        alt="RoadRunner Ltl"
-                        size="large"
-                    />
-                </div>
-            </div>
-            <br />
-            <Form onSubmit={handleSubmit}>
-                <FormLayout>
-                    <TextField
-                        value={settingsState.nickname}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                nickname: value,
-                            })
-                        }
-                        label="Nickname"
-                        type="text"
-                        maxLength={50}
-                        requiredIndicator
-                    />
-
-                    <TextField
-                        value={settingsState?.username}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                username: value,
-                            })
-                        }
-                        label="Username"
-                        maxLength={100}
-                        requiredIndicator
-                    />
-                    <TextField
-                        value={settingsState?.password}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                password: value,
-                            })
-                        }
-                        label="Password"
-                        maxLength={100}
-                        requiredIndicator
-                    />
-
-                    {/* <FormLayout.Group>
+                            {/* <FormLayout.Group>
                         <div style={CONNECTION_BUTTONS_STYLE}>
                             <Button
                                 variant="primary"
@@ -194,24 +189,22 @@ function ConnectionSettinngs() {
                                     loaderId === "uniship_save"
                                 }
                             >
-                                Save Settings
+                                Save
                             </Button>
                         </div>
                     </FormLayout.Group> */}
-                </FormLayout>
-            </Form>
-        </Fragment>
-        </Modal.Section>
+                        </FormLayout>
+                    </Form>
+                </Fragment>
+            </Modal.Section>
         </ModalComponent>
-    ) :
-    // (
-    //     <PageSkeleton>
-    //         <Loading />
-    //         </PageSkeleton>
-    // );
+    ) : (
+        // (
+        //     <PageSkeleton>
+        //         <Loading />
+        //         </PageSkeleton>
+        // );
 
-
-    (
         <div className="spinner">
             <Spinner />
         </div>

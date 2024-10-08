@@ -344,7 +344,7 @@ const ProductSettings = () => {
                                         submit
                                         loading={message === "loading"}
                                     >
-                                        Save Settings
+                                        Save
                                     </Button>
                                 </InlineStack>
                             </FormLayout.Group>

@@ -66,126 +66,121 @@ function ConnectionSettinngs() {
     );
 
     return connectionSettings ? (
-
-
         <ModalComponent
-        title="Connect Provider"
-        primaryAction={{
-            content: "Save Settings",
-            onAction: () => {
-                setLoaderId("exla_save");
-                handleSubmit(null);
-            },
-            loading:
-                alertMessageType === "loading" &&
-                loaderId === "exla_save",
-            disabled:
-                alertMessageType === "loading" &&
-                loaderId === "exla_save",
-        }}
-        secondaryActions={[
-            {
-                content: "Test Connection",
+            title="Connect Provider"
+            primaryAction={{
+                content: "Save",
                 onAction: () => {
-                    setLoaderId("exla_test");
-                    handleSubmit(1);
+                    setLoaderId("exla_save");
+                    handleSubmit(null);
                 },
                 loading:
-                    alertMessageType === "loading" &&
-                    loaderId === "exla_test",
+                    alertMessageType === "loading" && loaderId === "exla_save",
                 disabled:
-                    alertMessageType === "loading" &&
-                    loaderId === "exla_test",
-            },
-        ]}
-        large={true}
-        type="PROVIDER_MODAL"
-        onClose={() => dispatch(toggleModalDisplay(false, ""))}
-    >
+                    alertMessageType === "loading" && loaderId === "exla_save",
+            }}
+            secondaryActions={[
+                {
+                    content: "Test Connection",
+                    onAction: () => {
+                        setLoaderId("exla_test");
+                        handleSubmit(1);
+                    },
+                    loading:
+                        alertMessageType === "loading" &&
+                        loaderId === "exla_test",
+                    disabled:
+                        alertMessageType === "loading" &&
+                        loaderId === "exla_test",
+                },
+            ]}
+            large={true}
+            type="PROVIDER_MODAL"
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}
+        >
+            <Modal.Section>
+                <Fragment>
+                    <Banner status="info">
+                        <b>Note!</b> You must have an Estes Express Lines
+                        account to use this application. If you do not have one,
+                        contact Estes Express Lines at 866-378-3748, or email{" "}
+                        <a
+                            href="mailto:customercare@estes-express.com"
+                            target="_parent"
+                        >
+                            customercare@estes-express.com
+                        </a>
+                        .
+                    </Banner>
+                    <br />
+                    <div className={"row align-items-center mt-3"}>
+                        <div className="logo_margin">
+                            <Thumbnail
+                                source="../../carrier_logos/exla.png"
+                                alt="Saia"
+                                size="large"
+                            />
+                        </div>
+                    </div>
+                    <br />
+                    <Form onSubmit={handleSubmit}>
+                        <FormLayout>
+                            <TextField
+                                value={settingsState.nickname}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        nickname: value,
+                                    })
+                                }
+                                label="Nickname"
+                                type="text"
+                                requiredIndicator
+                            />
 
-<Modal.Section>
-        <Fragment>
-            <Banner status="info">
-                <b>Note!</b> You must have an Estes Express Lines account to use
-                this application. If you do not have one, contact Estes Express
-                Lines at 866-378-3748, or email{" "}
-                <a
-                    href="mailto:customercare@estes-express.com"
-                    target="_parent"
-                >
-                    customercare@estes-express.com
-                </a>
-                .
-            </Banner>
-            <br />
-            <div className={"row align-items-center mt-3"}>
-                <div className="logo_margin">
-                    <Thumbnail
-                        source="../../carrier_logos/exla.png"
-                        alt="Saia"
-                        size="large"
-                    />
-                </div>
-            </div>
-            <br />
-            <Form onSubmit={handleSubmit}>
-                <FormLayout>
-                    <TextField
-                        value={settingsState.nickname}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                nickname: value,
-                            })
-                        }
-                        label="Nickname"
-                        type="text"
-                        requiredIndicator
-                    />
+                            <TextField
+                                label="Customer number"
+                                type="text"
+                                min={1}
+                                value={settingsState.customer_number}
+                                onChange={(value) =>
+                                    setSettingsState({
+                                        ...settingsState,
+                                        customer_number: value,
+                                    })
+                                }
+                                requiredIndicator
+                            />
 
-                    <TextField
-                        label="Customer number"
-                        type="text"
-                        min={1}
-                        value={settingsState.customer_number}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                customer_number: value,
-                            })
-                        }
-                        requiredIndicator
-                    />
+                            <FormLayout.Group>
+                                <TextField
+                                    label="Username"
+                                    type="text"
+                                    value={settingsState.username}
+                                    onChange={(value) =>
+                                        setSettingsState({
+                                            ...settingsState,
+                                            username: value,
+                                        })
+                                    }
+                                    requiredIndicator
+                                />
 
-                    <FormLayout.Group>
-                        <TextField
-                            label="Username"
-                            type="text"
-                            value={settingsState.username}
-                            onChange={(value) =>
-                                setSettingsState({
-                                    ...settingsState,
-                                    username: value,
-                                })
-                            }
-                            requiredIndicator
-                        />
+                                <TextField
+                                    label="Password"
+                                    type="password"
+                                    value={settingsState.password}
+                                    onChange={(value) =>
+                                        setSettingsState({
+                                            ...settingsState,
+                                            password: value,
+                                        })
+                                    }
+                                    requiredIndicator
+                                />
+                            </FormLayout.Group>
 
-                        <TextField
-                            label="Password"
-                            type="password"
-                            value={settingsState.password}
-                            onChange={(value) =>
-                                setSettingsState({
-                                    ...settingsState,
-                                    password: value,
-                                })
-                            }
-                            requiredIndicator
-                        />
-                    </FormLayout.Group>
-
-                    {/* <FormLayout.Group>
+                            {/* <FormLayout.Group>
                         <div
                             style={{
                                 display: "flex",
@@ -228,24 +223,22 @@ function ConnectionSettinngs() {
                                     loaderId === "exla_save"
                                 }
                             >
-                                Save Settings
+                                Save
                             </Button>
                         </div>
                     </FormLayout.Group> */}
-                </FormLayout>
-            </Form>
-        </Fragment>
-        </Modal.Section>
+                        </FormLayout>
+                    </Form>
+                </Fragment>
+            </Modal.Section>
         </ModalComponent>
-    ) :
-    // (
-    //     <PageSkeleton>
-    //         <Loading />
-    //         </PageSkeleton>
-    // );
+    ) : (
+        // (
+        //     <PageSkeleton>
+        //         <Loading />
+        //         </PageSkeleton>
+        // );
 
-
-    (
         <div className="spinner">
             <Spinner />
         </div>
