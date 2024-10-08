@@ -266,7 +266,7 @@ const BoxPackaging = () => {
 
                 markup.push(
                     <Text as="span" fontWeight="semibold">
-                        This item ships as its own handling unit.
+                        This item ships as its own handling unit. Test 123.
                     </Text>,
                     <br />,
                     <br />,
