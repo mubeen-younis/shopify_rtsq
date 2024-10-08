@@ -21,25 +21,12 @@ import { nonNegaiveValue } from "../../utils/helper";
 import { INTEGER_LENGTH_REGEX } from "../../Constants/constants";
 import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
 
-const AddBox = ({ boxState, setBoxState }) => {
+const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
     const { modal, alertMessageType, shopOrigin } = useSelector(
         (state) => state.app
     );
     const { boxSizeInfo, boxesType } = useSelector((state) => state.boxSizes);
     const dispatch = useDispatch();
-
-    const [errors, setErrors] = useState({});
-
-
-    // const handleBoxStateChange = useCallback(
-    //     (name, val) => {
-    //         setBoxState((prevState) => ({
-    //             ...prevState,
-    //             [name]: val,
-    //         }));
-    //     },
-    //     [setBoxState]
-    // );
 
     const handleBoxStateChange = useCallback(
         (name, val) => {
@@ -49,24 +36,18 @@ const AddBox = ({ boxState, setBoxState }) => {
                 [name]: val,
             }));
 
-
-            setErrors((prevErrors) => {
-                if (prevErrors[name]) {
-                    const updatedErrors = { ...prevErrors };
-                    delete updatedErrors[name];
-                    return updatedErrors;
-                }
-                return prevErrors;
-            });
+            setErrors((prevState) => ({
+                ...prevState,
+                [name]: "",
+            }));
         },
         [setBoxState, setErrors]
     );
 
-
     const populateBoxValues = useCallback(
         (value) => {
             const option = boxesType.find((type) => type.id === +value);
-
+            setErrors({});
             if (option) {
                 setBoxState((prevState) => ({
                     ...prevState,
@@ -81,8 +62,8 @@ const AddBox = ({ boxState, setBoxState }) => {
                 setBoxState((prevState) => ({
                     ...STATES.boxSizesBoxes,
                     ...prevState,
-                    fee: prevState.fee,
-                    available: prevState.available,
+                    fee: prevState?.fee,
+                    available: prevState?.available,
                 }));
             }
         },
@@ -100,7 +81,6 @@ const AddBox = ({ boxState, setBoxState }) => {
                 "Weight",
             ];
 
-
             const validationErrors = {};
 
             for (let f of fields) {
@@ -112,29 +92,41 @@ const AddBox = ({ boxState, setBoxState }) => {
                     f = "Weight";
                 }
 
-                if (!boxState[str] || boxState[str] === null || boxState[str] === "") {
+                if (
+                    !boxState[str] ||
+                    boxState[str] === null ||
+                    boxState[str] === ""
+                ) {
                     if (f === "Name") f = "Nickname";
-
 
                     validationErrors[str] = `${f} is required.`;
                     continue;
-                } else if (boxState[str] && typeof +boxState[str] === "number" && boxState[str] <= 0) {
+                } else if (
+                    boxState[str] &&
+                    typeof +boxState[str] === "number" &&
+                    boxState[str] <= 0
+                ) {
                     validationErrors[str] = `${f} must be greater than 0.`;
                     continue;
                 }
 
                 // Validate dimension fields
-                if (dimensionFields.includes(f) && !INTEGER_LENGTH_REGEX.test(boxState[str])) {
+                if (
+                    dimensionFields.includes(f) &&
+                    !INTEGER_LENGTH_REGEX.test(boxState[str])
+                ) {
                     validationErrors[str] = getErrorMsg(f);
                     continue;
                 }
             }
 
-
-            if (boxState.fee && boxState.fee !== "" && !INTEGER_LENGTH_REGEX.test(boxState.fee)) {
+            if (
+                boxState.fee &&
+                boxState.fee !== "" &&
+                !INTEGER_LENGTH_REGEX.test(boxState.fee)
+            ) {
                 validationErrors.fee = getErrorMsg("Box fee");
             }
-
 
             if (Object.keys(validationErrors).length > 0) {
                 setErrors(validationErrors);
@@ -147,7 +139,6 @@ const AddBox = ({ boxState, setBoxState }) => {
         [boxState, dispatch]
     );
 
-
     const getErrorMsg = (fieldName) => {
         return `The format of ${fieldName} value should be 10000000 or 10000000.00. Only 8 digits are allowed before decimal and 2 digits after decimal.`;
     };
@@ -156,17 +147,28 @@ const AddBox = ({ boxState, setBoxState }) => {
         (box_type) => {
             const fields =
                 box_type === "common"
-                    ? ["Name", "Length", "Width", "Height", "Max weight", "Box weight"]
-                    : ["Quantity", "Name", "Length", "Width", "Height", "Weight"];
-
+                    ? [
+                          "Name",
+                          "Length",
+                          "Width",
+                          "Height",
+                          "Max weight",
+                          "Box weight",
+                      ]
+                    : [
+                          "Quantity",
+                          "Name",
+                          "Length",
+                          "Width",
+                          "Height",
+                          "Weight",
+                      ];
 
             const isValid = validateFields(fields, box_type);
-
 
             if (!isValid) {
                 return;
             }
-
 
             if (box_type === "common") {
                 dispatch(addBoxSize(boxState, shopOrigin));
@@ -182,7 +184,6 @@ const AddBox = ({ boxState, setBoxState }) => {
         },
         [boxSizeInfo.product_id, boxState, dispatch, shopOrigin, validateFields]
     );
-
 
     // const addBox = useCallback(
     //     (box_type) => {
@@ -248,114 +249,179 @@ const AddBox = ({ boxState, setBoxState }) => {
                 >
                     <Modal.Section>
                         {boxState && modal.type === "BOX_MODAL" ? (
-                           <Form>
-                           <FormLayout>
-                               <FormLayout.Group>
-                                   <TextField
-                                       label="Nickname"
-                                       value={boxState.name}
-                                       onChange={(val) => handleBoxStateChange("name", val)}
-                                       error={errors.name}
-                                       requiredIndicator
-                                   />
-                               </FormLayout.Group>
+                            <Form>
+                                <FormLayout>
+                                    <FormLayout.Group>
+                                        <TextField
+                                            label="Nickname"
+                                            value={boxState.name}
+                                            onChange={(val) =>
+                                                handleBoxStateChange(
+                                                    "name",
+                                                    val
+                                                )
+                                            }
+                                            error={errors.name}
+                                            requiredIndicator
+                                        />
+                                    </FormLayout.Group>
 
-                               <FormLayout.Group>
-                                   <Select
-                                       label="Box type"
-                                       value={boxState?.box_type_id?.toString() || ""}
-                                       options={[
-                                           boxesType.filter((type) => type.box_code === "MDB"),
-                                           boxesType.filter((type) => type.box_code !== "MDB"),
-                                       ].flat().map((opt) => ({
-                                           label: opt.name,
-                                           value: opt.id.toString(),
-                                       }))}
-                                       onChange={(val) => {
-                                           handleBoxStateChange("box_type_id", val);
-                                           populateBoxValues(val);
-                                       }}
-                                   />
-                               </FormLayout.Group>
+                                    <FormLayout.Group>
+                                        <Select
+                                            label="Box type"
+                                            value={
+                                                boxState?.box_type_id?.toString() ||
+                                                ""
+                                            }
+                                            options={[
+                                                boxesType.filter(
+                                                    (type) =>
+                                                        type.box_code === "MDB"
+                                                ),
+                                                boxesType.filter(
+                                                    (type) =>
+                                                        type.box_code !== "MDB"
+                                                ),
+                                            ]
+                                                .flat()
+                                                .map((opt) => ({
+                                                    label: opt.name,
+                                                    value: opt.id.toString(),
+                                                }))}
+                                            onChange={(val) => {
+                                                handleBoxStateChange(
+                                                    "box_type_id",
+                                                    val
+                                                );
+                                                populateBoxValues(val);
+                                            }}
+                                        />
+                                    </FormLayout.Group>
 
-                               <FormLayout.Group>
-                                   <TextField
-                                       label="Length (in)"
-                                       type="text"
-                                       value={boxState?.length.toString() || ""}
-                                       onChange={(val) => {
-                                           if (nonNegaiveValue(val)) handleBoxStateChange("length", val);
-                                       }}
-                                       error={errors.length}
-                                       requiredIndicator
-                                   />
-                                   <TextField
-                                       label="Width (in)"
-                                       type="text"
-                                       value={boxState?.width.toString() || ""}
-                                       onChange={(val) => {
-                                           if (nonNegaiveValue(val)) handleBoxStateChange("width", val);
-                                       }}
-                                       error={errors.width}
-                                       requiredIndicator
-                                   />
-                               </FormLayout.Group>
+                                    <FormLayout.Group>
+                                        <TextField
+                                            label="Length (in)"
+                                            type="text"
+                                            value={
+                                                boxState?.length.toString() ||
+                                                ""
+                                            }
+                                            onChange={(val) => {
+                                                if (nonNegaiveValue(val))
+                                                    handleBoxStateChange(
+                                                        "length",
+                                                        val
+                                                    );
+                                            }}
+                                            error={errors.length}
+                                            requiredIndicator
+                                        />
+                                        <TextField
+                                            label="Width (in)"
+                                            type="text"
+                                            value={
+                                                boxState?.width.toString() || ""
+                                            }
+                                            onChange={(val) => {
+                                                if (nonNegaiveValue(val))
+                                                    handleBoxStateChange(
+                                                        "width",
+                                                        val
+                                                    );
+                                            }}
+                                            error={errors.width}
+                                            requiredIndicator
+                                        />
+                                    </FormLayout.Group>
 
-                               <FormLayout.Group>
-                                   <TextField
-                                       label="Height (in)"
-                                       type="text"
-                                       value={boxState?.height.toString() || ""}
-                                       onChange={(val) => {
-                                           if (nonNegaiveValue(val)) handleBoxStateChange("height", val);
-                                       }}
-                                       error={errors.height}
-                                       requiredIndicator
-                                   />
-                                   <TextField
-                                       label="Max weight (LBS)"
-                                       type="text"
-                                       value={boxState?.max_weight?.toString() || ""}
-                                       onChange={(val) => {
-                                           if (nonNegaiveValue(val)) handleBoxStateChange("max_weight", val);
-                                       }}
-                                       error={errors.max_weight}
-                                       requiredIndicator
-                                   />
-                               </FormLayout.Group>
+                                    <FormLayout.Group>
+                                        <TextField
+                                            label="Height (in)"
+                                            type="text"
+                                            value={
+                                                boxState?.height.toString() ||
+                                                ""
+                                            }
+                                            onChange={(val) => {
+                                                if (nonNegaiveValue(val))
+                                                    handleBoxStateChange(
+                                                        "height",
+                                                        val
+                                                    );
+                                            }}
+                                            error={errors.height}
+                                            requiredIndicator
+                                        />
+                                        <TextField
+                                            label="Max weight (LBS)"
+                                            type="text"
+                                            value={
+                                                boxState?.max_weight?.toString() ||
+                                                ""
+                                            }
+                                            onChange={(val) => {
+                                                if (nonNegaiveValue(val))
+                                                    handleBoxStateChange(
+                                                        "max_weight",
+                                                        val
+                                                    );
+                                            }}
+                                            error={errors.max_weight}
+                                            requiredIndicator
+                                        />
+                                    </FormLayout.Group>
 
-                               <FormLayout.Group>
-                                   <TextField
-                                       label="Box weight (LBS)"
-                                       value={boxState?.box_weight?.toString() || ""}
-                                       type="text"
-                                       onChange={(val) => {
-                                           if (nonNegaiveValue(val)) handleBoxStateChange("box_weight", val);
-                                       }}
-                                       error={errors.box_weight}
-                                       requiredIndicator
-                                   />
-                                   <TextField
-                                       label="Box fee (e.g 1.75)"
-                                       type="text"
-                                       value={boxState?.fee?.toString() || ""}
-                                       onChange={(val) => {
-                                           if (nonNegaiveValue(val)) handleBoxStateChange("fee", val);
-                                       }}
-                                       error={errors.fee}
-                                   />
-                               </FormLayout.Group>
+                                    <FormLayout.Group>
+                                        <TextField
+                                            label="Box weight (LBS)"
+                                            value={
+                                                boxState?.box_weight?.toString() ||
+                                                ""
+                                            }
+                                            type="text"
+                                            onChange={(val) => {
+                                                if (nonNegaiveValue(val))
+                                                    handleBoxStateChange(
+                                                        "box_weight",
+                                                        val
+                                                    );
+                                            }}
+                                            error={errors.box_weight}
+                                            requiredIndicator
+                                        />
+                                        <TextField
+                                            label="Box fee (e.g 1.75)"
+                                            type="text"
+                                            value={
+                                                boxState?.fee?.toString() || ""
+                                            }
+                                            onChange={(val) => {
+                                                if (nonNegaiveValue(val))
+                                                    handleBoxStateChange(
+                                                        "fee",
+                                                        val
+                                                    );
+                                            }}
+                                            error={errors.fee}
+                                        />
+                                    </FormLayout.Group>
 
-                               <FormLayout.Group>
-                                   <Checkbox
-                                       label="Available"
-                                       checked={boxState.available || false}
-                                       onChange={(val) => handleBoxStateChange("available", val)}
-                                   />
-                               </FormLayout.Group>
-                           </FormLayout>
-                       </Form>
-
+                                    <FormLayout.Group>
+                                        <Checkbox
+                                            label="Available"
+                                            checked={
+                                                boxState.available || false
+                                            }
+                                            onChange={(val) =>
+                                                handleBoxStateChange(
+                                                    "available",
+                                                    val
+                                                )
+                                            }
+                                        />
+                                    </FormLayout.Group>
+                                </FormLayout>
+                            </Form>
                         ) : (
                             <PageSkeleton small={true}>
                                 <AppBridgeLoaderComponent />
@@ -384,7 +450,6 @@ const AddBox = ({ boxState, setBoxState }) => {
                             content: "Cancel",
                             onAction: () =>
                                 dispatch(toggleModalDisplay(false, "")),
-
                         },
                     ]}
                     type="BOX_DELETE"
@@ -457,7 +522,6 @@ const AddBox = ({ boxState, setBoxState }) => {
                                                     : false
                                             }
                                             requiredIndicator
-
                                         />
                                     </FormLayout.Group>
 

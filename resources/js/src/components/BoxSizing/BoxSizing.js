@@ -15,7 +15,6 @@ import {
     SkeletonPage,
     Layout,
     SkeletonBodyText,
-    TextContainer,
     SkeletonDisplayText,
 } from "@shopify/polaris";
 import "../Pages/pages.css";
@@ -28,9 +27,8 @@ import {
     saveBoxSizesSettings,
     toggleBoxSizeAvailability,
 } from "./../../Actions/BoxSizing";
-import PageSkeleton from "./../../components/PageSkeleton";
+
 import axios from "../../index";
-import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
 
 const rowTypes = [
     "text",
@@ -56,6 +54,7 @@ const headings = [
 
 const BoxSizing = () => {
     const [state, setState] = useState(STATES.boxSizesSettings);
+    const [validationErrors, setValidationErrors] = useState({});
     const [boxState, setBoxState] = useState(STATES.boxSizesBoxes);
     const [loaderId, setLoaderId] = useState(null);
     const [capAmoReadOnly, setCapAmoReadOnly] = useState(false);
@@ -600,6 +599,7 @@ const BoxSizing = () => {
                                 variant="primary"
                                 // tone="success"
                                 onClick={() => {
+                                    setValidationErrors({});
                                     setBoxState(STATES.boxSizesBoxes);
                                     dispatch(
                                         toggleModalDisplay(true, "BOX_MODAL")
@@ -623,7 +623,12 @@ const BoxSizing = () => {
                     </FormLayout>
                 </Card>
 
-                <AddBox boxState={boxState} setBoxState={setBoxState} />
+                <AddBox
+                    boxState={boxState}
+                    setBoxState={setBoxState}
+                    errors={validationErrors}
+                    setErrors={setValidationErrors}
+                />
 
                 <Card>
                     <FormLayout>
@@ -722,20 +727,15 @@ const BoxSizing = () => {
                             <SkeletonBodyText lines={3} />
 
                             <BlockStack gap={300}>
-
-                                        <SkeletonDisplayText />
-
-
+                                <SkeletonDisplayText />
 
                                 <SkeletonBodyText lines={10} />
 
-<div className="ms-5">
-                                <SkeletonDisplayText />
+                                <div className="ms-5">
+                                    <SkeletonDisplayText />
                                 </div>
 
                                 <SkeletonBodyText lines={4} />
-
-
                             </BlockStack>
                         </BlockStack>
                     </Card>
