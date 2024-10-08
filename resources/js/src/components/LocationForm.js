@@ -25,6 +25,7 @@ const LocationForm = (props) => {
         handleChange,
         handleSubmit,
         getGoogleLocation,
+        validationErrors,
     } = props;
     console.log("alertMessageType", alertMessageType);
     const handleLocationSpecificChange = (value, index) => {
@@ -115,6 +116,12 @@ const LocationForm = (props) => {
                                             getGoogleLocation(value);
                                         }}
                                         maxLength={50}
+                                        error={
+                                            validationErrors?.zip_code
+                                                ? validationErrors?.zip_code
+                                                : false
+                                        }
+                                        requiredIndicator
                                     />
 
                                     {Array.isArray(locationDetail?.city) ? (
@@ -127,6 +134,12 @@ const LocationForm = (props) => {
                                                 setCity(option)
                                             }
                                             label="City"
+                                            error={
+                                                validationErrors?.city
+                                                    ? validationErrors?.city
+                                                    : false
+                                            }
+                                            requiredIndicator
                                         />
                                     ) : (
                                         <TextField
@@ -137,6 +150,12 @@ const LocationForm = (props) => {
                                                 setCity("");
                                             }}
                                             maxLength={50}
+                                            error={
+                                                validationErrors?.city
+                                                    ? validationErrors?.city
+                                                    : false
+                                            }
+                                            requiredIndicator
                                         />
                                     )}
 
@@ -147,6 +166,12 @@ const LocationForm = (props) => {
                                         onChange={(val) =>
                                             handleChange(val, "state")
                                         }
+                                        error={
+                                            validationErrors?.state
+                                                ? validationErrors?.state
+                                                : false
+                                        }
+                                        requiredIndicator
                                     />
                                     <TextField
                                         label="Country"
@@ -155,6 +180,12 @@ const LocationForm = (props) => {
                                         onChange={(val) =>
                                             handleChange(val, "country")
                                         }
+                                        error={
+                                            validationErrors?.country
+                                                ? validationErrors?.country
+                                                : false
+                                        }
+                                        requiredIndicator
                                     />
 
                                     {/* Here are the location-specific fields of the carriers */}

@@ -193,7 +193,7 @@ const RAD = () => {
                         loading={alertMessageType === "loading"}
                         disabled={isButtonDisabled}
                     >
-                        Save Settings
+                        Save
                     </Button>
                 </InlineStack>
             </Card>

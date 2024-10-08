@@ -17,6 +17,7 @@ export function DisplayLocations({
     data,
     setLocationType,
     editLocation,
+    setValidationErrors,
 }) {
     const dispatch = useDispatch();
     const { shopOrigin, alertMessageType, modal, locationId } = useSelector(
@@ -38,22 +39,27 @@ export function DisplayLocations({
                 <Button
                     variant="primary"
                     onClick={() => {
+                        setValidationErrors({});
                         dispatch(toggleModalDisplay(true, "LOCATION_MODAL"));
                         setLocationType((prevState) => ({
                             ...STATES.locations,
                             location_specific_data:
-                                prevState?.location_specific_data?.map((item) => ({
-                                    ...item,
-                                    account_number: null,
-                                })),
-                            location_type: title === "Warehouse Locations" ? 1 : 2,
+                                prevState?.location_specific_data?.map(
+                                    (item) => ({
+                                        ...item,
+                                        account_number: null,
+                                    })
+                                ),
+                            location_type:
+                                title === "Warehouse Locations" ? 1 : 2,
                         }));
                     }}
                 >
-                    {title === "Warehouse Locations" ? "Add warehouse" : "Add drop ship"}
+                    {title === "Warehouse Locations"
+                        ? "Add warehouse"
+                        : "Add drop ship"}
                 </Button>
             }
-
         >
             <Card>
                 {data?.length > 0 ? (
@@ -73,7 +79,9 @@ export function DisplayLocations({
                                         {item.address
                                             ? item.address + ","
                                             : null}{" "}
-                                            {item.apartment ? item.apartment + ", " : null}
+                                        {item.apartment
+                                            ? item.apartment + ", "
+                                            : null}
                                         {item.city} {item.state} {item.zip_code}
                                         , {item.country}
                                     </span>
@@ -97,64 +105,69 @@ export function DisplayLocations({
                                     id={id}
                                     key={id}
                                 >
-                                    <div style={{marginTop:"6px"}}>
-                                    <InlineStack align="space-between" blockAlign="center">
-                                        <InlineStack gap="400">
-                                            <Text variant="headingMd" as="h2">
-                                                {nickname}
-                                            </Text>
-                                            <InlineStack>
-                                            {address}
+                                    <div style={{ marginTop: "6px" }}>
+                                        <InlineStack
+                                            align="space-between"
+                                            blockAlign="center"
+                                        >
+                                            <InlineStack gap="400">
+                                                <Text
+                                                    variant="headingMd"
+                                                    as="h2"
+                                                >
+                                                    {nickname}
+                                                </Text>
+                                                <InlineStack>
+                                                    {address}
+                                                </InlineStack>
+                                            </InlineStack>
+                                            <InlineStack gap="400">
+                                                <Button
+                                                    variant="plain"
+                                                    size="slim"
+                                                    key={id}
+                                                    onClick={() => {
+                                                        editLocation(id);
+                                                        dispatch(
+                                                            toggleModalDisplay(
+                                                                true,
+                                                                "LOCATION_MODAL"
+                                                            )
+                                                        );
+                                                    }}
+                                                >
+                                                    Edit
+                                                </Button>
+
+                                                <Button
+                                                    variant="plain"
+                                                    key={id}
+                                                    id={id}
+                                                    size="slim"
+                                                    tone="critical"
+                                                    onClick={() => {
+                                                        dispatch({
+                                                            type: "SET_LOCATION_ID",
+                                                            payload: id,
+                                                        });
+                                                        dispatch(
+                                                            confirmDropshipDelete(
+                                                                id,
+                                                                shopOrigin
+                                                            )
+                                                        );
+                                                    }}
+                                                    loading={
+                                                        alertMessageType ===
+                                                            "loading" &&
+                                                        locationId === id &&
+                                                        !modal.open
+                                                    }
+                                                >
+                                                    Delete
+                                                </Button>
                                             </InlineStack>
                                         </InlineStack>
-                                        <InlineStack gap="400">
-                                            <Button
-                                                variant="plain"
-                                                size="slim"
-                                                key={id}
-                                                onClick={() => {
-                                                    editLocation(id);
-                                                    dispatch(
-                                                        toggleModalDisplay(
-                                                            true,
-                                                            "LOCATION_MODAL"
-                                                        )
-                                                    );
-                                                }}
-                                            >
-                                                Edit
-                                            </Button>
-
-
-                                            <Button
-                                                variant="plain"
-                                                key={id}
-                                                id={id}
-                                                size="slim"
-                                                tone="critical"
-                                                onClick={() => {
-                                                    dispatch({
-                                                        type: "SET_LOCATION_ID",
-                                                        payload: id,
-                                                    });
-                                                    dispatch(
-                                                        confirmDropshipDelete(
-                                                            id,
-                                                            shopOrigin
-                                                        )
-                                                    );
-                                                }}
-                                                loading={
-                                                    alertMessageType ===
-                                                        "loading" &&
-                                                    locationId === id &&
-                                                    !modal.open
-                                                }
-                                            >
-                                                Delete
-                                            </Button>
-                                    </InlineStack>
-                                    </InlineStack>
                                     </div>
                                 </ResourceList.Item>
                             );

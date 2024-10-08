@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { FormLayout, Loading, Page, Select, Layout,
+import {
+    FormLayout,
+    Loading,
+    Page,
+    Select,
+    Layout,
     SkeletonBodyText,
     SkeletonText,
     SkeletonPage,
@@ -8,7 +13,7 @@ import { FormLayout, Loading, Page, Select, Layout,
     BlockStack,
     SkeletonDisplayText,
     TextContainer,
- } from "@shopify/polaris";
+} from "@shopify/polaris";
 import {
     getLocations,
     getGoogleResponse,
@@ -28,6 +33,7 @@ import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
 
 const Locations = () => {
     const [locationDetail, setLocationDetail] = useState(STATES.locations);
+    const [errors, setErrors] = useState({});
     const [
         accountSpecificLocationsloading,
         setAccountSpecificLocationsloading,
@@ -83,6 +89,12 @@ const Locations = () => {
         setLocationDetail((prevState) => ({
             ...prevState,
             [name]: value,
+        }));
+
+        // Reset the error for the field when the user starts typing
+        setErrors((prevState) => ({
+            ...prevState,
+            [name]: "",
         }));
     }, []);
 
@@ -145,6 +157,7 @@ const Locations = () => {
         async (location_id) => {
             try {
                 setLocationDetail(null);
+                setErrors({});
                 const { data } = await axios.get("/get_location", {
                     params: {
                         location_id,
@@ -232,6 +245,7 @@ const Locations = () => {
         async (location_id) => {
             try {
                 setLocationDetail(null);
+                setErrors({});
                 const { data } = await axios.get("/get_shopify_location", {
                     params: {
                         location_id,
@@ -340,19 +354,39 @@ const Locations = () => {
                 postalCodes: ld_pc,
             } = locationDetail.local_delivery_data;
 
+            const validationErrors = {};
+
             //Not Validatig city state zip if it is a shopify location
             if (!submitShopifyLocation) {
-                if (
-                    !zip_code?.length ||
-                    !ld_city?.length ||
-                    !state?.length ||
-                    !country?.length
-                ) {
-                    dispatchErrors(
-                        true,
-                        "Postal Code, city, state and country are required fields.",
-                        "error"
-                    );
+                // if (
+                //     !zip_code?.length ||
+                //     !ld_city?.length ||
+                //     !state?.length ||
+                //     !country?.length
+                // ) {
+                //     dispatchErrors(
+                //         true,
+                //         "Postal Code, city, state and country are required fields.",
+                //         "error"
+                //     );
+                //     return;
+                // }
+                if (!zip_code?.length) {
+                    validationErrors.zip_code =
+                        "Postal code is required field.";
+                }
+                if (!ld_city?.length) {
+                    validationErrors.city = "City is required field.";
+                }
+                if (!state?.length) {
+                    validationErrors.state = "State is required field.";
+                }
+                if (!country?.length) {
+                    validationErrors.country = "Country is required field.";
+                }
+
+                if (Object.keys(validationErrors).length > 0) {
+                    setErrors(validationErrors);
                     return;
                 }
             }
@@ -484,6 +518,7 @@ const Locations = () => {
                         data={warehouses}
                         setLocationType={setLocationDetail}
                         editLocation={editLocation}
+                        setValidationErrors={setErrors}
                     />
                     <br />
                     <br />
@@ -492,6 +527,7 @@ const Locations = () => {
                         data={dropships}
                         setLocationType={setLocationDetail}
                         editLocation={editLocation}
+                        setValidationErrors={setErrors}
                     />
                 </>
             )}
@@ -504,6 +540,7 @@ const Locations = () => {
                         data={shopifyLocations}
                         setLocationType={setLocationDetail}
                         editShopifyLocation={editShopifyLocation}
+                        setValidationErrors={setErrors}
                     />
                 </>
             )}
@@ -516,6 +553,7 @@ const Locations = () => {
                 getGoogleLocation={getGoogleLocation}
                 handleChange={handleChange}
                 handleSubmit={handleSubmit}
+                validationErrors={errors}
             />
 
             {/* Edit Location form for Shopify locations, instore and local delivery settings */}
@@ -531,34 +569,29 @@ const Locations = () => {
         </Page>
     ) : (
         <>
-        <SkeletonPage>
-        <Layout>
-          <Layout.Section>
-          <Card sectioned>
-            <SkeletonBodyText />
-          </Card>
+            <SkeletonPage>
+                <Layout>
+                    <Layout.Section>
+                        <Card sectioned>
+                            <SkeletonBodyText />
+                        </Card>
+                    </Layout.Section>
+                </Layout>
+            </SkeletonPage>
 
-        </Layout.Section>
-        </Layout>
-      </SkeletonPage>
-
-
-<SkeletonPage>
-<Layout>
-  <Layout.Section>
-    <BlockStack gap={400}>
-    <Card sectioned>
-            <SkeletonBodyText />
-          </Card>
-  </BlockStack>
-  <AppBridgeLoaderComponent />
-
-</Layout.Section>
-</Layout>
-</SkeletonPage>
-
-</>
-
+            <SkeletonPage>
+                <Layout>
+                    <Layout.Section>
+                        <BlockStack gap={400}>
+                            <Card sectioned>
+                                <SkeletonBodyText />
+                            </Card>
+                        </BlockStack>
+                        <AppBridgeLoaderComponent />
+                    </Layout.Section>
+                </Layout>
+            </SkeletonPage>
+        </>
     );
 };
 
