@@ -37,12 +37,10 @@ function ImportCsv() {
     const [files, setFiles] = useState([]);
     const [email, setEmail] = useState("");
     const [fields, setFields] = useState(initialState);
+    const [validationErrors, setValidationErrors] = useState({});
 
     const initialCSVfieldSettingsRef = useRef(initialState);
-    console.log(
-        "initialCSVfieldSettingsRef",
-        initialCSVfieldSettingsRef.current
-    );
+
     // Disable button if current settingsState is equal to initialState
     const showSaveBar = !lodash.isEqual(
         initialCSVfieldSettingsRef.current,
@@ -138,6 +136,7 @@ function ImportCsv() {
 
     const handleSubmit = useCallback(() => {
         setFields(initialState);
+        setValidationErrors({});
         initialCSVfieldSettingsRef.current = initialState;
 
         const formData = new FormData();
@@ -160,14 +159,23 @@ function ImportCsv() {
     );
 
     const checkMappingsValidations = useCallback(() => {
+        const errors = {};
         for (const f of fields) {
             if (f.key === "variant_id" && !f.value) {
-                showErrors("Variant Id is required.");
-                return;
+                errors.variant_id = "Variant ID is required.";
+                // showErrors("Variant Id is required.");
+                // return;
             } else if (f.key === "source_product_id" && !f.value) {
-                showErrors("Product Id is required.");
-                return;
+                errors.source_product_id = "Product ID is required.";
+                //showErrors("Product Id is required.");
+                //return;
             }
+        }
+
+        if (Object.keys(errors).length > 0) {
+            setValidationErrors(errors);
+            showErrors("Fill out the required fields.");
+            return;
         }
 
         dispatch(toggleModalDisplay(true, "EMAIL_MODAL"));
@@ -255,6 +263,8 @@ function ImportCsv() {
                         fields={fields}
                         setFields={setFields}
                         checkMappingsValidations={checkMappingsValidations}
+                        validationErrors={validationErrors}
+                        setValidationErrors={setValidationErrors}
                     />
                 </Card>
             ) : (
