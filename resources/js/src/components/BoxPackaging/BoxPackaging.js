@@ -179,6 +179,7 @@ const BoxPackaging = () => {
             let boxTypeMarkup = (
                 <BlockStack gap={400}>
                     <BlockStack gap={400}>
+                        <BlockStack gap={200}>
                         <p>
                             Pallet {box_index + 1} of {count}
                         </p>
@@ -187,7 +188,10 @@ const BoxPackaging = () => {
                         <p>
                             {d} x {w} x {h}
                         </p>
+                        </BlockStack>
+                        <BlockStack>
                         <img style={{width:"90px", height:"70px"}} src={pi.image_complete} alt="Box Packging" />
+                        </BlockStack>
                         <br />
                         <br />
                     </BlockStack>
@@ -200,11 +204,13 @@ const BoxPackaging = () => {
 
                         <InlineStack>
                             {pi.items.map((item) => (
-                                <BlockStack>
+                                <BlockStack gap={400}>
                                     <p>
                                         {item.d} x {item.w} x {item.h}
                                     </p>
-                                    <img src={item.image_sbs} alt="Box Item" />
+<InlineStack gap={400}>
+                                    <img className="me-5" src={item.image_sbs} alt="Box Item" />
+                                    </InlineStack>
                                 </BlockStack>
                             ))}
                         </InlineStack>
