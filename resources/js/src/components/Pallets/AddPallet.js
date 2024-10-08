@@ -10,7 +10,6 @@ import {
 } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "../../Actions/Locations";
 import ModalWrapper from "../../utils/ModalComponent";
-import STATES from "../../Constants/states";
 import PageSkeleton from "../../components/PageSkeleton";
 import {
     addPallet,
@@ -20,7 +19,7 @@ import {
 import { nonNegaiveValue } from "../../utils/helper";
 import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
 
-const AddPallet = ({ boxState, setBoxState }) => {
+const AddPallet = ({ boxState, setBoxState, errors, setErrors }) => {
     const { modal, alertMessageType, shopOrigin } = useSelector(
         (state) => state.app
     );
@@ -33,38 +32,46 @@ const AddPallet = ({ boxState, setBoxState }) => {
                 ...prevState,
                 [name]: val,
             }));
+
+            setErrors((prevState) => ({
+                ...prevState,
+                [name]: "",
+            }));
         },
         [setBoxState]
     );
 
-    const populateBoxValues = useCallback(
-        (value) => {
-            const option = palletsType.find((type) => type.id === +value);
+    // const populateBoxValues = useCallback(
+    //     (value) => {
+    //         const option = palletsType.find((type) => type.id === +value);
 
-            if (option) {
-                setBoxState((prevState) => ({
-                    ...prevState,
-                    name: option.box_code === "MDB" ? "" : option.name,
-                    length: option.length,
-                    width: option.width,
-                    height: option.height,
-                    max_weight: option.max_weight,
-                    box_weight: option.box_weight,
-                }));
-            } else {
-                setBoxState((prevState) => ({
-                    ...STATES.boxSizesBoxes,
-                    ...prevState,
-                    fee: prevState.fee,
-                    available: prevState.available,
-                }));
-            }
-        },
-        [palletsType, setBoxState]
-    );
+    //         if (option) {
+    //             setBoxState((prevState) => ({
+    //                 ...prevState,
+    //                 name: option.box_code === "MDB" ? "" : option.name,
+    //                 length: option.length,
+    //                 width: option.width,
+    //                 height: option.height,
+    //                 max_weight: option.max_weight,
+    //                 box_weight: option.box_weight,
+    //             }));
+    //         } else {
+    //             setBoxState((prevState) => ({
+    //                 ...STATES.boxSizesBoxes,
+    //                 ...prevState,
+    //                 fee: prevState.fee,
+    //                 available: prevState.available,
+    //             }));
+    //         }
+    //     },
+    //     [palletsType, setBoxState]
+    // );
 
     const validateFields = useCallback(
         (fields = [], type = "") => {
+            setErrors({});
+            const validationErrors = {};
+
             for (let f of fields) {
                 let str = "",
                     msg = "";
@@ -85,25 +92,28 @@ const AddPallet = ({ boxState, setBoxState }) => {
                         if (f === "Box weight") f = "Pallet weight";
 
                         msg = f + " is required.";
-                        dispatch(dispatchAlert(true, msg, "error"));
+                        validationErrors[str] = `${f} is required.`;
+                        // dispatch(dispatchAlert(true, msg, "error"));
 
-                        setTimeout(() => {
-                            dispatch(dispatchAlert(false, msg, "error"));
-                        }, 2000);
-                        return true;
+                        // setTimeout(() => {
+                        //     dispatch(dispatchAlert(false, msg, "error"));
+                        // }, 2000);
+                        // return true;
                     }
                 } else if (
                     boxState[str] &&
                     typeof +boxState[str] === "number" &&
                     boxState[str] <= 0
                 ) {
+                    if (f === "Box weight") f = "Pallet weight";
                     msg = f + " must be greater than 0.";
-                    dispatch(dispatchAlert(true, msg, "error"));
+                    validationErrors[str] = msg;
+                    // dispatch(dispatchAlert(true, msg, "error"));
 
-                    setTimeout(() => {
-                        dispatch(dispatchAlert(false, msg, "error"));
-                    }, 2000);
-                    return true;
+                    // setTimeout(() => {
+                    //     dispatch(dispatchAlert(false, msg, "error"));
+                    // }, 2000);
+                    // return true;
                 }
             }
 
@@ -111,47 +121,63 @@ const AddPallet = ({ boxState, setBoxState }) => {
                 parseFloat(boxState["max_height"]) <
                 parseFloat(boxState["height"])
             ) {
-                dispatch(
-                    dispatchAlert(
-                        true,
-                        "Max height must be greater than pallet height.",
-                        "error"
-                    )
-                );
+                validationErrors["max_height"] =
+                    "Max height must be greater than pallet height.";
+                // dispatch(
+                //     dispatchAlert(
+                //         true,
+                //         "Max height must be greater than pallet height.",
+                //         "error"
+                //     )
+                // );
 
-                setTimeout(() => {
-                    dispatch(
-                        dispatchAlert(
-                            false,
-                            "Max height must be greater than pallet height.",
-                            "error"
-                        )
-                    );
-                }, 2000);
-                return true;
+                // setTimeout(() => {
+                //     dispatch(
+                //         dispatchAlert(
+                //             false,
+                //             "Max height must be greater than pallet height.",
+                //             "error"
+                //         )
+                //     );
+                // }, 2000);
+                // return true;
             }
 
             if (
                 parseFloat(boxState["max_weight"]) <
                 parseFloat(boxState["box_weight"])
             ) {
+                validationErrors["max_weight"] =
+                    "Max weight must be greater than pallet weight.";
+                // dispatch(
+                //     dispatchAlert(
+                //         true,
+                //         "Max weight must be greater than pallet weight.",
+                //         "error"
+                //     )
+                // );
+
+                // setTimeout(() => {
+                //     dispatch(
+                //         dispatchAlert(
+                //             false,
+                //             "Max weight must be greater than pallet weight.",
+                //             "error"
+                //         )
+                //     );
+                // }, 2000);
+                // return true;
+            }
+            //Returning true in case form fields are not validated
+            if (Object.keys(validationErrors).length > 0) {
+                setErrors(validationErrors);
                 dispatch(
                     dispatchAlert(
                         true,
-                        "Max weight must be greater than pallet weight.",
+                        "Fill out the required fields.",
                         "error"
                     )
                 );
-
-                setTimeout(() => {
-                    dispatch(
-                        dispatchAlert(
-                            false,
-                            "Max weight must be greater than pallet weight.",
-                            "error"
-                        )
-                    );
-                }, 2000);
                 return true;
             }
 
@@ -238,6 +264,11 @@ const AddPallet = ({ boxState, setBoxState }) => {
                                                     val
                                                 )
                                             }
+                                            error={
+                                                errors?.name
+                                                    ? errors?.name
+                                                    : false
+                                            }
                                             requiredIndicator
                                         />
                                     </FormLayout.Group>
@@ -258,6 +289,11 @@ const AddPallet = ({ boxState, setBoxState }) => {
                                                         val
                                                     );
                                             }}
+                                            error={
+                                                errors?.length
+                                                    ? errors?.length
+                                                    : false
+                                            }
                                             requiredIndicator
                                         />
                                         <TextField
@@ -274,6 +310,11 @@ const AddPallet = ({ boxState, setBoxState }) => {
                                                         val
                                                     );
                                             }}
+                                            error={
+                                                errors?.width
+                                                    ? errors?.width
+                                                    : false
+                                            }
                                             requiredIndicator
                                         />
                                     </FormLayout.Group>
@@ -294,6 +335,11 @@ const AddPallet = ({ boxState, setBoxState }) => {
                                                         val
                                                     );
                                             }}
+                                            error={
+                                                errors?.height
+                                                    ? errors?.height
+                                                    : false
+                                            }
                                             requiredIndicator
                                         />
 
@@ -312,6 +358,11 @@ const AddPallet = ({ boxState, setBoxState }) => {
                                                         val
                                                     );
                                             }}
+                                            error={
+                                                errors?.box_weight
+                                                    ? errors?.box_weight
+                                                    : false
+                                            }
                                             requiredIndicator
                                         />
                                     </FormLayout.Group>
@@ -332,6 +383,11 @@ const AddPallet = ({ boxState, setBoxState }) => {
                                                         val
                                                     );
                                             }}
+                                            error={
+                                                errors?.max_height
+                                                    ? errors?.max_height
+                                                    : false
+                                            }
                                             requiredIndicator
                                         />
                                         <TextField
@@ -349,6 +405,11 @@ const AddPallet = ({ boxState, setBoxState }) => {
                                                         val
                                                     );
                                             }}
+                                            error={
+                                                errors?.max_weight
+                                                    ? errors?.max_weight
+                                                    : false
+                                            }
                                             requiredIndicator
                                         />
                                     </FormLayout.Group>
@@ -449,6 +510,11 @@ const AddPallet = ({ boxState, setBoxState }) => {
                                                     val
                                                 );
                                             }}
+                                            error={
+                                                errors?.quantity
+                                                    ? errors?.quantity
+                                                    : false
+                                            }
                                             requiredIndicator
                                         />
                                     </FormLayout.Group>
@@ -463,59 +529,120 @@ const AddPallet = ({ boxState, setBoxState }) => {
                                                     val
                                                 )
                                             }
+                                            error={
+                                                errors?.name
+                                                    ? errors?.name
+                                                    : false
+                                            }
                                             requiredIndicator
                                         />
                                     </FormLayout.Group>
                                     <FormLayout.Group>
-                                        <div style={{maxHeight: "300px",
-    overflowY: "off"}}>
-                                        <Select
-                                            label="Freight class"
-                                            options={[
-                                                {
-                                                    label: "No Freight Class",
-                                                    value: "",
-                                                },
-                                                { label: "50", value: "50" },
-                                                { label: "55", value: "55" },
-                                                { label: "60", value: "60" },
-                                                { label: "65", value: "65" },
-                                                { label: "70", value: "70" },
-                                                {
-                                                    label: "77.5",
-                                                    value: "77.5",
-                                                },
-                                                { label: "85", value: "85" },
-                                                { label: "90", value: "90" },
-                                                {
-                                                    label: "92.5",
-                                                    value: "92.5",
-                                                },
-                                                { label: "100", value: "100" },
-                                                { label: "110", value: "110" },
-                                                { label: "125", value: "125" },
-                                                { label: "150", value: "150" },
-                                                { label: "175", value: "175" },
-                                                { label: "200", value: "200" },
-                                                { label: "250", value: "250" },
-                                                { label: "300", value: "300" },
-                                                { label: "400", value: "400" },
-                                                { label: "500", value: "500" },
-                                                {
-                                                    label: "Density Based",
-                                                    value: "Density Based",
-                                                },
-                                            ]}
-                                            value={
-                                                boxState?.freight_class || ""
-                                            }
-                                            onChange={(val) =>
-                                                handleBoxStateChange(
-                                                    "freight_class",
-                                                    val
-                                                )
-                                            }
-                                        />
+                                        <div
+                                            style={{
+                                                maxHeight: "300px",
+                                                overflowY: "off",
+                                            }}
+                                        >
+                                            <Select
+                                                label="Freight class"
+                                                options={[
+                                                    {
+                                                        label: "No Freight Class",
+                                                        value: "",
+                                                    },
+                                                    {
+                                                        label: "50",
+                                                        value: "50",
+                                                    },
+                                                    {
+                                                        label: "55",
+                                                        value: "55",
+                                                    },
+                                                    {
+                                                        label: "60",
+                                                        value: "60",
+                                                    },
+                                                    {
+                                                        label: "65",
+                                                        value: "65",
+                                                    },
+                                                    {
+                                                        label: "70",
+                                                        value: "70",
+                                                    },
+                                                    {
+                                                        label: "77.5",
+                                                        value: "77.5",
+                                                    },
+                                                    {
+                                                        label: "85",
+                                                        value: "85",
+                                                    },
+                                                    {
+                                                        label: "90",
+                                                        value: "90",
+                                                    },
+                                                    {
+                                                        label: "92.5",
+                                                        value: "92.5",
+                                                    },
+                                                    {
+                                                        label: "100",
+                                                        value: "100",
+                                                    },
+                                                    {
+                                                        label: "110",
+                                                        value: "110",
+                                                    },
+                                                    {
+                                                        label: "125",
+                                                        value: "125",
+                                                    },
+                                                    {
+                                                        label: "150",
+                                                        value: "150",
+                                                    },
+                                                    {
+                                                        label: "175",
+                                                        value: "175",
+                                                    },
+                                                    {
+                                                        label: "200",
+                                                        value: "200",
+                                                    },
+                                                    {
+                                                        label: "250",
+                                                        value: "250",
+                                                    },
+                                                    {
+                                                        label: "300",
+                                                        value: "300",
+                                                    },
+                                                    {
+                                                        label: "400",
+                                                        value: "400",
+                                                    },
+                                                    {
+                                                        label: "500",
+                                                        value: "500",
+                                                    },
+                                                    {
+                                                        label: "Density Based",
+                                                        value: "Density Based",
+                                                    },
+                                                ]}
+                                                value={
+                                                    boxState?.freight_class ||
+                                                    ""
+                                                }
+                                                onChange={(val) =>
+                                                    handleBoxStateChange(
+                                                        "freight_class",
+                                                        val
+                                                    )
+                                                }
+                                            />
                                         </div>
                                     </FormLayout.Group>
 
@@ -535,6 +662,11 @@ const AddPallet = ({ boxState, setBoxState }) => {
                                                         val
                                                     );
                                             }}
+                                            error={
+                                                errors?.length
+                                                    ? errors?.length
+                                                    : false
+                                            }
                                             requiredIndicator
                                         />
                                         <TextField
@@ -551,6 +683,11 @@ const AddPallet = ({ boxState, setBoxState }) => {
                                                         val
                                                     );
                                             }}
+                                            error={
+                                                errors?.width
+                                                    ? errors?.width
+                                                    : false
+                                            }
                                             requiredIndicator
                                         />
                                     </FormLayout.Group>
@@ -571,6 +708,11 @@ const AddPallet = ({ boxState, setBoxState }) => {
                                                         val
                                                     );
                                             }}
+                                            error={
+                                                errors?.height
+                                                    ? errors?.height
+                                                    : false
+                                            }
                                             requiredIndicator
                                         />
 
@@ -589,6 +731,11 @@ const AddPallet = ({ boxState, setBoxState }) => {
                                                         val
                                                     );
                                             }}
+                                            error={
+                                                errors?.max_weight
+                                                    ? errors?.max_weight
+                                                    : false
+                                            }
                                             requiredIndicator
                                         />
                                     </FormLayout.Group>
