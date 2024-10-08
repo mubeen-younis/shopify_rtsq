@@ -4,6 +4,7 @@ import React from "react";
 function SurchargeDiscount({
     shippingRuleState,
     handleShippingRuleStateChange,
+    errors,
 }) {
     return (
         <FormLayout>
@@ -16,12 +17,14 @@ function SurchargeDiscount({
                     onChange={(e) => {
                         let re = /^-?\d*\.?\d{0,6}$/;
                         var isValid = e.match(re) !== null;
-                        if (isValid || e[e.length - 1] === "%")
+                        if (isValid || e[e.length - 1] === "%") {
                             handleShippingRuleStateChange(
                                 "discount_or_surcharge_amount",
                                 e
                             );
+                        }
                     }}
+                    error={errors.discount_or_surcharge_amount} // Display error message here
                     requiredIndicator
                 />
             </FormLayout.Group>

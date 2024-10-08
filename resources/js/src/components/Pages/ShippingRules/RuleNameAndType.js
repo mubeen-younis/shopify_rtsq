@@ -4,6 +4,7 @@ import React from "react";
 function RuleNameAndType({
     shippingRuleState,
     handleShippingRuleStateChange,
+    validationErrors,
     ruleTypes,
 }) {
     return (
@@ -15,6 +16,12 @@ function RuleNameAndType({
                     maxLength={50}
                     onChange={(val) =>
                         handleShippingRuleStateChange("rule_name", val)
+                    }
+
+                    error={
+                        validationErrors?.rule_name
+                            ? validationErrors?.rule_name
+                            : false
                     }
                     requiredIndicator
                 />

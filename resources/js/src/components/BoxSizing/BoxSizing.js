@@ -21,7 +21,7 @@ import {
 import "../Pages/pages.css";
 import { dispatchAlert, toggleModalDisplay } from "./../../Actions/Locations";
 import { useDispatch, useSelector } from "react-redux";
-import AddBox from "./../../components/BoxSizing/AddBox";
+import AddBox from "./AddBox";
 import STATES from "./../../Constants/states";
 import {
     getBoxSizes,

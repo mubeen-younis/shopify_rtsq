@@ -1,7 +1,11 @@
 import { Checkbox, FormLayout, TextField } from "@shopify/polaris";
 import React from "react";
 
-function OverrideRates({ shippingRuleState, handleShippingRuleStateChange }) {
+function OverrideRates({
+    shippingRuleState,
+    handleShippingRuleStateChange,
+    validationErrors,
+}) {
     return shippingRuleState.rule_type == "overriderates" ? (
         <FormLayout>
             <FormLayout.Group>
@@ -31,6 +35,11 @@ function OverrideRates({ shippingRuleState, handleShippingRuleStateChange }) {
                             handleShippingRuleStateChange("flat_rate", val);
                         }
                     }}
+                    error={
+                        validationErrors?.flat_rate
+                            ? validationErrors?.flat_rate
+                            : false
+                    }
                     requiredIndicator
                 />
             </FormLayout.Group>

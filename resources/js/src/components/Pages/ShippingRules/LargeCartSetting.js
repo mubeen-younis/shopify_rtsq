@@ -5,6 +5,7 @@ import { nonDecimalValue, nonNegaiveValue } from "../../../utils/helper";
 function LargeCartSettings({
     shippingRuleState,
     handleShippingRuleStateChange,
+    validationErrors,
 }) {
     return (
         <FormLayout>
@@ -21,8 +22,13 @@ function LargeCartSettings({
                             );
                         }
                     }}
-                    requiredIndicator
                     helpText="When the Cart contains more than this number of items, the packaging algorithm will be bypassed and rates will be calculated exclusively on the basis of weight."
+                    error={
+                        validationErrors?.max_items
+                            ? validationErrors?.max_items
+                            : false
+                    }
+                    requiredIndicator
                 />
             </FormLayout.Group>
             <FormLayout.Group>
@@ -38,8 +44,13 @@ function LargeCartSettings({
                             );
                         }
                     }}
-                    requiredIndicator
                     helpText="Specify the maximum weight allowed per package when the packaging algorithm is bypassed. The maximum permitted value is 150 LB."
+                    error={
+                        validationErrors?.max_weight_per_package
+                            ? validationErrors?.max_weight_per_package
+                            : false
+                    }
+                    requiredIndicator
                 />
             </FormLayout.Group>
         </FormLayout>
