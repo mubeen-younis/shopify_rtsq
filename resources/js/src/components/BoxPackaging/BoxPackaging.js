@@ -246,7 +246,7 @@ const BoxPackaging = () => {
 
             if (pd.unpacked) {
                 let unpackedMarkup = (
-                    <InlineStack>
+                    <BlockStack>
                         {pd.unpacked.map((ui) => (
                             <InlineStack>
                                 <p>
@@ -254,19 +254,19 @@ const BoxPackaging = () => {
                                     {ui.pallet_data.h}
                                 </p>
                                 <img
-                                    src={ui.image_complete}
+                                    // src={ui.image_complete}
                                     alt="Box Packging"
                                 />
                             </InlineStack>
                         ))}
                         <br />
                         <br />
-                    </InlineStack>
+                    </BlockStack>
                 );
 
                 markup.push(
                     <Text as="span" fontWeight="semibold">
-                        This item ships as its own handling unit. ABCD qw
+                        This item ships as its own handling unit.
                     </Text>,
                     <br />,
                     <br />,
