@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
     Checkbox,
@@ -261,7 +261,7 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                                                     val
                                                 )
                                             }
-                                            error={errors.name}
+                                            error={errors?.name}
                                             requiredIndicator
                                         />
                                     </FormLayout.Group>
@@ -313,7 +313,7 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                                                         val
                                                     );
                                             }}
-                                            error={errors.length}
+                                            error={errors?.length}
                                             requiredIndicator
                                         />
                                         <TextField
@@ -329,7 +329,7 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                                                         val
                                                     );
                                             }}
-                                            error={errors.width}
+                                            error={errors?.width}
                                             requiredIndicator
                                         />
                                     </FormLayout.Group>
@@ -349,7 +349,7 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                                                         val
                                                     );
                                             }}
-                                            error={errors.height}
+                                            error={errors?.height}
                                             requiredIndicator
                                         />
                                         <TextField
@@ -366,7 +366,7 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                                                         val
                                                     );
                                             }}
-                                            error={errors.max_weight}
+                                            error={errors?.max_weight}
                                             requiredIndicator
                                         />
                                     </FormLayout.Group>
@@ -386,7 +386,7 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                                                         val
                                                     );
                                             }}
-                                            error={errors.box_weight}
+                                            error={errors?.box_weight}
                                             requiredIndicator
                                         />
                                         <TextField
@@ -402,7 +402,7 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                                                         val
                                                     );
                                             }}
-                                            error={errors.fee}
+                                            error={errors?.fee}
                                         />
                                     </FormLayout.Group>
 
@@ -502,6 +502,11 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                                                     val
                                                 );
                                             }}
+                                            error={
+                                                errors?.quantity
+                                                    ? errors?.quantity
+                                                    : false
+                                            }
                                             requiredIndicator
                                         />
                                     </FormLayout.Group>
@@ -540,6 +545,11 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                                                         val
                                                     );
                                             }}
+                                            error={
+                                                errors?.length
+                                                    ? errors?.length
+                                                    : false
+                                            }
                                             requiredIndicator
                                         />
                                         <TextField
@@ -556,6 +566,11 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                                                         val
                                                     );
                                             }}
+                                            error={
+                                                errors?.width
+                                                    ? errors?.width
+                                                    : false
+                                            }
                                             requiredIndicator
                                         />
                                     </FormLayout.Group>
@@ -575,6 +590,11 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                                                         val
                                                     );
                                             }}
+                                            error={
+                                                errors?.height
+                                                    ? errors?.height
+                                                    : false
+                                            }
                                             requiredIndicator
                                         />
                                         <TextField
@@ -592,6 +612,11 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                                                         val
                                                     );
                                             }}
+                                            error={
+                                                errors?.max_weight
+                                                    ? errors?.max_weight
+                                                    : false
+                                            }
                                             requiredIndicator
                                         />
                                     </FormLayout.Group>
@@ -611,6 +636,11 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                                                         val
                                                     );
                                             }}
+                                            error={
+                                                errors?.fee
+                                                    ? errors?.fee
+                                                    : false
+                                            }
                                         />
                                     </FormLayout.Group>
                                 </FormLayout>

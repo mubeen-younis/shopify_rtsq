@@ -19,11 +19,9 @@ import { dispatchAlert, toggleModalDisplay } from "../../Actions/Locations";
 import { useDispatch, useSelector } from "react-redux";
 import STATES from "../../Constants/states";
 import { togglePalletAvailability } from "../../Actions/PalletsAction";
-import PageSkeleton from "../../components/PageSkeleton";
 import axios from "../../index";
 import { getPallets, savePalletSettings } from "../../Actions/PalletsAction";
 import AddPallet from "./AddPallet";
-import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
 
 const rowTypes = [
     "text",
@@ -51,6 +49,7 @@ const headings = [
 
 const Pallets = () => {
     const [state, setState] = useState(STATES.boxSizesSettings);
+    const [validationErrors, setValidationErrors] = useState({});
     const [boxState, setBoxState] = useState(STATES.pallets);
     const [loaderId, setLoaderId] = useState(null);
     const [capAmoReadOnly, setCapAmoReadOnly] = useState(false);
@@ -156,6 +155,7 @@ const Pallets = () => {
     const editBoxSize = useCallback(
         async (box_uuid) => {
             setBoxState(null);
+            setValidationErrors({});
 
             try {
                 dispatch(dispatchAlert(false, null, "loading"));
@@ -325,11 +325,12 @@ const Pallets = () => {
                                 $
                                 {Number(
                                     palletSettings?.capped_amount_balance_used
-                                )?.toFixed(2)}{" "} USD
-                                / $
+                                )?.toFixed(2)}{" "}
+                                USD / $
                                 {Number(palletSettings?.capped_amount)?.toFixed(
                                     2
-                                )} USD
+                                )}{" "}
+                                USD
                             </InlineStack>
                             <InlineStack>
                                 (
@@ -455,6 +456,7 @@ const Pallets = () => {
                             <Button
                                 variant="primary"
                                 onClick={() => {
+                                    setValidationErrors({});
                                     setBoxState(STATES.pallets);
                                     dispatch(
                                         toggleModalDisplay(true, "PALLET_MODAL")
@@ -468,6 +470,8 @@ const Pallets = () => {
                         <AddPallet
                             boxState={boxState}
                             setBoxState={setBoxState}
+                            errors={validationErrors}
+                            setErrors={setValidationErrors}
                         />
 
                         <DataTable
@@ -514,6 +518,7 @@ const Pallets = () => {
                                             size="micro"
                                             primary
                                             onClick={() => {
+                                                setValidationErrors({});
                                                 setBoxState(STATES.pallets);
                                                 dispatch(
                                                     toggleModalDisplay(
@@ -581,56 +586,33 @@ const Pallets = () => {
             </BlockStack>
         </Page>
     ) : (
-
         <>
+            <SkeletonPage>
+                <Layout>
+                    <Layout.Section>
+                        <BlockStack gap={400}>
+                            <Card>
+                                <BlockStack gap={300}>
+                                    <SkeletonBodyText lines={3} />
 
-        <SkeletonPage>
-        <Layout>
-            <Layout.Section>
-            <BlockStack gap={400}>
-                <Card>
-                    <BlockStack gap={300}>
-                        <SkeletonBodyText lines={3} />
+                                    <BlockStack gap={300}>
+                                        <SkeletonDisplayText />
 
-                        <BlockStack gap={300}>
+                                        <SkeletonBodyText lines={3} />
+                                    </BlockStack>
+                                </BlockStack>
+                            </Card>
 
-                                    <SkeletonDisplayText />
-
-
-
-                            <SkeletonBodyText lines={3} />
-
-
-
-
-
+                            <Card>
+                                <BlockStack gap={300}>
+                                    <SkeletonBodyText lines={8} />
+                                </BlockStack>
+                            </Card>
                         </BlockStack>
-                    </BlockStack>
-                </Card>
-
-                <Card>
-                    <BlockStack gap={300}>
-                        <SkeletonBodyText lines={8} />
-
-
-                    </BlockStack>
-                </Card>
-
-                </BlockStack>
-
-            </Layout.Section>
-        </Layout>
-    </SkeletonPage>
-
-
-
-
-
-
-
-    </>
-
-
+                    </Layout.Section>
+                </Layout>
+            </SkeletonPage>
+        </>
 
         // <PageSkeleton>
         //     <AppBridgeLoaderComponent />

@@ -142,7 +142,7 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
         // Check if rule_name is not provided
         const validationErrors = {};
         if (!shippingRuleState.rule_name?.length) {
-            validationErrors.rule_name = "Rule Name is a required.";
+            validationErrors.rule_name = "Rule Name is required.";
         }
 
         if (Object.keys(validationErrors).length > 0) {
