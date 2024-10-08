@@ -160,7 +160,7 @@ const BoxSizing = () => {
     const editBoxSize = useCallback(
         async (box_uuid) => {
             setBoxState(null);
-
+            setValidationErrors({});
             try {
                 dispatch(dispatchAlert(false, null, "loading"));
 
@@ -667,6 +667,7 @@ const BoxSizing = () => {
                                             size="micro"
                                             variant="primary"
                                             onClick={() => {
+                                                setValidationErrors({});
                                                 setBoxState(
                                                     STATES.boxSizesBoxes
                                                 );
