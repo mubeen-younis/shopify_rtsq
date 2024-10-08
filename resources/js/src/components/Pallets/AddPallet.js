@@ -7,6 +7,7 @@ import {
     Modal,
     Form,
     Select,
+    Spinner,
 } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "../../Actions/Locations";
 import ModalWrapper from "../../utils/ModalComponent";
@@ -431,9 +432,9 @@ const AddPallet = ({ boxState, setBoxState, errors, setErrors }) => {
                                 </FormLayout>
                             </Form>
                         ) : (
-                            <PageSkeleton small={true}>
-                                <AppBridgeLoaderComponent />
-                            </PageSkeleton>
+                            <div style={{ textAlign: "center" }}>
+                                <Spinner />
+                            </div>
                         )}
                     </Modal.Section>
                 </ModalWrapper>
@@ -742,9 +743,9 @@ const AddPallet = ({ boxState, setBoxState, errors, setErrors }) => {
                                 </FormLayout>
                             </Form>
                         ) : (
-                            <PageSkeleton small={true}>
-                                <AppBridgeLoaderComponent />
-                            </PageSkeleton>
+                            <div style={{ textAlign: "center" }}>
+                                <Spinner />
+                            </div>
                         )}
                     </Modal.Section>
                 </ModalWrapper>

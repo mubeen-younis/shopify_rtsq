@@ -743,10 +743,6 @@ const BoxSizing = () => {
                 </Layout.Section>
             </Layout>
         </SkeletonPage>
-
-        // <PageSkeleton>
-        //     <AppBridgeLoaderComponent />
-        // </PageSkeleton>
     );
 };
 

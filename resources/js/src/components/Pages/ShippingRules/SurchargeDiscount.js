@@ -1,4 +1,4 @@
-import { Checkbox, FormLayout, TextField } from "@shopify/polaris";
+import { FormLayout, TextField } from "@shopify/polaris";
 import React from "react";
 
 function SurchargeDiscount({
@@ -24,7 +24,7 @@ function SurchargeDiscount({
                             );
                         }
                     }}
-                    error={errors.discount_or_surcharge_amount} // Display error message here
+                    error={errors?.discount_or_surcharge_amount} // Display error message here
                     requiredIndicator
                 />
             </FormLayout.Group>

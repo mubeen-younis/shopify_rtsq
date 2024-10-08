@@ -444,7 +444,7 @@ const Pallets = () => {
                                     boxSizeSubmit();
                                 }}
                             >
-                                Save Settings
+                                Save
                             </Button>
                         </InlineStack>
                     </FormLayout>

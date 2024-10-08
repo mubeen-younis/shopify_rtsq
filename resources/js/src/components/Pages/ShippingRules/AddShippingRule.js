@@ -1,6 +1,6 @@
 import { useCallback, useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { FormLayout, Modal, Form } from "@shopify/polaris";
+import { FormLayout, Modal, Form, Spinner } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "../../../Actions/Locations";
 import ModalWrapper from "../../../utils/ModalComponent";
 import PageSkeleton from "../../../components/PageSkeleton";
@@ -58,27 +58,27 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
             from: "filter_by_weight_from",
             to: "filter_by_weight_to",
             less_than_message:
-                "Filter by weight from value should be greater than Filter by weight to value.",
-            from_required: "Filter by weight from value is required.",
-            to_required: "Filter by weight to value is required.",
+                "Filter by weight from should be greater than Filter by weight to.",
+            from_required: "Filter by weight from is required.",
+            to_required: "Filter by weight to is required.",
         },
         {
             index: "filter_by_price_check",
             from: "filter_by_price_from",
             to: "filter_by_price_to",
             less_than_message:
-                "Filter by price from value should be greater than Filter by price to value.",
-            from_required: "Filter by price from value is required.",
-            to_required: "Filter by price to value is required.",
+                "Filter by price from should be greater than Filter by price to.",
+            from_required: "Filter by price from is required.",
+            to_required: "Filter by price to is required.",
         },
         {
             index: "filter_by_quantity_check",
             from: "filter_by_quantity_from",
             to: "filter_by_quantity_to",
             less_than_message:
-                "Filter by quantity from value should be greater than Filter by quantity to value.",
-            from_required: "Filter by quantity from value is required.",
-            to_required: "Filter by quantity to value is required.",
+                "Filter by quantity from should be greater than Filter by quantity to.",
+            from_required: "Filter by quantity from is required.",
+            to_required: "Filter by quantity to is required.",
         },
     ];
 
@@ -114,40 +114,16 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
         [setShippingRuleState, setErrors]
     );
 
-    // Detect changes to the rule_type and clear the error if necessary
-    useEffect(() => {
-        if (
-            shippingRuleState.rule_type !== "surcharge" &&
-            shippingRuleState.rule_type !== "discount" &&
-            shippingRuleState.rule_type !== "overriderates" &&
-            shippingRuleState.rule_type !== "largecartsettings"
-        ) {
-            setErrors((prevErrors) => {
-                const {
-                    discount_or_surcharge_amount,
-                    flat_rate,
-                    max_items,
-                    max_weight_per_package,
-                    ...rest
-                } = prevErrors;
-                return rest;
-            });
-        }
-    }, [shippingRuleState.rule_type]);
-
     const validateFields = useCallback(() => {
         // if (fieldNull("rule_name")) {
         //     dispatchAnError("Rule name is required.");
         //     return false;
         // Check if rule_name is not provided
-        const validationErrors = {};
+        setErrors({});
+        let validationErrors = {};
+
         if (!shippingRuleState.rule_name?.length) {
             validationErrors.rule_name = "Rule Name is required.";
-        }
-
-        if (Object.keys(validationErrors).length > 0) {
-            setErrors(validationErrors);
-            return false;
         }
 
         // Check if discount or surcharge amount is required
@@ -159,20 +135,6 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
             validationErrors.discount_or_surcharge_amount =
                 "Discount/Surcharge amount is required.";
         }
-        if (Object.keys(validationErrors).length > 0) {
-            setErrors(validationErrors);
-            return false;
-        }
-
-        // if (
-        //     (shippingRuleState["rule_type"] == "surcharge" ||
-        //         shippingRuleState["rule_type"] == "discount") &&
-        //     fieldNull("discount_or_surcharge_amount")
-        // )
-        // {
-        //     dispatchAnError("Discount/Surcharge amount is required.");
-        //     return false;
-        // }
 
         if (
             shippingRuleState["rule_type"] == "overriderates" &&
@@ -180,47 +142,39 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
         ) {
             validationErrors.flat_rate = "Flat rate amount is required.";
         }
-        if (Object.keys(validationErrors).length > 0) {
-            setErrors(validationErrors);
-            return false;
-        }
 
-        // if (
-        //     shippingRuleState["rule_type"] == "overriderates" &&
-        //     fieldNull("flat_rate")
-        // ) {
-        //     dispatchAnError("Flat rate amount is required.");
-        //     return false;
-        // }
-
-        if (
-            shippingRuleState["rule_type"] == "largecartsettings" &&
-            !validLargeCartSettingsField()
-        ) {
-            return false;
+        if (shippingRuleState["rule_type"] == "largecartsettings") {
+            const largeCartSettingsError = validLargeCartSettingsField();
+            //Appending large cart settings errors
+            if (largeCartSettingsError !== true) {
+                validationErrors = {
+                    ...validationErrors,
+                    ...largeCartSettingsError,
+                };
+            }
         }
 
         let error = false;
         betweenFilters.forEach((filter) => {
             if (shippingRuleState[filter.index]) {
                 if (fieldNull(filter.from)) {
-                    dispatchAnError(filter.from_required);
-                    error = true;
+                    validationErrors[filter.from] = filter.from_required;
+                    // dispatchAnError(filter.from_required);
+                    // error = true;
                 } else if (fieldNull(filter.to)) {
-                    dispatchAnError(filter.to_required);
-                    error = true;
+                    validationErrors[filter.to] = filter.to_required;
+                    // dispatchAnError(filter.to_required);
+                    // error = true;
                 } else if (
                     parseFloat(shippingRuleState[filter.from]) >
                     parseFloat(shippingRuleState[filter.to])
                 ) {
-                    dispatchAnError(filter.less_than_message);
-                    error = true;
+                    validationErrors[filter.to] = filter.less_than_message;
+                    // dispatchAnError(filter.less_than_message);
+                    // error = true;
                 }
             }
         });
-        if (error) {
-            return false;
-        }
 
         if (
             shippingRuleState["filter_by_vendor_check"] &&
@@ -228,10 +182,6 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
         ) {
             validationErrors.filter_by_vendor_value =
                 "Filter by vendor value is required.";
-        }
-        if (Object.keys(validationErrors).length > 0) {
-            setErrors(validationErrors);
-            return false;
         }
 
         if (
@@ -241,6 +191,7 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
             validationErrors.filter_by_product_tag_value =
                 "Filter by product tag value is required.";
         }
+
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return false;
@@ -255,26 +206,14 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
         if (fieldNull("max_items")) {
             validationErrors.max_items = "Max items cannot be empty.";
         }
-        if (Object.keys(validationErrors).length > 0) {
-            setErrors(validationErrors);
-            return false;
-        }
 
         if (fieldNull("max_weight_per_package")) {
             validationErrors.max_weight_per_package =
                 "Max weight per package cannot be empty.";
         }
-        if (Object.keys(validationErrors).length > 0) {
-            setErrors(validationErrors);
-            return false;
-        }
 
         if (shippingRuleState["max_items"] == 0) {
-            validationErrors.max_weight_per_package = "Max items cannot be 0.";
-        }
-        if (Object.keys(validationErrors).length > 0) {
-            setErrors(validationErrors);
-            return false;
+            validationErrors.max_items = "Max items cannot be 0.";
         }
 
         if (
@@ -284,9 +223,10 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
             validationErrors.max_weight_per_package =
                 "Max weight per package must be greater than 0 and no more than 150.";
         }
+
+        //Retuning all the errors
         if (Object.keys(validationErrors).length > 0) {
-            setErrors(validationErrors);
-            return false;
+            return validationErrors;
         }
 
         return true;
@@ -346,6 +286,7 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                                     shippingRuleState={shippingRuleState}
                                     ruleTypes={ruleTypes}
                                     validationErrors={errors}
+                                    setValidationErrors={setErrors}
                                 />
 
                                 {shippingRuleState.rule_type !=
@@ -405,9 +346,9 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                             </FormLayout>
                         </Form>
                     ) : (
-                        <PageSkeleton small={true}>
-                            <AppBridgeLoaderComponent />
-                        </PageSkeleton>
+                        <div style={{ textAlign: "center" }}>
+                            <Spinner />
+                        </div>
                     )}
                 </Modal.Section>
             </ModalWrapper>

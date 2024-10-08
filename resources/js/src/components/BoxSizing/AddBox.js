@@ -7,6 +7,7 @@ import {
     Select,
     Modal,
     Form,
+    Spinner,
 } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "../../Actions/Locations";
 import {
@@ -56,7 +57,7 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                     width: option.width,
                     height: option.height,
                     max_weight: option.max_weight,
-                    box_weight: option.box_weight,
+                    box_weight: option.box_weight?.toString(),
                 }));
             } else {
                 setBoxState((prevState) => ({
@@ -81,6 +82,7 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                 "Weight",
             ];
 
+            console.log("boxState", boxState);
             const validationErrors = {};
 
             for (let f of fields) {
@@ -423,9 +425,9 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                                 </FormLayout>
                             </Form>
                         ) : (
-                            <PageSkeleton small={true}>
-                                <AppBridgeLoaderComponent />
-                            </PageSkeleton>
+                            <div style={{ textAlign: "center" }}>
+                                <Spinner />
+                            </div>
                         )}
                     </Modal.Section>
                 </ModalWrapper>
@@ -646,9 +648,9 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                                 </FormLayout>
                             </Form>
                         ) : (
-                            <PageSkeleton small={true}>
-                                <AppBridgeLoaderComponent />
-                            </PageSkeleton>
+                            <div style={{ textAlign: "center" }}>
+                                <Spinner />
+                            </div>
                         )}
                     </Modal.Section>
                 </ModalWrapper>

@@ -6,6 +6,7 @@ function RuleNameAndType({
     handleShippingRuleStateChange,
     validationErrors,
     ruleTypes,
+    setValidationErrors,
 }) {
     return (
         <FormLayout>
@@ -17,7 +18,6 @@ function RuleNameAndType({
                     onChange={(val) =>
                         handleShippingRuleStateChange("rule_name", val)
                     }
-
                     error={
                         validationErrors?.rule_name
                             ? validationErrors?.rule_name
@@ -33,6 +33,7 @@ function RuleNameAndType({
                     options={ruleTypes}
                     onChange={(val) => {
                         handleShippingRuleStateChange("rule_type", val);
+                        setValidationErrors({});
                     }}
                     value={shippingRuleState.rule_type}
                 />
