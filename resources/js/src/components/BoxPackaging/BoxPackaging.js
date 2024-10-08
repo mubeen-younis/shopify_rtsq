@@ -208,9 +208,7 @@ const BoxPackaging = () => {
                                     <p>
                                         {item.d} x {item.w} x {item.h}
                                     </p>
-<InlineStack gap={400}>
-                                    <img className="me-5" src={item.image_sbs} alt="Box Item" />
-                                    </InlineStack>
+                                    <img style={{marginRight:"20px"}} src={item.image_sbs} alt="Box Item" />
                                 </BlockStack>
                             ))}
                         </InlineStack>
