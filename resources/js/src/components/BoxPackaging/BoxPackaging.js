@@ -205,10 +205,10 @@ const BoxPackaging = () => {
                         <InlineStack>
                             {pi.items.map((item) => (
                                 <BlockStack gap={400}>
+                                    <img style={{marginRight:"20px"}} src={item.image_sbs} alt="Box Item" />
                                     <p>
                                         {item.d} x {item.w} x {item.h}
                                     </p>
-                                    <img style={{marginRight:"20px"}} src={item.image_sbs} alt="Box Item" />
                                 </BlockStack>
                             ))}
                         </InlineStack>
