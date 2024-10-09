@@ -36,12 +36,12 @@ function VariantComponent({
     const offsetLabelToolTip = (
         <p>
             Fulfillment offset days{" "}
-            {/* <Tooltip
+            <Tooltip
                 preferredPosition="mostSpace"
                 content="This setting will work when the Delivery Estimate feature is enabled."
             >
                 <Button plain> [ ? ]</Button>
-            </Tooltip> */}
+            </Tooltip>
         </p>
     );
 
@@ -94,8 +94,9 @@ function VariantComponent({
                                     </div>
                                 )}
 
-                                <BlockStack inlineAlign="end" align="end">
+                                <BlockStack blockAlign="end" align="end">
                                     <Fragment>
+
                                         <FormLayout.Group>
                                             <Checkbox
                                                 label="Quote as a parcel shipment"

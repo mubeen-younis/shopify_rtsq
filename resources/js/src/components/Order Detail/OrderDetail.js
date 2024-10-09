@@ -118,7 +118,9 @@ const OrderDetail = () => {
                             <>
                                 <FormLayout>
                                     <br />
-                                    <Text variant="headingLg" as="p">
+                                    <Text
+                                    variant="headingLg"
+                                    as="p">
                                         <Text
                                             variant="headingLg"
                                             as="p"
@@ -155,7 +157,9 @@ const OrderDetail = () => {
                         {shipment.quote_ids && (
                             <FormLayout>
                                 <br />
-                                <Text variant="headingLg" as="p">
+                                <Text
+                                // variant="headingLg"
+                                as="p">
                                     <Text
                                         variant="headingLg"
                                         as="p"

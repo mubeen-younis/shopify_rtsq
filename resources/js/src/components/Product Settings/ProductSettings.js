@@ -339,6 +339,7 @@ const ProductSettings = () => {
                         {productVariants.length > 0 && dropships && (
                             <FormLayout.Group>
                                 <InlineStack align="end">
+                                <div className="mb-5">
                                     <Button
                                         variant="primary"
                                         submit
@@ -346,6 +347,7 @@ const ProductSettings = () => {
                                     >
                                         Save
                                     </Button>
+                                    </div>
                                 </InlineStack>
                             </FormLayout.Group>
                         )}
