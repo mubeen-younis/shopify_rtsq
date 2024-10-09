@@ -216,7 +216,7 @@ function ImportCsv() {
                 onClose={() => dispatch(toggleModalDisplay(false, ""))}
             >
                 <Modal.Section>
-                    <div style={{ marginTop: "45px", marginBottom: "45px" }}>
+                    <div style={{ marginTop: "0px", marginBottom: "45px" }}>
                         <InlineStack align="center" blockAlign="center">
                             {/* <InlineStack fill> */}
                             <Form onSubmit={sendEmail}>
