@@ -97,6 +97,8 @@ function VariantComponent({
                                 <BlockStack blockAlign="end" align="end">
                                     <Fragment>
 
+                                        <div style={{display: "flex", justifyContent: "flex-end", flexDirection:"column"}}>
+
                                         <FormLayout.Group>
                                             <Checkbox
                                                 label="Quote as a parcel shipment"
@@ -119,7 +121,7 @@ function VariantComponent({
                                             />
                                         </FormLayout.Group>
 
-                                        <div>
+
                                             <FormLayout.Group>
                                                 <Checkbox
                                                     label="Quote as an LTL shipment"

@@ -2,6 +2,7 @@ import React, { useCallback, useState } from "react";
 import { nonNegaiveValue } from "../utils/helper";
 import useFocus from "../Hooks/useFocus";
 import {
+    Button,
     Checkbox,
     FormLayout,
     InlineStack,
@@ -9,10 +10,12 @@ import {
     Tag,
     TextField,
     Tooltip,
+    Modal,
 } from "@shopify/polaris";
 import "./component.css";
 import { useDispatch } from "react-redux";
 import { dispatchAlert } from "../Actions/Locations";
+import ModalComponent from "../utils/ModalComponent";
 
 function InstorePickupAndLocalDeliverySettings({
     locationDetail,
@@ -28,7 +31,7 @@ function InstorePickupAndLocalDeliverySettings({
         instore_loc_del_div: {
             display: "flex",
             flexDirection: "column",
-            border: "1px solid #727272",
+            border: "1px solid #ccc",
             margin: "1px",
             padding: "7px 8px",
             borderRadius: "6px",
@@ -186,43 +189,47 @@ function InstorePickupAndLocalDeliverySettings({
                             )}
 
                             <InlineStack>
-                                <input
-                                    type="text"
-                                    placeholder="Separate options with comma"
-                                    value={isTag}
-                                    ref={isInputRef}
-                                    maxLength={7}
-                                    onChange={(e) => {
-                                        addTag(
-                                            setIsTag,
-                                            e.currentTarget.value,
-                                            "instore_pickup_data"
-                                        );
-                                    }}
-                                    onKeyPress={(e) => {
-                                        if (e.key === "Enter") {
-                                            e.preventDefault();
-
+                                <InlineStack>
+                                    <input
+                                        type="text"
+                                        placeholder="Separate options with comma"
+                                        value={isTag}
+                                        ref={isInputRef}
+                                        maxLength={7}
+                                        onChange={(e) => {
                                             addTag(
                                                 setIsTag,
                                                 e.currentTarget.value,
-                                                "instore_pickup_data",
-                                                true
+                                                "instore_pickup_data"
                                             );
+                                        }}
+                                        onKeyPress={(e) => {
+                                            if (e.key === "Enter") {
+                                                e.preventDefault();
+
+                                                addTag(
+                                                    setIsTag,
+                                                    e.currentTarget.value,
+                                                    "instore_pickup_data",
+                                                    true
+                                                );
+                                            }
+                                        }}
+                                        onBlur={() => {
+                                            if (isTag.length) {
+                                                addTag(
+                                                    setIsTag,
+                                                    isTag,
+                                                    "instore_pickup_data",
+                                                    true
+                                                );
+                                            }
+                                        }}
+                                        style={
+                                            internalStyle?.instore_loc_del_input
                                         }
-                                    }}
-                                    onBlur={() => {
-                                        if (isTag.length) {
-                                            addTag(
-                                                setIsTag,
-                                                isTag,
-                                                "instore_pickup_data",
-                                                true
-                                            );
-                                        }
-                                    }}
-                                    style={internalStyle?.instore_loc_del_input}
-                                />
+                                    />
+                                </InlineStack>
                             </InlineStack>
                         </div>
                     </div>
@@ -306,43 +313,47 @@ function InstorePickupAndLocalDeliverySettings({
                             )}
 
                             <InlineStack>
-                                <input
-                                    type="text"
-                                    placeholder="Separate options with comma"
-                                    value={ldTag}
-                                    ref={ldInputRef}
-                                    maxLength={7}
-                                    onChange={(e) => {
-                                        addTag(
-                                            setldTag,
-                                            e.currentTarget.value,
-                                            "local_delivery_data"
-                                        );
-                                    }}
-                                    onKeyPress={(e) => {
-                                        if (e.key === "Enter") {
-                                            e.preventDefault();
-
+                                <InlineStack>
+                                    <input
+                                        type="text"
+                                        placeholder="Separate options with comma"
+                                        value={ldTag}
+                                        ref={ldInputRef}
+                                        maxLength={7}
+                                        onChange={(e) => {
                                             addTag(
                                                 setldTag,
                                                 e.currentTarget.value,
-                                                "local_delivery_data",
-                                                true
+                                                "local_delivery_data"
                                             );
+                                        }}
+                                        onKeyPress={(e) => {
+                                            if (e.key === "Enter") {
+                                                e.preventDefault();
+
+                                                addTag(
+                                                    setldTag,
+                                                    e.currentTarget.value,
+                                                    "local_delivery_data",
+                                                    true
+                                                );
+                                            }
+                                        }}
+                                        onBlur={() => {
+                                            if (ldTag.length) {
+                                                addTag(
+                                                    setldTag,
+                                                    ldTag,
+                                                    "local_delivery_data",
+                                                    true
+                                                );
+                                            }
+                                        }}
+                                        style={
+                                            internalStyle?.instore_loc_del_input
                                         }
-                                    }}
-                                    onBlur={() => {
-                                        if (ldTag.length) {
-                                            addTag(
-                                                setldTag,
-                                                ldTag,
-                                                "local_delivery_data",
-                                                true
-                                            );
-                                        }
-                                    }}
-                                    style={internalStyle?.instore_loc_del_input}
-                                />
+                                    />
+                                </InlineStack>
                             </InlineStack>
                         </div>
                     </div>
