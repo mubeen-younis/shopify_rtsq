@@ -248,7 +248,7 @@ class PriorityCompileResults extends Priority
             $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['normal'];
             $serviceArr['normal']['order_widget_details'] = $normOrdWidDet['order_widget_details'];
 
-            if ($this->lfgAsOptionEnable) {
+            if ($this->lfgAsOptionEnable && isset($this->priceDetails['liftgate']) && $this->priceDetails['liftgate'] > 0) {
                 $serviceArr['liftgate'] = $this->getServiceArray3pl($label, $transit,
                     $this->priceDetails['total_price'], $serviceLevel, $this->currency);
                 $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'] . ' (R|L)' : $serviceArr['liftgate']['service_name'] . ' (L)';
@@ -308,7 +308,7 @@ class PriorityCompileResults extends Priority
                 return null;
             }
         }
-        
+
         $this->priceDetails['liftgate'] = 0;
         $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'];
     }
