@@ -61,16 +61,16 @@ class PriorityCompileResults extends Priority
     /**
      * This function takes a response from a shipping provider, and returns a list of shipping rates.
      *
-     * @param  response This is the response from the API.
-     * @param  providerId The id of the provider
-     * @param  objectData This is the object that contains the data that is being sent to the API.
+     * @param response This is the response from the API.
+     * @param providerId The id of the provider
+     * @param objectData This is the object that contains the data that is being sent to the API.
      */
     public static function getRatesResponse($response, $providerId, $objectData)
     {
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception$exception) {
-            Log::info('Exception on compiling Priority 1 Rates '.jsonEncode($exception->getTraceAsString()));
+            Log::info('Exception on compiling Priority 1 Rates ' . jsonEncode($exception->getTraceAsString()));
             return [];
         }
     }
@@ -78,9 +78,9 @@ class PriorityCompileResults extends Priority
     /**
      * It takes an array of quotes from ws and returns an array of compiled quotes
      *
-     * @param  originsRatesresponse
-     * @param  providerId
-     * @param  objectData
+     * @param originsRatesresponse
+     * @param providerId
+     * @param objectData
      */
     public function getCompiledRates($originsRatesresponse, $providerId, $objectData)
     {
@@ -112,7 +112,7 @@ class PriorityCompileResults extends Priority
         foreach ($originsRatesresponse as $locId => $carrierRates) {
 
             $carrierRates = jsonDecode($carrierRates);
-            Log::info('Priority 1 Rates response : Origin Id : '.$locId.'  Response : '.jsonEncode($carrierRates));
+            Log::info('Priority 1 Rates response : Origin Id : ' . $locId . '  Response : ' . jsonEncode($carrierRates));
 
             if (self::isErrorExists($carrierRates)) {
                 return [];
@@ -162,7 +162,7 @@ class PriorityCompileResults extends Priority
      * the database, gets the carrier SCACs from the carrier details, and returns an array of carrier
      * SCACs
      *
-     * @param  providerId The id of the provider
+     * @param providerId The id of the provider
      */
     public function getEnabledCarriers($providerId)
     {
@@ -183,14 +183,14 @@ class PriorityCompileResults extends Priority
     /**
      * If the severity is ERROR, log the message and return true, otherwise return false.
      *
-     * @param  ratesResponse The response from the API call
+     * @param ratesResponse The response from the API call
      *
      * @return boolean
      */
     public static function isErrorExists($ratesResponse)
     {
         if (isset($ratesResponse->severity) && $ratesResponse->severity == "ERROR") {
-            Log::info('Priority Rates Error '.jsonEncode($ratesResponse->Message));
+            Log::info('Priority Rates Error ' . jsonEncode($ratesResponse->Message));
             return true;
         }
 
@@ -200,9 +200,9 @@ class PriorityCompileResults extends Priority
     /**
      * It takes a response from the API, and returns an array of services with their details
      *
-     * @param  priorityRatesResponse This is the response from the API call.
-     * @param  locId The location ID of the origin location
-     * @param  originAndItems
+     * @param priorityRatesResponse This is the response from the API call.
+     * @param locId The location ID of the origin location
+     * @param originAndItems
      */
     public function getRatesServiceArray($priorityRatesResponse, $locId, $originAndItems)
     {
@@ -232,7 +232,7 @@ class PriorityCompileResults extends Priority
                 $this->priceDetails['total_price_without_liftgate'], $serviceLevel, $this->currency);
 
             $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
-            $serviceArr['normal']['service_name'] = $this->isAutoResidential ? $serviceArr['normal']['service_name'].$suffix :
+            $serviceArr['normal']['service_name'] = $this->isAutoResidential ? $serviceArr['normal']['service_name'] . $suffix :
                 $serviceArr['normal']['service_name'];
 
             $serviceArr['normal']['description'] = $this->isAutoResidential ? ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
@@ -241,7 +241,7 @@ class PriorityCompileResults extends Priority
             $serviceArr['normal']['scac'] = strtolower($ratesResponse->carrierCode);
             $serviceArr['normal'] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($serviceArr['normal'],
                 $ratesResponse->id ?? "");
-            $serviceArr['normal']['transit'] = $this->isAutoResidential ? $transit.$suffix : $transit;
+            $serviceArr['normal']['transit'] = $this->isAutoResidential ? $transit . $suffix : $transit;
 
             // For Order Widget
             $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
@@ -251,7 +251,7 @@ class PriorityCompileResults extends Priority
             if ($this->lfgAsOptionEnable) {
                 $serviceArr['liftgate'] = $this->getServiceArray3pl($label, $transit,
                     $this->priceDetails['total_price'], $serviceLevel, $this->currency);
-                $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'].' (R|L)' : $serviceArr['liftgate']['service_name'].' (L)';
+                $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'] . ' (R|L)' : $serviceArr['liftgate']['service_name'] . ' (L)';
                 $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
 
                 $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
@@ -259,7 +259,7 @@ class PriorityCompileResults extends Priority
                 $serviceArr['liftgate']['quote_id'] = $ratesResponse->id;
                 $serviceArr['liftgate'] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($serviceArr['liftgate'],
                     $ratesResponse->id ?? "");
-                $serviceArr['liftgate']['transit'] = $this->isAutoResidential ? $transit.' (R|L)' : $transit.' (L)';
+                $serviceArr['liftgate']['transit'] = $this->isAutoResidential ? $transit . ' (R|L)' : $transit . ' (L)';
 
                 // For Order Widget
                 $lfgOrdWidDet['order_widget_details'][$locId] = $originAndItems;
@@ -276,7 +276,7 @@ class PriorityCompileResults extends Priority
     /**
      * If the carrier code is not in the enabledCarriers array, then skip the service.
      *
-     * @param  service The service object that is being checked.
+     * @param service The service object that is being checked.
      *
      * @return The return value is a boolean.
      */
@@ -294,7 +294,7 @@ class PriorityCompileResults extends Priority
      * value of "LGDEL", it adds the value of the "amount" property to the "liftgate" property of the
      * ->priceDetails array.
      *
-     * @param  surchargeDetail
+     * @param surchargeDetail
      */
     public function getLiftgatePrice($surchargeDetail)
     {
@@ -305,8 +305,12 @@ class PriorityCompileResults extends Priority
             if ($lgCode == 'LGDEL') {
                 $this->priceDetails['liftgate'] = $lgAmount;
                 $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $this->priceDetails['liftgate'];
+                return null;
             }
         }
+        
+        $this->priceDetails['liftgate'] = 0;
+        $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'];
     }
 
     /**
@@ -345,8 +349,8 @@ class PriorityCompileResults extends Priority
      * If the rating method is 1, return the cheapest rate, if it's 2, return the cheapest options, if
      * it's 3, return the average.
      *
-     * @param  rates array of rates
-     * @param  locId The location ID of the warehouse that the order is being shipped from.
+     * @param rates array of rates
+     * @param locId The location ID of the warehouse that the order is being shipped from.
      */
     public function applyRatingMethods($rates, $locId, $productMarkup = 0)
     {
@@ -374,7 +378,7 @@ class PriorityCompileResults extends Priority
     /**
      * It takes an array of arrays, flattens it, and then returns the cheapest value from the array.
      *
-     * @param  rates This is the array of rates that are returned from the API.
+     * @param rates This is the array of rates that are returned from the API.
      *
      * @return An array of arrays.
      */
@@ -386,14 +390,14 @@ class PriorityCompileResults extends Priority
         $cheapestNormalService = $normalArr->where('total_price', $normalArr->min('total_price'))->first();
 
         //Setting the service name for displaying on checkout
-        $checkoutLabel = $this->quoteSettings['label_as'].$cheapestNormalService['transit'];
+        $checkoutLabel = $this->quoteSettings['label_as'] . $cheapestNormalService['transit'];
         $cheapestNormalService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestNormalService['service_name'];
         $serviceArr['normal'][] = $cheapestNormalService;
 
         if ($this->lfgAsOptionEnable) {
             $liftgateArr = collect(array_column($rates, 'liftgate'));
             $cheapestLfgService = $liftgateArr->where('total_price', $liftgateArr->min('total_price'))->first();
-            $checkoutLabel = $this->quoteSettings['label_as'].$cheapestLfgService['transit'];
+            $checkoutLabel = $this->quoteSettings['label_as'] . $cheapestLfgService['transit'];
             $cheapestLfgService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestLfgService['service_name'];
             $serviceArr['liftgate'][] = $cheapestLfgService;
         }
@@ -407,7 +411,7 @@ class PriorityCompileResults extends Priority
     /**
      * It takes an array of arrays, flattens it, sorts it by price, and returns the cheapest options
      *
-     * @param  rates This is the array of rates returned from the API.
+     * @param rates This is the array of rates returned from the API.
      */
     public function getCheapestOptions($rates)
     {
@@ -434,7 +438,7 @@ class PriorityCompileResults extends Priority
      * It takes an array of arrays, flattens it, sorts it, takes the first two elements, averages them,
      * and returns the average
      *
-     * @param  rates This is the array of rates returned from the API.
+     * @param rates This is the array of rates returned from the API.
      */
     public function getAverage($rates)
     {
@@ -489,13 +493,13 @@ class PriorityCompileResults extends Priority
     /**
      * It takes in a bunch of parameters and returns an array with a bunch of keys and values
      *
-     * @param  label The label of the service
-     * @param  transit The number of days it will take to deliver the package.
-     * @param  price the price of the shipping rate
-     * @param  scac The carrier's SCAC code
-     * @param  locId The location ID of the warehouse
-     * @param  originAndItems
-     * @param  rateType normal, liftgate
+     * @param label The label of the service
+     * @param transit The number of days it will take to deliver the package.
+     * @param price the price of the shipping rate
+     * @param scac The carrier's SCAC code
+     * @param locId The location ID of the warehouse
+     * @param originAndItems
+     * @param rateType normal, liftgate
      *
      * @return An array of data.
      */
@@ -505,13 +509,13 @@ class PriorityCompileResults extends Priority
         if ($rateType == 'normal') {
             $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
             $serviceArr[$rateType]['service_name'] = $this->isAutoResidential ?
-                $serviceArr[$rateType]['service_name'].$suffix :
+                $serviceArr[$rateType]['service_name'] . $suffix :
                 $serviceArr[$rateType]['service_name'];
 
             $serviceArr[$rateType]['accessorials'] = $this->getAccessorials();
             $serviceArr[$rateType]['description'] = $this->isAutoResidential ? ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
         } elseif ($rateType == 'liftgate') {
-            $serviceArr[$rateType]['service_name'] = $this->isAutoResidential ? $serviceArr[$rateType]['service_name'].' (R|L)' : $serviceArr[$rateType]['service_name'].' (L)';
+            $serviceArr[$rateType]['service_name'] = $this->isAutoResidential ? $serviceArr[$rateType]['service_name'] . ' (R|L)' : $serviceArr[$rateType]['service_name'] . ' (L)';
             $serviceArr[$rateType]['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
             $serviceArr[$rateType]['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
         }
@@ -531,8 +535,8 @@ class PriorityCompileResults extends Priority
     /**
      * It takes an array of arrays, and returns the array with the lowest value in the 'total_price' key
      *
-     * @param  locId The location ID of the location that the shipment is being sent from.
-     * @param  shipmentRates
+     * @param locId The location ID of the location that the shipment is being sent from.
+     * @param shipmentRates
      */
     public function setCheapestForMultiShipment($locId, $shipmentRates)
     {
@@ -548,14 +552,14 @@ class PriorityCompileResults extends Priority
     /**
      * It takes an array of quotes, and returns the sum of multihsipment rates
      *
-     * @param  groups array of compiled quotes
+     * @param groups array of compiled quotes
      */
     public function sumServiceRatesForMultiSHip($groups)
     {
         $normalArr = array_column($this->cheapestRateFromShipment, 'normal');
         $normalOrderWidgetDet = call_user_func_array('array_merge', array_column($normalArr, 'order_widget_details'));
         $normalSum = collect($normalArr)->sum('total_price');
-        $multiLabel = Constant::MULTI_IDENTIFIER.Constant::LTL_MULTI_LABEL;
+        $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
 
         if ($this->lfgAsOptionEnable) {
             $liftgateArr = array_column($this->cheapestRateFromShipment, 'liftgate');
@@ -574,7 +578,7 @@ class PriorityCompileResults extends Priority
             $multiResp['normal']['description'] = '';
             $multiResp['normal']['accessorials'] = [];
         } else {
-            $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'].$suffix : $multiResp['normal']['service_name'];
+            $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'] . $suffix : $multiResp['normal']['service_name'];
             $multiResp['normal']['description'] = $this->isAutoResidential ? ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
             $multiResp['normal']['accessorials'] = $this->getAccessorials();
 
@@ -584,7 +588,7 @@ class PriorityCompileResults extends Priority
 
         if ((isset($liftgateSum) && $liftgateSum > 0) && $this->lfgAsOptionEnable) {
             $multiResp['liftgate'] = $this->getServiceArray3pl($multiLabel, '', $liftgateSum, '', $this->currency);
-            $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'].' (R | L)' : $multiResp['liftgate']['service_name'].' (L)';
+            $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'] . ' (R | L)' : $multiResp['liftgate']['service_name'] . ' (L)';
 
             $multiResp['liftgate']['description'] = $this->isAutoResidential ? 'with residential and liftgate delivery' : 'with liftgate delivery';
             $multiResp['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
@@ -597,7 +601,7 @@ class PriorityCompileResults extends Priority
     /**
      * It takes an array of carrier quotes and returns a single shipment array.
      *
-     * @param  rates The rates returned from the carrier.
+     * @param rates The rates returned from the carrier.
      */
     public function singleShipmentRates($rates)
     {
@@ -623,7 +627,7 @@ class PriorityCompileResults extends Priority
     /**
      * It takes an array of carriers, and returns an array of grouped carriers by the id
      *
-     * @param  arr The carriers array to be processed
+     * @param arr The carriers array to be processed
      */
     public static function groupedCarrierArr($arr)
     {
