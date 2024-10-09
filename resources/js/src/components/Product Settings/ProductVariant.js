@@ -94,8 +94,9 @@ function VariantComponent({
                                     </div>
                                 )}
 
-                                <BlockStack inlineAlign="end" align="end">
+                                <BlockStack blockAlign="end" align="end">
                                     <Fragment>
+
                                         <FormLayout.Group>
                                             <Checkbox
                                                 label="Quote as a parcel shipment"

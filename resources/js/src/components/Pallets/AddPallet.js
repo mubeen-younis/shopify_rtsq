@@ -175,8 +175,8 @@ const AddPallet = ({ boxState, setBoxState, errors, setErrors }) => {
                 dispatch(
                     dispatchAlert(
                         true,
-                        "Fill out the required fields.",
-                        "error"
+                        // "Fill out the required fields.",
+                        // "error"
                     )
                 );
                 return true;
