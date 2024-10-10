@@ -82,24 +82,28 @@ const LocationFormShopify = (props) => {
                                             id="zip_code"
                                             value={locationDetail?.zip_code}
                                             readOnly={true}
+                                            requiredIndicator
                                         />
 
                                         <TextField
                                             label="City"
                                             value={locationDetail?.city}
                                             readOnly={true}
+                                            requiredIndicator
                                         />
 
                                         <TextField
                                             label="State"
                                             value={locationDetail?.state}
                                             readOnly={true}
+                                            requiredIndicator
                                         />
                                         <TextField
                                             label="Country"
                                             maxLength={2}
                                             value={locationDetail.country}
                                             readOnly={true}
+                                            requiredIndicator
                                         />
                                     </FormLayout>
                                 </Layout.AnnotatedSection>

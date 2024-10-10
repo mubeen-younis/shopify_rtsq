@@ -563,6 +563,8 @@ const Locations = () => {
                 setLocationDetail={setLocationDetail}
                 handleChange={handleChange}
                 handleSubmit={handleSubmit}
+                validationErrors={errors}
+
             />
 
             <LocationModals />
