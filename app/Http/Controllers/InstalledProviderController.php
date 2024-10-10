@@ -18,7 +18,6 @@ class InstalledProviderController extends Controller
     public function getStoreInstalledProviders(Request $request)
     {
         return response()->json(InstalledProviders::getStoreInstalledProviders($request->store_url));
-        // return [];
     }
 
     /**
