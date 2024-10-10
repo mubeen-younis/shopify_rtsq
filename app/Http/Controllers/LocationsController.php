@@ -307,7 +307,7 @@ class LocationsController extends Controller
                 'country', 'address', 'apartment', 'store_id', 'store_url', 'location_type']);
             $location->additionals = jsonEncode($additionals);
             $location->save();
-            return arrayOfResponse(false, 'Successfully ' . $method . ' ' . $callBy . ' Address', ['location_id' => $location->uuid]);
+            return arrayOfResponse(false, 'Successfully ' . $method . ' ' . $callBy . ' Address', ['location_id' => $location->uuid, 'nickname' => $nickname]);
         } catch (\Exception $exception) {
             return arrayOfResponse(true, $exception->getMessage());
         }

@@ -358,19 +358,6 @@ const Locations = () => {
 
             //Not Validatig city state zip if it is a shopify location
             if (!submitShopifyLocation) {
-                // if (
-                //     !zip_code?.length ||
-                //     !ld_city?.length ||
-                //     !state?.length ||
-                //     !country?.length
-                // ) {
-                //     dispatchErrors(
-                //         true,
-                //         "Postal Code, city, state and country are required fields.",
-                //         "error"
-                //     );
-                //     return;
-                // }
                 if (!zip_code?.length) {
                     validationErrors.zip_code =
                         "Postal code is required field.";
@@ -564,7 +551,6 @@ const Locations = () => {
                 handleChange={handleChange}
                 handleSubmit={handleSubmit}
                 validationErrors={errors}
-
             />
 
             <LocationModals />

@@ -100,6 +100,8 @@ export const saveLocation =
                     type: "SAVE_LOCATION",
                     payload: {
                         ...location_detail,
+                        nickname:
+                            data?.data?.nickname || location_detail?.nickname,
                         id: data?.data?.location_id,
                         uuid: data?.data?.location_id,
                     },
