@@ -33,7 +33,6 @@ class WebhookController extends Controller
         try {
             $appName = $this->requestParams['shipping_lines'][0]['source'] ?? null;
             if ($this->requestParams['webhook_topic'] == "orders_create" &&
-                !empty($appName) &&
                 Str::contains(Str::lower($appName), "real time shipping")) {
                 $notes = '';
                 $orderWidgetDataDb = $this->getOrderWidgetDataDb();
