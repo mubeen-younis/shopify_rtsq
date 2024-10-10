@@ -124,7 +124,7 @@ const BoxPackaging = () => {
 
             if (pd.unpacked) {
                 let unpackedMarkup = (
-                    <InlineStack>
+                    <InlineStack gap={400}>
                         {pd.unpacked.map((ui) => (
                             <BlockStack gap={400}>
                                 <p>
@@ -158,7 +158,7 @@ const BoxPackaging = () => {
 
             if (pd.weight_based) {
                 let weightBasedMarkup = (
-                    <InlineStack>
+                    <InlineStack gap={400}>
                         {pd.weight_based.map((ui) => (
                             <BlockStack gap={400}>
                                 <p>{ui.bin_data.weight}</p>
@@ -309,7 +309,7 @@ const BoxPackaging = () => {
 
             if (pd.weight_based) {
                 let weightBasedMarkup = (
-                    <InlineStack>
+                    <InlineStack gap={400}>
                         {pd.weight_based.map((ui) => (
                             <BlockStack gap={400}>
                                 <p>{ui.pallet_data.weight}</p>
