@@ -112,7 +112,7 @@ class PlansController extends Controller
         $shopifyResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
             $request['request'], $request['headers'], $request['method'], false);
         $decodedResp = jsonDecode($shopifyResp['response'], true);
-        
+
         if (isset($decodedResp['recurring_application_charge']['id'])) {
             $storeId = Store::getStoreIdFromShop($shop);
             $billingId = $this->addOrUpdateBilling($decodedResp['recurring_application_charge'], $storeId, $planId);
@@ -179,6 +179,8 @@ class PlansController extends Controller
                 Log::info('Exception on updating hubspot ' . jsonEncode(getExceptionLogArr($exception)));
             }
 
+            //Checking if it was a test charge then adding entity into development stores
+            $this->checkIfTestCharge($decodedResp['recurring_application_charge'], $shop);
             /*
              * Checking IF Exists Store IN Trial Table
             *If Not Exists then Adding Store Entry To Trial Tables
