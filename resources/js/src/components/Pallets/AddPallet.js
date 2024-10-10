@@ -91,15 +91,10 @@ const AddPallet = ({ boxState, setBoxState, errors, setErrors }) => {
                     if (f !== "fee") {
                         if (f === "Name") f = "Nickname";
                         if (f === "Box weight") f = "Pallet weight";
+                        if (f === "Height") f = "Pallet height";
 
                         msg = f + " is required.";
-                        validationErrors[str] = `${f} is required.`;
-                        // dispatch(dispatchAlert(true, msg, "error"));
-
-                        // setTimeout(() => {
-                        //     dispatch(dispatchAlert(false, msg, "error"));
-                        // }, 2000);
-                        // return true;
+                        validationErrors[str] = msg;
                     }
                 } else if (
                     boxState[str] &&
@@ -107,14 +102,9 @@ const AddPallet = ({ boxState, setBoxState, errors, setErrors }) => {
                     boxState[str] <= 0
                 ) {
                     if (f === "Box weight") f = "Pallet weight";
+                    if (f === "Height") f = "Pallet height";
                     msg = f + " must be greater than 0.";
                     validationErrors[str] = msg;
-                    // dispatch(dispatchAlert(true, msg, "error"));
-
-                    // setTimeout(() => {
-                    //     dispatch(dispatchAlert(false, msg, "error"));
-                    // }, 2000);
-                    // return true;
                 }
             }
 
@@ -124,24 +114,6 @@ const AddPallet = ({ boxState, setBoxState, errors, setErrors }) => {
             ) {
                 validationErrors["max_height"] =
                     "Max height must be greater than pallet height.";
-                // dispatch(
-                //     dispatchAlert(
-                //         true,
-                //         "Max height must be greater than pallet height.",
-                //         "error"
-                //     )
-                // );
-
-                // setTimeout(() => {
-                //     dispatch(
-                //         dispatchAlert(
-                //             false,
-                //             "Max height must be greater than pallet height.",
-                //             "error"
-                //         )
-                //     );
-                // }, 2000);
-                // return true;
             }
 
             if (
@@ -150,31 +122,13 @@ const AddPallet = ({ boxState, setBoxState, errors, setErrors }) => {
             ) {
                 validationErrors["max_weight"] =
                     "Max weight must be greater than pallet weight.";
-                // dispatch(
-                //     dispatchAlert(
-                //         true,
-                //         "Max weight must be greater than pallet weight.",
-                //         "error"
-                //     )
-                // );
-
-                // setTimeout(() => {
-                //     dispatch(
-                //         dispatchAlert(
-                //             false,
-                //             "Max weight must be greater than pallet weight.",
-                //             "error"
-                //         )
-                //     );
-                // }, 2000);
-                // return true;
             }
             //Returning true in case form fields are not validated
             if (Object.keys(validationErrors).length > 0) {
                 setErrors(validationErrors);
                 dispatch(
                     dispatchAlert(
-                        true,
+                        true
                         // "Fill out the required fields.",
                         // "error"
                     )
