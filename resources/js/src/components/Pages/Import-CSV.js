@@ -163,12 +163,8 @@ function ImportCsv() {
         for (const f of fields) {
             if (f.key === "variant_id" && !f.value) {
                 errors.variant_id = "Variant ID is required.";
-                // showErrors("Variant Id is required.");
-                // return;
             } else if (f.key === "source_product_id" && !f.value) {
                 errors.source_product_id = "Product ID is required.";
-                //showErrors("Product Id is required.");
-                //return;
             }
         }
 
@@ -199,7 +195,6 @@ function ImportCsv() {
                     : null
             }
         >
-            {/* <ModalWrapper title="Email for CSV file" type="EMAIL_MODAL"> */}
             <AppBridgeSaveBarComponent
                 handleSubmit={checkMappingsValidations}
                 initialFormState={initialCSVfieldSettingsRef.current}
@@ -211,7 +206,6 @@ function ImportCsv() {
             <ModalComponent
                 title="Email for CSV file"
                 className="custom-modal-height"
-                // large={true}
                 type="EMAIL_MODAL"
                 onClose={() => dispatch(toggleModalDisplay(false, ""))}
             >
@@ -249,13 +243,10 @@ function ImportCsv() {
                                     />
                                 </InlineStack>
                             </Form>
-                            {/* </InlineStack> */}
                         </InlineStack>
                     </div>
                 </Modal.Section>
             </ModalComponent>
-
-            {/* </ModalWrapper> */}
 
             {csv_data ? (
                 <Card>

@@ -9,7 +9,7 @@ import {
     Form,
     Spinner,
 } from "@shopify/polaris";
-import { dispatchAlert, toggleModalDisplay } from "../../Actions/Locations";
+import { toggleModalDisplay } from "../../Actions/Locations";
 import {
     addBoxSize,
     deleteBoxSize,
@@ -17,10 +17,9 @@ import {
 } from "../../Actions/BoxSizing";
 import ModalWrapper from "../../utils/ModalComponent";
 import STATES from "../../Constants/states";
-import PageSkeleton from "../PageSkeleton";
+
 import { nonNegaiveValue } from "../../utils/helper";
 import { INTEGER_LENGTH_REGEX } from "../../Constants/constants";
-import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
 
 const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
     const { modal, alertMessageType, shopOrigin } = useSelector(

@@ -403,8 +403,6 @@ function InstorePickupAndLocalDeliverySettings({
                 </FormLayout>
             </Layout.AnnotatedSection>
         </>
-        //     </Modal.Section>
-        // </ModalComponent>
     );
 }
 

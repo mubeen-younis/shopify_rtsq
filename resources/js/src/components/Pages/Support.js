@@ -13,8 +13,7 @@ import {
 } from "@shopify/polaris";
 import axios from "../../index";
 import { dispatchAlert } from "../../Actions/Locations";
-import { Redirect } from "@shopify/app-bridge/actions";
-import { useAppBridge } from "@shopify/app-bridge-react";
+
 import { appBridgeRedirect } from "../../utils/appBridge";
 
 const initialState = {
@@ -75,7 +74,7 @@ function Support() {
                         title="Help center"
                         primaryAction={{
                             content: "Go to help center",
-                            //url: "https://support.eniture.com/",
+
                             external: true,
                             onAction: () => {
                                 redirectWithAppBridge(
@@ -175,7 +174,6 @@ function Support() {
                         <Card>
                             <Button
                                 fullWidth
-                                //url="https://eniture.com/eniture-technology-terms-of-use/"
                                 onClick={() => {
                                     redirectWithAppBridge(
                                         "https://eniture.com/eniture-technology-terms-of-use/"

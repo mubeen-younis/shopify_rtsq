@@ -16,8 +16,6 @@ import {
 } from "@shopify/polaris";
 import { dispatchAlert } from "../../Actions/Locations";
 import { getStoreOwnerInfo, syncProducts } from "../../Actions/Actions";
-import PageSkeleton from "../../components/PageSkeleton";
-import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
 
 const SyncProducts = () => {
     const [notificationEmail, setNotificationEmail] = useState(""),
@@ -74,13 +72,6 @@ const SyncProducts = () => {
                                 <label htmlFor="fdo_input">
                                     Notification email address
                                 </label>
-
-                                {/* <TextField
-                                    label="Notification email address"
-                                    value={value}
-                                    onChange={handleChange}
-                                    autoComplete="off"
-                                /> */}
                             </InlineStack>
 
                             <InlineStack>
@@ -115,41 +106,23 @@ const SyncProducts = () => {
             </Card>
         </Page>
     ) : (
-
         <SkeletonPage>
-        <Layout>
-            <Layout.Section>
-            <BlockStack gap={400}>
-                <Card>
-                    <BlockStack gap={300}>
-                        <SkeletonBodyText lines={5} />
+            <Layout>
+                <Layout.Section>
+                    <BlockStack gap={400}>
+                        <Card>
+                            <BlockStack gap={300}>
+                                <SkeletonBodyText lines={5} />
 
-                        <BlockStack gap={300}>
-
+                                <BlockStack gap={300}>
                                     <SkeletonDisplayText />
-
-
-
-
-
-
-
-
-
-                        </BlockStack>
+                                </BlockStack>
+                            </BlockStack>
+                        </Card>
                     </BlockStack>
-                </Card>
-
-                </BlockStack>
-
-            </Layout.Section>
-        </Layout>
-    </SkeletonPage>
-
-
-        // <PageSkeleton>
-        //     <AppBridgeLoaderComponent />
-        // </PageSkeleton>
+                </Layout.Section>
+            </Layout>
+        </SkeletonPage>
     );
 };
 

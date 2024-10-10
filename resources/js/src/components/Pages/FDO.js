@@ -11,18 +11,15 @@ import {
     Modal,
     BlockStack,
     SkeletonPage,
-    Layout,
     SkeletonBodyText,
-    TextContainer,
     SkeletonDisplayText,
 } from "@shopify/polaris";
 import "./pages.css";
 import { dispatchAlert, toggleModalDisplay } from "../../Actions/Locations";
 import { connectFdo } from "../../Actions/Actions";
-import PageSkeleton from "../../components/PageSkeleton";
+
 import ModalWrapper from "./../../utils/ModalComponent";
 import instance from "../../index";
-import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
 
 const FDO = () => {
     const [fdoConnectivityState, setFdoConnectivityState] = useState(null),
@@ -289,33 +286,20 @@ const FDO = () => {
         </Page>
     ) : (
         <SkeletonPage>
+            <Card subdued>
+                <BlockStack gap={200}>
+                    <SkeletonBodyText lines={2} />
 
+                    <SkeletonBodyText lines={2} />
 
+                    <SkeletonDisplayText size="small" />
 
-          <Card subdued>
+                    <SkeletonBodyText lines={2} />
 
-
-<BlockStack gap={200}>
-                <SkeletonBodyText lines={2} />
-
-
-
-              <SkeletonBodyText lines={2} />
-
-
-            <SkeletonDisplayText size="small" />
-
-            <SkeletonBodyText lines={2} />
-
-
-
-              <SkeletonBodyText lines={5} />
-              </BlockStack>
-
-          </Card>
-
-
-      </SkeletonPage>
+                    <SkeletonBodyText lines={5} />
+                </BlockStack>
+            </Card>
+        </SkeletonPage>
     );
 };
 

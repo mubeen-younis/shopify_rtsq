@@ -1,5 +1,4 @@
 import axios from "../index";
-// import { boxSizes } from 'Dummy Data/data'
 import { dispatchAlert, toggleModalDisplay } from "./Locations";
 import { appBridgeRedirect } from "../utils/appBridge";
 

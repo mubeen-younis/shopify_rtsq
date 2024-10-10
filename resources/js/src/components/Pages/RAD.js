@@ -79,20 +79,8 @@ const RAD = () => {
         dispatch(saveRADSettings(shopOrigin, settingsState));
     }, [dispatch, settingsState, shopOrigin]);
 
-    // const handleDiscard = () => {
-    //     setSettingsState(initialRadSettingsRef.current);
-    // };
-
     return radSettings ? (
         <Page title="Address Type Settings">
-            {/* <SaveBar open={!isButtonDisabled} id="my-save-bar">
-                <button
-                    variant="primary"
-                    onClick={handleSubmit}
-                    loading={alertMessageType === "loading" ? "" : false}
-                ></button>
-                <button onClick={handleDiscard}></button>
-            </SaveBar> */}
             <AppBridgeSaveBarComponent
                 handleSubmit={handleSubmit}
                 initialFormState={initialRadSettingsRef.current}

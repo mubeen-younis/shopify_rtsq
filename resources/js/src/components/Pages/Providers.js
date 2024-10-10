@@ -173,7 +173,6 @@ function Providers() {
         actions: (
             <InlineStack gap="400" align="end">
                 {carrierSlugsValues.includes(provider.slug) && (
-                    // <div className="setting_btn">
                     <Button
                         variant="plain"
                         size="large"
@@ -204,10 +203,8 @@ function Providers() {
                     >
                         Carriers
                     </Button>
-
-                    // </div>
                 )}
-                {/* <div className="setting_btn"> */}
+
                 <Button
                     variant="plain"
                     size="large"
@@ -240,9 +237,6 @@ function Providers() {
                     Quote settings
                 </Button>
 
-                {/* </div> */}
-                {/* <div className="setting_btn"> */}
-
                 <Button
                     variant="plain"
                     size="slim"
@@ -271,36 +265,32 @@ function Providers() {
                     Connection settings
                 </Button>
 
-                {/* </div> */}
+                <div style={{ width: "100px" }}>
+                    <Button
+                        variant="primary"
+                        tone={provider.status === 1 ? "critical" : "success"}
+                        key={provider.uuid}
+                        id={provider.uuid}
+                        size="slim"
+                        onClick={() => {
+                            setLoaderId(provider.uuid);
 
-                {/* <InlineStack> */}
-                <div style={{width:"100px"}}>
-                <Button
-                    variant="primary"
-                    tone={provider.status === 1 ? "critical" : "success"}
-                    key={provider.uuid}
-                    id={provider.uuid}
-                    size="slim"
-                    onClick={() => {
-                        setLoaderId(provider.uuid);
-
-                        dispatch(
-                            updateInstalledProviderStatus(
-                                provider.uuid,
-                                provider.status === 0 ? 1 : 0,
-                                shopOrigin
-                            )
-                        );
-                    }}
-                    loading={
-                        alertMessageType === "loading" &&
-                        loaderId === provider.uuid
-                    }
-                >
-                    {provider.status === 1 ? "Deactivate" : "Activate"}
-                </Button>
+                            dispatch(
+                                updateInstalledProviderStatus(
+                                    provider.uuid,
+                                    provider.status === 0 ? 1 : 0,
+                                    shopOrigin
+                                )
+                            );
+                        }}
+                        loading={
+                            alertMessageType === "loading" &&
+                            loaderId === provider.uuid
+                        }
+                    >
+                        {provider.status === 1 ? "Deactivate" : "Activate"}
+                    </Button>
                 </div>
-                {/* </InlineStack> */}
             </InlineStack>
         ),
     }));
@@ -385,12 +375,6 @@ function Providers() {
             <Card>
                 {selectedInstalledProviders?.length === 0 ? (
                     <BlockStack inlineAlign="center" align="center" gap={400}>
-                        {/* <Text variant="headingLg" as="h5">
-                            No installed providers found.
-                        </Text>
-                        <Text variant="bodyMd">
-                            Add one from the list of available providers below.
-                        </Text> */}
                         <div style={{ height: "310px" }}>
                             <EmptyState
                                 heading="No providers installed"

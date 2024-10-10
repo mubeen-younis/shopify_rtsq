@@ -12,9 +12,7 @@ const UserGuide = () => {
                     publisher's website. To view it click{" "}
                     <span
                         className="link-like"
-                        //target={"_blank"}
                         rel="noreferrer"
-                        //href="https://eniture.com/shopify-real-time-shipping-quotes-2/"
                         href="javascript:void(0)"
                         onClick={() =>
                             appBridgeRedirect(

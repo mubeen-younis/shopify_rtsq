@@ -2,17 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
     FormLayout,
-    Loading,
     Page,
     Select,
     Layout,
     SkeletonBodyText,
-    SkeletonText,
     SkeletonPage,
     Card,
     BlockStack,
-    SkeletonDisplayText,
-    TextContainer,
 } from "@shopify/polaris";
 import {
     getLocations,

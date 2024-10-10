@@ -11,14 +11,12 @@ import {
 } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "../../Actions/Locations";
 import ModalWrapper from "../../utils/ModalComponent";
-import PageSkeleton from "../../components/PageSkeleton";
 import {
     addPallet,
     addProductPallet,
     deletePallet,
 } from "../../Actions/PalletsAction";
 import { nonNegaiveValue } from "../../utils/helper";
-import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
 
 const AddPallet = ({ boxState, setBoxState, errors, setErrors }) => {
     const { modal, alertMessageType, shopOrigin } = useSelector(
@@ -41,32 +39,6 @@ const AddPallet = ({ boxState, setBoxState, errors, setErrors }) => {
         },
         [setBoxState]
     );
-
-    // const populateBoxValues = useCallback(
-    //     (value) => {
-    //         const option = palletsType.find((type) => type.id === +value);
-
-    //         if (option) {
-    //             setBoxState((prevState) => ({
-    //                 ...prevState,
-    //                 name: option.box_code === "MDB" ? "" : option.name,
-    //                 length: option.length,
-    //                 width: option.width,
-    //                 height: option.height,
-    //                 max_weight: option.max_weight,
-    //                 box_weight: option.box_weight,
-    //             }));
-    //         } else {
-    //             setBoxState((prevState) => ({
-    //                 ...STATES.boxSizesBoxes,
-    //                 ...prevState,
-    //                 fee: prevState.fee,
-    //                 available: prevState.available,
-    //             }));
-    //         }
-    //     },
-    //     [palletsType, setBoxState]
-    // );
 
     const validateFields = useCallback(
         (fields = [], type = "") => {

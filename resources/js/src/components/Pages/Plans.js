@@ -32,7 +32,6 @@ function Plans() {
                     <Text variant="headingMd" as="h6">
                         Select a plan that meets your needs.
                     </Text>
-                    {/* <p>Select a plan that meets your needs.</p> */}
                 </div>
                 {plans.map((plan) => (
                     <div className="col-xl-4 mb-5" key={plan.name}>
@@ -47,7 +46,6 @@ function Plans() {
 
                             <Button
                                 variant="primary"
-                                //tone="success"
                                 fullWidth
                                 onClick={() => {
                                     setLoaderId(plan.id);
