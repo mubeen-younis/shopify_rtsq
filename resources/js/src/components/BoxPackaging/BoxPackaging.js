@@ -132,6 +132,7 @@ const BoxPackaging = () => {
                                     {ui.bin_data.h}
                                 </p>
                                 <img
+                                    style={{ width: "90px", height: "70px" }}
                                     src={ui.image_complete}
                                     alt="Box Packging"
                                 />
@@ -162,6 +163,7 @@ const BoxPackaging = () => {
                             <BlockStack gap={400}>
                                 <p>{ui.bin_data.weight}</p>
                                 <img
+                                    style={{ width: "90px", height: "70px" }}
                                     src={ui?.image_complete}
                                     alt="Box Packging"
                                 />
@@ -312,6 +314,7 @@ const BoxPackaging = () => {
                             <BlockStack gap={400}>
                                 <p>{ui.pallet_data.weight}</p>
                                 <img
+                                    style={{ width: "90px", height: "70px" }}
                                     src={ui.image_complete}
                                     alt="Box Packging"
                                 />
