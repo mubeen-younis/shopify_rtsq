@@ -126,7 +126,7 @@ const BoxPackaging = () => {
                 let unpackedMarkup = (
                     <InlineStack>
                         {pd.unpacked.map((ui) => (
-                            <InlineStack>
+                            <BlockStack gap={400}>
                                 <p>
                                     {ui.bin_data.d} x {ui.bin_data.w} x{" "}
                                     {ui.bin_data.h}
@@ -135,7 +135,7 @@ const BoxPackaging = () => {
                                     src={ui.image_complete}
                                     alt="Box Packging"
                                 />
-                            </InlineStack>
+                            </BlockStack>
                         ))}
                         <br />
                         <br />
@@ -159,13 +159,13 @@ const BoxPackaging = () => {
                 let weightBasedMarkup = (
                     <InlineStack>
                         {pd.weight_based.map((ui) => (
-                            <InlineStack>
+                            <BlockStack gap={400}>
                                 <p>{ui.bin_data.weight}</p>
                                 <img
-                                    src={ui.image_complete}
+                                    src={ui?.image_complete}
                                     alt="Box Packging"
                                 />
-                            </InlineStack>
+                            </BlockStack>
                         ))}
                         <br />
                         <br />
@@ -309,13 +309,13 @@ const BoxPackaging = () => {
                 let weightBasedMarkup = (
                     <InlineStack>
                         {pd.weight_based.map((ui) => (
-                            <InlineStack>
+                            <BlockStack gap={400}>
                                 <p>{ui.pallet_data.weight}</p>
                                 <img
                                     src={ui.image_complete}
                                     alt="Box Packging"
                                 />
-                            </InlineStack>
+                            </BlockStack>
                         ))}
                         <br />
                         <br />
@@ -337,6 +337,7 @@ const BoxPackaging = () => {
 
         return markup;
     }, [palletPackedMarkup, state?.pallet_packaging_data]);
+
     const redirectBack = () => {
         Redirect.create(
             createApp({
