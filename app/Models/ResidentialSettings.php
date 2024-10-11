@@ -47,7 +47,7 @@ class ResidentialSettings extends Model
         $residentialAddress = false;
         if ($residentialSettings['residential_delivery_auto_detect']) {
             //    Check if auto-detect residential is on
-            $residentialAddress = self::checkAddressStatusFromSmarty($residentialSettings, $destination);
+            $residentialAddress = self::checkAddressStatusFromSmarty($residentialSettings, $destination, $shop);
 
         }
 
@@ -65,7 +65,7 @@ class ResidentialSettings extends Model
      *
      * @return bool|int
      */
-    public static function checkAddressStatusFromSmarty($residentialSettings, $destination)
+    public static function checkAddressStatusFromSmarty($residentialSettings, $destination, $shop = null)
     {
         $arrangedAddress = '';
         $isAddressResidential = false;
@@ -73,7 +73,7 @@ class ResidentialSettings extends Model
         $smartStreetObj = new CheckAddress();
 
         if ((isset($residentialSettings['always_quote_residential_delivery']) && $residentialSettings['always_quote_residential_delivery'] == 1) || (isset($residentialSettings['residential_delivery_auto_detect']) && $residentialSettings['residential_delivery_auto_detect'] == 1)) {
-            $arrangedAddress = $smartStreetObj->setAddress($destination->address1, $destination->city, $destination->province, $destination->postal_code,$destination->address2 ?? "");
+            $arrangedAddress = $smartStreetObj->setAddress($destination->address1, $destination->city, $destination->province, $destination->postal_code, $destination->address2 ?? "");
             //Return '' if found any error
             if ($arrangedAddress != '') {
                 $smartyAddressCacheType = SmartyAddressCache::getArrangedAddressType($arrangedAddress);

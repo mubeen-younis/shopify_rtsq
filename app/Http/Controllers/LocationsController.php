@@ -7,6 +7,7 @@ use App\Constants\Endpoints;
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
 use App\Jobs\TestJob;
+use App\Models\AddressDetailFromZipCache;
 use App\Models\Locations;
 use App\Models\LocationSetting;
 use App\Models\PackagingCache;
@@ -426,27 +427,42 @@ class LocationsController extends Controller
     public function getLocationFromZip(Request $request)
     {
         $zipCode = $request->zip_code;
+        $storeID = $request->store_id;
+        $storeURL = $request->store_url;
+
         if (empty($zipCode)) {
             return responseContent(arrayOfResponse(true, 'No valid zip Code provided'));
         }
 
+        $getAddressFromZip = AddressDetailFromZipCache::getAddressDetailFromZip($zipCode);
+        if (!blank($getAddressFromZip)) {
+            return responseContent(arrayOfResponse(false, '', ['postal_code' => $getAddressFromZip['postal_code'],
+                'city' => jsonDecode($getAddressFromZip['city'], true),
+                'state' => $getAddressFromZip['state_code'],
+                'country' => $getAddressFromZip['country']]));
+        }
+
+
         $apiKey = Constant::GOOGLE_LOCATION_API_KEY;
-        $url = Endpoints::locationFromZip() . "?address=" . urlencode($zipCode) . "&key=" . $apiKey;
+        $url = Endpoints::locationFromZip() . "&address=" . urlencode($zipCode) . "&key=" . $apiKey . "&shopName=" . $storeURL;
+
         $zipcodeDetail = $this->curlRequest->enSingleCurlRequest($url, [], [], 'GET', false);
-        /*  if ($zipcodeDetail['info']['http_code'] != 200) {
-              return responseContent(arrayOfResponse(true, 'Unable to connect to server'));
-          }*/
 
         $mapResult = jsonDecode($zipcodeDetail['response'], true);
 
-        if (isset($mapResult['error_message']) || $mapResult['status'] != 'OK') {
-            return responseContent(arrayOfResponse(true, isset($mapResult['error_message']) ? $mapResult['error_message'] : " Zero Results"));
+        if (isset($mapResult['error']) && $mapResult['error']) {
+            return responseContent(arrayOfResponse(true, $mapResult['error_message'] ?? "Zero Results"));
         }
+
         $city = [];
         $state = "";
         $country = "";
-        if (count($mapResult['results']) > 0) {
+
+        if (isset($mapResult['results']) && count($mapResult['results']) > 0) {
+
             $arrComponents = $mapResult['results'][0]['address_components'] ?? [];
+
+            //Getting Cities related to the zip
             if (isset($mapResult['results'][0]['postcode_localities'])) {
                 foreach ($mapResult['results'][0]['postcode_localities'] as $index => $component) {
                     $city[] = $component;
@@ -459,9 +475,10 @@ class LocationsController extends Controller
                     }
                 }
             }
+
+            //Getting State and Country
             if ($arrComponents) {
-                $country = '';
-                $state = '';
+
                 foreach ($arrComponents as $index => $stateApp) {
                     $type = $stateApp['types'][0];
                     if ($state == "" && ($type == "administrative_area_level_1")) {
@@ -471,8 +488,14 @@ class LocationsController extends Controller
                         $country = trim($stateApp['short_name']);
                     }
                 }
+
             }
-            return responseContent(arrayOfResponse(false, '', ['postal_code' => $zipCode, 'city' => $city, 'state' => $state, 'country' => $country]));
+
+            $detail = ['postal_code' => $zipCode, 'city' => $city, 'state' => $state, 'country' => $country];
+            //Caching Address detail in DB
+            AddressDetailFromZipCache::saveAddressDetail($detail, $storeID);
+
+            return responseContent(arrayOfResponse(false, '', $detail));
         } else {
             return responseContent(arrayOfResponse(true, 'Something Went Wrong'));
         }

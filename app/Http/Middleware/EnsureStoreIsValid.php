@@ -22,6 +22,7 @@ class EnsureStoreIsValid
             $storeId = Store::getStoreIdFromShop($storeUrl);
             if (!blank($storeId)) {
                 $request['store_id'] = $storeId;
+                $request['store_url'] = $storeUrl;
                 return $next($request);
             } else {
                 return responseContent(arrayOfResponse(true, 'Store Not Found'), 401);

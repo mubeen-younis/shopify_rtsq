@@ -70,6 +70,16 @@ class Constant
     const REPLACE_3D_URL = 'http://images-us-east.api.3dbinpacking.com';
     const REPLACE_WITH_3D_URL = 'https://images.eniture.com';
 
+    const GOOGLE_HITS_LIMIT_PER_DAY = 1000;
+
+    const GOOGLE_HITS_LIMIT_MESSAGE = "Exceeds total hits count per day.";
+
+    const SMARTY_ADDRESS_CACHE = "smarty_address_cache";
+
+    const DISTANCE_LOOKUP_CACHE = "distance_lookup";
+    
+    const ADDRESS_DETAIL_FROM_ZIP = "address_detail_from_zip";
+
     const DAYS_OLD_DATA = 15;
 
 
