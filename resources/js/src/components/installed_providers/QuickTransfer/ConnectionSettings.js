@@ -28,6 +28,8 @@ function ConnectionSettinngs() {
     const [loaderId, setLoaderId] = useState();
     const submitHandler = useSubmit();
 
+    const [errors, setErrors] = useState({});
+
     const dispatch = useDispatch();
     const { connectionSettings, providerRoute, alertMessageType } = useSelector(
         (state) => state.app
@@ -42,25 +44,47 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
+    const isFormValid = (testType)=>{
+        setErrors({});
+
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.quick_transfer_auth_key && testType) {
+            validationErrors.quick_transfer_auth_key = "Authentication key is required.";
+        }
+        if (!settingsState.customer_reference_number && testType) {
+            validationErrors.customer_reference_number = "Customer reference number is required.";
+        }
+
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+
+        }
+        return true;
+    }
+
+
     const handleSubmit = useCallback(
         (testType) => {
+            if (isFormValid(testType)){
             const { settings, error, message } = submitHandler(
                 settingsState,
                 testType
             );
 
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
 
-                setTimeout(() => {
-                    dispatch(dispatchAlert(false, message, "error"));
-                }, 3000);
-                return;
-            }
 
             dispatch(
                 saveProviderConnectionSettings(settings, providerRoute?.route)
             );
+        }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -125,42 +149,66 @@ function ConnectionSettinngs() {
                         <FormLayout>
                             <TextField
                                 value={settingsState?.nickname}
-                                onChange={(value) =>
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
                                     })
-                                }
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
                                 label="Nickname"
                                 type="text"
                                 maxLength={50}
+                                showCharacterCount
                                 requiredIndicator
+                                error={errors?.nickname}
                             />
 
                             <TextField
                                 value={settingsState?.quick_transfer_auth_key}
-                                onChange={(value) =>
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         quick_transfer_auth_key: value,
                                     })
-                                }
+                                    if (errors.quick_transfer_auth_key) {
+                                        setErrors({
+                                            ...errors,
+                                            quick_transfer_auth_key: "",
+                                        });
+                                    }
+                                }}
                                 label="Authentication Key"
                                 maxLength={100}
+                                showCharacterCount
                                 requiredIndicator
+                                error={errors?.quick_transfer_auth_key}
                             />
 
                             <TextField
                                 value={settingsState?.customer_reference_number}
-                                onChange={(value) =>
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         customer_reference_number: value,
                                     })
-                                }
+                                    if (errors.customer_reference_number) {
+                                        setErrors({
+                                            ...errors,
+                                            customer_reference_number: "",
+                                        });
+                                    }
+                                }}
                                 label="Customer Reference Number"
                                 maxLength={100}
+                                showCharacterCount
                                 requiredIndicator
+                                error={errors?.customer_reference_number}
                             />
 
                             {/* <FormLayout.Group>

@@ -45,6 +45,8 @@ function ConnectionSettinngs() {
     const [loaderId, setLoaderId] = useState();
     const [copyAdress, setCopyAdress] = useState(false);
 
+    const [errors, setErrors] = useState({});
+
     const dispatch = useDispatch();
     const { connectionSettings, providerRoute, alertMessageType } = useSelector(
         (state) => state.app
@@ -60,8 +62,76 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
+    const isFormValid = (testType)=>{
+        setErrors({});
+
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.billing_account_number && testType) {
+            validationErrors.billing_account_number = "Billing account number is required.";
+        }
+        if (!settingsState.meter_number && testType) {
+            validationErrors.meter_number = "Meter number is required.";
+        }
+        if (!settingsState.password && testType) {
+            validationErrors.password = "Password is required.";
+        }
+        if (!settingsState.authentication_key && testType) {
+            validationErrors.authentication_key = "Authentication key is required.";
+        }
+        if (!settingsState.shipper_account_number && testType) {
+            validationErrors.shipper_account_number = "Shipper account number is required.";
+        }
+        if (!settingsState.billing_address && testType) {
+            validationErrors.billing_address = "ID is required.";
+        }
+        if (!settingsState.billing_address && testType) {
+            validationErrors.billing_address = "ID is required.";
+        }
+        if (!settingsState.billing_address && testType) {
+            validationErrors.billing_address = "ID is required.";
+        }
+        if (!settingsState.billing_address && testType) {
+            validationErrors.billing_address = "ID is required.";
+        }
+        if (!settingsState.billing_address && testType) {
+            validationErrors.billing_address = "ID is required.";
+        }
+
+        if (!settingsState.physical_address && testType) {
+            validationErrors.physical_address = "ID is required.";
+        }
+        if (!settingsState.physical_address && testType) {
+            validationErrors.physical_address = "ID is required.";
+        }
+        if (!settingsState.physical_address && testType) {
+            validationErrors.physical_address = "ID is required.";
+        }
+        if (!settingsState.physical_address && testType) {
+            validationErrors.physical_address = "ID is required.";
+        }
+        if (!settingsState.physical_address && testType) {
+            validationErrors.physical_address = "ID is required.";
+        }
+
+
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+
+        }
+        return true;
+    }
+
     const handleSubmit = useCallback(
         (testType) => {
+            if (isFormValid(testType)){
             const {
                 nickname,
                 api_type,
@@ -109,18 +179,19 @@ function ConnectionSettinngs() {
 
             const { settings, error, message } = submitHandler(data, testType);
 
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
+            // if (error) {
+            //     dispatch(dispatchAlert(true, message, "error"));
 
-                setTimeout(() => {
-                    dispatch(dispatchAlert(false, message, "error"));
-                }, 3000);
-                return;
-            }
+            //     setTimeout(() => {
+            //         dispatch(dispatchAlert(false, message, "error"));
+            //     }, 3000);
+            //     return;
+            // }
 
             dispatch(
                 saveProviderConnectionSettings(settings, providerRoute?.route)
             );
+        }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -242,6 +313,7 @@ function ConnectionSettinngs() {
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                error={errors?.nickname}
                             />
 
                             {settingsState?.api_type == "new" ? (
@@ -299,6 +371,7 @@ function ConnectionSettinngs() {
                                                 })
                                             }
                                             maxLength={50}
+                                            error={errors?.billing_account_number}
                                         />
                                     </FormLayout.Group>
                                     <TextField
@@ -313,6 +386,7 @@ function ConnectionSettinngs() {
                                         type="text"
                                         requiredIndicator
                                         maxLength={50}
+                                        error={errors?.meter_number}
                                     />
                                     <FormLayout.Group>
                                         <TextField
@@ -327,6 +401,7 @@ function ConnectionSettinngs() {
                                                 })
                                             }
                                             maxLength={50}
+                                            error={errors?.password}
                                         />
                                         <TextField
                                             label="Authentication key"
@@ -342,6 +417,7 @@ function ConnectionSettinngs() {
                                                 })
                                             }
                                             maxLength={100}
+                                            error={errors?.authentication_key}
                                         />
                                     </FormLayout.Group>
                                 </FormLayout>
@@ -360,6 +436,7 @@ function ConnectionSettinngs() {
                                         })
                                     }
                                     maxLength={50}
+                                    error={errors?.shipper_account_number}
                                 />
                             </FormLayout.Group>
 
@@ -381,6 +458,7 @@ function ConnectionSettinngs() {
                                             },
                                         })
                                     }
+                                    error={errors?.billing_address}
                                 />
 
                                 <div style={{ marginTop: "2em" }}>
@@ -400,6 +478,7 @@ function ConnectionSettinngs() {
                                                 },
                                             })
                                         }
+                                        error={errors?.billing_address}
                                     />
                                 </div>
                             </FormLayout.Group>
@@ -419,6 +498,7 @@ function ConnectionSettinngs() {
                                             },
                                         })
                                     }
+                                    error={errors?.billing_address}
                                 />
 
                                 <TextField
@@ -437,6 +517,7 @@ function ConnectionSettinngs() {
                                             },
                                         })
                                     }
+                                    error={errors?.billing_address}
                                 />
                             </FormLayout.Group>
 
@@ -459,6 +540,7 @@ function ConnectionSettinngs() {
                                             },
                                         })
                                     }
+                                    error={errors?.billing_address}
                                 />
                             </FormLayout.Group>
 
@@ -491,6 +573,7 @@ function ConnectionSettinngs() {
                                             },
                                         })
                                     }
+                                    error={errors?.physical_address}
                                 />
 
                                 <div style={{ marginTop: "2em" }}>
@@ -510,6 +593,7 @@ function ConnectionSettinngs() {
                                                 },
                                             })
                                         }
+                                        error={errors?.physical_address}
                                     />
                                 </div>
                             </FormLayout.Group>
@@ -529,6 +613,7 @@ function ConnectionSettinngs() {
                                             },
                                         })
                                     }
+                                    error={errors?.physical_address}
                                 />
                                 <TextField
                                     label=""
@@ -546,6 +631,7 @@ function ConnectionSettinngs() {
                                             },
                                         })
                                     }
+                                    error={errors?.physical_address}
                                 />
                             </FormLayout.Group>
 
@@ -555,6 +641,7 @@ function ConnectionSettinngs() {
                                     type="text"
                                     minLength={2}
                                     maxLength={2}
+                                    showCharacterCount
                                     placeholder="Country e.g US"
                                     value={
                                         settingsState.physical_address.country
@@ -568,6 +655,7 @@ function ConnectionSettinngs() {
                                             },
                                         })
                                     }
+                                    error={errors?.physical_address}
                                 />
                             </FormLayout.Group>
 
@@ -585,6 +673,7 @@ function ConnectionSettinngs() {
                                         })
                                     }
                                     maxLength={100}
+                                    showCharacterCount
                                 />
                             </FormLayout.Group>
 

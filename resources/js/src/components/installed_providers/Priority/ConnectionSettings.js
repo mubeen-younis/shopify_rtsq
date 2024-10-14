@@ -27,6 +27,8 @@ function ConnectionSettinngs() {
     const [loaderId, setLoaderId] = useState("");
     const submitHandler = useSubmit();
 
+    const [errors, setErrors] = useState({});
+
     const dispatch = useDispatch();
     const { connectionSettings, providerRoute, alertMessageType } = useSelector(
         (state) => state.app
@@ -41,25 +43,38 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
+    const isFormValid = (testType)=>{
+        setErrors({});
+
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.api_key && testType) {
+            validationErrors.api_key = "Api key is required.";
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+
+        }
+        return true;
+    }
+
     const handleSubmit = useCallback(
         (testType) => {
+            if (isFormValid(testType)){
             const { settings, error, message } = submitHandler(
                 settingsState,
                 testType
             );
 
             let errorMsg = "";
-            if (!error) {
-                if (settingsState.nickname.length > 30) {
-                    errorMsg =
-                        "Nickname can not be greater than 30 characters.";
-                }
 
-                if (errorMsg === "" && settingsState.api_key.length > 256) {
-                    errorMsg =
-                        "API key can not br greater than 256 characters.";
-                }
-            }
 
             if (error || errorMsg !== "") {
                 const alertMsg = error ? message : errorMsg;
@@ -82,6 +97,7 @@ function ConnectionSettinngs() {
                     providerRoute?.route
                 )
             );
+        }
         },
         [
             submitHandler,
@@ -149,28 +165,42 @@ function ConnectionSettinngs() {
                         <FormLayout>
                             <TextField
                                 value={settingsState.nickname}
-                                onChange={(value) =>
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
                                     })
-                                }
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                error={errors?.nickname}
                             />
 
                             <TextField
                                 value={settingsState.api_key}
-                                onChange={(value) =>
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         api_key: value,
                                     })
-                                }
+                                    if (errors.api_key) {
+                                        setErrors({
+                                            ...errors,
+                                            api_key: "",
+                                        });
+                                    }
+                                }}
                                 label="API Key"
                                 type="text"
                                 requiredIndicator
+                                error={errors?.api_key}
                             />
 
                             {/* <FormLayout.Group>

@@ -27,6 +27,8 @@ function ConnectionSettinngs() {
     });
     const [loaderId, setLoaderId] = useState();
 
+    const [errors, setErrors] = useState({});
+
     const dispatch = useDispatch();
     const { connectionSettings, providerRoute, alertMessageType } = useSelector(
         (state) => state.app
@@ -42,25 +44,50 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
+    const isFormValid = (testType)=>{
+        setErrors({});
+
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.account_number && testType) {
+            validationErrors.account_number = "Account number is required.";
+        }
+        if (!settingsState.username && testType) {
+            validationErrors.username = "Username is required.";
+        }
+        if (!settingsState.password && testType) {
+            validationErrors.password = "Password is required.";
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+
+        }
+        return true;
+    }
+
     const handleSubmit = useCallback(
         (testType) => {
+
+            if (isFormValid(testType)){
+
             const { settings, error, message } = submitHandler(
                 settingsState,
                 testType
             );
 
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
 
-                setTimeout(() => {
-                    dispatch(dispatchAlert(false, message, "error"));
-                }, 3000);
-                return;
-            }
 
             dispatch(
                 saveProviderConnectionSettings(settings, providerRoute?.route)
             );
+        }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -134,15 +161,22 @@ function ConnectionSettinngs() {
                         <FormLayout>
                             <TextField
                                 value={settingsState.nickname}
-                                onChange={(value) =>
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
                                     })
-                                }
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                error={errors?.nickname}
                             />
 
                             <TextField
@@ -150,13 +184,20 @@ function ConnectionSettinngs() {
                                 type="number"
                                 min={1}
                                 value={settingsState.account_number}
-                                onChange={(value) =>
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         account_number: value,
                                     })
-                                }
+                                    if (errors.account_number) {
+                                        setErrors({
+                                            ...errors,
+                                            account_number: "",
+                                        });
+                                    }
+                                }}
                                 requiredIndicator
+                                error={errors?.account_number}
                             />
 
                             <FormLayout.Group>
@@ -164,26 +205,40 @@ function ConnectionSettinngs() {
                                     label="Username"
                                     type="text"
                                     value={settingsState.username}
-                                    onChange={(value) =>
+                                    onChange={(value) => {
                                         setSettingsState({
                                             ...settingsState,
                                             username: value,
                                         })
-                                    }
+                                        if (errors.username) {
+                                            setErrors({
+                                                ...errors,
+                                                username: "",
+                                            });
+                                        }
+                                    }}
                                     requiredIndicator
+                                    error={errors?.username}
                                 />
 
                                 <TextField
                                     label="Password"
                                     type="password"
                                     value={settingsState.password}
-                                    onChange={(value) =>
+                                    onChange={(value) => {
                                         setSettingsState({
                                             ...settingsState,
                                             password: value,
                                         })
-                                    }
+                                        if (errors.password) {
+                                            setErrors({
+                                                ...errors,
+                                                password: "",
+                                            });
+                                        }
+                                    }}
                                     requiredIndicator
+                                    error={errors?.password}
                                 />
                             </FormLayout.Group>
 

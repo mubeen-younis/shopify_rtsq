@@ -29,6 +29,8 @@ function ConnectionSettinngs() {
     const [loaderId, setLoaderId] = useState();
     const submitHandler = useSubmit();
 
+    const [errors, setErrors] = useState({});
+
     const dispatch = useDispatch();
     const { connectionSettings, providerRoute, alertMessageType } = useSelector(
         (state) => state.app
@@ -43,8 +45,35 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
+    const isFormValid = (testType)=>{
+        setErrors({});
+
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.carrier_id && testType) {
+            validationErrors.carrier_id = "Carrier id is required.";
+        }
+        if (!settingsState.shipengine_api_key && testType) {
+            validationErrors.shipengine_api_key = "Ship engine key is required.";
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+
+        }
+        return true;
+    }
+
+
     const handleSubmit = useCallback(
         (testType) => {
+            if (isFormValid(testType)){
             let tempSettings = {
                 nickname: settingsState.nickname,
             };
@@ -52,15 +81,6 @@ function ConnectionSettinngs() {
                 tempSettings,
                 testType
             );
-
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
-
-                setTimeout(() => {
-                    dispatch(dispatchAlert(false, message, "error"));
-                }, 3000);
-                return;
-            }
 
             tempSettings = { ...settingsState, ...settings };
 
@@ -70,6 +90,7 @@ function ConnectionSettinngs() {
                     providerRoute?.route
                 )
             );
+        }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -139,42 +160,68 @@ function ConnectionSettinngs() {
                         <FormLayout>
                             <TextField
                                 value={settingsState.nickname}
-                                onChange={(value) =>
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
                                     })
-                                }
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
                                 label="Nickname"
                                 type="text"
                                 maxLength={50}
                                 requiredIndicator
+                                error={errors?.nickname}
                             />
 
                             <TextField
                                 value={settingsState?.carrier_id}
-                                onChange={(value) =>
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         carrier_id: value,
                                     })
-                                }
+                                    if (errors.carrier_id) {
+                                        setErrors({
+                                            ...errors,
+                                            carrier_id: "",
+                                        });
+                                    }
+                                }}
                                 label="Carrier ID"
                                 maxLength={100}
+                                showCharacterCount
+                                requiredIndicator
                                 type="text"
+                                error={errors?.carrier_id}
                             />
+
 
                             <TextField
                                 value={settingsState?.shipengine_api_key}
-                                onChange={(value) =>
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         shipengine_api_key: value,
                                     })
-                                }
+                                    if (errors.shipengine_api_key) {
+                                        setErrors({
+                                            ...errors,
+                                            shipengine_api_key: "",
+                                        });
+                                    }
+                                }}
                                 label="ShipEngine API Key"
                                 maxLength={100}
+                                showCharacterCount
                                 type="text"
+                                requiredIndicator
+                                error={errors?.shipengine_api_key}
                             />
 
                             {/* <FormLayout.Group>

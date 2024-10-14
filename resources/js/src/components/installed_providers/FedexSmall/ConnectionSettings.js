@@ -68,6 +68,8 @@ function ConnectionSettinngs() {
     });
     const [loaderId, setLoaderId] = useState();
 
+    const [errors, setErrors] = useState({});
+
     const dispatch = useDispatch();
     const { connectionSettings, providerRoute, alertMessageType } = useSelector(
         (state) => state.app
@@ -83,8 +85,42 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
+
+    const isFormValid = (testType)=>{
+        setErrors({});
+
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.account_number && testType) {
+            validationErrors.account_number = "Account number is required.";
+        }
+        if (!settingsState.meter_number && testType) {
+            validationErrors.meter_number = "Meter number is required.";
+        }
+        if (!settingsState.password && testType) {
+            validationErrors.password = "Password is required.";
+        }
+        if (!settingsState.authentication_key && testType) {
+            validationErrors.authentication_key = "Authentication key is required.";
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+
+        }
+        return true;
+    }
+
+
     const handleSubmit = useCallback(
         (testType) => {
+            if (isFormValid(testType)){
             const { nickname, api_type, account_number } = settingsState;
             let data = {
                 nickname,
@@ -115,18 +151,12 @@ function ConnectionSettinngs() {
 
             const { settings, error, message } = submitHandler(data, testType);
 
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
 
-                setTimeout(() => {
-                    dispatch(dispatchAlert(false, message, "error"));
-                }, 3000);
-                return;
-            }
 
             dispatch(
                 saveProviderConnectionSettings(settings, providerRoute?.route)
             );
+        }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -217,16 +247,24 @@ function ConnectionSettinngs() {
 
                             <TextField
                                 value={settingsState.nickname}
-                                onChange={(value) =>
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
                                     })
-                                }
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
                                 maxLength={50}
+                                showCharacterCount
+                                error={errors?.nickname}
                             />
                             {settingsState?.api_type == "new" && (
                                 <FormLayout>
@@ -262,6 +300,7 @@ function ConnectionSettinngs() {
                                                 })
                                             }
                                             maxLength={100}
+                                            showCharacterCount
                                         />
                                     </FormLayout.Group>
                                 </FormLayout>
@@ -269,16 +308,24 @@ function ConnectionSettinngs() {
 
                             <TextField
                                 value={settingsState.account_number}
-                                onChange={(value) =>
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         account_number: value,
                                     })
-                                }
+                                    if (errors.account_number) {
+                                        setErrors({
+                                            ...errors,
+                                            account_number: "",
+                                        });
+                                    }
+                                }}
                                 label="Account number"
                                 type="text"
                                 maxLength={50}
                                 requiredIndicator
+                                showCharacterCount
+                                error={errors?.account_number}
                             />
 
                             {settingsState?.api_type == "legacy" && (
@@ -286,16 +333,24 @@ function ConnectionSettinngs() {
                                     {" "}
                                     <TextField
                                         value={settingsState.meter_number}
-                                        onChange={(value) =>
+                                        onChange={(value) => {
                                             setSettingsState({
                                                 ...settingsState,
                                                 meter_number: value,
                                             })
-                                        }
+                                            if (errors.meter_number) {
+                                                setErrors({
+                                                    ...errors,
+                                                    meter_number: "",
+                                                });
+                                            }
+                                        }}
                                         label="Meter number"
                                         type="text"
                                         requiredIndicator
                                         maxLength={50}
+                                        showCharacterCount
+                                        error={errors?.meter_number}
                                     />
                                     <FormLayout.Group>
                                         <TextField
@@ -303,13 +358,21 @@ function ConnectionSettinngs() {
                                             type="password"
                                             value={settingsState.password}
                                             requiredIndicator
-                                            onChange={(value) =>
+                                            onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     password: value,
                                                 })
-                                            }
+                                                if (errors.password) {
+                                                    setErrors({
+                                                        ...errors,
+                                                        password: "",
+                                                    });
+                                                }
+                                            }}
                                             maxLength={50}
+                                            showCharacterCount
+                                            error={errors?.password}
                                         />
 
                                         <TextField
@@ -319,13 +382,21 @@ function ConnectionSettinngs() {
                                                 settingsState.authentication_key
                                             }
                                             requiredIndicator
-                                            onChange={(value) =>
+                                            onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     authentication_key: value,
                                                 })
-                                            }
+                                                if (errors.authentication_key) {
+                                                    setErrors({
+                                                        ...errors,
+                                                        authentication_key: "",
+                                                    });
+                                                }
+                                            }}
                                             maxLength={100}
+                                            showCharacterCount
+                                            error={errors?.authentication_key}
                                         />
                                     </FormLayout.Group>
                                     <FormLayout.Group>

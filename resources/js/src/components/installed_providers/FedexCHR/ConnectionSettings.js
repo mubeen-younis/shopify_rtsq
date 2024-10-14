@@ -27,6 +27,8 @@ function ConnectionSettings() {
     const [loaderId, setLoaderId] = useState();
     const submitHandler = useSubmit();
 
+    const [errors, setErrors] = useState({});
+
     const dispatch = useDispatch();
     const { connectionSettings, providerRoute, alertMessageType } = useSelector(
         (state) => state.app
@@ -41,25 +43,52 @@ function ConnectionSettings() {
         }
     }, [connectionSettings]);
 
+
+
+    const isFormValid = (testType)=>{
+        setErrors({});
+
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.customer_code && testType) {
+            validationErrors.customer_code = "Customer code is required.";
+        }
+        if (!settingsState.api_key && testType) {
+            validationErrors.api_key = "Api key is required.";
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+
+        }
+        return true;
+    }
+
+
+
+
     const handleSubmit = useCallback(
         (testType) => {
+
+            if (isFormValid(testType)){
+
             const { settings, error, message } = submitHandler(
                 settingsState,
                 testType
             );
 
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
 
-                setTimeout(() => {
-                    dispatch(dispatchAlert(false, message, "error"));
-                }, 3000);
-                return;
-            }
 
             dispatch(
                 saveProviderConnectionSettings(settings, providerRoute?.route)
             );
+        }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -126,39 +155,63 @@ function ConnectionSettings() {
                         <FormLayout>
                             <TextField
                                 value={settingsState.nickname}
-                                onChange={(value) =>
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
                                     })
-                                }
+
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                error={errors?.nickname}
                             />
 
                             <TextField
                                 value={settingsState.customer_code}
-                                onChange={(value) =>
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         customer_code: value,
                                     })
-                                }
+
+                                    if (errors.customer_code) {
+                                        setErrors({
+                                            ...errors,
+                                            customer_code: "",
+                                        });
+                                    }
+                                }}
                                 label="Customer code"
                                 requiredIndicator
+                                error={errors?.customer_code}
                             />
 
                             <TextField
                                 value={settingsState.api_key}
-                                onChange={(value) =>
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         api_key: value,
                                     })
-                                }
+
+                                    if (errors.api_key) {
+                                        setErrors({
+                                            ...errors,
+                                            api_key: "",
+                                        });
+                                    }
+                                }}
                                 label="API key"
                                 requiredIndicator
+                                error={errors?.api_key}
                             />
 
                             {/* <FormLayout.Group>

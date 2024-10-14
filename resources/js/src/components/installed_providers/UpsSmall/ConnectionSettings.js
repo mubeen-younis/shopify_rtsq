@@ -59,6 +59,8 @@ function ConnectionSettinngs() {
     const [formType, setFormType] = useState(1);
     const submitHandler = useSubmit();
 
+    const [errors, setErrors] = useState({});
+
     const dispatch = useDispatch();
     const { connectionSettings, providerRoute, alertMessageType, shopOrigin } =
         useSelector((state) => state.app);
@@ -74,8 +76,38 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
+    const isFormValid = (testType)=>{
+        setErrors({});
+
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.ups_account_number && testType) {
+            validationErrors.ups_account_number = "Account number is required.";
+        }
+        if (!settingsState.ups_client_id && testType) {
+            validationErrors.ups_client_id = "Client id is required.";
+        }
+        if (!settingsState.ups_client_secret && testType) {
+            validationErrors.ups_client_secret = "Client secret id is required.";
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+
+        }
+        return true;
+    }
+
+
     const handleSubmit = useCallback(
         (testType) => {
+            if (isFormValid(testType)){
             let data = {};
             if (formType == 1) {
                 const {
@@ -112,14 +144,7 @@ function ConnectionSettinngs() {
             }
             const { settings, error, message } = submitHandler(data, testType);
 
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
 
-                setTimeout(() => {
-                    dispatch(dispatchAlert(false, message, "error"));
-                }, 3000);
-                return;
-            }
 
             dispatch(
                 saveProviderConnectionSettings(
@@ -130,6 +155,7 @@ function ConnectionSettinngs() {
                     providerRoute?.route
                 )
             );
+        }
         },
         [
             formType,
@@ -238,15 +264,22 @@ function ConnectionSettinngs() {
 
                             <TextField
                                 value={settingsState.nickname}
-                                onChange={(value) =>
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
                                     })
-                                }
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                error={errors?.nickname}
                             />
 
                             {formType == 1 && (
@@ -263,6 +296,7 @@ function ConnectionSettinngs() {
                                             label="Account number"
                                             type="text"
                                             requiredIndicator
+                                            error={errors?.account_number}
                                         />
                                     </div>
 
@@ -316,45 +350,68 @@ function ConnectionSettinngs() {
                                             value={
                                                 settingsState.ups_account_number
                                             }
-                                            onChange={(value) =>
+                                            onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     ups_account_number: value,
                                                 })
-                                            }
+                                                if (errors.ups_account_number) {
+                                                    setErrors({
+                                                        ...errors,
+                                                        ups_account_number: "",
+                                                    });
+                                                }
+                                            }}
                                             label="Account number"
                                             type="text"
                                             maxLength={8}
                                             requiredIndicator
+                                            error={errors?.ups_account_number}
                                         />
                                     </div>
 
                                     <TextField
                                         value={settingsState.ups_client_id}
-                                        onChange={(value) =>
+                                        onChange={(value) => {
                                             setSettingsState({
                                                 ...settingsState,
                                                 ups_client_id: value,
                                             })
-                                        }
+                                            if (errors.ups_client_id) {
+                                                setErrors({
+                                                    ...errors,
+                                                    ups_client_id: "",
+                                                });
+                                            }
+                                        }}
                                         label="Client ID"
                                         type="text"
                                         maxLength={100}
+                                        showCharacterCount
                                         requiredIndicator
+                                        error={errors?.ups_client_id}
                                     />
 
                                     <TextField
                                         value={settingsState.ups_client_secret}
-                                        onChange={(value) =>
+                                        onChange={(value) => {
                                             setSettingsState({
                                                 ...settingsState,
                                                 ups_client_secret: value,
                                             })
-                                        }
+                                            if (errors.ups_client_secret) {
+                                                setErrors({
+                                                    ...errors,
+                                                    ups_client_secret: "",
+                                                });
+                                            }
+                                        }}
                                         label="Client secret"
                                         type="text"
                                         maxLength={100}
+                                        showCharacterCount
                                         requiredIndicator
+                                        error={errors?.ups_client_secret}
                                     />
                                 </FormLayout>
                             )}

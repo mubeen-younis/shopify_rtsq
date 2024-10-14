@@ -29,6 +29,8 @@ function ConnectionSettinngs() {
     const [loaderId, setLoaderId] = useState();
     const submitHandler = useSubmit();
 
+    const [errors, setErrors] = useState({});
+
     const dispatch = useDispatch();
     const { connectionSettings, providerRoute, alertMessageType } = useSelector(
         (state) => state.app
@@ -43,8 +45,32 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
+    const isFormValid = (testType)=>{
+        setErrors({});
+
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.authentication_key && testType) {
+            validationErrors.authentication_key = "Api key is required.";
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+
+        }
+        return true;
+    }
+
+
     const handleSubmit = useCallback(
         (testType) => {
+            if (isFormValid(testType)){
             let tempSettings = {
                 nickname: settingsState.nickname,
                 api_key: settingsState.authentication_key,
@@ -55,15 +81,6 @@ function ConnectionSettinngs() {
                 testType
             );
 
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
-
-                setTimeout(() => {
-                    dispatch(dispatchAlert(false, message, "error"));
-                }, 3000);
-                return;
-            }
-
             //Added this line due to bug of not passing username and password
             tempSettings = { ...settingsState, ...settings };
 
@@ -73,6 +90,7 @@ function ConnectionSettinngs() {
                     providerRoute?.route
                 )
             );
+        }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -141,15 +159,22 @@ function ConnectionSettinngs() {
                         <FormLayout>
                             <TextField
                                 value={settingsState.nickname}
-                                onChange={(value) =>
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
                                     })
-                                }
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                error={errors?.nickname}
                             />
 
                             <TextField
@@ -174,14 +199,21 @@ function ConnectionSettinngs() {
                             />
                             <TextField
                                 value={settingsState.authentication_key}
-                                onChange={(value) =>
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         authentication_key: value,
                                     })
-                                }
+                                    if (errors.authentication_key) {
+                                        setErrors({
+                                            ...errors,
+                                            authentication_key: "",
+                                        });
+                                    }
+                                }}
                                 label="API Key"
                                 requiredIndicator
+                                error={errors?.authentication_key}
                             />
 
                             {/* <FormLayout.Group>
