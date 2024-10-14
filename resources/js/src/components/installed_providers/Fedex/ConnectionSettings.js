@@ -37,7 +37,7 @@ function ConnectionSettinngs() {
         physical_address: address,
         third_party_account_number: "",
 
-        //New API Key fields
+        //New API key fields
 
         fedex_auth_key: "",
         fedex_secret_key: "",
@@ -62,9 +62,8 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
-    const isFormValid = (testType)=>{
+    const isFormValid = (testType) => {
         setErrors({});
-
 
         let validationErrors = {};
 
@@ -73,7 +72,8 @@ function ConnectionSettinngs() {
         }
 
         if (!settingsState.billing_account_number && testType) {
-            validationErrors.billing_account_number = "Billing account number is required.";
+            validationErrors.billing_account_number =
+                "Billing account number is required.";
         }
         if (!settingsState.meter_number && testType) {
             validationErrors.meter_number = "Meter number is required.";
@@ -82,10 +82,12 @@ function ConnectionSettinngs() {
             validationErrors.password = "Password is required.";
         }
         if (!settingsState.authentication_key && testType) {
-            validationErrors.authentication_key = "Authentication key is required.";
+            validationErrors.authentication_key =
+                "Authentication key is required.";
         }
         if (!settingsState.shipper_account_number && testType) {
-            validationErrors.shipper_account_number = "Shipper account number is required.";
+            validationErrors.shipper_account_number =
+                "Shipper account number is required.";
         }
         if (!settingsState.billing_address && testType) {
             validationErrors.billing_address = "ID is required.";
@@ -118,80 +120,83 @@ function ConnectionSettinngs() {
         if (!settingsState.physical_address && testType) {
             validationErrors.physical_address = "ID is required.";
         }
-
-
 
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return false;
-
         }
         return true;
-    }
+    };
 
     const handleSubmit = useCallback(
         (testType) => {
-            if (isFormValid(testType)){
-            const {
-                nickname,
-                api_type,
-                shipper_account_number,
-                billing_address,
-                physical_address,
-                third_party_account_number,
-
-                //For OLD
-                meter_number,
-                authentication_key,
-                password,
-                billing_account_number,
-
-                //For NEW
-                fedex_auth_key,
-                fedex_secret_key,
-            } = settingsState;
-
-            let data = {
-                api_type,
-                shipper_account_number,
-                billing_address,
-                physical_address,
-                third_party_account_number,
-            };
-
-            if (settingsState?.api_type == "new") {
-                data = {
+            if (isFormValid(testType)) {
+                const {
                     nickname,
+                    api_type,
+                    shipper_account_number,
+                    billing_address,
+                    physical_address,
+                    third_party_account_number,
+
+                    //For OLD
+                    meter_number,
+                    authentication_key,
+                    password,
+                    billing_account_number,
+
+                    //For NEW
                     fedex_auth_key,
                     fedex_secret_key,
-                    ...data,
+                } = settingsState;
+
+                let data = {
+                    api_type,
+                    shipper_account_number,
+                    billing_address,
+                    physical_address,
+                    third_party_account_number,
                 };
-            } else {
-                data = {
-                    nickname,
-                    billing_account_number,
-                    meter_number,
-                    password,
-                    authentication_key,
-                    ...data,
-                };
+
+                if (settingsState?.api_type == "new") {
+                    data = {
+                        nickname,
+                        fedex_auth_key,
+                        fedex_secret_key,
+                        ...data,
+                    };
+                } else {
+                    data = {
+                        nickname,
+                        billing_account_number,
+                        meter_number,
+                        password,
+                        authentication_key,
+                        ...data,
+                    };
+                }
+
+                const { settings, error, message } = submitHandler(
+                    data,
+                    testType
+                );
+
+                // if (error) {
+                //     dispatch(dispatchAlert(true, message, "error"));
+
+                //     setTimeout(() => {
+                //         dispatch(dispatchAlert(false, message, "error"));
+                //     }, 3000);
+                //     return;
+                // }
+
+                dispatch(
+                    saveProviderConnectionSettings(
+                        settings,
+                        providerRoute?.route
+                    )
+                );
             }
-
-            const { settings, error, message } = submitHandler(data, testType);
-
-            // if (error) {
-            //     dispatch(dispatchAlert(true, message, "error"));
-
-            //     setTimeout(() => {
-            //         dispatch(dispatchAlert(false, message, "error"));
-            //     }, 3000);
-            //     return;
-            // }
-
-            dispatch(
-                saveProviderConnectionSettings(settings, providerRoute?.route)
-            );
-        }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -371,7 +376,9 @@ function ConnectionSettinngs() {
                                                 })
                                             }
                                             maxLength={50}
-                                            error={errors?.billing_account_number}
+                                            error={
+                                                errors?.billing_account_number
+                                            }
                                         />
                                     </FormLayout.Group>
                                     <TextField

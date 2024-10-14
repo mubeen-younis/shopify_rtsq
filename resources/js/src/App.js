@@ -2,7 +2,7 @@
 import { Fragment, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Frame } from "@shopify/polaris";
-import qs from "query-string";
+//import qs from "query-string";
 
 // Action Listeners
 import { getInstalledProviders, getProviders } from "./Actions/Providers";
@@ -43,20 +43,21 @@ function App() {
 
     //Fixed issue of Reload frame not concatenating the required parameters
     const location = useLocation();
+
     useEffect(() => {
         if (shopifyQueryParams) {
             const queryString = new URLSearchParams(
                 shopifyQueryParams
             ).toString();
-
             const updatedUrl = `${window.location.pathname}?${queryString}`;
-            // Modify the URL before reload
             window.history.replaceState(null, "", updatedUrl);
         }
-    }, [location, shopifyQueryParams]); // Runs when 'location url' changes
+    }, [location, shopifyQueryParams]);
 
     useEffect(() => {
-        const params = qs.parse(window.location.search);
+        const params = Object.fromEntries(
+            new URLSearchParams(window.location.search)
+        );
 
         // check app installation status
         if (Object.keys(params).length > 0) {
@@ -75,7 +76,9 @@ function App() {
     }, [dispatch]);
 
     useEffect(() => {
-        const params = qs.parse(window.location.search);
+        const params = Object.fromEntries(
+            new URLSearchParams(window.location.search)
+        );
 
         // set host and shopOrigin in global state
         if (Object.keys(params).length > 0 && (!host || !shopOrigin)) {
@@ -99,9 +102,9 @@ function App() {
             dispatch(getPlans(shopOrigin));
             dispatch(getInstalledProviders(shopOrigin));
             dispatch(getProviders(shopOrigin));
-            // For checking is carrier service registered on installing app
+            // For checking if carrier service is registered on installing app
             dispatch(getCarrierServiceStatus(shopOrigin));
-            // For checking is CSV link Exist on app initalization
+            // For checking if CSV link exists on app initialization
             dispatch(getCSVDownloadStatus(shopOrigin));
             dispatch(getRADSettings(shopOrigin));
             dispatch(setSyncProductsStatus(shopOrigin));

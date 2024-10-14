@@ -42,9 +42,8 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
-    const isFormValid = (testType)=>{
+    const isFormValid = (testType) => {
         setErrors({});
-
 
         let validationErrors = {};
 
@@ -53,33 +52,31 @@ function ConnectionSettinngs() {
         }
 
         if (!settingsState.apiKey && testType) {
-            validationErrors.apiKey = "Api key is required.";
+            validationErrors.apiKey = "API key is required.";
         }
 
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return false;
-
         }
         return true;
-    }
+    };
 
     const handleSubmit = useCallback(
         (testType) => {
+            if (isFormValid(testType)) {
+                const { settings, error, message } = submitHandler(
+                    settingsState,
+                    testType
+                );
 
-            if (isFormValid(testType)){
-
-            const { settings, error, message } = submitHandler(
-                settingsState,
-                testType
-            );
-
-
-
-            dispatch(
-                saveProviderConnectionSettings(settings, providerRoute?.route)
-            );
-        }
+                dispatch(
+                    saveProviderConnectionSettings(
+                        settings,
+                        providerRoute?.route
+                    )
+                );
+            }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -139,11 +136,11 @@ function ConnectionSettinngs() {
                         <FormLayout>
                             <TextField
                                 value={settingsState.nickname}
-                                onChange={(value) =>{
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
+                                    });
                                     if (errors.nickname) {
                                         setErrors({
                                             ...errors,
@@ -164,7 +161,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         apiKey: value,
-                                    })
+                                    });
                                     if (errors.apiKey) {
                                         setErrors({
                                             ...errors,

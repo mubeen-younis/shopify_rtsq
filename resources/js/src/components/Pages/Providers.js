@@ -306,7 +306,11 @@ function Providers() {
                 selected={selectedResources.includes(id)}
             >
                 <IndexTable.Cell>
-                    <Thumbnail source={`/images/${image}`} alt={name} />
+                    <img
+                        className="enabled_provider_img"
+                        alt={name}
+                        src={`images/${image}`}
+                    />
                 </IndexTable.Cell>
 
                 <IndexTable.Cell>

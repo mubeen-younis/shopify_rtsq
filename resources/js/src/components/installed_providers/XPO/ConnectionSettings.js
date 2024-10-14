@@ -51,9 +51,8 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
-    const isFormValid = (testType)=>{
+    const isFormValid = (testType) => {
         setErrors({});
-
 
         let validationErrors = {};
 
@@ -62,7 +61,8 @@ function ConnectionSettinngs() {
         }
 
         if (!settingsState.customer_account_number && testType) {
-            validationErrors.customer_account_number = "Customer account number is required.";
+            validationErrors.customer_account_number =
+                "Customer account number is required.";
         }
         if (!settingsState.username && testType) {
             validationErrors.username = "Username is required.";
@@ -71,30 +71,32 @@ function ConnectionSettinngs() {
             validationErrors.password = "Password is required.";
         }
         if (!settingsState.billing_postal_code && testType) {
-            validationErrors.billing_postal_code = "Billing postal code is required.";
+            validationErrors.billing_postal_code =
+                "Billing postal code is required.";
         }
 
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return false;
-
         }
         return true;
-    }
-
+    };
 
     const handleSubmit = useCallback(
         (testType) => {
-            if (isFormValid(testType)){
-            const { settings, error, message } = handleValidationXPO(
-                settingsState,
-                testType
-            );
+            if (isFormValid(testType)) {
+                const { settings, error, message } = handleValidationXPO(
+                    settingsState,
+                    testType
+                );
 
-            dispatch(
-                saveProviderConnectionSettings(settings, providerRoute?.route)
-            );
-        }
+                dispatch(
+                    saveProviderConnectionSettings(
+                        settings,
+                        providerRoute?.route
+                    )
+                );
+            }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -238,7 +240,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
+                                    });
                                     if (errors.nickname) {
                                         setErrors({
                                             ...errors,
@@ -258,7 +260,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         customer_account_number: value,
-                                    })
+                                    });
                                     if (errors.customer_account_number) {
                                         setErrors({
                                             ...errors,
@@ -276,7 +278,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         username: value,
-                                    })
+                                    });
                                     if (errors.username) {
                                         setErrors({
                                             ...errors,
@@ -294,7 +296,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         password: value,
-                                    })
+                                    });
                                     if (errors.password) {
                                         setErrors({
                                             ...errors,
@@ -312,7 +314,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         billing_postal_code: value,
-                                    })
+                                    });
                                     if (errors.billing_postal_code) {
                                         setErrors({
                                             ...errors,
@@ -342,7 +344,7 @@ function ConnectionSettinngs() {
                                         api_key: value,
                                     })
                                 }
-                                label="API Key"
+                                label="API key"
                             />
                             <InlineStack blockAlign="center">
                                 <RadioButton

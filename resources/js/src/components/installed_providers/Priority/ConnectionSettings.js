@@ -43,9 +43,8 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
-    const isFormValid = (testType)=>{
+    const isFormValid = (testType) => {
         setErrors({});
-
 
         let validationErrors = {};
 
@@ -54,50 +53,48 @@ function ConnectionSettinngs() {
         }
 
         if (!settingsState.api_key && testType) {
-            validationErrors.api_key = "Api key is required.";
+            validationErrors.api_key = "API key is required.";
         }
 
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return false;
-
         }
         return true;
-    }
+    };
 
     const handleSubmit = useCallback(
         (testType) => {
-            if (isFormValid(testType)){
-            const { settings, error, message } = submitHandler(
-                settingsState,
-                testType
-            );
+            if (isFormValid(testType)) {
+                const { settings, error, message } = submitHandler(
+                    settingsState,
+                    testType
+                );
 
-            let errorMsg = "";
+                let errorMsg = "";
 
+                if (error || errorMsg !== "") {
+                    const alertMsg = error ? message : errorMsg;
+                    dispatch(dispatchAlert(true, alertMsg, "error"));
 
-            if (error || errorMsg !== "") {
-                const alertMsg = error ? message : errorMsg;
-                dispatch(dispatchAlert(true, alertMsg, "error"));
+                    setTimeout(() => {
+                        dispatch(dispatchAlert(false, alertMsg, "error"));
+                    }, 2000);
 
-                setTimeout(() => {
-                    dispatch(dispatchAlert(false, alertMsg, "error"));
-                }, 2000);
+                    return;
+                }
 
-                return;
+                dispatch(
+                    saveProviderConnectionSettings(
+                        {
+                            ...connectionSettings,
+                            ...settings,
+                            contract_id: settingsState.contract_id,
+                        },
+                        providerRoute?.route
+                    )
+                );
             }
-
-            dispatch(
-                saveProviderConnectionSettings(
-                    {
-                        ...connectionSettings,
-                        ...settings,
-                        contract_id: settingsState.contract_id,
-                    },
-                    providerRoute?.route
-                )
-            );
-        }
         },
         [
             submitHandler,
@@ -169,7 +166,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
+                                    });
                                     if (errors.nickname) {
                                         setErrors({
                                             ...errors,
@@ -189,7 +186,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         api_key: value,
-                                    })
+                                    });
                                     if (errors.api_key) {
                                         setErrors({
                                             ...errors,
@@ -197,7 +194,7 @@ function ConnectionSettinngs() {
                                         });
                                     }
                                 }}
-                                label="API Key"
+                                label="API key"
                                 type="text"
                                 requiredIndicator
                                 error={errors?.api_key}
