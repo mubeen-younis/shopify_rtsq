@@ -10,7 +10,8 @@ class AddressDetailFromZipCache extends Model
 {
     use HasFactory;
 
-    protected $table = "address_detail_from_zip_cache";
+    protected $table = "cache_address_lookup";
+    public $timestamps = false;
 
     /**
      * Returns address detail from ZIP
@@ -28,7 +29,7 @@ class AddressDetailFromZipCache extends Model
      * @param $shopID
      * @return void
      */
-    public static function saveAddressDetail($detail, $shopID)
+    public static function saveAddressDetail($detail)
     {
         try {
             $address = new self();
@@ -36,7 +37,6 @@ class AddressDetailFromZipCache extends Model
             $address->city = jsonEncode($detail['city']);
             $address->state_code = $detail['state'];
             $address->country = $detail['country'];
-            $address->store_id = $shopID;
             $address->save();
         } catch (\Exception|\Throwable $exception) {
             Log::info('Exception on saving ZIP code Address Detail ' . jsonEncode(getExceptionLogArr($exception)));

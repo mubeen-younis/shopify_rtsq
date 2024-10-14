@@ -493,7 +493,7 @@ class LocationsController extends Controller
 
             $detail = ['postal_code' => $zipCode, 'city' => $city, 'state' => $state, 'country' => $country];
             //Caching Address detail in DB
-            AddressDetailFromZipCache::saveAddressDetail($detail, $storeID);
+            AddressDetailFromZipCache::saveAddressDetail($detail);
 
             return responseContent(arrayOfResponse(false, '', $detail));
         } else {
