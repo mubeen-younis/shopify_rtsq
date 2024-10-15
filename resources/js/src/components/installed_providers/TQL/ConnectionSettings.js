@@ -57,7 +57,7 @@ function ConnectionSettinngs() {
         }
 
         if (!settingsState.client_id && testType) {
-            validationErrors.client_id = "Client id is required.";
+            validationErrors.client_id = "Client ID is required.";
         }
         if (!settingsState.username && testType) {
             validationErrors.username = "Username is required.";

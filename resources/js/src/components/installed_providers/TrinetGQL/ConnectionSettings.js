@@ -115,7 +115,7 @@ function ConnectionSettinngs() {
             validationErrors.password = "Password is required.";
         }
         if (!settingsState.contact_id && testType) {
-            validationErrors.contact_id = "Contact id is required.";
+            validationErrors.contact_id = "Contact ID is required.";
         }
 
         if (Object.keys(validationErrors).length > 0) {

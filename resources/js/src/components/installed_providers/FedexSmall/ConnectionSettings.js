@@ -108,7 +108,7 @@ function ConnectionSettinngs() {
                 "Authentication key is required.";
         }
         if (!settingsState.fedex_auth_key && testType) {
-            validationErrors.fedex_auth_key = "Api key is required.";
+            validationErrors.fedex_auth_key = "API key is required.";
         }
         if (!settingsState.fedex_secret_key && testType) {
             validationErrors.fedex_secret_key = "Secret key is required.";
