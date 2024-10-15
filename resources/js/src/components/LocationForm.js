@@ -106,7 +106,7 @@ const LocationForm = (props) => {
                                         onChange={(value) =>
                                             handleChange(value, "apartment")
                                         }
-                                        maxLength={90}
+                                        maxLength={50}
                                         showCharacterCount
                                     />
 
@@ -118,7 +118,7 @@ const LocationForm = (props) => {
                                             handleChange(value, "zip_code");
                                             getGoogleLocation(value);
                                         }}
-                                        maxLength={50}
+                                        maxLength={10}
                                         showCharacterCount
                                         error={
                                             validationErrors?.zip_code
@@ -153,7 +153,7 @@ const LocationForm = (props) => {
                                                 handleChange(val, "city");
                                                 setCity("");
                                             }}
-                                            maxLength={50}
+                                            maxLength={30}
                                             showCharacterCount
                                             error={
                                                 validationErrors?.city
@@ -211,7 +211,8 @@ const LocationForm = (props) => {
                                                             maxLength={50}
                                                             showCharacterCount
                                                             value={
-                                                                field?.account_number || ""
+                                                                field?.account_number ||
+                                                                ""
                                                             }
                                                             key={index}
                                                             onChange={(val) =>

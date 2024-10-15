@@ -3906,7 +3906,7 @@ var LocationForm = function LocationForm(props) {
                 onChange: function onChange(value) {
                   return handleChange(value, "apartment");
                 },
-                maxLength: 90,
+                maxLength: 50,
                 showCharacterCount: true
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.TextField, {
                 label: "Postal code",
@@ -3916,7 +3916,7 @@ var LocationForm = function LocationForm(props) {
                   handleChange(value, "zip_code");
                   getGoogleLocation(value);
                 },
-                maxLength: 50,
+                maxLength: 10,
                 showCharacterCount: true,
                 error: validationErrors !== null && validationErrors !== void 0 && validationErrors.zip_code ? validationErrors === null || validationErrors === void 0 ? void 0 : validationErrors.zip_code : false,
                 requiredIndicator: true
@@ -3936,7 +3936,7 @@ var LocationForm = function LocationForm(props) {
                   handleChange(val, "city");
                   setCity("");
                 },
-                maxLength: 50,
+                maxLength: 30,
                 showCharacterCount: true,
                 error: validationErrors !== null && validationErrors !== void 0 && validationErrors.city ? validationErrors === null || validationErrors === void 0 ? void 0 : validationErrors.city : false,
                 requiredIndicator: true
