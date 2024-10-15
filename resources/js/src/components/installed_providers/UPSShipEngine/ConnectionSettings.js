@@ -157,7 +157,7 @@ function ConnectionSettinngs() {
                     <Form onSubmit={handleSubmit}>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
+                                value={settingsState.nickname || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -178,7 +178,7 @@ function ConnectionSettinngs() {
                             />
 
                             <TextField
-                                value={settingsState?.carrier_id}
+                                value={settingsState?.carrier_id || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -200,7 +200,7 @@ function ConnectionSettinngs() {
                             />
 
                             <TextField
-                                value={settingsState?.shipengine_api_key}
+                                value={settingsState?.shipengine_api_key || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,

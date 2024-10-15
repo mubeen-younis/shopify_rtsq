@@ -148,7 +148,7 @@ function ConnectionSettinngs() {
                     <Form onSubmit={handleSubmit}>
                         <FormLayout>
                             <TextField
-                                value={settingsState?.nickname}
+                                value={settingsState?.nickname || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -170,7 +170,7 @@ function ConnectionSettinngs() {
                             />
 
                             <TextField
-                                value={settingsState?.quick_transfer_auth_key}
+                                value={settingsState?.quick_transfer_auth_key || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -191,7 +191,7 @@ function ConnectionSettinngs() {
                             />
 
                             <TextField
-                                value={settingsState?.customer_reference_number}
+                                value={settingsState?.customer_reference_number || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,

@@ -154,7 +154,7 @@ function ConnectionSettings() {
                     <Form onSubmit={handleSubmit}>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
+                                value={settingsState.nickname || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -170,11 +170,13 @@ function ConnectionSettings() {
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
                                 error={errors?.nickname}
                             />
 
                             <TextField
-                                value={settingsState.customer_number}
+                                value={settingsState.customer_number || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -189,11 +191,13 @@ function ConnectionSettings() {
                                 }}
                                 label="Customer Number"
                                 requiredIndicator
+                                maxLength={100}
+                                showCharacterCount
                                 error={errors?.customer_number}
                             />
 
                             <TextField
-                                value={settingsState.access_code}
+                                value={settingsState.access_code || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -208,6 +212,8 @@ function ConnectionSettings() {
                                 }}
                                 label="Access Code"
                                 requiredIndicator
+                                maxLength={100}
+                                showCharacterCount
                                 error={errors?.access_code}
                             />
 

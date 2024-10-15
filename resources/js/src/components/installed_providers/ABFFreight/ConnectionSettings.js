@@ -173,7 +173,7 @@ if (isFormValid(testType)){
                     <Form onSubmit={handleSubmit}>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
+                                value={settingsState.nickname || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -197,7 +197,7 @@ if (isFormValid(testType)){
                             />
 
                             <TextField
-                                value={settingsState.id}
+                                value={settingsState.id || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,

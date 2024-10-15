@@ -135,7 +135,7 @@ function ConnectionSettinngs() {
                     <Form>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
+                                value={settingsState.nickname || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -152,11 +152,13 @@ function ConnectionSettinngs() {
                                 type="text"
                                 autoFocus
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
                                 error={errors?.nickname}
                             />
 
                             <TextField
-                                value={settingsState.apiKey}
+                                value={settingsState.apiKey || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -172,6 +174,8 @@ function ConnectionSettinngs() {
                                 label="API key"
                                 type="text"
                                 requiredIndicator
+                                maxLength={100}
+                                showCharacterCount
                                 error={errors?.apiKey}
                             />
 

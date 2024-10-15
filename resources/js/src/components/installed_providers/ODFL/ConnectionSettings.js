@@ -156,7 +156,7 @@ function ConnectionSettinngs() {
                     <Form onSubmit={handleSubmit}>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
+                                value={settingsState.nickname || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -172,6 +172,8 @@ function ConnectionSettinngs() {
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
                                 error={errors?.nickname}
                             />
 
@@ -179,7 +181,7 @@ function ConnectionSettinngs() {
                                 label="Customer account number"
                                 type="number"
                                 min={1}
-                                value={settingsState.account_number}
+                                value={settingsState.account_number || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -193,6 +195,8 @@ function ConnectionSettinngs() {
                                     }
                                 }}
                                 requiredIndicator
+                                maxLength={100}
+                                showCharacterCount
                                 error={errors?.account_number}
                             />
 
@@ -200,7 +204,7 @@ function ConnectionSettinngs() {
                                 <TextField
                                     label="Username"
                                     type="text"
-                                    value={settingsState.username}
+                                    value={settingsState.username || ""}
                                     onChange={(value) => {
                                         setSettingsState({
                                             ...settingsState,
@@ -214,13 +218,15 @@ function ConnectionSettinngs() {
                                         }
                                     }}
                                     requiredIndicator
+                                    maxLength={100}
+                                    showCharacterCount
                                     error={errors?.username}
                                 />
 
                                 <TextField
                                     label="Password"
                                     type="password"
-                                    value={settingsState.password}
+                                    value={settingsState.password || ""}
                                     onChange={(value) => {
                                         setSettingsState({
                                             ...settingsState,
@@ -234,6 +240,8 @@ function ConnectionSettinngs() {
                                         }
                                     }}
                                     requiredIndicator
+                                    maxLength={100}
+                                    showCharacterCount
                                     error={errors?.password}
                                 />
                             </FormLayout.Group>
@@ -241,13 +249,15 @@ function ConnectionSettinngs() {
                             <TextField
                                 label="Billing postal code"
                                 type="number"
-                                value={settingsState.odfl_post_code}
+                                value={settingsState.odfl_post_code || ""}
                                 onChange={(value) =>
                                     setSettingsState({
                                         ...settingsState,
                                         odfl_post_code: value,
                                     })
                                 }
+                                maxLength={100}
+                                showCharacterCount
                             />
 
                             {/* <FormLayout.Group>

@@ -153,7 +153,7 @@ function ConnectionSettinngs() {
                     <Form onSubmit={handleSubmit}>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
+                                value={settingsState.nickname || ""}
                                 onChange={(value) =>
                                     setSettingsState({
                                         ...settingsState,
@@ -168,7 +168,7 @@ function ConnectionSettinngs() {
                             />
 
                             <TextField
-                                value={settingsState.client_id}
+                                value={settingsState.client_id || ""}
                                 onChange={(value) =>
                                     setSettingsState({
                                         ...settingsState,
@@ -182,7 +182,7 @@ function ConnectionSettinngs() {
                             />
 
                             <TextField
-                                value={settingsState.uniship_client_secret}
+                                value={settingsState.uniship_client_secret || ""}
                                 onChange={(value) =>
                                     setSettingsState({
                                         ...settingsState,
@@ -195,7 +195,7 @@ function ConnectionSettinngs() {
                                 showCharacterCount
                             />
                             <TextField
-                                value={settingsState.uniship_username}
+                                value={settingsState.uniship_username || ""}
                                 onChange={(value) =>
                                     setSettingsState({
                                         ...settingsState,
@@ -207,7 +207,7 @@ function ConnectionSettinngs() {
                                 showCharacterCount
                             />
                             <TextField
-                                value={settingsState.uniship_password}
+                                value={settingsState.uniship_password || ""}
                                 onChange={(value) =>
                                     setSettingsState({
                                         ...settingsState,
