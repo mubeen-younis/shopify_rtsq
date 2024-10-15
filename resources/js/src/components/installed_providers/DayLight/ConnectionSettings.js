@@ -183,7 +183,7 @@ function ConnectionSettinngs() {
 
                             <TextField
                                 label="Account number"
-                                type="number"
+                                type="text"
                                 min={1}
                                 value={settingsState.account_number || ""}
                                 onChange={(value) => {

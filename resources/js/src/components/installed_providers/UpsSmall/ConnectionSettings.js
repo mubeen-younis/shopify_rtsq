@@ -92,9 +92,28 @@ function ConnectionSettinngs() {
         if (!settingsState.ups_client_id && testType) {
             validationErrors.ups_client_id = "Client id is required.";
         }
+
         if (!settingsState.ups_client_secret && testType) {
             validationErrors.ups_client_secret = "Client secret id is required.";
         }
+
+        if (!settingsState.account_number && testType) {
+            validationErrors.account_number = "Account number is required.";
+        }
+
+        if (!settingsState.username && testType) {
+            validationErrors.username = "Username is required.";
+        }
+
+        if (!settingsState.password && testType) {
+            validationErrors.password = "Password is required.";
+        }
+
+        if (!settingsState.api_access_key && testType) {
+            validationErrors.api_access_key = "Api secret key is required.";
+        }
+
+
 
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
@@ -289,12 +308,18 @@ function ConnectionSettinngs() {
                                     <div style={afterNickname}>
                                         <TextField
                                             value={settingsState.account_number || ""}
-                                            onChange={(value) =>
+                                            onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     account_number: value,
                                                 })
-                                            }
+                                                if (errors.account_number) {
+                                                    setErrors({
+                                                        ...errors,
+                                                        account_number: "",
+                                                    });
+                                                }
+                                            }}
                                             label="Account number"
                                             type="text"
                                             requiredIndicator
@@ -307,48 +332,69 @@ function ConnectionSettinngs() {
                                     <FormLayout.Group condensed>
                                         <TextField
                                             value={settingsState.username || ""}
-                                            onChange={(value) =>
+                                            onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     username: value,
                                                 })
-                                            }
+                                                if (errors.username) {
+                                                    setErrors({
+                                                        ...errors,
+                                                        username: "",
+                                                    });
+                                                }
+                                            }}
                                             label="Username"
                                             type="text"
                                             maxLength={100}
                                             showCharacterCount
                                             requiredIndicator
+                                            error={errors?.username}
                                         />
 
                                         <TextField
                                             value={settingsState.password || ""}
-                                            onChange={(value) =>
+                                            onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     password: value,
                                                 })
-                                            }
+                                                if (errors.password) {
+                                                    setErrors({
+                                                        ...errors,
+                                                        password: "",
+                                                    });
+                                                }
+                                            }}
                                             label="Password"
                                             type="password"
                                             maxLength={100}
                                             showCharacterCount
                                             requiredIndicator
+                                            error={errors?.password}
                                         />
                                     </FormLayout.Group>
 
                                     <TextField
                                         value={settingsState.api_access_key || ""}
-                                        onChange={(value) =>
+                                        onChange={(value) => {
                                             setSettingsState({
                                                 ...settingsState,
                                                 api_access_key: value,
                                             })
-                                        }
+                                            if (errors.api_access_key) {
+                                                setErrors({
+                                                    ...errors,
+                                                    api_access_key: "",
+                                                });
+                                            }
+                                        }}
                                         label="API access key"
                                         type="text"
                                         maxLength={100}
                                         showCharacterCount
                                         requiredIndicator
+                                        error={errors?.api_access_key}
                                     />
                                 </FormLayout>
                             )}

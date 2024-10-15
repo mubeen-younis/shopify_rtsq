@@ -57,7 +57,7 @@ function ConnectionSettinngs() {
         }
 
         if (!settingsState.account_number && testType) {
-            validationErrors.account_number = "Account number is required.";
+            validationErrors.account_number = "Customer account number is required.";
         }
         if (!settingsState.username && testType) {
             validationErrors.username = "Username is required.";
@@ -248,7 +248,7 @@ function ConnectionSettinngs() {
 
                             <TextField
                                 label="Billing postal code"
-                                type="number"
+                                type="text"
                                 value={settingsState.odfl_post_code || ""}
                                 onChange={(value) =>
                                     setSettingsState({

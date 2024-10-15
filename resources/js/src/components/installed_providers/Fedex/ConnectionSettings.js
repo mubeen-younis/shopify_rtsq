@@ -631,7 +631,7 @@ function ConnectionSettinngs() {
                                             billing_address_country: "",
                                         }));
                                     }}
-                                    error={errors?.billing_address}
+                                    error={errors?.billing_address_country}
                                 />
                             </FormLayout.Group>
 
@@ -784,7 +784,7 @@ function ConnectionSettinngs() {
                             <FormLayout.Group>
                                 <TextField
                                     label="Third party account number"
-                                    type="number"
+                                    type="text"
                                     value={
                                         settingsState?.third_party_account_number ||
                                         ""
