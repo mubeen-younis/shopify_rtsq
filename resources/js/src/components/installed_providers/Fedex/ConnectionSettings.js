@@ -6,7 +6,6 @@ import {
     TextField,
     // Link,
     Thumbnail,
-    Button,
     Spinner,
     Banner,
     Checkbox,
@@ -14,9 +13,8 @@ import {
     Modal,
 } from "@shopify/polaris";
 import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
-import { dispatchAlert } from "./../../../Actions/Locations";
 import useSubmit from "./../../../Hooks/useSubmit";
-import { CONNECTION_BUTTONS_STYLE } from "../../../Constants/constants";
+
 import ModalComponent from "../../../utils/ModalComponent";
 
 const address = { address: "", city: "", state: "", zip_code: "", country: "" };
@@ -71,65 +69,70 @@ function ConnectionSettinngs() {
             validationErrors.nickname = "Nickname is required.";
         }
 
-        if (!settingsState.billing_account_number && testType) {
-            validationErrors.billing_account_number =
-                "Billing account number is required.";
+        if (settingsState?.api_type == "new") {
+            if (!settingsState.fedex_auth_key && testType) {
+                validationErrors.fedex_auth_key = "API key is required.";
+            }
+            if (!settingsState.fedex_secret_key && testType) {
+                validationErrors.fedex_secret_key = "Secret key is required.";
+            }
+        } else {
+            if (!settingsState.billing_account_number && testType) {
+                validationErrors.billing_account_number =
+                    "Billing account number is required.";
+            }
+            if (!settingsState.meter_number && testType) {
+                validationErrors.meter_number = "Meter number is required.";
+            }
+            if (!settingsState.password && testType) {
+                validationErrors.password = "Password is required.";
+            }
+            if (!settingsState.authentication_key && testType) {
+                validationErrors.authentication_key =
+                    "Authentication key is required.";
+            }
         }
-        if (!settingsState.meter_number && testType) {
-            validationErrors.meter_number = "Meter number is required.";
-        }
-        if (!settingsState.password && testType) {
-            validationErrors.password = "Password is required.";
-        }
-        if (!settingsState.authentication_key && testType) {
-            validationErrors.authentication_key =
-                "Authentication key is required.";
-        }
+
         if (!settingsState.shipper_account_number && testType) {
             validationErrors.shipper_account_number =
                 "Shipper account number is required.";
         }
-
-        // if (!settingsState.billing_address || !settingsState.billing_address.address) {
-        //     validationErrors.billing_address = "Billing address is required.";
-        // }
-
-
         if (!settingsState.billing_address.address && testType) {
-            validationErrors.billing_address.address = "Address is required.";
+            validationErrors.billing_address_address = "Address is required.";
         }
         if (!settingsState.billing_address.city && testType) {
-            validationErrors.billing_address.city = "City is required.";
+            validationErrors.billing_address_city = "City is required.";
         }
         if (!settingsState.billing_address.state && testType) {
-            validationErrors.billing_address.state = "State is required.";
+            validationErrors.billing_address_state = "State is required.";
         }
         if (!settingsState.billing_address.zip_code && testType) {
-            validationErrors.billing_address.zip_code = "Zipcode is required.";
+            validationErrors.billing_address_zip_code = "Zip code is required.";
         }
         if (!settingsState.billing_address.country && testType) {
-            validationErrors.billing_address.country = "Country is required.";
+            validationErrors.billing_address_country = "Country is required.";
         }
 
-
+        //For Physical Addresses
 
         if (!settingsState.physical_address.address && testType) {
-            validationErrors.physical_address.address = "Address is required.";
+            validationErrors.physical_address_address = "Address is required.";
         }
         if (!settingsState.physical_address.city && testType) {
-            validationErrors.physical_address.city = "City is required.";
+            validationErrors.physical_address_city = "City is required.";
         }
         if (!settingsState.physical_address.state && testType) {
-            validationErrors.physical_address.state = "State is required.";
+            validationErrors.physical_address_state = "State is required.";
         }
         if (!settingsState.physical_address.zip_code && testType) {
-            validationErrors.physical_address.zip_code = "Zipcode is required.";
+            validationErrors.physical_address_zip_code =
+                "Zip code is required.";
         }
         if (!settingsState.physical_address.country && testType) {
-            validationErrors.physical_address.country = "Country is required.";
+            validationErrors.physical_address_country = "Country is required.";
         }
 
-        if (Object.keys(validationErrors).length > 0) {
+        if (Object.keys(validationErrors)?.length > 0) {
             setErrors(validationErrors);
             return false;
         }
@@ -285,10 +288,6 @@ function ConnectionSettinngs() {
                                 size="large"
                             />
                         </div>
-
-                        {/* <div className={'col-xl-11 text-left'}>
-					<span className='Polaris-TextStyle--variationStrong'>FedEx</span>
-				</div> */}
                     </div>
                     <br />
                     <Form onSubmit={handleSubmit}>
@@ -316,18 +315,16 @@ function ConnectionSettinngs() {
                                 />
                             </FormLayout.Group>
                             <TextField
-                                value={settingsState.nickname}
+                                value={settingsState?.nickname}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
-                                    if (errors.nickname) {
-                                        setErrors({
-                                            ...errors,
-                                            nickname: "",
-                                        });
-                                    }
+                                    });
+                                    setErrors((prevState) => ({
+                                        ...prevState,
+                                        nickname: "",
+                                    }));
                                 }}
                                 label="Nickname"
                                 type="text"
@@ -345,14 +342,19 @@ function ConnectionSettinngs() {
                                                 settingsState?.fedex_auth_key
                                             }
                                             requiredIndicator
-                                            onChange={(value) =>
+                                            onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     fedex_auth_key: value,
-                                                })
-                                            }
+                                                });
+                                                setErrors((prevState) => ({
+                                                    ...prevState,
+                                                    fedex_auth_key: "",
+                                                }));
+                                            }}
                                             showCharacterCount
                                             maxLength={100}
+                                            error={errors?.fedex_auth_key}
                                         />
                                     </FormLayout.Group>
                                     <FormLayout.Group>
@@ -363,14 +365,19 @@ function ConnectionSettinngs() {
                                                 settingsState?.fedex_secret_key
                                             }
                                             requiredIndicator
-                                            onChange={(value) =>
+                                            onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     fedex_secret_key: value,
-                                                })
-                                            }
+                                                });
+                                                setErrors((prevState) => ({
+                                                    ...prevState,
+                                                    fedex_secret_key: "",
+                                                }));
+                                            }}
                                             showCharacterCount
                                             maxLength={100}
+                                            error={errors?.fedex_secret_key}
                                         />
                                     </FormLayout.Group>
                                 </FormLayout>
@@ -381,7 +388,7 @@ function ConnectionSettinngs() {
                                             label="Billing account number"
                                             type="text"
                                             value={
-                                                settingsState.billing_account_number
+                                                settingsState?.billing_account_number
                                             }
                                             requiredIndicator
                                             onChange={(value) => {
@@ -389,13 +396,11 @@ function ConnectionSettinngs() {
                                                     ...settingsState,
                                                     billing_account_number:
                                                         value,
-                                                })
-                                                if (errors.billing_account_number) {
-                                                    setErrors({
-                                                        ...errors,
-                                                        billing_account_number: "",
-                                                    });
-                                                }
+                                                });
+                                                setErrors((prevState) => ({
+                                                    ...prevState,
+                                                    billing_account_number: "",
+                                                }));
                                             }}
                                             maxLength={50}
                                             error={
@@ -404,18 +409,16 @@ function ConnectionSettinngs() {
                                         />
                                     </FormLayout.Group>
                                     <TextField
-                                        value={settingsState.meter_number}
+                                        value={settingsState?.meter_number}
                                         onChange={(value) => {
                                             setSettingsState({
                                                 ...settingsState,
                                                 meter_number: value,
-                                            })
-                                            if (errors.meter_number) {
-                                                setErrors({
-                                                    ...errors,
-                                                    meter_number: "",
-                                                });
-                                            }
+                                            });
+                                            setErrors((prevState) => ({
+                                                ...prevState,
+                                                meter_number: "",
+                                            }));
                                         }}
                                         label="Meter number"
                                         type="text"
@@ -427,19 +430,17 @@ function ConnectionSettinngs() {
                                         <TextField
                                             label="Password"
                                             type="password"
-                                            value={settingsState.password}
+                                            value={settingsState?.password}
                                             requiredIndicator
                                             onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     password: value,
-                                                })
-                                                if (errors.password) {
-                                                    setErrors({
-                                                        ...errors,
-                                                        password: "",
-                                                    });
-                                                }
+                                                });
+                                                setErrors((prevState) => ({
+                                                    ...prevState,
+                                                    password: "",
+                                                }));
                                             }}
                                             maxLength={50}
                                             error={errors?.password}
@@ -448,20 +449,18 @@ function ConnectionSettinngs() {
                                             label="Authentication key"
                                             type="text"
                                             value={
-                                                settingsState.authentication_key
+                                                settingsState?.authentication_key
                                             }
                                             requiredIndicator
                                             onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     authentication_key: value,
-                                                })
-                                                if (errors.authentication_key) {
-                                                    setErrors({
-                                                        ...errors,
-                                                        authentication_key: "",
-                                                    });
-                                                }
+                                                });
+                                                setErrors((prevState) => ({
+                                                    ...prevState,
+                                                    authentication_key: "",
+                                                }));
                                             }}
                                             maxLength={100}
                                             error={errors?.authentication_key}
@@ -474,44 +473,49 @@ function ConnectionSettinngs() {
                                 <TextField
                                     label="Shipper account number"
                                     type="text"
-                                    value={settingsState.shipper_account_number}
+                                    value={
+                                        settingsState?.shipper_account_number
+                                    }
                                     requiredIndicator
                                     onChange={(value) => {
                                         setSettingsState({
                                             ...settingsState,
                                             shipper_account_number: value,
-                                        })
-                                        if (errors.shipper_account_number) {
-                                            setErrors({
-                                                ...errors,
-                                                shipper_account_number: "",
-                                            });
-                                        }
+                                        });
+                                        setErrors((prevState) => ({
+                                            ...prevState,
+                                            shipper_account_number: "",
+                                        }));
                                     }}
                                     maxLength={50}
                                     error={errors?.shipper_account_number}
                                 />
                             </FormLayout.Group>
 
+                            {/* Billing Address Fields section start */}
                             <FormLayout.Group>
                                 <TextField
                                     label="Billing address"
                                     type="text"
                                     placeholder="Billing address"
                                     value={
-                                        settingsState.billing_address.address
+                                        settingsState?.billing_address?.address
                                     }
                                     requiredIndicator
-                                    onChange={(value) =>
+                                    onChange={(value) => {
                                         setSettingsState({
                                             ...settingsState,
                                             billing_address: {
                                                 ...settingsState.billing_address,
                                                 address: value,
                                             },
-                                        })
-                                    }
-                                    error={errors?.billing_address?.address}
+                                        });
+                                        setErrors((prevState) => ({
+                                            ...prevState,
+                                            billing_address_address: "",
+                                        }));
+                                    }}
+                                    error={errors?.billing_address_address}
                                 />
 
                                 <div style={{ marginTop: "2em" }}>
@@ -520,18 +524,22 @@ function ConnectionSettinngs() {
                                         type="text"
                                         placeholder="City"
                                         value={
-                                            settingsState.billing_address.city
+                                            settingsState?.billing_address?.city
                                         }
-                                        onChange={(value) =>
+                                        onChange={(value) => {
                                             setSettingsState({
                                                 ...settingsState,
                                                 billing_address: {
                                                     ...settingsState.billing_address,
                                                     city: value,
                                                 },
-                                            })
-                                        }
-                                        error={errors?.billing_address}
+                                            });
+                                            setErrors((prevState) => ({
+                                                ...prevState,
+                                                billing_address_city: "",
+                                            }));
+                                        }}
+                                        error={errors?.billing_address_city}
                                     />
                                 </div>
                             </FormLayout.Group>
@@ -541,17 +549,23 @@ function ConnectionSettinngs() {
                                     label=""
                                     type="text"
                                     placeholder="State e.g CA"
-                                    value={settingsState.billing_address.state}
-                                    onChange={(value) =>
+                                    value={
+                                        settingsState?.billing_address?.state
+                                    }
+                                    onChange={(value) => {
                                         setSettingsState({
                                             ...settingsState,
                                             billing_address: {
                                                 ...settingsState.billing_address,
                                                 state: value,
                                             },
-                                        })
-                                    }
-                                    error={errors?.billing_address}
+                                        });
+                                        setErrors((prevState) => ({
+                                            ...prevState,
+                                            billing_address_state: "",
+                                        }));
+                                    }}
+                                    error={errors?.billing_address_state}
                                 />
 
                                 <TextField
@@ -561,16 +575,20 @@ function ConnectionSettinngs() {
                                     value={
                                         settingsState.billing_address.zip_code
                                     }
-                                    onChange={(value) =>
+                                    onChange={(value) => {
                                         setSettingsState({
                                             ...settingsState,
                                             billing_address: {
                                                 ...settingsState.billing_address,
                                                 zip_code: value,
                                             },
-                                        })
-                                    }
-                                    error={errors?.billing_address}
+                                        });
+                                        setErrors((prevState) => ({
+                                            ...prevState,
+                                            billing_address_zip_code: "",
+                                        }));
+                                    }}
+                                    error={errors?.billing_address_zip_code}
                                 />
                             </FormLayout.Group>
 
@@ -578,21 +596,24 @@ function ConnectionSettinngs() {
                                 <TextField
                                     label=""
                                     type="text"
-                                    minLength={2}
                                     maxLength={2}
                                     placeholder="Country e.g US"
                                     value={
                                         settingsState.billing_address.country
                                     }
-                                    onChange={(value) =>
+                                    onChange={(value) => {
                                         setSettingsState({
                                             ...settingsState,
                                             billing_address: {
                                                 ...settingsState.billing_address,
                                                 country: value,
                                             },
-                                        })
-                                    }
+                                        });
+                                        setErrors((prevState) => ({
+                                            ...prevState,
+                                            billing_address_country: "",
+                                        }));
+                                    }}
                                     error={errors?.billing_address}
                                 />
                             </FormLayout.Group>
@@ -608,25 +629,31 @@ function ConnectionSettinngs() {
                                 />
                             </FormLayout.Group>
 
+                            {/* Physical Address fields */}
+
                             <FormLayout.Group>
                                 <TextField
                                     label="Physical address"
                                     type="text"
                                     placeholder="Physical address"
                                     value={
-                                        settingsState.physical_address.address
+                                        settingsState?.physical_address?.address
                                     }
                                     requiredIndicator
-                                    onChange={(value) =>
+                                    onChange={(value) => {
                                         setSettingsState({
                                             ...settingsState,
                                             physical_address: {
                                                 ...settingsState.physical_address,
                                                 address: value,
                                             },
-                                        })
-                                    }
-                                    error={errors?.physical_address}
+                                        });
+                                        setErrors((prevState) => ({
+                                            ...prevState,
+                                            physical_address_address: "",
+                                        }));
+                                    }}
+                                    error={errors?.physical_address_address}
                                 />
 
                                 <div style={{ marginTop: "2em" }}>
@@ -635,18 +662,23 @@ function ConnectionSettinngs() {
                                         type="text"
                                         placeholder="City"
                                         value={
-                                            settingsState.physical_address.city
+                                            settingsState?.physical_address
+                                                ?.city
                                         }
-                                        onChange={(value) =>
+                                        onChange={(value) => {
                                             setSettingsState({
                                                 ...settingsState,
                                                 physical_address: {
                                                     ...settingsState.physical_address,
                                                     city: value,
                                                 },
-                                            })
-                                        }
-                                        error={errors?.physical_address}
+                                            });
+                                            setErrors((prevState) => ({
+                                                ...prevState,
+                                                physical_address_city: "",
+                                            }));
+                                        }}
+                                        error={errors?.physical_address_city}
                                     />
                                 </div>
                             </FormLayout.Group>
@@ -657,16 +689,20 @@ function ConnectionSettinngs() {
                                     type="text"
                                     placeholder="State e.g CA"
                                     value={settingsState.physical_address.state}
-                                    onChange={(value) =>
+                                    onChange={(value) => {
                                         setSettingsState({
                                             ...settingsState,
                                             physical_address: {
                                                 ...settingsState.physical_address,
                                                 state: value,
                                             },
-                                        })
-                                    }
-                                    error={errors?.physical_address}
+                                        });
+                                        setErrors((prevState) => ({
+                                            ...prevState,
+                                            physical_address_state: "",
+                                        }));
+                                    }}
+                                    error={errors?.physical_address_state}
                                 />
                                 <TextField
                                     label=""
@@ -675,16 +711,20 @@ function ConnectionSettinngs() {
                                     value={
                                         settingsState.physical_address.zip_code
                                     }
-                                    onChange={(value) =>
+                                    onChange={(value) => {
                                         setSettingsState({
                                             ...settingsState,
                                             physical_address: {
                                                 ...settingsState.physical_address,
                                                 zip_code: value,
                                             },
-                                        })
-                                    }
-                                    error={errors?.physical_address}
+                                        });
+                                        setErrors((prevState) => ({
+                                            ...prevState,
+                                            physical_address_zip_code: "",
+                                        }));
+                                    }}
+                                    error={errors?.physical_address_zip_code}
                                 />
                             </FormLayout.Group>
 
@@ -692,22 +732,27 @@ function ConnectionSettinngs() {
                                 <TextField
                                     label=""
                                     type="text"
-                                    minLength={2}
                                     maxLength={2}
+                                    showCharacterCount
                                     placeholder="Country e.g US"
                                     value={
-                                        settingsState.physical_address.country
+                                        settingsState.physical_address
+                                            .country || ""
                                     }
-                                    onChange={(value) =>
+                                    onChange={(value) => {
                                         setSettingsState({
                                             ...settingsState,
                                             physical_address: {
                                                 ...settingsState.physical_address,
                                                 country: value,
                                             },
-                                        })
-                                    }
-                                    error={errors?.physical_address}
+                                        });
+                                        setErrors((prevState) => ({
+                                            ...prevState,
+                                            physical_address_country: "",
+                                        }));
+                                    }}
+                                    error={errors?.physical_address_country}
                                 />
                             </FormLayout.Group>
 
@@ -716,7 +761,8 @@ function ConnectionSettinngs() {
                                     label="Third party account number"
                                     type="number"
                                     value={
-                                        settingsState.third_party_account_number
+                                        settingsState?.third_party_account_number ||
+                                        ""
                                     }
                                     onChange={(value) =>
                                         setSettingsState({
@@ -728,47 +774,6 @@ function ConnectionSettinngs() {
                                     showCharacterCount
                                 />
                             </FormLayout.Group>
-
-                            {/* <FormLayout.Group>
-                        <div style={CONNECTION_BUTTONS_STYLE}>
-                            <Button
-                                primary
-                                id="fx_test"
-                                onClick={() => {
-                                    setLoaderId("fx_test");
-                                    handleSubmit(1);
-                                }}
-                                loading={
-                                    alertMessageType === "loading" &&
-                                    loaderId === "fx_test"
-                                }
-                            >
-                                Test Connection
-                            </Button>
-                            <span
-                                style={{
-                                    display: "inline-block",
-                                    width: "5px",
-                                }}
-                            >
-                                {" "}
-                            </span>
-                            <Button
-                                primary
-                                id="fx_save"
-                                onClick={() => {
-                                    setLoaderId("fx_save");
-                                    handleSubmit(null);
-                                }}
-                                loading={
-                                    alertMessageType === "loading" &&
-                                    loaderId === "fx_save"
-                                }
-                            >
-                                Save
-                            </Button>
-                        </div>
-                    </FormLayout.Group> */}
                         </FormLayout>
                     </Form>
                 </Fragment>
