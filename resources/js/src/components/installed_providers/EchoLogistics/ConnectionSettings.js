@@ -5,16 +5,12 @@ import {
     FormLayout,
     TextField,
     Banner,
-    Button,
     Thumbnail,
     Spinner,
     Modal,
-    Loading,
 } from "@shopify/polaris";
-import PageSkeleton from "../../PageSkeleton";
 import "../provider.css";
 import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
-import { dispatchAlert } from "./../../../Actions/Locations";
 import useSubmit from "./../../../Hooks/useSubmit";
 import ModalComponent from "../../../utils/ModalComponent";
 
@@ -43,10 +39,8 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
-
-    const isFormValid = (testType)=>{
+    const isFormValid = (testType) => {
         setErrors({});
-
 
         let validationErrors = {};
 
@@ -55,7 +49,7 @@ function ConnectionSettinngs() {
         }
 
         if (!settingsState.api_key && testType) {
-            validationErrors.api_key = "Api key is required.";
+            validationErrors.api_key = "API key is required.";
         }
         if (!settingsState.account_number && testType) {
             validationErrors.account_number = "Account number is required.";
@@ -64,29 +58,25 @@ function ConnectionSettinngs() {
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return false;
-
         }
         return true;
-    }
-
-
+    };
 
     const handleSubmit = useCallback(
         (testType) => {
+            if (isFormValid(testType)) {
+                const { settings, error, message } = submitHandler(
+                    settingsState,
+                    testType
+                );
 
-            if (isFormValid(testType)){
-
-            const { settings, error, message } = submitHandler(
-                settingsState,
-                testType
-            );
-
-
-
-            dispatch(
-                saveProviderConnectionSettings(settings, providerRoute?.route)
-            );
-        }
+                dispatch(
+                    saveProviderConnectionSettings(
+                        settings,
+                        providerRoute?.route
+                    )
+                );
+            }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -158,7 +148,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
+                                    });
                                     if (errors.nickname) {
                                         setErrors({
                                             ...errors,
@@ -179,7 +169,7 @@ function ConnectionSettinngs() {
                                         setSettingsState({
                                             ...settingsState,
                                             api_key: value,
-                                        })
+                                        });
                                         if (errors.api_key) {
                                             setErrors({
                                                 ...errors,
@@ -199,7 +189,7 @@ function ConnectionSettinngs() {
                                         setSettingsState({
                                             ...settingsState,
                                             account_number: value,
-                                        })
+                                        });
                                         if (errors.account_number) {
                                             setErrors({
                                                 ...errors,
@@ -213,58 +203,12 @@ function ConnectionSettinngs() {
                                     error={errors?.account_number}
                                 />
                             </FormLayout.Group>
-
-                            {/* <FormLayout.Group>
-						<div
-							style={{
-								display: 'flex',
-								justifyContent: 'flex-end',
-								alignItems: 'center',
-								marginTop: '5px',
-							}}>
-							<Button
-								primary
-								id='cdn_test'
-								onClick={() => {
-									setLoaderId('cdn_test')
-									handleSubmit(1)
-								}}
-								loading={
-									alertMessageType === 'loading' &&
-									loaderId === 'cdn_test'
-								}>
-								Test Connection
-							</Button>
-							<span style={{ display: 'inline-block', width: '5px' }}>
-								{' '}
-							</span>
-							<Button
-								primary
-								id='cdn_save'
-								onClick={() => {
-									setLoaderId('cdn_save')
-									handleSubmit(null)
-								}}
-								loading={
-									alertMessageType === 'loading' &&
-									loaderId === 'cdn_save'
-								}>
-								Save
-							</Button>
-						</div>
-					</FormLayout.Group> */}
                         </FormLayout>
                     </Form>
                 </Fragment>
             </Modal.Section>
         </ModalComponent>
     ) : (
-        // (
-        //     <PageSkeleton>
-        //         <Loading />
-        //         </PageSkeleton>
-        // );
-
         <div className="spinner">
             <Spinner />
         </div>

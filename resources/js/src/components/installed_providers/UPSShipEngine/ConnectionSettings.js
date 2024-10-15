@@ -45,9 +45,8 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
-    const isFormValid = (testType)=>{
+    const isFormValid = (testType) => {
         setErrors({});
-
 
         let validationErrors = {};
 
@@ -59,38 +58,37 @@ function ConnectionSettinngs() {
             validationErrors.carrier_id = "Carrier id is required.";
         }
         if (!settingsState.shipengine_api_key && testType) {
-            validationErrors.shipengine_api_key = "Ship engine key is required.";
+            validationErrors.shipengine_api_key =
+                "Ship engine key is required.";
         }
 
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return false;
-
         }
         return true;
-    }
-
+    };
 
     const handleSubmit = useCallback(
         (testType) => {
-            if (isFormValid(testType)){
-            let tempSettings = {
-                nickname: settingsState.nickname,
-            };
-            const { settings, error, message } = submitHandler(
-                tempSettings,
-                testType
-            );
-
-            tempSettings = { ...settingsState, ...settings };
-
-            dispatch(
-                saveProviderConnectionSettings(
+            if (isFormValid(testType)) {
+                let tempSettings = {
+                    nickname: settingsState.nickname,
+                };
+                const { settings, error, message } = submitHandler(
                     tempSettings,
-                    providerRoute?.route
-                )
-            );
-        }
+                    testType
+                );
+
+                tempSettings = { ...settingsState, ...settings };
+
+                dispatch(
+                    saveProviderConnectionSettings(
+                        tempSettings,
+                        providerRoute?.route
+                    )
+                );
+            }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -137,12 +135,12 @@ function ConnectionSettinngs() {
                             Take advantage of our partnership with ShipEngine to
                             save up to 62% off UPS 2nd Day Air and 48% on UPS
                             Ground.The plugin doesn't require a Carrier ID or
-                            ShipEngine API Key to return shipping quotes.
+                            ShipEngine API key to return shipping quotes.
                             However, you may find that inputting your account's
-                            Carrier ID and ShipEngine API Key results in less
+                            Carrier ID and ShipEngine API key results in less
                             expensive shipping quotes. Follow the instructions
                             in the User Guide to locate your Carrier ID and
-                            ShipEngine API Key.
+                            ShipEngine API key.
                         </>
                     </Banner>
                     <br />
@@ -164,7 +162,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
+                                    });
                                     if (errors.nickname) {
                                         setErrors({
                                             ...errors,
@@ -185,7 +183,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         carrier_id: value,
-                                    })
+                                    });
                                     if (errors.carrier_id) {
                                         setErrors({
                                             ...errors,
@@ -201,14 +199,13 @@ function ConnectionSettinngs() {
                                 error={errors?.carrier_id}
                             />
 
-
                             <TextField
                                 value={settingsState?.shipengine_api_key}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         shipengine_api_key: value,
-                                    })
+                                    });
                                     if (errors.shipengine_api_key) {
                                         setErrors({
                                             ...errors,
@@ -216,7 +213,7 @@ function ConnectionSettinngs() {
                                         });
                                     }
                                 }}
-                                label="ShipEngine API Key"
+                                label="ShipEngine API key"
                                 maxLength={100}
                                 showCharacterCount
                                 type="text"

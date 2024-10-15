@@ -61,7 +61,7 @@ function ConnectionSettinngs() {
         hub_id: "",
 
         api_type: "legacy",
-        //New API Key fields
+        //New API key fields
 
         fedex_auth_key: "",
         fedex_secret_key: "",
@@ -85,10 +85,8 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
-
-    const isFormValid = (testType)=>{
+    const isFormValid = (testType) => {
         setErrors({});
-
 
         let validationErrors = {};
 
@@ -106,57 +104,64 @@ function ConnectionSettinngs() {
             validationErrors.password = "Password is required.";
         }
         if (!settingsState.authentication_key && testType) {
-            validationErrors.authentication_key = "Authentication key is required.";
+            validationErrors.authentication_key =
+                "Authentication key is required.";
         }
 
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return false;
-
         }
         return true;
-    }
-
+    };
 
     const handleSubmit = useCallback(
         (testType) => {
-            if (isFormValid(testType)){
-            const { nickname, api_type, account_number } = settingsState;
-            let data = {
-                nickname,
-                api_type,
-                account_number,
-            };
-
-            if (settingsState?.api_type == "new") {
-                const { fedex_auth_key, fedex_secret_key } = settingsState;
-
-                data = {
-                    fedex_auth_key,
-                    fedex_secret_key,
-                    ...data,
+            if (isFormValid(testType)) {
+                const { nickname, api_type, account_number } = settingsState;
+                let data = {
+                    nickname,
+                    api_type,
+                    account_number,
                 };
-            } else {
-                const { meter_number, authentication_key, password, hub_id } =
-                    settingsState;
 
-                data = {
-                    ...data,
-                    meter_number,
-                    authentication_key,
-                    password,
-                    hub_id,
-                };
+                if (settingsState?.api_type == "new") {
+                    const { fedex_auth_key, fedex_secret_key } = settingsState;
+
+                    data = {
+                        fedex_auth_key,
+                        fedex_secret_key,
+                        ...data,
+                    };
+                } else {
+                    const {
+                        meter_number,
+                        authentication_key,
+                        password,
+                        hub_id,
+                    } = settingsState;
+
+                    data = {
+                        ...data,
+                        meter_number,
+                        authentication_key,
+                        password,
+                        hub_id,
+                    };
+                }
+
+                const { settings, error, message } = submitHandler(
+                    data,
+                    testType
+                );
+
+                dispatch(
+                    saveProviderConnectionSettings(
+                        settings,
+                        providerRoute?.route
+                    )
+                );
             }
-
-            const { settings, error, message } = submitHandler(data, testType);
-
-
-
-            dispatch(
-                saveProviderConnectionSettings(settings, providerRoute?.route)
-            );
-        }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -251,7 +256,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
+                                    });
                                     if (errors.nickname) {
                                         setErrors({
                                             ...errors,
@@ -312,7 +317,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         account_number: value,
-                                    })
+                                    });
                                     if (errors.account_number) {
                                         setErrors({
                                             ...errors,
@@ -337,7 +342,7 @@ function ConnectionSettinngs() {
                                             setSettingsState({
                                                 ...settingsState,
                                                 meter_number: value,
-                                            })
+                                            });
                                             if (errors.meter_number) {
                                                 setErrors({
                                                     ...errors,
@@ -362,7 +367,7 @@ function ConnectionSettinngs() {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     password: value,
-                                                })
+                                                });
                                                 if (errors.password) {
                                                     setErrors({
                                                         ...errors,
@@ -386,7 +391,7 @@ function ConnectionSettinngs() {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     authentication_key: value,
-                                                })
+                                                });
                                                 if (errors.authentication_key) {
                                                     setErrors({
                                                         ...errors,

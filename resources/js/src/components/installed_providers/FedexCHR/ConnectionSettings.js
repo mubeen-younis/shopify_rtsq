@@ -43,11 +43,8 @@ function ConnectionSettings() {
         }
     }, [connectionSettings]);
 
-
-
-    const isFormValid = (testType)=>{
+    const isFormValid = (testType) => {
         setErrors({});
-
 
         let validationErrors = {};
 
@@ -59,36 +56,31 @@ function ConnectionSettings() {
             validationErrors.customer_code = "Customer code is required.";
         }
         if (!settingsState.api_key && testType) {
-            validationErrors.api_key = "Api key is required.";
+            validationErrors.api_key = "API key is required.";
         }
 
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return false;
-
         }
         return true;
-    }
-
-
-
+    };
 
     const handleSubmit = useCallback(
         (testType) => {
+            if (isFormValid(testType)) {
+                const { settings, error, message } = submitHandler(
+                    settingsState,
+                    testType
+                );
 
-            if (isFormValid(testType)){
-
-            const { settings, error, message } = submitHandler(
-                settingsState,
-                testType
-            );
-
-
-
-            dispatch(
-                saveProviderConnectionSettings(settings, providerRoute?.route)
-            );
-        }
+                dispatch(
+                    saveProviderConnectionSettings(
+                        settings,
+                        providerRoute?.route
+                    )
+                );
+            }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -159,7 +151,7 @@ function ConnectionSettings() {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
+                                    });
 
                                     if (errors.nickname) {
                                         setErrors({
@@ -180,7 +172,7 @@ function ConnectionSettings() {
                                     setSettingsState({
                                         ...settingsState,
                                         customer_code: value,
-                                    })
+                                    });
 
                                     if (errors.customer_code) {
                                         setErrors({
@@ -200,7 +192,7 @@ function ConnectionSettings() {
                                     setSettingsState({
                                         ...settingsState,
                                         api_key: value,
-                                    })
+                                    });
 
                                     if (errors.api_key) {
                                         setErrors({

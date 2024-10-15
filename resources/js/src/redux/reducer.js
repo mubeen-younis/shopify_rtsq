@@ -3,7 +3,7 @@ import types from "../redux/types";
 const initialState = {
     token: null,
     isCarrierServiceRegistered: {
-        status: false,
+        status: true,
         loader: false,
     },
     host: null,

@@ -45,9 +45,8 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
-    const isFormValid = (testType)=>{
+    const isFormValid = (testType) => {
         setErrors({});
-
 
         let validationErrors = {};
 
@@ -56,41 +55,39 @@ function ConnectionSettinngs() {
         }
 
         if (!settingsState.authentication_key && testType) {
-            validationErrors.authentication_key = "Api key is required.";
+            validationErrors.authentication_key = "API key is required.";
         }
 
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return false;
-
         }
         return true;
-    }
-
+    };
 
     const handleSubmit = useCallback(
         (testType) => {
-            if (isFormValid(testType)){
-            let tempSettings = {
-                nickname: settingsState.nickname,
-                api_key: settingsState.authentication_key,
-            };
+            if (isFormValid(testType)) {
+                let tempSettings = {
+                    nickname: settingsState.nickname,
+                    api_key: settingsState.authentication_key,
+                };
 
-            const { settings, error, message } = submitHandler(
-                tempSettings,
-                testType
-            );
-
-            //Added this line due to bug of not passing username and password
-            tempSettings = { ...settingsState, ...settings };
-
-            dispatch(
-                saveProviderConnectionSettings(
+                const { settings, error, message } = submitHandler(
                     tempSettings,
-                    providerRoute?.route
-                )
-            );
-        }
+                    testType
+                );
+
+                //Added this line due to bug of not passing username and password
+                tempSettings = { ...settingsState, ...settings };
+
+                dispatch(
+                    saveProviderConnectionSettings(
+                        tempSettings,
+                        providerRoute?.route
+                    )
+                );
+            }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -163,7 +160,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
+                                    });
                                     if (errors.nickname) {
                                         setErrors({
                                             ...errors,
@@ -203,7 +200,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         authentication_key: value,
-                                    })
+                                    });
                                     if (errors.authentication_key) {
                                         setErrors({
                                             ...errors,
@@ -211,7 +208,7 @@ function ConnectionSettinngs() {
                                         });
                                     }
                                 }}
-                                label="API Key"
+                                label="API key"
                                 requiredIndicator
                                 error={errors?.authentication_key}
                             />
