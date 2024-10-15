@@ -288,6 +288,7 @@ function ConnectionSettinngs() {
                                                 })
                                             }
                                             maxLength={100}
+                                            showCharacterCount
                                         />
                                     </FormLayout.Group>
                                     <FormLayout.Group>

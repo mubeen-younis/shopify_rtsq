@@ -365,6 +365,7 @@ function ConnectionSettinngs() {
                                             label="Account number"
                                             type="text"
                                             maxLength={8}
+                                            showCharacterCount
                                             requiredIndicator
                                             error={errors?.ups_account_number}
                                         />

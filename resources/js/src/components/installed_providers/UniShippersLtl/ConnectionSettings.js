@@ -164,6 +164,7 @@ function ConnectionSettinngs() {
                                 type="text"
                                 requiredIndicator
                                 maxLength={50}
+                                showCharacterCount
                             />
 
                             <TextField
@@ -177,6 +178,7 @@ function ConnectionSettinngs() {
                                 label="Client ID"
                                 requiredIndicator
                                 maxLength={100}
+                                showCharacterCount
                             />
 
                             <TextField
@@ -190,6 +192,7 @@ function ConnectionSettinngs() {
                                 label="Client secret"
                                 requiredIndicator
                                 maxLength={256}
+                                showCharacterCount
                             />
                             <TextField
                                 value={settingsState.uniship_username}
@@ -201,6 +204,7 @@ function ConnectionSettinngs() {
                                 }
                                 label="Username"
                                 maxLength={100}
+                                showCharacterCount
                             />
                             <TextField
                                 value={settingsState.uniship_password}
@@ -212,6 +216,7 @@ function ConnectionSettinngs() {
                                 }
                                 label="Password"
                                 maxLength={100}
+                                showCharacterCount
                             />
 
                             <Checkbox
