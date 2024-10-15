@@ -82,32 +82,35 @@ function ConnectionSettinngs() {
             validationErrors.nickname = "Nickname is required.";
         }
 
-        if (!settingsState.ups_account_number && testType) {
-            validationErrors.ups_account_number = "Account number is required.";
-        }
-        if (!settingsState.ups_client_id && testType) {
-            validationErrors.ups_client_id = "Client id is required.";
-        }
+        if (formType == 1 && testType) {
+            if (!settingsState.account_number) {
+                validationErrors.account_number = "Account number is required.";
+            }
+            if (!settingsState.username) {
+                validationErrors.username = "Username is required.";
+            }
 
-        if (!settingsState.ups_client_secret && testType) {
-            validationErrors.ups_client_secret =
-                "Client secret id is required.";
-        }
+            if (!settingsState.password) {
+                validationErrors.password = "Password is required.";
+            }
 
-        if (!settingsState.account_number && testType) {
-            validationErrors.account_number = "Account number is required.";
-        }
+            if (!settingsState.api_access_key) {
+                validationErrors.api_access_key = "API access key is required.";
+            }
+        } else if (formType == 2 && testType) {
+            if (!settingsState.ups_client_id) {
+                validationErrors.ups_client_id = "Client ID is required.";
+            }
 
-        if (!settingsState.username && testType) {
-            validationErrors.username = "Username is required.";
-        }
+            if (!settingsState.ups_client_secret) {
+                validationErrors.ups_client_secret =
+                    "Client secret is required.";
+            }
 
-        if (!settingsState.password && testType) {
-            validationErrors.password = "Password is required.";
-        }
-
-        if (!settingsState.api_access_key && testType) {
-            validationErrors.api_access_key = "Api secret key is required.";
+            if (!settingsState.ups_account_number) {
+                validationErrors.ups_account_number =
+                    "Account number is required.";
+            }
         }
 
         if (Object.keys(validationErrors).length > 0) {
@@ -299,7 +302,7 @@ function ConnectionSettinngs() {
 
                             {formType == 1 && (
                                 <FormLayout>
-                                    <div style={afterNickname}>
+                                    <div>
                                         <TextField
                                             value={
                                                 settingsState.account_number ||
@@ -400,7 +403,7 @@ function ConnectionSettinngs() {
 
                             {formType == 2 && (
                                 <FormLayout>
-                                    <div style={afterNickname}>
+                                    <div>
                                         <TextField
                                             value={
                                                 settingsState.ups_account_number ||
@@ -477,67 +480,12 @@ function ConnectionSettinngs() {
                                     />
                                 </FormLayout>
                             )}
-
-                            {/* <FormLayout.Group>
-                        <div
-                            style={{
-                                display: "flex",
-                                justifyContent: "flex-end",
-                                alignItems: "center",
-                                marginTop: "5px",
-                            }}
-                        >
-                            <Button
-                                variant="primary"
-                                id="ups_test"
-                                onClick={() => {
-                                    setLoaderId("ups_test");
-                                    handleSubmit(1);
-                                }}
-                                loading={
-                                    alertMessageType === "loading" &&
-                                    loaderId === "ups_test"
-                                }
-                            >
-                                Test Connection
-                            </Button>
-
-                            <span
-                                style={{
-                                    display: "inline-block",
-                                    width: "5px",
-                                }}
-                            >
-                                {" "}
-                            </span>
-                            <Button
-                                variant="primary"
-                                id="cdn_save"
-                                onClick={() => {
-                                    setLoaderId("ups_save");
-                                    handleSubmit(null);
-                                }}
-                                loading={
-                                    alertMessageType === "loading" &&
-                                    loaderId === "ups_save"
-                                }
-                            >
-                                Save
-                            </Button>
-                        </div>
-                    </FormLayout.Group> */}
                         </FormLayout>
                     </Form>
                 </Fragment>
             </Modal.Section>
         </ModalComponent>
     ) : (
-        // (
-        //     <PageSkeleton>
-        //         <Loading />
-        //         </PageSkeleton>
-        // );
-
         <div className="spinner">
             <Spinner />
         </div>

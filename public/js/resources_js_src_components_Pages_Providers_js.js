@@ -20734,26 +20734,29 @@ function ConnectionSettinngs() {
     if (!settingsState.nickname && !testType) {
       validationErrors.nickname = "Nickname is required.";
     }
-    if (!settingsState.ups_account_number && testType) {
-      validationErrors.ups_account_number = "Account number is required.";
-    }
-    if (!settingsState.ups_client_id && testType) {
-      validationErrors.ups_client_id = "Client id is required.";
-    }
-    if (!settingsState.ups_client_secret && testType) {
-      validationErrors.ups_client_secret = "Client secret id is required.";
-    }
-    if (!settingsState.account_number && testType) {
-      validationErrors.account_number = "Account number is required.";
-    }
-    if (!settingsState.username && testType) {
-      validationErrors.username = "Username is required.";
-    }
-    if (!settingsState.password && testType) {
-      validationErrors.password = "Password is required.";
-    }
-    if (!settingsState.api_access_key && testType) {
-      validationErrors.api_access_key = "Api secret key is required.";
+    if (formType == 1 && testType) {
+      if (!settingsState.account_number) {
+        validationErrors.account_number = "Account number is required.";
+      }
+      if (!settingsState.username) {
+        validationErrors.username = "Username is required.";
+      }
+      if (!settingsState.password) {
+        validationErrors.password = "Password is required.";
+      }
+      if (!settingsState.api_access_key) {
+        validationErrors.api_access_key = "API access key is required.";
+      }
+    } else if (formType == 2 && testType) {
+      if (!settingsState.ups_client_id) {
+        validationErrors.ups_client_id = "Client ID is required.";
+      }
+      if (!settingsState.ups_client_secret) {
+        validationErrors.ups_client_secret = "Client secret is required.";
+      }
+      if (!settingsState.ups_account_number) {
+        validationErrors.ups_account_number = "Account number is required.";
+      }
     }
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -20893,7 +20896,6 @@ function ConnectionSettinngs() {
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), formType == 1 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout, {
               children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
-                style: afterNickname,
                 children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.TextField, {
                   value: settingsState.account_number || "",
                   onChange: function onChange(value) {
@@ -20973,7 +20975,6 @@ function ConnectionSettinngs() {
               })]
             }), formType == 2 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout, {
               children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
-                style: afterNickname,
                 children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.TextField, {
                   value: settingsState.ups_account_number || "",
                   onChange: function onChange(value) {
@@ -21035,14 +21036,7 @@ function ConnectionSettinngs() {
         })]
       })
     })
-  }) :
-  /*#__PURE__*/
-  // (
-  //     <PageSkeleton>
-  //         <Loading />
-  //         </PageSkeleton>
-  // );
-  (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
+  }) : /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
     className: "spinner",
     children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.Spinner, {})
   });
