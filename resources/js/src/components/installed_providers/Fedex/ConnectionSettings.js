@@ -87,36 +87,44 @@ function ConnectionSettinngs() {
         if (!settingsState.shipper_account_number && testType) {
             validationErrors.shipper_account_number = "Shipper account number is required.";
         }
-        if (!settingsState.billing_address && testType) {
-            validationErrors.billing_address = "ID is required.";
+
+        // if (!settingsState.billing_address || !settingsState.billing_address.address) {
+        //     validationErrors.billing_address = "Billing address is required.";
+        // }
+
+
+        if (!settingsState.billing_address.address && testType) {
+            validationErrors.billing_address.address = "Address is required.";
         }
-        if (!settingsState.billing_address && testType) {
-            validationErrors.billing_address = "ID is required.";
+        if (!settingsState.billing_address.city && testType) {
+            validationErrors.billing_address.city = "City is required.";
         }
-        if (!settingsState.billing_address && testType) {
-            validationErrors.billing_address = "ID is required.";
+        if (!settingsState.billing_address.state && testType) {
+            validationErrors.billing_address.state = "State is required.";
         }
-        if (!settingsState.billing_address && testType) {
-            validationErrors.billing_address = "ID is required.";
+        if (!settingsState.billing_address.zip_code && testType) {
+            validationErrors.billing_address.zip_code = "Zipcode is required.";
         }
-        if (!settingsState.billing_address && testType) {
-            validationErrors.billing_address = "ID is required.";
+        if (!settingsState.billing_address.country && testType) {
+            validationErrors.billing_address.country = "Country is required.";
         }
 
-        if (!settingsState.physical_address && testType) {
-            validationErrors.physical_address = "ID is required.";
+
+
+        if (!settingsState.physical_address.address && testType) {
+            validationErrors.physical_address.address = "Address is required.";
         }
-        if (!settingsState.physical_address && testType) {
-            validationErrors.physical_address = "ID is required.";
+        if (!settingsState.physical_address.city && testType) {
+            validationErrors.physical_address.city = "City is required.";
         }
-        if (!settingsState.physical_address && testType) {
-            validationErrors.physical_address = "ID is required.";
+        if (!settingsState.physical_address.state && testType) {
+            validationErrors.physical_address.state = "State is required.";
         }
-        if (!settingsState.physical_address && testType) {
-            validationErrors.physical_address = "ID is required.";
+        if (!settingsState.physical_address.zip_code && testType) {
+            validationErrors.physical_address.zip_code = "Zipcode is required.";
         }
-        if (!settingsState.physical_address && testType) {
-            validationErrors.physical_address = "ID is required.";
+        if (!settingsState.physical_address.country && testType) {
+            validationErrors.physical_address.country = "Country is required.";
         }
 
 
@@ -304,12 +312,18 @@ function ConnectionSettinngs() {
                             </FormLayout.Group>
                             <TextField
                                 value={settingsState.nickname}
-                                onChange={(value) =>
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
                                     })
-                                }
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
@@ -332,6 +346,7 @@ function ConnectionSettinngs() {
                                                     fedex_auth_key: value,
                                                 })
                                             }
+                                            showCharacterCount
                                             maxLength={100}
                                         />
                                     </FormLayout.Group>
@@ -349,6 +364,7 @@ function ConnectionSettinngs() {
                                                     fedex_secret_key: value,
                                                 })
                                             }
+                                            showCharacterCount
                                             maxLength={100}
                                         />
                                     </FormLayout.Group>
@@ -363,25 +379,38 @@ function ConnectionSettinngs() {
                                                 settingsState.billing_account_number
                                             }
                                             requiredIndicator
-                                            onChange={(value) =>
+                                            onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     billing_account_number:
                                                         value,
                                                 })
-                                            }
+                                                if (errors.billing_account_number) {
+                                                    setErrors({
+                                                        ...errors,
+                                                        billing_account_number: "",
+                                                    });
+                                                }
+                                            }}
                                             maxLength={50}
+                                            showCharacterCount
                                             error={errors?.billing_account_number}
                                         />
                                     </FormLayout.Group>
                                     <TextField
                                         value={settingsState.meter_number}
-                                        onChange={(value) =>
+                                        onChange={(value) => {
                                             setSettingsState({
                                                 ...settingsState,
                                                 meter_number: value,
                                             })
-                                        }
+                                            if (errors.meter_number) {
+                                                setErrors({
+                                                    ...errors,
+                                                    meter_number: "",
+                                                });
+                                            }
+                                        }}
                                         label="Meter number"
                                         type="text"
                                         requiredIndicator
@@ -394,12 +423,18 @@ function ConnectionSettinngs() {
                                             type="password"
                                             value={settingsState.password}
                                             requiredIndicator
-                                            onChange={(value) =>
+                                            onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     password: value,
                                                 })
-                                            }
+                                                if (errors.password) {
+                                                    setErrors({
+                                                        ...errors,
+                                                        password: "",
+                                                    });
+                                                }
+                                            }}
                                             maxLength={50}
                                             error={errors?.password}
                                         />
@@ -410,12 +445,18 @@ function ConnectionSettinngs() {
                                                 settingsState.authentication_key
                                             }
                                             requiredIndicator
-                                            onChange={(value) =>
+                                            onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     authentication_key: value,
                                                 })
-                                            }
+                                                if (errors.authentication_key) {
+                                                    setErrors({
+                                                        ...errors,
+                                                        authentication_key: "",
+                                                    });
+                                                }
+                                            }}
                                             maxLength={100}
                                             error={errors?.authentication_key}
                                         />
@@ -429,12 +470,18 @@ function ConnectionSettinngs() {
                                     type="text"
                                     value={settingsState.shipper_account_number}
                                     requiredIndicator
-                                    onChange={(value) =>
+                                    onChange={(value) => {
                                         setSettingsState({
                                             ...settingsState,
                                             shipper_account_number: value,
                                         })
-                                    }
+                                        if (errors.shipper_account_number) {
+                                            setErrors({
+                                                ...errors,
+                                                shipper_account_number: "",
+                                            });
+                                        }
+                                    }}
                                     maxLength={50}
                                     error={errors?.shipper_account_number}
                                 />
@@ -458,7 +505,7 @@ function ConnectionSettinngs() {
                                             },
                                         })
                                     }
-                                    error={errors?.billing_address}
+                                    error={errors?.billing_address?.address}
                                 />
 
                                 <div style={{ marginTop: "2em" }}>
@@ -641,7 +688,6 @@ function ConnectionSettinngs() {
                                     type="text"
                                     minLength={2}
                                     maxLength={2}
-                                    showCharacterCount
                                     placeholder="Country e.g US"
                                     value={
                                         settingsState.physical_address.country
