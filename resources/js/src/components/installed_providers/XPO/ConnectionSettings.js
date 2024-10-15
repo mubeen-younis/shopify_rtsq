@@ -257,7 +257,9 @@ function ConnectionSettinngs() {
                             />
 
                             <TextField
-                                value={settingsState.customer_account_number || ""}
+                                value={
+                                    settingsState.customer_account_number || ""
+                                }
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -272,7 +274,7 @@ function ConnectionSettinngs() {
                                 }}
                                 label="Pickup/Delivery Account Number"
                                 requiredIndicator
-                                maxLength={100}
+                                maxLength={50}
                                 showCharacterCount
                                 error={errors?.customer_account_number}
                             />
@@ -292,7 +294,7 @@ function ConnectionSettinngs() {
                                 }}
                                 label="Username"
                                 requiredIndicator
-                                maxLength={100}
+                                maxLength={50}
                                 showCharacterCount
                                 error={errors?.username}
                             />
@@ -312,7 +314,7 @@ function ConnectionSettinngs() {
                                 }}
                                 label="Password"
                                 requiredIndicator
-                                maxLength={100}
+                                maxLength={50}
                                 showCharacterCount
                                 error={errors?.password}
                             />
@@ -332,12 +334,14 @@ function ConnectionSettinngs() {
                                 }}
                                 label="Pickup/Delivery Postal Code"
                                 requiredIndicator
-                                maxLength={100}
+                                maxLength={10}
                                 showCharacterCount
                                 error={errors?.billing_postal_code}
                             />
                             <TextField
-                                value={settingsState.bill_to_account_number || ""}
+                                value={
+                                    settingsState.bill_to_account_number || ""
+                                }
                                 onChange={(value) =>
                                     setSettingsState({
                                         ...settingsState,
@@ -345,7 +349,7 @@ function ConnectionSettinngs() {
                                     })
                                 }
                                 label="Bill To Account Number"
-                                maxLength={100}
+                                maxLength={50}
                                 showCharacterCount
                             />
                             <TextField

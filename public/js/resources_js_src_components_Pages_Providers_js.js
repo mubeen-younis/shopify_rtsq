@@ -12490,7 +12490,7 @@ function ConnectionSettinngs() {
       validationErrors.authentication_key = "Authentication key is required.";
     }
     if (!settingsState.fedex_auth_key && testType) {
-      validationErrors.fedex_auth_key = "Api key is required.";
+      validationErrors.fedex_auth_key = "API key is required.";
     }
     if (!settingsState.fedex_secret_key && testType) {
       validationErrors.fedex_secret_key = "Secret key is required.";
@@ -17232,7 +17232,7 @@ function ConnectionSettinngs() {
       validationErrors.nickname = "Nickname is required.";
     }
     if (!settingsState.client_id && testType) {
-      validationErrors.client_id = "Client id is required.";
+      validationErrors.client_id = "Client ID is required.";
     }
     if (!settingsState.username && testType) {
       validationErrors.username = "Username is required.";
@@ -18421,7 +18421,7 @@ function ConnectionSettinngs() {
       validationErrors.password = "Password is required.";
     }
     if (!settingsState.contact_id && testType) {
-      validationErrors.contact_id = "Contact id is required.";
+      validationErrors.contact_id = "Contact ID is required.";
     }
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -22544,7 +22544,7 @@ function ConnectionSettinngs() {
               },
               label: "Pickup/Delivery Account Number",
               requiredIndicator: true,
-              maxLength: 100,
+              maxLength: 50,
               showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.customer_account_number
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
@@ -22561,7 +22561,7 @@ function ConnectionSettinngs() {
               },
               label: "Username",
               requiredIndicator: true,
-              maxLength: 100,
+              maxLength: 50,
               showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.username
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
@@ -22578,7 +22578,7 @@ function ConnectionSettinngs() {
               },
               label: "Password",
               requiredIndicator: true,
-              maxLength: 100,
+              maxLength: 50,
               showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.password
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
@@ -22595,7 +22595,7 @@ function ConnectionSettinngs() {
               },
               label: "Pickup/Delivery Postal Code",
               requiredIndicator: true,
-              maxLength: 100,
+              maxLength: 10,
               showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.billing_postal_code
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
@@ -22606,7 +22606,7 @@ function ConnectionSettinngs() {
                 }));
               },
               label: "Bill To Account Number",
-              maxLength: 100,
+              maxLength: 50,
               showCharacterCount: true
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
               value: settingsState.api_key || "",
