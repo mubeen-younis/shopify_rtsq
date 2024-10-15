@@ -348,7 +348,7 @@ function ConnectionSettinngs() {
                                 }}
                                 label="Account number"
                                 type="text"
-                                maxLength={100}
+                                maxLength={50}
                                 requiredIndicator
                                 showCharacterCount
                                 error={errors?.account_number}
@@ -374,7 +374,7 @@ function ConnectionSettinngs() {
                                         label="Meter number"
                                         type="text"
                                         requiredIndicator
-                                        maxLength={100}
+                                        maxLength={50}
                                         showCharacterCount
                                         error={errors?.meter_number}
                                     />
@@ -396,7 +396,7 @@ function ConnectionSettinngs() {
                                                     });
                                                 }
                                             }}
-                                            maxLength={100}
+                                            maxLength={50}
                                             showCharacterCount
                                             error={errors?.password}
                                         />

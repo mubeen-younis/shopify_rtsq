@@ -201,7 +201,7 @@ function ConnectionSettinngs() {
                                         }
                                 }}
                                 requiredIndicator
-                                maxLength={100}
+                                maxLength={50}
                                 showCharacterCount
                                 error={errors?.account_number}
                             />
@@ -225,7 +225,7 @@ function ConnectionSettinngs() {
                                         }
                                 }}
                                 requiredIndicator
-                                maxLength={100}
+                                maxLength={50}
                                 showCharacterCount
                                 error={errors?.account_number_postal_code}
                             />
@@ -244,7 +244,7 @@ function ConnectionSettinngs() {
                                             third_party_account_number: value,
                                         })
                                     }
-                                    maxLength={100}
+                                    maxLength={50}
                                     showCharacterCount
                                 />
                             </FormLayout.Group>
@@ -267,7 +267,7 @@ function ConnectionSettinngs() {
                                         }
                                     }}
                                     requiredIndicator
-                                    maxLength={100}
+                                    maxLength={50}
                                     showCharacterCount
                                     error={errors?.username}
                                 />
@@ -289,7 +289,7 @@ function ConnectionSettinngs() {
                                         }
                                     }}
                                     requiredIndicator
-                                    maxLength={100}
+                                    maxLength={50}
                                     showCharacterCount
                                     error={errors?.password}
                                 />

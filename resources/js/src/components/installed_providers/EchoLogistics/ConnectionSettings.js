@@ -204,7 +204,7 @@ function ConnectionSettinngs() {
                                     label="Account number"
                                     type="text"
                                     requiredIndicator
-                                    maxLength={100}
+                                    maxLength={50}
                                     showCharacterCount
                                     error={errors?.account_number}
                                 />

@@ -185,7 +185,7 @@ function ConnectionSettings() {
                                 }}
                                 label="Customer code"
                                 requiredIndicator
-                                maxLength={100}
+                                maxLength={50}
                                 showCharacterCount
                                 error={errors?.customer_code}
                             />

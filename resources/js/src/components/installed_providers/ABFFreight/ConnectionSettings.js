@@ -211,7 +211,7 @@ if (isFormValid(testType)){
                                     }
                                 }}
                                 label="ID"
-                                maxLength={100}
+                                maxLength={50}
                                 showCharacterCount
                                 requiredIndicator
                                 error={errors?.id}

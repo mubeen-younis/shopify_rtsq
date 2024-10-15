@@ -199,7 +199,7 @@ function ConnectionSettinngs() {
                                     }
                                 }}
                                 requiredIndicator
-                                maxLength={100}
+                                maxLength={50}
                                 showCharacterCount
                                 error={errors?.account_number}
                             />
@@ -222,7 +222,7 @@ function ConnectionSettinngs() {
                                         }
                                     }}
                                     requiredIndicator
-                                    maxLength={100}
+                                    maxLength={50}
                                     showCharacterCount
                                     error={errors?.username}
                                 />
@@ -244,7 +244,7 @@ function ConnectionSettinngs() {
                                         }
                                     }}
                                     requiredIndicator
-                                    maxLength={100}
+                                    maxLength={50}
                                     showCharacterCount
                                     error={errors?.password}
                                 />

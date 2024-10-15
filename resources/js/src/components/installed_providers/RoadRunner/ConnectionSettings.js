@@ -179,7 +179,7 @@ function ConnectionSettinngs() {
                                     }
                                 }}
                                 label="Username"
-                                maxLength={100}
+                                maxLength={50}
                                 showCharacterCount
                                 requiredIndicator
                                 error={errors?.username}
@@ -199,7 +199,7 @@ function ConnectionSettinngs() {
                                     }
                                 }}
                                 label="Password"
-                                maxLength={100}
+                                maxLength={50}
                                 showCharacterCount
                                 requiredIndicator
                                 error={errors?.password}

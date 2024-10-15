@@ -185,7 +185,7 @@ function ConnectionSettinngs() {
                                     })
                                 }
                                 label="Username"
-                                maxLength={100}
+                                maxLength={50}
                                 showCharacterCount
                             />
                             <TextField
@@ -197,7 +197,7 @@ function ConnectionSettinngs() {
                                     })
                                 }
                                 label="Password"
-                                maxLength={100}
+                                maxLength={50}
                                 showCharacterCount
                             />
                             <TextField

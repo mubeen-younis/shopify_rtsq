@@ -522,7 +522,7 @@ function ConnectionSettinngs() {
                                             billing_address_address: "",
                                         }));
                                     }}
-                                    maxLength={50}
+                                    maxLength={100}
                                     showCharacterCount
                                     error={errors?.billing_address_address}
                                 />
@@ -548,7 +548,7 @@ function ConnectionSettinngs() {
                                                 billing_address_city: "",
                                             }));
                                         }}
-                                        maxLength={50}
+                                        maxLength={30}
                                         showCharacterCount
                                         error={errors?.billing_address_city}
                                     />
@@ -653,7 +653,7 @@ function ConnectionSettinngs() {
                                     label="Physical address"
                                     type="text"
                                     placeholder="Physical address"
-                                    maxLength={50}
+                                    maxLength={100}
                                     showCharacterCount
                                     value={
                                         settingsState?.physical_address?.address || ""
@@ -680,7 +680,7 @@ function ConnectionSettinngs() {
                                         label=""
                                         type="text"
                                         placeholder="City"
-                                        maxLength={50}
+                                        maxLength={30}
                                         showCharacterCount
                                         value={
                                             settingsState?.physical_address
@@ -795,7 +795,7 @@ function ConnectionSettinngs() {
                                             third_party_account_number: value,
                                         })
                                     }
-                                    maxLength={100}
+                                    maxLength={50}
                                     showCharacterCount
                                 />
                             </FormLayout.Group>

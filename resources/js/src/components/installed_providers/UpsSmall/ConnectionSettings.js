@@ -346,7 +346,7 @@ function ConnectionSettinngs() {
                                             }}
                                             label="Username"
                                             type="text"
-                                            maxLength={100}
+                                            maxLength={50}
                                             showCharacterCount
                                             requiredIndicator
                                             error={errors?.username}
@@ -368,7 +368,7 @@ function ConnectionSettinngs() {
                                             }}
                                             label="Password"
                                             type="password"
-                                            maxLength={100}
+                                            maxLength={50}
                                             showCharacterCount
                                             requiredIndicator
                                             error={errors?.password}

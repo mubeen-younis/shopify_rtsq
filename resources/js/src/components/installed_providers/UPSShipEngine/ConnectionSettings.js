@@ -55,11 +55,11 @@ function ConnectionSettinngs() {
         }
 
         if (!settingsState.carrier_id && testType) {
-            validationErrors.carrier_id = "Carrier id is required.";
+            validationErrors.carrier_id = "Carrier ID is required.";
         }
         if (!settingsState.shipengine_api_key && testType) {
             validationErrors.shipengine_api_key =
-                "Ship engine api key is required.";
+                "Ship engine API key is required.";
         }
 
         if (Object.keys(validationErrors).length > 0) {

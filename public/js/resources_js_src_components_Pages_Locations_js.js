@@ -1230,79 +1230,6 @@ function EmptyState({
 
 /***/ }),
 
-/***/ "./node_modules/@shopify/polaris/build/esm/components/Form/Form.js":
-/*!*************************************************************************!*\
-  !*** ./node_modules/@shopify/polaris/build/esm/components/Form/Form.js ***!
-  \*************************************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   Form: () => (/* binding */ Form)
-/* harmony export */ });
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _utilities_i18n_hooks_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../utilities/i18n/hooks.js */ "./node_modules/@shopify/polaris/build/esm/utilities/i18n/hooks.js");
-/* harmony import */ var _Text_Text_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Text/Text.js */ "./node_modules/@shopify/polaris/build/esm/components/Text/Text.js");
-
-
-
-
-function Form({
-  acceptCharset,
-  action,
-  autoComplete,
-  children,
-  encType,
-  implicitSubmit = true,
-  method = 'post',
-  name,
-  noValidate,
-  preventDefault = true,
-  target,
-  onSubmit
-}) {
-  const i18n = (0,_utilities_i18n_hooks_js__WEBPACK_IMPORTED_MODULE_1__.useI18n)();
-  const handleSubmit = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(event => {
-    if (!preventDefault) {
-      return;
-    }
-    event.preventDefault();
-    onSubmit(event);
-  }, [onSubmit, preventDefault]);
-  const autoCompleteInputs = normalizeAutoComplete(autoComplete);
-  const submitMarkup = implicitSubmit ? /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(_Text_Text_js__WEBPACK_IMPORTED_MODULE_2__.Text, {
-    as: "span",
-    visuallyHidden: true
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("button", {
-    type: "submit",
-    "aria-hidden": "true",
-    tabIndex: -1
-  }, i18n.translate('Polaris.Common.submit'))) : null;
-  return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("form", {
-    acceptCharset: acceptCharset,
-    action: action,
-    autoComplete: autoCompleteInputs,
-    encType: encType,
-    method: method,
-    name: name,
-    noValidate: noValidate,
-    target: target,
-    onSubmit: handleSubmit
-  }, submitMarkup, children);
-}
-function normalizeAutoComplete(autoComplete) {
-  if (autoComplete == null) {
-    return autoComplete;
-  }
-  return autoComplete ? 'on' : 'off';
-}
-
-
-
-
-/***/ }),
-
 /***/ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.css.js":
 /*!*****************************************************************************************!*\
   !*** ./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.css.js ***!
@@ -1464,6 +1391,79 @@ function Item({
   return children ? /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("div", {
     className: className
   }, children) : null;
+}
+
+
+
+
+/***/ }),
+
+/***/ "./node_modules/@shopify/polaris/build/esm/components/Form/Form.js":
+/*!*************************************************************************!*\
+  !*** ./node_modules/@shopify/polaris/build/esm/components/Form/Form.js ***!
+  \*************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   Form: () => (/* binding */ Form)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _utilities_i18n_hooks_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../utilities/i18n/hooks.js */ "./node_modules/@shopify/polaris/build/esm/utilities/i18n/hooks.js");
+/* harmony import */ var _Text_Text_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Text/Text.js */ "./node_modules/@shopify/polaris/build/esm/components/Text/Text.js");
+
+
+
+
+function Form({
+  acceptCharset,
+  action,
+  autoComplete,
+  children,
+  encType,
+  implicitSubmit = true,
+  method = 'post',
+  name,
+  noValidate,
+  preventDefault = true,
+  target,
+  onSubmit
+}) {
+  const i18n = (0,_utilities_i18n_hooks_js__WEBPACK_IMPORTED_MODULE_1__.useI18n)();
+  const handleSubmit = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(event => {
+    if (!preventDefault) {
+      return;
+    }
+    event.preventDefault();
+    onSubmit(event);
+  }, [onSubmit, preventDefault]);
+  const autoCompleteInputs = normalizeAutoComplete(autoComplete);
+  const submitMarkup = implicitSubmit ? /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(_Text_Text_js__WEBPACK_IMPORTED_MODULE_2__.Text, {
+    as: "span",
+    visuallyHidden: true
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("button", {
+    type: "submit",
+    "aria-hidden": "true",
+    tabIndex: -1
+  }, i18n.translate('Polaris.Common.submit'))) : null;
+  return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("form", {
+    acceptCharset: acceptCharset,
+    action: action,
+    autoComplete: autoCompleteInputs,
+    encType: encType,
+    method: method,
+    name: name,
+    noValidate: noValidate,
+    target: target,
+    onSubmit: handleSubmit
+  }, submitMarkup, children);
+}
+function normalizeAutoComplete(autoComplete) {
+  if (autoComplete == null) {
+    return autoComplete;
+  }
+  return autoComplete ? 'on' : 'off';
 }
 
 
@@ -3369,7 +3369,6 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
-
 function DisplayShopifyLocations(_ref) {
   var title = _ref.title,
     data = _ref.data,
@@ -3499,7 +3498,7 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
 
 
 function InstorePickupAndLocalDeliverySettings(_ref) {
-  var _locationDetail$local, _locationDetail$local2, _locationDetail$insto, _locationDetail$local3;
+  var _locationDetail$local, _locationDetail$insto, _locationDetail$local2;
   var locationDetail = _ref.locationDetail,
     handleChange = _ref.handleChange,
     setLocationDetail = _ref.setLocationDetail;
@@ -3524,7 +3523,7 @@ function InstorePickupAndLocalDeliverySettings(_ref) {
       width: "100%",
       border: "none",
       //fontSize: "1.4rem",
-      marginTop: (locationDetail === null || locationDetail === void 0 ? void 0 : (_locationDetail$local = locationDetail.local_delivery_data) === null || _locationDetail$local === void 0 ? void 0 : (_locationDetail$local2 = _locationDetail$local.postalCodes) === null || _locationDetail$local2 === void 0 ? void 0 : _locationDetail$local2.length) > 0 ? "5px" : 0,
+      marginTop: (locationDetail === null || locationDetail === void 0 || (_locationDetail$local = locationDetail.local_delivery_data) === null || _locationDetail$local === void 0 || (_locationDetail$local = _locationDetail$local.postalCodes) === null || _locationDetail$local === void 0 ? void 0 : _locationDetail$local.length) > 0 ? "5px" : 0,
       outline: "none"
     }
   };
@@ -3575,9 +3574,9 @@ function InstorePickupAndLocalDeliverySettings(_ref) {
   var removeTag = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (code, field_name) {
     return function () {
       setLocationDetail(function (prevState) {
-        var _prevState$field_name, _prevState$field_name2;
+        var _prevState$field_name;
         return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, field_name, _objectSpread(_objectSpread({}, prevState[field_name]), {}, {
-          postalCodes: (_prevState$field_name = prevState[field_name]) === null || _prevState$field_name === void 0 ? void 0 : (_prevState$field_name2 = _prevState$field_name.postalCodes) === null || _prevState$field_name2 === void 0 ? void 0 : _prevState$field_name2.filter(function (p_code) {
+          postalCodes: (_prevState$field_name = prevState[field_name]) === null || _prevState$field_name === void 0 || (_prevState$field_name = _prevState$field_name.postalCodes) === null || _prevState$field_name === void 0 ? void 0 : _prevState$field_name.filter(function (p_code) {
             return p_code !== code;
           })
         })));
@@ -3631,7 +3630,7 @@ function InstorePickupAndLocalDeliverySettings(_ref) {
             onClick: setIsInputFocus,
             children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
               style: internalStyle === null || internalStyle === void 0 ? void 0 : internalStyle.instore_loc_del_div,
-              children: [(locationDetail === null || locationDetail === void 0 ? void 0 : (_locationDetail$insto = locationDetail.instore_pickup_data.postalCodes) === null || _locationDetail$insto === void 0 ? void 0 : _locationDetail$insto.length) > 0 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.InlineStack, {
+              children: [(locationDetail === null || locationDetail === void 0 || (_locationDetail$insto = locationDetail.instore_pickup_data.postalCodes) === null || _locationDetail$insto === void 0 ? void 0 : _locationDetail$insto.length) > 0 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.InlineStack, {
                 gap: 100,
                 children: locationDetail.instore_pickup_data.postalCodes.map(function (code) {
                   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.Tag, {
@@ -3711,7 +3710,7 @@ function InstorePickupAndLocalDeliverySettings(_ref) {
             onClick: setLdInputFocus,
             children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
               style: internalStyle === null || internalStyle === void 0 ? void 0 : internalStyle.instore_loc_del_div,
-              children: [(locationDetail === null || locationDetail === void 0 ? void 0 : (_locationDetail$local3 = locationDetail.local_delivery_data.postalCodes) === null || _locationDetail$local3 === void 0 ? void 0 : _locationDetail$local3.length) > 0 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.InlineStack, {
+              children: [(locationDetail === null || locationDetail === void 0 || (_locationDetail$local2 = locationDetail.local_delivery_data.postalCodes) === null || _locationDetail$local2 === void 0 ? void 0 : _locationDetail$local2.length) > 0 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.InlineStack, {
                 gap: 100,
                 children: locationDetail.local_delivery_data.postalCodes.map(function (code) {
                   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.Tag, {
@@ -3840,7 +3839,7 @@ var LocationForm = function LocationForm(props) {
   console.log("alertMessageType", alertMessageType);
   var handleLocationSpecificChange = function handleLocationSpecificChange(value, index) {
     var _locationDetail$locat;
-    var locationSpecificData = locationDetail === null || locationDetail === void 0 ? void 0 : (_locationDetail$locat = locationDetail.location_specific_data) === null || _locationDetail$locat === void 0 ? void 0 : _locationDetail$locat.map(function (item, itemIndex) {
+    var locationSpecificData = locationDetail === null || locationDetail === void 0 || (_locationDetail$locat = locationDetail.location_specific_data) === null || _locationDetail$locat === void 0 ? void 0 : _locationDetail$locat.map(function (item, itemIndex) {
       if (itemIndex == index) {
         item.account_number = value;
       }
@@ -3960,7 +3959,7 @@ var LocationForm = function LocationForm(props) {
                 },
                 error: validationErrors !== null && validationErrors !== void 0 && validationErrors.country ? validationErrors === null || validationErrors === void 0 ? void 0 : validationErrors.country : false,
                 requiredIndicator: true
-              }), locationDetail === null || locationDetail === void 0 ? void 0 : (_locationDetail$locat2 = locationDetail.location_specific_data) === null || _locationDetail$locat2 === void 0 ? void 0 : _locationDetail$locat2.map(function (field, index) {
+              }), locationDetail === null || locationDetail === void 0 || (_locationDetail$locat2 = locationDetail.location_specific_data) === null || _locationDetail$locat2 === void 0 ? void 0 : _locationDetail$locat2.map(function (field, index) {
                 if (field.show_field) {
                   if (field.match_zip && field.zip !== locationDetail.zip_code || !field.match_zip) return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.TextField, {
                     label: field.label,
@@ -4144,7 +4143,6 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
-
 var LocationModals = function LocationModals() {
   var dispatch = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useDispatch)();
   var _useSelector = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useSelector)(function (state) {
@@ -4309,7 +4307,7 @@ var Locations = function Locations() {
     getAccountSpecificFields();
   }, [dispatch, shopOrigin, warehouses, dropships, shopifyLocations]);
   var getAccountSpecificFields = /*#__PURE__*/function () {
-    var _ref = _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
+    var _ref = _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
       var _yield$instance$get, data;
       return _regeneratorRuntime().wrap(function _callee$(_context) {
         while (1) switch (_context.prev = _context.next) {
@@ -4329,7 +4327,7 @@ var Locations = function Locations() {
               setLocationDetail(function (prevState) {
                 var _data$data;
                 return _objectSpread(_objectSpread({}, prevState), {}, {
-                  location_specific_data: (data === null || data === void 0 ? void 0 : (_data$data = data.data) === null || _data$data === void 0 ? void 0 : _data$data.location_specific_data) || []
+                  location_specific_data: (data === null || data === void 0 || (_data$data = data.data) === null || _data$data === void 0 ? void 0 : _data$data.location_specific_data) || []
                 });
               });
             }
@@ -4376,7 +4374,7 @@ var Locations = function Locations() {
     if (alertMessageType !== "loading" && googleLocationResponse && getLocationOn) {
       var _googleLocationRespon;
       var _city = "";
-      if ((googleLocationResponse === null || googleLocationResponse === void 0 ? void 0 : (_googleLocationRespon = googleLocationResponse.city) === null || _googleLocationRespon === void 0 ? void 0 : _googleLocationRespon.length) > 1) {
+      if ((googleLocationResponse === null || googleLocationResponse === void 0 || (_googleLocationRespon = googleLocationResponse.city) === null || _googleLocationRespon === void 0 ? void 0 : _googleLocationRespon.length) > 1) {
         _city = googleLocationResponse.city;
         setCity(googleLocationResponse.city[0]);
       } else {
@@ -4399,8 +4397,8 @@ var Locations = function Locations() {
       setGetLocationOn(false);
     }
   }, [showAlertMessage, alertMessageType]);
-  var editLocation = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(/*#__PURE__*/function () {
-    var _ref2 = _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee2(location_id) {
+  var editLocation = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)( /*#__PURE__*/function () {
+    var _ref2 = _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2(location_id) {
       var _yield$axios$get, data, _data$data2, _instore_pickup_data$, _local_delivery_data$, _data$data$location, nickname, address, apartment, zip_code, _city2, state, country, type, additionals, uuid, location_specific_data, _JSON$parse, instore_pickup, instore_pickup_data, local_delivery, local_delivery_data, suppress_rates, is_codes, ld_codes;
       return _regeneratorRuntime().wrap(function _callee2$(_context2) {
         while (1) switch (_context2.prev = _context2.next) {
@@ -4419,7 +4417,7 @@ var Locations = function Locations() {
             _yield$axios$get = _context2.sent;
             data = _yield$axios$get.data;
             if (!data.error) {
-              _data$data$location = data === null || data === void 0 ? void 0 : (_data$data2 = data.data) === null || _data$data2 === void 0 ? void 0 : _data$data2.location, nickname = _data$data$location.nickname, address = _data$data$location.address, apartment = _data$data$location.apartment, zip_code = _data$data$location.zip_code, _city2 = _data$data$location.city, state = _data$data$location.state, country = _data$data$location.country, type = _data$data$location.type, additionals = _data$data$location.additionals, uuid = _data$data$location.uuid, location_specific_data = _data$data$location.location_specific_data;
+              _data$data$location = data === null || data === void 0 || (_data$data2 = data.data) === null || _data$data2 === void 0 ? void 0 : _data$data2.location, nickname = _data$data$location.nickname, address = _data$data$location.address, apartment = _data$data$location.apartment, zip_code = _data$data$location.zip_code, _city2 = _data$data$location.city, state = _data$data$location.state, country = _data$data$location.country, type = _data$data$location.type, additionals = _data$data$location.additionals, uuid = _data$data$location.uuid, location_specific_data = _data$data$location.location_specific_data;
               _JSON$parse = JSON.parse(additionals), instore_pickup = _JSON$parse.instore_pickup, instore_pickup_data = _JSON$parse.instore_pickup_data, local_delivery = _JSON$parse.local_delivery, local_delivery_data = _JSON$parse.local_delivery_data, suppress_rates = _JSON$parse.suppress_rates;
               is_codes = [], ld_codes = [];
               if ((_instore_pickup_data$ = instore_pickup_data.postalCodes) !== null && _instore_pickup_data$ !== void 0 && _instore_pickup_data$.length) {
@@ -4477,8 +4475,8 @@ var Locations = function Locations() {
   }(), [shopOrigin]);
 
   // Here location ID is shopify location ID
-  var editShopifyLocation = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(/*#__PURE__*/function () {
-    var _ref3 = _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee3(location_id) {
+  var editShopifyLocation = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)( /*#__PURE__*/function () {
+    var _ref3 = _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee3(location_id) {
       var _yield$axios$get2, data, _data$data3, _instore_pickup_data$2, _local_delivery_data$2, _data$data$location2, name, address1, address2, zip, _city3, province_code, country_code, additionals, _JSON$parse2, instore_pickup, instore_pickup_data, local_delivery, local_delivery_data, suppress_rates, is_codes, ld_codes;
       return _regeneratorRuntime().wrap(function _callee3$(_context3) {
         while (1) switch (_context3.prev = _context3.next) {
@@ -4498,7 +4496,7 @@ var Locations = function Locations() {
             data = _yield$axios$get2.data;
             console.log("data", data);
             if (!data.error) {
-              _data$data$location2 = data === null || data === void 0 ? void 0 : (_data$data3 = data.data) === null || _data$data3 === void 0 ? void 0 : _data$data3.location, name = _data$data$location2.name, address1 = _data$data$location2.address1, address2 = _data$data$location2.address2, zip = _data$data$location2.zip, _city3 = _data$data$location2.city, province_code = _data$data$location2.province_code, country_code = _data$data$location2.country_code, additionals = _data$data$location2.additionals;
+              _data$data$location2 = data === null || data === void 0 || (_data$data3 = data.data) === null || _data$data3 === void 0 ? void 0 : _data$data3.location, name = _data$data$location2.name, address1 = _data$data$location2.address1, address2 = _data$data$location2.address2, zip = _data$data$location2.zip, _city3 = _data$data$location2.city, province_code = _data$data$location2.province_code, country_code = _data$data$location2.country_code, additionals = _data$data$location2.additionals;
               _JSON$parse2 = JSON.parse(additionals), instore_pickup = _JSON$parse2.instore_pickup, instore_pickup_data = _JSON$parse2.instore_pickup_data, local_delivery = _JSON$parse2.local_delivery, local_delivery_data = _JSON$parse2.local_delivery_data, suppress_rates = _JSON$parse2.suppress_rates;
               is_codes = [], ld_codes = [];
               if (instore_pickup_data !== null && instore_pickup_data !== void 0 && (_instore_pickup_data$2 = instore_pickup_data.postalCodes) !== null && _instore_pickup_data$2 !== void 0 && _instore_pickup_data$2.length) {
@@ -4795,7 +4793,7 @@ function DisplayLocations(_ref) {
         setLocationType(function (prevState) {
           var _prevState$location_s;
           return _objectSpread(_objectSpread({}, _Constants_states__WEBPACK_IMPORTED_MODULE_2__["default"].locations), {}, {
-            location_specific_data: prevState === null || prevState === void 0 ? void 0 : (_prevState$location_s = prevState.location_specific_data) === null || _prevState$location_s === void 0 ? void 0 : _prevState$location_s.map(function (item) {
+            location_specific_data: prevState === null || prevState === void 0 || (_prevState$location_s = prevState.location_specific_data) === null || _prevState$location_s === void 0 ? void 0 : _prevState$location_s.map(function (item) {
               return _objectSpread(_objectSpread({}, item), {}, {
                 account_number: null
               });
@@ -4945,16 +4943,16 @@ var ModalComponent = function ModalComponent(props) {
         children: [(props === null || props === void 0 ? void 0 : props.primaryAction) && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("button", {
           variant: "primary",
           onClick: props === null || props === void 0 ? void 0 : props.primaryAction.onAction,
-          disabled: (props === null || props === void 0 ? void 0 : (_props$primaryAction = props.primaryAction) === null || _props$primaryAction === void 0 ? void 0 : _props$primaryAction.disabled) || (props === null || props === void 0 ? void 0 : (_props$primaryAction2 = props.primaryAction) === null || _props$primaryAction2 === void 0 ? void 0 : _props$primaryAction2.loading) || false
+          disabled: (props === null || props === void 0 || (_props$primaryAction = props.primaryAction) === null || _props$primaryAction === void 0 ? void 0 : _props$primaryAction.disabled) || (props === null || props === void 0 || (_props$primaryAction2 = props.primaryAction) === null || _props$primaryAction2 === void 0 ? void 0 : _props$primaryAction2.loading) || false
           //Pasing null will load the loader
           ,
           loading: props !== null && props !== void 0 && (_props$primaryAction3 = props.primaryAction) !== null && _props$primaryAction3 !== void 0 && _props$primaryAction3.loading ? "" : false,
-          children: props === null || props === void 0 ? void 0 : (_props$primaryAction4 = props.primaryAction) === null || _props$primaryAction4 === void 0 ? void 0 : _props$primaryAction4.content
-        }), (props === null || props === void 0 ? void 0 : props.secondaryActions) && (props === null || props === void 0 ? void 0 : (_props$secondaryActio = props.secondaryActions) === null || _props$secondaryActio === void 0 ? void 0 : _props$secondaryActio.length) > 0 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("button", {
-          onClick: props === null || props === void 0 ? void 0 : (_props$secondaryActio2 = props.secondaryActions[0]) === null || _props$secondaryActio2 === void 0 ? void 0 : _props$secondaryActio2.onAction,
-          disabled: (props === null || props === void 0 ? void 0 : (_props$secondaryActio3 = props.secondaryActions[0]) === null || _props$secondaryActio3 === void 0 ? void 0 : _props$secondaryActio3.loading) || false,
+          children: props === null || props === void 0 || (_props$primaryAction4 = props.primaryAction) === null || _props$primaryAction4 === void 0 ? void 0 : _props$primaryAction4.content
+        }), (props === null || props === void 0 ? void 0 : props.secondaryActions) && (props === null || props === void 0 || (_props$secondaryActio = props.secondaryActions) === null || _props$secondaryActio === void 0 ? void 0 : _props$secondaryActio.length) > 0 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("button", {
+          onClick: props === null || props === void 0 || (_props$secondaryActio2 = props.secondaryActions[0]) === null || _props$secondaryActio2 === void 0 ? void 0 : _props$secondaryActio2.onAction,
+          disabled: (props === null || props === void 0 || (_props$secondaryActio3 = props.secondaryActions[0]) === null || _props$secondaryActio3 === void 0 ? void 0 : _props$secondaryActio3.loading) || false,
           loading: props !== null && props !== void 0 && (_props$secondaryActio4 = props.secondaryActions[0]) !== null && _props$secondaryActio4 !== void 0 && _props$secondaryActio4.loading ? "" : false,
-          children: props === null || props === void 0 ? void 0 : (_props$secondaryActio5 = props.secondaryActions[0]) === null || _props$secondaryActio5 === void 0 ? void 0 : _props$secondaryActio5.content
+          children: props === null || props === void 0 || (_props$secondaryActio5 = props.secondaryActions[0]) === null || _props$secondaryActio5 === void 0 ? void 0 : _props$secondaryActio5.content
         })]
       })]
     })
@@ -4982,7 +4980,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   percentageValue: () => (/* binding */ percentageValue),
 /* harmony export */   searchWithWildcard: () => (/* binding */ searchWithWildcard)
 /* harmony export */ });
-function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function disambiguateLabel(key, value) {
   switch (key) {
     case "taggedWith":
@@ -5047,7 +5045,6 @@ function isObjectAndNotEmpty(obj) {
   Object.keys(obj).length > 0 // Check if object has properties
   ;
 }
-
 
 
 /***/ }),
