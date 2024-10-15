@@ -47,9 +47,8 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
-    const isFormValid = (testType)=>{
+    const isFormValid = (testType) => {
         setErrors({});
-
 
         let validationErrors = {};
 
@@ -58,43 +57,36 @@ function ConnectionSettinngs() {
         }
 
         if (!settingsState.client_id && testType) {
-            validationErrors.client_id = "Client id is required.";
+            validationErrors.client_id = "Client ID is required.";
         }
 
         if (!settingsState.uniship_client_secret && testType) {
-            validationErrors.uniship_client_secret = "Client secret is required.";
-        }
-
-        if (!settingsState.uniship_username && testType) {
-            validationErrors.uniship_username = "ID is required.";
-        }
-
-        if (!settingsState.uniship_password && testType) {
-            validationErrors.uniship_password = "ID is required.";
+            validationErrors.uniship_client_secret =
+                "Client secret is required.";
         }
 
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return false;
-
         }
         return true;
-    }
+    };
 
     const handleSubmit = useCallback(
         (testType) => {
-            if (isFormValid(testType)){
-            const { settings, error, message } = submitHandler(
-                settingsState,
-                testType
-            );
+            if (isFormValid(testType)) {
+                const { settings, error, message } = submitHandler(
+                    settingsState,
+                    testType
+                );
 
-
-
-            dispatch(
-                saveProviderConnectionSettings(settings, providerRoute?.route)
-            );
-        }
+                dispatch(
+                    saveProviderConnectionSettings(
+                        settings,
+                        providerRoute?.route
+                    )
+                );
+            }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -189,7 +181,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
+                                    });
                                     if (errors.nickname) {
                                         setErrors({
                                             ...errors,
@@ -211,7 +203,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         client_id: value,
-                                    })
+                                    });
                                     if (errors.client_id) {
                                         setErrors({
                                             ...errors,
@@ -227,12 +219,14 @@ function ConnectionSettinngs() {
                             />
 
                             <TextField
-                                value={settingsState.uniship_client_secret || ""}
+                                value={
+                                    settingsState.uniship_client_secret || ""
+                                }
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         uniship_client_secret: value,
-                                    })
+                                    });
                                     if (errors.uniship_client_secret) {
                                         setErrors({
                                             ...errors,
@@ -242,7 +236,7 @@ function ConnectionSettinngs() {
                                 }}
                                 label="Client secret"
                                 requiredIndicator
-                                maxLength={256}
+                                maxLength={100}
                                 showCharacterCount
                                 error={errors?.uniship_client_secret}
                             />
@@ -252,7 +246,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         uniship_username: value,
-                                    })
+                                    });
                                     if (errors.uniship_username) {
                                         setErrors({
                                             ...errors,
@@ -271,7 +265,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         uniship_password: value,
-                                    })
+                                    });
                                     if (errors.uniship_password) {
                                         setErrors({
                                             ...errors,

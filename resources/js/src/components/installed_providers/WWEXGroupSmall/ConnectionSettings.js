@@ -11,10 +11,10 @@ import {
     Modal,
     Loading,
 } from "@shopify/polaris";
-import PageSkeleton from "../../PageSkeleton";
+
 import "../provider.css";
 import { saveProviderConnectionSettings } from "../../../Actions/Providers";
-import { dispatchAlert } from "../../../Actions/Locations";
+
 import useSubmit from "../../../Hooks/useSubmit";
 import ModalComponent from "../../../utils/ModalComponent";
 
@@ -46,9 +46,8 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
-    const isFormValid = (testType)=>{
+    const isFormValid = (testType) => {
         setErrors({});
-
 
         let validationErrors = {};
 
@@ -57,46 +56,48 @@ function ConnectionSettinngs() {
         }
 
         if (!settingsState.client_id && testType) {
-            validationErrors.client_id = "Client id is required.";
+            validationErrors.client_id = "Client ID is required.";
         }
         if (!settingsState.wwex_client_secret && testType) {
-            validationErrors.wwex_client_secret = "Client secret id is required.";
+            validationErrors.wwex_client_secret = "Client secret is required.";
         }
 
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return false;
-
         }
         return true;
-    }
-
+    };
 
     const handleSubmit = useCallback(
         (testType) => {
-            if (isFormValid(testType)){
-            let data = {};
+            if (isFormValid(testType)) {
+                let data = {};
 
-            const { nickname, wwex_client_secret, client_id } = settingsState;
+                const { nickname, wwex_client_secret, client_id } =
+                    settingsState;
 
-            data = {
-                nickname,
-                client_id: client_id,
-                wwex_client_secret: wwex_client_secret,
-            };
+                data = {
+                    nickname,
+                    client_id: client_id,
+                    wwex_client_secret: wwex_client_secret,
+                };
 
-            const { settings, error, message } = submitHandler(data, testType);
+                const { settings, error, message } = submitHandler(
+                    data,
+                    testType
+                );
 
-            dispatch(
-                saveProviderConnectionSettings(
-                    {
-                        ...connectionSettings,
-                        ...settings,
-                    },
-                    providerRoute?.route
-                )
-            );
-        }
+                dispatch(
+                    saveProviderConnectionSettings(
+                        {
+                            ...connectionSettings,
+                            ...settings,
+                        },
+                        providerRoute?.route
+                    )
+                );
+            }
         },
         [
             formType,
@@ -195,7 +196,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
+                                    });
                                     if (errors.nickname) {
                                         setErrors({
                                             ...errors,
@@ -217,7 +218,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         client_id: value,
-                                    })
+                                    });
                                     if (errors.client_id) {
                                         setErrors({
                                             ...errors,
@@ -239,7 +240,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         wwex_client_secret: value,
-                                    })
+                                    });
                                     if (errors.wwex_client_secret) {
                                         setErrors({
                                             ...errors,

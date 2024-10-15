@@ -5,19 +5,16 @@ import {
     FormLayout,
     TextField,
     Banner,
-    Button,
     Thumbnail,
     Spinner,
     Select,
     Modal,
-    Loading,
 } from "@shopify/polaris";
-import PageSkeleton from "../../PageSkeleton";
+
 import "../provider.css";
 import { saveProviderConnectionSettings } from "../../../Actions/Providers";
-import { dispatchAlert } from "../../../Actions/Locations";
+
 import useSubmit from "./../../../Hooks/useSubmit";
-import ShopifyShipping from "./ShopifyShipping";
 import ModalComponent from "../../../utils/ModalComponent";
 
 const shopifyShippingInitialState = {
@@ -76,9 +73,8 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
-    const isFormValid = (testType)=>{
+    const isFormValid = (testType) => {
         setErrors({});
-
 
         let validationErrors = {};
 
@@ -94,7 +90,8 @@ function ConnectionSettinngs() {
         }
 
         if (!settingsState.ups_client_secret && testType) {
-            validationErrors.ups_client_secret = "Client secret id is required.";
+            validationErrors.ups_client_secret =
+                "Client secret id is required.";
         }
 
         if (!settingsState.account_number && testType) {
@@ -113,68 +110,65 @@ function ConnectionSettinngs() {
             validationErrors.api_access_key = "Api secret key is required.";
         }
 
-
-
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return false;
-
         }
         return true;
-    }
-
+    };
 
     const handleSubmit = useCallback(
         (testType) => {
-            if (isFormValid(testType)){
-            let data = {};
-            if (formType == 1) {
-                const {
-                    nickname,
-                    account_number,
-                    username,
-                    password,
-                    api_access_key,
-                } = settingsState;
+            if (isFormValid(testType)) {
+                let data = {};
+                if (formType == 1) {
+                    const {
+                        nickname,
+                        account_number,
+                        username,
+                        password,
+                        api_access_key,
+                    } = settingsState;
 
-                data = {
-                    nickname,
-                    account_number,
-                    username,
-                    password,
-                    api_access_key,
-                    rate_source: "1",
-                };
-            } else {
-                const {
-                    ups_client_secret,
-                    ups_client_id,
-                    ups_account_number,
-                    nickname,
-                } = settingsState;
+                    data = {
+                        nickname,
+                        account_number,
+                        username,
+                        password,
+                        api_access_key,
+                        rate_source: "1",
+                    };
+                } else {
+                    const {
+                        ups_client_secret,
+                        ups_client_id,
+                        ups_account_number,
+                        nickname,
+                    } = settingsState;
 
-                data = {
-                    nickname,
-                    ups_account_number,
-                    ups_client_id,
-                    ups_client_secret,
-                    rate_source: "2",
-                };
+                    data = {
+                        nickname,
+                        ups_account_number,
+                        ups_client_id,
+                        ups_client_secret,
+                        rate_source: "2",
+                    };
+                }
+                const { settings, error, message } = submitHandler(
+                    data,
+                    testType
+                );
+
+                dispatch(
+                    saveProviderConnectionSettings(
+                        {
+                            ...connectionSettings,
+                            ...settings,
+                        },
+                        providerRoute?.route
+                    )
+                );
             }
-            const { settings, error, message } = submitHandler(data, testType);
-
-
-
-            dispatch(
-                saveProviderConnectionSettings(
-                    {
-                        ...connectionSettings,
-                        ...settings,
-                    },
-                    providerRoute?.route
-                )
-            );
-        }
         },
         [
             formType,
@@ -287,7 +281,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
+                                    });
                                     if (errors.nickname) {
                                         setErrors({
                                             ...errors,
@@ -307,12 +301,15 @@ function ConnectionSettinngs() {
                                 <FormLayout>
                                     <div style={afterNickname}>
                                         <TextField
-                                            value={settingsState.account_number || ""}
+                                            value={
+                                                settingsState.account_number ||
+                                                ""
+                                            }
                                             onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     account_number: value,
-                                                })
+                                                });
                                                 if (errors.account_number) {
                                                     setErrors({
                                                         ...errors,
@@ -336,7 +333,7 @@ function ConnectionSettinngs() {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     username: value,
-                                                })
+                                                });
                                                 if (errors.username) {
                                                     setErrors({
                                                         ...errors,
@@ -358,7 +355,7 @@ function ConnectionSettinngs() {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     password: value,
-                                                })
+                                                });
                                                 if (errors.password) {
                                                     setErrors({
                                                         ...errors,
@@ -376,12 +373,14 @@ function ConnectionSettinngs() {
                                     </FormLayout.Group>
 
                                     <TextField
-                                        value={settingsState.api_access_key || ""}
+                                        value={
+                                            settingsState.api_access_key || ""
+                                        }
                                         onChange={(value) => {
                                             setSettingsState({
                                                 ...settingsState,
                                                 api_access_key: value,
-                                            })
+                                            });
                                             if (errors.api_access_key) {
                                                 setErrors({
                                                     ...errors,
@@ -404,13 +403,14 @@ function ConnectionSettinngs() {
                                     <div style={afterNickname}>
                                         <TextField
                                             value={
-                                                settingsState.ups_account_number || ""
+                                                settingsState.ups_account_number ||
+                                                ""
                                             }
                                             onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     ups_account_number: value,
-                                                })
+                                                });
                                                 if (errors.ups_account_number) {
                                                     setErrors({
                                                         ...errors,
@@ -428,12 +428,14 @@ function ConnectionSettinngs() {
                                     </div>
 
                                     <TextField
-                                        value={settingsState.ups_client_id || ""}
+                                        value={
+                                            settingsState.ups_client_id || ""
+                                        }
                                         onChange={(value) => {
                                             setSettingsState({
                                                 ...settingsState,
                                                 ups_client_id: value,
-                                            })
+                                            });
                                             if (errors.ups_client_id) {
                                                 setErrors({
                                                     ...errors,
@@ -450,12 +452,15 @@ function ConnectionSettinngs() {
                                     />
 
                                     <TextField
-                                        value={settingsState.ups_client_secret || ""}
+                                        value={
+                                            settingsState.ups_client_secret ||
+                                            ""
+                                        }
                                         onChange={(value) => {
                                             setSettingsState({
                                                 ...settingsState,
                                                 ups_client_secret: value,
-                                            })
+                                            });
                                             if (errors.ups_client_secret) {
                                                 setErrors({
                                                     ...errors,

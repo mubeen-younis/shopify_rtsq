@@ -1282,6 +1282,80 @@ function EmptyState({
 
 /***/ }),
 
+/***/ "./node_modules/@shopify/polaris/build/esm/components/Form/Form.js":
+/*!*************************************************************************!*\
+  !*** ./node_modules/@shopify/polaris/build/esm/components/Form/Form.js ***!
+  \*************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   Form: () => (/* binding */ Form)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _utilities_i18n_hooks_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../utilities/i18n/hooks.js */ "./node_modules/@shopify/polaris/build/esm/utilities/i18n/hooks.js");
+/* harmony import */ var _Text_Text_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Text/Text.js */ "./node_modules/@shopify/polaris/build/esm/components/Text/Text.js");
+
+
+
+
+function Form({
+  acceptCharset,
+  action,
+  autoComplete,
+  children,
+  encType,
+  implicitSubmit = true,
+  method = 'post',
+  name,
+  noValidate,
+  preventDefault = true,
+  target,
+  onSubmit
+}) {
+  const i18n = (0,_utilities_i18n_hooks_js__WEBPACK_IMPORTED_MODULE_1__.useI18n)();
+  const handleSubmit = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(event => {
+    if (!preventDefault) {
+      return;
+    }
+    event.preventDefault();
+    onSubmit(event);
+  }, [onSubmit, preventDefault]);
+  const autoCompleteInputs = normalizeAutoComplete(autoComplete);
+  const submitMarkup = implicitSubmit ? /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(_Text_Text_js__WEBPACK_IMPORTED_MODULE_2__.Text, {
+    as: "span",
+    visuallyHidden: true
+  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("button", {
+    type: "submit",
+    "aria-hidden": "true",
+    tabIndex: -1
+  }, i18n.translate('Polaris.Common.submit'))) : null;
+  return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("form", {
+    acceptCharset: acceptCharset,
+    action: action,
+    autoComplete: autoCompleteInputs,
+    encType: encType,
+    method: method,
+    name: name,
+    noValidate: noValidate,
+    target: target,
+    onSubmit: handleSubmit
+  }, submitMarkup, children);
+}
+function normalizeAutoComplete(autoComplete) {
+  if (autoComplete == null) {
+    return autoComplete;
+  }
+  return autoComplete ? 'on' : 'off';
+}
+
+
+
+
+/***/ }),
+
 /***/ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.css.js":
 /*!*****************************************************************************************!*\
   !*** ./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.css.js ***!
@@ -1447,80 +1521,6 @@ function Item({
   return children ? /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("div", {
     className: className
   }, children) : null;
-}
-
-
-
-
-/***/ }),
-
-/***/ "./node_modules/@shopify/polaris/build/esm/components/Form/Form.js":
-/*!*************************************************************************!*\
-  !*** ./node_modules/@shopify/polaris/build/esm/components/Form/Form.js ***!
-  \*************************************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   Form: () => (/* binding */ Form)
-/* harmony export */ });
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _utilities_i18n_hooks_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../utilities/i18n/hooks.js */ "./node_modules/@shopify/polaris/build/esm/utilities/i18n/hooks.js");
-/* harmony import */ var _Text_Text_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Text/Text.js */ "./node_modules/@shopify/polaris/build/esm/components/Text/Text.js");
-
-
-
-
-function Form({
-  acceptCharset,
-  action,
-  autoComplete,
-  children,
-  encType,
-  implicitSubmit = true,
-  method = 'post',
-  name,
-  noValidate,
-  preventDefault = true,
-  target,
-  onSubmit
-}) {
-  const i18n = (0,_utilities_i18n_hooks_js__WEBPACK_IMPORTED_MODULE_1__.useI18n)();
-  const handleSubmit = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(event => {
-    if (!preventDefault) {
-      return;
-    }
-    event.preventDefault();
-    onSubmit(event);
-  }, [onSubmit, preventDefault]);
-  const autoCompleteInputs = normalizeAutoComplete(autoComplete);
-  const submitMarkup = implicitSubmit ? /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(_Text_Text_js__WEBPACK_IMPORTED_MODULE_2__.Text, {
-    as: "span",
-    visuallyHidden: true
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("button", {
-    type: "submit",
-    "aria-hidden": "true",
-    tabIndex: -1
-  }, i18n.translate('Polaris.Common.submit'))) : null;
-  return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("form", {
-    acceptCharset: acceptCharset,
-    action: action,
-    autoComplete: autoCompleteInputs,
-    encType: encType,
-    method: method,
-    name: name,
-    noValidate: noValidate,
-    target: target,
-    onSubmit: handleSubmit
-  }, submitMarkup, children);
-}
-function normalizeAutoComplete(autoComplete) {
-  if (autoComplete == null) {
-    return autoComplete;
-  }
-  return autoComplete ? 'on' : 'off';
 }
 
 
@@ -4873,10 +4873,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _Locations__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Locations */ "./resources/js/src/Actions/Locations.js");
 /* harmony import */ var _index__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../index */ "./resources/js/src/index.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return e; }; var t, e = {}, r = Object.prototype, n = r.hasOwnProperty, o = Object.defineProperty || function (t, e, r) { t[e] = r.value; }, i = "function" == typeof Symbol ? Symbol : {}, a = i.iterator || "@@iterator", c = i.asyncIterator || "@@asyncIterator", u = i.toStringTag || "@@toStringTag"; function define(t, e, r) { return Object.defineProperty(t, e, { value: r, enumerable: !0, configurable: !0, writable: !0 }), t[e]; } try { define({}, ""); } catch (t) { define = function define(t, e, r) { return t[e] = r; }; } function wrap(t, e, r, n) { var i = e && e.prototype instanceof Generator ? e : Generator, a = Object.create(i.prototype), c = new Context(n || []); return o(a, "_invoke", { value: makeInvokeMethod(t, r, c) }), a; } function tryCatch(t, e, r) { try { return { type: "normal", arg: t.call(e, r) }; } catch (t) { return { type: "throw", arg: t }; } } e.wrap = wrap; var h = "suspendedStart", l = "suspendedYield", f = "executing", s = "completed", y = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var p = {}; define(p, a, function () { return this; }); var d = Object.getPrototypeOf, v = d && d(d(values([]))); v && v !== r && n.call(v, a) && (p = v); var g = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(p); function defineIteratorMethods(t) { ["next", "throw", "return"].forEach(function (e) { define(t, e, function (t) { return this._invoke(e, t); }); }); } function AsyncIterator(t, e) { function invoke(r, o, i, a) { var c = tryCatch(t[r], t, o); if ("throw" !== c.type) { var u = c.arg, h = u.value; return h && "object" == _typeof(h) && n.call(h, "__await") ? e.resolve(h.__await).then(function (t) { invoke("next", t, i, a); }, function (t) { invoke("throw", t, i, a); }) : e.resolve(h).then(function (t) { u.value = t, i(u); }, function (t) { return invoke("throw", t, i, a); }); } a(c.arg); } var r; o(this, "_invoke", { value: function value(t, n) { function callInvokeWithMethodAndArg() { return new e(function (e, r) { invoke(t, n, e, r); }); } return r = r ? r.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(e, r, n) { var o = h; return function (i, a) { if (o === f) throw Error("Generator is already running"); if (o === s) { if ("throw" === i) throw a; return { value: t, done: !0 }; } for (n.method = i, n.arg = a;;) { var c = n.delegate; if (c) { var u = maybeInvokeDelegate(c, n); if (u) { if (u === y) continue; return u; } } if ("next" === n.method) n.sent = n._sent = n.arg;else if ("throw" === n.method) { if (o === h) throw o = s, n.arg; n.dispatchException(n.arg); } else "return" === n.method && n.abrupt("return", n.arg); o = f; var p = tryCatch(e, r, n); if ("normal" === p.type) { if (o = n.done ? s : l, p.arg === y) continue; return { value: p.arg, done: n.done }; } "throw" === p.type && (o = s, n.method = "throw", n.arg = p.arg); } }; } function maybeInvokeDelegate(e, r) { var n = r.method, o = e.iterator[n]; if (o === t) return r.delegate = null, "throw" === n && e.iterator["return"] && (r.method = "return", r.arg = t, maybeInvokeDelegate(e, r), "throw" === r.method) || "return" !== n && (r.method = "throw", r.arg = new TypeError("The iterator does not provide a '" + n + "' method")), y; var i = tryCatch(o, e.iterator, r.arg); if ("throw" === i.type) return r.method = "throw", r.arg = i.arg, r.delegate = null, y; var a = i.arg; return a ? a.done ? (r[e.resultName] = a.value, r.next = e.nextLoc, "return" !== r.method && (r.method = "next", r.arg = t), r.delegate = null, y) : a : (r.method = "throw", r.arg = new TypeError("iterator result is not an object"), r.delegate = null, y); } function pushTryEntry(t) { var e = { tryLoc: t[0] }; 1 in t && (e.catchLoc = t[1]), 2 in t && (e.finallyLoc = t[2], e.afterLoc = t[3]), this.tryEntries.push(e); } function resetTryEntry(t) { var e = t.completion || {}; e.type = "normal", delete e.arg, t.completion = e; } function Context(t) { this.tryEntries = [{ tryLoc: "root" }], t.forEach(pushTryEntry, this), this.reset(!0); } function values(e) { if (e || "" === e) { var r = e[a]; if (r) return r.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) { var o = -1, i = function next() { for (; ++o < e.length;) if (n.call(e, o)) return next.value = e[o], next.done = !1, next; return next.value = t, next.done = !0, next; }; return i.next = i; } } throw new TypeError(_typeof(e) + " is not iterable"); } return GeneratorFunction.prototype = GeneratorFunctionPrototype, o(g, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), o(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, u, "GeneratorFunction"), e.isGeneratorFunction = function (t) { var e = "function" == typeof t && t.constructor; return !!e && (e === GeneratorFunction || "GeneratorFunction" === (e.displayName || e.name)); }, e.mark = function (t) { return Object.setPrototypeOf ? Object.setPrototypeOf(t, GeneratorFunctionPrototype) : (t.__proto__ = GeneratorFunctionPrototype, define(t, u, "GeneratorFunction")), t.prototype = Object.create(g), t; }, e.awrap = function (t) { return { __await: t }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, c, function () { return this; }), e.AsyncIterator = AsyncIterator, e.async = function (t, r, n, o, i) { void 0 === i && (i = Promise); var a = new AsyncIterator(wrap(t, r, n, o), i); return e.isGeneratorFunction(r) ? a : a.next().then(function (t) { return t.done ? t.value : a.next(); }); }, defineIteratorMethods(g), define(g, u, "Generator"), define(g, a, function () { return this; }), define(g, "toString", function () { return "[object Generator]"; }), e.keys = function (t) { var e = Object(t), r = []; for (var n in e) r.push(n); return r.reverse(), function next() { for (; r.length;) { var t = r.pop(); if (t in e) return next.value = t, next.done = !1, next; } return next.done = !0, next; }; }, e.values = values, Context.prototype = { constructor: Context, reset: function reset(e) { if (this.prev = 0, this.next = 0, this.sent = this._sent = t, this.done = !1, this.delegate = null, this.method = "next", this.arg = t, this.tryEntries.forEach(resetTryEntry), !e) for (var r in this) "t" === r.charAt(0) && n.call(this, r) && !isNaN(+r.slice(1)) && (this[r] = t); }, stop: function stop() { this.done = !0; var t = this.tryEntries[0].completion; if ("throw" === t.type) throw t.arg; return this.rval; }, dispatchException: function dispatchException(e) { if (this.done) throw e; var r = this; function handle(n, o) { return a.type = "throw", a.arg = e, r.next = n, o && (r.method = "next", r.arg = t), !!o; } for (var o = this.tryEntries.length - 1; o >= 0; --o) { var i = this.tryEntries[o], a = i.completion; if ("root" === i.tryLoc) return handle("end"); if (i.tryLoc <= this.prev) { var c = n.call(i, "catchLoc"), u = n.call(i, "finallyLoc"); if (c && u) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } else if (c) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); } else { if (!u) throw Error("try statement without catch or finally"); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } } } }, abrupt: function abrupt(t, e) { for (var r = this.tryEntries.length - 1; r >= 0; --r) { var o = this.tryEntries[r]; if (o.tryLoc <= this.prev && n.call(o, "finallyLoc") && this.prev < o.finallyLoc) { var i = o; break; } } i && ("break" === t || "continue" === t) && i.tryLoc <= e && e <= i.finallyLoc && (i = null); var a = i ? i.completion : {}; return a.type = t, a.arg = e, i ? (this.method = "next", this.next = i.finallyLoc, y) : this.complete(a); }, complete: function complete(t, e) { if ("throw" === t.type) throw t.arg; return "break" === t.type || "continue" === t.type ? this.next = t.arg : "return" === t.type ? (this.rval = this.arg = t.arg, this.method = "return", this.next = "end") : "normal" === t.type && e && (this.next = e), y; }, finish: function finish(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.finallyLoc === t) return this.complete(r.completion, r.afterLoc), resetTryEntry(r), y; } }, "catch": function _catch(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.tryLoc === t) { var n = r.completion; if ("throw" === n.type) { var o = n.arg; resetTryEntry(r); } return o; } } throw Error("illegal catch attempt"); }, delegateYield: function delegateYield(e, r, n) { return this.delegate = { iterator: values(e), resultName: r, nextLoc: n }, "next" === this.method && (this.arg = t), y; } }, e; }
-function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
-function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; }, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) }), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; defineProperty(this, "_invoke", { value: function value(method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; } function maybeInvokeDelegate(delegate, context) { var methodName = context.method, method = delegate.iterator[methodName]; if (undefined === method) return context.delegate = null, "throw" === methodName && delegate.iterator["return"] && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method) || "return" !== methodName && (context.method = "throw", context.arg = new TypeError("The iterator does not provide a '" + methodName + "' method")), ContinueSentinel; var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) { if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; } return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), defineProperty(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (val) { var object = Object(val), keys = []; for (var key in object) { keys.push(key); } return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) { "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); } }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, "catch": function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
+function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
+function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
 
 
 var getProviderCarriers = function getProviderCarriers(store_url, installed_provider_id) {
@@ -4884,48 +4884,50 @@ var getProviderCarriers = function getProviderCarriers(store_url, installed_prov
     var _ref = _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee(dispatch) {
       var _yield$axios$get, data;
       return _regeneratorRuntime().wrap(function _callee$(_context) {
-        while (1) switch (_context.prev = _context.next) {
-          case 0:
-            _context.prev = 0;
-            dispatch({
-              type: 'GET_CARRIERS_AND_INSTALLED_CARRIERS',
-              payload: {
-                carriers: null,
-                installed_carriers: null
-              }
-            });
-            _context.next = 4;
-            return _index__WEBPACK_IMPORTED_MODULE_1__["default"].get('get_prov_car_and_ins_car', {
-              params: {
-                store_url: store_url,
-                installed_provider_id: installed_provider_id
-              }
-            });
-          case 4:
-            _yield$axios$get = _context.sent;
-            data = _yield$axios$get.data;
-            if (!data.error) {
+        while (1) {
+          switch (_context.prev = _context.next) {
+            case 0:
+              _context.prev = 0;
               dispatch({
                 type: 'GET_CARRIERS_AND_INSTALLED_CARRIERS',
-                payload: data.data
+                payload: {
+                  carriers: null,
+                  installed_carriers: null
+                }
               });
-            }
-            _context.next = 13;
-            break;
-          case 9:
-            _context.prev = 9;
-            _context.t0 = _context["catch"](0);
-            console.error(_context.t0);
-            dispatch({
-              type: 'GET_CARRIERS_AND_INSTALLED_CARRIERS',
-              payload: {
-                carriers: [],
-                installed_carriers: []
+              _context.next = 4;
+              return _index__WEBPACK_IMPORTED_MODULE_1__["default"].get('get_prov_car_and_ins_car', {
+                params: {
+                  store_url: store_url,
+                  installed_provider_id: installed_provider_id
+                }
+              });
+            case 4:
+              _yield$axios$get = _context.sent;
+              data = _yield$axios$get.data;
+              if (!data.error) {
+                dispatch({
+                  type: 'GET_CARRIERS_AND_INSTALLED_CARRIERS',
+                  payload: data.data
+                });
               }
-            });
-          case 13:
-          case "end":
-            return _context.stop();
+              _context.next = 13;
+              break;
+            case 9:
+              _context.prev = 9;
+              _context.t0 = _context["catch"](0);
+              console.error(_context.t0);
+              dispatch({
+                type: 'GET_CARRIERS_AND_INSTALLED_CARRIERS',
+                payload: {
+                  carriers: [],
+                  installed_carriers: []
+                }
+              });
+            case 13:
+            case "end":
+              return _context.stop();
+          }
         }
       }, _callee, null, [[0, 9]]);
     }));
@@ -4939,35 +4941,37 @@ var saveEnabledProviders = function saveEnabledProviders(route, installed_provid
     var _ref2 = _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2(dispatch) {
       var _yield$axios$post, data;
       return _regeneratorRuntime().wrap(function _callee2$(_context2) {
-        while (1) switch (_context2.prev = _context2.next) {
-          case 0:
-            _context2.prev = 0;
-            dispatch((0,_Locations__WEBPACK_IMPORTED_MODULE_0__.dispatchAlert)(false, null, 'loading'));
-            _context2.next = 4;
-            return _index__WEBPACK_IMPORTED_MODULE_1__["default"].post("save_enabled_carriers/".concat(route), {
-              installed_provider_id: installed_provider_id,
-              enabled_carriers: enabled_carriers,
-              store_url: store_url
-            });
-          case 4:
-            _yield$axios$post = _context2.sent;
-            data = _yield$axios$post.data;
-            if (!data.error) {
-              dispatch({
-                type: 'UPDATE_INSTALLED_CARRIERS',
-                payload: enabled_carriers
+        while (1) {
+          switch (_context2.prev = _context2.next) {
+            case 0:
+              _context2.prev = 0;
+              dispatch((0,_Locations__WEBPACK_IMPORTED_MODULE_0__.dispatchAlert)(false, null, 'loading'));
+              _context2.next = 4;
+              return _index__WEBPACK_IMPORTED_MODULE_1__["default"].post("save_enabled_carriers/".concat(route), {
+                installed_provider_id: installed_provider_id,
+                enabled_carriers: enabled_carriers,
+                store_url: store_url
               });
-            }
-            dispatch((0,_Locations__WEBPACK_IMPORTED_MODULE_0__.dispatchAlert)(true, data.message, data.error ? 'error' : 'success'));
-            _context2.next = 13;
-            break;
-          case 10:
-            _context2.prev = 10;
-            _context2.t0 = _context2["catch"](0);
-            console.error(_context2.t0);
-          case 13:
-          case "end":
-            return _context2.stop();
+            case 4:
+              _yield$axios$post = _context2.sent;
+              data = _yield$axios$post.data;
+              if (!data.error) {
+                dispatch({
+                  type: 'UPDATE_INSTALLED_CARRIERS',
+                  payload: enabled_carriers
+                });
+              }
+              dispatch((0,_Locations__WEBPACK_IMPORTED_MODULE_0__.dispatchAlert)(true, data.message, data.error ? 'error' : 'success'));
+              _context2.next = 13;
+              break;
+            case 10:
+              _context2.prev = 10;
+              _context2.t0 = _context2["catch"](0);
+              console.error(_context2.t0);
+            case 13:
+            case "end":
+              return _context2.stop();
+          }
         }
       }, _callee2, null, [[0, 10]]);
     }));
@@ -5607,7 +5611,7 @@ var useSubmit = function useSubmit() {
     });
     if (testType === 1) {
       var _settings;
-      (_settings = settings) === null || _settings === void 0 || delete _settings.installed_provider_id;
+      (_settings = settings) === null || _settings === void 0 ? true : delete _settings.installed_provider_id;
       settings = _objectSpread(_objectSpread({}, settings), {}, {
         testType: testType
       });
@@ -5802,17 +5806,19 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _utils_ModalComponent__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../utils/ModalComponent */ "./resources/js/src/utils/ModalComponent.js");
 /* harmony import */ var _Actions_Locations__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Actions/Locations */ "./resources/js/src/Actions/Locations.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return e; }; var t, e = {}, r = Object.prototype, n = r.hasOwnProperty, o = Object.defineProperty || function (t, e, r) { t[e] = r.value; }, i = "function" == typeof Symbol ? Symbol : {}, a = i.iterator || "@@iterator", c = i.asyncIterator || "@@asyncIterator", u = i.toStringTag || "@@toStringTag"; function define(t, e, r) { return Object.defineProperty(t, e, { value: r, enumerable: !0, configurable: !0, writable: !0 }), t[e]; } try { define({}, ""); } catch (t) { define = function define(t, e, r) { return t[e] = r; }; } function wrap(t, e, r, n) { var i = e && e.prototype instanceof Generator ? e : Generator, a = Object.create(i.prototype), c = new Context(n || []); return o(a, "_invoke", { value: makeInvokeMethod(t, r, c) }), a; } function tryCatch(t, e, r) { try { return { type: "normal", arg: t.call(e, r) }; } catch (t) { return { type: "throw", arg: t }; } } e.wrap = wrap; var h = "suspendedStart", l = "suspendedYield", f = "executing", s = "completed", y = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var p = {}; define(p, a, function () { return this; }); var d = Object.getPrototypeOf, v = d && d(d(values([]))); v && v !== r && n.call(v, a) && (p = v); var g = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(p); function defineIteratorMethods(t) { ["next", "throw", "return"].forEach(function (e) { define(t, e, function (t) { return this._invoke(e, t); }); }); } function AsyncIterator(t, e) { function invoke(r, o, i, a) { var c = tryCatch(t[r], t, o); if ("throw" !== c.type) { var u = c.arg, h = u.value; return h && "object" == _typeof(h) && n.call(h, "__await") ? e.resolve(h.__await).then(function (t) { invoke("next", t, i, a); }, function (t) { invoke("throw", t, i, a); }) : e.resolve(h).then(function (t) { u.value = t, i(u); }, function (t) { return invoke("throw", t, i, a); }); } a(c.arg); } var r; o(this, "_invoke", { value: function value(t, n) { function callInvokeWithMethodAndArg() { return new e(function (e, r) { invoke(t, n, e, r); }); } return r = r ? r.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(e, r, n) { var o = h; return function (i, a) { if (o === f) throw Error("Generator is already running"); if (o === s) { if ("throw" === i) throw a; return { value: t, done: !0 }; } for (n.method = i, n.arg = a;;) { var c = n.delegate; if (c) { var u = maybeInvokeDelegate(c, n); if (u) { if (u === y) continue; return u; } } if ("next" === n.method) n.sent = n._sent = n.arg;else if ("throw" === n.method) { if (o === h) throw o = s, n.arg; n.dispatchException(n.arg); } else "return" === n.method && n.abrupt("return", n.arg); o = f; var p = tryCatch(e, r, n); if ("normal" === p.type) { if (o = n.done ? s : l, p.arg === y) continue; return { value: p.arg, done: n.done }; } "throw" === p.type && (o = s, n.method = "throw", n.arg = p.arg); } }; } function maybeInvokeDelegate(e, r) { var n = r.method, o = e.iterator[n]; if (o === t) return r.delegate = null, "throw" === n && e.iterator["return"] && (r.method = "return", r.arg = t, maybeInvokeDelegate(e, r), "throw" === r.method) || "return" !== n && (r.method = "throw", r.arg = new TypeError("The iterator does not provide a '" + n + "' method")), y; var i = tryCatch(o, e.iterator, r.arg); if ("throw" === i.type) return r.method = "throw", r.arg = i.arg, r.delegate = null, y; var a = i.arg; return a ? a.done ? (r[e.resultName] = a.value, r.next = e.nextLoc, "return" !== r.method && (r.method = "next", r.arg = t), r.delegate = null, y) : a : (r.method = "throw", r.arg = new TypeError("iterator result is not an object"), r.delegate = null, y); } function pushTryEntry(t) { var e = { tryLoc: t[0] }; 1 in t && (e.catchLoc = t[1]), 2 in t && (e.finallyLoc = t[2], e.afterLoc = t[3]), this.tryEntries.push(e); } function resetTryEntry(t) { var e = t.completion || {}; e.type = "normal", delete e.arg, t.completion = e; } function Context(t) { this.tryEntries = [{ tryLoc: "root" }], t.forEach(pushTryEntry, this), this.reset(!0); } function values(e) { if (e || "" === e) { var r = e[a]; if (r) return r.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) { var o = -1, i = function next() { for (; ++o < e.length;) if (n.call(e, o)) return next.value = e[o], next.done = !1, next; return next.value = t, next.done = !0, next; }; return i.next = i; } } throw new TypeError(_typeof(e) + " is not iterable"); } return GeneratorFunction.prototype = GeneratorFunctionPrototype, o(g, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), o(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, u, "GeneratorFunction"), e.isGeneratorFunction = function (t) { var e = "function" == typeof t && t.constructor; return !!e && (e === GeneratorFunction || "GeneratorFunction" === (e.displayName || e.name)); }, e.mark = function (t) { return Object.setPrototypeOf ? Object.setPrototypeOf(t, GeneratorFunctionPrototype) : (t.__proto__ = GeneratorFunctionPrototype, define(t, u, "GeneratorFunction")), t.prototype = Object.create(g), t; }, e.awrap = function (t) { return { __await: t }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, c, function () { return this; }), e.AsyncIterator = AsyncIterator, e.async = function (t, r, n, o, i) { void 0 === i && (i = Promise); var a = new AsyncIterator(wrap(t, r, n, o), i); return e.isGeneratorFunction(r) ? a : a.next().then(function (t) { return t.done ? t.value : a.next(); }); }, defineIteratorMethods(g), define(g, u, "Generator"), define(g, a, function () { return this; }), define(g, "toString", function () { return "[object Generator]"; }), e.keys = function (t) { var e = Object(t), r = []; for (var n in e) r.push(n); return r.reverse(), function next() { for (; r.length;) { var t = r.pop(); if (t in e) return next.value = t, next.done = !1, next; } return next.done = !0, next; }; }, e.values = values, Context.prototype = { constructor: Context, reset: function reset(e) { if (this.prev = 0, this.next = 0, this.sent = this._sent = t, this.done = !1, this.delegate = null, this.method = "next", this.arg = t, this.tryEntries.forEach(resetTryEntry), !e) for (var r in this) "t" === r.charAt(0) && n.call(this, r) && !isNaN(+r.slice(1)) && (this[r] = t); }, stop: function stop() { this.done = !0; var t = this.tryEntries[0].completion; if ("throw" === t.type) throw t.arg; return this.rval; }, dispatchException: function dispatchException(e) { if (this.done) throw e; var r = this; function handle(n, o) { return a.type = "throw", a.arg = e, r.next = n, o && (r.method = "next", r.arg = t), !!o; } for (var o = this.tryEntries.length - 1; o >= 0; --o) { var i = this.tryEntries[o], a = i.completion; if ("root" === i.tryLoc) return handle("end"); if (i.tryLoc <= this.prev) { var c = n.call(i, "catchLoc"), u = n.call(i, "finallyLoc"); if (c && u) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } else if (c) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); } else { if (!u) throw Error("try statement without catch or finally"); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } } } }, abrupt: function abrupt(t, e) { for (var r = this.tryEntries.length - 1; r >= 0; --r) { var o = this.tryEntries[r]; if (o.tryLoc <= this.prev && n.call(o, "finallyLoc") && this.prev < o.finallyLoc) { var i = o; break; } } i && ("break" === t || "continue" === t) && i.tryLoc <= e && e <= i.finallyLoc && (i = null); var a = i ? i.completion : {}; return a.type = t, a.arg = e, i ? (this.method = "next", this.next = i.finallyLoc, y) : this.complete(a); }, complete: function complete(t, e) { if ("throw" === t.type) throw t.arg; return "break" === t.type || "continue" === t.type ? this.next = t.arg : "return" === t.type ? (this.rval = this.arg = t.arg, this.method = "return", this.next = "end") : "normal" === t.type && e && (this.next = e), y; }, finish: function finish(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.finallyLoc === t) return this.complete(r.completion, r.afterLoc), resetTryEntry(r), y; } }, "catch": function _catch(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.tryLoc === t) { var n = r.completion; if ("throw" === n.type) { var o = n.arg; resetTryEntry(r); } return o; } } throw Error("illegal catch attempt"); }, delegateYield: function delegateYield(e, r, n) { return this.delegate = { iterator: values(e), resultName: r, nextLoc: n }, "next" === this.method && (this.arg = t), y; } }, e; }
-function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
-function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
-function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; }, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) }), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; defineProperty(this, "_invoke", { value: function value(method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; } function maybeInvokeDelegate(delegate, context) { var methodName = context.method, method = delegate.iterator[methodName]; if (undefined === method) return context.delegate = null, "throw" === methodName && delegate.iterator["return"] && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method) || "return" !== methodName && (context.method = "throw", context.arg = new TypeError("The iterator does not provide a '" + methodName + "' method")), ContinueSentinel; var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) { if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; } return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), defineProperty(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (val) { var object = Object(val), keys = []; for (var key in object) { keys.push(key); } return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) { "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); } }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, "catch": function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
+function _createForOfIteratorHelper(o, allowArrayLike) { var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"]; if (!it) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e2) { throw _e2; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = it.call(o); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e3) { didErr = true; err = _e3; }, f: function f() { try { if (!normalCompletion && it["return"] != null) it["return"](); } finally { if (didErr) throw err; } } }; }
+function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
+function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+function _iterableToArrayLimit(arr, i) { var _i = null == arr ? null : "undefined" != typeof Symbol && arr[Symbol.iterator] || arr["@@iterator"]; if (null != _i) { var _s, _e, _x, _r, _arr = [], _n = !0, _d = !1; try { if (_x = (_i = _i.call(arr)).next, 0 === i) { if (Object(_i) !== _i) return; _n = !1; } else for (; !(_n = (_s = _x.call(_i)).done) && (_arr.push(_s.value), _arr.length !== i); _n = !0) { ; } } catch (err) { _d = !0, _e = err; } finally { try { if (!_n && null != _i["return"] && (_r = _i["return"](), Object(_r) !== _r)) return; } finally { if (_d) throw _e; } } return _arr; } }
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
+
+
 
 
 
@@ -5852,44 +5858,46 @@ var Carriers = function Carriers(_ref) {
   var onSubmit = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)( /*#__PURE__*/_asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
     var selectedCarriers;
     return _regeneratorRuntime().wrap(function _callee$(_context) {
-      while (1) switch (_context.prev = _context.next) {
-        case 0:
-          selectedCarriers = [];
-          selectedItems.forEach(function (item) {
-            var _iterator = _createForOfIteratorHelper(carriers),
-              _step;
-            try {
-              for (_iterator.s(); !(_step = _iterator.n()).done;) {
-                var carr = _step.value;
-                if (carr.id === item) {
-                  selectedCarriers.push({
-                    id: carr.id,
-                    value: carr.value
-                  });
+      while (1) {
+        switch (_context.prev = _context.next) {
+          case 0:
+            selectedCarriers = [];
+            selectedItems.forEach(function (item) {
+              var _iterator = _createForOfIteratorHelper(carriers),
+                _step;
+              try {
+                for (_iterator.s(); !(_step = _iterator.n()).done;) {
+                  var carr = _step.value;
+                  if (carr.id === item) {
+                    selectedCarriers.push({
+                      id: carr.id,
+                      value: carr.value
+                    });
+                  }
                 }
+              } catch (err) {
+                _iterator.e(err);
+              } finally {
+                _iterator.f();
               }
-            } catch (err) {
-              _iterator.e(err);
-            } finally {
-              _iterator.f();
-            }
-          });
-          _context.prev = 2;
-          _context.next = 5;
-          return dispatch((0,_Actions_Carrriers__WEBPACK_IMPORTED_MODULE_3__.saveEnabledProviders)(slug, id, selectedCarriers, shopOrigin));
-        case 5:
-          // Close the modal upon successful save
-          dispatch((0,_Actions_Locations__WEBPACK_IMPORTED_MODULE_5__.toggleModalDisplay)(false, ""));
-          _context.next = 11;
-          break;
-        case 8:
-          _context.prev = 8;
-          _context.t0 = _context["catch"](2);
-          console.error("Error saving carriers:", _context.t0);
-          // Optionally handle the error
-        case 11:
-        case "end":
-          return _context.stop();
+            });
+            _context.prev = 2;
+            _context.next = 5;
+            return dispatch((0,_Actions_Carrriers__WEBPACK_IMPORTED_MODULE_3__.saveEnabledProviders)(slug, id, selectedCarriers, shopOrigin));
+          case 5:
+            // Close the modal upon successful save
+            dispatch((0,_Actions_Locations__WEBPACK_IMPORTED_MODULE_5__.toggleModalDisplay)(false, ""));
+            _context.next = 11;
+            break;
+          case 8:
+            _context.prev = 8;
+            _context.t0 = _context["catch"](2);
+            console.error("Error saving carriers:", _context.t0);
+            // Optionally handle the error
+          case 11:
+          case "end":
+            return _context.stop();
+        }
       }
     }, _callee, null, [[2, 8]]);
   })), [dispatch, slug, id, shopOrigin, selectedItems, carriers]);
@@ -5936,6 +5944,7 @@ var Carriers = function Carriers(_ref) {
     })
   });
 };
+
 function renderItem(item) {
   var id = item.id,
     carrier_name = item.carrier_name,
@@ -6001,12 +6010,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _utils_helper__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../utils/helper */ "./resources/js/src/utils/helper.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
 
 
 
@@ -6189,12 +6199,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
 /* harmony import */ var _Constants_constants__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Constants/constants */ "./resources/js/src/Constants/constants.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
 
 
 
@@ -6307,12 +6318,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.js");
 /* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/RadioButton/RadioButton.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
+
 
 
 var ErrorManagement = function ErrorManagement(_ref) {
@@ -6366,6 +6379,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _utils_helper__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../utils/helper */ "./resources/js/src/utils/helper.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+
 
 
 
@@ -6442,7 +6456,7 @@ var HandlingUnit = function HandlingUnit(_ref) {
           type: "text",
           maxLength: 5,
           pattern: "[0-9+.?(0-9){2}?]+$",
-          helpText: "Enter in pounds the weight of your pallet, skid, crate or other type of\r handling units, Leave blank to disable. ",
+          helpText: "Enter in pounds the weight of your pallet, skid, crate or other type of handling units, Leave blank to disable. ",
           value: quoteSettingsState.weight_of_handling_unit,
           onChange: function onChange(e) {
             if (!isNaN(e)) handleStateChange(e, "weight_of_handling_unit");
@@ -6454,7 +6468,7 @@ var HandlingUnit = function HandlingUnit(_ref) {
           type: "text",
           maxLength: 5,
           pattern: "[0-9+.?(0-9){2}?]+$",
-          helpText: "Enter in pounds the maximum weight that can be placed on the handling unit.\r Leave blank to disable.",
+          helpText: "Enter in pounds the maximum weight that can be placed on the handling unit. Leave blank to disable.",
           value: quoteSettingsState.max_weight_per_handling_unit,
           onChange: function onChange(e) {
             if (!isNaN(e)) handleStateChange(e, "max_weight_per_handling_unit");
@@ -6471,7 +6485,7 @@ var HandlingUnit = function HandlingUnit(_ref) {
           label: "Handling fee / markup",
           type: "text",
           maxLength: 5,
-          helpText: "Amount excluding tax. Enter an amount e.g 3.75, or a percentage, e.g, 5%.\r Leave blank to disable.",
+          helpText: "Amount excluding tax. Enter an amount e.g 3.75, or a percentage, e.g, 5%. Leave blank to disable.",
           value: quoteSettingsState.handling_fee,
           onChange: function onChange(e) {
             var re = /^-?\d*\.?\d{0,6}$/;
@@ -6487,7 +6501,7 @@ var HandlingUnit = function HandlingUnit(_ref) {
           label: "Weight threshold (lbs)",
           type: "text",
           maxLength: 5,
-          helpText: "When the total weight of the products in the shopping cart meet or exceed this value,\r LTL freight quotes will be included in the shipping options. Default weight threshold is 150 lbs.",
+          helpText: "When the total weight of the products in the shopping cart meet or exceed this value, LTL freight quotes will be included in the shipping options. Default weight threshold is 150 lbs.",
           value: quoteSettingsState === null || quoteSettingsState === void 0 ? void 0 : quoteSettingsState.weight_threshold_limit,
           onChange: function onChange(e) {
             if (!isNaN(e)) handleStateChange(e, "weight_threshold_limit");
@@ -6532,6 +6546,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _utils_helper__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../utils/helper */ "./resources/js/src/utils/helper.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+
 
 
 
@@ -6589,6 +6604,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 
 
+
 var HoldAtTerminal = function HoldAtTerminal(_ref) {
   var state = _ref.state,
     handleChange = _ref.handleChange,
@@ -6644,6 +6660,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.js");
 /* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Checkbox/Checkbox.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+
+
 
 
 var InsideDelivery = function InsideDelivery(_ref) {
@@ -6779,6 +6797,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Constants_descriptions__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../Constants/descriptions */ "./resources/js/src/Constants/descriptions.js");
 /* harmony import */ var _utils_helper__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../utils/helper */ "./resources/js/src/utils/helper.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+
+
 
 
 
@@ -6976,8 +6996,8 @@ function Providers() {
       return dispatch((0,_Actions_Locations__WEBPACK_IMPORTED_MODULE_4__.toggleModalDisplay)(false, ""));
     };
   }, [dispatch, shopOrigin, providers, installedProviders]);
-  var loadComponent = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)( /*#__PURE__*/function () {
-    var _ref = _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee(slug, action) {
+  var loadComponent = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(/*#__PURE__*/function () {
+    var _ref = _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee(slug, action) {
       var _yield$axios$post, data;
       return _regeneratorRuntime().wrap(function _callee$(_context) {
         while (1) switch (_context.prev = _context.next) {
@@ -7035,7 +7055,7 @@ function Providers() {
   };
   var carrierSlugsValues = Object.values(carrierSlugs);
   var loadQuoteComponent = /*#__PURE__*/function () {
-    var _ref2 = _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2(id, slug, action) {
+    var _ref2 = _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee2(id, slug, action) {
       return _regeneratorRuntime().wrap(function _callee2$(_context2) {
         while (1) switch (_context2.prev = _context2.next) {
           case 0:
@@ -7356,12 +7376,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.js");
 /* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/RadioButton/RadioButton.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
+
 
 
 var QuoteDetails = function QuoteDetails(_ref) {
@@ -7510,7 +7532,7 @@ function Settings(props) {
       for (var _i = 0, _services = services; _i < _services.length; _i++) {
         var _servicesCheck, _quoteSettingsState$s;
         var s = _services[_i];
-        (_servicesCheck = servicesCheck).push.apply(_servicesCheck, _toConsumableArray(Object.values(quoteSettingsState === null || quoteSettingsState === void 0 || (_quoteSettingsState$s = quoteSettingsState.services) === null || _quoteSettingsState$s === void 0 ? void 0 : _quoteSettingsState$s[s])));
+        (_servicesCheck = servicesCheck).push.apply(_servicesCheck, _toConsumableArray(Object.values(quoteSettingsState === null || quoteSettingsState === void 0 ? void 0 : (_quoteSettingsState$s = quoteSettingsState.services) === null || _quoteSettingsState$s === void 0 ? void 0 : _quoteSettingsState$s[s])));
       }
       servicesCheck = servicesCheck.some(function (s) {
         return s;
@@ -7532,7 +7554,7 @@ function Settings(props) {
     }
     return true;
   }, [dispatch, props.slug, quoteSettingsState.fedex_freight_economy, quoteSettingsState.fedex_freight_priority]);
-  var saveQuoteSettings = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)( /*#__PURE__*/_asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
+  var saveQuoteSettings = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(/*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
     var _quoteSettingsState$m, _quoteSettingsState$h;
     var _installedProviders$f, uuid, route, q_uuid, errorMsg, markupValues, _iterator, _step, mv, hazardousFee, settings;
     return _regeneratorRuntime().wrap(function _callee$(_context) {
@@ -7828,12 +7850,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _QuoteSettings__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./QuoteSettings */ "./resources/js/src/components/QuoteSettings.js");
 /* harmony import */ var _Carriers__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Carriers */ "./resources/js/src/components/Carriers.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+function _iterableToArrayLimit(arr, i) { var _i = null == arr ? null : "undefined" != typeof Symbol && arr[Symbol.iterator] || arr["@@iterator"]; if (null != _i) { var _s, _e, _x, _r, _arr = [], _n = !0, _d = !1; try { if (_x = (_i = _i.call(arr)).next, 0 === i) { if (Object(_i) !== _i) return; _n = !1; } else for (; !(_n = (_s = _x.call(_i)).done) && (_arr.push(_s.value), _arr.length !== i); _n = !0) { ; } } catch (err) { _d = !0, _e = err; } finally { try { if (!_n && null != _i["return"] && (_r = _i["return"](), Object(_r) !== _r)) return; } finally { if (_d) throw _e; } } return _arr; } }
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
+
+
 
 
 
@@ -8233,12 +8257,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _HoldAtTerminal__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../HoldAtTerminal */ "./resources/js/src/components/HoldAtTerminal.js");
 /* harmony import */ var _Guaranteed__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Guaranteed */ "./resources/js/src/components/installed_providers/ABFFreight/Guaranteed.jsx");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
 
 
 
@@ -8540,12 +8565,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./../../../components//DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
 /* harmony import */ var _components_CutOffTime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./../../../components//CutOffTime */ "./resources/js/src/components/CutOffTime.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
 
 
 
@@ -8924,18 +8950,20 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _utils_helper__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../../utils/helper */ "./resources/js/src/utils/helper.js");
 /* harmony import */ var _provider_css__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../provider.css */ "./resources/js/src/components/installed_providers/provider.css");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+function _iterableToArrayLimit(arr, i) { var _i = null == arr ? null : "undefined" != typeof Symbol && arr[Symbol.iterator] || arr["@@iterator"]; if (null != _i) { var _s, _e, _x, _r, _arr = [], _n = !0, _d = !1; try { if (_x = (_i = _i.call(arr)).next, 0 === i) { if (Object(_i) !== _i) return; _n = !1; } else for (; !(_n = (_s = _x.call(_i)).done) && (_arr.push(_s.value), _arr.length !== i); _n = !0) { ; } } catch (err) { _d = !0, _e = err; } finally { try { if (!_n && null != _i["return"] && (_r = _i["return"](), Object(_r) !== _r)) return; } finally { if (_d) throw _e; } } return _arr; } }
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
+
+
 
 
 
@@ -9197,15 +9225,17 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_installed_providers_UpsSmall_QuoteSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../components/installed_providers/UpsSmall/QuoteSettings */ "./resources/js/src/components/installed_providers/UpsSmall/QuoteSettings.js");
 /* harmony import */ var _provider_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../provider.css */ "./resources/js/src/components/installed_providers/provider.css");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _createForOfIteratorHelper(o, allowArrayLike) { var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"]; if (!it) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e) { throw _e; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = it.call(o); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e2) { didErr = true; err = _e2; }, f: function f() { try { if (!normalCompletion && it["return"] != null) it["return"](); } finally { if (didErr) throw err; } } }; }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+
+
 
 
 
@@ -9240,7 +9270,7 @@ var Service = function Service(_ref) {
       if (prevState.services) {
         var _prevState$services;
         return _objectSpread(_objectSpread({}, prevState), {}, {
-          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, servicesInitialState), prevState === null || prevState === void 0 || (_prevState$services = prevState.services) === null || _prevState$services === void 0 ? void 0 : _prevState$services[type]))),
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, servicesInitialState), prevState === null || prevState === void 0 ? void 0 : (_prevState$services = prevState.services) === null || _prevState$services === void 0 ? void 0 : _prevState$services[type]))),
           markups: _objectSpread(_objectSpread({}, _components_installed_providers_UpsSmall_QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.markups), prevState === null || prevState === void 0 ? void 0 : prevState.markups)
         });
       }
@@ -9299,7 +9329,7 @@ var Service = function Service(_ref) {
             }
           })
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_6__.Checkbox, {
-          checked: state.services && (state === null || state === void 0 || (_state$services = state.services) === null || _state$services === void 0 ? void 0 : _state$services[service_type.toLowerCase()][index]) || false,
+          checked: state.services && (state === null || state === void 0 ? void 0 : (_state$services = state.services) === null || _state$services === void 0 ? void 0 : _state$services[service_type.toLowerCase()][index]) || false,
           onChange: function onChange(checked) {
             return handleStateChange(index, checked, false);
           }
@@ -9315,7 +9345,7 @@ var Service = function Service(_ref) {
       return setQuoteSettingsState(function (prevState) {
         var _prevState$services2;
         return _objectSpread(_objectSpread({}, prevState), {}, {
-          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, service_type.toLowerCase(), _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 || (_prevState$services2 = prevState.services) === null || _prevState$services2 === void 0 ? void 0 : _prevState$services2[service_type.toLowerCase()]), {}, _defineProperty({}, service.index, checked))))
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, service_type.toLowerCase(), _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : (_prevState$services2 = prevState.services) === null || _prevState$services2 === void 0 ? void 0 : _prevState$services2[service_type.toLowerCase()]), {}, _defineProperty({}, service.index, checked))))
         });
       });
     });
@@ -9677,12 +9707,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _DividerLine__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../DividerLine */ "./resources/js/src/components/DividerLine.js");
 /* harmony import */ var _InsideDelivery__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../InsideDelivery */ "./resources/js/src/components/InsideDelivery.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
+
 
 
 
@@ -10111,12 +10143,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./../../../components//DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
 /* harmony import */ var _components_CutOffTime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./../../../components//CutOffTime */ "./resources/js/src/components/CutOffTime.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
 
 
 
@@ -10374,12 +10407,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./../../../components//DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
 /* harmony import */ var _components_CutOffTime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./../../../components//CutOffTime */ "./resources/js/src/components/CutOffTime.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
 
 
 
@@ -10670,12 +10704,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_CutOffTime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./../../../components//CutOffTime */ "./resources/js/src/components/CutOffTime.js");
 /* harmony import */ var _HoldAtTerminal__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../HoldAtTerminal */ "./resources/js/src/components/HoldAtTerminal.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
 
 
 
@@ -10688,1920 +10723,6 @@ function Settings(props) {
   });
 }
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (/*#__PURE__*/(0,react__WEBPACK_IMPORTED_MODULE_0__.memo)(Settings));
-
-/***/ }),
-
-/***/ "./resources/js/src/components/installed_providers/FedexCHR/ConnectionSettings.js":
-/*!****************************************************************************************!*\
-  !*** ./resources/js/src/components/installed_providers/FedexCHR/ConnectionSettings.js ***!
-  \****************************************************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Modal/Modal.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Banner/Banner.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Thumbnail/Thumbnail.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Form/Form.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Spinner/Spinner.js");
-/* harmony import */ var _PageSkeleton__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../PageSkeleton */ "./resources/js/src/components/PageSkeleton.js");
-/* harmony import */ var _provider_css__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../provider.css */ "./resources/js/src/components/installed_providers/provider.css");
-/* harmony import */ var _Actions_Providers__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./../../../Actions/Providers */ "./resources/js/src/Actions/Providers.js");
-/* harmony import */ var _Actions_Locations__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./../../../Actions/Locations */ "./resources/js/src/Actions/Locations.js");
-/* harmony import */ var _Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./../../../Hooks/useSubmit */ "./resources/js/src/Hooks/useSubmit.js");
-/* harmony import */ var _utils_ModalComponent__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../../utils/ModalComponent */ "./resources/js/src/utils/ModalComponent.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
-function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
-
-
-
-
-
-
-
-
-
-
-function ConnectionSettings() {
-  var _useState = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)({
-      nickname: "",
-      customer_code: "",
-      api_key: ""
-    }),
-    _useState2 = _slicedToArray(_useState, 2),
-    settingsState = _useState2[0],
-    setSettingsState = _useState2[1];
-  var _useState3 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(),
-    _useState4 = _slicedToArray(_useState3, 2),
-    loaderId = _useState4[0],
-    setLoaderId = _useState4[1];
-  var submitHandler = (0,_Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_6__["default"])();
-  var _useState5 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)({}),
-    _useState6 = _slicedToArray(_useState5, 2),
-    errors = _useState6[0],
-    setErrors = _useState6[1];
-  var dispatch = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useDispatch)();
-  var _useSelector = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useSelector)(function (state) {
-      return state.app;
-    }),
-    connectionSettings = _useSelector.connectionSettings,
-    providerRoute = _useSelector.providerRoute,
-    alertMessageType = _useSelector.alertMessageType;
-  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
-    if (connectionSettings) {
-      setSettingsState(function (prevState) {
-        return _objectSpread(_objectSpread({}, prevState), connectionSettings);
-      });
-    }
-  }, [connectionSettings]);
-  var isFormValid = function isFormValid(testType) {
-    setErrors({});
-    var validationErrors = {};
-    if (!settingsState.nickname && !testType) {
-      validationErrors.nickname = "Nickname is required.";
-    }
-    if (!settingsState.customer_code && testType) {
-      validationErrors.customer_code = "Customer code is required.";
-    }
-    if (!settingsState.api_key && testType) {
-      validationErrors.api_key = "API key is required.";
-    }
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
-      return false;
-    }
-    return true;
-  };
-  var handleSubmit = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (testType) {
-    if (isFormValid(testType)) {
-      var _submitHandler = submitHandler(settingsState, testType),
-        settings = _submitHandler.settings,
-        error = _submitHandler.error,
-        message = _submitHandler.message;
-      dispatch((0,_Actions_Providers__WEBPACK_IMPORTED_MODULE_4__.saveProviderConnectionSettings)(settings, providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route));
-    }
-  }, [submitHandler, settingsState, dispatch, providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route]);
-  return connectionSettings ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_utils_ModalComponent__WEBPACK_IMPORTED_MODULE_7__["default"], {
-    title: "Connect Provider",
-    primaryAction: {
-      content: "Save",
-      onAction: function onAction() {
-        setLoaderId("fxchr_save");
-        handleSubmit(null);
-      },
-      loading: alertMessageType === "loading" && loaderId === "fxchr_save",
-      disabled: alertMessageType === "loading" && loaderId === "fxchr_save"
-    },
-    secondaryActions: [{
-      content: "Test Connection",
-      onAction: function onAction() {
-        setLoaderId("fxchr_test");
-        handleSubmit(1);
-      },
-      loading: alertMessageType === "loading" && loaderId === "fxchr_test",
-      disabled: alertMessageType === "loading" && loaderId === "fxchr_test"
-    }],
-    large: true,
-    type: "PROVIDER_MODAL",
-    onClose: function onClose() {
-      return dispatch(toggleModalDisplay(false, ""));
-    },
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.Modal.Section, {
-      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(react__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.Banner, {
-          status: "info",
-          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("b", {
-            children: "Note!"
-          }), " You must have FedEx via CH Robinson account to use this application. If you do not have one, contact FedEx via CH Robinson at 1-855-229-6128 or", " ", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("a", {
-            href: "https://www.chrobinson.com/en-us/shippers/freight-services/ltl/fed-ex-chr-parcel/",
-            target: "_blank",
-            children: "register online"
-          }), "."]
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
-          className: "row align-items-center mt-3",
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
-            className: "logo_margin",
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.Thumbnail, {
-              source: "../../images/fedex-small.png",
-              alt: "FedEx via CH Robinson",
-              size: "large"
-            })
-          })
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.Form, {
-          onSubmit: handleSubmit,
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
-            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname || "",
-              onChange: function onChange(value) {
-                setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
-                  nickname: value
-                }));
-                if (errors.nickname) {
-                  setErrors(_objectSpread(_objectSpread({}, errors), {}, {
-                    nickname: ""
-                  }));
-                }
-              },
-              label: "Nickname",
-              type: "text",
-              requiredIndicator: true,
-              maxLength: 50,
-              showCharacterCount: true,
-              error: errors === null || errors === void 0 ? void 0 : errors.nickname
-            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.customer_code || "",
-              onChange: function onChange(value) {
-                setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
-                  customer_code: value
-                }));
-                if (errors.customer_code) {
-                  setErrors(_objectSpread(_objectSpread({}, errors), {}, {
-                    customer_code: ""
-                  }));
-                }
-              },
-              label: "Customer code",
-              requiredIndicator: true,
-              maxLength: 100,
-              showCharacterCount: true,
-              error: errors === null || errors === void 0 ? void 0 : errors.customer_code
-            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.api_key || "",
-              onChange: function onChange(value) {
-                setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
-                  api_key: value
-                }));
-                if (errors.api_key) {
-                  setErrors(_objectSpread(_objectSpread({}, errors), {}, {
-                    api_key: ""
-                  }));
-                }
-              },
-              label: "API key",
-              requiredIndicator: true,
-              maxLength: 100,
-              showCharacterCount: true,
-              error: errors === null || errors === void 0 ? void 0 : errors.api_key
-            })]
-          })
-        })]
-      })
-    })
-  }) :
-  /*#__PURE__*/
-  // (
-  //     <PageSkeleton>
-  //         <Loading />
-  //         </PageSkeleton>
-  // );
-  (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
-    className: "spinner",
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.Spinner, {})
-  });
-}
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (/*#__PURE__*/(0,react__WEBPACK_IMPORTED_MODULE_0__.memo)(ConnectionSettings));
-
-/***/ }),
-
-/***/ "./resources/js/src/components/installed_providers/FedexCHR/QuoteSettings.js":
-/*!***********************************************************************************!*\
-  !*** ./resources/js/src/components/installed_providers/FedexCHR/QuoteSettings.js ***!
-  \***********************************************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__),
-/* harmony export */   markups: () => (/* binding */ markups)
-/* harmony export */ });
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/BlockStack/BlockStack.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/InlineStack/InlineStack.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Layout/Layout.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
-/* harmony import */ var _provider_css__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../provider.css */ "./resources/js/src/components/installed_providers/provider.css");
-/* harmony import */ var _Services_DomesticServices__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Services/DomesticServices */ "./resources/js/src/components/installed_providers/FedexCHR/Services/DomesticServices.js");
-/* harmony import */ var _Services_InternationalServices__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Services/InternationalServices */ "./resources/js/src/components/installed_providers/FedexCHR/Services/InternationalServices.js");
-/* harmony import */ var _components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./../../../components//DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
-/* harmony import */ var _components_CutOffTime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./../../../components//CutOffTime */ "./resources/js/src/components/CutOffTime.js");
-/* harmony import */ var _components_GroundTransit__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./../../../components//GroundTransit */ "./resources/js/src/components/GroundTransit.js");
-/* harmony import */ var _components_HazardousMaterial__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./../../../components//HazardousMaterial */ "./resources/js/src/components/HazardousMaterial.js");
-/* harmony import */ var _utils_helper__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../../utils/helper */ "./resources/js/src/utils/helper.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-var _markups;
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
-function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-
-
-
-
-
-
-
-
-
-
-
-var prefix = "shopify_fedex_chr_";
-var markups = (_markups = {}, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_markups, prefix + "ground_mark", ""), prefix + "ground_home_delivery_mark", ""), prefix + "first_overnight_mark", ""), prefix + "priority_overnight_mark", ""), prefix + "standard_overnight_mark", ""), prefix + "express_saver_mark", ""), prefix + "2_day_am_mark", ""), prefix + "international_first_mark", ""), prefix + "international_priority_express_mark", ""), prefix + "international_priority_mark", ""), _defineProperty(_defineProperty(_markups, prefix + "international_economy_mark", ""), prefix + "international_ground_mark", ""));
-var initialSettings = {
-  services: {
-    domestic: {},
-    international: {},
-    contract: {}
-  },
-  markups: markups,
-  delivery_estimate_options: 1,
-  order_cut_off_time: "",
-  fulfillment_offset_days: "",
-  all_week_days_select: true,
-  week_days: [1, 2, 3, 4, 5],
-  number_of_transit_days: "",
-  ground_transit_time_restriction: 1,
-  only_quote_ground_hazardous: false,
-  ground_hazardous_material_fee: "",
-  air_hazardous_material_fee: "",
-  handling_fee: "",
-  negotiated_rates: 1
-};
-function Settings(_ref) {
-  var state = _ref.state,
-    setQuoteSettingsState = _ref.setQuoteSettingsState,
-    handleChange = _ref.handleChange;
-  var _useState = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(false),
-    _useState2 = _slicedToArray(_useState, 2),
-    loadState = _useState2[0],
-    setLoadState = _useState2[1];
-  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
-    setQuoteSettingsState(function (prevState) {
-      return _objectSpread(_objectSpread({}, initialSettings), prevState);
-    });
-    setLoadState(true);
-  }, [setQuoteSettingsState]);
-  return loadState && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.Fragment, {
-    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
-      className: "fedex_chr_quote",
-      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.FormLayout, {
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.BlockStack, {
-          gap: 200,
-          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("h3", {
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("b", {
-              children: "FedEx via CH Robinson Services"
-            })
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("p", {
-            children: "The services selected will be offered to visitors as options if they are available for the origin and destination addresses and the app is enabled in the corresponding shipping zone."
-          })]
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.InlineStack, {
-          align: "space-between",
-          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_Services_DomesticServices__WEBPACK_IMPORTED_MODULE_2__["default"], {
-            state: state,
-            setQuoteSettingsState: setQuoteSettingsState
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_Services_InternationalServices__WEBPACK_IMPORTED_MODULE_3__["default"], {
-            state: state,
-            setQuoteSettingsState: setQuoteSettingsState
-          })]
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("br", {})]
-      })
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_4__["default"], {
-      state: state,
-      handleChange: handleChange
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_components_CutOffTime__WEBPACK_IMPORTED_MODULE_5__["default"], {
-      state: state,
-      handleChange: handleChange,
-      setQuoteSettingsState: setQuoteSettingsState
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_components_GroundTransit__WEBPACK_IMPORTED_MODULE_6__["default"], {
-      state: state,
-      handleChange: handleChange
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_components_HazardousMaterial__WEBPACK_IMPORTED_MODULE_7__["default"], {
-      state: state,
-      handleChange: handleChange
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.Layout.AnnotatedSection, {
-      title: "Other settings",
-      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.FormLayout, {
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-          label: "Handling fee / markup",
-          helpText: "Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave blank to disable.",
-          type: "text",
-          maxLength: 5
-          //pattern='[0-9+.?(0-9){2}?]+%?$'
-          ,
-          value: state.handling_fee,
-          onChange: function onChange(val) {
-            if ((0,_utils_helper__WEBPACK_IMPORTED_MODULE_8__.percentageValue)(val)) handleChange(val, "handling_fee");
-          }
-        })
-      })
-    })]
-  });
-}
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (/*#__PURE__*/(0,react__WEBPACK_IMPORTED_MODULE_0__.memo)(Settings));
-
-/***/ }),
-
-/***/ "./resources/js/src/components/installed_providers/FedexCHR/Services/DomesticServices.js":
-/*!***********************************************************************************************!*\
-  !*** ./resources/js/src/components/installed_providers/FedexCHR/Services/DomesticServices.js ***!
-  \***********************************************************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _Service__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Service */ "./resources/js/src/components/installed_providers/FedexCHR/Services/Service.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-
-
-var ups = "FedEx ",
-  prefix = "shopify_fedex_chr_",
-  services = [{
-    label: ups + "Ground Home Delivery",
-    index: prefix + "ground_home_delivery",
-    markup: prefix + "ground_home_delivery_mark"
-  }, {
-    label: ups + "Ground",
-    index: prefix + "ground",
-    markup: prefix + "ground_mark"
-  }, {
-    label: ups + "Express Saver",
-    index: prefix + "express_saver",
-    markup: prefix + "express_saver_mark"
-  }, {
-    label: ups + "2 Day",
-    index: prefix + "2_day",
-    markup: prefix + "2_day_mark"
-  }, {
-    label: ups + "2 Day AM",
-    index: prefix + "2_day_am",
-    markup: prefix + "2_day_am_mark"
-  }, {
-    label: ups + "Standard Overnight",
-    index: prefix + "standard_overnight",
-    markup: prefix + "standard_overnight_mark"
-  }, {
-    label: ups + "Priority Overnight",
-    index: prefix + "priority_overnight",
-    markup: prefix + "priority_overnight_mark"
-  }, {
-    label: ups + "First Overnight",
-    index: prefix + "first_overnight",
-    markup: prefix + "first_overnight_mark"
-  }];
-var DomesticServices = function DomesticServices(_ref) {
-  var state = _ref.state,
-    setQuoteSettingsState = _ref.setQuoteSettingsState;
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_Service__WEBPACK_IMPORTED_MODULE_0__["default"], {
-    state: state,
-    setQuoteSettingsState: setQuoteSettingsState,
-    service_type: "Domestic",
-    services: services,
-    selectAll: "domestic_select_all",
-    selectAllText: "Select all",
-    showTitle: true
-  });
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (DomesticServices);
-
-/***/ }),
-
-/***/ "./resources/js/src/components/installed_providers/FedexCHR/Services/InternationalServices.js":
-/*!****************************************************************************************************!*\
-  !*** ./resources/js/src/components/installed_providers/FedexCHR/Services/InternationalServices.js ***!
-  \****************************************************************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _Service__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Service */ "./resources/js/src/components/installed_providers/FedexCHR/Services/Service.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-
-
-var ups = "FedEx ",
-  prefix = "shopify_fedex_chr_",
-  services = [{
-    label: ups + "International Economy",
-    index: prefix + "international_economy",
-    markup: prefix + "international_economy_mark"
-  }, {
-    label: ups + "International First",
-    index: prefix + "international_first",
-    markup: prefix + "international_first_mark"
-  }, {
-    label: ups + "International Priority",
-    index: prefix + "international_priority",
-    markup: prefix + "international_priority_mark"
-  }, {
-    label: ups + "International Priority Express",
-    index: prefix + "international_priority_express",
-    markup: prefix + "international_priority_express_mark"
-  }, {
-    label: ups + "International Ground",
-    index: prefix + "international_ground",
-    markup: prefix + "international_ground_mark"
-  }];
-var InternationalServices = function InternationalServices(_ref) {
-  var state = _ref.state,
-    setQuoteSettingsState = _ref.setQuoteSettingsState;
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_Service__WEBPACK_IMPORTED_MODULE_0__["default"], {
-    state: state,
-    setQuoteSettingsState: setQuoteSettingsState,
-    selectAll: "international_select_all",
-    service_type: "International",
-    services: services,
-    selectAllText: "Select all",
-    showTitle: true
-  });
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (InternationalServices);
-
-/***/ }),
-
-/***/ "./resources/js/src/components/installed_providers/FedexCHR/Services/Service.js":
-/*!**************************************************************************************!*\
-  !*** ./resources/js/src/components/installed_providers/FedexCHR/Services/Service.js ***!
-  \**************************************************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/InlineStack/InlineStack.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Checkbox/Checkbox.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/BlockStack/BlockStack.js");
-/* harmony import */ var _components_installed_providers_FedexCHR_QuoteSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../components/installed_providers/FedexCHR/QuoteSettings */ "./resources/js/src/components/installed_providers/FedexCHR/QuoteSettings.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-
-
-
-
-var helpText = "Markup (e.g Currency 1.00 or percentage 5%)",
-  placeholder = "Markup";
-var Service = function Service(_ref) {
-  var services = _ref.services,
-    service_type = _ref.service_type,
-    selectAll = _ref.selectAll,
-    state = _ref.state,
-    setQuoteSettingsState = _ref.setQuoteSettingsState,
-    selectAllText = _ref.selectAllText,
-    showTitle = _ref.showTitle;
-  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
-    setQuoteSettingsState(function (prevState) {
-      var servicesInitialState = {},
-        type = service_type.toLowerCase();
-      var _iterator = _createForOfIteratorHelper(services),
-        _step;
-      try {
-        for (_iterator.s(); !(_step = _iterator.n()).done;) {
-          var s = _step.value;
-          servicesInitialState[s.index] = false;
-        }
-      } catch (err) {
-        _iterator.e(err);
-      } finally {
-        _iterator.f();
-      }
-      if (prevState.services) {
-        var _prevState$services;
-        return _objectSpread(_objectSpread({}, prevState), {}, {
-          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, servicesInitialState), prevState === null || prevState === void 0 || (_prevState$services = prevState.services) === null || _prevState$services === void 0 ? void 0 : _prevState$services[type]))),
-          markups: _objectSpread(_objectSpread({}, _components_installed_providers_FedexCHR_QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.markups), prevState === null || prevState === void 0 ? void 0 : prevState.markups)
-        });
-      }
-      return _objectSpread(_objectSpread({}, prevState), {}, {
-        services: _defineProperty({}, type, servicesInitialState),
-        markups: _components_installed_providers_FedexCHR_QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.markups
-      });
-    });
-  }, [service_type, services, setQuoteSettingsState]);
-  var handleStateChange = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (name, val) {
-    var markup = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : false;
-    var type = service_type.toLowerCase();
-    if (markup) {
-      setQuoteSettingsState(function (prevState) {
-        return _objectSpread(_objectSpread({}, prevState), {}, {
-          markups: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.markups), {}, _defineProperty({}, name, val))
-        });
-      });
-    } else {
-      var allChecks = services.filter(function (s) {
-        return s.index !== name;
-      }).map(function (s) {
-        return s.index;
-      }).every(function (s) {
-        return state === null || state === void 0 ? void 0 : state.services[type][s];
-      });
-      allChecks && val ? setQuoteSettingsState(function (prevState) {
-        return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, true));
-      }) : setQuoteSettingsState(function (prevState) {
-        return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, false));
-      });
-      setQuoteSettingsState(function (prevState) {
-        return _objectSpread(_objectSpread({}, prevState), {}, {
-          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services[type]), {}, _defineProperty({}, name, val))))
-        });
-      });
-    }
-  }, [selectAll, service_type, services, setQuoteSettingsState, state]);
-  var servicesMarkup = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function () {
-    return services.map(function (_ref2) {
-      var _state$services;
-      var label = _ref2.label,
-        index = _ref2.index,
-        markup = _ref2.markup;
-      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
-        gap: 200,
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
-          fill: true,
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.TextField, {
-            label: label,
-            helpText: helpText,
-            placeholder: placeholder,
-            value: state.markups && (state === null || state === void 0 ? void 0 : state.markups[markup]) || "",
-            onChange: function onChange(value) {
-              return handleStateChange(markup, value, true);
-            }
-          })
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_5__.Checkbox, {
-            checked: state.services && (state === null || state === void 0 || (_state$services = state.services) === null || _state$services === void 0 ? void 0 : _state$services[service_type.toLowerCase()][index]) || false,
-            onChange: function onChange(checked) {
-              return handleStateChange(index, checked, false);
-            }
-          })
-        })]
-      }, label);
-    });
-  }, [handleStateChange, service_type, services, state.services, state.markups]);
-  var selectAllServices = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (checked) {
-    setQuoteSettingsState(function (prevState) {
-      return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, checked));
-    });
-    services.map(function (service) {
-      return setQuoteSettingsState(function (prevState) {
-        var _prevState$services2;
-        return _objectSpread(_objectSpread({}, prevState), {}, {
-          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, service_type.toLowerCase(), _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 || (_prevState$services2 = prevState.services) === null || _prevState$services2 === void 0 ? void 0 : _prevState$services2[service_type.toLowerCase()]), {}, _defineProperty({}, service.index, checked))))
-        });
-      });
-    });
-  }, [selectAll, service_type, services, setQuoteSettingsState]);
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.Fragment, {
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_6__.BlockStack, {
-      gap: 200,
-      children: [showTitle && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
-        gap: 200,
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("p", {
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)("b", {
-            children: [service_type, " services"]
-          })
-        })
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
-        gap: 200,
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("label", {
-            className: "Polaris-Label__Text",
-            children: selectAllText
-          })
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_5__.Checkbox, {
-            className: "ms-5",
-            checked: state[selectAll],
-            onChange: function onChange(checked) {
-              selectAllServices(checked);
-            }
-          })
-        })]
-      }), servicesMarkup()]
-    })
-  });
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Service);
-
-/***/ }),
-
-/***/ "./resources/js/src/components/installed_providers/FedexSmall/ConnectionSettings.js":
-/*!******************************************************************************************!*\
-  !*** ./resources/js/src/components/installed_providers/FedexSmall/ConnectionSettings.js ***!
-  \******************************************************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Modal/Modal.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Banner/Banner.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Thumbnail/Thumbnail.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Form/Form.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Select/Select.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Spinner/Spinner.js");
-/* harmony import */ var _Actions_Providers__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./../../../Actions/Providers */ "./resources/js/src/Actions/Providers.js");
-/* harmony import */ var _Actions_Locations__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./../../../Actions/Locations */ "./resources/js/src/Actions/Locations.js");
-/* harmony import */ var _Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./../../../Hooks/useSubmit */ "./resources/js/src/Hooks/useSubmit.js");
-/* harmony import */ var _Constants_constants__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../../Constants/constants */ "./resources/js/src/Constants/constants.js");
-/* harmony import */ var _utils_ModalComponent__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../../utils/ModalComponent */ "./resources/js/src/utils/ModalComponent.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
-function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
-
-
-
-
-
-
-
-
-
-var hub_id_options = ["Select", "5185 (Allentown)", "5303 (Atlanta)", "5281 (Charlotte)", "5929 (Chino)", "5751 (Dallas)", "5802 (Denver)", "5481 (Detroit)", "5087 (Edison)", "5431 (Grove city)", "5771 (Houston)", "5436 (Groveport Ohio)", "5902 (Los Angeles)", "5465 (Indianapolis)", "5648 (Kansas City)", "5254 (Martinsburg)", "5379 (Memphis)", "5552 (Minneapolis)", "5531 (New Berlin)", "5110 (Newburgh)", "5015 (Northborough)", "5327 (Orlando)", "5194 (Philadelphia)", "5854 (Phoenix)", "5150 (Pittsburgh)", "5958 (Sacramento)", "5843 (Salt Lake City)", "5983 (Seattle)", "5631 (St. Louis)", "5893 (Reno)"];
-function ConnectionSettinngs() {
-  var _useState = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)({
-      nickname: "",
-      account_number: "",
-      meter_number: "",
-      password: "",
-      authentication_key: "",
-      hub_id: "",
-      api_type: "legacy",
-      //New API key fields
-
-      fedex_auth_key: "",
-      fedex_secret_key: ""
-    }),
-    _useState2 = _slicedToArray(_useState, 2),
-    settingsState = _useState2[0],
-    setSettingsState = _useState2[1];
-  var _useState3 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(),
-    _useState4 = _slicedToArray(_useState3, 2),
-    loaderId = _useState4[0],
-    setLoaderId = _useState4[1];
-  var _useState5 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)({}),
-    _useState6 = _slicedToArray(_useState5, 2),
-    errors = _useState6[0],
-    setErrors = _useState6[1];
-  var dispatch = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useDispatch)();
-  var _useSelector = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useSelector)(function (state) {
-      return state.app;
-    }),
-    connectionSettings = _useSelector.connectionSettings,
-    providerRoute = _useSelector.providerRoute,
-    alertMessageType = _useSelector.alertMessageType;
-  var submitHandler = (0,_Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_4__["default"])();
-  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
-    if (connectionSettings) {
-      setSettingsState(function (prevState) {
-        return _objectSpread(_objectSpread({}, prevState), connectionSettings);
-      });
-    }
-  }, [connectionSettings]);
-  var isFormValid = function isFormValid(testType) {
-    setErrors({});
-    var validationErrors = {};
-    if (!settingsState.nickname && !testType) {
-      validationErrors.nickname = "Nickname is required.";
-    }
-    if (!settingsState.account_number && testType) {
-      validationErrors.account_number = "Account number is required.";
-    }
-    if (!settingsState.meter_number && testType) {
-      validationErrors.meter_number = "Meter number is required.";
-    }
-    if (!settingsState.password && testType) {
-      validationErrors.password = "Password is required.";
-    }
-    if (!settingsState.authentication_key && testType) {
-      validationErrors.authentication_key = "Authentication key is required.";
-    }
-    if (!settingsState.fedex_auth_key && testType) {
-      validationErrors.fedex_auth_key = "Api key is required.";
-    }
-    if (!settingsState.fedex_secret_key && testType) {
-      validationErrors.fedex_secret_key = "Secret key is required.";
-    }
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
-      return false;
-    }
-    return true;
-  };
-  var handleSubmit = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (testType) {
-    if (isFormValid(testType)) {
-      var nickname = settingsState.nickname,
-        api_type = settingsState.api_type,
-        account_number = settingsState.account_number;
-      var data = {
-        nickname: nickname,
-        api_type: api_type,
-        account_number: account_number
-      };
-      if ((settingsState === null || settingsState === void 0 ? void 0 : settingsState.api_type) == "new") {
-        var fedex_auth_key = settingsState.fedex_auth_key,
-          fedex_secret_key = settingsState.fedex_secret_key;
-        data = _objectSpread({
-          fedex_auth_key: fedex_auth_key,
-          fedex_secret_key: fedex_secret_key
-        }, data);
-      } else {
-        var meter_number = settingsState.meter_number,
-          authentication_key = settingsState.authentication_key,
-          password = settingsState.password,
-          hub_id = settingsState.hub_id;
-        data = _objectSpread(_objectSpread({}, data), {}, {
-          meter_number: meter_number,
-          authentication_key: authentication_key,
-          password: password,
-          hub_id: hub_id
-        });
-      }
-      var _submitHandler = submitHandler(data, testType),
-        settings = _submitHandler.settings,
-        error = _submitHandler.error,
-        message = _submitHandler.message;
-      dispatch((0,_Actions_Providers__WEBPACK_IMPORTED_MODULE_2__.saveProviderConnectionSettings)(settings, providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route));
-    }
-  }, [submitHandler, settingsState, dispatch, providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route]);
-  return connectionSettings ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_utils_ModalComponent__WEBPACK_IMPORTED_MODULE_6__["default"], {
-    title: "Connect Provider",
-    primaryAction: {
-      content: "Save",
-      onAction: function onAction() {
-        setLoaderId("cdn_save");
-        handleSubmit(null);
-      },
-      loading: alertMessageType === "loading" && loaderId === "cdn_save",
-      disabled: alertMessageType === "loading" && loaderId === "cdn_save"
-    },
-    secondaryActions: [{
-      content: "Test Connection",
-      onAction: function onAction() {
-        setLoaderId("cdn_test");
-        handleSubmit(1);
-      },
-      loading: alertMessageType === "loading" && loaderId === "cdn_test",
-      disabled: alertMessageType === "loading" && loaderId === "cdn_test"
-    }],
-    large: true,
-    type: "PROVIDER_MODAL",
-    onClose: function onClose() {
-      return dispatch(toggleModalDisplay(false, ""));
-    },
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_8__.Modal.Section, {
-      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(react__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.Banner, {
-          status: "info",
-          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("b", {
-            children: "Note!"
-          }), " You must have a Fedex account to use this application. If you do not have one, contact FedEx at 800-463-3339 or", " ", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("a", {
-            href: "http://www.fedex.com/us/oadr/",
-            target: "_blank",
-            rel: "noreferrer",
-            children: "register online"
-          }), "."]
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
-          className: "row align-items-center mt-3",
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
-            className: "logo_margin",
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.Thumbnail, {
-              source: "../../images/fedex-small.png",
-              alt: "FedEx Small",
-              size: "large"
-            })
-          })
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.Form, {
-          onSubmit: handleSubmit,
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout, {
-            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout.Group, {
-              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.Select, {
-                label: "Which API will you connect to?",
-                value: settingsState === null || settingsState === void 0 ? void 0 : settingsState.api_type,
-                options: [{
-                  label: "New API",
-                  value: "new"
-                }, {
-                  label: "Legacy API",
-                  value: "legacy"
-                }],
-                onChange: function onChange(value) {
-                  setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
-                    api_type: value
-                  }));
-                }
-              })
-            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname || "",
-              onChange: function onChange(value) {
-                setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
-                  nickname: value
-                }));
-                if (errors.nickname) {
-                  setErrors(_objectSpread(_objectSpread({}, errors), {}, {
-                    nickname: ""
-                  }));
-                }
-              },
-              label: "Nickname",
-              type: "text",
-              requiredIndicator: true,
-              maxLength: 50,
-              showCharacterCount: true,
-              error: errors === null || errors === void 0 ? void 0 : errors.nickname
-            }), (settingsState === null || settingsState === void 0 ? void 0 : settingsState.api_type) == "new" && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout, {
-              children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout.Group, {
-                children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-                  label: "API key",
-                  type: "text",
-                  value: (settingsState === null || settingsState === void 0 ? void 0 : settingsState.fedex_auth_key) || "",
-                  requiredIndicator: true,
-                  onChange: function onChange(value) {
-                    setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
-                      fedex_auth_key: value
-                    }));
-                    if (errors.fedex_auth_key) {
-                      setErrors(_objectSpread(_objectSpread({}, errors), {}, {
-                        fedex_auth_key: ""
-                      }));
-                    }
-                  },
-                  maxLength: 100,
-                  showCharacterCount: true,
-                  error: errors === null || errors === void 0 ? void 0 : errors.fedex_auth_key
-                })
-              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout.Group, {
-                children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-                  label: "Secret key",
-                  type: "text",
-                  value: (settingsState === null || settingsState === void 0 ? void 0 : settingsState.fedex_secret_key) || "",
-                  requiredIndicator: true,
-                  onChange: function onChange(value) {
-                    setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
-                      fedex_secret_key: value
-                    }));
-                    if (errors.fedex_secret_key) {
-                      setErrors(_objectSpread(_objectSpread({}, errors), {}, {
-                        fedex_secret_key: ""
-                      }));
-                    }
-                  },
-                  maxLength: 100,
-                  showCharacterCount: true,
-                  error: errors === null || errors === void 0 ? void 0 : errors.fedex_secret_key
-                })
-              })]
-            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.account_number || "",
-              onChange: function onChange(value) {
-                setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
-                  account_number: value
-                }));
-                if (errors.account_number) {
-                  setErrors(_objectSpread(_objectSpread({}, errors), {}, {
-                    account_number: ""
-                  }));
-                }
-              },
-              label: "Account number",
-              type: "text",
-              maxLength: 100,
-              requiredIndicator: true,
-              showCharacterCount: true,
-              error: errors === null || errors === void 0 ? void 0 : errors.account_number
-            }), (settingsState === null || settingsState === void 0 ? void 0 : settingsState.api_type) == "legacy" && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout, {
-              children: [" ", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-                value: settingsState.meter_number || "",
-                onChange: function onChange(value) {
-                  setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
-                    meter_number: value
-                  }));
-                  if (errors.meter_number) {
-                    setErrors(_objectSpread(_objectSpread({}, errors), {}, {
-                      meter_number: ""
-                    }));
-                  }
-                },
-                label: "Meter number",
-                type: "text",
-                requiredIndicator: true,
-                maxLength: 100,
-                showCharacterCount: true,
-                error: errors === null || errors === void 0 ? void 0 : errors.meter_number
-              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout.Group, {
-                children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-                  label: "Password",
-                  type: "password",
-                  value: settingsState.password || "",
-                  requiredIndicator: true,
-                  onChange: function onChange(value) {
-                    setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
-                      password: value
-                    }));
-                    if (errors.password) {
-                      setErrors(_objectSpread(_objectSpread({}, errors), {}, {
-                        password: ""
-                      }));
-                    }
-                  },
-                  maxLength: 100,
-                  showCharacterCount: true,
-                  error: errors === null || errors === void 0 ? void 0 : errors.password
-                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-                  label: "Authentication key",
-                  type: "text",
-                  value: settingsState.authentication_key || "",
-                  requiredIndicator: true,
-                  onChange: function onChange(value) {
-                    setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
-                      authentication_key: value
-                    }));
-                    if (errors.authentication_key) {
-                      setErrors(_objectSpread(_objectSpread({}, errors), {}, {
-                        authentication_key: ""
-                      }));
-                    }
-                  },
-                  maxLength: 100,
-                  showCharacterCount: true,
-                  error: errors === null || errors === void 0 ? void 0 : errors.authentication_key
-                })]
-              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout.Group, {
-                children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.Select, {
-                  label: "Hub ID",
-                  options: hub_id_options,
-                  value: settingsState.hub_id,
-                  onChange: function onChange(value) {
-                    return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
-                      hub_id: value
-                    }));
-                  }
-                })
-              })]
-            })]
-          })
-        })]
-      })
-    })
-  }) : /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
-    style: {
-      textAlign: "center"
-    },
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.Spinner, {})
-  });
-}
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (/*#__PURE__*/(0,react__WEBPACK_IMPORTED_MODULE_0__.memo)(ConnectionSettinngs));
-
-/***/ }),
-
-/***/ "./resources/js/src/components/installed_providers/FedexSmall/QuoteSettings.js":
-/*!*************************************************************************************!*\
-  !*** ./resources/js/src/components/installed_providers/FedexSmall/QuoteSettings.js ***!
-  \*************************************************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__),
-/* harmony export */   labels_as: () => (/* binding */ labels_as),
-/* harmony export */   markups: () => (/* binding */ markups)
-/* harmony export */ });
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/BlockStack/BlockStack.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/InlineStack/InlineStack.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Layout/Layout.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/RadioButton/RadioButton.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Checkbox/Checkbox.js");
-/* harmony import */ var _provider_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../provider.css */ "./resources/js/src/components/installed_providers/provider.css");
-/* harmony import */ var react_animate_height__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react-animate-height */ "./node_modules/react-animate-height/lib/AnimateHeight.js");
-/* harmony import */ var _Services_DomesticServices__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Services/DomesticServices */ "./resources/js/src/components/installed_providers/FedexSmall/Services/DomesticServices.js");
-/* harmony import */ var _Services_InternationalServices__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Services/InternationalServices */ "./resources/js/src/components/installed_providers/FedexSmall/Services/InternationalServices.js");
-/* harmony import */ var _Services_OneRateServices__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./Services/OneRateServices */ "./resources/js/src/components/installed_providers/FedexSmall/Services/OneRateServices.js");
-/* harmony import */ var _utils_helper__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../../utils/helper */ "./resources/js/src/utils/helper.js");
-/* harmony import */ var _DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
-/* harmony import */ var _CutOffTime__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../CutOffTime */ "./resources/js/src/components/CutOffTime.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
-function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
-
-
-
-
-
-
-
-
-
-
-
-
-var markups = {
-  GROUND_HOME_DELIVERY_mark: "",
-  HOME_DELIVERY_DATE_CERTAIN_mark: "",
-  HOME_DELIVERY_EVENING_mark: "",
-  HOME_DELIVERY_APPOINTMENT_mark: "",
-  FEDEX_GROUND_mark: "",
-  FEDEX_EXPRESS_SAVER_mark: "",
-  FEDEX_2_DAY_mark: "",
-  FEDEX_2_DAY_AM_mark: "",
-  STANDARD_OVERNIGHT_mark: "",
-  PRIORITY_OVERNIGHT_mark: "",
-  FIRST_OVERNIGHT_mark: "",
-  SMART_POST_mark: "",
-  INTERNATIONAL_DISTRIBUTION_FREIGHT_INT_mark: "",
-  INTERNATIONAL_ECONOMY_INT_mark: "",
-  INTERNATIONAL_ECONOMY_DISTRIBUTION_INT_mark: "",
-  INTERNATIONAL_ECONOMY_FREIGHT_INT_mark: "",
-  INTERNATIONAL_FIRST_INT_mark: "",
-  INTERNATIONAL_PRIORITY_INT_mark: "",
-  INTERNATIONAL_PRIORITY_DISTRIBUTION_INT_mark: "",
-  INTERNATIONAL_PRIORITY_FREIGHT_INT_mark: "",
-  PRIORITY_OVERNIGHT_INT_mark: "",
-  STANDARD_OVERNIGHT_INT_mark: "",
-  FEDEX_GROUND_INT_mark: ""
-};
-var labels_as = {
-  GROUND_HOME_DELIVERY_label: "",
-  HOME_DELIVERY_DATE_CERTAIN_label: "",
-  HOME_DELIVERY_EVENING_label: "",
-  HOME_DELIVERY_APPOINTMENT_label: "",
-  FEDEX_GROUND_label: "",
-  FEDEX_EXPRESS_SAVER_label: "",
-  FEDEX_2_DAY_label: "",
-  FEDEX_2_DAY_AM_label: "",
-  STANDARD_OVERNIGHT_label: "",
-  PRIORITY_OVERNIGHT_label: "",
-  FIRST_OVERNIGHT_label: "",
-  SMART_POST_label: "",
-  INTERNATIONAL_DISTRIBUTION_FREIGHT_INT_label: "",
-  INTERNATIONAL_ECONOMY_INT_label: "",
-  INTERNATIONAL_ECONOMY_DISTRIBUTION_INT_label: "",
-  INTERNATIONAL_ECONOMY_FREIGHT_INT_label: "",
-  INTERNATIONAL_FIRST_INT_label: "",
-  INTERNATIONAL_PRIORITY_INT_label: "",
-  INTERNATIONAL_PRIORITY_DISTRIBUTION_INT_label: "",
-  INTERNATIONAL_PRIORITY_FREIGHT_INT_label: "",
-  PRIORITY_OVERNIGHT_INT_label: "",
-  STANDARD_OVERNIGHT_INT_label: "",
-  FEDEX_GROUND_INT_label: ""
-};
-var initialSettings = {
-  services: {
-    domestic: {},
-    one_rate: {},
-    international: {}
-  },
-  markups: markups,
-  labels_as: labels_as,
-  international_service_description: "",
-  delivery_estimate_options: 1,
-  order_cut_off_time: "",
-  fulfillment_offset_days: "",
-  all_week_days_select: true,
-  week_days: [1, 2, 3, 4, 5],
-  number_of_transit_days: "",
-  ground_transit_time_restriction: 1,
-  only_quote_ground_hazardous: false,
-  ground_hazardous_material_fee: "",
-  air_hazardous_material_fee: "",
-  handling_fee: "",
-  negotiated_rates: 1,
-  adult_signature_required: false
-};
-function Settings(_ref) {
-  var state = _ref.state,
-    setQuoteSettingsState = _ref.setQuoteSettingsState,
-    handleChange = _ref.handleChange;
-  var _useState = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(false),
-    _useState2 = _slicedToArray(_useState, 2),
-    loadState = _useState2[0],
-    setLoadState = _useState2[1];
-  var _useSelector = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useSelector)(function (state) {
-      return state.boxSizes;
-    }),
-    boxSizeStatus = _useSelector.boxSizeStatus;
-  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
-    setQuoteSettingsState(function (prevState) {
-      return _objectSpread(_objectSpread({}, initialSettings), prevState);
-    });
-    setLoadState(true);
-  }, [setQuoteSettingsState]);
-  return loadState && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.Fragment, {
-    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout, {
-      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.BlockStack, {
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(react_animate_height__WEBPACK_IMPORTED_MODULE_3__["default"], {
-          height: !boxSizeStatus && state["one_rate_select_all"] ? "auto" : 0,
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.BlockStack, {
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)("p", {
-              className: "fedex_small_para",
-              children: "Standard Box size feature is required for the one rate services."
-            })
-          })
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)("h3", {
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)("b", {
-            children: "FedEx Services"
-          })
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)("p", {
-          children: "The services selected will display in the cart if they are available for the origin and destination addresses, and if the Fedex Small Package Quotes API has been enabled for the corresponding shipping zone."
-        })]
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.InlineStack, {
-        align: "space-between",
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_Services_DomesticServices__WEBPACK_IMPORTED_MODULE_4__["default"], {
-          state: state,
-          setQuoteSettingsState: setQuoteSettingsState
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_Services_OneRateServices__WEBPACK_IMPORTED_MODULE_6__["default"], {
-          state: state,
-          setQuoteSettingsState: setQuoteSettingsState,
-          selectAll: "one_rate_select_all"
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_Services_InternationalServices__WEBPACK_IMPORTED_MODULE_5__["default"], {
-          state: state,
-          setQuoteSettingsState: setQuoteSettingsState
-        })]
-      })]
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.Layout.AnnotatedSection, {
-      title: " International service descriptions",
-      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout, {
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-          helpText: "Define a message that will be appended to the international service\r descriptions.",
-          value: state.international_service_description,
-          onChange: function onChange(val) {
-            return handleChange(val, "international_service_description");
-          },
-          maxLength: 320
-        })
-      })
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_8__["default"], {
-      state: state,
-      handleChange: handleChange
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_CutOffTime__WEBPACK_IMPORTED_MODULE_9__["default"], {
-      state: state,
-      handleChange: handleChange,
-      setQuoteSettingsState: setQuoteSettingsState
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.Layout.AnnotatedSection, {
-      title: "Ground transit time restrictions",
-      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout, {
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-          label: "Number of transit days",
-          helpText: "Enter the number of transit days to restrict ground service to. Leave blank\r to disable this service.",
-          value: state.number_of_transit_days,
-          onChange: function onChange(val) {
-            return handleChange(val, "number_of_transit_days");
-          }
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.RadioButton, {
-          label: "Restrict by the carrier's in transit days metric",
-          checked: state.ground_transit_time_restriction === 1,
-          onChange: function onChange(checked) {
-            return handleChange(1, "ground_transit_time_restriction");
-          }
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.RadioButton, {
-          label: "Restrict by the calendar days in transit",
-          checked: state.ground_transit_time_restriction === 2,
-          onChange: function onChange(checked) {
-            return handleChange(2, "ground_transit_time_restriction");
-          }
-        })]
-      })
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.Layout.AnnotatedSection, {
-      title: "Hazardous material settings",
-      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout, {
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_17__.Checkbox, {
-          label: "Only quote ground service for hazardous materials shipments",
-          checked: state.only_quote_ground_hazardous,
-          onChange: function onChange(checked) {
-            return handleChange(checked, "only_quote_ground_hazardous");
-          }
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-          label: "Ground hazardous material fee",
-          helpText: "Enter an amount, e.g 20. or Leave blank to disable.",
-          value: state.ground_hazardous_material_fee,
-          onChange: function onChange(val) {
-            return handleChange(val, "ground_hazardous_material_fee");
-          }
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-          label: "Air hazardous material fee",
-          helpText: "Enter an amount, e.g 20. or Leave blank to disable.",
-          value: state.air_hazardous_material_fee,
-          onChange: function onChange(val) {
-            return handleChange(val, "air_hazardous_material_fee");
-          }
-        })]
-      })
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.Layout.AnnotatedSection, {
-      title: "Other settings",
-      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout, {
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-          label: "Handling fee / markup",
-          helpText: "Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave\r blank to disable.",
-          type: "text",
-          maxLength: 5,
-          value: state.handling_fee,
-          onChange: function onChange(val) {
-            if ((0,_utils_helper__WEBPACK_IMPORTED_MODULE_7__.percentageValue)(val)) handleChange(val, "handling_fee");
-          }
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_17__.Checkbox, {
-          label: "Adult signature required",
-          checked: state.adult_signature_required,
-          onChange: function onChange(checked) {
-            return handleChange(checked, "adult_signature_required");
-          }
-        })]
-      })
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.Layout.AnnotatedSection, {
-      title: "Negotiated rates",
-      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout, {
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.RadioButton, {
-          label: "Show negotiated rates.",
-          checked: state.negotiated_rates === 1,
-          onChange: function onChange(val) {
-            return handleChange(1, "negotiated_rates");
-          }
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.RadioButton, {
-          label: " Don't show negotiated rates.",
-          checked: state.negotiated_rates === 2,
-          onChange: function onChange(val) {
-            return handleChange(2, "negotiated_rates");
-          }
-        })]
-      })
-    })]
-  });
-}
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (/*#__PURE__*/(0,react__WEBPACK_IMPORTED_MODULE_0__.memo)(Settings));
-
-/***/ }),
-
-/***/ "./resources/js/src/components/installed_providers/FedexSmall/Services/DomesticServices.js":
-/*!*************************************************************************************************!*\
-  !*** ./resources/js/src/components/installed_providers/FedexSmall/Services/DomesticServices.js ***!
-  \*************************************************************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _merge_Service__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./merge_Service */ "./resources/js/src/components/installed_providers/FedexSmall/Services/merge_Service.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-
-
-var fedex = "FedEx ",
-  services = [{
-    label: fedex + "Home Delivery",
-    index: "GROUND_HOME_DELIVERY",
-    markup: "GROUND_HOME_DELIVERY_mark",
-    labels_as: "GROUND_HOME_DELIVERY_label"
-  }, {
-    label: fedex + "Date Certain Home Delivery",
-    index: "HOME_DELIVERY_DATE_CERTAIN",
-    markup: "HOME_DELIVERY_DATE_CERTAIN_mark",
-    labels_as: "HOME_DELIVERY_DATE_CERTAIN_label"
-  }, {
-    label: fedex + "Evening Home Delivery",
-    index: "HOME_DELIVERY_EVENING",
-    markup: "HOME_DELIVERY_EVENING_mark",
-    labels_as: "HOME_DELIVERY_EVENING_label"
-  }, {
-    label: fedex + "Appointment Home Delivery",
-    index: "HOME_DELIVERY_APPOINTMENT",
-    markup: "HOME_DELIVERY_APPOINTMENT_mark",
-    labels_as: "HOME_DELIVERY_APPOINTMENT_label"
-  }, {
-    label: fedex + "Ground",
-    index: "FEDEX_GROUND",
-    markup: "FEDEX_GROUND_mark",
-    labels_as: "FEDEX_GROUND_label"
-  }, {
-    label: fedex + "Express Saver",
-    index: "FEDEX_EXPRESS_SAVER",
-    markup: "FEDEX_EXPRESS_SAVER_mark",
-    labels_as: "FEDEX_EXPRESS_SAVER_label",
-    have_one_service: true
-  }, {
-    label: fedex + "2 Day",
-    index: "FEDEX_2_DAY",
-    markup: "FEDEX_2_DAY_mark",
-    labels_as: "FEDEX_2_DAY_label",
-    have_one_service: true
-  }, {
-    label: fedex + "2 Day AM",
-    index: "FEDEX_2_DAY_AM",
-    markup: "FEDEX_2_DAY_AM_mark",
-    labels_as: "FEDEX_2_DAY_AM_label",
-    have_one_service: true
-  }, {
-    label: fedex + "Standard Overnight",
-    index: "STANDARD_OVERNIGHT",
-    markup: "STANDARD_OVERNIGHT_mark",
-    labels_as: "STANDARD_OVERNIGHT_label",
-    have_one_service: true
-  }, {
-    label: fedex + "Priority Overnight",
-    index: "PRIORITY_OVERNIGHT",
-    markup: "PRIORITY_OVERNIGHT_mark",
-    labels_as: "PRIORITY_OVERNIGHT_label",
-    have_one_service: true
-  }, {
-    label: fedex + "First Overnight",
-    index: "FIRST_OVERNIGHT",
-    markup: "FIRST_OVERNIGHT_mark",
-    labels_as: "FIRST_OVERNIGHT_label",
-    have_one_service: true
-  }, {
-    label: fedex + "SmartPost",
-    index: "SMART_POST",
-    markup: "SMART_POST_mark",
-    labels_as: "SMART_POST_label"
-  }];
-var DomesticServices = function DomesticServices(_ref) {
-  var state = _ref.state,
-    setQuoteSettingsState = _ref.setQuoteSettingsState;
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_merge_Service__WEBPACK_IMPORTED_MODULE_0__["default"], {
-    state: state,
-    setQuoteSettingsState: setQuoteSettingsState,
-    service_type: "Domestic",
-    services: services,
-    selectAll: "domestic_select_all"
-  });
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (DomesticServices);
-
-/***/ }),
-
-/***/ "./resources/js/src/components/installed_providers/FedexSmall/Services/InternationalServices.js":
-/*!******************************************************************************************************!*\
-  !*** ./resources/js/src/components/installed_providers/FedexSmall/Services/InternationalServices.js ***!
-  \******************************************************************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _merge_Service__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./merge_Service */ "./resources/js/src/components/installed_providers/FedexSmall/Services/merge_Service.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-
-
-var fedex = "FedEx ",
-  services = [{
-    label: fedex + "International Distribution Freight",
-    index: "INTERNATIONAL_DISTRIBUTION_FREIGHT",
-    markup: "INTERNATIONAL_DISTRIBUTION_FREIGHT_INT_mark",
-    labels_as: "INTERNATIONAL_DISTRIBUTION_FREIGHT_INT_label"
-  }, {
-    label: fedex + "International Economy",
-    index: "INTERNATIONAL_ECONOMY",
-    markup: "INTERNATIONAL_ECONOMY_INT_mark",
-    labels_as: "INTERNATIONAL_ECONOMY_INT_label"
-  }, {
-    label: fedex + "International Economy Distribution",
-    index: "INTERNATIONAL_ECONOMY_DISTRIBUTION",
-    markup: "INTERNATIONAL_ECONOMY_DISTRIBUTION_INT_mark",
-    labels_as: "INTERNATIONAL_ECONOMY_DISTRIBUTION_INT_label"
-  }, {
-    label: fedex + "International Economy Freight",
-    index: "INTERNATIONAL_ECONOMY_FREIGHT",
-    markup: "INTERNATIONAL_ECONOMY_FREIGHT_INT_mark",
-    labels_as: "INTERNATIONAL_ECONOMY_FREIGHT_INT_label"
-  }, {
-    label: fedex + "International First",
-    index: "INTERNATIONAL_FIRST",
-    markup: "INTERNATIONAL_FIRST_INT_mark",
-    labels_as: "INTERNATIONAL_FIRST_INT_label"
-  }, {
-    label: fedex + "International Priority",
-    index: "INTERNATIONAL_PRIORITY",
-    markup: "INTERNATIONAL_PRIORITY_INT_mark",
-    labels_as: "INTERNATIONAL_PRIORITY_INT_label"
-  }, {
-    label: fedex + "International Priority Distribution",
-    index: "INTERNATIONAL_PRIORITY_DISTRIBUTION",
-    markup: "INTERNATIONAL_PRIORITY_DISTRIBUTION_INT_mark",
-    labels_as: "INTERNATIONAL_PRIORITY_DISTRIBUTION_INT_label"
-  }, {
-    label: fedex + "International Priority Freight",
-    index: "INTERNATIONAL_PRIORITY_FREIGHT",
-    markup: "INTERNATIONAL_PRIORITY_FREIGHT_INT_mark",
-    labels_as: "INTERNATIONAL_PRIORITY_FREIGHT_INT_label"
-  }, {
-    label: fedex + "Priority Overnight",
-    index: "PRIORITY_OVERNIGHT",
-    markup: "PRIORITY_OVERNIGHT_INT_mark",
-    labels_as: "PRIORITY_OVERNIGHT_INT_label"
-  }, {
-    label: fedex + "Standard Overnight",
-    index: "STANDARD_OVERNIGHT",
-    markup: "STANDARD_OVERNIGHT_INT_mark",
-    labels_as: "STANDARD_OVERNIGHT_INT_label"
-  }, {
-    label: fedex + "International Ground",
-    index: "FEDEX_GROUND",
-    markup: "FEDEX_GROUND_INT_mark",
-    labels_as: "FEDEX_GROUND_INT_label"
-  }];
-var InternationalServices = function InternationalServices(_ref) {
-  var state = _ref.state,
-    setQuoteSettingsState = _ref.setQuoteSettingsState;
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_merge_Service__WEBPACK_IMPORTED_MODULE_0__["default"], {
-    state: state,
-    setQuoteSettingsState: setQuoteSettingsState,
-    selectAll: "international_select_all",
-    service_type: "International",
-    services: services
-  });
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (InternationalServices);
-
-/***/ }),
-
-/***/ "./resources/js/src/components/installed_providers/FedexSmall/Services/OneRateServices.js":
-/*!************************************************************************************************!*\
-  !*** ./resources/js/src/components/installed_providers/FedexSmall/Services/OneRateServices.js ***!
-  \************************************************************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Checkbox/Checkbox.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/BlockStack/BlockStack.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/InlineStack/InlineStack.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-
-
-
-var services = [{
-  label: ""
-}, {
-  label: ""
-}, {
-  label: ""
-}, {
-  label: ""
-}, {
-  label: ""
-}, {
-  label: "Fedex Express Saver",
-  index: "FEDEX_EXPRESS_SAVER"
-}, {
-  label: "Fedex 2 Day",
-  index: "FEDEX_2_DAY"
-}, {
-  label: "Fedex 2 Day AM",
-  index: "FEDEX_2_DAY_AM"
-}, {
-  label: "Fedex Standard Overnight",
-  index: "STANDARD_OVERNIGHT"
-}, {
-  label: "Fedex Priority Overnight",
-  index: "PRIORITY_OVERNIGHT"
-}, {
-  label: "Fedex First Overnight",
-  index: "FIRST_OVERNIGHT"
-}, {
-  label: ""
-}];
-var OneRateServices = function OneRateServices(_ref) {
-  var state = _ref.state,
-    setQuoteSettingsState = _ref.setQuoteSettingsState,
-    selectAll = _ref.selectAll;
-  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
-    setQuoteSettingsState(function (prevState) {
-      var initialState = {};
-      for (var _i = 0, _services = services; _i < _services.length; _i++) {
-        var s = _services[_i];
-        if (s.label.length) initialState[s.index] = false;
-      }
-      if (prevState.services) {
-        return _objectSpread(_objectSpread({}, prevState), {}, {
-          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, {
-            one_rate: _objectSpread(_objectSpread({}, initialState), prevState === null || prevState === void 0 ? void 0 : prevState.services.one_rate)
-          })
-        });
-      }
-      return _objectSpread(_objectSpread({}, prevState), {}, {
-        services: {
-          one_rate: initialState
-        }
-      });
-    });
-  }, [setQuoteSettingsState]);
-  var handleStateChange = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (name, val) {
-    var allChecks = services.filter(function (s) {
-      return s.index !== name && s.label.length;
-    }).map(function (s) {
-      return s.index;
-    }).every(function (s) {
-      var _state$services;
-      return state === null || state === void 0 || (_state$services = state.services) === null || _state$services === void 0 ? void 0 : _state$services.one_rate[s];
-    });
-    allChecks && val ? setQuoteSettingsState(function (prevState) {
-      return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, true));
-    }) : setQuoteSettingsState(function (prevState) {
-      return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, false));
-    });
-    setQuoteSettingsState(function (prevState) {
-      return _objectSpread(_objectSpread({}, prevState), {}, {
-        services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, {
-          one_rate: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services.one_rate), {}, _defineProperty({}, name, val))
-        })
-      });
-    });
-  }, [selectAll, setQuoteSettingsState, state]);
-  var serviceMarkup = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function () {
-    return services.map(function (_ref2) {
-      var _state$services2;
-      var label = _ref2.label,
-        index = _ref2.index;
-      return label.length ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("div", {
-        style: {
-          height: "172.5px",
-          textAlign: "center"
-        },
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_2__.Checkbox, {
-          checked: state.services && (state === null || state === void 0 || (_state$services2 = state.services) === null || _state$services2 === void 0 ? void 0 : _state$services2.one_rate[index]) || false,
-          onChange: function onChange(checked) {
-            return handleStateChange(index, checked);
-          }
-        })
-      }, label) :
-      // <div style={{ height: "203.5px" }} key={label}></div>
-      null;
-    });
-  }, [handleStateChange, state]);
-  var selectAllServices = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (checked) {
-    setQuoteSettingsState(function (prevState) {
-      return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, checked));
-    });
-    services.filter(function (s) {
-      return s.label.length;
-    }).map(function (service) {
-      return setQuoteSettingsState(function (prevState) {
-        var _prevState$services;
-        return _objectSpread(_objectSpread({}, prevState), {}, {
-          services: _objectSpread(_objectSpread({}, prevState.services), {}, {
-            one_rate: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 || (_prevState$services = prevState.services) === null || _prevState$services === void 0 ? void 0 : _prevState$services.one_rate), {}, _defineProperty({}, service.index, checked))
-          })
-        });
-      });
-    });
-  }, [selectAll, setQuoteSettingsState]);
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.Fragment, {
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.BlockStack, {
-      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.InlineStack, {
-        distribution: "center",
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("p", {
-          children: "One rate"
-        })
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.InlineStack, {
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.InlineStack, {
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("label", {
-            className: "Polaris-Label__Text"
-          })
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_2__.Checkbox, {
-          checked: state[selectAll],
-          onChange: function onChange(checked) {
-            selectAllServices(checked);
-          }
-        })]
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("div", {
-        style: {
-          height: "876px"
-        }
-      }), serviceMarkup()]
-    })
-  });
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (OneRateServices);
-
-/***/ }),
-
-/***/ "./resources/js/src/components/installed_providers/FedexSmall/Services/merge_Service.js":
-/*!**********************************************************************************************!*\
-  !*** ./resources/js/src/components/installed_providers/FedexSmall/Services/merge_Service.js ***!
-  \**********************************************************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/InlineStack/InlineStack.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Checkbox/Checkbox.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/BlockStack/BlockStack.js");
-/* harmony import */ var _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../QuoteSettings */ "./resources/js/src/components/installed_providers/FedexSmall/QuoteSettings.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-
-
-
-
-
-var helpText = "Markup (e.g Currency 1.00 or percentage 5%)",
-  placeholder = "Markup",
-  labelsAsHelpText = "Service name displays by default. Enter an alternative if you prefer something different",
-  styleForLabelsAsField = {
-    maxWidth: "290px"
-  };
-var Service = function Service(_ref) {
-  var services = _ref.services,
-    service_type = _ref.service_type,
-    selectAll = _ref.selectAll,
-    state = _ref.state,
-    setQuoteSettingsState = _ref.setQuoteSettingsState;
-  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
-    setQuoteSettingsState(function (prevState) {
-      var servicesInitialState = {},
-        type = service_type.toLowerCase();
-      var _iterator = _createForOfIteratorHelper(services),
-        _step;
-      try {
-        for (_iterator.s(); !(_step = _iterator.n()).done;) {
-          var s = _step.value;
-          servicesInitialState[s.index] = false;
-        }
-      } catch (err) {
-        _iterator.e(err);
-      } finally {
-        _iterator.f();
-      }
-      if (prevState !== null && prevState !== void 0 && prevState.services) {
-        return _objectSpread(_objectSpread({}, prevState), {}, {
-          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, servicesInitialState), prevState === null || prevState === void 0 ? void 0 : prevState.services[type]))),
-          markups: _objectSpread(_objectSpread({}, _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.markups), prevState === null || prevState === void 0 ? void 0 : prevState.markups),
-          labels_as: _objectSpread(_objectSpread({}, _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.labels_as), prevState === null || prevState === void 0 ? void 0 : prevState.labels_as)
-        });
-      }
-      return _objectSpread(_objectSpread({}, prevState), {}, {
-        services: _defineProperty({}, type, servicesInitialState),
-        markups: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.markups,
-        labels_as: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.labels_as
-      });
-    });
-  }, [service_type, services, setQuoteSettingsState]);
-  var handleStateChange = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (name, val) {
-    var markup = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : false;
-    var labels_as = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : false;
-    var type = service_type.toLowerCase();
-    if (markup) {
-      setQuoteSettingsState(function (prevState) {
-        return _objectSpread(_objectSpread({}, prevState), {}, {
-          markups: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.markups), {}, _defineProperty({}, name, val))
-        });
-      });
-    } else if (labels_as) {
-      setQuoteSettingsState(function (prevState) {
-        return _objectSpread(_objectSpread({}, prevState), {}, {
-          labels_as: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.labels_as), {}, _defineProperty({}, name, val))
-        });
-      });
-    } else {
-      var allChecks = services.filter(function (s) {
-        return s.index !== name;
-      }).map(function (s) {
-        return s.index;
-      }).every(function (s) {
-        return state === null || state === void 0 ? void 0 : state.services[type][s];
-      });
-      allChecks && val ? setQuoteSettingsState(function (prevState) {
-        return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, true));
-      }) : setQuoteSettingsState(function (prevState) {
-        return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, false));
-      });
-      setQuoteSettingsState(function (prevState) {
-        return _objectSpread(_objectSpread({}, prevState), {}, {
-          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services[type]), {}, _defineProperty({}, name, val))))
-        });
-      });
-    }
-  }, [selectAll, service_type, services, setQuoteSettingsState, state]);
-  var servicesMarkup = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function () {
-    return services.map(function (_ref2) {
-      var label = _ref2.label,
-        index = _ref2.index,
-        markup = _ref2.markup,
-        labels_as = _ref2.labels_as,
-        have_one_service = _ref2.have_one_service;
-      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.Fragment, {
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
-          gap: 200,
-          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("div", {
-              style: styleForLabelsAsField,
-              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.TextField, {
-                label: label,
-                helpText: labelsAsHelpText,
-                placeholder: "Label as",
-                value: (state === null || state === void 0 ? void 0 : state.labels_as) && (state === null || state === void 0 ? void 0 : state.labels_as[labels_as]) || "",
-                onChange: function onChange(value) {
-                  return handleStateChange(labels_as, value, false, true);
-                }
-              })
-            })
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
-            blockAlign: "start",
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_5__.Checkbox, {
-              checked: state.services && (state === null || state === void 0 ? void 0 : state.services[service_type.toLowerCase()][index]) || false,
-              onChange: function onChange(checked) {
-                return handleStateChange(index, checked, false);
-              }
-            })
-          })]
-        }, label), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("div", {
-              style: styleForLabelsAsField
-              // className="add-space-above-field me-5"
-              ,
-              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.TextField, {
-                helpText: helpText,
-                placeholder: placeholder,
-                maxLength: 5,
-                value: state.markups && (state === null || state === void 0 ? void 0 : state.markups[markup]) || "",
-                onChange: function onChange(value) {
-                  return handleStateChange(markup, value, true);
-                }
-              })
-            })
-          })
-        })]
-      });
-    });
-  }, [handleStateChange, service_type, services, state.markups, state === null || state === void 0 ? void 0 : state.labels_as, state.services]);
-  var selectAllServices = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (checked) {
-    setQuoteSettingsState(function (prevState) {
-      return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, checked));
-    });
-    services.map(function (service) {
-      return setQuoteSettingsState(function (prevState) {
-        return _objectSpread(_objectSpread({}, prevState), {}, {
-          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, service_type.toLowerCase(), _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services[service_type.toLowerCase()]), {}, _defineProperty({}, service.index, checked))))
-        });
-      });
-    });
-  }, [selectAll, service_type, services, setQuoteSettingsState]);
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.Fragment, {
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_6__.BlockStack, {
-      gap: 200,
-      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
-        align: "center",
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)("p", {
-          children: [service_type, " services"]
-        })
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("label", {
-          className: "Polaris-Label__Text",
-          children: "Select all"
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_5__.Checkbox, {
-          checked: state[selectAll],
-          onChange: function onChange(checked) {
-            selectAllServices(checked);
-          }
-        })]
-      }), servicesMarkup()]
-    })
-  });
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Service);
 
 /***/ }),
 
@@ -13076,7 +11197,7 @@ function ConnectionSettinngs() {
                 label: "Billing address",
                 type: "text",
                 placeholder: "Billing address",
-                value: (settingsState === null || settingsState === void 0 || (_settingsState$billin = settingsState.billing_address) === null || _settingsState$billin === void 0 ? void 0 : _settingsState$billin.address) || "",
+                value: (settingsState === null || settingsState === void 0 ? void 0 : (_settingsState$billin = settingsState.billing_address) === null || _settingsState$billin === void 0 ? void 0 : _settingsState$billin.address) || "",
                 requiredIndicator: true,
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
@@ -13101,7 +11222,7 @@ function ConnectionSettinngs() {
                   label: "",
                   type: "text",
                   placeholder: "City",
-                  value: (settingsState === null || settingsState === void 0 || (_settingsState$billin2 = settingsState.billing_address) === null || _settingsState$billin2 === void 0 ? void 0 : _settingsState$billin2.city) || "",
+                  value: (settingsState === null || settingsState === void 0 ? void 0 : (_settingsState$billin2 = settingsState.billing_address) === null || _settingsState$billin2 === void 0 ? void 0 : _settingsState$billin2.city) || "",
                   onChange: function onChange(value) {
                     setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                       billing_address: _objectSpread(_objectSpread({}, settingsState.billing_address), {}, {
@@ -13124,7 +11245,7 @@ function ConnectionSettinngs() {
                 label: "",
                 type: "text",
                 placeholder: "State e.g CA",
-                value: (settingsState === null || settingsState === void 0 || (_settingsState$billin3 = settingsState.billing_address) === null || _settingsState$billin3 === void 0 ? void 0 : _settingsState$billin3.state) || "",
+                value: (settingsState === null || settingsState === void 0 ? void 0 : (_settingsState$billin3 = settingsState.billing_address) === null || _settingsState$billin3 === void 0 ? void 0 : _settingsState$billin3.state) || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     billing_address: _objectSpread(_objectSpread({}, settingsState.billing_address), {}, {
@@ -13199,7 +11320,7 @@ function ConnectionSettinngs() {
                 placeholder: "Physical address",
                 maxLength: 50,
                 showCharacterCount: true,
-                value: (settingsState === null || settingsState === void 0 || (_settingsState$physic = settingsState.physical_address) === null || _settingsState$physic === void 0 ? void 0 : _settingsState$physic.address) || "",
+                value: (settingsState === null || settingsState === void 0 ? void 0 : (_settingsState$physic = settingsState.physical_address) === null || _settingsState$physic === void 0 ? void 0 : _settingsState$physic.address) || "",
                 requiredIndicator: true,
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
@@ -13224,7 +11345,7 @@ function ConnectionSettinngs() {
                   placeholder: "City",
                   maxLength: 50,
                   showCharacterCount: true,
-                  value: (settingsState === null || settingsState === void 0 || (_settingsState$physic2 = settingsState.physical_address) === null || _settingsState$physic2 === void 0 ? void 0 : _settingsState$physic2.city) || "",
+                  value: (settingsState === null || settingsState === void 0 ? void 0 : (_settingsState$physic2 = settingsState.physical_address) === null || _settingsState$physic2 === void 0 ? void 0 : _settingsState$physic2.city) || "",
                   onChange: function onChange(value) {
                     setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                       physical_address: _objectSpread(_objectSpread({}, settingsState.physical_address), {}, {
@@ -13358,12 +11479,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
 /* harmony import */ var _CutOffTime__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../CutOffTime */ "./resources/js/src/components/CutOffTime.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
+
 
 
 
@@ -13573,6 +11696,1941 @@ function Settings(_ref) {
   });
 }
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (/*#__PURE__*/(0,react__WEBPACK_IMPORTED_MODULE_0__.memo)(Settings));
+
+/***/ }),
+
+/***/ "./resources/js/src/components/installed_providers/FedexCHR/ConnectionSettings.js":
+/*!****************************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/FedexCHR/ConnectionSettings.js ***!
+  \****************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Modal/Modal.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Banner/Banner.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Thumbnail/Thumbnail.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Form/Form.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Spinner/Spinner.js");
+/* harmony import */ var _PageSkeleton__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../PageSkeleton */ "./resources/js/src/components/PageSkeleton.js");
+/* harmony import */ var _provider_css__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../provider.css */ "./resources/js/src/components/installed_providers/provider.css");
+/* harmony import */ var _Actions_Providers__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./../../../Actions/Providers */ "./resources/js/src/Actions/Providers.js");
+/* harmony import */ var _Actions_Locations__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./../../../Actions/Locations */ "./resources/js/src/Actions/Locations.js");
+/* harmony import */ var _Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./../../../Hooks/useSubmit */ "./resources/js/src/Hooks/useSubmit.js");
+/* harmony import */ var _utils_ModalComponent__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../../utils/ModalComponent */ "./resources/js/src/utils/ModalComponent.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+
+
+
+
+
+
+
+
+
+
+function ConnectionSettings() {
+  var _useState = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)({
+      nickname: "",
+      customer_code: "",
+      api_key: ""
+    }),
+    _useState2 = _slicedToArray(_useState, 2),
+    settingsState = _useState2[0],
+    setSettingsState = _useState2[1];
+  var _useState3 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(),
+    _useState4 = _slicedToArray(_useState3, 2),
+    loaderId = _useState4[0],
+    setLoaderId = _useState4[1];
+  var submitHandler = (0,_Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_6__["default"])();
+  var _useState5 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)({}),
+    _useState6 = _slicedToArray(_useState5, 2),
+    errors = _useState6[0],
+    setErrors = _useState6[1];
+  var dispatch = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useDispatch)();
+  var _useSelector = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useSelector)(function (state) {
+      return state.app;
+    }),
+    connectionSettings = _useSelector.connectionSettings,
+    providerRoute = _useSelector.providerRoute,
+    alertMessageType = _useSelector.alertMessageType;
+  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
+    if (connectionSettings) {
+      setSettingsState(function (prevState) {
+        return _objectSpread(_objectSpread({}, prevState), connectionSettings);
+      });
+    }
+  }, [connectionSettings]);
+  var isFormValid = function isFormValid(testType) {
+    setErrors({});
+    var validationErrors = {};
+    if (!settingsState.nickname && !testType) {
+      validationErrors.nickname = "Nickname is required.";
+    }
+    if (!settingsState.customer_code && testType) {
+      validationErrors.customer_code = "Customer code is required.";
+    }
+    if (!settingsState.api_key && testType) {
+      validationErrors.api_key = "API key is required.";
+    }
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return false;
+    }
+    return true;
+  };
+  var handleSubmit = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (testType) {
+    if (isFormValid(testType)) {
+      var _submitHandler = submitHandler(settingsState, testType),
+        settings = _submitHandler.settings,
+        error = _submitHandler.error,
+        message = _submitHandler.message;
+      dispatch((0,_Actions_Providers__WEBPACK_IMPORTED_MODULE_4__.saveProviderConnectionSettings)(settings, providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route));
+    }
+  }, [submitHandler, settingsState, dispatch, providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route]);
+  return connectionSettings ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_utils_ModalComponent__WEBPACK_IMPORTED_MODULE_7__["default"], {
+    title: "Connect Provider",
+    primaryAction: {
+      content: "Save",
+      onAction: function onAction() {
+        setLoaderId("fxchr_save");
+        handleSubmit(null);
+      },
+      loading: alertMessageType === "loading" && loaderId === "fxchr_save",
+      disabled: alertMessageType === "loading" && loaderId === "fxchr_save"
+    },
+    secondaryActions: [{
+      content: "Test Connection",
+      onAction: function onAction() {
+        setLoaderId("fxchr_test");
+        handleSubmit(1);
+      },
+      loading: alertMessageType === "loading" && loaderId === "fxchr_test",
+      disabled: alertMessageType === "loading" && loaderId === "fxchr_test"
+    }],
+    large: true,
+    type: "PROVIDER_MODAL",
+    onClose: function onClose() {
+      return dispatch(toggleModalDisplay(false, ""));
+    },
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.Modal.Section, {
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(react__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.Banner, {
+          status: "info",
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("b", {
+            children: "Note!"
+          }), " You must have FedEx via CH Robinson account to use this application. If you do not have one, contact FedEx via CH Robinson at 1-855-229-6128 or", " ", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("a", {
+            href: "https://www.chrobinson.com/en-us/shippers/freight-services/ltl/fed-ex-chr-parcel/",
+            target: "_blank",
+            children: "register online"
+          }), "."]
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+          className: "row align-items-center mt-3",
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+            className: "logo_margin",
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.Thumbnail, {
+              source: "../../images/fedex-small.png",
+              alt: "FedEx via CH Robinson",
+              size: "large"
+            })
+          })
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.Form, {
+          onSubmit: handleSubmit,
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
+            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
+              value: settingsState.nickname || "",
+              onChange: function onChange(value) {
+                setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                  nickname: value
+                }));
+                if (errors.nickname) {
+                  setErrors(_objectSpread(_objectSpread({}, errors), {}, {
+                    nickname: ""
+                  }));
+                }
+              },
+              label: "Nickname",
+              type: "text",
+              requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
+              error: errors === null || errors === void 0 ? void 0 : errors.nickname
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
+              value: settingsState.customer_code || "",
+              onChange: function onChange(value) {
+                setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                  customer_code: value
+                }));
+                if (errors.customer_code) {
+                  setErrors(_objectSpread(_objectSpread({}, errors), {}, {
+                    customer_code: ""
+                  }));
+                }
+              },
+              label: "Customer code",
+              requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
+              error: errors === null || errors === void 0 ? void 0 : errors.customer_code
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
+              value: settingsState.api_key || "",
+              onChange: function onChange(value) {
+                setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                  api_key: value
+                }));
+                if (errors.api_key) {
+                  setErrors(_objectSpread(_objectSpread({}, errors), {}, {
+                    api_key: ""
+                  }));
+                }
+              },
+              label: "API key",
+              requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
+              error: errors === null || errors === void 0 ? void 0 : errors.api_key
+            })]
+          })
+        })]
+      })
+    })
+  }) :
+  /*#__PURE__*/
+  // (
+  //     <PageSkeleton>
+  //         <Loading />
+  //         </PageSkeleton>
+  // );
+  (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+    className: "spinner",
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.Spinner, {})
+  });
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (/*#__PURE__*/(0,react__WEBPACK_IMPORTED_MODULE_0__.memo)(ConnectionSettings));
+
+/***/ }),
+
+/***/ "./resources/js/src/components/installed_providers/FedexCHR/QuoteSettings.js":
+/*!***********************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/FedexCHR/QuoteSettings.js ***!
+  \***********************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__),
+/* harmony export */   markups: () => (/* binding */ markups)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/BlockStack/BlockStack.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/InlineStack/InlineStack.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Layout/Layout.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
+/* harmony import */ var _provider_css__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../provider.css */ "./resources/js/src/components/installed_providers/provider.css");
+/* harmony import */ var _Services_DomesticServices__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Services/DomesticServices */ "./resources/js/src/components/installed_providers/FedexCHR/Services/DomesticServices.js");
+/* harmony import */ var _Services_InternationalServices__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Services/InternationalServices */ "./resources/js/src/components/installed_providers/FedexCHR/Services/InternationalServices.js");
+/* harmony import */ var _components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./../../../components//DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
+/* harmony import */ var _components_CutOffTime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./../../../components//CutOffTime */ "./resources/js/src/components/CutOffTime.js");
+/* harmony import */ var _components_GroundTransit__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./../../../components//GroundTransit */ "./resources/js/src/components/GroundTransit.js");
+/* harmony import */ var _components_HazardousMaterial__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./../../../components//HazardousMaterial */ "./resources/js/src/components/HazardousMaterial.js");
+/* harmony import */ var _utils_helper__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../../utils/helper */ "./resources/js/src/utils/helper.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+var _markups;
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+function _iterableToArrayLimit(arr, i) { var _i = null == arr ? null : "undefined" != typeof Symbol && arr[Symbol.iterator] || arr["@@iterator"]; if (null != _i) { var _s, _e, _x, _r, _arr = [], _n = !0, _d = !1; try { if (_x = (_i = _i.call(arr)).next, 0 === i) { if (Object(_i) !== _i) return; _n = !1; } else for (; !(_n = (_s = _x.call(_i)).done) && (_arr.push(_s.value), _arr.length !== i); _n = !0) { ; } } catch (err) { _d = !0, _e = err; } finally { try { if (!_n && null != _i["return"] && (_r = _i["return"](), Object(_r) !== _r)) return; } finally { if (_d) throw _e; } } return _arr; } }
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+var prefix = "shopify_fedex_chr_";
+var markups = (_markups = {}, _defineProperty(_markups, prefix + "ground_mark", ""), _defineProperty(_markups, prefix + "ground_home_delivery_mark", ""), _defineProperty(_markups, prefix + "first_overnight_mark", ""), _defineProperty(_markups, prefix + "priority_overnight_mark", ""), _defineProperty(_markups, prefix + "standard_overnight_mark", ""), _defineProperty(_markups, prefix + "express_saver_mark", ""), _defineProperty(_markups, prefix + "2_day_am_mark", ""), _defineProperty(_markups, prefix + "international_first_mark", ""), _defineProperty(_markups, prefix + "international_priority_express_mark", ""), _defineProperty(_markups, prefix + "international_priority_mark", ""), _defineProperty(_markups, prefix + "international_economy_mark", ""), _defineProperty(_markups, prefix + "international_ground_mark", ""), _markups);
+var initialSettings = {
+  services: {
+    domestic: {},
+    international: {},
+    contract: {}
+  },
+  markups: markups,
+  delivery_estimate_options: 1,
+  order_cut_off_time: "",
+  fulfillment_offset_days: "",
+  all_week_days_select: true,
+  week_days: [1, 2, 3, 4, 5],
+  number_of_transit_days: "",
+  ground_transit_time_restriction: 1,
+  only_quote_ground_hazardous: false,
+  ground_hazardous_material_fee: "",
+  air_hazardous_material_fee: "",
+  handling_fee: "",
+  negotiated_rates: 1
+};
+function Settings(_ref) {
+  var state = _ref.state,
+    setQuoteSettingsState = _ref.setQuoteSettingsState,
+    handleChange = _ref.handleChange;
+  var _useState = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(false),
+    _useState2 = _slicedToArray(_useState, 2),
+    loadState = _useState2[0],
+    setLoadState = _useState2[1];
+  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
+    setQuoteSettingsState(function (prevState) {
+      return _objectSpread(_objectSpread({}, initialSettings), prevState);
+    });
+    setLoadState(true);
+  }, [setQuoteSettingsState]);
+  return loadState && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.Fragment, {
+    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+      className: "fedex_chr_quote",
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.FormLayout, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.BlockStack, {
+          gap: 200,
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("h3", {
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("b", {
+              children: "FedEx via CH Robinson Services"
+            })
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("p", {
+            children: "The services selected will be offered to visitors as options if they are available for the origin and destination addresses and the app is enabled in the corresponding shipping zone."
+          })]
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.InlineStack, {
+          align: "space-between",
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_Services_DomesticServices__WEBPACK_IMPORTED_MODULE_2__["default"], {
+            state: state,
+            setQuoteSettingsState: setQuoteSettingsState
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_Services_InternationalServices__WEBPACK_IMPORTED_MODULE_3__["default"], {
+            state: state,
+            setQuoteSettingsState: setQuoteSettingsState
+          })]
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("br", {})]
+      })
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_4__["default"], {
+      state: state,
+      handleChange: handleChange
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_components_CutOffTime__WEBPACK_IMPORTED_MODULE_5__["default"], {
+      state: state,
+      handleChange: handleChange,
+      setQuoteSettingsState: setQuoteSettingsState
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_components_GroundTransit__WEBPACK_IMPORTED_MODULE_6__["default"], {
+      state: state,
+      handleChange: handleChange
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_components_HazardousMaterial__WEBPACK_IMPORTED_MODULE_7__["default"], {
+      state: state,
+      handleChange: handleChange
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.Layout.AnnotatedSection, {
+      title: "Other settings",
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.FormLayout, {
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
+          label: "Handling fee / markup",
+          helpText: "Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave blank to disable.",
+          type: "text",
+          maxLength: 5
+          //pattern='[0-9+.?(0-9){2}?]+%?$'
+          ,
+          value: state.handling_fee,
+          onChange: function onChange(val) {
+            if ((0,_utils_helper__WEBPACK_IMPORTED_MODULE_8__.percentageValue)(val)) handleChange(val, "handling_fee");
+          }
+        })
+      })
+    })]
+  });
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (/*#__PURE__*/(0,react__WEBPACK_IMPORTED_MODULE_0__.memo)(Settings));
+
+/***/ }),
+
+/***/ "./resources/js/src/components/installed_providers/FedexCHR/Services/DomesticServices.js":
+/*!***********************************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/FedexCHR/Services/DomesticServices.js ***!
+  \***********************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _Service__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Service */ "./resources/js/src/components/installed_providers/FedexCHR/Services/Service.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+
+
+var ups = "FedEx ",
+  prefix = "shopify_fedex_chr_",
+  services = [{
+    label: ups + "Ground Home Delivery",
+    index: prefix + "ground_home_delivery",
+    markup: prefix + "ground_home_delivery_mark"
+  }, {
+    label: ups + "Ground",
+    index: prefix + "ground",
+    markup: prefix + "ground_mark"
+  }, {
+    label: ups + "Express Saver",
+    index: prefix + "express_saver",
+    markup: prefix + "express_saver_mark"
+  }, {
+    label: ups + "2 Day",
+    index: prefix + "2_day",
+    markup: prefix + "2_day_mark"
+  }, {
+    label: ups + "2 Day AM",
+    index: prefix + "2_day_am",
+    markup: prefix + "2_day_am_mark"
+  }, {
+    label: ups + "Standard Overnight",
+    index: prefix + "standard_overnight",
+    markup: prefix + "standard_overnight_mark"
+  }, {
+    label: ups + "Priority Overnight",
+    index: prefix + "priority_overnight",
+    markup: prefix + "priority_overnight_mark"
+  }, {
+    label: ups + "First Overnight",
+    index: prefix + "first_overnight",
+    markup: prefix + "first_overnight_mark"
+  }];
+var DomesticServices = function DomesticServices(_ref) {
+  var state = _ref.state,
+    setQuoteSettingsState = _ref.setQuoteSettingsState;
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_Service__WEBPACK_IMPORTED_MODULE_0__["default"], {
+    state: state,
+    setQuoteSettingsState: setQuoteSettingsState,
+    service_type: "Domestic",
+    services: services,
+    selectAll: "domestic_select_all",
+    selectAllText: "Select all",
+    showTitle: true
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (DomesticServices);
+
+/***/ }),
+
+/***/ "./resources/js/src/components/installed_providers/FedexCHR/Services/InternationalServices.js":
+/*!****************************************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/FedexCHR/Services/InternationalServices.js ***!
+  \****************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _Service__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Service */ "./resources/js/src/components/installed_providers/FedexCHR/Services/Service.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+
+
+var ups = "FedEx ",
+  prefix = "shopify_fedex_chr_",
+  services = [{
+    label: ups + "International Economy",
+    index: prefix + "international_economy",
+    markup: prefix + "international_economy_mark"
+  }, {
+    label: ups + "International First",
+    index: prefix + "international_first",
+    markup: prefix + "international_first_mark"
+  }, {
+    label: ups + "International Priority",
+    index: prefix + "international_priority",
+    markup: prefix + "international_priority_mark"
+  }, {
+    label: ups + "International Priority Express",
+    index: prefix + "international_priority_express",
+    markup: prefix + "international_priority_express_mark"
+  }, {
+    label: ups + "International Ground",
+    index: prefix + "international_ground",
+    markup: prefix + "international_ground_mark"
+  }];
+var InternationalServices = function InternationalServices(_ref) {
+  var state = _ref.state,
+    setQuoteSettingsState = _ref.setQuoteSettingsState;
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_Service__WEBPACK_IMPORTED_MODULE_0__["default"], {
+    state: state,
+    setQuoteSettingsState: setQuoteSettingsState,
+    selectAll: "international_select_all",
+    service_type: "International",
+    services: services,
+    selectAllText: "Select all",
+    showTitle: true
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (InternationalServices);
+
+/***/ }),
+
+/***/ "./resources/js/src/components/installed_providers/FedexCHR/Services/Service.js":
+/*!**************************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/FedexCHR/Services/Service.js ***!
+  \**************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/InlineStack/InlineStack.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Checkbox/Checkbox.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/BlockStack/BlockStack.js");
+/* harmony import */ var _components_installed_providers_FedexCHR_QuoteSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../components/installed_providers/FedexCHR/QuoteSettings */ "./resources/js/src/components/installed_providers/FedexCHR/QuoteSettings.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _createForOfIteratorHelper(o, allowArrayLike) { var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"]; if (!it) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e) { throw _e; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = it.call(o); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e2) { didErr = true; err = _e2; }, f: function f() { try { if (!normalCompletion && it["return"] != null) it["return"](); } finally { if (didErr) throw err; } } }; }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+
+
+
+
+
+
+var helpText = "Markup (e.g Currency 1.00 or percentage 5%)",
+  placeholder = "Markup";
+var Service = function Service(_ref) {
+  var services = _ref.services,
+    service_type = _ref.service_type,
+    selectAll = _ref.selectAll,
+    state = _ref.state,
+    setQuoteSettingsState = _ref.setQuoteSettingsState,
+    selectAllText = _ref.selectAllText,
+    showTitle = _ref.showTitle;
+  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
+    setQuoteSettingsState(function (prevState) {
+      var servicesInitialState = {},
+        type = service_type.toLowerCase();
+      var _iterator = _createForOfIteratorHelper(services),
+        _step;
+      try {
+        for (_iterator.s(); !(_step = _iterator.n()).done;) {
+          var s = _step.value;
+          servicesInitialState[s.index] = false;
+        }
+      } catch (err) {
+        _iterator.e(err);
+      } finally {
+        _iterator.f();
+      }
+      if (prevState.services) {
+        var _prevState$services;
+        return _objectSpread(_objectSpread({}, prevState), {}, {
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, servicesInitialState), prevState === null || prevState === void 0 ? void 0 : (_prevState$services = prevState.services) === null || _prevState$services === void 0 ? void 0 : _prevState$services[type]))),
+          markups: _objectSpread(_objectSpread({}, _components_installed_providers_FedexCHR_QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.markups), prevState === null || prevState === void 0 ? void 0 : prevState.markups)
+        });
+      }
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        services: _defineProperty({}, type, servicesInitialState),
+        markups: _components_installed_providers_FedexCHR_QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.markups
+      });
+    });
+  }, [service_type, services, setQuoteSettingsState]);
+  var handleStateChange = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (name, val) {
+    var markup = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : false;
+    var type = service_type.toLowerCase();
+    if (markup) {
+      setQuoteSettingsState(function (prevState) {
+        return _objectSpread(_objectSpread({}, prevState), {}, {
+          markups: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.markups), {}, _defineProperty({}, name, val))
+        });
+      });
+    } else {
+      var allChecks = services.filter(function (s) {
+        return s.index !== name;
+      }).map(function (s) {
+        return s.index;
+      }).every(function (s) {
+        return state === null || state === void 0 ? void 0 : state.services[type][s];
+      });
+      allChecks && val ? setQuoteSettingsState(function (prevState) {
+        return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, true));
+      }) : setQuoteSettingsState(function (prevState) {
+        return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, false));
+      });
+      setQuoteSettingsState(function (prevState) {
+        return _objectSpread(_objectSpread({}, prevState), {}, {
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services[type]), {}, _defineProperty({}, name, val))))
+        });
+      });
+    }
+  }, [selectAll, service_type, services, setQuoteSettingsState, state]);
+  var servicesMarkup = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function () {
+    return services.map(function (_ref2) {
+      var _state$services;
+      var label = _ref2.label,
+        index = _ref2.index,
+        markup = _ref2.markup;
+      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
+        gap: 200,
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
+          fill: true,
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.TextField, {
+            label: label,
+            helpText: helpText,
+            placeholder: placeholder,
+            value: state.markups && (state === null || state === void 0 ? void 0 : state.markups[markup]) || "",
+            onChange: function onChange(value) {
+              return handleStateChange(markup, value, true);
+            }
+          })
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_5__.Checkbox, {
+            checked: state.services && (state === null || state === void 0 ? void 0 : (_state$services = state.services) === null || _state$services === void 0 ? void 0 : _state$services[service_type.toLowerCase()][index]) || false,
+            onChange: function onChange(checked) {
+              return handleStateChange(index, checked, false);
+            }
+          })
+        })]
+      }, label);
+    });
+  }, [handleStateChange, service_type, services, state.services, state.markups]);
+  var selectAllServices = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (checked) {
+    setQuoteSettingsState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, checked));
+    });
+    services.map(function (service) {
+      return setQuoteSettingsState(function (prevState) {
+        var _prevState$services2;
+        return _objectSpread(_objectSpread({}, prevState), {}, {
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, service_type.toLowerCase(), _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : (_prevState$services2 = prevState.services) === null || _prevState$services2 === void 0 ? void 0 : _prevState$services2[service_type.toLowerCase()]), {}, _defineProperty({}, service.index, checked))))
+        });
+      });
+    });
+  }, [selectAll, service_type, services, setQuoteSettingsState]);
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.Fragment, {
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_6__.BlockStack, {
+      gap: 200,
+      children: [showTitle && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
+        gap: 200,
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("p", {
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)("b", {
+            children: [service_type, " services"]
+          })
+        })
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
+        gap: 200,
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("label", {
+            className: "Polaris-Label__Text",
+            children: selectAllText
+          })
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_5__.Checkbox, {
+            className: "ms-5",
+            checked: state[selectAll],
+            onChange: function onChange(checked) {
+              selectAllServices(checked);
+            }
+          })
+        })]
+      }), servicesMarkup()]
+    })
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Service);
+
+/***/ }),
+
+/***/ "./resources/js/src/components/installed_providers/FedexSmall/ConnectionSettings.js":
+/*!******************************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/FedexSmall/ConnectionSettings.js ***!
+  \******************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Modal/Modal.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Banner/Banner.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Thumbnail/Thumbnail.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Form/Form.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Select/Select.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Spinner/Spinner.js");
+/* harmony import */ var _Actions_Providers__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./../../../Actions/Providers */ "./resources/js/src/Actions/Providers.js");
+/* harmony import */ var _Actions_Locations__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./../../../Actions/Locations */ "./resources/js/src/Actions/Locations.js");
+/* harmony import */ var _Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./../../../Hooks/useSubmit */ "./resources/js/src/Hooks/useSubmit.js");
+/* harmony import */ var _Constants_constants__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../../Constants/constants */ "./resources/js/src/Constants/constants.js");
+/* harmony import */ var _utils_ModalComponent__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../../utils/ModalComponent */ "./resources/js/src/utils/ModalComponent.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+
+
+
+
+
+
+
+
+
+var hub_id_options = ["Select", "5185 (Allentown)", "5303 (Atlanta)", "5281 (Charlotte)", "5929 (Chino)", "5751 (Dallas)", "5802 (Denver)", "5481 (Detroit)", "5087 (Edison)", "5431 (Grove city)", "5771 (Houston)", "5436 (Groveport Ohio)", "5902 (Los Angeles)", "5465 (Indianapolis)", "5648 (Kansas City)", "5254 (Martinsburg)", "5379 (Memphis)", "5552 (Minneapolis)", "5531 (New Berlin)", "5110 (Newburgh)", "5015 (Northborough)", "5327 (Orlando)", "5194 (Philadelphia)", "5854 (Phoenix)", "5150 (Pittsburgh)", "5958 (Sacramento)", "5843 (Salt Lake City)", "5983 (Seattle)", "5631 (St. Louis)", "5893 (Reno)"];
+function ConnectionSettinngs() {
+  var _useState = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)({
+      nickname: "",
+      account_number: "",
+      meter_number: "",
+      password: "",
+      authentication_key: "",
+      hub_id: "",
+      api_type: "legacy",
+      //New API key fields
+
+      fedex_auth_key: "",
+      fedex_secret_key: ""
+    }),
+    _useState2 = _slicedToArray(_useState, 2),
+    settingsState = _useState2[0],
+    setSettingsState = _useState2[1];
+  var _useState3 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(),
+    _useState4 = _slicedToArray(_useState3, 2),
+    loaderId = _useState4[0],
+    setLoaderId = _useState4[1];
+  var _useState5 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)({}),
+    _useState6 = _slicedToArray(_useState5, 2),
+    errors = _useState6[0],
+    setErrors = _useState6[1];
+  var dispatch = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useDispatch)();
+  var _useSelector = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useSelector)(function (state) {
+      return state.app;
+    }),
+    connectionSettings = _useSelector.connectionSettings,
+    providerRoute = _useSelector.providerRoute,
+    alertMessageType = _useSelector.alertMessageType;
+  var submitHandler = (0,_Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_4__["default"])();
+  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
+    if (connectionSettings) {
+      setSettingsState(function (prevState) {
+        return _objectSpread(_objectSpread({}, prevState), connectionSettings);
+      });
+    }
+  }, [connectionSettings]);
+  var isFormValid = function isFormValid(testType) {
+    setErrors({});
+    var validationErrors = {};
+    if (!settingsState.nickname && !testType) {
+      validationErrors.nickname = "Nickname is required.";
+    }
+    if (!settingsState.account_number && testType) {
+      validationErrors.account_number = "Account number is required.";
+    }
+    if (!settingsState.meter_number && testType) {
+      validationErrors.meter_number = "Meter number is required.";
+    }
+    if (!settingsState.password && testType) {
+      validationErrors.password = "Password is required.";
+    }
+    if (!settingsState.authentication_key && testType) {
+      validationErrors.authentication_key = "Authentication key is required.";
+    }
+    if (!settingsState.fedex_auth_key && testType) {
+      validationErrors.fedex_auth_key = "Api key is required.";
+    }
+    if (!settingsState.fedex_secret_key && testType) {
+      validationErrors.fedex_secret_key = "Secret key is required.";
+    }
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return false;
+    }
+    return true;
+  };
+  var handleSubmit = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (testType) {
+    if (isFormValid(testType)) {
+      var nickname = settingsState.nickname,
+        api_type = settingsState.api_type,
+        account_number = settingsState.account_number;
+      var data = {
+        nickname: nickname,
+        api_type: api_type,
+        account_number: account_number
+      };
+      if ((settingsState === null || settingsState === void 0 ? void 0 : settingsState.api_type) == "new") {
+        var fedex_auth_key = settingsState.fedex_auth_key,
+          fedex_secret_key = settingsState.fedex_secret_key;
+        data = _objectSpread({
+          fedex_auth_key: fedex_auth_key,
+          fedex_secret_key: fedex_secret_key
+        }, data);
+      } else {
+        var meter_number = settingsState.meter_number,
+          authentication_key = settingsState.authentication_key,
+          password = settingsState.password,
+          hub_id = settingsState.hub_id;
+        data = _objectSpread(_objectSpread({}, data), {}, {
+          meter_number: meter_number,
+          authentication_key: authentication_key,
+          password: password,
+          hub_id: hub_id
+        });
+      }
+      var _submitHandler = submitHandler(data, testType),
+        settings = _submitHandler.settings,
+        error = _submitHandler.error,
+        message = _submitHandler.message;
+      dispatch((0,_Actions_Providers__WEBPACK_IMPORTED_MODULE_2__.saveProviderConnectionSettings)(settings, providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route));
+    }
+  }, [submitHandler, settingsState, dispatch, providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route]);
+  return connectionSettings ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_utils_ModalComponent__WEBPACK_IMPORTED_MODULE_6__["default"], {
+    title: "Connect Provider",
+    primaryAction: {
+      content: "Save",
+      onAction: function onAction() {
+        setLoaderId("cdn_save");
+        handleSubmit(null);
+      },
+      loading: alertMessageType === "loading" && loaderId === "cdn_save",
+      disabled: alertMessageType === "loading" && loaderId === "cdn_save"
+    },
+    secondaryActions: [{
+      content: "Test Connection",
+      onAction: function onAction() {
+        setLoaderId("cdn_test");
+        handleSubmit(1);
+      },
+      loading: alertMessageType === "loading" && loaderId === "cdn_test",
+      disabled: alertMessageType === "loading" && loaderId === "cdn_test"
+    }],
+    large: true,
+    type: "PROVIDER_MODAL",
+    onClose: function onClose() {
+      return dispatch(toggleModalDisplay(false, ""));
+    },
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_8__.Modal.Section, {
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(react__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.Banner, {
+          status: "info",
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("b", {
+            children: "Note!"
+          }), " You must have a Fedex account to use this application. If you do not have one, contact FedEx at 800-463-3339 or", " ", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("a", {
+            href: "http://www.fedex.com/us/oadr/",
+            target: "_blank",
+            rel: "noreferrer",
+            children: "register online"
+          }), "."]
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
+          className: "row align-items-center mt-3",
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
+            className: "logo_margin",
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.Thumbnail, {
+              source: "../../images/fedex-small.png",
+              alt: "FedEx Small",
+              size: "large"
+            })
+          })
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.Form, {
+          onSubmit: handleSubmit,
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout, {
+            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout.Group, {
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.Select, {
+                label: "Which API will you connect to?",
+                value: settingsState === null || settingsState === void 0 ? void 0 : settingsState.api_type,
+                options: [{
+                  label: "New API",
+                  value: "new"
+                }, {
+                  label: "Legacy API",
+                  value: "legacy"
+                }],
+                onChange: function onChange(value) {
+                  setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                    api_type: value
+                  }));
+                }
+              })
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
+              value: settingsState.nickname || "",
+              onChange: function onChange(value) {
+                setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                  nickname: value
+                }));
+                if (errors.nickname) {
+                  setErrors(_objectSpread(_objectSpread({}, errors), {}, {
+                    nickname: ""
+                  }));
+                }
+              },
+              label: "Nickname",
+              type: "text",
+              requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
+              error: errors === null || errors === void 0 ? void 0 : errors.nickname
+            }), (settingsState === null || settingsState === void 0 ? void 0 : settingsState.api_type) == "new" && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout, {
+              children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout.Group, {
+                children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
+                  label: "API key",
+                  type: "text",
+                  value: (settingsState === null || settingsState === void 0 ? void 0 : settingsState.fedex_auth_key) || "",
+                  requiredIndicator: true,
+                  onChange: function onChange(value) {
+                    setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                      fedex_auth_key: value
+                    }));
+                    if (errors.fedex_auth_key) {
+                      setErrors(_objectSpread(_objectSpread({}, errors), {}, {
+                        fedex_auth_key: ""
+                      }));
+                    }
+                  },
+                  maxLength: 100,
+                  showCharacterCount: true,
+                  error: errors === null || errors === void 0 ? void 0 : errors.fedex_auth_key
+                })
+              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout.Group, {
+                children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
+                  label: "Secret key",
+                  type: "text",
+                  value: (settingsState === null || settingsState === void 0 ? void 0 : settingsState.fedex_secret_key) || "",
+                  requiredIndicator: true,
+                  onChange: function onChange(value) {
+                    setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                      fedex_secret_key: value
+                    }));
+                    if (errors.fedex_secret_key) {
+                      setErrors(_objectSpread(_objectSpread({}, errors), {}, {
+                        fedex_secret_key: ""
+                      }));
+                    }
+                  },
+                  maxLength: 100,
+                  showCharacterCount: true,
+                  error: errors === null || errors === void 0 ? void 0 : errors.fedex_secret_key
+                })
+              })]
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
+              value: settingsState.account_number || "",
+              onChange: function onChange(value) {
+                setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                  account_number: value
+                }));
+                if (errors.account_number) {
+                  setErrors(_objectSpread(_objectSpread({}, errors), {}, {
+                    account_number: ""
+                  }));
+                }
+              },
+              label: "Account number",
+              type: "text",
+              maxLength: 100,
+              requiredIndicator: true,
+              showCharacterCount: true,
+              error: errors === null || errors === void 0 ? void 0 : errors.account_number
+            }), (settingsState === null || settingsState === void 0 ? void 0 : settingsState.api_type) == "legacy" && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout, {
+              children: [" ", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
+                value: settingsState.meter_number || "",
+                onChange: function onChange(value) {
+                  setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                    meter_number: value
+                  }));
+                  if (errors.meter_number) {
+                    setErrors(_objectSpread(_objectSpread({}, errors), {}, {
+                      meter_number: ""
+                    }));
+                  }
+                },
+                label: "Meter number",
+                type: "text",
+                requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
+                error: errors === null || errors === void 0 ? void 0 : errors.meter_number
+              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout.Group, {
+                children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
+                  label: "Password",
+                  type: "password",
+                  value: settingsState.password || "",
+                  requiredIndicator: true,
+                  onChange: function onChange(value) {
+                    setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                      password: value
+                    }));
+                    if (errors.password) {
+                      setErrors(_objectSpread(_objectSpread({}, errors), {}, {
+                        password: ""
+                      }));
+                    }
+                  },
+                  maxLength: 100,
+                  showCharacterCount: true,
+                  error: errors === null || errors === void 0 ? void 0 : errors.password
+                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
+                  label: "Authentication key",
+                  type: "text",
+                  value: settingsState.authentication_key || "",
+                  requiredIndicator: true,
+                  onChange: function onChange(value) {
+                    setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                      authentication_key: value
+                    }));
+                    if (errors.authentication_key) {
+                      setErrors(_objectSpread(_objectSpread({}, errors), {}, {
+                        authentication_key: ""
+                      }));
+                    }
+                  },
+                  maxLength: 100,
+                  showCharacterCount: true,
+                  error: errors === null || errors === void 0 ? void 0 : errors.authentication_key
+                })]
+              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout.Group, {
+                children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.Select, {
+                  label: "Hub ID",
+                  options: hub_id_options,
+                  value: settingsState.hub_id,
+                  onChange: function onChange(value) {
+                    return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                      hub_id: value
+                    }));
+                  }
+                })
+              })]
+            })]
+          })
+        })]
+      })
+    })
+  }) : /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
+    style: {
+      textAlign: "center"
+    },
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.Spinner, {})
+  });
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (/*#__PURE__*/(0,react__WEBPACK_IMPORTED_MODULE_0__.memo)(ConnectionSettinngs));
+
+/***/ }),
+
+/***/ "./resources/js/src/components/installed_providers/FedexSmall/QuoteSettings.js":
+/*!*************************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/FedexSmall/QuoteSettings.js ***!
+  \*************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__),
+/* harmony export */   labels_as: () => (/* binding */ labels_as),
+/* harmony export */   markups: () => (/* binding */ markups)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/BlockStack/BlockStack.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/InlineStack/InlineStack.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Layout/Layout.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/RadioButton/RadioButton.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Checkbox/Checkbox.js");
+/* harmony import */ var _provider_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../provider.css */ "./resources/js/src/components/installed_providers/provider.css");
+/* harmony import */ var react_animate_height__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react-animate-height */ "./node_modules/react-animate-height/lib/AnimateHeight.js");
+/* harmony import */ var _Services_DomesticServices__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Services/DomesticServices */ "./resources/js/src/components/installed_providers/FedexSmall/Services/DomesticServices.js");
+/* harmony import */ var _Services_InternationalServices__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Services/InternationalServices */ "./resources/js/src/components/installed_providers/FedexSmall/Services/InternationalServices.js");
+/* harmony import */ var _Services_OneRateServices__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./Services/OneRateServices */ "./resources/js/src/components/installed_providers/FedexSmall/Services/OneRateServices.js");
+/* harmony import */ var _utils_helper__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../../utils/helper */ "./resources/js/src/utils/helper.js");
+/* harmony import */ var _DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
+/* harmony import */ var _CutOffTime__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../CutOffTime */ "./resources/js/src/components/CutOffTime.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+function _iterableToArrayLimit(arr, i) { var _i = null == arr ? null : "undefined" != typeof Symbol && arr[Symbol.iterator] || arr["@@iterator"]; if (null != _i) { var _s, _e, _x, _r, _arr = [], _n = !0, _d = !1; try { if (_x = (_i = _i.call(arr)).next, 0 === i) { if (Object(_i) !== _i) return; _n = !1; } else for (; !(_n = (_s = _x.call(_i)).done) && (_arr.push(_s.value), _arr.length !== i); _n = !0) { ; } } catch (err) { _d = !0, _e = err; } finally { try { if (!_n && null != _i["return"] && (_r = _i["return"](), Object(_r) !== _r)) return; } finally { if (_d) throw _e; } } return _arr; } }
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+var markups = {
+  GROUND_HOME_DELIVERY_mark: "",
+  HOME_DELIVERY_DATE_CERTAIN_mark: "",
+  HOME_DELIVERY_EVENING_mark: "",
+  HOME_DELIVERY_APPOINTMENT_mark: "",
+  FEDEX_GROUND_mark: "",
+  FEDEX_EXPRESS_SAVER_mark: "",
+  FEDEX_2_DAY_mark: "",
+  FEDEX_2_DAY_AM_mark: "",
+  STANDARD_OVERNIGHT_mark: "",
+  PRIORITY_OVERNIGHT_mark: "",
+  FIRST_OVERNIGHT_mark: "",
+  SMART_POST_mark: "",
+  INTERNATIONAL_DISTRIBUTION_FREIGHT_INT_mark: "",
+  INTERNATIONAL_ECONOMY_INT_mark: "",
+  INTERNATIONAL_ECONOMY_DISTRIBUTION_INT_mark: "",
+  INTERNATIONAL_ECONOMY_FREIGHT_INT_mark: "",
+  INTERNATIONAL_FIRST_INT_mark: "",
+  INTERNATIONAL_PRIORITY_INT_mark: "",
+  INTERNATIONAL_PRIORITY_DISTRIBUTION_INT_mark: "",
+  INTERNATIONAL_PRIORITY_FREIGHT_INT_mark: "",
+  PRIORITY_OVERNIGHT_INT_mark: "",
+  STANDARD_OVERNIGHT_INT_mark: "",
+  FEDEX_GROUND_INT_mark: ""
+};
+var labels_as = {
+  GROUND_HOME_DELIVERY_label: "",
+  HOME_DELIVERY_DATE_CERTAIN_label: "",
+  HOME_DELIVERY_EVENING_label: "",
+  HOME_DELIVERY_APPOINTMENT_label: "",
+  FEDEX_GROUND_label: "",
+  FEDEX_EXPRESS_SAVER_label: "",
+  FEDEX_2_DAY_label: "",
+  FEDEX_2_DAY_AM_label: "",
+  STANDARD_OVERNIGHT_label: "",
+  PRIORITY_OVERNIGHT_label: "",
+  FIRST_OVERNIGHT_label: "",
+  SMART_POST_label: "",
+  INTERNATIONAL_DISTRIBUTION_FREIGHT_INT_label: "",
+  INTERNATIONAL_ECONOMY_INT_label: "",
+  INTERNATIONAL_ECONOMY_DISTRIBUTION_INT_label: "",
+  INTERNATIONAL_ECONOMY_FREIGHT_INT_label: "",
+  INTERNATIONAL_FIRST_INT_label: "",
+  INTERNATIONAL_PRIORITY_INT_label: "",
+  INTERNATIONAL_PRIORITY_DISTRIBUTION_INT_label: "",
+  INTERNATIONAL_PRIORITY_FREIGHT_INT_label: "",
+  PRIORITY_OVERNIGHT_INT_label: "",
+  STANDARD_OVERNIGHT_INT_label: "",
+  FEDEX_GROUND_INT_label: ""
+};
+var initialSettings = {
+  services: {
+    domestic: {},
+    one_rate: {},
+    international: {}
+  },
+  markups: markups,
+  labels_as: labels_as,
+  international_service_description: "",
+  delivery_estimate_options: 1,
+  order_cut_off_time: "",
+  fulfillment_offset_days: "",
+  all_week_days_select: true,
+  week_days: [1, 2, 3, 4, 5],
+  number_of_transit_days: "",
+  ground_transit_time_restriction: 1,
+  only_quote_ground_hazardous: false,
+  ground_hazardous_material_fee: "",
+  air_hazardous_material_fee: "",
+  handling_fee: "",
+  negotiated_rates: 1,
+  adult_signature_required: false
+};
+function Settings(_ref) {
+  var state = _ref.state,
+    setQuoteSettingsState = _ref.setQuoteSettingsState,
+    handleChange = _ref.handleChange;
+  var _useState = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(false),
+    _useState2 = _slicedToArray(_useState, 2),
+    loadState = _useState2[0],
+    setLoadState = _useState2[1];
+  var _useSelector = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useSelector)(function (state) {
+      return state.boxSizes;
+    }),
+    boxSizeStatus = _useSelector.boxSizeStatus;
+  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
+    setQuoteSettingsState(function (prevState) {
+      return _objectSpread(_objectSpread({}, initialSettings), prevState);
+    });
+    setLoadState(true);
+  }, [setQuoteSettingsState]);
+  return loadState && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.Fragment, {
+    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout, {
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.BlockStack, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(react_animate_height__WEBPACK_IMPORTED_MODULE_3__["default"], {
+          height: !boxSizeStatus && state["one_rate_select_all"] ? "auto" : 0,
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.BlockStack, {
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)("p", {
+              className: "fedex_small_para",
+              children: "Standard Box size feature is required for the one rate services."
+            })
+          })
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)("h3", {
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)("b", {
+            children: "FedEx Services"
+          })
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)("p", {
+          children: "The services selected will display in the cart if they are available for the origin and destination addresses, and if the Fedex Small Package Quotes API has been enabled for the corresponding shipping zone."
+        })]
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.InlineStack, {
+        align: "space-between",
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_Services_DomesticServices__WEBPACK_IMPORTED_MODULE_4__["default"], {
+          state: state,
+          setQuoteSettingsState: setQuoteSettingsState
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_Services_OneRateServices__WEBPACK_IMPORTED_MODULE_6__["default"], {
+          state: state,
+          setQuoteSettingsState: setQuoteSettingsState,
+          selectAll: "one_rate_select_all"
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_Services_InternationalServices__WEBPACK_IMPORTED_MODULE_5__["default"], {
+          state: state,
+          setQuoteSettingsState: setQuoteSettingsState
+        })]
+      })]
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.Layout.AnnotatedSection, {
+      title: " International service descriptions",
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout, {
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
+          helpText: "Define a message that will be appended to the international service descriptions.",
+          value: state.international_service_description,
+          onChange: function onChange(val) {
+            return handleChange(val, "international_service_description");
+          },
+          maxLength: 320
+        })
+      })
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_8__["default"], {
+      state: state,
+      handleChange: handleChange
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_CutOffTime__WEBPACK_IMPORTED_MODULE_9__["default"], {
+      state: state,
+      handleChange: handleChange,
+      setQuoteSettingsState: setQuoteSettingsState
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.Layout.AnnotatedSection, {
+      title: "Ground transit time restrictions",
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
+          label: "Number of transit days",
+          helpText: "Enter the number of transit days to restrict ground service to. Leave blank to disable this service.",
+          value: state.number_of_transit_days,
+          onChange: function onChange(val) {
+            return handleChange(val, "number_of_transit_days");
+          }
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.RadioButton, {
+          label: "Restrict by the carrier's in transit days metric",
+          checked: state.ground_transit_time_restriction === 1,
+          onChange: function onChange(checked) {
+            return handleChange(1, "ground_transit_time_restriction");
+          }
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.RadioButton, {
+          label: "Restrict by the calendar days in transit",
+          checked: state.ground_transit_time_restriction === 2,
+          onChange: function onChange(checked) {
+            return handleChange(2, "ground_transit_time_restriction");
+          }
+        })]
+      })
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.Layout.AnnotatedSection, {
+      title: "Hazardous material settings",
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_17__.Checkbox, {
+          label: "Only quote ground service for hazardous materials shipments",
+          checked: state.only_quote_ground_hazardous,
+          onChange: function onChange(checked) {
+            return handleChange(checked, "only_quote_ground_hazardous");
+          }
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
+          label: "Ground hazardous material fee",
+          helpText: "Enter an amount, e.g 20. or Leave blank to disable.",
+          value: state.ground_hazardous_material_fee,
+          onChange: function onChange(val) {
+            return handleChange(val, "ground_hazardous_material_fee");
+          }
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
+          label: "Air hazardous material fee",
+          helpText: "Enter an amount, e.g 20. or Leave blank to disable.",
+          value: state.air_hazardous_material_fee,
+          onChange: function onChange(val) {
+            return handleChange(val, "air_hazardous_material_fee");
+          }
+        })]
+      })
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.Layout.AnnotatedSection, {
+      title: "Other settings",
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
+          label: "Handling fee / markup",
+          helpText: "Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave blank to disable.",
+          type: "text",
+          maxLength: 5,
+          value: state.handling_fee,
+          onChange: function onChange(val) {
+            if ((0,_utils_helper__WEBPACK_IMPORTED_MODULE_7__.percentageValue)(val)) handleChange(val, "handling_fee");
+          }
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_17__.Checkbox, {
+          label: "Adult signature required",
+          checked: state.adult_signature_required,
+          onChange: function onChange(checked) {
+            return handleChange(checked, "adult_signature_required");
+          }
+        })]
+      })
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.Layout.AnnotatedSection, {
+      title: "Negotiated rates",
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.RadioButton, {
+          label: "Show negotiated rates.",
+          checked: state.negotiated_rates === 1,
+          onChange: function onChange(val) {
+            return handleChange(1, "negotiated_rates");
+          }
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_10__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.RadioButton, {
+          label: " Don't show negotiated rates.",
+          checked: state.negotiated_rates === 2,
+          onChange: function onChange(val) {
+            return handleChange(2, "negotiated_rates");
+          }
+        })]
+      })
+    })]
+  });
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (/*#__PURE__*/(0,react__WEBPACK_IMPORTED_MODULE_0__.memo)(Settings));
+
+/***/ }),
+
+/***/ "./resources/js/src/components/installed_providers/FedexSmall/Services/DomesticServices.js":
+/*!*************************************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/FedexSmall/Services/DomesticServices.js ***!
+  \*************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _merge_Service__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./merge_Service */ "./resources/js/src/components/installed_providers/FedexSmall/Services/merge_Service.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+
+
+var fedex = "FedEx ",
+  services = [{
+    label: fedex + "Home Delivery",
+    index: "GROUND_HOME_DELIVERY",
+    markup: "GROUND_HOME_DELIVERY_mark",
+    labels_as: "GROUND_HOME_DELIVERY_label"
+  }, {
+    label: fedex + "Date Certain Home Delivery",
+    index: "HOME_DELIVERY_DATE_CERTAIN",
+    markup: "HOME_DELIVERY_DATE_CERTAIN_mark",
+    labels_as: "HOME_DELIVERY_DATE_CERTAIN_label"
+  }, {
+    label: fedex + "Evening Home Delivery",
+    index: "HOME_DELIVERY_EVENING",
+    markup: "HOME_DELIVERY_EVENING_mark",
+    labels_as: "HOME_DELIVERY_EVENING_label"
+  }, {
+    label: fedex + "Appointment Home Delivery",
+    index: "HOME_DELIVERY_APPOINTMENT",
+    markup: "HOME_DELIVERY_APPOINTMENT_mark",
+    labels_as: "HOME_DELIVERY_APPOINTMENT_label"
+  }, {
+    label: fedex + "Ground",
+    index: "FEDEX_GROUND",
+    markup: "FEDEX_GROUND_mark",
+    labels_as: "FEDEX_GROUND_label"
+  }, {
+    label: fedex + "Express Saver",
+    index: "FEDEX_EXPRESS_SAVER",
+    markup: "FEDEX_EXPRESS_SAVER_mark",
+    labels_as: "FEDEX_EXPRESS_SAVER_label",
+    have_one_service: true
+  }, {
+    label: fedex + "2 Day",
+    index: "FEDEX_2_DAY",
+    markup: "FEDEX_2_DAY_mark",
+    labels_as: "FEDEX_2_DAY_label",
+    have_one_service: true
+  }, {
+    label: fedex + "2 Day AM",
+    index: "FEDEX_2_DAY_AM",
+    markup: "FEDEX_2_DAY_AM_mark",
+    labels_as: "FEDEX_2_DAY_AM_label",
+    have_one_service: true
+  }, {
+    label: fedex + "Standard Overnight",
+    index: "STANDARD_OVERNIGHT",
+    markup: "STANDARD_OVERNIGHT_mark",
+    labels_as: "STANDARD_OVERNIGHT_label",
+    have_one_service: true
+  }, {
+    label: fedex + "Priority Overnight",
+    index: "PRIORITY_OVERNIGHT",
+    markup: "PRIORITY_OVERNIGHT_mark",
+    labels_as: "PRIORITY_OVERNIGHT_label",
+    have_one_service: true
+  }, {
+    label: fedex + "First Overnight",
+    index: "FIRST_OVERNIGHT",
+    markup: "FIRST_OVERNIGHT_mark",
+    labels_as: "FIRST_OVERNIGHT_label",
+    have_one_service: true
+  }, {
+    label: fedex + "SmartPost",
+    index: "SMART_POST",
+    markup: "SMART_POST_mark",
+    labels_as: "SMART_POST_label"
+  }];
+var DomesticServices = function DomesticServices(_ref) {
+  var state = _ref.state,
+    setQuoteSettingsState = _ref.setQuoteSettingsState;
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_merge_Service__WEBPACK_IMPORTED_MODULE_0__["default"], {
+    state: state,
+    setQuoteSettingsState: setQuoteSettingsState,
+    service_type: "Domestic",
+    services: services,
+    selectAll: "domestic_select_all"
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (DomesticServices);
+
+/***/ }),
+
+/***/ "./resources/js/src/components/installed_providers/FedexSmall/Services/InternationalServices.js":
+/*!******************************************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/FedexSmall/Services/InternationalServices.js ***!
+  \******************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _merge_Service__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./merge_Service */ "./resources/js/src/components/installed_providers/FedexSmall/Services/merge_Service.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+
+
+var fedex = "FedEx ",
+  services = [{
+    label: fedex + "International Distribution Freight",
+    index: "INTERNATIONAL_DISTRIBUTION_FREIGHT",
+    markup: "INTERNATIONAL_DISTRIBUTION_FREIGHT_INT_mark",
+    labels_as: "INTERNATIONAL_DISTRIBUTION_FREIGHT_INT_label"
+  }, {
+    label: fedex + "International Economy",
+    index: "INTERNATIONAL_ECONOMY",
+    markup: "INTERNATIONAL_ECONOMY_INT_mark",
+    labels_as: "INTERNATIONAL_ECONOMY_INT_label"
+  }, {
+    label: fedex + "International Economy Distribution",
+    index: "INTERNATIONAL_ECONOMY_DISTRIBUTION",
+    markup: "INTERNATIONAL_ECONOMY_DISTRIBUTION_INT_mark",
+    labels_as: "INTERNATIONAL_ECONOMY_DISTRIBUTION_INT_label"
+  }, {
+    label: fedex + "International Economy Freight",
+    index: "INTERNATIONAL_ECONOMY_FREIGHT",
+    markup: "INTERNATIONAL_ECONOMY_FREIGHT_INT_mark",
+    labels_as: "INTERNATIONAL_ECONOMY_FREIGHT_INT_label"
+  }, {
+    label: fedex + "International First",
+    index: "INTERNATIONAL_FIRST",
+    markup: "INTERNATIONAL_FIRST_INT_mark",
+    labels_as: "INTERNATIONAL_FIRST_INT_label"
+  }, {
+    label: fedex + "International Priority",
+    index: "INTERNATIONAL_PRIORITY",
+    markup: "INTERNATIONAL_PRIORITY_INT_mark",
+    labels_as: "INTERNATIONAL_PRIORITY_INT_label"
+  }, {
+    label: fedex + "International Priority Distribution",
+    index: "INTERNATIONAL_PRIORITY_DISTRIBUTION",
+    markup: "INTERNATIONAL_PRIORITY_DISTRIBUTION_INT_mark",
+    labels_as: "INTERNATIONAL_PRIORITY_DISTRIBUTION_INT_label"
+  }, {
+    label: fedex + "International Priority Freight",
+    index: "INTERNATIONAL_PRIORITY_FREIGHT",
+    markup: "INTERNATIONAL_PRIORITY_FREIGHT_INT_mark",
+    labels_as: "INTERNATIONAL_PRIORITY_FREIGHT_INT_label"
+  }, {
+    label: fedex + "Priority Overnight",
+    index: "PRIORITY_OVERNIGHT",
+    markup: "PRIORITY_OVERNIGHT_INT_mark",
+    labels_as: "PRIORITY_OVERNIGHT_INT_label"
+  }, {
+    label: fedex + "Standard Overnight",
+    index: "STANDARD_OVERNIGHT",
+    markup: "STANDARD_OVERNIGHT_INT_mark",
+    labels_as: "STANDARD_OVERNIGHT_INT_label"
+  }, {
+    label: fedex + "International Ground",
+    index: "FEDEX_GROUND",
+    markup: "FEDEX_GROUND_INT_mark",
+    labels_as: "FEDEX_GROUND_INT_label"
+  }];
+var InternationalServices = function InternationalServices(_ref) {
+  var state = _ref.state,
+    setQuoteSettingsState = _ref.setQuoteSettingsState;
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_merge_Service__WEBPACK_IMPORTED_MODULE_0__["default"], {
+    state: state,
+    setQuoteSettingsState: setQuoteSettingsState,
+    selectAll: "international_select_all",
+    service_type: "International",
+    services: services
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (InternationalServices);
+
+/***/ }),
+
+/***/ "./resources/js/src/components/installed_providers/FedexSmall/Services/OneRateServices.js":
+/*!************************************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/FedexSmall/Services/OneRateServices.js ***!
+  \************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Checkbox/Checkbox.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/BlockStack/BlockStack.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/InlineStack/InlineStack.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _createForOfIteratorHelper(o, allowArrayLike) { var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"]; if (!it) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e) { throw _e; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = it.call(o); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e2) { didErr = true; err = _e2; }, f: function f() { try { if (!normalCompletion && it["return"] != null) it["return"](); } finally { if (didErr) throw err; } } }; }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+
+
+
+
+
+var services = [{
+  label: ""
+}, {
+  label: ""
+}, {
+  label: ""
+}, {
+  label: ""
+}, {
+  label: ""
+}, {
+  label: "Fedex Express Saver",
+  index: "FEDEX_EXPRESS_SAVER"
+}, {
+  label: "Fedex 2 Day",
+  index: "FEDEX_2_DAY"
+}, {
+  label: "Fedex 2 Day AM",
+  index: "FEDEX_2_DAY_AM"
+}, {
+  label: "Fedex Standard Overnight",
+  index: "STANDARD_OVERNIGHT"
+}, {
+  label: "Fedex Priority Overnight",
+  index: "PRIORITY_OVERNIGHT"
+}, {
+  label: "Fedex First Overnight",
+  index: "FIRST_OVERNIGHT"
+}, {
+  label: ""
+}];
+var OneRateServices = function OneRateServices(_ref) {
+  var state = _ref.state,
+    setQuoteSettingsState = _ref.setQuoteSettingsState,
+    selectAll = _ref.selectAll;
+  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
+    setQuoteSettingsState(function (prevState) {
+      var initialState = {};
+      var _iterator = _createForOfIteratorHelper(services),
+        _step;
+      try {
+        for (_iterator.s(); !(_step = _iterator.n()).done;) {
+          var s = _step.value;
+          if (s.label.length) initialState[s.index] = false;
+        }
+      } catch (err) {
+        _iterator.e(err);
+      } finally {
+        _iterator.f();
+      }
+      if (prevState.services) {
+        return _objectSpread(_objectSpread({}, prevState), {}, {
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, {
+            one_rate: _objectSpread(_objectSpread({}, initialState), prevState === null || prevState === void 0 ? void 0 : prevState.services.one_rate)
+          })
+        });
+      }
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        services: {
+          one_rate: initialState
+        }
+      });
+    });
+  }, [setQuoteSettingsState]);
+  var handleStateChange = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (name, val) {
+    var allChecks = services.filter(function (s) {
+      return s.index !== name && s.label.length;
+    }).map(function (s) {
+      return s.index;
+    }).every(function (s) {
+      var _state$services;
+      return state === null || state === void 0 ? void 0 : (_state$services = state.services) === null || _state$services === void 0 ? void 0 : _state$services.one_rate[s];
+    });
+    allChecks && val ? setQuoteSettingsState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, true));
+    }) : setQuoteSettingsState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, false));
+    });
+    setQuoteSettingsState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, {
+          one_rate: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services.one_rate), {}, _defineProperty({}, name, val))
+        })
+      });
+    });
+  }, [selectAll, setQuoteSettingsState, state]);
+  var serviceMarkup = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function () {
+    return services.map(function (_ref2) {
+      var _state$services2;
+      var label = _ref2.label,
+        index = _ref2.index;
+      return label.length ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("div", {
+        style: {
+          height: "172.5px",
+          textAlign: "center"
+        },
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_2__.Checkbox, {
+          checked: state.services && (state === null || state === void 0 ? void 0 : (_state$services2 = state.services) === null || _state$services2 === void 0 ? void 0 : _state$services2.one_rate[index]) || false,
+          onChange: function onChange(checked) {
+            return handleStateChange(index, checked);
+          }
+        })
+      }, label) :
+      // <div style={{ height: "203.5px" }} key={label}></div>
+      null;
+    });
+  }, [handleStateChange, state]);
+  var selectAllServices = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (checked) {
+    setQuoteSettingsState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, checked));
+    });
+    services.filter(function (s) {
+      return s.label.length;
+    }).map(function (service) {
+      return setQuoteSettingsState(function (prevState) {
+        var _prevState$services;
+        return _objectSpread(_objectSpread({}, prevState), {}, {
+          services: _objectSpread(_objectSpread({}, prevState.services), {}, {
+            one_rate: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : (_prevState$services = prevState.services) === null || _prevState$services === void 0 ? void 0 : _prevState$services.one_rate), {}, _defineProperty({}, service.index, checked))
+          })
+        });
+      });
+    });
+  }, [selectAll, setQuoteSettingsState]);
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.Fragment, {
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.BlockStack, {
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.InlineStack, {
+        distribution: "center",
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("p", {
+          children: "One rate"
+        })
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.InlineStack, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.InlineStack, {
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("label", {
+            className: "Polaris-Label__Text"
+          })
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_2__.Checkbox, {
+          checked: state[selectAll],
+          onChange: function onChange(checked) {
+            selectAllServices(checked);
+          }
+        })]
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("div", {
+        style: {
+          height: "876px"
+        }
+      }), serviceMarkup()]
+    })
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (OneRateServices);
+
+/***/ }),
+
+/***/ "./resources/js/src/components/installed_providers/FedexSmall/Services/merge_Service.js":
+/*!**********************************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/FedexSmall/Services/merge_Service.js ***!
+  \**********************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/InlineStack/InlineStack.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Checkbox/Checkbox.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/BlockStack/BlockStack.js");
+/* harmony import */ var _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../QuoteSettings */ "./resources/js/src/components/installed_providers/FedexSmall/QuoteSettings.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _createForOfIteratorHelper(o, allowArrayLike) { var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"]; if (!it) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e) { throw _e; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = it.call(o); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e2) { didErr = true; err = _e2; }, f: function f() { try { if (!normalCompletion && it["return"] != null) it["return"](); } finally { if (didErr) throw err; } } }; }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+
+
+
+
+
+
+
+var helpText = "Markup (e.g Currency 1.00 or percentage 5%)",
+  placeholder = "Markup",
+  labelsAsHelpText = "Service name displays by default. Enter an alternative if you prefer something different",
+  styleForLabelsAsField = {
+    maxWidth: "290px"
+  };
+var Service = function Service(_ref) {
+  var services = _ref.services,
+    service_type = _ref.service_type,
+    selectAll = _ref.selectAll,
+    state = _ref.state,
+    setQuoteSettingsState = _ref.setQuoteSettingsState;
+  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
+    setQuoteSettingsState(function (prevState) {
+      var servicesInitialState = {},
+        type = service_type.toLowerCase();
+      var _iterator = _createForOfIteratorHelper(services),
+        _step;
+      try {
+        for (_iterator.s(); !(_step = _iterator.n()).done;) {
+          var s = _step.value;
+          servicesInitialState[s.index] = false;
+        }
+      } catch (err) {
+        _iterator.e(err);
+      } finally {
+        _iterator.f();
+      }
+      if (prevState !== null && prevState !== void 0 && prevState.services) {
+        return _objectSpread(_objectSpread({}, prevState), {}, {
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, servicesInitialState), prevState === null || prevState === void 0 ? void 0 : prevState.services[type]))),
+          markups: _objectSpread(_objectSpread({}, _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.markups), prevState === null || prevState === void 0 ? void 0 : prevState.markups),
+          labels_as: _objectSpread(_objectSpread({}, _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.labels_as), prevState === null || prevState === void 0 ? void 0 : prevState.labels_as)
+        });
+      }
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        services: _defineProperty({}, type, servicesInitialState),
+        markups: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.markups,
+        labels_as: _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.labels_as
+      });
+    });
+  }, [service_type, services, setQuoteSettingsState]);
+  var handleStateChange = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (name, val) {
+    var markup = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : false;
+    var labels_as = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : false;
+    var type = service_type.toLowerCase();
+    if (markup) {
+      setQuoteSettingsState(function (prevState) {
+        return _objectSpread(_objectSpread({}, prevState), {}, {
+          markups: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.markups), {}, _defineProperty({}, name, val))
+        });
+      });
+    } else if (labels_as) {
+      setQuoteSettingsState(function (prevState) {
+        return _objectSpread(_objectSpread({}, prevState), {}, {
+          labels_as: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.labels_as), {}, _defineProperty({}, name, val))
+        });
+      });
+    } else {
+      var allChecks = services.filter(function (s) {
+        return s.index !== name;
+      }).map(function (s) {
+        return s.index;
+      }).every(function (s) {
+        return state === null || state === void 0 ? void 0 : state.services[type][s];
+      });
+      allChecks && val ? setQuoteSettingsState(function (prevState) {
+        return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, true));
+      }) : setQuoteSettingsState(function (prevState) {
+        return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, false));
+      });
+      setQuoteSettingsState(function (prevState) {
+        return _objectSpread(_objectSpread({}, prevState), {}, {
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services[type]), {}, _defineProperty({}, name, val))))
+        });
+      });
+    }
+  }, [selectAll, service_type, services, setQuoteSettingsState, state]);
+  var servicesMarkup = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function () {
+    return services.map(function (_ref2) {
+      var label = _ref2.label,
+        index = _ref2.index,
+        markup = _ref2.markup,
+        labels_as = _ref2.labels_as,
+        have_one_service = _ref2.have_one_service;
+      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.Fragment, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
+          gap: 200,
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("div", {
+              style: styleForLabelsAsField,
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.TextField, {
+                label: label,
+                helpText: labelsAsHelpText,
+                placeholder: "Label as",
+                value: (state === null || state === void 0 ? void 0 : state.labels_as) && (state === null || state === void 0 ? void 0 : state.labels_as[labels_as]) || "",
+                onChange: function onChange(value) {
+                  return handleStateChange(labels_as, value, false, true);
+                }
+              })
+            })
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
+            blockAlign: "start",
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_5__.Checkbox, {
+              checked: state.services && (state === null || state === void 0 ? void 0 : state.services[service_type.toLowerCase()][index]) || false,
+              onChange: function onChange(checked) {
+                return handleStateChange(index, checked, false);
+              }
+            })
+          })]
+        }, label), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("div", {
+              style: styleForLabelsAsField
+              // className="add-space-above-field me-5"
+              ,
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.TextField, {
+                helpText: helpText,
+                placeholder: placeholder,
+                maxLength: 5,
+                value: state.markups && (state === null || state === void 0 ? void 0 : state.markups[markup]) || "",
+                onChange: function onChange(value) {
+                  return handleStateChange(markup, value, true);
+                }
+              })
+            })
+          })
+        })]
+      });
+    });
+  }, [handleStateChange, service_type, services, state.markups, state === null || state === void 0 ? void 0 : state.labels_as, state.services]);
+  var selectAllServices = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (checked) {
+    setQuoteSettingsState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, checked));
+    });
+    services.map(function (service) {
+      return setQuoteSettingsState(function (prevState) {
+        return _objectSpread(_objectSpread({}, prevState), {}, {
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, service_type.toLowerCase(), _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services[service_type.toLowerCase()]), {}, _defineProperty({}, service.index, checked))))
+        });
+      });
+    });
+  }, [selectAll, service_type, services, setQuoteSettingsState]);
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.Fragment, {
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_6__.BlockStack, {
+      gap: 200,
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
+        align: "center",
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)("p", {
+          children: [service_type, " services"]
+        })
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.InlineStack, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("label", {
+          className: "Polaris-Label__Text",
+          children: "Select all"
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_5__.Checkbox, {
+          checked: state[selectAll],
+          onChange: function onChange(checked) {
+            selectAllServices(checked);
+          }
+        })]
+      }), servicesMarkup()]
+    })
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Service);
 
 /***/ }),
 
@@ -13812,19 +13870,21 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Constants_descriptions__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../Constants/descriptions */ "./resources/js/src/Constants/descriptions.js");
 /* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function _createForOfIteratorHelper(o, allowArrayLike) { var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"]; if (!it) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e2) { throw _e2; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = it.call(o); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e3) { didErr = true; err = _e3; }, f: function f() { try { if (!normalCompletion && it["return"] != null) it["return"](); } finally { if (didErr) throw err; } } }; }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+function _iterableToArrayLimit(arr, i) { var _i = null == arr ? null : "undefined" != typeof Symbol && arr[Symbol.iterator] || arr["@@iterator"]; if (null != _i) { var _s, _e, _x, _r, _arr = [], _n = !0, _d = !1; try { if (_x = (_i = _i.call(arr)).next, 0 === i) { if (Object(_i) !== _i) return; _n = !1; } else for (; !(_n = (_s = _x.call(_i)).done) && (_arr.push(_s.value), _arr.length !== i); _n = !0) { ; } } catch (err) { _d = !0, _e = err; } finally { try { if (!_n && null != _i["return"] && (_r = _i["return"](), Object(_r) !== _r)) return; } finally { if (_d) throw _e; } } return _arr; } }
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
+
+
 
 
 
@@ -13883,7 +13943,7 @@ function Settings(props) {
     return carrierEnabled;
   }, [installedCarriers]);
   return loadState && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.Fragment, {
-    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_7__.Layout.AnnotatedSection, {}), installedCarriers && (installedCarriers === null || installedCarriers === void 0 ? void 0 : installedCarriers.length) > 0 && (installedCarriers === null || installedCarriers === void 0 || (_installedCarriers$fi = installedCarriers.filter(function (ic) {
+    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_7__.Layout.AnnotatedSection, {}), installedCarriers && (installedCarriers === null || installedCarriers === void 0 ? void 0 : installedCarriers.length) > 0 && (installedCarriers === null || installedCarriers === void 0 ? void 0 : (_installedCarriers$fi = installedCarriers.filter(function (ic) {
       return truckloadCarriers.includes(ic.value);
     })) === null || _installedCarriers$fi === void 0 ? void 0 : _installedCarriers$fi.length) > 0 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_7__.Layout.AnnotatedSection, {
       title: "Truckload settings",
@@ -14208,12 +14268,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./../../../components//DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
 /* harmony import */ var _components_CutOffTime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./../../../components//CutOffTime */ "./resources/js/src/components/CutOffTime.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
 
 
 
@@ -14446,12 +14507,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./../../../components//DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
 /* harmony import */ var _components_CutOffTime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./../../../components//CutOffTime */ "./resources/js/src/components/CutOffTime.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
 
 
 
@@ -14753,12 +14815,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./../../../components//DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
 /* harmony import */ var _components_CutOffTime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./../../../components//CutOffTime */ "./resources/js/src/components/CutOffTime.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
 
 
 
@@ -15004,12 +15067,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
 /* harmony import */ var _CutOffTime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../CutOffTime */ "./resources/js/src/components/CutOffTime.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
+
 
 
 
@@ -15292,12 +15357,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./../../../components//DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
 /* harmony import */ var _components_CutOffTime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./../../../components//CutOffTime */ "./resources/js/src/components/CutOffTime.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
 
 
 
@@ -15554,12 +15620,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
 /* harmony import */ var _CutOffTime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../CutOffTime */ "./resources/js/src/components/CutOffTime.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
 
 
 
@@ -15840,25 +15907,27 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
 /* harmony import */ var _CutOffTime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../CutOffTime */ "./resources/js/src/components/CutOffTime.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return e; }; var t, e = {}, r = Object.prototype, n = r.hasOwnProperty, o = Object.defineProperty || function (t, e, r) { t[e] = r.value; }, i = "function" == typeof Symbol ? Symbol : {}, a = i.iterator || "@@iterator", c = i.asyncIterator || "@@asyncIterator", u = i.toStringTag || "@@toStringTag"; function define(t, e, r) { return Object.defineProperty(t, e, { value: r, enumerable: !0, configurable: !0, writable: !0 }), t[e]; } try { define({}, ""); } catch (t) { define = function define(t, e, r) { return t[e] = r; }; } function wrap(t, e, r, n) { var i = e && e.prototype instanceof Generator ? e : Generator, a = Object.create(i.prototype), c = new Context(n || []); return o(a, "_invoke", { value: makeInvokeMethod(t, r, c) }), a; } function tryCatch(t, e, r) { try { return { type: "normal", arg: t.call(e, r) }; } catch (t) { return { type: "throw", arg: t }; } } e.wrap = wrap; var h = "suspendedStart", l = "suspendedYield", f = "executing", s = "completed", y = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var p = {}; define(p, a, function () { return this; }); var d = Object.getPrototypeOf, v = d && d(d(values([]))); v && v !== r && n.call(v, a) && (p = v); var g = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(p); function defineIteratorMethods(t) { ["next", "throw", "return"].forEach(function (e) { define(t, e, function (t) { return this._invoke(e, t); }); }); } function AsyncIterator(t, e) { function invoke(r, o, i, a) { var c = tryCatch(t[r], t, o); if ("throw" !== c.type) { var u = c.arg, h = u.value; return h && "object" == _typeof(h) && n.call(h, "__await") ? e.resolve(h.__await).then(function (t) { invoke("next", t, i, a); }, function (t) { invoke("throw", t, i, a); }) : e.resolve(h).then(function (t) { u.value = t, i(u); }, function (t) { return invoke("throw", t, i, a); }); } a(c.arg); } var r; o(this, "_invoke", { value: function value(t, n) { function callInvokeWithMethodAndArg() { return new e(function (e, r) { invoke(t, n, e, r); }); } return r = r ? r.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(e, r, n) { var o = h; return function (i, a) { if (o === f) throw Error("Generator is already running"); if (o === s) { if ("throw" === i) throw a; return { value: t, done: !0 }; } for (n.method = i, n.arg = a;;) { var c = n.delegate; if (c) { var u = maybeInvokeDelegate(c, n); if (u) { if (u === y) continue; return u; } } if ("next" === n.method) n.sent = n._sent = n.arg;else if ("throw" === n.method) { if (o === h) throw o = s, n.arg; n.dispatchException(n.arg); } else "return" === n.method && n.abrupt("return", n.arg); o = f; var p = tryCatch(e, r, n); if ("normal" === p.type) { if (o = n.done ? s : l, p.arg === y) continue; return { value: p.arg, done: n.done }; } "throw" === p.type && (o = s, n.method = "throw", n.arg = p.arg); } }; } function maybeInvokeDelegate(e, r) { var n = r.method, o = e.iterator[n]; if (o === t) return r.delegate = null, "throw" === n && e.iterator["return"] && (r.method = "return", r.arg = t, maybeInvokeDelegate(e, r), "throw" === r.method) || "return" !== n && (r.method = "throw", r.arg = new TypeError("The iterator does not provide a '" + n + "' method")), y; var i = tryCatch(o, e.iterator, r.arg); if ("throw" === i.type) return r.method = "throw", r.arg = i.arg, r.delegate = null, y; var a = i.arg; return a ? a.done ? (r[e.resultName] = a.value, r.next = e.nextLoc, "return" !== r.method && (r.method = "next", r.arg = t), r.delegate = null, y) : a : (r.method = "throw", r.arg = new TypeError("iterator result is not an object"), r.delegate = null, y); } function pushTryEntry(t) { var e = { tryLoc: t[0] }; 1 in t && (e.catchLoc = t[1]), 2 in t && (e.finallyLoc = t[2], e.afterLoc = t[3]), this.tryEntries.push(e); } function resetTryEntry(t) { var e = t.completion || {}; e.type = "normal", delete e.arg, t.completion = e; } function Context(t) { this.tryEntries = [{ tryLoc: "root" }], t.forEach(pushTryEntry, this), this.reset(!0); } function values(e) { if (e || "" === e) { var r = e[a]; if (r) return r.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) { var o = -1, i = function next() { for (; ++o < e.length;) if (n.call(e, o)) return next.value = e[o], next.done = !1, next; return next.value = t, next.done = !0, next; }; return i.next = i; } } throw new TypeError(_typeof(e) + " is not iterable"); } return GeneratorFunction.prototype = GeneratorFunctionPrototype, o(g, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), o(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, u, "GeneratorFunction"), e.isGeneratorFunction = function (t) { var e = "function" == typeof t && t.constructor; return !!e && (e === GeneratorFunction || "GeneratorFunction" === (e.displayName || e.name)); }, e.mark = function (t) { return Object.setPrototypeOf ? Object.setPrototypeOf(t, GeneratorFunctionPrototype) : (t.__proto__ = GeneratorFunctionPrototype, define(t, u, "GeneratorFunction")), t.prototype = Object.create(g), t; }, e.awrap = function (t) { return { __await: t }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, c, function () { return this; }), e.AsyncIterator = AsyncIterator, e.async = function (t, r, n, o, i) { void 0 === i && (i = Promise); var a = new AsyncIterator(wrap(t, r, n, o), i); return e.isGeneratorFunction(r) ? a : a.next().then(function (t) { return t.done ? t.value : a.next(); }); }, defineIteratorMethods(g), define(g, u, "Generator"), define(g, a, function () { return this; }), define(g, "toString", function () { return "[object Generator]"; }), e.keys = function (t) { var e = Object(t), r = []; for (var n in e) r.push(n); return r.reverse(), function next() { for (; r.length;) { var t = r.pop(); if (t in e) return next.value = t, next.done = !1, next; } return next.done = !0, next; }; }, e.values = values, Context.prototype = { constructor: Context, reset: function reset(e) { if (this.prev = 0, this.next = 0, this.sent = this._sent = t, this.done = !1, this.delegate = null, this.method = "next", this.arg = t, this.tryEntries.forEach(resetTryEntry), !e) for (var r in this) "t" === r.charAt(0) && n.call(this, r) && !isNaN(+r.slice(1)) && (this[r] = t); }, stop: function stop() { this.done = !0; var t = this.tryEntries[0].completion; if ("throw" === t.type) throw t.arg; return this.rval; }, dispatchException: function dispatchException(e) { if (this.done) throw e; var r = this; function handle(n, o) { return a.type = "throw", a.arg = e, r.next = n, o && (r.method = "next", r.arg = t), !!o; } for (var o = this.tryEntries.length - 1; o >= 0; --o) { var i = this.tryEntries[o], a = i.completion; if ("root" === i.tryLoc) return handle("end"); if (i.tryLoc <= this.prev) { var c = n.call(i, "catchLoc"), u = n.call(i, "finallyLoc"); if (c && u) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } else if (c) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); } else { if (!u) throw Error("try statement without catch or finally"); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } } } }, abrupt: function abrupt(t, e) { for (var r = this.tryEntries.length - 1; r >= 0; --r) { var o = this.tryEntries[r]; if (o.tryLoc <= this.prev && n.call(o, "finallyLoc") && this.prev < o.finallyLoc) { var i = o; break; } } i && ("break" === t || "continue" === t) && i.tryLoc <= e && e <= i.finallyLoc && (i = null); var a = i ? i.completion : {}; return a.type = t, a.arg = e, i ? (this.method = "next", this.next = i.finallyLoc, y) : this.complete(a); }, complete: function complete(t, e) { if ("throw" === t.type) throw t.arg; return "break" === t.type || "continue" === t.type ? this.next = t.arg : "return" === t.type ? (this.rval = this.arg = t.arg, this.method = "return", this.next = "end") : "normal" === t.type && e && (this.next = e), y; }, finish: function finish(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.finallyLoc === t) return this.complete(r.completion, r.afterLoc), resetTryEntry(r), y; } }, "catch": function _catch(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.tryLoc === t) { var n = r.completion; if ("throw" === n.type) { var o = n.arg; resetTryEntry(r); } return o; } } throw Error("illegal catch attempt"); }, delegateYield: function delegateYield(e, r, n) { return this.delegate = { iterator: values(e), resultName: r, nextLoc: n }, "next" === this.method && (this.arg = t), y; } }, e; }
-function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; }, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) }), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; defineProperty(this, "_invoke", { value: function value(method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; } function maybeInvokeDelegate(delegate, context) { var methodName = context.method, method = delegate.iterator[methodName]; if (undefined === method) return context.delegate = null, "throw" === methodName && delegate.iterator["return"] && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method) || "return" !== methodName && (context.method = "throw", context.arg = new TypeError("The iterator does not provide a '" + methodName + "' method")), ContinueSentinel; var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) { if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; } return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), defineProperty(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (val) { var object = Object(val), keys = []; for (var key in object) { keys.push(key); } return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) { "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); } }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, "catch": function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
+function _toConsumableArray(arr) { return _arrayWithoutHoles(arr) || _iterableToArray(arr) || _unsupportedIterableToArray(arr) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
-function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
-function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
-function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _iterableToArray(iter) { if (typeof Symbol !== "undefined" && iter[Symbol.iterator] != null || iter["@@iterator"] != null) return Array.from(iter); }
+function _arrayWithoutHoles(arr) { if (Array.isArray(arr)) return _arrayLikeToArray(arr); }
+function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
+function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+function _iterableToArrayLimit(arr, i) { var _i = null == arr ? null : "undefined" != typeof Symbol && arr[Symbol.iterator] || arr["@@iterator"]; if (null != _i) { var _s, _e, _x, _r, _arr = [], _n = !0, _d = !1; try { if (_x = (_i = _i.call(arr)).next, 0 === i) { if (Object(_i) !== _i) return; _n = !1; } else for (; !(_n = (_s = _x.call(_i)).done) && (_arr.push(_s.value), _arr.length !== i); _n = !0) { ; } } catch (err) { _d = !0, _e = err; } finally { try { if (!_n && null != _i["return"] && (_r = _i["return"](), Object(_r) !== _r)) return; } finally { if (_d) throw _e; } } return _arr; } }
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
+
+
 
 
 
@@ -15916,27 +15985,29 @@ function Settings(_ref) {
     var _ref2 = _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
       var _data$data, _yield$axios$get, data;
       return _regeneratorRuntime().wrap(function _callee$(_context) {
-        while (1) switch (_context.prev = _context.next) {
-          case 0:
-            _context.prev = 0;
-            _context.next = 3;
-            return _index__WEBPACK_IMPORTED_MODULE_4__["default"].get("/get_pallets_randl?store_url=".concat(shopOrigin, "&uuid=").concat(id));
-          case 3:
-            _yield$axios$get = _context.sent;
-            data = _yield$axios$get.data;
-            if (data !== null && data !== void 0 && data.data && (_data$data = data.data) !== null && _data$data !== void 0 && _data$data.length && !(data !== null && data !== void 0 && data.error)) {
-              setPalletOptions(function (current) {
-                return [].concat(_toConsumableArray(current), _toConsumableArray(data.data));
-              });
-            }
-            _context.next = 10;
-            break;
-          case 8:
-            _context.prev = 8;
-            _context.t0 = _context["catch"](0);
-          case 10:
-          case "end":
-            return _context.stop();
+        while (1) {
+          switch (_context.prev = _context.next) {
+            case 0:
+              _context.prev = 0;
+              _context.next = 3;
+              return _index__WEBPACK_IMPORTED_MODULE_4__["default"].get("/get_pallets_randl?store_url=".concat(shopOrigin, "&uuid=").concat(id));
+            case 3:
+              _yield$axios$get = _context.sent;
+              data = _yield$axios$get.data;
+              if (data !== null && data !== void 0 && data.data && (_data$data = data.data) !== null && _data$data !== void 0 && _data$data.length && !(data !== null && data !== void 0 && data.error)) {
+                setPalletOptions(function (current) {
+                  return [].concat(_toConsumableArray(current), _toConsumableArray(data.data));
+                });
+              }
+              _context.next = 10;
+              break;
+            case 8:
+              _context.prev = 8;
+              _context.t0 = _context["catch"](0);
+            case 10:
+            case "end":
+              return _context.stop();
+          }
         }
       }, _callee, null, [[0, 8]]);
     }));
@@ -16446,12 +16517,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./../../../components//DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
 /* harmony import */ var _components_CutOffTime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./../../../components//CutOffTime */ "./resources/js/src/components/CutOffTime.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
 
 
 
@@ -16712,12 +16784,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./../../../components//DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
 /* harmony import */ var _components_CutOffTime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./../../../components//CutOffTime */ "./resources/js/src/components/CutOffTime.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
 
 
 
@@ -17046,12 +17119,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./../../../components//DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
 /* harmony import */ var _components_CutOffTime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./../../../components//CutOffTime */ "./resources/js/src/components/CutOffTime.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
 
 
 
@@ -17379,12 +17453,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./../../../components//DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
 /* harmony import */ var _components_CutOffTime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./../../../components//CutOffTime */ "./resources/js/src/components/CutOffTime.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
 
 
 
@@ -17419,22 +17494,24 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _Constants_descriptions__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../Constants/descriptions */ "./resources/js/src/Constants/descriptions.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function _toConsumableArray(arr) { return _arrayWithoutHoles(arr) || _iterableToArray(arr) || _unsupportedIterableToArray(arr) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
-function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _iterableToArray(iter) { if (typeof Symbol !== "undefined" && iter[Symbol.iterator] != null || iter["@@iterator"] != null) return Array.from(iter); }
+function _arrayWithoutHoles(arr) { if (Array.isArray(arr)) return _arrayLikeToArray(arr); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+function _iterableToArrayLimit(arr, i) { var _i = null == arr ? null : "undefined" != typeof Symbol && arr[Symbol.iterator] || arr["@@iterator"]; if (null != _i) { var _s, _e, _x, _r, _arr = [], _n = !0, _d = !1; try { if (_x = (_i = _i.call(arr)).next, 0 === i) { if (Object(_i) !== _i) return; _n = !1; } else for (; !(_n = (_s = _x.call(_i)).done) && (_arr.push(_s.value), _arr.length !== i); _n = !0) { ; } } catch (err) { _d = !0, _e = err; } finally { try { if (!_n && null != _i["return"] && (_r = _i["return"](), Object(_r) !== _r)) return; } finally { if (_d) throw _e; } } return _arr; } }
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
+
+
 
 
 
@@ -17580,6 +17657,639 @@ var ServicesLevel = function ServicesLevel(_ref) {
   });
 };
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (ServicesLevel);
+
+/***/ }),
+
+/***/ "./resources/js/src/components/installed_providers/Trinet/ConnectionSettings.js":
+/*!**************************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/Trinet/ConnectionSettings.js ***!
+  \**************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Modal/Modal.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Banner/Banner.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Thumbnail/Thumbnail.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Form/Form.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Spinner/Spinner.js");
+/* harmony import */ var _PageSkeleton__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../PageSkeleton */ "./resources/js/src/components/PageSkeleton.js");
+/* harmony import */ var _provider_css__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../provider.css */ "./resources/js/src/components/installed_providers/provider.css");
+/* harmony import */ var _Actions_Providers__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./../../../Actions/Providers */ "./resources/js/src/Actions/Providers.js");
+/* harmony import */ var _Actions_Locations__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./../../../Actions/Locations */ "./resources/js/src/Actions/Locations.js");
+/* harmony import */ var _Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./../../../Hooks/useSubmit */ "./resources/js/src/Hooks/useSubmit.js");
+/* harmony import */ var _utils_ModalComponent__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../../utils/ModalComponent */ "./resources/js/src/utils/ModalComponent.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+
+
+
+
+
+
+
+
+
+
+function ConnectionSettinngs() {
+  var _useState = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)({
+      nickname: "",
+      username: "",
+      password: "",
+      account_number: ""
+    }),
+    _useState2 = _slicedToArray(_useState, 2),
+    settingsState = _useState2[0],
+    setSettingsState = _useState2[1];
+  var _useState3 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(),
+    _useState4 = _slicedToArray(_useState3, 2),
+    loaderId = _useState4[0],
+    setLoaderId = _useState4[1];
+  var submitHandler = (0,_Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_6__["default"])();
+  var _useState5 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)({}),
+    _useState6 = _slicedToArray(_useState5, 2),
+    errors = _useState6[0],
+    setErrors = _useState6[1];
+  var dispatch = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useDispatch)();
+  var _useSelector = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useSelector)(function (state) {
+      return state.app;
+    }),
+    connectionSettings = _useSelector.connectionSettings,
+    providerRoute = _useSelector.providerRoute,
+    alertMessageType = _useSelector.alertMessageType;
+  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
+    if (connectionSettings) {
+      setSettingsState(function (prevState) {
+        return _objectSpread(_objectSpread({}, prevState), connectionSettings);
+      });
+    }
+  }, [connectionSettings]);
+  var isFormValid = function isFormValid(testType) {
+    setErrors({});
+    var validationErrors = {};
+    if (!settingsState.nickname && !testType) {
+      validationErrors.nickname = "Nickname is required.";
+    }
+    if (!settingsState.username && testType) {
+      validationErrors.username = "Username is required.";
+    }
+    if (!settingsState.password && testType) {
+      validationErrors.password = "Password is required.";
+    }
+    if (!settingsState.account_number && testType) {
+      validationErrors.account_number = "Account number is required.";
+    }
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return false;
+    }
+    return true;
+  };
+  var handleSubmit = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (testType) {
+    if (isFormValid(testType)) {
+      var _submitHandler = submitHandler(settingsState, testType),
+        settings = _submitHandler.settings,
+        error = _submitHandler.error,
+        message = _submitHandler.message;
+      dispatch((0,_Actions_Providers__WEBPACK_IMPORTED_MODULE_4__.saveProviderConnectionSettings)(settings, providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route));
+    }
+  }, [submitHandler, settingsState, dispatch, providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route]);
+  return connectionSettings ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_utils_ModalComponent__WEBPACK_IMPORTED_MODULE_7__["default"], {
+    title: "Connect Provider",
+    primaryAction: {
+      content: "Save",
+      onAction: function onAction() {
+        setLoaderId("trinet_save");
+        handleSubmit(null);
+      },
+      loading: alertMessageType === "loading" && loaderId === "trinet_save",
+      disabled: alertMessageType === "loading" && loaderId === "trinet_save"
+    },
+    secondaryActions: [{
+      content: "Test Connection",
+      onAction: function onAction() {
+        setLoaderId("trinet_test");
+        handleSubmit(1);
+      },
+      loading: alertMessageType === "loading" && loaderId === "trinet_test",
+      disabled: alertMessageType === "loading" && loaderId === "trinet_test"
+    }],
+    large: true,
+    type: "PROVIDER_MODAL",
+    onClose: function onClose() {
+      return dispatch(toggleModalDisplay(false, ""));
+    },
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.Modal.Section, {
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(react__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.Banner, {
+          status: "info",
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("b", {
+            children: "Note!"
+          }), " You must have a Trinet account to use this application. If you do not have one then", " ", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("a", {
+            href: "http://trinettransportation.wufoo.com/forms/opening-an-account/",
+            target: "_blank",
+            rel: "noreferrer",
+            children: ["register online", " "]
+          }), "for Trinet account."]
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+          className: "row align-items-center mt-3",
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+            className: "logo_margin",
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.Thumbnail, {
+              source: "../../images/trinet.png",
+              alt: "Trinet",
+              size: "large"
+            })
+          })
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.Form, {
+          onSubmit: handleSubmit,
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
+            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
+              value: settingsState.nickname || "",
+              onChange: function onChange(value) {
+                setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                  nickname: value
+                }));
+                if (errors.nickname) {
+                  setErrors(_objectSpread(_objectSpread({}, errors), {}, {
+                    nickname: ""
+                  }));
+                }
+              },
+              label: "Nickname",
+              type: "text",
+              requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
+              error: errors === null || errors === void 0 ? void 0 : errors.nickname
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout.Group, {
+              condensed: true,
+              children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
+                value: settingsState.username || "",
+                onChange: function onChange(value) {
+                  setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                    username: value
+                  }));
+                  if (errors.username) {
+                    setErrors(_objectSpread(_objectSpread({}, errors), {}, {
+                      username: ""
+                    }));
+                  }
+                },
+                label: "Username",
+                type: "text",
+                requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
+                error: errors === null || errors === void 0 ? void 0 : errors.username
+              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
+                value: settingsState.password || "",
+                onChange: function onChange(value) {
+                  setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                    password: value
+                  }));
+                  if (errors.password) {
+                    setErrors(_objectSpread(_objectSpread({}, errors), {}, {
+                      password: ""
+                    }));
+                  }
+                },
+                label: "Password",
+                type: "password",
+                requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
+                error: errors === null || errors === void 0 ? void 0 : errors.password
+              })]
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
+              label: "Account number"
+              // type='number'
+              // min={1}
+              ,
+              value: settingsState.account_number || "",
+              onChange: function onChange(value) {
+                setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                  account_number: value
+                }));
+                if (errors.account_number) {
+                  setErrors(_objectSpread(_objectSpread({}, errors), {}, {
+                    account_number: ""
+                  }));
+                }
+              },
+              requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
+              error: errors === null || errors === void 0 ? void 0 : errors.account_number
+            })]
+          })
+        })]
+      })
+    })
+  }) :
+  /*#__PURE__*/
+  // (
+  //     <PageSkeleton>
+  //         <Loading />
+  //         </PageSkeleton>
+  // );
+  (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+    className: "spinner",
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.Spinner, {})
+  });
+}
+var btnStyles = {
+  display: "flex",
+  justifyContent: "flex-end",
+  alignItems: "center",
+  marginTop: "5px"
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (/*#__PURE__*/(0,react__WEBPACK_IMPORTED_MODULE_0__.memo)(ConnectionSettinngs));
+
+/***/ }),
+
+/***/ "./resources/js/src/components/installed_providers/Trinet/QuoteSettings.js":
+/*!*********************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/Trinet/QuoteSettings.js ***!
+  \*********************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/BlockStack/BlockStack.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/InlineStack/InlineStack.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Layout/Layout.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
+/* harmony import */ var _components_GroundTransit__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./../../../components//GroundTransit */ "./resources/js/src/components/GroundTransit.js");
+/* harmony import */ var _components_HazardousMaterial__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./../../../components//HazardousMaterial */ "./resources/js/src/components/HazardousMaterial.js");
+/* harmony import */ var _Services_Fedex__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Services/Fedex */ "./resources/js/src/components/installed_providers/Trinet/Services/Fedex.js");
+/* harmony import */ var _Services_Purolator__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Services/Purolator */ "./resources/js/src/components/installed_providers/Trinet/Services/Purolator.js");
+/* harmony import */ var _components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./../../../components//DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
+/* harmony import */ var _components_CutOffTime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./../../../components//CutOffTime */ "./resources/js/src/components/CutOffTime.js");
+/* harmony import */ var _utils_helper__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../../utils/helper */ "./resources/js/src/utils/helper.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
+
+
+
+
+
+
+
+
+
+
+
+var initialSettings = {
+    services: {
+      fedex: {},
+      purolator: {}
+    },
+    number_of_transit_days: "",
+    ground_transit_time_restriction: 1,
+    only_quote_ground_hazardous: false,
+    ground_hazardous_material_fee: "",
+    air_hazardous_material_fee: "",
+    handling_fee: ""
+  },
+  services_description =
+  // eslint-disable-next-line
+  "The services selected will display in the cart if they are available for the origin destination addresses, \
+         and if the Fedex Small Package Quotes API has been enabled for the corresponding shipping zone.";
+var QuoteSettings = function QuoteSettings(props) {
+  var state = props.state,
+    setQuoteSettingsState = props.setQuoteSettingsState,
+    handleChange = props.handleChange;
+  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
+    setQuoteSettingsState(function (prevState) {
+      return _objectSpread(_objectSpread({}, initialSettings), prevState);
+    });
+  }, [setQuoteSettingsState]);
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.Fragment, {
+    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.FormLayout, {
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.BlockStack, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("h3", {
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("b", {
+            children: "Carrier Services"
+          })
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("p", {
+          children: services_description
+        })]
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+        style: {
+          marginLeft: "17px"
+        },
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.InlineStack, {
+          align: "space-between",
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_Services_Fedex__WEBPACK_IMPORTED_MODULE_3__["default"], {
+            state: state,
+            setQuoteSettingsState: setQuoteSettingsState
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_Services_Purolator__WEBPACK_IMPORTED_MODULE_4__["default"], {
+            state: state,
+            setQuoteSettingsState: setQuoteSettingsState
+          })]
+        })
+      })]
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_5__["default"], _objectSpread({}, props)), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_CutOffTime__WEBPACK_IMPORTED_MODULE_6__["default"], _objectSpread({}, props)), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_GroundTransit__WEBPACK_IMPORTED_MODULE_1__["default"], {
+      state: state,
+      handleChange: handleChange
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_HazardousMaterial__WEBPACK_IMPORTED_MODULE_2__["default"], {
+      state: state,
+      handleChange: handleChange
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.Layout.AnnotatedSection, {
+      title: "Other settings",
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.FormLayout, {
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.TextField, {
+          label: "Handling fee / markup",
+          helpText: "Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave blank to disable.",
+          type: "text",
+          maxLength: 5,
+          value: state.handling_fee,
+          onChange: function onChange(val) {
+            if ((0,_utils_helper__WEBPACK_IMPORTED_MODULE_7__.percentageValue)(val)) handleChange(val, "handling_fee");
+          }
+        })
+      })
+    })]
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (QuoteSettings);
+
+/***/ }),
+
+/***/ "./resources/js/src/components/installed_providers/Trinet/Services/Fedex.js":
+/*!**********************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/Trinet/Services/Fedex.js ***!
+  \**********************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _Service__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Service */ "./resources/js/src/components/installed_providers/Trinet/Services/Service.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+
+
+var services = [{
+  label: 'FedEx Ground',
+  index: 'FEDEX_GROUND'
+}, {
+  label: 'FedEx Ground Home Delivery',
+  index: 'GROUND_HOME_DELIVERY'
+}, {
+  label: 'FedEx Priority Overnight',
+  index: 'PRIORITY_OVERNIGHT'
+}, {
+  label: 'FedEx Standard Overnight',
+  index: 'STANDARD_OVERNIGHT'
+}, {
+  label: 'FedEx 2 Day AM',
+  index: 'FEDEX_2_DAY_AM'
+}, {
+  label: 'FedEx 2 Day',
+  index: 'FEDEX_2_DAY'
+}, {
+  label: 'FedEx Express Saver',
+  index: 'FEDEX_EXPRESS_SAVER'
+}, {
+  label: 'FedEx International Priority',
+  index: 'INTERNATIONAL_PRIORITY'
+}, {
+  label: 'FedEx International Economy',
+  index: 'INTERNATIONAL_ECONOMY'
+}];
+var Fedex = function Fedex(_ref) {
+  var state = _ref.state,
+    setQuoteSettingsState = _ref.setQuoteSettingsState;
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_Service__WEBPACK_IMPORTED_MODULE_0__["default"], {
+    services: services,
+    service_type: "FedEx",
+    selectAll: "fedex_select_all",
+    state: state,
+    setQuoteSettingsState: setQuoteSettingsState
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Fedex);
+
+/***/ }),
+
+/***/ "./resources/js/src/components/installed_providers/Trinet/Services/Purolator.js":
+/*!**************************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/Trinet/Services/Purolator.js ***!
+  \**************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _Service__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Service */ "./resources/js/src/components/installed_providers/Trinet/Services/Service.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+
+
+var services = [{
+  label: 'Purolator Express 9 AM',
+  index: 'PUR_PurolatorExpress9AM'
+}, {
+  label: 'Purolator Express 10:30 AM',
+  index: 'PUR_PurolatorExpress10:30AM'
+}, {
+  label: 'Purolator Express',
+  index: 'PUR_PurolatorExpress'
+}, {
+  label: 'Purolator Ground',
+  index: 'PUR_Ground'
+}];
+var Purolator = function Purolator(_ref) {
+  var state = _ref.state,
+    setQuoteSettingsState = _ref.setQuoteSettingsState;
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_Service__WEBPACK_IMPORTED_MODULE_0__["default"], {
+    services: services,
+    service_type: "Purolator",
+    selectAll: "purolator_select_all",
+    state: state,
+    setQuoteSettingsState: setQuoteSettingsState
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Purolator);
+
+/***/ }),
+
+/***/ "./resources/js/src/components/installed_providers/Trinet/Services/Service.js":
+/*!************************************************************************************!*\
+  !*** ./resources/js/src/components/installed_providers/Trinet/Services/Service.js ***!
+  \************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/InlineStack/InlineStack.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Checkbox/Checkbox.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/BlockStack/BlockStack.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _createForOfIteratorHelper(o, allowArrayLike) { var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"]; if (!it) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e) { throw _e; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = it.call(o); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e2) { didErr = true; err = _e2; }, f: function f() { try { if (!normalCompletion && it["return"] != null) it["return"](); } finally { if (didErr) throw err; } } }; }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+
+
+
+
+
+var Service = function Service(_ref) {
+  var services = _ref.services,
+    service_type = _ref.service_type,
+    selectAll = _ref.selectAll,
+    state = _ref.state,
+    setQuoteSettingsState = _ref.setQuoteSettingsState;
+  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
+    setQuoteSettingsState(function (prevState) {
+      var servicesInitialState = {},
+        type = service_type.toLowerCase();
+      var _iterator = _createForOfIteratorHelper(services),
+        _step;
+      try {
+        for (_iterator.s(); !(_step = _iterator.n()).done;) {
+          var s = _step.value;
+          servicesInitialState[s.index] = false;
+        }
+      } catch (err) {
+        _iterator.e(err);
+      } finally {
+        _iterator.f();
+      }
+      if (prevState.services) {
+        return _objectSpread(_objectSpread({}, prevState), {}, {
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, servicesInitialState), prevState === null || prevState === void 0 ? void 0 : prevState.services[type])))
+        });
+      }
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        services: _defineProperty({}, type, servicesInitialState)
+      });
+    });
+  }, [service_type, services, setQuoteSettingsState]);
+  var handleStateChange = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (name, val) {
+    var type = service_type.toLowerCase();
+    var allChecks = services.filter(function (srvc) {
+      return srvc.index !== name;
+    }).map(function (s) {
+      var _state$services, _state$services$type;
+      return state === null || state === void 0 ? void 0 : (_state$services = state.services) === null || _state$services === void 0 ? void 0 : (_state$services$type = _state$services[type]) === null || _state$services$type === void 0 ? void 0 : _state$services$type[s.index];
+    }).every(function (s) {
+      return s;
+    });
+    allChecks && val ? setQuoteSettingsState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, true));
+    }) : setQuoteSettingsState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, false));
+    });
+    setQuoteSettingsState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, {
+        services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services[type]), {}, _defineProperty({}, name, val))))
+      });
+    });
+  }, [selectAll, service_type, services, setQuoteSettingsState, state]);
+  var servicesMarkup = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function () {
+    return services.map(function (_ref2) {
+      var _state$services2, _state$services2$serv;
+      var label = _ref2.label,
+        index = _ref2.index;
+      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_2__.InlineStack, {
+        gap: "400",
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_2__.InlineStack, {
+          children: label
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_2__.InlineStack, {
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.Checkbox, {
+            checked: (state === null || state === void 0 ? void 0 : (_state$services2 = state.services) === null || _state$services2 === void 0 ? void 0 : (_state$services2$serv = _state$services2[service_type.toLowerCase()]) === null || _state$services2$serv === void 0 ? void 0 : _state$services2$serv[index]) || false,
+            onChange: function onChange(checked) {
+              return handleStateChange(index, checked);
+            }
+          })
+        })]
+      }, label);
+    });
+  }, [handleStateChange, service_type, services, state.services]);
+  var selectAllServices = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (checked) {
+    setQuoteSettingsState(function (prevState) {
+      return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, checked));
+    });
+    services.map(function (service) {
+      return setQuoteSettingsState(function (prevState) {
+        return _objectSpread(_objectSpread({}, prevState), {}, {
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, service_type.toLowerCase(), _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services[service_type.toLowerCase()]), {}, _defineProperty({}, service.index, checked))))
+        });
+      });
+    });
+  }, [selectAll, service_type, services, setQuoteSettingsState]);
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.Fragment, {
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.BlockStack, {
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_2__.InlineStack, {
+        align: "center",
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)("p", {
+          children: [service_type, " services"]
+        })
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_2__.InlineStack, {
+        gap: "400",
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_2__.InlineStack, {
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("label", {
+            className: "Polaris-Label__Text",
+            children: "Select all"
+          })
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.Checkbox, {
+          checked: state[selectAll],
+          onChange: function onChange(checked) {
+            selectAllServices(checked);
+          }
+        })]
+      }), servicesMarkup()]
+    })
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Service);
 
 /***/ }),
 
@@ -17902,12 +18612,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _utils_helper__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../../utils/helper */ "./resources/js/src/utils/helper.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 var _markups;
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
+
 
 
 
@@ -17920,7 +18632,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
 
 var prefix = "trinet_";
-var markups = (_markups = {}, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_markups, prefix + "FEDEX_GROUND_mark", ""), prefix + "GROUND_HOME_DELIVERY_mark", ""), prefix + "FIRST_OVERNIGHT_mark", ""), prefix + "PRIORITY_OVERNIGHT_mark", ""), prefix + "STANDARD_OVERNIGHT_mark", ""), prefix + "FEDEX_2_DAY_AM_mark", ""), prefix + "FEDEX_2_DAY_mark", ""), prefix + "FEDEX_EXPRESS_SAVER_mark", ""), prefix + "INTERNATIONAL_PRIORITY_mark", ""), prefix + "INTERNATIONAL_ECONOMY_mark", ""), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_markups, prefix + "PUR_PurolatorExpress9AM_mark", ""), prefix + "PUR_PurolatorExpress10:30AM_mark", ""), prefix + "PUR_PurolatorExpress_mark", ""), prefix + "PUR_Ground_mark", ""));
+var markups = (_markups = {}, _defineProperty(_markups, prefix + "FEDEX_GROUND_mark", ""), _defineProperty(_markups, prefix + "GROUND_HOME_DELIVERY_mark", ""), _defineProperty(_markups, prefix + "FIRST_OVERNIGHT_mark", ""), _defineProperty(_markups, prefix + "PRIORITY_OVERNIGHT_mark", ""), _defineProperty(_markups, prefix + "STANDARD_OVERNIGHT_mark", ""), _defineProperty(_markups, prefix + "FEDEX_2_DAY_AM_mark", ""), _defineProperty(_markups, prefix + "FEDEX_2_DAY_mark", ""), _defineProperty(_markups, prefix + "FEDEX_EXPRESS_SAVER_mark", ""), _defineProperty(_markups, prefix + "INTERNATIONAL_PRIORITY_mark", ""), _defineProperty(_markups, prefix + "INTERNATIONAL_ECONOMY_mark", ""), _defineProperty(_markups, prefix + "PUR_PurolatorExpress9AM_mark", ""), _defineProperty(_markups, prefix + "PUR_PurolatorExpress10:30AM_mark", ""), _defineProperty(_markups, prefix + "PUR_PurolatorExpress_mark", ""), _defineProperty(_markups, prefix + "PUR_Ground_mark", ""), _markups);
 var initialSettings = {
     services: {
       fedex: {},
@@ -18142,15 +18854,17 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/BlockStack/BlockStack.js");
 /* harmony import */ var _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../QuoteSettings */ "./resources/js/src/components/installed_providers/TrinetGQL/QuoteSettings.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _createForOfIteratorHelper(o, allowArrayLike) { var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"]; if (!it) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e) { throw _e; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = it.call(o); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e2) { didErr = true; err = _e2; }, f: function f() { try { if (!normalCompletion && it["return"] != null) it["return"](); } finally { if (didErr) throw err; } } }; }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+
+
 
 
 
@@ -18184,7 +18898,7 @@ var Service = function Service(_ref) {
       if (prevState.services) {
         var _prevState$services;
         return _objectSpread(_objectSpread({}, prevState), {}, {
-          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, servicesInitialState), prevState === null || prevState === void 0 || (_prevState$services = prevState.services) === null || _prevState$services === void 0 ? void 0 : _prevState$services[type]))),
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, servicesInitialState), prevState === null || prevState === void 0 ? void 0 : (_prevState$services = prevState.services) === null || _prevState$services === void 0 ? void 0 : _prevState$services[type]))),
           markups: _objectSpread(_objectSpread({}, _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.markups), prevState === null || prevState === void 0 ? void 0 : prevState.markups)
         });
       }
@@ -18242,7 +18956,7 @@ var Service = function Service(_ref) {
             }
           })
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_5__.Checkbox, {
-          checked: state.services && (state === null || state === void 0 || (_state$services = state.services) === null || _state$services === void 0 ? void 0 : _state$services[service_type.toLowerCase()][index]) || false,
+          checked: state.services && (state === null || state === void 0 ? void 0 : (_state$services = state.services) === null || _state$services === void 0 ? void 0 : _state$services[service_type.toLowerCase()][index]) || false,
           onChange: function onChange(checked) {
             return handleStateChange(index, checked, false);
           }
@@ -18258,7 +18972,7 @@ var Service = function Service(_ref) {
       return setQuoteSettingsState(function (prevState) {
         var _prevState$services2;
         return _objectSpread(_objectSpread({}, prevState), {}, {
-          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, service_type.toLowerCase(), _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 || (_prevState$services2 = prevState.services) === null || _prevState$services2 === void 0 ? void 0 : _prevState$services2[service_type.toLowerCase()]), {}, _defineProperty({}, service.index, checked))))
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, service_type.toLowerCase(), _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : (_prevState$services2 = prevState.services) === null || _prevState$services2 === void 0 ? void 0 : _prevState$services2[service_type.toLowerCase()]), {}, _defineProperty({}, service.index, checked))))
         });
       });
     });
@@ -18277,635 +18991,6 @@ var Service = function Service(_ref) {
             children: selectAllText
           })
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_5__.Checkbox, {
-          checked: state[selectAll],
-          onChange: function onChange(checked) {
-            selectAllServices(checked);
-          }
-        })]
-      }), servicesMarkup()]
-    })
-  });
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Service);
-
-/***/ }),
-
-/***/ "./resources/js/src/components/installed_providers/Trinet/ConnectionSettings.js":
-/*!**************************************************************************************!*\
-  !*** ./resources/js/src/components/installed_providers/Trinet/ConnectionSettings.js ***!
-  \**************************************************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Modal/Modal.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Banner/Banner.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Thumbnail/Thumbnail.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Form/Form.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Spinner/Spinner.js");
-/* harmony import */ var _PageSkeleton__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../PageSkeleton */ "./resources/js/src/components/PageSkeleton.js");
-/* harmony import */ var _provider_css__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../provider.css */ "./resources/js/src/components/installed_providers/provider.css");
-/* harmony import */ var _Actions_Providers__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./../../../Actions/Providers */ "./resources/js/src/Actions/Providers.js");
-/* harmony import */ var _Actions_Locations__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./../../../Actions/Locations */ "./resources/js/src/Actions/Locations.js");
-/* harmony import */ var _Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./../../../Hooks/useSubmit */ "./resources/js/src/Hooks/useSubmit.js");
-/* harmony import */ var _utils_ModalComponent__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../../utils/ModalComponent */ "./resources/js/src/utils/ModalComponent.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
-function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
-
-
-
-
-
-
-
-
-
-
-function ConnectionSettinngs() {
-  var _useState = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)({
-      nickname: "",
-      username: "",
-      password: "",
-      account_number: ""
-    }),
-    _useState2 = _slicedToArray(_useState, 2),
-    settingsState = _useState2[0],
-    setSettingsState = _useState2[1];
-  var _useState3 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(),
-    _useState4 = _slicedToArray(_useState3, 2),
-    loaderId = _useState4[0],
-    setLoaderId = _useState4[1];
-  var submitHandler = (0,_Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_6__["default"])();
-  var _useState5 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)({}),
-    _useState6 = _slicedToArray(_useState5, 2),
-    errors = _useState6[0],
-    setErrors = _useState6[1];
-  var dispatch = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useDispatch)();
-  var _useSelector = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useSelector)(function (state) {
-      return state.app;
-    }),
-    connectionSettings = _useSelector.connectionSettings,
-    providerRoute = _useSelector.providerRoute,
-    alertMessageType = _useSelector.alertMessageType;
-  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
-    if (connectionSettings) {
-      setSettingsState(function (prevState) {
-        return _objectSpread(_objectSpread({}, prevState), connectionSettings);
-      });
-    }
-  }, [connectionSettings]);
-  var isFormValid = function isFormValid(testType) {
-    setErrors({});
-    var validationErrors = {};
-    if (!settingsState.nickname && !testType) {
-      validationErrors.nickname = "Nickname is required.";
-    }
-    if (!settingsState.username && testType) {
-      validationErrors.username = "Username is required.";
-    }
-    if (!settingsState.password && testType) {
-      validationErrors.password = "Password is required.";
-    }
-    if (!settingsState.account_number && testType) {
-      validationErrors.account_number = "Account number is required.";
-    }
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
-      return false;
-    }
-    return true;
-  };
-  var handleSubmit = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (testType) {
-    if (isFormValid(testType)) {
-      var _submitHandler = submitHandler(settingsState, testType),
-        settings = _submitHandler.settings,
-        error = _submitHandler.error,
-        message = _submitHandler.message;
-      dispatch((0,_Actions_Providers__WEBPACK_IMPORTED_MODULE_4__.saveProviderConnectionSettings)(settings, providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route));
-    }
-  }, [submitHandler, settingsState, dispatch, providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route]);
-  return connectionSettings ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_utils_ModalComponent__WEBPACK_IMPORTED_MODULE_7__["default"], {
-    title: "Connect Provider",
-    primaryAction: {
-      content: "Save",
-      onAction: function onAction() {
-        setLoaderId("trinet_save");
-        handleSubmit(null);
-      },
-      loading: alertMessageType === "loading" && loaderId === "trinet_save",
-      disabled: alertMessageType === "loading" && loaderId === "trinet_save"
-    },
-    secondaryActions: [{
-      content: "Test Connection",
-      onAction: function onAction() {
-        setLoaderId("trinet_test");
-        handleSubmit(1);
-      },
-      loading: alertMessageType === "loading" && loaderId === "trinet_test",
-      disabled: alertMessageType === "loading" && loaderId === "trinet_test"
-    }],
-    large: true,
-    type: "PROVIDER_MODAL",
-    onClose: function onClose() {
-      return dispatch(toggleModalDisplay(false, ""));
-    },
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.Modal.Section, {
-      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(react__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.Banner, {
-          status: "info",
-          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("b", {
-            children: "Note!"
-          }), " You must have a Trinet account to use this application. If you do not have one then", " ", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("a", {
-            href: "http://trinettransportation.wufoo.com/forms/opening-an-account/",
-            target: "_blank",
-            rel: "noreferrer",
-            children: ["register online", " "]
-          }), "for Trinet account."]
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
-          className: "row align-items-center mt-3",
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
-            className: "logo_margin",
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.Thumbnail, {
-              source: "../../images/trinet.png",
-              alt: "Trinet",
-              size: "large"
-            })
-          })
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.Form, {
-          onSubmit: handleSubmit,
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
-            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname || "",
-              onChange: function onChange(value) {
-                setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
-                  nickname: value
-                }));
-                if (errors.nickname) {
-                  setErrors(_objectSpread(_objectSpread({}, errors), {}, {
-                    nickname: ""
-                  }));
-                }
-              },
-              label: "Nickname",
-              type: "text",
-              requiredIndicator: true,
-              maxLength: 50,
-              showCharacterCount: true,
-              error: errors === null || errors === void 0 ? void 0 : errors.nickname
-            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout.Group, {
-              condensed: true,
-              children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-                value: settingsState.username || "",
-                onChange: function onChange(value) {
-                  setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
-                    username: value
-                  }));
-                  if (errors.username) {
-                    setErrors(_objectSpread(_objectSpread({}, errors), {}, {
-                      username: ""
-                    }));
-                  }
-                },
-                label: "Username",
-                type: "text",
-                requiredIndicator: true,
-                maxLength: 100,
-                showCharacterCount: true,
-                error: errors === null || errors === void 0 ? void 0 : errors.username
-              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-                value: settingsState.password || "",
-                onChange: function onChange(value) {
-                  setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
-                    password: value
-                  }));
-                  if (errors.password) {
-                    setErrors(_objectSpread(_objectSpread({}, errors), {}, {
-                      password: ""
-                    }));
-                  }
-                },
-                label: "Password",
-                type: "password",
-                requiredIndicator: true,
-                maxLength: 100,
-                showCharacterCount: true,
-                error: errors === null || errors === void 0 ? void 0 : errors.password
-              })]
-            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              label: "Account number"
-              // type='number'
-              // min={1}
-              ,
-              value: settingsState.account_number || "",
-              onChange: function onChange(value) {
-                setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
-                  account_number: value
-                }));
-                if (errors.account_number) {
-                  setErrors(_objectSpread(_objectSpread({}, errors), {}, {
-                    account_number: ""
-                  }));
-                }
-              },
-              requiredIndicator: true,
-              maxLength: 100,
-              showCharacterCount: true,
-              error: errors === null || errors === void 0 ? void 0 : errors.account_number
-            })]
-          })
-        })]
-      })
-    })
-  }) :
-  /*#__PURE__*/
-  // (
-  //     <PageSkeleton>
-  //         <Loading />
-  //         </PageSkeleton>
-  // );
-  (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
-    className: "spinner",
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.Spinner, {})
-  });
-}
-var btnStyles = {
-  display: "flex",
-  justifyContent: "flex-end",
-  alignItems: "center",
-  marginTop: "5px"
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (/*#__PURE__*/(0,react__WEBPACK_IMPORTED_MODULE_0__.memo)(ConnectionSettinngs));
-
-/***/ }),
-
-/***/ "./resources/js/src/components/installed_providers/Trinet/QuoteSettings.js":
-/*!*********************************************************************************!*\
-  !*** ./resources/js/src/components/installed_providers/Trinet/QuoteSettings.js ***!
-  \*********************************************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/BlockStack/BlockStack.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/InlineStack/InlineStack.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Layout/Layout.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
-/* harmony import */ var _components_GroundTransit__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./../../../components//GroundTransit */ "./resources/js/src/components/GroundTransit.js");
-/* harmony import */ var _components_HazardousMaterial__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./../../../components//HazardousMaterial */ "./resources/js/src/components/HazardousMaterial.js");
-/* harmony import */ var _Services_Fedex__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Services/Fedex */ "./resources/js/src/components/installed_providers/Trinet/Services/Fedex.js");
-/* harmony import */ var _Services_Purolator__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Services/Purolator */ "./resources/js/src/components/installed_providers/Trinet/Services/Purolator.js");
-/* harmony import */ var _components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./../../../components//DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
-/* harmony import */ var _components_CutOffTime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./../../../components//CutOffTime */ "./resources/js/src/components/CutOffTime.js");
-/* harmony import */ var _utils_helper__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../../utils/helper */ "./resources/js/src/utils/helper.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-
-
-
-
-
-
-
-
-
-
-var initialSettings = {
-    services: {
-      fedex: {},
-      purolator: {}
-    },
-    number_of_transit_days: "",
-    ground_transit_time_restriction: 1,
-    only_quote_ground_hazardous: false,
-    ground_hazardous_material_fee: "",
-    air_hazardous_material_fee: "",
-    handling_fee: ""
-  },
-  services_description =
-  // eslint-disable-next-line
-  "The services selected will display in the cart if they are available for the origin destination addresses, \
-         and if the Fedex Small Package Quotes API has been enabled for the corresponding shipping zone.";
-var QuoteSettings = function QuoteSettings(props) {
-  var state = props.state,
-    setQuoteSettingsState = props.setQuoteSettingsState,
-    handleChange = props.handleChange;
-  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
-    setQuoteSettingsState(function (prevState) {
-      return _objectSpread(_objectSpread({}, initialSettings), prevState);
-    });
-  }, [setQuoteSettingsState]);
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.Fragment, {
-    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.FormLayout, {
-      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.BlockStack, {
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("h3", {
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("b", {
-            children: "Carrier Services"
-          })
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("p", {
-          children: services_description
-        })]
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
-        style: {
-          marginLeft: "17px"
-        },
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.InlineStack, {
-          align: "space-between",
-          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_Services_Fedex__WEBPACK_IMPORTED_MODULE_3__["default"], {
-            state: state,
-            setQuoteSettingsState: setQuoteSettingsState
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_Services_Purolator__WEBPACK_IMPORTED_MODULE_4__["default"], {
-            state: state,
-            setQuoteSettingsState: setQuoteSettingsState
-          })]
-        })
-      })]
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_5__["default"], _objectSpread({}, props)), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_CutOffTime__WEBPACK_IMPORTED_MODULE_6__["default"], _objectSpread({}, props)), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_GroundTransit__WEBPACK_IMPORTED_MODULE_1__["default"], {
-      state: state,
-      handleChange: handleChange
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_HazardousMaterial__WEBPACK_IMPORTED_MODULE_2__["default"], {
-      state: state,
-      handleChange: handleChange
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.Layout.AnnotatedSection, {
-      title: "Other settings",
-      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.FormLayout, {
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.TextField, {
-          label: "Handling fee / markup",
-          helpText: "Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave blank to disable.",
-          type: "text",
-          maxLength: 5,
-          value: state.handling_fee,
-          onChange: function onChange(val) {
-            if ((0,_utils_helper__WEBPACK_IMPORTED_MODULE_7__.percentageValue)(val)) handleChange(val, "handling_fee");
-          }
-        })
-      })
-    })]
-  });
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (QuoteSettings);
-
-/***/ }),
-
-/***/ "./resources/js/src/components/installed_providers/Trinet/Services/Fedex.js":
-/*!**********************************************************************************!*\
-  !*** ./resources/js/src/components/installed_providers/Trinet/Services/Fedex.js ***!
-  \**********************************************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _Service__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Service */ "./resources/js/src/components/installed_providers/Trinet/Services/Service.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-
-
-var services = [{
-  label: 'FedEx Ground',
-  index: 'FEDEX_GROUND'
-}, {
-  label: 'FedEx Ground Home Delivery',
-  index: 'GROUND_HOME_DELIVERY'
-}, {
-  label: 'FedEx Priority Overnight',
-  index: 'PRIORITY_OVERNIGHT'
-}, {
-  label: 'FedEx Standard Overnight',
-  index: 'STANDARD_OVERNIGHT'
-}, {
-  label: 'FedEx 2 Day AM',
-  index: 'FEDEX_2_DAY_AM'
-}, {
-  label: 'FedEx 2 Day',
-  index: 'FEDEX_2_DAY'
-}, {
-  label: 'FedEx Express Saver',
-  index: 'FEDEX_EXPRESS_SAVER'
-}, {
-  label: 'FedEx International Priority',
-  index: 'INTERNATIONAL_PRIORITY'
-}, {
-  label: 'FedEx International Economy',
-  index: 'INTERNATIONAL_ECONOMY'
-}];
-var Fedex = function Fedex(_ref) {
-  var state = _ref.state,
-    setQuoteSettingsState = _ref.setQuoteSettingsState;
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_Service__WEBPACK_IMPORTED_MODULE_0__["default"], {
-    services: services,
-    service_type: "FedEx",
-    selectAll: "fedex_select_all",
-    state: state,
-    setQuoteSettingsState: setQuoteSettingsState
-  });
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Fedex);
-
-/***/ }),
-
-/***/ "./resources/js/src/components/installed_providers/Trinet/Services/Purolator.js":
-/*!**************************************************************************************!*\
-  !*** ./resources/js/src/components/installed_providers/Trinet/Services/Purolator.js ***!
-  \**************************************************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _Service__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Service */ "./resources/js/src/components/installed_providers/Trinet/Services/Service.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-
-
-var services = [{
-  label: 'Purolator Express 9 AM',
-  index: 'PUR_PurolatorExpress9AM'
-}, {
-  label: 'Purolator Express 10:30 AM',
-  index: 'PUR_PurolatorExpress10:30AM'
-}, {
-  label: 'Purolator Express',
-  index: 'PUR_PurolatorExpress'
-}, {
-  label: 'Purolator Ground',
-  index: 'PUR_Ground'
-}];
-var Purolator = function Purolator(_ref) {
-  var state = _ref.state,
-    setQuoteSettingsState = _ref.setQuoteSettingsState;
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_Service__WEBPACK_IMPORTED_MODULE_0__["default"], {
-    services: services,
-    service_type: "Purolator",
-    selectAll: "purolator_select_all",
-    state: state,
-    setQuoteSettingsState: setQuoteSettingsState
-  });
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Purolator);
-
-/***/ }),
-
-/***/ "./resources/js/src/components/installed_providers/Trinet/Services/Service.js":
-/*!************************************************************************************!*\
-  !*** ./resources/js/src/components/installed_providers/Trinet/Services/Service.js ***!
-  \************************************************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/InlineStack/InlineStack.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Checkbox/Checkbox.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/BlockStack/BlockStack.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-
-
-
-var Service = function Service(_ref) {
-  var services = _ref.services,
-    service_type = _ref.service_type,
-    selectAll = _ref.selectAll,
-    state = _ref.state,
-    setQuoteSettingsState = _ref.setQuoteSettingsState;
-  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(function () {
-    setQuoteSettingsState(function (prevState) {
-      var servicesInitialState = {},
-        type = service_type.toLowerCase();
-      var _iterator = _createForOfIteratorHelper(services),
-        _step;
-      try {
-        for (_iterator.s(); !(_step = _iterator.n()).done;) {
-          var s = _step.value;
-          servicesInitialState[s.index] = false;
-        }
-      } catch (err) {
-        _iterator.e(err);
-      } finally {
-        _iterator.f();
-      }
-      if (prevState.services) {
-        return _objectSpread(_objectSpread({}, prevState), {}, {
-          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, servicesInitialState), prevState === null || prevState === void 0 ? void 0 : prevState.services[type])))
-        });
-      }
-      return _objectSpread(_objectSpread({}, prevState), {}, {
-        services: _defineProperty({}, type, servicesInitialState)
-      });
-    });
-  }, [service_type, services, setQuoteSettingsState]);
-  var handleStateChange = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (name, val) {
-    var type = service_type.toLowerCase();
-    var allChecks = services.filter(function (srvc) {
-      return srvc.index !== name;
-    }).map(function (s) {
-      var _state$services;
-      return state === null || state === void 0 || (_state$services = state.services) === null || _state$services === void 0 || (_state$services = _state$services[type]) === null || _state$services === void 0 ? void 0 : _state$services[s.index];
-    }).every(function (s) {
-      return s;
-    });
-    allChecks && val ? setQuoteSettingsState(function (prevState) {
-      return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, true));
-    }) : setQuoteSettingsState(function (prevState) {
-      return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, false));
-    });
-    setQuoteSettingsState(function (prevState) {
-      return _objectSpread(_objectSpread({}, prevState), {}, {
-        services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services[type]), {}, _defineProperty({}, name, val))))
-      });
-    });
-  }, [selectAll, service_type, services, setQuoteSettingsState, state]);
-  var servicesMarkup = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function () {
-    return services.map(function (_ref2) {
-      var _state$services2;
-      var label = _ref2.label,
-        index = _ref2.index;
-      return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_2__.InlineStack, {
-        gap: "400",
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_2__.InlineStack, {
-          children: label
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_2__.InlineStack, {
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.Checkbox, {
-            checked: (state === null || state === void 0 || (_state$services2 = state.services) === null || _state$services2 === void 0 || (_state$services2 = _state$services2[service_type.toLowerCase()]) === null || _state$services2 === void 0 ? void 0 : _state$services2[index]) || false,
-            onChange: function onChange(checked) {
-              return handleStateChange(index, checked);
-            }
-          })
-        })]
-      }, label);
-    });
-  }, [handleStateChange, service_type, services, state.services]);
-  var selectAllServices = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (checked) {
-    setQuoteSettingsState(function (prevState) {
-      return _objectSpread(_objectSpread({}, prevState), {}, _defineProperty({}, selectAll, checked));
-    });
-    services.map(function (service) {
-      return setQuoteSettingsState(function (prevState) {
-        return _objectSpread(_objectSpread({}, prevState), {}, {
-          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, service_type.toLowerCase(), _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services[service_type.toLowerCase()]), {}, _defineProperty({}, service.index, checked))))
-        });
-      });
-    });
-  }, [selectAll, service_type, services, setQuoteSettingsState]);
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.Fragment, {
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.BlockStack, {
-      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_2__.InlineStack, {
-        align: "center",
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)("p", {
-          children: [service_type, " services"]
-        })
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_2__.InlineStack, {
-        gap: "400",
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_2__.InlineStack, {
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("label", {
-            className: "Polaris-Label__Text",
-            children: "Select all"
-          })
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.Checkbox, {
           checked: state[selectAll],
           onChange: function onChange(checked) {
             selectAllServices(checked);
@@ -19013,7 +19098,7 @@ function ConnectionSettinngs() {
       validationErrors.carrier_id = "Carrier id is required.";
     }
     if (!settingsState.shipengine_api_key && testType) {
-      validationErrors.shipengine_api_key = "Ship engine key is required.";
+      validationErrors.shipengine_api_key = "Ship engine api key is required.";
     }
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -19094,6 +19179,7 @@ function ConnectionSettinngs() {
               label: "Nickname",
               type: "text",
               maxLength: 50,
+              showCharacterCount: true,
               requiredIndicator: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
@@ -19181,18 +19267,20 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _utils_helper__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../../utils/helper */ "./resources/js/src/utils/helper.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 var _markups;
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+function _iterableToArrayLimit(arr, i) { var _i = null == arr ? null : "undefined" != typeof Symbol && arr[Symbol.iterator] || arr["@@iterator"]; if (null != _i) { var _s, _e, _x, _r, _arr = [], _n = !0, _d = !1; try { if (_x = (_i = _i.call(arr)).next, 0 === i) { if (Object(_i) !== _i) return; _n = !1; } else for (; !(_n = (_s = _x.call(_i)).done) && (_arr.push(_s.value), _arr.length !== i); _n = !0) { ; } } catch (err) { _d = !0, _e = err; } finally { try { if (!_n && null != _i["return"] && (_r = _i["return"](), Object(_r) !== _r)) return; } finally { if (_d) throw _e; } } return _arr; } }
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
+
 
 
 
@@ -19204,7 +19292,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
 
 var prefix = "shopify_shipeng_ups_";
-var markups = (_markups = {}, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_markups, prefix + "ground_mark", ""), prefix + "2nd_day_air_mark", ""), prefix + "next_day_air_saver_mark", ""), prefix + "next_day_air_mark", ""), prefix + "standard_mark", ""), prefix + "next_day_air_early_am_mark", ""), prefix + "2nd_day_air_am_mark", ""), prefix + "3_day_select_mark", ""), prefix + "worldwide_express_mark", ""), prefix + "worldwide_expedited_mark", ""), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_markups, prefix + "worldwide_saver_mark", ""), prefix + "worldwide_express_plus_mark", ""), prefix + "standard_international_mark", ""), prefix + "ground_international_mark", ""), prefix + "worldwide_express_plus_mark", ""));
+var markups = (_markups = {}, _defineProperty(_markups, prefix + "ground_mark", ""), _defineProperty(_markups, prefix + "2nd_day_air_mark", ""), _defineProperty(_markups, prefix + "next_day_air_saver_mark", ""), _defineProperty(_markups, prefix + "next_day_air_mark", ""), _defineProperty(_markups, prefix + "standard_mark", ""), _defineProperty(_markups, prefix + "next_day_air_early_am_mark", ""), _defineProperty(_markups, prefix + "2nd_day_air_am_mark", ""), _defineProperty(_markups, prefix + "3_day_select_mark", ""), _defineProperty(_markups, prefix + "worldwide_express_mark", ""), _defineProperty(_markups, prefix + "worldwide_expedited_mark", ""), _defineProperty(_markups, prefix + "worldwide_saver_mark", ""), _defineProperty(_markups, prefix + "worldwide_express_plus_mark", ""), _defineProperty(_markups, prefix + "standard_international_mark", ""), _defineProperty(_markups, prefix + "ground_international_mark", ""), _defineProperty(_markups, prefix + "worldwide_express_plus_mark", ""), _markups);
 var initialSettings = {
   services: {
     domestic: {},
@@ -19443,15 +19531,17 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/BlockStack/BlockStack.js");
 /* harmony import */ var _components_installed_providers_UpsSmall_QuoteSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../components/installed_providers/UpsSmall/QuoteSettings */ "./resources/js/src/components/installed_providers/UpsSmall/QuoteSettings.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _createForOfIteratorHelper(o, allowArrayLike) { var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"]; if (!it) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e) { throw _e; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = it.call(o); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e2) { didErr = true; err = _e2; }, f: function f() { try { if (!normalCompletion && it["return"] != null) it["return"](); } finally { if (didErr) throw err; } } }; }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+
+
 
 
 
@@ -19485,7 +19575,7 @@ var Service = function Service(_ref) {
       if (prevState.services) {
         var _prevState$services;
         return _objectSpread(_objectSpread({}, prevState), {}, {
-          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, servicesInitialState), prevState === null || prevState === void 0 || (_prevState$services = prevState.services) === null || _prevState$services === void 0 ? void 0 : _prevState$services[type]))),
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, servicesInitialState), prevState === null || prevState === void 0 ? void 0 : (_prevState$services = prevState.services) === null || _prevState$services === void 0 ? void 0 : _prevState$services[type]))),
           markups: _objectSpread(_objectSpread({}, _components_installed_providers_UpsSmall_QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.markups), prevState === null || prevState === void 0 ? void 0 : prevState.markups)
         });
       }
@@ -19543,7 +19633,7 @@ var Service = function Service(_ref) {
             }
           })
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_5__.Checkbox, {
-          checked: state.services && (state === null || state === void 0 || (_state$services = state.services) === null || _state$services === void 0 ? void 0 : _state$services[service_type.toLowerCase()][index]) || false,
+          checked: state.services && (state === null || state === void 0 ? void 0 : (_state$services = state.services) === null || _state$services === void 0 ? void 0 : _state$services[service_type.toLowerCase()][index]) || false,
           onChange: function onChange(checked) {
             return handleStateChange(index, checked, false);
           }
@@ -19559,7 +19649,7 @@ var Service = function Service(_ref) {
       return setQuoteSettingsState(function (prevState) {
         var _prevState$services2;
         return _objectSpread(_objectSpread({}, prevState), {}, {
-          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, service_type.toLowerCase(), _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 || (_prevState$services2 = prevState.services) === null || _prevState$services2 === void 0 ? void 0 : _prevState$services2[service_type.toLowerCase()]), {}, _defineProperty({}, service.index, checked))))
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, service_type.toLowerCase(), _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : (_prevState$services2 = prevState.services) === null || _prevState$services2 === void 0 ? void 0 : _prevState$services2[service_type.toLowerCase()]), {}, _defineProperty({}, service.index, checked))))
         });
       });
     });
@@ -19801,18 +19891,20 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Services_InternationalServices__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Services/InternationalServices */ "./resources/js/src/components/installed_providers/USPS/Services/InternationalServices.js");
 /* harmony import */ var _utils_helper__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../utils/helper */ "./resources/js/src/utils/helper.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+function _iterableToArrayLimit(arr, i) { var _i = null == arr ? null : "undefined" != typeof Symbol && arr[Symbol.iterator] || arr["@@iterator"]; if (null != _i) { var _s, _e, _x, _r, _arr = [], _n = !0, _d = !1; try { if (_x = (_i = _i.call(arr)).next, 0 === i) { if (Object(_i) !== _i) return; _n = !1; } else for (; !(_n = (_s = _x.call(_i)).done) && (_arr.push(_s.value), _arr.length !== i); _n = !0) { ; } } catch (err) { _d = !0, _e = err; } finally { try { if (!_n && null != _i["return"] && (_r = _i["return"](), Object(_r) !== _r)) return; } finally { if (_d) throw _e; } } return _arr; } }
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
+
+
 
 
 
@@ -20051,15 +20143,17 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/BlockStack/BlockStack.js");
 /* harmony import */ var _QuoteSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../QuoteSettings */ "./resources/js/src/components/installed_providers/USPS/QuoteSettings.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _createForOfIteratorHelper(o, allowArrayLike) { var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"]; if (!it) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e) { throw _e; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = it.call(o); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e2) { didErr = true; err = _e2; }, f: function f() { try { if (!normalCompletion && it["return"] != null) it["return"](); } finally { if (didErr) throw err; } } }; }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+
+
 
 
 
@@ -20291,16 +20385,10 @@ function ConnectionSettinngs() {
       validationErrors.nickname = "Nickname is required.";
     }
     if (!settingsState.client_id && testType) {
-      validationErrors.client_id = "Client id is required.";
+      validationErrors.client_id = "Client ID is required.";
     }
     if (!settingsState.uniship_client_secret && testType) {
       validationErrors.uniship_client_secret = "Client secret is required.";
-    }
-    if (!settingsState.uniship_username && testType) {
-      validationErrors.uniship_username = "ID is required.";
-    }
-    if (!settingsState.uniship_password && testType) {
-      validationErrors.uniship_password = "ID is required.";
     }
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -20429,7 +20517,7 @@ function ConnectionSettinngs() {
               },
               label: "Client secret",
               requiredIndicator: true,
-              maxLength: 256,
+              maxLength: 100,
               showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.uniship_client_secret
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
@@ -20512,12 +20600,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _InsideDelivery__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../InsideDelivery */ "./resources/js/src/components/InsideDelivery.js");
 /* harmony import */ var _LimitedAccess__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../LimitedAccess */ "./resources/js/src/components/LimitedAccess.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
 
 
 
@@ -20548,22 +20637,19 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Modal/Modal.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Banner/Banner.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Thumbnail/Thumbnail.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Form/Form.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Select/Select.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Spinner/Spinner.js");
-/* harmony import */ var _PageSkeleton__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../PageSkeleton */ "./resources/js/src/components/PageSkeleton.js");
-/* harmony import */ var _provider_css__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../provider.css */ "./resources/js/src/components/installed_providers/provider.css");
-/* harmony import */ var _Actions_Providers__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../Actions/Providers */ "./resources/js/src/Actions/Providers.js");
-/* harmony import */ var _Actions_Locations__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../../Actions/Locations */ "./resources/js/src/Actions/Locations.js");
-/* harmony import */ var _Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./../../../Hooks/useSubmit */ "./resources/js/src/Hooks/useSubmit.js");
-/* harmony import */ var _ShopifyShipping__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./ShopifyShipping */ "./resources/js/src/components/installed_providers/UpsSmall/ShopifyShipping.js");
-/* harmony import */ var _utils_ModalComponent__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../../utils/ModalComponent */ "./resources/js/src/utils/ModalComponent.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Modal/Modal.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Banner/Banner.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Thumbnail/Thumbnail.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Form/Form.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Select/Select.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Spinner/Spinner.js");
+/* harmony import */ var _provider_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../provider.css */ "./resources/js/src/components/installed_providers/provider.css");
+/* harmony import */ var _Actions_Providers__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../Actions/Providers */ "./resources/js/src/Actions/Providers.js");
+/* harmony import */ var _Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./../../../Hooks/useSubmit */ "./resources/js/src/Hooks/useSubmit.js");
+/* harmony import */ var _utils_ModalComponent__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../../utils/ModalComponent */ "./resources/js/src/utils/ModalComponent.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
@@ -20576,9 +20662,6 @@ function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) 
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
 function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
-
-
-
 
 
 
@@ -20631,7 +20714,7 @@ function ConnectionSettinngs() {
     _useState6 = _slicedToArray(_useState5, 2),
     formType = _useState6[0],
     setFormType = _useState6[1];
-  var submitHandler = (0,_Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_6__["default"])();
+  var submitHandler = (0,_Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_4__["default"])();
   var _useState7 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)({}),
     _useState8 = _slicedToArray(_useState7, 2),
     errors = _useState8[0],
@@ -20719,7 +20802,7 @@ function ConnectionSettinngs() {
         settings = _submitHandler.settings,
         error = _submitHandler.error,
         message = _submitHandler.message;
-      dispatch((0,_Actions_Providers__WEBPACK_IMPORTED_MODULE_4__.saveProviderConnectionSettings)(_objectSpread(_objectSpread({}, connectionSettings), settings), providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route));
+      dispatch((0,_Actions_Providers__WEBPACK_IMPORTED_MODULE_3__.saveProviderConnectionSettings)(_objectSpread(_objectSpread({}, connectionSettings), settings), providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route));
     }
   }, [formType, submitHandler, settingsState, dispatch, connectionSettings, providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route]);
   var selectStyles = {
@@ -20728,7 +20811,7 @@ function ConnectionSettinngs() {
   var afterNickname = {
     marginTop: "2em"
   };
-  return connectionSettings ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_utils_ModalComponent__WEBPACK_IMPORTED_MODULE_8__["default"], {
+  return connectionSettings ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_utils_ModalComponent__WEBPACK_IMPORTED_MODULE_5__["default"], {
     title: "Connect Provider",
     primaryAction: {
       content: "Save",
@@ -20753,34 +20836,34 @@ function ConnectionSettinngs() {
     onClose: function onClose() {
       return dispatch(toggleModalDisplay(false, ""));
     },
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.Modal.Section, {
-      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(react__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.Banner, {
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_7__.Modal.Section, {
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(react__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_8__.Banner, {
           status: "info",
-          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("b", {
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("b", {
             children: "Note! "
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.Fragment, {
-            children: ["You must have a UPS Small account to use this application. If you do not have one contact UPS at 800-742-5877 or", " ", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("a", {
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.Fragment, {
+            children: ["You must have a UPS Small account to use this application. If you do not have one contact UPS at 800-742-5877 or", " ", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("a", {
               href: "www.ups.com/one-to-one/login",
               target: "_blank",
               rel: "noreferrer",
               children: "register online."
             })]
           })]
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
           className: "row align-items-center mt-3",
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
             className: "logo_margin",
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.Thumbnail, {
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.Thumbnail, {
               source: "../../images/ups-small.png",
               alt: "UPS Small",
               size: "large"
             })
           })
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.Form, {
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.Form, {
           onSubmit: handleSubmit,
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.FormLayout, {
-            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.Select, {
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout, {
+            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.Select, {
               label: "Source of UPS rates",
               value: settingsState.rate_source,
               options: [{
@@ -20797,7 +20880,7 @@ function ConnectionSettinngs() {
                 setFormType(value);
               },
               style: selectStyles
-            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.TextField, {
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.TextField, {
               value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
@@ -20815,10 +20898,10 @@ function ConnectionSettinngs() {
               maxLength: 50,
               showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
-            }), formType == 1 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.FormLayout, {
-              children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+            }), formType == 1 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout, {
+              children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
                 style: afterNickname,
-                children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.TextField, {
+                children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.TextField, {
                   value: settingsState.account_number || "",
                   onChange: function onChange(value) {
                     setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
@@ -20837,9 +20920,9 @@ function ConnectionSettinngs() {
                   showCharacterCount: true,
                   error: errors === null || errors === void 0 ? void 0 : errors.account_number
                 })
-              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.FormLayout.Group, {
+              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout.Group, {
                 condensed: true,
-                children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.TextField, {
+                children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.TextField, {
                   value: settingsState.username || "",
                   onChange: function onChange(value) {
                     setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
@@ -20857,7 +20940,7 @@ function ConnectionSettinngs() {
                   showCharacterCount: true,
                   requiredIndicator: true,
                   error: errors === null || errors === void 0 ? void 0 : errors.username
-                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.TextField, {
+                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.TextField, {
                   value: settingsState.password || "",
                   onChange: function onChange(value) {
                     setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
@@ -20876,7 +20959,7 @@ function ConnectionSettinngs() {
                   requiredIndicator: true,
                   error: errors === null || errors === void 0 ? void 0 : errors.password
                 })]
-              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.TextField, {
+              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.TextField, {
                 value: settingsState.api_access_key || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
@@ -20895,10 +20978,10 @@ function ConnectionSettinngs() {
                 requiredIndicator: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.api_access_key
               })]
-            }), formType == 2 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.FormLayout, {
-              children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+            }), formType == 2 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout, {
+              children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
                 style: afterNickname,
-                children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.TextField, {
+                children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.TextField, {
                   value: settingsState.ups_account_number || "",
                   onChange: function onChange(value) {
                     setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
@@ -20917,7 +21000,7 @@ function ConnectionSettinngs() {
                   requiredIndicator: true,
                   error: errors === null || errors === void 0 ? void 0 : errors.ups_account_number
                 })
-              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.TextField, {
+              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.TextField, {
                 value: settingsState.ups_client_id || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
@@ -20935,7 +21018,7 @@ function ConnectionSettinngs() {
                 showCharacterCount: true,
                 requiredIndicator: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.ups_client_id
-              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.TextField, {
+              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.TextField, {
                 value: settingsState.ups_client_secret || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
@@ -20966,9 +21049,9 @@ function ConnectionSettinngs() {
   //         <Loading />
   //         </PageSkeleton>
   // );
-  (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+  (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
     className: "spinner",
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_17__.Spinner, {})
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.Spinner, {})
   });
 }
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (/*#__PURE__*/(0,react__WEBPACK_IMPORTED_MODULE_0__.memo)(ConnectionSettinngs));
@@ -21005,18 +21088,20 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _utils_helper__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../../utils/helper */ "./resources/js/src/utils/helper.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 var _markups;
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+function _iterableToArrayLimit(arr, i) { var _i = null == arr ? null : "undefined" != typeof Symbol && arr[Symbol.iterator] || arr["@@iterator"]; if (null != _i) { var _s, _e, _x, _r, _arr = [], _n = !0, _d = !1; try { if (_x = (_i = _i.call(arr)).next, 0 === i) { if (Object(_i) !== _i) return; _n = !1; } else for (; !(_n = (_s = _x.call(_i)).done) && (_arr.push(_s.value), _arr.length !== i); _n = !0) { ; } } catch (err) { _d = !0, _e = err; } finally { try { if (!_n && null != _i["return"] && (_r = _i["return"](), Object(_r) !== _r)) return; } finally { if (_d) throw _e; } } return _arr; } }
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
+
 
 
 
@@ -21029,7 +21114,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
 
 var prefix = "shopify_UPS_";
-var markups = (_markups = {}, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_markups, prefix + "Ground_mark", ""), prefix + "2nd_Day_PM_mark", ""), prefix + "2nd_Day_AM_mark", ""), prefix + "Next_Day_Air_Saver_mark", ""), prefix + "Next_Day_Air_mark", ""), prefix + "Next_Day_Early_AM_mark", ""), prefix + "3_Day_Select_mark", ""), prefix + "standard_to_canada_mark", ""), prefix + "worldwide_expedited_mark", ""), prefix + "worldwide_saver_mark", ""), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_markups, prefix + "worldwide_express_mar", ""), prefix + "worldwide_express_plus_mark", ""), prefix + "SurePost_LT_1LB_mark", ""), prefix + "SurePost_EG_1LB_mark", ""), prefix + "SurePost_Bound_Printed_Matter_mark", ""), prefix + "SurePost_Media_mark", ""), prefix + "Ground_with_Freight_Pricing_mark", ""));
+var markups = (_markups = {}, _defineProperty(_markups, prefix + "Ground_mark", ""), _defineProperty(_markups, prefix + "2nd_Day_PM_mark", ""), _defineProperty(_markups, prefix + "2nd_Day_AM_mark", ""), _defineProperty(_markups, prefix + "Next_Day_Air_Saver_mark", ""), _defineProperty(_markups, prefix + "Next_Day_Air_mark", ""), _defineProperty(_markups, prefix + "Next_Day_Early_AM_mark", ""), _defineProperty(_markups, prefix + "3_Day_Select_mark", ""), _defineProperty(_markups, prefix + "standard_to_canada_mark", ""), _defineProperty(_markups, prefix + "worldwide_expedited_mark", ""), _defineProperty(_markups, prefix + "worldwide_saver_mark", ""), _defineProperty(_markups, prefix + "worldwide_express_mar", ""), _defineProperty(_markups, prefix + "worldwide_express_plus_mark", ""), _defineProperty(_markups, prefix + "SurePost_LT_1LB_mark", ""), _defineProperty(_markups, prefix + "SurePost_EG_1LB_mark", ""), _defineProperty(_markups, prefix + "SurePost_Bound_Printed_Matter_mark", ""), _defineProperty(_markups, prefix + "SurePost_Media_mark", ""), _defineProperty(_markups, prefix + "Ground_with_Freight_Pricing_mark", ""), _markups);
 var initialSettings = {
   services: {
     domestic: {},
@@ -21351,15 +21436,17 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/BlockStack/BlockStack.js");
 /* harmony import */ var _components_installed_providers_UpsSmall_QuoteSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../components/installed_providers/UpsSmall/QuoteSettings */ "./resources/js/src/components/installed_providers/UpsSmall/QuoteSettings.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _createForOfIteratorHelper(o, allowArrayLike) { var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"]; if (!it) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e) { throw _e; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = it.call(o); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e2) { didErr = true; err = _e2; }, f: function f() { try { if (!normalCompletion && it["return"] != null) it["return"](); } finally { if (didErr) throw err; } } }; }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+
+
 
 
 
@@ -21393,7 +21480,7 @@ var Service = function Service(_ref) {
       if (prevState.services) {
         var _prevState$services;
         return _objectSpread(_objectSpread({}, prevState), {}, {
-          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, servicesInitialState), prevState === null || prevState === void 0 || (_prevState$services = prevState.services) === null || _prevState$services === void 0 ? void 0 : _prevState$services[type]))),
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, servicesInitialState), prevState === null || prevState === void 0 ? void 0 : (_prevState$services = prevState.services) === null || _prevState$services === void 0 ? void 0 : _prevState$services[type]))),
           markups: _objectSpread(_objectSpread({}, _components_installed_providers_UpsSmall_QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.markups), prevState === null || prevState === void 0 ? void 0 : prevState.markups)
         });
       }
@@ -21451,7 +21538,7 @@ var Service = function Service(_ref) {
             }
           })
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_5__.Checkbox, {
-          checked: state.services && (state === null || state === void 0 || (_state$services = state.services) === null || _state$services === void 0 ? void 0 : _state$services[service_type.toLowerCase()][index]) || false,
+          checked: state.services && (state === null || state === void 0 ? void 0 : (_state$services = state.services) === null || _state$services === void 0 ? void 0 : _state$services[service_type.toLowerCase()][index]) || false,
           onChange: function onChange(checked) {
             return handleStateChange(index, checked, false);
           }
@@ -21467,7 +21554,7 @@ var Service = function Service(_ref) {
       return setQuoteSettingsState(function (prevState) {
         var _prevState$services2;
         return _objectSpread(_objectSpread({}, prevState), {}, {
-          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, service_type.toLowerCase(), _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 || (_prevState$services2 = prevState.services) === null || _prevState$services2 === void 0 ? void 0 : _prevState$services2[service_type.toLowerCase()]), {}, _defineProperty({}, service.index, checked))))
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, service_type.toLowerCase(), _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : (_prevState$services2 = prevState.services) === null || _prevState$services2 === void 0 ? void 0 : _prevState$services2[service_type.toLowerCase()]), {}, _defineProperty({}, service.index, checked))))
         });
       });
     });
@@ -21499,187 +21586,6 @@ var Service = function Service(_ref) {
 
 /***/ }),
 
-/***/ "./resources/js/src/components/installed_providers/UpsSmall/ShopifyShipping.js":
-/*!*************************************************************************************!*\
-  !*** ./resources/js/src/components/installed_providers/UpsSmall/ShopifyShipping.js ***!
-  \*************************************************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Select/Select.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/InlineStack/InlineStack.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Text/Text.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-
-
-
-var domestic_services = [{
-    label: "Next Day Air discount (%)",
-    index: "01_p",
-    value: "42.0"
-  }, {
-    label: "Next Day Air Saver discount (%)",
-    index: "13_p",
-    value: "42.0"
-  }, {
-    label: "2nd Day Air discount (%)",
-    index: "02_p",
-    value: "42.0"
-  }, {
-    label: "3 Day Select discount (%)",
-    index: "12_p",
-    value: "30.0"
-  }, {
-    label: "3 Day Select minimum ($)",
-    index: "12_c",
-    value: "10.63"
-  }, {
-    label: "Ground discount (%)",
-    index: "03_p",
-    value: "10.0"
-  }, {
-    label: "Ground minimum ($)",
-    index: "03_c",
-    value: "7.57"
-  }],
-  international_services = [{
-    label: "Worldwide Express discount (%)",
-    index: "07_p",
-    value: "46.0"
-  }, {
-    label: "Worldwide Saver discount (%)",
-    index: "65_p",
-    value: "46.0"
-  }, {
-    label: "World Expedited discount (%)",
-    index: "08_p",
-    value: "46.0"
-  }, {
-    label: "Standard to Canada discount (%)",
-    index: "11_p",
-    value: "13.0"
-  }, {
-    label: "Standard to Canada minimum ($)",
-    index: "11_c",
-    value: "19.96"
-  }];
-var options = [{
-  label: "Basic",
-  value: "1"
-}, {
-  label: "Shopify",
-  value: "2"
-}, {
-  label: "Advanced",
-  value: "3"
-}];
-var ShopifyShipping = function ShopifyShipping(_ref) {
-  var state = _ref.state,
-    handleChange = _ref.handleChange;
-  var handleStateChange = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (index, value, service_type) {
-    handleChange(function (prevState) {
-      var _prevState$discounts;
-      return _objectSpread(_objectSpread({}, prevState), {}, {
-        discounts: _objectSpread(_objectSpread({}, prevState.discounts), {}, _defineProperty({}, service_type, _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 || (_prevState$discounts = prevState.discounts) === null || _prevState$discounts === void 0 ? void 0 : _prevState$discounts[service_type]), {}, _defineProperty({}, index, value))))
-      });
-    });
-  }, [handleChange]);
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_2__.FormLayout, {
-    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_3__.Select, {
-      label: "Shopify plan",
-      options: options,
-      value: state.shopify_plan || options[0].value,
-      onChange: function onChange(opt) {
-        return handleChange(function (prevState) {
-          return _objectSpread(_objectSpread({}, prevState), {}, {
-            shopify_plan: opt
-          });
-        });
-      }
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.InlineStack, {
-      align: "space-between",
-      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.InlineStack, {
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_2__.FormLayout, {
-          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.InlineStack, {
-            blockAlign: "center",
-            align: "space-between",
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_5__.Text, {
-              variant: "headingMd",
-              as: "h2",
-              children: "Domestic Services:"
-            })
-          }), domestic_services.map(function (ds) {
-            var _state$discounts;
-            return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.InlineStack, {
-              blockAlign: "center",
-              align: "space-between",
-              children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.InlineStack, {
-                children: ds.label
-              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.InlineStack, {
-                children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_6__.TextField, {
-                  type: "number",
-                  step: "0.01",
-                  value: (state === null || state === void 0 || (_state$discounts = state.discounts) === null || _state$discounts === void 0 || (_state$discounts = _state$discounts.domestic_services) === null || _state$discounts === void 0 ? void 0 : _state$discounts[ds.index]) || ds.value,
-                  onChange: function onChange(value) {
-                    return handleStateChange(ds.index, value, "domestic_services");
-                  }
-                })
-              })]
-            });
-          })]
-        })
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.InlineStack, {
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_2__.FormLayout, {
-          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.InlineStack, {
-            blockAlign: "center",
-            align: "space-between",
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_5__.Text, {
-              variant: "headingMd",
-              as: "h2",
-              children: "International Services:"
-            })
-          }), international_services.map(function (is) {
-            var _state$discounts2;
-            return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.InlineStack, {
-              blockAlign: "center",
-              align: "space-between",
-              children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.InlineStack, {
-                children: is.label
-              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_4__.InlineStack, {
-                children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_6__.TextField, {
-                  type: "number",
-                  step: "0.01",
-                  value: (state === null || state === void 0 || (_state$discounts2 = state.discounts) === null || _state$discounts2 === void 0 || (_state$discounts2 = _state$discounts2.international_services) === null || _state$discounts2 === void 0 ? void 0 : _state$discounts2[is.index]) || is.value,
-                  onChange: function onChange(value) {
-                    return handleStateChange(is.index, value, "international_services");
-                  }
-                })
-              })]
-            });
-          })]
-        })
-      })]
-    })]
-  });
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (ShopifyShipping);
-
-/***/ }),
-
 /***/ "./resources/js/src/components/installed_providers/WWEXGroupSmall/ConnectionSettings.js":
 /*!**********************************************************************************************!*\
   !*** ./resources/js/src/components/installed_providers/WWEXGroupSmall/ConnectionSettings.js ***!
@@ -21694,20 +21600,18 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "./node_modules/react/index.js");
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var react_redux__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react-redux */ "./node_modules/react-redux/es/index.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Modal/Modal.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Banner/Banner.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Thumbnail/Thumbnail.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Form/Form.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
-/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Spinner/Spinner.js");
-/* harmony import */ var _PageSkeleton__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../PageSkeleton */ "./resources/js/src/components/PageSkeleton.js");
-/* harmony import */ var _provider_css__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../provider.css */ "./resources/js/src/components/installed_providers/provider.css");
-/* harmony import */ var _Actions_Providers__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../Actions/Providers */ "./resources/js/src/Actions/Providers.js");
-/* harmony import */ var _Actions_Locations__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../../Actions/Locations */ "./resources/js/src/Actions/Locations.js");
-/* harmony import */ var _Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../../Hooks/useSubmit */ "./resources/js/src/Hooks/useSubmit.js");
-/* harmony import */ var _utils_ModalComponent__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../../utils/ModalComponent */ "./resources/js/src/utils/ModalComponent.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Modal/Modal.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Banner/Banner.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Thumbnail/Thumbnail.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Form/Form.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/FormLayout/FormLayout.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/TextField/TextField.js");
+/* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/Spinner/Spinner.js");
+/* harmony import */ var _provider_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../provider.css */ "./resources/js/src/components/installed_providers/provider.css");
+/* harmony import */ var _Actions_Providers__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../Actions/Providers */ "./resources/js/src/Actions/Providers.js");
+/* harmony import */ var _Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../../Hooks/useSubmit */ "./resources/js/src/Hooks/useSubmit.js");
+/* harmony import */ var _utils_ModalComponent__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../../utils/ModalComponent */ "./resources/js/src/utils/ModalComponent.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
@@ -21720,8 +21624,6 @@ function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) 
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
 function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
-
-
 
 
 
@@ -21747,7 +21649,7 @@ function ConnectionSettinngs() {
     _useState6 = _slicedToArray(_useState5, 2),
     formType = _useState6[0],
     setFormType = _useState6[1];
-  var submitHandler = (0,_Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_6__["default"])();
+  var submitHandler = (0,_Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_4__["default"])();
   var _useState7 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)({}),
     _useState8 = _slicedToArray(_useState7, 2),
     errors = _useState8[0],
@@ -21775,10 +21677,10 @@ function ConnectionSettinngs() {
       validationErrors.nickname = "Nickname is required.";
     }
     if (!settingsState.client_id && testType) {
-      validationErrors.client_id = "Client id is required.";
+      validationErrors.client_id = "Client ID is required.";
     }
     if (!settingsState.wwex_client_secret && testType) {
-      validationErrors.wwex_client_secret = "Client secret id is required.";
+      validationErrors.wwex_client_secret = "Client secret is required.";
     }
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -21801,7 +21703,7 @@ function ConnectionSettinngs() {
         settings = _submitHandler.settings,
         error = _submitHandler.error,
         message = _submitHandler.message;
-      dispatch((0,_Actions_Providers__WEBPACK_IMPORTED_MODULE_4__.saveProviderConnectionSettings)(_objectSpread(_objectSpread({}, connectionSettings), settings), providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route));
+      dispatch((0,_Actions_Providers__WEBPACK_IMPORTED_MODULE_3__.saveProviderConnectionSettings)(_objectSpread(_objectSpread({}, connectionSettings), settings), providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route));
     }
   }, [formType, submitHandler, settingsState, dispatch, connectionSettings, providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route]);
   var selectStyles = {
@@ -21810,7 +21712,7 @@ function ConnectionSettinngs() {
   var afterNickname = {
     marginTop: "2em"
   };
-  return connectionSettings ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_utils_ModalComponent__WEBPACK_IMPORTED_MODULE_7__["default"], {
+  return connectionSettings ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_utils_ModalComponent__WEBPACK_IMPORTED_MODULE_5__["default"], {
     title: "Connect Provider",
     primaryAction: {
       content: "Save",
@@ -21835,39 +21737,39 @@ function ConnectionSettinngs() {
     onClose: function onClose() {
       return dispatch(toggleModalDisplay(false, ""));
     },
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.Modal.Section, {
-      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(react__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.Banner, {
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_7__.Modal.Section, {
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(react__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_8__.Banner, {
           status: "info",
-          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("b", {
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("b", {
             children: "Note!"
-          }), " You must have an account with Worldwide Express or Unishippers to use this integration. To request a new account:", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("a", {
+          }), " You must have an account with Worldwide Express or Unishippers to use this integration. To request a new account:", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)("a", {
             className: "removeUnderLine",
             href: "https://wwex.com/our-technology/e-commerce-solutions",
             target: "_blank",
             rel: "noreferrer",
             children: [" ", "Worldwide Express New Account Request Form", " "]
-          }), " ", "|", "  ", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("a", {
+          }), " ", "|", "  ", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)("a", {
             className: "removeUnderLine",
             href: "https://www.unishippers.com/request-shipping-consultation",
             target: "_blank",
             rel: "noreferrer",
             children: [" ", "Unishippers New Account Request Form", " "]
           }), " ", "."]
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
           className: "row align-items-center mt-3",
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
             className: "logo_margin",
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.Thumbnail, {
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.Thumbnail, {
               source: "../../images/wwex-group-v1.png",
               alt: "WWEX Group Small",
               size: "large"
             })
           })
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.Form, {
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.Form, {
           onSubmit: handleSubmit,
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
-            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout, {
+            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.TextField, {
               value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
@@ -21885,7 +21787,7 @@ function ConnectionSettinngs() {
               maxLength: 50,
               showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
-            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.TextField, {
               value: (settingsState === null || settingsState === void 0 ? void 0 : settingsState.client_id) || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
@@ -21903,7 +21805,7 @@ function ConnectionSettinngs() {
               showCharacterCount: true,
               requiredIndicator: true,
               error: errors === null || errors === void 0 ? void 0 : errors.client_id
-            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.TextField, {
               value: (settingsState === null || settingsState === void 0 ? void 0 : settingsState.wwex_client_secret) || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
@@ -21933,9 +21835,9 @@ function ConnectionSettinngs() {
   //         <Loading />
   //         </PageSkeleton>
   // );
-  (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+  (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
     className: "spinner",
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.Spinner, {})
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.Spinner, {})
   });
 }
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (/*#__PURE__*/(0,react__WEBPACK_IMPORTED_MODULE_0__.memo)(ConnectionSettinngs));
@@ -21971,18 +21873,20 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Services_InternationalServices__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./Services/InternationalServices */ "./resources/js/src/components/installed_providers/WWEXGroupSmall/Services/InternationalServices.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
 var _markups;
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+function _iterableToArrayLimit(arr, i) { var _i = null == arr ? null : "undefined" != typeof Symbol && arr[Symbol.iterator] || arr["@@iterator"]; if (null != _i) { var _s, _e, _x, _r, _arr = [], _n = !0, _d = !1; try { if (_x = (_i = _i.call(arr)).next, 0 === i) { if (Object(_i) !== _i) return; _n = !1; } else for (; !(_n = (_s = _x.call(_i)).done) && (_arr.push(_s.value), _arr.length !== i); _n = !0) { ; } } catch (err) { _d = !0, _e = err; } finally { try { if (!_n && null != _i["return"] && (_r = _i["return"](), Object(_r) !== _r)) return; } finally { if (_d) throw _e; } } return _arr; } }
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
+
 
 
 
@@ -21994,7 +21898,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
 
 var prefix = "shopify_wwex_";
-var markups = (_markups = {}, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_markups, prefix + "GND_mark", ""), prefix + "3DS_mark", ""), prefix + "2DA_mark", ""), prefix + "2DM_mark", ""), prefix + "1DP_mark", ""), prefix + "1DA_mark", ""), prefix + "1DM_mark", ""), prefix + "01_mark", ""), prefix + "05_mark", ""), prefix + "28_mark", ""), _defineProperty(_defineProperty(_markups, prefix + "03_mark", ""), prefix + "21_mark", ""));
+var markups = (_markups = {}, _defineProperty(_markups, prefix + "GND_mark", ""), _defineProperty(_markups, prefix + "3DS_mark", ""), _defineProperty(_markups, prefix + "2DA_mark", ""), _defineProperty(_markups, prefix + "2DM_mark", ""), _defineProperty(_markups, prefix + "1DP_mark", ""), _defineProperty(_markups, prefix + "1DA_mark", ""), _defineProperty(_markups, prefix + "1DM_mark", ""), _defineProperty(_markups, prefix + "01_mark", ""), _defineProperty(_markups, prefix + "05_mark", ""), _defineProperty(_markups, prefix + "28_mark", ""), _defineProperty(_markups, prefix + "03_mark", ""), _defineProperty(_markups, prefix + "21_mark", ""), _markups);
 var initialSettings = {
   services: {
     domestic: {},
@@ -22226,15 +22130,17 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _shopify_polaris__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @shopify/polaris */ "./node_modules/@shopify/polaris/build/esm/components/BlockStack/BlockStack.js");
 /* harmony import */ var _components_installed_providers_UpsSmall_QuoteSettings__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../../components/installed_providers/UpsSmall/QuoteSettings */ "./resources/js/src/components/installed_providers/UpsSmall/QuoteSettings.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+function _createForOfIteratorHelper(o, allowArrayLike) { var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"]; if (!it) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e) { throw _e; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = it.call(o); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e2) { didErr = true; err = _e2; }, f: function f() { try { if (!normalCompletion && it["return"] != null) it["return"](); } finally { if (didErr) throw err; } } }; }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+
+
 
 
 
@@ -22268,7 +22174,7 @@ var Service = function Service(_ref) {
       if (prevState.services) {
         var _prevState$services;
         return _objectSpread(_objectSpread({}, prevState), {}, {
-          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, servicesInitialState), prevState === null || prevState === void 0 || (_prevState$services = prevState.services) === null || _prevState$services === void 0 ? void 0 : _prevState$services[type]))),
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, type, _objectSpread(_objectSpread({}, servicesInitialState), prevState === null || prevState === void 0 ? void 0 : (_prevState$services = prevState.services) === null || _prevState$services === void 0 ? void 0 : _prevState$services[type]))),
           markups: _objectSpread(_objectSpread({}, _components_installed_providers_UpsSmall_QuoteSettings__WEBPACK_IMPORTED_MODULE_1__.markups), prevState === null || prevState === void 0 ? void 0 : prevState.markups)
         });
       }
@@ -22326,7 +22232,7 @@ var Service = function Service(_ref) {
             }
           })
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_5__.Checkbox, {
-          checked: state.services && (state === null || state === void 0 || (_state$services = state.services) === null || _state$services === void 0 ? void 0 : _state$services[service_type.toLowerCase()][index]) || false,
+          checked: state.services && (state === null || state === void 0 ? void 0 : (_state$services = state.services) === null || _state$services === void 0 ? void 0 : _state$services[service_type.toLowerCase()][index]) || false,
           onChange: function onChange(checked) {
             return handleStateChange(index, checked, false);
           }
@@ -22342,7 +22248,7 @@ var Service = function Service(_ref) {
       return setQuoteSettingsState(function (prevState) {
         var _prevState$services2;
         return _objectSpread(_objectSpread({}, prevState), {}, {
-          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, service_type.toLowerCase(), _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 || (_prevState$services2 = prevState.services) === null || _prevState$services2 === void 0 ? void 0 : _prevState$services2[service_type.toLowerCase()]), {}, _defineProperty({}, service.index, checked))))
+          services: _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : prevState.services), {}, _defineProperty({}, service_type.toLowerCase(), _objectSpread(_objectSpread({}, prevState === null || prevState === void 0 ? void 0 : (_prevState$services2 = prevState.services) === null || _prevState$services2 === void 0 ? void 0 : _prevState$services2[service_type.toLowerCase()]), {}, _defineProperty({}, service.index, checked))))
         });
       });
     });
@@ -22552,7 +22458,7 @@ function ConnectionSettinngs() {
     });
     if (testType === 1) {
       var _settings;
-      (_settings = settings) === null || _settings === void 0 || delete _settings.installed_provider_id;
+      (_settings = settings) === null || _settings === void 0 ? true : delete _settings.installed_provider_id;
       settings = _objectSpread(_objectSpread({}, settings), {}, {
         testType: testType
       });
@@ -22786,12 +22692,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _DeliveryEstimateOptions__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../DeliveryEstimateOptions */ "./resources/js/src/components/DeliveryEstimateOptions.js");
 /* harmony import */ var _CutOffTime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../CutOffTime */ "./resources/js/src/components/CutOffTime.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react/jsx-runtime */ "./node_modules/react/jsx-runtime.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { _defineProperty(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
+function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
+function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
+
+
 
 
 
@@ -22908,16 +22816,16 @@ var ModalComponent = function ModalComponent(props) {
         children: [(props === null || props === void 0 ? void 0 : props.primaryAction) && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("button", {
           variant: "primary",
           onClick: props === null || props === void 0 ? void 0 : props.primaryAction.onAction,
-          disabled: (props === null || props === void 0 || (_props$primaryAction = props.primaryAction) === null || _props$primaryAction === void 0 ? void 0 : _props$primaryAction.disabled) || (props === null || props === void 0 || (_props$primaryAction2 = props.primaryAction) === null || _props$primaryAction2 === void 0 ? void 0 : _props$primaryAction2.loading) || false
+          disabled: (props === null || props === void 0 ? void 0 : (_props$primaryAction = props.primaryAction) === null || _props$primaryAction === void 0 ? void 0 : _props$primaryAction.disabled) || (props === null || props === void 0 ? void 0 : (_props$primaryAction2 = props.primaryAction) === null || _props$primaryAction2 === void 0 ? void 0 : _props$primaryAction2.loading) || false
           //Pasing null will load the loader
           ,
           loading: props !== null && props !== void 0 && (_props$primaryAction3 = props.primaryAction) !== null && _props$primaryAction3 !== void 0 && _props$primaryAction3.loading ? "" : false,
-          children: props === null || props === void 0 || (_props$primaryAction4 = props.primaryAction) === null || _props$primaryAction4 === void 0 ? void 0 : _props$primaryAction4.content
-        }), (props === null || props === void 0 ? void 0 : props.secondaryActions) && (props === null || props === void 0 || (_props$secondaryActio = props.secondaryActions) === null || _props$secondaryActio === void 0 ? void 0 : _props$secondaryActio.length) > 0 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("button", {
-          onClick: props === null || props === void 0 || (_props$secondaryActio2 = props.secondaryActions[0]) === null || _props$secondaryActio2 === void 0 ? void 0 : _props$secondaryActio2.onAction,
-          disabled: (props === null || props === void 0 || (_props$secondaryActio3 = props.secondaryActions[0]) === null || _props$secondaryActio3 === void 0 ? void 0 : _props$secondaryActio3.loading) || false,
+          children: props === null || props === void 0 ? void 0 : (_props$primaryAction4 = props.primaryAction) === null || _props$primaryAction4 === void 0 ? void 0 : _props$primaryAction4.content
+        }), (props === null || props === void 0 ? void 0 : props.secondaryActions) && (props === null || props === void 0 ? void 0 : (_props$secondaryActio = props.secondaryActions) === null || _props$secondaryActio === void 0 ? void 0 : _props$secondaryActio.length) > 0 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("button", {
+          onClick: props === null || props === void 0 ? void 0 : (_props$secondaryActio2 = props.secondaryActions[0]) === null || _props$secondaryActio2 === void 0 ? void 0 : _props$secondaryActio2.onAction,
+          disabled: (props === null || props === void 0 ? void 0 : (_props$secondaryActio3 = props.secondaryActions[0]) === null || _props$secondaryActio3 === void 0 ? void 0 : _props$secondaryActio3.loading) || false,
           loading: props !== null && props !== void 0 && (_props$secondaryActio4 = props.secondaryActions[0]) !== null && _props$secondaryActio4 !== void 0 && _props$secondaryActio4.loading ? "" : false,
-          children: props === null || props === void 0 || (_props$secondaryActio5 = props.secondaryActions[0]) === null || _props$secondaryActio5 === void 0 ? void 0 : _props$secondaryActio5.content
+          children: props === null || props === void 0 ? void 0 : (_props$secondaryActio5 = props.secondaryActions[0]) === null || _props$secondaryActio5 === void 0 ? void 0 : _props$secondaryActio5.content
         })]
       })]
     })
@@ -23028,7 +22936,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   percentageValue: () => (/* binding */ percentageValue),
 /* harmony export */   searchWithWildcard: () => (/* binding */ searchWithWildcard)
 /* harmony export */ });
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
 function disambiguateLabel(key, value) {
   switch (key) {
     case "taggedWith":
@@ -23093,6 +23001,7 @@ function isObjectAndNotEmpty(obj) {
   Object.keys(obj).length > 0 // Check if object has properties
   ;
 }
+
 
 
 /***/ }),
