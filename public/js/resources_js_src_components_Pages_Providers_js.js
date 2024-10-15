@@ -20565,14 +20565,7 @@ function ConnectionSettinngs() {
         })]
       })
     })
-  }) :
-  /*#__PURE__*/
-  // (
-  //     <PageSkeleton>
-  //         <Loading />
-  //         </PageSkeleton>
-  // );
-  (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+  }) : /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
     className: "spinner",
     children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.Spinner, {})
   });
@@ -20916,7 +20909,7 @@ function ConnectionSettinngs() {
                   label: "Account number",
                   type: "text",
                   requiredIndicator: true,
-                  maxLength: 100,
+                  maxLength: 50,
                   showCharacterCount: true,
                   error: errors === null || errors === void 0 ? void 0 : errors.account_number
                 })
@@ -20995,7 +20988,7 @@ function ConnectionSettinngs() {
                   },
                   label: "Account number",
                   type: "text",
-                  maxLength: 8,
+                  maxLength: 50,
                   showCharacterCount: true,
                   requiredIndicator: true,
                   error: errors === null || errors === void 0 ? void 0 : errors.ups_account_number

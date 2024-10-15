@@ -320,7 +320,7 @@ function ConnectionSettinngs() {
                                             label="Account number"
                                             type="text"
                                             requiredIndicator
-                                            maxLength={100}
+                                            maxLength={50}
                                             showCharacterCount
                                             error={errors?.account_number}
                                         />
@@ -420,7 +420,7 @@ function ConnectionSettinngs() {
                                             }}
                                             label="Account number"
                                             type="text"
-                                            maxLength={8}
+                                            maxLength={50}
                                             showCharacterCount
                                             requiredIndicator
                                             error={errors?.ups_account_number}

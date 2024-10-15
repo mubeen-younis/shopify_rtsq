@@ -289,66 +289,12 @@ function ConnectionSettinngs() {
                                     })
                                 }
                             />
-
-                            {/* <FormLayout.Group>
-                        <div
-                            style={{
-                                display: "flex",
-                                justifyContent: "flex-end",
-                                alignItems: "center",
-                                marginTop: "5px",
-                            }}
-                        >
-                            <Button
-                                variant="primary"
-                                id="uniship_test"
-                                onClick={() => {
-                                    setLoaderId("uniship_test");
-                                    handleSubmit(1);
-                                }}
-                                loading={
-                                    alertMessageType === "loading" &&
-                                    loaderId === "uniship_test"
-                                }
-                            >
-                                Test Connection
-                            </Button>
-                            <span
-                                style={{
-                                    display: "inline-block",
-                                    width: "5px",
-                                }}
-                            >
-                                {" "}
-                            </span>
-                            <Button
-                                variant="primary"
-                                id="uniship_save"
-                                onClick={() => {
-                                    setLoaderId("uniship_save");
-                                    handleSubmit(null);
-                                }}
-                                loading={
-                                    alertMessageType === "loading" &&
-                                    loaderId === "uniship_save"
-                                }
-                            >
-                                Save
-                            </Button>
-                        </div>
-                    </FormLayout.Group> */}
                         </FormLayout>
                     </Form>
                 </Fragment>
             </Modal.Section>
         </ModalComponent>
     ) : (
-        // (
-        //     <PageSkeleton>
-        //         <Loading />
-        //         </PageSkeleton>
-        // );
-
         <div className="spinner">
             <Spinner />
         </div>
