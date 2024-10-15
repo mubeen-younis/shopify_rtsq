@@ -257,7 +257,7 @@ function ConnectionSettinngs() {
                                 label="Username"
                                 maxLength={100}
                                 showCharacterCount
-                                error={errors?.uniship_username}
+                                // error={errors?.uniship_username}
                             />
                             <TextField
                                 value={settingsState.uniship_password || ""}
@@ -276,7 +276,7 @@ function ConnectionSettinngs() {
                                 label="Password"
                                 maxLength={100}
                                 showCharacterCount
-                                error={errors?.uniship_password}
+                                // error={errors?.uniship_password}
                             />
 
                             <Checkbox

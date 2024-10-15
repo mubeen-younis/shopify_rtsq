@@ -20534,8 +20534,8 @@ function ConnectionSettinngs() {
               },
               label: "Username",
               maxLength: 100,
-              showCharacterCount: true,
-              error: errors === null || errors === void 0 ? void 0 : errors.uniship_username
+              showCharacterCount: true
+              // error={errors?.uniship_username}
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
               value: settingsState.uniship_password || "",
               onChange: function onChange(value) {
@@ -20550,8 +20550,8 @@ function ConnectionSettinngs() {
               },
               label: "Password",
               maxLength: 100,
-              showCharacterCount: true,
-              error: errors === null || errors === void 0 ? void 0 : errors.uniship_password
+              showCharacterCount: true
+              // error={errors?.uniship_password}
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.Checkbox, {
               label: "My account requires NMFC numbers",
               checked: settingsState === null || settingsState === void 0 ? void 0 : settingsState.uniship_nmfc_required,
