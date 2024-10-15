@@ -59,7 +59,7 @@ function ConnectionSettinngs() {
         }
         if (!settingsState.shipengine_api_key && testType) {
             validationErrors.shipengine_api_key =
-                "Ship engine key is required.";
+                "Ship engine api key is required.";
         }
 
         if (Object.keys(validationErrors).length > 0) {
@@ -173,6 +173,7 @@ function ConnectionSettinngs() {
                                 label="Nickname"
                                 type="text"
                                 maxLength={50}
+                                showCharacterCount
                                 requiredIndicator
                                 error={errors?.nickname}
                             />
