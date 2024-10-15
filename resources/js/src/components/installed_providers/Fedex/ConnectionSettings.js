@@ -402,6 +402,7 @@ function ConnectionSettinngs() {
                                                     billing_account_number: "",
                                                 }));
                                             }}
+                                            showCharacterCount
                                             maxLength={50}
                                             error={
                                                 errors?.billing_account_number
@@ -424,6 +425,7 @@ function ConnectionSettinngs() {
                                         type="text"
                                         requiredIndicator
                                         maxLength={50}
+                                        showCharacterCount
                                         error={errors?.meter_number}
                                     />
                                     <FormLayout.Group>
@@ -442,6 +444,7 @@ function ConnectionSettinngs() {
                                                     password: "",
                                                 }));
                                             }}
+                                            showCharacterCount
                                             maxLength={50}
                                             error={errors?.password}
                                         />
@@ -462,6 +465,7 @@ function ConnectionSettinngs() {
                                                     authentication_key: "",
                                                 }));
                                             }}
+                                            showCharacterCount
                                             maxLength={100}
                                             error={errors?.authentication_key}
                                         />
@@ -488,6 +492,7 @@ function ConnectionSettinngs() {
                                         }));
                                     }}
                                     maxLength={50}
+                                    showCharacterCount
                                     error={errors?.shipper_account_number}
                                 />
                             </FormLayout.Group>
@@ -597,9 +602,11 @@ function ConnectionSettinngs() {
                                     label=""
                                     type="text"
                                     maxLength={2}
+                                    showCharacterCount
                                     placeholder="Country e.g US"
                                     value={
-                                        settingsState.billing_address.country
+                                        settingsState.billing_address.country ||
+                                        ""
                                     }
                                     onChange={(value) => {
                                         setSettingsState({

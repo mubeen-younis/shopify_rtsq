@@ -11012,6 +11012,7 @@ function ConnectionSettinngs() {
                       });
                     });
                   },
+                  showCharacterCount: true,
                   maxLength: 50,
                   error: errors === null || errors === void 0 ? void 0 : errors.billing_account_number
                 })
@@ -11031,6 +11032,7 @@ function ConnectionSettinngs() {
                 type: "text",
                 requiredIndicator: true,
                 maxLength: 50,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.meter_number
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.FormLayout.Group, {
                 children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.TextField, {
@@ -11048,6 +11050,7 @@ function ConnectionSettinngs() {
                       });
                     });
                   },
+                  showCharacterCount: true,
                   maxLength: 50,
                   error: errors === null || errors === void 0 ? void 0 : errors.password
                 }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.TextField, {
@@ -11065,6 +11068,7 @@ function ConnectionSettinngs() {
                       });
                     });
                   },
+                  showCharacterCount: true,
                   maxLength: 100,
                   error: errors === null || errors === void 0 ? void 0 : errors.authentication_key
                 })]
@@ -11086,6 +11090,7 @@ function ConnectionSettinngs() {
                   });
                 },
                 maxLength: 50,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.shipper_account_number
               })
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.FormLayout.Group, {
@@ -11175,8 +11180,9 @@ function ConnectionSettinngs() {
                 label: "",
                 type: "text",
                 maxLength: 2,
+                showCharacterCount: true,
                 placeholder: "Country e.g US",
-                value: settingsState.billing_address.country,
+                value: settingsState.billing_address.country || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     billing_address: _objectSpread(_objectSpread({}, settingsState.billing_address), {}, {
@@ -12501,7 +12507,8 @@ function ConnectionSettinngs() {
                       fedex_auth_key: value
                     }));
                   },
-                  maxLength: 100
+                  maxLength: 100,
+                  showCharacterCount: true
                 })
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout.Group, {
                 children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
@@ -20198,7 +20205,8 @@ function ConnectionSettinngs() {
               label: "Nickname",
               type: "text",
               requiredIndicator: true,
-              maxLength: 50
+              maxLength: 50,
+              showCharacterCount: true
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
               value: settingsState.client_id,
               onChange: function onChange(value) {
@@ -20208,7 +20216,8 @@ function ConnectionSettinngs() {
               },
               label: "Client ID",
               requiredIndicator: true,
-              maxLength: 100
+              maxLength: 100,
+              showCharacterCount: true
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
               value: settingsState.uniship_client_secret,
               onChange: function onChange(value) {
@@ -20218,7 +20227,8 @@ function ConnectionSettinngs() {
               },
               label: "Client secret",
               requiredIndicator: true,
-              maxLength: 256
+              maxLength: 256,
+              showCharacterCount: true
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
               value: settingsState.uniship_username,
               onChange: function onChange(value) {
@@ -20227,7 +20237,8 @@ function ConnectionSettinngs() {
                 }));
               },
               label: "Username",
-              maxLength: 100
+              maxLength: 100,
+              showCharacterCount: true
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
               value: settingsState.uniship_password,
               onChange: function onChange(value) {
@@ -20236,7 +20247,8 @@ function ConnectionSettinngs() {
                 }));
               },
               label: "Password",
-              maxLength: 100
+              maxLength: 100,
+              showCharacterCount: true
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.Checkbox, {
               label: "My account requires NMFC numbers",
               checked: settingsState === null || settingsState === void 0 ? void 0 : settingsState.uniship_nmfc_required,
@@ -20642,6 +20654,7 @@ function ConnectionSettinngs() {
                   label: "Account number",
                   type: "text",
                   maxLength: 8,
+                  showCharacterCount: true,
                   requiredIndicator: true,
                   error: errors === null || errors === void 0 ? void 0 : errors.ups_account_number
                 })
