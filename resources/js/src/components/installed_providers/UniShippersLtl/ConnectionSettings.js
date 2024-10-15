@@ -65,13 +65,7 @@ function ConnectionSettinngs() {
             validationErrors.uniship_client_secret = "Client secret is required.";
         }
 
-        if (!settingsState.uniship_username && testType) {
-            validationErrors.uniship_username = "ID is required.";
-        }
 
-        if (!settingsState.uniship_password && testType) {
-            validationErrors.uniship_password = "ID is required.";
-        }
 
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
@@ -263,7 +257,7 @@ function ConnectionSettinngs() {
                                 label="Username"
                                 maxLength={100}
                                 showCharacterCount
-                                error={errors?.uniship_username}
+                                // error={errors?.uniship_username}
                             />
                             <TextField
                                 value={settingsState.uniship_password || ""}
@@ -282,7 +276,7 @@ function ConnectionSettinngs() {
                                 label="Password"
                                 maxLength={100}
                                 showCharacterCount
-                                error={errors?.uniship_password}
+                                // error={errors?.uniship_password}
                             />
 
                             <Checkbox
