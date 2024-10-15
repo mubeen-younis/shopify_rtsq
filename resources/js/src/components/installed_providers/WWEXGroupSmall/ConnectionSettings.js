@@ -190,7 +190,7 @@ function ConnectionSettinngs() {
                     <Form onSubmit={handleSubmit}>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
+                                value={settingsState.nickname || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -206,11 +206,13 @@ function ConnectionSettinngs() {
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
                                 error={errors?.nickname}
                             />
 
                             <TextField
-                                value={settingsState?.client_id}
+                                value={settingsState?.client_id || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -232,7 +234,7 @@ function ConnectionSettinngs() {
                             />
 
                             <TextField
-                                value={settingsState?.wwex_client_secret}
+                                value={settingsState?.wwex_client_secret || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,

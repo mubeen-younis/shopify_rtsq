@@ -8087,7 +8087,7 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -8105,7 +8105,7 @@ function ConnectionSettinngs() {
               requiredIndicator: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.id,
+              value: settingsState.id || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   id: value
@@ -8456,7 +8456,7 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -8470,9 +8470,11 @@ function ConnectionSettinngs() {
               label: "Nickname",
               type: "text",
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.account_number,
+              value: settingsState.account_number || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   account_number: value
@@ -8486,9 +8488,11 @@ function ConnectionSettinngs() {
               label: "Account number",
               type: "text",
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.account_number
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.username,
+              value: settingsState.username || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   username: value
@@ -8502,9 +8506,11 @@ function ConnectionSettinngs() {
               label: "Username",
               type: "text",
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.username
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.password,
+              value: settingsState.password || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   password: value
@@ -8518,6 +8524,8 @@ function ConnectionSettinngs() {
               label: "Password",
               type: "password",
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.password
             })]
           })
@@ -8648,6 +8656,10 @@ function ConnectionSettinngs() {
     loaderId = _useState4[0],
     setLoaderId = _useState4[1];
   var submitHandler = (0,_Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_7__["default"])();
+  var _useState5 = (0,react__WEBPACK_IMPORTED_MODULE_2__.useState)({}),
+    _useState6 = _slicedToArray(_useState5, 2),
+    errors = _useState6[0],
+    setErrors = _useState6[1];
   var dispatch = (0,react_redux__WEBPACK_IMPORTED_MODULE_3__.useDispatch)();
   var _useSelector = (0,react_redux__WEBPACK_IMPORTED_MODULE_3__.useSelector)(function (state) {
       return state.app;
@@ -8702,30 +8714,53 @@ function ConnectionSettinngs() {
     var keys = str.split("_");
     return keys[0].charAt(0).toUpperCase() + keys[0].slice(1) + (keys[1] ? " " + keys[1] : "");
   }, []);
-  var handleSubmit = (0,react__WEBPACK_IMPORTED_MODULE_2__.useCallback)(function (testType) {
-    var tempSettings = {
-      nickname: settingsState.nickname,
-      username: settingsState.username,
-      password: settingsState.password,
-      customer_number: settingsState.customer_number,
-      access_level: settingsState.access_level
-    };
-    var _submitHandler = submitHandler(tempSettings, testType),
-      settings = _submitHandler.settings,
-      error = _submitHandler.error,
-      message = _submitHandler.message;
-    var errorMsg = validateCredsValue();
-    if (error || errorMsg !== "") {
-      var alertMsg = error ? message : errorMsg;
-      dispatch((0,_Actions_Locations__WEBPACK_IMPORTED_MODULE_4__.dispatchAlert)(true, alertMsg, "error"));
-      setTimeout(function () {
-        dispatch((0,_Actions_Locations__WEBPACK_IMPORTED_MODULE_4__.dispatchAlert)(false, alertMsg, "error"));
-      }, 3000);
-      return;
+  var isFormValid = function isFormValid(testType) {
+    setErrors({});
+    var validationErrors = {};
+    if (!settingsState.nickname && !testType) {
+      validationErrors.nickname = "Nickname is required.";
     }
-    dispatch((0,_Actions_Providers__WEBPACK_IMPORTED_MODULE_5__.saveProviderConnectionSettings)(_objectSpread(_objectSpread(_objectSpread({}, connectionSettings), settings), {}, {
-      contract_id: settingsState.contract_id
-    }), providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route));
+    if (!settingsState.username && testType) {
+      validationErrors.username = "Username is required.";
+    }
+    if (!settingsState.password && testType) {
+      validationErrors.password = "Password is required.";
+    }
+    if (!settingsState.customer_number && testType) {
+      validationErrors.customer_number = "Customer number is required.";
+    }
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return false;
+    }
+    return true;
+  };
+  var handleSubmit = (0,react__WEBPACK_IMPORTED_MODULE_2__.useCallback)(function (testType) {
+    if (isFormValid(testType)) {
+      var tempSettings = {
+        nickname: settingsState.nickname,
+        username: settingsState.username,
+        password: settingsState.password,
+        customer_number: settingsState.customer_number,
+        access_level: settingsState.access_level
+      };
+      var _submitHandler = submitHandler(tempSettings, testType),
+        settings = _submitHandler.settings,
+        error = _submitHandler.error,
+        message = _submitHandler.message;
+      var errorMsg = validateCredsValue();
+      if (error || errorMsg !== "") {
+        var alertMsg = error ? message : errorMsg;
+        dispatch((0,_Actions_Locations__WEBPACK_IMPORTED_MODULE_4__.dispatchAlert)(true, alertMsg, "error"));
+        setTimeout(function () {
+          dispatch((0,_Actions_Locations__WEBPACK_IMPORTED_MODULE_4__.dispatchAlert)(false, alertMsg, "error"));
+        }, 3000);
+        return;
+      }
+      dispatch((0,_Actions_Providers__WEBPACK_IMPORTED_MODULE_5__.saveProviderConnectionSettings)(_objectSpread(_objectSpread(_objectSpread({}, connectionSettings), settings), {}, {
+        contract_id: settingsState.contract_id
+      }), providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route));
+    }
   }, [submitHandler, settingsState, dispatch, connectionSettings, providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route, validateCredsValue]);
   return connectionSettings ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_utils_ModalComponent__WEBPACK_IMPORTED_MODULE_8__["default"], {
     title: "Connect Provider",
@@ -8778,47 +8813,79 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
-                return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
                 }));
+                if (errors.nickname) {
+                  setErrors(_objectSpread(_objectSpread({}, errors), {}, {
+                    nickname: ""
+                  }));
+                }
               },
               label: "Nickname",
               type: "text",
-              requiredIndicator: true
+              requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
+              error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState.username,
+              value: settingsState.username || "",
               onChange: function onChange(value) {
-                return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   username: value
                 }));
+                if (errors.username) {
+                  setErrors(_objectSpread(_objectSpread({}, errors), {}, {
+                    username: ""
+                  }));
+                }
               },
               label: "Username",
               type: "text",
-              requiredIndicator: true
+              requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
+              error: errors === null || errors === void 0 ? void 0 : errors.username
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState.password,
+              value: settingsState.password || "",
               onChange: function onChange(value) {
-                return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   password: value
                 }));
+                if (errors.password) {
+                  setErrors(_objectSpread(_objectSpread({}, errors), {}, {
+                    password: ""
+                  }));
+                }
               },
               label: "Password",
               type: "password",
-              requiredIndicator: true
+              requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
+              error: errors === null || errors === void 0 ? void 0 : errors.password
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState.customer_number,
+              value: settingsState.customer_number || "",
               onChange: function onChange(value) {
-                return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   customer_number: value
                 }));
+                if (errors.customer_number) {
+                  setErrors(_objectSpread(_objectSpread({}, errors), {}, {
+                    customer_number: ""
+                  }));
+                }
               },
               label: "Customer Number",
               type: "text",
-              requiredIndicator: true
+              requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
+              error: errors === null || errors === void 0 ? void 0 : errors.customer_number
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState.contract_id,
+              value: settingsState.contract_id || "",
               onChange: function onChange(value) {
                 return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   contract_id: value
@@ -8833,7 +8900,9 @@ function ConnectionSettinngs() {
                   })]
                 })]
               }),
-              type: "text"
+              type: "text",
+              maxLength: 100,
+              showCharacterCount: true
             })]
           })
         })]
@@ -9541,7 +9610,7 @@ function ConnectionSettings() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -9555,9 +9624,11 @@ function ConnectionSettings() {
               label: "Nickname",
               type: "text",
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.customer_number,
+              value: settingsState.customer_number || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   customer_number: value
@@ -9570,9 +9641,11 @@ function ConnectionSettings() {
               },
               label: "Customer Number",
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.customer_number
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.access_code,
+              value: settingsState.access_code || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   access_code: value
@@ -9585,6 +9658,8 @@ function ConnectionSettings() {
               },
               label: "Access Code",
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.access_code
             })]
           })
@@ -9956,7 +10031,7 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -9970,12 +10045,14 @@ function ConnectionSettinngs() {
               label: "Nickname",
               type: "text",
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
               label: "Account number",
               type: "number",
               min: 1,
-              value: settingsState.account_number,
+              value: settingsState.account_number || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   account_number: value
@@ -9987,12 +10064,14 @@ function ConnectionSettinngs() {
                 }
               },
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.account_number
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout.Group, {
               children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
                 label: "Username",
                 type: "text",
-                value: settingsState.username,
+                value: settingsState.username || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     username: value
@@ -10004,11 +10083,13 @@ function ConnectionSettinngs() {
                   }
                 },
                 requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.username
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
                 label: "Password",
                 type: "password",
-                value: settingsState.password,
+                value: settingsState.password || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     password: value
@@ -10020,6 +10101,8 @@ function ConnectionSettinngs() {
                   }
                 },
                 requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.password
               })]
             })]
@@ -10237,7 +10320,7 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -10251,11 +10334,13 @@ function ConnectionSettinngs() {
               label: "Nickname",
               type: "text",
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.FormLayout.Group, {
               condensed: true,
               children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.TextField, {
-                value: settingsState.api_key,
+                value: settingsState.api_key || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     api_key: value
@@ -10269,9 +10354,11 @@ function ConnectionSettinngs() {
                 label: "API key",
                 type: "text",
                 requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.api_key
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.TextField, {
-                value: settingsState.account_number,
+                value: settingsState.account_number || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     account_number: value
@@ -10285,6 +10372,8 @@ function ConnectionSettinngs() {
                 label: "Account number",
                 type: "text",
                 requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.account_number
               })]
             })]
@@ -10502,7 +10591,7 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -10516,12 +10605,14 @@ function ConnectionSettinngs() {
               label: "Nickname",
               type: "text",
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
               label: "Customer number",
               type: "text",
               min: 1,
-              value: settingsState.customer_number,
+              value: settingsState.customer_number || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   customer_number: value
@@ -10533,12 +10624,14 @@ function ConnectionSettinngs() {
                 }
               },
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.customer_number
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout.Group, {
               children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
                 label: "Username",
                 type: "text",
-                value: settingsState.username,
+                value: settingsState.username || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     username: value
@@ -10550,11 +10643,13 @@ function ConnectionSettinngs() {
                   }
                 },
                 requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.username
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
                 label: "Password",
                 type: "password",
-                value: settingsState.password,
+                value: settingsState.password || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     password: value
@@ -10566,6 +10661,8 @@ function ConnectionSettinngs() {
                   }
                 },
                 requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.password
               })]
             })]
@@ -11743,7 +11840,7 @@ function ConnectionSettings() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -11757,9 +11854,11 @@ function ConnectionSettings() {
               label: "Nickname",
               type: "text",
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.customer_code,
+              value: settingsState.customer_code || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   customer_code: value
@@ -11772,9 +11871,11 @@ function ConnectionSettings() {
               },
               label: "Customer code",
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.customer_code
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.api_key,
+              value: settingsState.api_key || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   api_key: value
@@ -11787,6 +11888,8 @@ function ConnectionSettings() {
               },
               label: "API key",
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.api_key
             })]
           })
@@ -12478,7 +12581,7 @@ function ConnectionSettinngs() {
                 }
               })
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -12500,7 +12603,7 @@ function ConnectionSettinngs() {
                 children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
                   label: "API key",
                   type: "text",
-                  value: settingsState === null || settingsState === void 0 ? void 0 : settingsState.fedex_auth_key,
+                  value: (settingsState === null || settingsState === void 0 ? void 0 : settingsState.fedex_auth_key) || "",
                   requiredIndicator: true,
                   onChange: function onChange(value) {
                     return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
@@ -12514,7 +12617,7 @@ function ConnectionSettinngs() {
                 children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
                   label: "Secret key",
                   type: "text",
-                  value: settingsState === null || settingsState === void 0 ? void 0 : settingsState.fedex_secret_key,
+                  value: (settingsState === null || settingsState === void 0 ? void 0 : settingsState.fedex_secret_key) || "",
                   requiredIndicator: true,
                   onChange: function onChange(value) {
                     return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
@@ -12526,7 +12629,7 @@ function ConnectionSettinngs() {
                 })
               })]
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.account_number,
+              value: settingsState.account_number || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   account_number: value
@@ -12539,13 +12642,13 @@ function ConnectionSettinngs() {
               },
               label: "Account number",
               type: "text",
-              maxLength: 50,
+              maxLength: 100,
               requiredIndicator: true,
               showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.account_number
             }), (settingsState === null || settingsState === void 0 ? void 0 : settingsState.api_type) == "legacy" && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout, {
               children: [" ", /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-                value: settingsState.meter_number,
+                value: settingsState.meter_number || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     meter_number: value
@@ -12559,14 +12662,14 @@ function ConnectionSettinngs() {
                 label: "Meter number",
                 type: "text",
                 requiredIndicator: true,
-                maxLength: 50,
+                maxLength: 100,
                 showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.meter_number
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout.Group, {
                 children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
                   label: "Password",
                   type: "password",
-                  value: settingsState.password,
+                  value: settingsState.password || "",
                   requiredIndicator: true,
                   onChange: function onChange(value) {
                     setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
@@ -12578,13 +12681,13 @@ function ConnectionSettinngs() {
                       }));
                     }
                   },
-                  maxLength: 50,
+                  maxLength: 100,
                   showCharacterCount: true,
                   error: errors === null || errors === void 0 ? void 0 : errors.password
                 }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
                   label: "Authentication key",
                   type: "text",
-                  value: settingsState.authentication_key,
+                  value: settingsState.authentication_key || "",
                   requiredIndicator: true,
                   onChange: function onChange(value) {
                     setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
@@ -13558,6 +13661,10 @@ function ConnectionSettinngs() {
     loaderId = _useState4[0],
     setLoaderId = _useState4[1];
   var submitHandler = (0,_Hooks_useSubmit__WEBPACK_IMPORTED_MODULE_6__["default"])();
+  var _useState5 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)({}),
+    _useState6 = _slicedToArray(_useState5, 2),
+    errors = _useState6[0],
+    setErrors = _useState6[1];
   var dispatch = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useDispatch)();
   var _useSelector = (0,react_redux__WEBPACK_IMPORTED_MODULE_1__.useSelector)(function (state) {
       return state.app;
@@ -13572,19 +13679,29 @@ function ConnectionSettinngs() {
       });
     }
   }, [connectionSettings]);
-  var handleSubmit = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (testType) {
-    var _submitHandler = submitHandler(settingsState, testType),
-      settings = _submitHandler.settings,
-      error = _submitHandler.error,
-      message = _submitHandler.message;
-    if (error) {
-      dispatch((0,_Actions_Locations__WEBPACK_IMPORTED_MODULE_5__.dispatchAlert)(true, message, "error"));
-      setTimeout(function () {
-        dispatch((0,_Actions_Locations__WEBPACK_IMPORTED_MODULE_5__.dispatchAlert)(false, message, "error"));
-      }, 3000);
-      return;
+  var isFormValid = function isFormValid(testType) {
+    setErrors({});
+    var validationErrors = {};
+    if (!settingsState.nickname && !testType) {
+      validationErrors.nickname = "Nickname is required.";
     }
-    dispatch((0,_Actions_Providers__WEBPACK_IMPORTED_MODULE_4__.saveProviderConnectionSettings)(settings, providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route));
+    if (!settingsState.customer_code && testType) {
+      validationErrors.customer_code = "Customer code is required.";
+    }
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return false;
+    }
+    return true;
+  };
+  var handleSubmit = (0,react__WEBPACK_IMPORTED_MODULE_0__.useCallback)(function (testType) {
+    if (isFormValid(testType)) {
+      var _submitHandler = submitHandler(settingsState, testType),
+        settings = _submitHandler.settings,
+        error = _submitHandler.error,
+        message = _submitHandler.message;
+      dispatch((0,_Actions_Providers__WEBPACK_IMPORTED_MODULE_4__.saveProviderConnectionSettings)(settings, providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route));
+    }
   }, [submitHandler, settingsState, dispatch, providerRoute === null || providerRoute === void 0 ? void 0 : providerRoute.route]);
   return connectionSettings ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_utils_ModalComponent__WEBPACK_IMPORTED_MODULE_7__["default"], {
     title: "Connect Provider",
@@ -13637,24 +13754,40 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
-                return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
                 }));
+                if (errors.nickname) {
+                  setErrors(_objectSpread(_objectSpread({}, errors), {}, {
+                    nickname: ""
+                  }));
+                }
               },
               label: "Nickname",
               type: "text",
-              requiredIndicator: true
+              requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
+              error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.customer_code,
+              value: settingsState.customer_code || "",
               onChange: function onChange(value) {
-                return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
+                setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   customer_code: value
                 }));
+                if (errors.customer_code) {
+                  setErrors(_objectSpread(_objectSpread({}, errors), {}, {
+                    customer_code: ""
+                  }));
+                }
               },
               label: "Customer Code",
-              requiredIndicator: true
+              requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
+              error: errors === null || errors === void 0 ? void 0 : errors.customer_code
             })]
           })
         })]
@@ -14005,7 +14138,7 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -14019,11 +14152,13 @@ function ConnectionSettinngs() {
               label: "Nickname",
               type: "text",
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout.Group, {
               condensed: true,
               children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-                value: settingsState.username,
+                value: settingsState.username || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     username: value
@@ -14037,9 +14172,11 @@ function ConnectionSettinngs() {
                 label: "Username",
                 type: "text",
                 requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.username
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-                value: settingsState.password,
+                value: settingsState.password || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     password: value
@@ -14053,6 +14190,8 @@ function ConnectionSettinngs() {
                 label: "Password",
                 type: "password",
                 requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.password
               })]
             })]
@@ -14258,7 +14397,7 @@ function ConnectionSettinngs() {
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_11__.Form, {
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -14273,9 +14412,11 @@ function ConnectionSettinngs() {
               type: "text",
               autoFocus: true,
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.TextField, {
-              value: settingsState.apiKey,
+              value: settingsState.apiKey || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   apiKey: value
@@ -14289,6 +14430,8 @@ function ConnectionSettinngs() {
               label: "API key",
               type: "text",
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.apiKey
             })]
           })
@@ -14513,7 +14656,7 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -14527,12 +14670,14 @@ function ConnectionSettinngs() {
               label: "Nickname",
               type: "text",
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
               label: "Customer account number",
               type: "number",
               min: 1,
-              value: settingsState.account_number,
+              value: settingsState.account_number || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   account_number: value
@@ -14544,12 +14689,14 @@ function ConnectionSettinngs() {
                 }
               },
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.account_number
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout.Group, {
               children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
                 label: "Username",
                 type: "text",
-                value: settingsState.username,
+                value: settingsState.username || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     username: value
@@ -14561,11 +14708,13 @@ function ConnectionSettinngs() {
                   }
                 },
                 requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.username
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
                 label: "Password",
                 type: "password",
-                value: settingsState.password,
+                value: settingsState.password || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     password: value
@@ -14577,17 +14726,21 @@ function ConnectionSettinngs() {
                   }
                 },
                 requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.password
               })]
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
               label: "Billing postal code",
               type: "number",
-              value: settingsState.odfl_post_code,
+              value: settingsState.odfl_post_code || "",
               onChange: function onChange(value) {
                 return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   odfl_post_code: value
                 }));
-              }
+              },
+              maxLength: 100,
+              showCharacterCount: true
             })]
           })
         })]
@@ -14803,7 +14956,7 @@ function ConnectionSettings() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -14817,9 +14970,11 @@ function ConnectionSettings() {
               label: "Nickname",
               type: "text",
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.api_key,
+              value: settingsState.api_key || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   api_key: value
@@ -14831,6 +14986,8 @@ function ConnectionSettings() {
                 }
               },
               label: "API key",
+              maxLength: 100,
+              showCharacterCount: true,
               requiredIndicator: true,
               error: errors === null || errors === void 0 ? void 0 : errors.api_key
             })]
@@ -15091,7 +15248,7 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -15105,9 +15262,11 @@ function ConnectionSettinngs() {
               label: "Nickname",
               type: "text",
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.api_key,
+              value: settingsState.api_key || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   api_key: value
@@ -15121,6 +15280,8 @@ function ConnectionSettinngs() {
               label: "API key",
               type: "text",
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.api_key
             })]
           })
@@ -15339,7 +15500,7 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.TextField, {
-              value: settingsState === null || settingsState === void 0 ? void 0 : settingsState.nickname,
+              value: (settingsState === null || settingsState === void 0 ? void 0 : settingsState.nickname) || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -15357,7 +15518,7 @@ function ConnectionSettinngs() {
               requiredIndicator: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.TextField, {
-              value: settingsState === null || settingsState === void 0 ? void 0 : settingsState.quick_transfer_auth_key,
+              value: (settingsState === null || settingsState === void 0 ? void 0 : settingsState.quick_transfer_auth_key) || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   quick_transfer_auth_key: value
@@ -15374,7 +15535,7 @@ function ConnectionSettinngs() {
               requiredIndicator: true,
               error: errors === null || errors === void 0 ? void 0 : errors.quick_transfer_auth_key
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.TextField, {
-              value: settingsState === null || settingsState === void 0 ? void 0 : settingsState.customer_reference_number,
+              value: (settingsState === null || settingsState === void 0 ? void 0 : settingsState.customer_reference_number) || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   customer_reference_number: value
@@ -15610,7 +15771,7 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -15624,25 +15785,31 @@ function ConnectionSettinngs() {
               label: "Nickname",
               type: "text",
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.username,
+              value: settingsState.username || "",
               onChange: function onChange(value) {
                 return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   username: value
                 }));
               },
-              label: "Username"
+              label: "Username",
+              maxLength: 100,
+              showCharacterCount: true
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.password,
+              value: settingsState.password || "",
               onChange: function onChange(value) {
                 return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   password: value
                 }));
               },
-              label: "Password"
+              label: "Password",
+              maxLength: 100,
+              showCharacterCount: true
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.authentication_key,
+              value: settingsState.authentication_key || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   authentication_key: value
@@ -15655,6 +15822,8 @@ function ConnectionSettinngs() {
               },
               label: "API key",
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.authentication_key
             })]
           })
@@ -16200,7 +16369,7 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -16214,9 +16383,11 @@ function ConnectionSettinngs() {
               label: "Nickname",
               type: "text",
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.customer_id,
+              value: settingsState.customer_id || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   customer_id: value
@@ -16230,11 +16401,13 @@ function ConnectionSettinngs() {
               label: "Customer ID",
               type: "text",
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.customer_id
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout.Group, {
               condensed: true,
               children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-                value: settingsState.username,
+                value: settingsState.username || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     username: value
@@ -16248,9 +16421,11 @@ function ConnectionSettinngs() {
                 label: "Username",
                 type: "text",
                 requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.username
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-                value: settingsState.password,
+                value: settingsState.password || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     password: value
@@ -16264,6 +16439,8 @@ function ConnectionSettinngs() {
                 label: "Password",
                 type: "password",
                 requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.password
               })]
             })]
@@ -16482,7 +16659,7 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -16500,7 +16677,7 @@ function ConnectionSettinngs() {
               requiredIndicator: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState === null || settingsState === void 0 ? void 0 : settingsState.username,
+              value: (settingsState === null || settingsState === void 0 ? void 0 : settingsState.username) || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   username: value
@@ -16517,7 +16694,7 @@ function ConnectionSettinngs() {
               requiredIndicator: true,
               error: errors === null || errors === void 0 ? void 0 : errors.username
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState === null || settingsState === void 0 ? void 0 : settingsState.password,
+              value: (settingsState === null || settingsState === void 0 ? void 0 : settingsState.password) || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   password: value
@@ -16761,7 +16938,7 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -16775,12 +16952,14 @@ function ConnectionSettinngs() {
               label: "Nickname",
               type: "text",
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
               label: "Account number",
               type: "number",
               min: 1,
-              value: settingsState.account_number,
+              value: settingsState.account_number || "",
               onChange: function onChange(value) {
                 if (value.length < 8) setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   account_number: value
@@ -16792,12 +16971,14 @@ function ConnectionSettinngs() {
                 }
               },
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.account_number
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
               label: "Account number postal code",
               type: "number",
               min: 1,
-              value: settingsState.account_number_postal_code,
+              value: settingsState.account_number_postal_code || "",
               onChange: function onChange(value) {
                 if (value.length < 8) setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   account_number_postal_code: value
@@ -16809,24 +16990,28 @@ function ConnectionSettinngs() {
                 }
               },
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.account_number_postal_code
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout.Group, {
               children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
                 label: "Third party account number",
                 type: "number",
                 min: 1,
-                value: settingsState.third_party_account_number,
+                value: settingsState.third_party_account_number || "",
                 onChange: function onChange(value) {
                   return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     third_party_account_number: value
                   }));
-                }
+                },
+                maxLength: 100,
+                showCharacterCount: true
               })
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout.Group, {
               children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
                 label: "Username",
                 type: "text",
-                value: settingsState.username,
+                value: settingsState.username || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     username: value
@@ -16838,11 +17023,13 @@ function ConnectionSettinngs() {
                   }
                 },
                 requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.username
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
                 label: "Password",
                 type: "password",
-                value: settingsState.password,
+                value: settingsState.password || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     password: value
@@ -16854,6 +17041,8 @@ function ConnectionSettinngs() {
                   }
                 },
                 requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.password
               })]
             })]
@@ -17084,7 +17273,7 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -17098,11 +17287,13 @@ function ConnectionSettinngs() {
               label: "Nickname",
               type: "text",
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout.Group, {
               condensed: true,
               children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-                value: settingsState.client_id,
+                value: settingsState.client_id || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     client_id: value
@@ -17116,21 +17307,25 @@ function ConnectionSettinngs() {
                 label: "Client ID",
                 type: "text",
                 requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.client_id
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-                value: settingsState.client_secret,
+                value: settingsState.client_secret || "",
                 onChange: function onChange(value) {
                   return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     client_secret: value
                   }));
                 },
                 label: "Client secret",
-                type: "text"
+                type: "text",
+                maxLength: 100,
+                showCharacterCount: true
               })]
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout.Group, {
               condensed: true,
               children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-                value: settingsState.username,
+                value: settingsState.username || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     username: value
@@ -17144,9 +17339,11 @@ function ConnectionSettinngs() {
                 label: "Username",
                 type: "text",
                 requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.username
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-                value: settingsState.password,
+                value: settingsState.password || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     password: value
@@ -17160,10 +17357,12 @@ function ConnectionSettinngs() {
                 label: "Password",
                 type: "password",
                 requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.password
               })]
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.subscription_key,
+              value: settingsState.subscription_key || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   subscription_key: value
@@ -17177,6 +17376,8 @@ function ConnectionSettinngs() {
               label: "Subscription key",
               type: "text",
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.subscription_key
             })]
           })
@@ -17587,7 +17788,7 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -17601,11 +17802,13 @@ function ConnectionSettinngs() {
               label: "Nickname",
               type: "text",
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout.Group, {
               condensed: true,
               children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-                value: settingsState.username,
+                value: settingsState.username || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     username: value
@@ -17619,9 +17822,11 @@ function ConnectionSettinngs() {
                 label: "Username",
                 type: "text",
                 requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.username
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-                value: settingsState.password,
+                value: settingsState.password || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     password: value
@@ -17635,6 +17840,8 @@ function ConnectionSettinngs() {
                 label: "Password",
                 type: "password",
                 requiredIndicator: true,
+                maxLength: 100,
+                showCharacterCount: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.password
               })]
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
@@ -17642,7 +17849,7 @@ function ConnectionSettinngs() {
               // type='number'
               // min={1}
               ,
-              value: settingsState.account_number,
+              value: settingsState.account_number || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   account_number: value
@@ -17654,6 +17861,8 @@ function ConnectionSettinngs() {
                 }
               },
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.account_number
             })]
           })
@@ -18244,7 +18453,7 @@ function ConnectionSettinngs() {
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("br", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.Form, {
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -18259,9 +18468,11 @@ function ConnectionSettinngs() {
               type: "text",
               autoFocus: true,
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState.username,
+              value: settingsState.username || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   username: value
@@ -18275,9 +18486,11 @@ function ConnectionSettinngs() {
               label: "Username",
               type: "text",
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.username
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState.password,
+              value: settingsState.password || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   password: value
@@ -18291,9 +18504,11 @@ function ConnectionSettinngs() {
               label: "Password",
               type: "text",
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.password
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState.contact_id,
+              value: settingsState.contact_id || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   contact_id: value
@@ -18307,6 +18522,8 @@ function ConnectionSettinngs() {
               label: "Contact ID",
               type: "text",
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.contact_id
             })]
           })
@@ -18912,7 +19129,7 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -18929,7 +19146,7 @@ function ConnectionSettinngs() {
               requiredIndicator: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState === null || settingsState === void 0 ? void 0 : settingsState.carrier_id,
+              value: (settingsState === null || settingsState === void 0 ? void 0 : settingsState.carrier_id) || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   carrier_id: value
@@ -18947,7 +19164,7 @@ function ConnectionSettinngs() {
               type: "text",
               error: errors === null || errors === void 0 ? void 0 : errors.carrier_id
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState === null || settingsState === void 0 ? void 0 : settingsState.shipengine_api_key,
+              value: (settingsState === null || settingsState === void 0 ? void 0 : settingsState.shipengine_api_key) || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   shipengine_api_key: value
@@ -19575,7 +19792,7 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_12__.FormLayout, {
             children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -19589,6 +19806,8 @@ function ConnectionSettinngs() {
               label: "Nickname",
               type: "text",
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             })
           })
@@ -20196,7 +20415,7 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -20208,7 +20427,7 @@ function ConnectionSettinngs() {
               maxLength: 50,
               showCharacterCount: true
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.client_id,
+              value: settingsState.client_id || "",
               onChange: function onChange(value) {
                 return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   client_id: value
@@ -20219,7 +20438,7 @@ function ConnectionSettinngs() {
               maxLength: 100,
               showCharacterCount: true
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.uniship_client_secret,
+              value: settingsState.uniship_client_secret || "",
               onChange: function onChange(value) {
                 return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   uniship_client_secret: value
@@ -20230,7 +20449,7 @@ function ConnectionSettinngs() {
               maxLength: 256,
               showCharacterCount: true
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.uniship_username,
+              value: settingsState.uniship_username || "",
               onChange: function onChange(value) {
                 return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   uniship_username: value
@@ -20240,7 +20459,7 @@ function ConnectionSettinngs() {
               maxLength: 100,
               showCharacterCount: true
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.uniship_password,
+              value: settingsState.uniship_password || "",
               onChange: function onChange(value) {
                 return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   uniship_password: value
@@ -20572,7 +20791,7 @@ function ConnectionSettinngs() {
               },
               style: selectStyles
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -20586,12 +20805,14 @@ function ConnectionSettinngs() {
               label: "Nickname",
               type: "text",
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), formType == 1 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.FormLayout, {
               children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
                 style: afterNickname,
                 children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.TextField, {
-                  value: settingsState.account_number,
+                  value: settingsState.account_number || "",
                   onChange: function onChange(value) {
                     return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                       account_number: value
@@ -20600,12 +20821,14 @@ function ConnectionSettinngs() {
                   label: "Account number",
                   type: "text",
                   requiredIndicator: true,
+                  maxLength: 100,
+                  showCharacterCount: true,
                   error: errors === null || errors === void 0 ? void 0 : errors.account_number
                 })
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.FormLayout.Group, {
                 condensed: true,
                 children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.TextField, {
-                  value: settingsState.username,
+                  value: settingsState.username || "",
                   onChange: function onChange(value) {
                     return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                       username: value
@@ -20613,9 +20836,11 @@ function ConnectionSettinngs() {
                   },
                   label: "Username",
                   type: "text",
+                  maxLength: 100,
+                  showCharacterCount: true,
                   requiredIndicator: true
                 }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.TextField, {
-                  value: settingsState.password,
+                  value: settingsState.password || "",
                   onChange: function onChange(value) {
                     return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                       password: value
@@ -20623,10 +20848,12 @@ function ConnectionSettinngs() {
                   },
                   label: "Password",
                   type: "password",
+                  maxLength: 100,
+                  showCharacterCount: true,
                   requiredIndicator: true
                 })]
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.TextField, {
-                value: settingsState.api_access_key,
+                value: settingsState.api_access_key || "",
                 onChange: function onChange(value) {
                   return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     api_access_key: value
@@ -20634,13 +20861,15 @@ function ConnectionSettinngs() {
                 },
                 label: "API access key",
                 type: "text",
+                maxLength: 100,
+                showCharacterCount: true,
                 requiredIndicator: true
               })]
             }), formType == 2 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.FormLayout, {
               children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
                 style: afterNickname,
                 children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.TextField, {
-                  value: settingsState.ups_account_number,
+                  value: settingsState.ups_account_number || "",
                   onChange: function onChange(value) {
                     setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                       ups_account_number: value
@@ -20659,7 +20888,7 @@ function ConnectionSettinngs() {
                   error: errors === null || errors === void 0 ? void 0 : errors.ups_account_number
                 })
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.TextField, {
-                value: settingsState.ups_client_id,
+                value: settingsState.ups_client_id || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     ups_client_id: value
@@ -20677,7 +20906,7 @@ function ConnectionSettinngs() {
                 requiredIndicator: true,
                 error: errors === null || errors === void 0 ? void 0 : errors.ups_client_id
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.TextField, {
-                value: settingsState.ups_client_secret,
+                value: settingsState.ups_client_secret || "",
                 onChange: function onChange(value) {
                   setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                     ups_client_secret: value
@@ -21614,7 +21843,7 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_13__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -21628,9 +21857,11 @@ function ConnectionSettinngs() {
               label: "Nickname",
               type: "text",
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState === null || settingsState === void 0 ? void 0 : settingsState.client_id,
+              value: (settingsState === null || settingsState === void 0 ? void 0 : settingsState.client_id) || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   client_id: value
@@ -21648,7 +21879,7 @@ function ConnectionSettinngs() {
               requiredIndicator: true,
               error: errors === null || errors === void 0 ? void 0 : errors.client_id
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.TextField, {
-              value: settingsState === null || settingsState === void 0 ? void 0 : settingsState.wwex_client_secret,
+              value: (settingsState === null || settingsState === void 0 ? void 0 : settingsState.wwex_client_secret) || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   wwex_client_secret: value
@@ -22368,7 +22599,7 @@ function ConnectionSettinngs() {
           onSubmit: handleSubmit,
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_14__.FormLayout, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState.nickname,
+              value: settingsState.nickname || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   nickname: value
@@ -22382,9 +22613,11 @@ function ConnectionSettinngs() {
               label: "Nickname",
               type: "text",
               requiredIndicator: true,
+              maxLength: 50,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.nickname
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState.customer_account_number,
+              value: settingsState.customer_account_number || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   customer_account_number: value
@@ -22397,9 +22630,11 @@ function ConnectionSettinngs() {
               },
               label: "Pickup/Delivery Account Number",
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.customer_account_number
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState.username,
+              value: settingsState.username || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   username: value
@@ -22412,9 +22647,11 @@ function ConnectionSettinngs() {
               },
               label: "Username",
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.username
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState.password,
+              value: settingsState.password || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   password: value
@@ -22427,9 +22664,11 @@ function ConnectionSettinngs() {
               },
               label: "Password",
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.password
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState.billing_postal_code,
+              value: settingsState.billing_postal_code || "",
               onChange: function onChange(value) {
                 setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   billing_postal_code: value
@@ -22442,23 +22681,29 @@ function ConnectionSettinngs() {
               },
               label: "Pickup/Delivery Postal Code",
               requiredIndicator: true,
+              maxLength: 100,
+              showCharacterCount: true,
               error: errors === null || errors === void 0 ? void 0 : errors.billing_postal_code
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState.bill_to_account_number,
+              value: settingsState.bill_to_account_number || "",
               onChange: function onChange(value) {
                 return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   bill_to_account_number: value
                 }));
               },
-              label: "Bill To Account Number"
+              label: "Bill To Account Number",
+              maxLength: 100,
+              showCharacterCount: true
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_15__.TextField, {
-              value: settingsState.api_key,
+              value: settingsState.api_key || "",
               onChange: function onChange(value) {
                 return setSettingsState(_objectSpread(_objectSpread({}, settingsState), {}, {
                   api_key: value
                 }));
               },
-              label: "API key"
+              label: "API key",
+              maxLength: 100,
+              showCharacterCount: true
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_16__.InlineStack, {
               blockAlign: "center",
               children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_17__.RadioButton, {

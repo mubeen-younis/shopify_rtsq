@@ -124,7 +124,7 @@ function ConnectionSettinngs() {
                     <Form onSubmit={handleSubmit}>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
+                                value={settingsState.nickname || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -140,6 +140,8 @@ function ConnectionSettinngs() {
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
                                 error={errors?.nickname}
                             />
 

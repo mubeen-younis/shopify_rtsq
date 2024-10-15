@@ -158,7 +158,7 @@ function ConnectionSettinngs() {
                     <Form onSubmit={handleSubmit}>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
+                                value={settingsState.nickname || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -174,12 +174,14 @@ function ConnectionSettinngs() {
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
                                 error={errors?.nickname}
                             />
 
                             <FormLayout.Group condensed>
                                 <TextField
-                                    value={settingsState.client_id}
+                                    value={settingsState.client_id || ""}
                                     onChange={(value) => {
                                         setSettingsState({
                                             ...settingsState,
@@ -195,11 +197,13 @@ function ConnectionSettinngs() {
                                     label="Client ID"
                                     type="text"
                                     requiredIndicator
+                                    maxLength={100}
+                                    showCharacterCount
                                     error={errors?.client_id}
                                 />
 
                                 <TextField
-                                    value={settingsState.client_secret}
+                                    value={settingsState.client_secret || ""}
                                     onChange={(value) =>
                                         setSettingsState({
                                             ...settingsState,
@@ -208,12 +212,14 @@ function ConnectionSettinngs() {
                                     }
                                     label="Client secret"
                                     type="text"
+                                    maxLength={100}
+                                    showCharacterCount
                                 />
                             </FormLayout.Group>
 
                             <FormLayout.Group condensed>
                                 <TextField
-                                    value={settingsState.username}
+                                    value={settingsState.username || ""}
                                     onChange={(value) => {
                                         setSettingsState({
                                             ...settingsState,
@@ -229,11 +235,13 @@ function ConnectionSettinngs() {
                                     label="Username"
                                     type="text"
                                     requiredIndicator
+                                    maxLength={100}
+                                    showCharacterCount
                                     error={errors?.username}
                                 />
 
                                 <TextField
-                                    value={settingsState.password}
+                                    value={settingsState.password || ""}
                                     onChange={(value) => {
                                         setSettingsState({
                                             ...settingsState,
@@ -249,12 +257,14 @@ function ConnectionSettinngs() {
                                     label="Password"
                                     type="password"
                                     requiredIndicator
+                                    maxLength={100}
+                                    showCharacterCount
                                     error={errors?.password}
                                 />
                             </FormLayout.Group>
 
                             <TextField
-                                value={settingsState.subscription_key}
+                                value={settingsState.subscription_key || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -270,6 +280,8 @@ function ConnectionSettinngs() {
                                 label="Subscription key"
                                 type="text"
                                 requiredIndicator
+                                maxLength={100}
+                                showCharacterCount
                                 error={errors?.subscription_key}
                             />
 

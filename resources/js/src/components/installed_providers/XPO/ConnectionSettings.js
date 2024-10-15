@@ -235,7 +235,7 @@ function ConnectionSettinngs() {
                     <Form onSubmit={handleSubmit}>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
+                                value={settingsState.nickname || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -251,11 +251,13 @@ function ConnectionSettinngs() {
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
                                 error={errors?.nickname}
                             />
 
                             <TextField
-                                value={settingsState.customer_account_number}
+                                value={settingsState.customer_account_number || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -270,10 +272,12 @@ function ConnectionSettinngs() {
                                 }}
                                 label="Pickup/Delivery Account Number"
                                 requiredIndicator
+                                maxLength={100}
+                                showCharacterCount
                                 error={errors?.customer_account_number}
                             />
                             <TextField
-                                value={settingsState.username}
+                                value={settingsState.username || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -288,10 +292,12 @@ function ConnectionSettinngs() {
                                 }}
                                 label="Username"
                                 requiredIndicator
+                                maxLength={100}
+                                showCharacterCount
                                 error={errors?.username}
                             />
                             <TextField
-                                value={settingsState.password}
+                                value={settingsState.password || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -306,10 +312,12 @@ function ConnectionSettinngs() {
                                 }}
                                 label="Password"
                                 requiredIndicator
+                                maxLength={100}
+                                showCharacterCount
                                 error={errors?.password}
                             />
                             <TextField
-                                value={settingsState.billing_postal_code}
+                                value={settingsState.billing_postal_code || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -324,10 +332,12 @@ function ConnectionSettinngs() {
                                 }}
                                 label="Pickup/Delivery Postal Code"
                                 requiredIndicator
+                                maxLength={100}
+                                showCharacterCount
                                 error={errors?.billing_postal_code}
                             />
                             <TextField
-                                value={settingsState.bill_to_account_number}
+                                value={settingsState.bill_to_account_number || ""}
                                 onChange={(value) =>
                                     setSettingsState({
                                         ...settingsState,
@@ -335,9 +345,11 @@ function ConnectionSettinngs() {
                                     })
                                 }
                                 label="Bill To Account Number"
+                                maxLength={100}
+                                showCharacterCount
                             />
                             <TextField
-                                value={settingsState.api_key}
+                                value={settingsState.api_key || ""}
                                 onChange={(value) =>
                                     setSettingsState({
                                         ...settingsState,
@@ -345,6 +357,8 @@ function ConnectionSettinngs() {
                                     })
                                 }
                                 label="API key"
+                                maxLength={100}
+                                showCharacterCount
                             />
                             <InlineStack blockAlign="center">
                                 <RadioButton

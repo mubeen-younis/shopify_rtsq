@@ -155,7 +155,7 @@ function ConnectionSettinngs() {
                     <Form onSubmit={handleSubmit}>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
+                                value={settingsState.nickname || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -171,11 +171,13 @@ function ConnectionSettinngs() {
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
                                 error={errors?.nickname}
                             />
 
                             <TextField
-                                value={settingsState.username}
+                                value={settingsState.username  || ""}
                                 onChange={(value) =>
                                     setSettingsState({
                                         ...settingsState,
@@ -183,9 +185,11 @@ function ConnectionSettinngs() {
                                     })
                                 }
                                 label="Username"
+                                maxLength={100}
+                                showCharacterCount
                             />
                             <TextField
-                                value={settingsState.password}
+                                value={settingsState.password  || ""}
                                 onChange={(value) =>
                                     setSettingsState({
                                         ...settingsState,
@@ -193,9 +197,11 @@ function ConnectionSettinngs() {
                                     })
                                 }
                                 label="Password"
+                                maxLength={100}
+                                showCharacterCount
                             />
                             <TextField
-                                value={settingsState.authentication_key}
+                                value={settingsState.authentication_key  || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -210,6 +216,8 @@ function ConnectionSettinngs() {
                                 }}
                                 label="API key"
                                 requiredIndicator
+                                maxLength={100}
+                                showCharacterCount
                                 error={errors?.authentication_key}
                             />
 

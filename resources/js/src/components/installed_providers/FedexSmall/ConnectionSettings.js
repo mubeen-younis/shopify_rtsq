@@ -251,7 +251,7 @@ function ConnectionSettinngs() {
                             </FormLayout.Group>
 
                             <TextField
-                                value={settingsState.nickname}
+                                value={settingsState.nickname || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -278,7 +278,7 @@ function ConnectionSettinngs() {
                                             label="API key"
                                             type="text"
                                             value={
-                                                settingsState?.fedex_auth_key
+                                                settingsState?.fedex_auth_key || ""
                                             }
                                             requiredIndicator
                                             onChange={(value) =>
@@ -296,7 +296,7 @@ function ConnectionSettinngs() {
                                             label="Secret key"
                                             type="text"
                                             value={
-                                                settingsState?.fedex_secret_key
+                                                settingsState?.fedex_secret_key || ""
                                             }
                                             requiredIndicator
                                             onChange={(value) =>
@@ -313,7 +313,7 @@ function ConnectionSettinngs() {
                             )}
 
                             <TextField
-                                value={settingsState.account_number}
+                                value={settingsState.account_number || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -328,7 +328,7 @@ function ConnectionSettinngs() {
                                 }}
                                 label="Account number"
                                 type="text"
-                                maxLength={50}
+                                maxLength={100}
                                 requiredIndicator
                                 showCharacterCount
                                 error={errors?.account_number}
@@ -338,7 +338,7 @@ function ConnectionSettinngs() {
                                 <FormLayout>
                                     {" "}
                                     <TextField
-                                        value={settingsState.meter_number}
+                                        value={settingsState.meter_number || ""}
                                         onChange={(value) => {
                                             setSettingsState({
                                                 ...settingsState,
@@ -354,7 +354,7 @@ function ConnectionSettinngs() {
                                         label="Meter number"
                                         type="text"
                                         requiredIndicator
-                                        maxLength={50}
+                                        maxLength={100}
                                         showCharacterCount
                                         error={errors?.meter_number}
                                     />
@@ -362,7 +362,7 @@ function ConnectionSettinngs() {
                                         <TextField
                                             label="Password"
                                             type="password"
-                                            value={settingsState.password}
+                                            value={settingsState.password || ""}
                                             requiredIndicator
                                             onChange={(value) => {
                                                 setSettingsState({
@@ -376,7 +376,7 @@ function ConnectionSettinngs() {
                                                     });
                                                 }
                                             }}
-                                            maxLength={50}
+                                            maxLength={100}
                                             showCharacterCount
                                             error={errors?.password}
                                         />
@@ -385,7 +385,7 @@ function ConnectionSettinngs() {
                                             label="Authentication key"
                                             type="text"
                                             value={
-                                                settingsState.authentication_key
+                                                settingsState.authentication_key || ""
                                             }
                                             requiredIndicator
                                             onChange={(value) => {

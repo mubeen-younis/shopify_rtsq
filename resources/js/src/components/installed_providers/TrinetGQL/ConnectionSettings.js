@@ -206,7 +206,7 @@ function ConnectionSettinngs() {
                     <Form>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
+                                value={settingsState.nickname || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -223,11 +223,13 @@ function ConnectionSettinngs() {
                                 type="text"
                                 autoFocus
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
                                 error={errors?.nickname}
                             />
 
                             <TextField
-                                value={settingsState.username}
+                                value={settingsState.username || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -243,11 +245,13 @@ function ConnectionSettinngs() {
                                 label="Username"
                                 type="text"
                                 requiredIndicator
+                                maxLength={100}
+                                showCharacterCount
                                 error={errors?.username}
                             />
 
                             <TextField
-                                value={settingsState.password}
+                                value={settingsState.password || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -263,11 +267,13 @@ function ConnectionSettinngs() {
                                 label="Password"
                                 type="text"
                                 requiredIndicator
+                                maxLength={100}
+                                showCharacterCount
                                 error={errors?.password}
                             />
 
                             <TextField
-                                value={settingsState.contact_id}
+                                value={settingsState.contact_id || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -283,6 +289,8 @@ function ConnectionSettinngs() {
                                 label="Contact ID"
                                 type="text"
                                 requiredIndicator
+                                maxLength={100}
+                                showCharacterCount
                                 error={errors?.contact_id}
                             />
 

@@ -263,7 +263,7 @@ function ConnectionSettinngs() {
                             />
 
                             <TextField
-                                value={settingsState.nickname}
+                                value={settingsState.nickname || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -279,6 +279,8 @@ function ConnectionSettinngs() {
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
                                 error={errors?.nickname}
                             />
 
@@ -286,7 +288,7 @@ function ConnectionSettinngs() {
                                 <FormLayout>
                                     <div style={afterNickname}>
                                         <TextField
-                                            value={settingsState.account_number}
+                                            value={settingsState.account_number || ""}
                                             onChange={(value) =>
                                                 setSettingsState({
                                                     ...settingsState,
@@ -296,13 +298,15 @@ function ConnectionSettinngs() {
                                             label="Account number"
                                             type="text"
                                             requiredIndicator
+                                            maxLength={100}
+                                            showCharacterCount
                                             error={errors?.account_number}
                                         />
                                     </div>
 
                                     <FormLayout.Group condensed>
                                         <TextField
-                                            value={settingsState.username}
+                                            value={settingsState.username || ""}
                                             onChange={(value) =>
                                                 setSettingsState({
                                                     ...settingsState,
@@ -311,11 +315,13 @@ function ConnectionSettinngs() {
                                             }
                                             label="Username"
                                             type="text"
+                                            maxLength={100}
+                                            showCharacterCount
                                             requiredIndicator
                                         />
 
                                         <TextField
-                                            value={settingsState.password}
+                                            value={settingsState.password || ""}
                                             onChange={(value) =>
                                                 setSettingsState({
                                                     ...settingsState,
@@ -324,12 +330,14 @@ function ConnectionSettinngs() {
                                             }
                                             label="Password"
                                             type="password"
+                                            maxLength={100}
+                                            showCharacterCount
                                             requiredIndicator
                                         />
                                     </FormLayout.Group>
 
                                     <TextField
-                                        value={settingsState.api_access_key}
+                                        value={settingsState.api_access_key || ""}
                                         onChange={(value) =>
                                             setSettingsState({
                                                 ...settingsState,
@@ -338,6 +346,8 @@ function ConnectionSettinngs() {
                                         }
                                         label="API access key"
                                         type="text"
+                                        maxLength={100}
+                                        showCharacterCount
                                         requiredIndicator
                                     />
                                 </FormLayout>
@@ -348,7 +358,7 @@ function ConnectionSettinngs() {
                                     <div style={afterNickname}>
                                         <TextField
                                             value={
-                                                settingsState.ups_account_number
+                                                settingsState.ups_account_number || ""
                                             }
                                             onChange={(value) => {
                                                 setSettingsState({
@@ -372,7 +382,7 @@ function ConnectionSettinngs() {
                                     </div>
 
                                     <TextField
-                                        value={settingsState.ups_client_id}
+                                        value={settingsState.ups_client_id || ""}
                                         onChange={(value) => {
                                             setSettingsState({
                                                 ...settingsState,
@@ -394,7 +404,7 @@ function ConnectionSettinngs() {
                                     />
 
                                     <TextField
-                                        value={settingsState.ups_client_secret}
+                                        value={settingsState.ups_client_secret || ""}
                                         onChange={(value) => {
                                             setSettingsState({
                                                 ...settingsState,

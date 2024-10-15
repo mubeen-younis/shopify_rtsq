@@ -144,7 +144,7 @@ function ConnectionSettings() {
                     <Form onSubmit={handleSubmit}>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
+                                value={settingsState.nickname || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -160,11 +160,13 @@ function ConnectionSettings() {
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
                                 error={errors?.nickname}
                             />
 
                             <TextField
-                                value={settingsState.api_key}
+                                value={settingsState.api_key || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -178,6 +180,8 @@ function ConnectionSettings() {
                                     }
                                 }}
                                 label="API key"
+                                maxLength={100}
+                                showCharacterCount
                                 requiredIndicator
                                 error={errors?.api_key}
                             />
