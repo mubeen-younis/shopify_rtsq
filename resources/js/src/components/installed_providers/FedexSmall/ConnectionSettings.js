@@ -107,6 +107,12 @@ function ConnectionSettinngs() {
             validationErrors.authentication_key =
                 "Authentication key is required.";
         }
+        if (!settingsState.fedex_auth_key && testType) {
+            validationErrors.fedex_auth_key = "Api key is required.";
+        }
+        if (!settingsState.fedex_secret_key && testType) {
+            validationErrors.fedex_secret_key = "Secret key is required.";
+        }
 
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
@@ -281,14 +287,21 @@ function ConnectionSettinngs() {
                                                 settingsState?.fedex_auth_key || ""
                                             }
                                             requiredIndicator
-                                            onChange={(value) =>
+                                            onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     fedex_auth_key: value,
                                                 })
-                                            }
+                                                if (errors.fedex_auth_key) {
+                                                    setErrors({
+                                                        ...errors,
+                                                        fedex_auth_key: "",
+                                                    });
+                                                }
+                                            }}
                                             maxLength={100}
                                             showCharacterCount
+                                            error={errors?.fedex_auth_key}
                                         />
                                     </FormLayout.Group>
                                     <FormLayout.Group>
@@ -299,14 +312,21 @@ function ConnectionSettinngs() {
                                                 settingsState?.fedex_secret_key || ""
                                             }
                                             requiredIndicator
-                                            onChange={(value) =>
+                                            onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     fedex_secret_key: value,
                                                 })
-                                            }
+                                                if (errors.fedex_secret_key) {
+                                                    setErrors({
+                                                        ...errors,
+                                                        fedex_secret_key: "",
+                                                    });
+                                                }
+                                            }}
                                             maxLength={100}
                                             showCharacterCount
+                                            error={errors?.fedex_secret_key}
                                         />
                                     </FormLayout.Group>
                                 </FormLayout>

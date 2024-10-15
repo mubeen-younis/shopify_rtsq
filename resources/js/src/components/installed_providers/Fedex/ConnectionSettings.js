@@ -315,7 +315,7 @@ function ConnectionSettinngs() {
                                 />
                             </FormLayout.Group>
                             <TextField
-                                value={settingsState?.nickname}
+                                value={settingsState?.nickname || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
@@ -329,6 +329,8 @@ function ConnectionSettinngs() {
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
                                 error={errors?.nickname}
                             />
 
@@ -339,7 +341,7 @@ function ConnectionSettinngs() {
                                             label="API key"
                                             type="text"
                                             value={
-                                                settingsState?.fedex_auth_key
+                                                settingsState?.fedex_auth_key || ""
                                             }
                                             requiredIndicator
                                             onChange={(value) => {
@@ -362,7 +364,7 @@ function ConnectionSettinngs() {
                                             label="Secret key"
                                             type="text"
                                             value={
-                                                settingsState?.fedex_secret_key
+                                                settingsState?.fedex_secret_key || ""
                                             }
                                             requiredIndicator
                                             onChange={(value) => {
@@ -388,7 +390,7 @@ function ConnectionSettinngs() {
                                             label="Billing account number"
                                             type="text"
                                             value={
-                                                settingsState?.billing_account_number
+                                                settingsState?.billing_account_number || ""
                                             }
                                             requiredIndicator
                                             onChange={(value) => {
@@ -410,7 +412,7 @@ function ConnectionSettinngs() {
                                         />
                                     </FormLayout.Group>
                                     <TextField
-                                        value={settingsState?.meter_number}
+                                        value={settingsState?.meter_number || ""}
                                         onChange={(value) => {
                                             setSettingsState({
                                                 ...settingsState,
@@ -432,7 +434,7 @@ function ConnectionSettinngs() {
                                         <TextField
                                             label="Password"
                                             type="password"
-                                            value={settingsState?.password}
+                                            value={settingsState?.password || ""}
                                             requiredIndicator
                                             onChange={(value) => {
                                                 setSettingsState({
@@ -452,7 +454,7 @@ function ConnectionSettinngs() {
                                             label="Authentication key"
                                             type="text"
                                             value={
-                                                settingsState?.authentication_key
+                                                settingsState?.authentication_key || ""
                                             }
                                             requiredIndicator
                                             onChange={(value) => {
@@ -478,7 +480,7 @@ function ConnectionSettinngs() {
                                     label="Shipper account number"
                                     type="text"
                                     value={
-                                        settingsState?.shipper_account_number
+                                        settingsState?.shipper_account_number || ""
                                     }
                                     requiredIndicator
                                     onChange={(value) => {
@@ -504,7 +506,7 @@ function ConnectionSettinngs() {
                                     type="text"
                                     placeholder="Billing address"
                                     value={
-                                        settingsState?.billing_address?.address
+                                        settingsState?.billing_address?.address || ""
                                     }
                                     requiredIndicator
                                     onChange={(value) => {
@@ -520,6 +522,8 @@ function ConnectionSettinngs() {
                                             billing_address_address: "",
                                         }));
                                     }}
+                                    maxLength={50}
+                                    showCharacterCount
                                     error={errors?.billing_address_address}
                                 />
 
@@ -529,7 +533,7 @@ function ConnectionSettinngs() {
                                         type="text"
                                         placeholder="City"
                                         value={
-                                            settingsState?.billing_address?.city
+                                            settingsState?.billing_address?.city || ""
                                         }
                                         onChange={(value) => {
                                             setSettingsState({
@@ -544,6 +548,8 @@ function ConnectionSettinngs() {
                                                 billing_address_city: "",
                                             }));
                                         }}
+                                        maxLength={50}
+                                        showCharacterCount
                                         error={errors?.billing_address_city}
                                     />
                                 </div>
@@ -555,7 +561,7 @@ function ConnectionSettinngs() {
                                     type="text"
                                     placeholder="State e.g CA"
                                     value={
-                                        settingsState?.billing_address?.state
+                                        settingsState?.billing_address?.state || ""
                                     }
                                     onChange={(value) => {
                                         setSettingsState({
@@ -570,6 +576,8 @@ function ConnectionSettinngs() {
                                             billing_address_state: "",
                                         }));
                                     }}
+                                    maxLength={2}
+                                    showCharacterCount
                                     error={errors?.billing_address_state}
                                 />
 
@@ -578,7 +586,7 @@ function ConnectionSettinngs() {
                                     type="text"
                                     placeholder="Zip code"
                                     value={
-                                        settingsState.billing_address.zip_code
+                                        settingsState.billing_address.zip_code || ""
                                     }
                                     onChange={(value) => {
                                         setSettingsState({
@@ -593,6 +601,8 @@ function ConnectionSettinngs() {
                                             billing_address_zip_code: "",
                                         }));
                                     }}
+                                    maxLength={50}
+                                    showCharacterCount
                                     error={errors?.billing_address_zip_code}
                                 />
                             </FormLayout.Group>
@@ -643,8 +653,10 @@ function ConnectionSettinngs() {
                                     label="Physical address"
                                     type="text"
                                     placeholder="Physical address"
+                                    maxLength={50}
+                                    showCharacterCount
                                     value={
-                                        settingsState?.physical_address?.address
+                                        settingsState?.physical_address?.address || ""
                                     }
                                     requiredIndicator
                                     onChange={(value) => {
@@ -668,9 +680,11 @@ function ConnectionSettinngs() {
                                         label=""
                                         type="text"
                                         placeholder="City"
+                                        maxLength={50}
+                                        showCharacterCount
                                         value={
                                             settingsState?.physical_address
-                                                ?.city
+                                                ?.city || ""
                                         }
                                         onChange={(value) => {
                                             setSettingsState({
@@ -694,8 +708,10 @@ function ConnectionSettinngs() {
                                 <TextField
                                     label=""
                                     type="text"
+                                    maxLength={2}
+                                    showCharacterCount
                                     placeholder="State e.g CA"
-                                    value={settingsState.physical_address.state}
+                                    value={settingsState.physical_address.state || ""}
                                     onChange={(value) => {
                                         setSettingsState({
                                             ...settingsState,
@@ -714,9 +730,11 @@ function ConnectionSettinngs() {
                                 <TextField
                                     label=""
                                     type="text"
+                                    maxLength={50}
+                                    showCharacterCount
                                     placeholder="Zip code"
                                     value={
-                                        settingsState.physical_address.zip_code
+                                        settingsState.physical_address.zip_code  || ""
                                     }
                                     onChange={(value) => {
                                         setSettingsState({

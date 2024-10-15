@@ -81,41 +81,45 @@ const LocationForm = (props) => {
                                 <FormLayout>
                                     <TextField
                                         label="Nickname"
-                                        value={locationDetail.nickname}
+                                        value={locationDetail.nickname || ""}
                                         onChange={(value) =>
                                             handleChange(value, "nickname")
                                         }
                                         maxLength={50}
+                                        showCharacterCount
                                         autoFocus
                                     />
 
                                     <TextField
                                         label="Address"
-                                        value={locationDetail.address}
+                                        value={locationDetail.address || ""}
                                         onChange={(value) =>
                                             handleChange(value, "address")
                                         }
                                         maxLength={50}
+                                        showCharacterCount
                                     />
 
                                     <TextField
                                         label="Apartment"
-                                        value={locationDetail.apartment}
+                                        value={locationDetail.apartment || ""}
                                         onChange={(value) =>
                                             handleChange(value, "apartment")
                                         }
                                         maxLength={90}
+                                        showCharacterCount
                                     />
 
                                     <TextField
                                         label="Postal code"
                                         id="zip_code"
-                                        value={locationDetail.zip_code}
+                                        value={locationDetail.zip_code || ""}
                                         onChange={(value) => {
                                             handleChange(value, "zip_code");
                                             getGoogleLocation(value);
                                         }}
                                         maxLength={50}
+                                        showCharacterCount
                                         error={
                                             validationErrors?.zip_code
                                                 ? validationErrors?.zip_code
@@ -144,12 +148,13 @@ const LocationForm = (props) => {
                                     ) : (
                                         <TextField
                                             label="City"
-                                            value={locationDetail.city}
+                                            value={locationDetail.city || ""}
                                             onChange={(val) => {
                                                 handleChange(val, "city");
                                                 setCity("");
                                             }}
                                             maxLength={50}
+                                            showCharacterCount
                                             error={
                                                 validationErrors?.city
                                                     ? validationErrors?.city
@@ -162,7 +167,8 @@ const LocationForm = (props) => {
                                     <TextField
                                         label="State"
                                         maxLength={2}
-                                        value={locationDetail.state}
+                                        showCharacterCount
+                                        value={locationDetail.state || ""}
                                         onChange={(val) =>
                                             handleChange(val, "state")
                                         }
@@ -176,7 +182,8 @@ const LocationForm = (props) => {
                                     <TextField
                                         label="Country"
                                         maxLength={2}
-                                        value={locationDetail.country}
+                                        showCharacterCount
+                                        value={locationDetail.country || ""}
                                         onChange={(val) =>
                                             handleChange(val, "country")
                                         }
@@ -202,8 +209,9 @@ const LocationForm = (props) => {
                                                         <TextField
                                                             label={field.label}
                                                             maxLength={50}
+                                                            showCharacterCount
                                                             value={
-                                                                field?.account_number
+                                                                field?.account_number || ""
                                                             }
                                                             key={index}
                                                             onChange={(val) =>

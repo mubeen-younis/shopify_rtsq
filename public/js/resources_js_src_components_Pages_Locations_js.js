@@ -3884,35 +3884,39 @@ var LocationForm = function LocationForm(props) {
             children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_8__.FormLayout, {
               children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.TextField, {
                 label: "Nickname",
-                value: locationDetail.nickname,
+                value: locationDetail.nickname || "",
                 onChange: function onChange(value) {
                   return handleChange(value, "nickname");
                 },
                 maxLength: 50,
+                showCharacterCount: true,
                 autoFocus: true
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.TextField, {
                 label: "Address",
-                value: locationDetail.address,
+                value: locationDetail.address || "",
                 onChange: function onChange(value) {
                   return handleChange(value, "address");
                 },
-                maxLength: 50
+                maxLength: 50,
+                showCharacterCount: true
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.TextField, {
                 label: "Apartment",
-                value: locationDetail.apartment,
+                value: locationDetail.apartment || "",
                 onChange: function onChange(value) {
                   return handleChange(value, "apartment");
                 },
-                maxLength: 90
+                maxLength: 90,
+                showCharacterCount: true
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.TextField, {
                 label: "Postal code",
                 id: "zip_code",
-                value: locationDetail.zip_code,
+                value: locationDetail.zip_code || "",
                 onChange: function onChange(value) {
                   handleChange(value, "zip_code");
                   getGoogleLocation(value);
                 },
                 maxLength: 50,
+                showCharacterCount: true,
                 error: validationErrors !== null && validationErrors !== void 0 && validationErrors.zip_code ? validationErrors === null || validationErrors === void 0 ? void 0 : validationErrors.zip_code : false,
                 requiredIndicator: true
               }), Array.isArray(locationDetail === null || locationDetail === void 0 ? void 0 : locationDetail.city) ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_10__.Select, {
@@ -3926,18 +3930,20 @@ var LocationForm = function LocationForm(props) {
                 requiredIndicator: true
               }) : /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.TextField, {
                 label: "City",
-                value: locationDetail.city,
+                value: locationDetail.city || "",
                 onChange: function onChange(val) {
                   handleChange(val, "city");
                   setCity("");
                 },
                 maxLength: 50,
+                showCharacterCount: true,
                 error: validationErrors !== null && validationErrors !== void 0 && validationErrors.city ? validationErrors === null || validationErrors === void 0 ? void 0 : validationErrors.city : false,
                 requiredIndicator: true
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.TextField, {
                 label: "State",
                 maxLength: 2,
-                value: locationDetail.state,
+                showCharacterCount: true,
+                value: locationDetail.state || "",
                 onChange: function onChange(val) {
                   return handleChange(val, "state");
                 },
@@ -3946,7 +3952,8 @@ var LocationForm = function LocationForm(props) {
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.TextField, {
                 label: "Country",
                 maxLength: 2,
-                value: locationDetail.country,
+                showCharacterCount: true,
+                value: locationDetail.country || "",
                 onChange: function onChange(val) {
                   return handleChange(val, "country");
                 },
@@ -3957,7 +3964,8 @@ var LocationForm = function LocationForm(props) {
                   if (field.match_zip && field.zip !== locationDetail.zip_code || !field.match_zip) return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_shopify_polaris__WEBPACK_IMPORTED_MODULE_9__.TextField, {
                     label: field.label,
                     maxLength: 50,
-                    value: field === null || field === void 0 ? void 0 : field.account_number,
+                    showCharacterCount: true,
+                    value: (field === null || field === void 0 ? void 0 : field.account_number) || "",
                     onChange: function onChange(val) {
                       return handleLocationSpecificChange(val, index);
                     }
