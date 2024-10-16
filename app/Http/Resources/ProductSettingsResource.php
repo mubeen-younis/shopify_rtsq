@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Log;
 
 class ProductSettingsResource extends JsonResource
 {
@@ -15,10 +16,12 @@ class ProductSettingsResource extends JsonResource
     public function toArray($request)
     {
         // Decode the settings field
-        $settings = [];
+        $decodedSettings = [];
+
+        Log::info('Request in resource ' . json_encode($request));
 
         if (!blank($this->settings)) {
-            $settings = jsonDecode($this->settings, true);
+            $decodedSettings = jsonDecode($this->settings, true);
         }
 
         return [
@@ -58,7 +61,7 @@ class ProductSettingsResource extends JsonResource
             'store_id' => $this->store_id,
 
             // Decode settings and extract offset_days
-            'offset_days' => !empty($settings['offset_days']) ? (int)$settings['offset_days'] : "",
+            'offset_days' => !empty($decodedSettings['offset_days']) ? (int)$decodedSettings['offset_days'] : "",
         ];
     }
 }
