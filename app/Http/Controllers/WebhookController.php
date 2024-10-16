@@ -13,6 +13,7 @@ use App\Models\QuoteSettings;
 use App\Models\Store;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class WebhookController extends Controller
 {
@@ -30,6 +31,10 @@ class WebhookController extends Controller
     public function ordersWebhook()
     {
         try {
+            $appName = $this->requestParams['shipping_lines'][0]['source'] ?? null;
+            if (!Str::contains(Str::lower($appName), "real time shipping")) {
+                return response(true, 200);
+            }
             if ($this->requestParams['webhook_topic'] == "orders_create") {
                 $notes = '';
                 $orderWidgetDataDb = $this->getOrderWidgetDataDb();
