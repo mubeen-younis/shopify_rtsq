@@ -31,6 +31,8 @@ function ConnectionSettinngs() {
     const [loaderId, setLoaderId] = useState();
     const submitHandler = useSubmit();
 
+    const [errors, setErrors] = useState({});
+
     const dispatch = useDispatch();
     const { connectionSettings, providerRoute, alertMessageType } = useSelector(
         (state) => state.app
@@ -45,25 +47,46 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
+    const isFormValid = (testType) => {
+        setErrors({});
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.client_id && testType) {
+            validationErrors.client_id = "Client ID is required.";
+        }
+
+        if (!settingsState.uniship_client_secret && testType) {
+            validationErrors.uniship_client_secret =
+                "Client secret is required.";
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+        }
+        return true;
+    };
+
     const handleSubmit = useCallback(
         (testType) => {
-            const { settings, error, message } = submitHandler(
-                settingsState,
-                testType
-            );
+            if (isFormValid(testType)) {
+                const { settings, error, message } = submitHandler(
+                    settingsState,
+                    testType
+                );
 
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
-
-                setTimeout(() => {
-                    dispatch(dispatchAlert(false, message, "error"));
-                }, 3000);
-                return;
+                dispatch(
+                    saveProviderConnectionSettings(
+                        settings,
+                        providerRoute?.route
+                    )
+                );
             }
-
-            dispatch(
-                saveProviderConnectionSettings(settings, providerRoute?.route)
-            );
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -153,65 +176,107 @@ function ConnectionSettinngs() {
                     <Form onSubmit={handleSubmit}>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
-                                onChange={(value) =>
+                                value={settingsState.nickname || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
-                                }
+                                    });
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
                                 maxLength={50}
+                                showCharacterCount
+                                error={errors?.nickname}
                             />
 
                             <TextField
-                                value={settingsState.client_id}
-                                onChange={(value) =>
+                                value={settingsState.client_id || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         client_id: value,
-                                    })
-                                }
+                                    });
+                                    if (errors.client_id) {
+                                        setErrors({
+                                            ...errors,
+                                            client_id: "",
+                                        });
+                                    }
+                                }}
                                 label="Client ID"
                                 requiredIndicator
                                 maxLength={100}
+                                showCharacterCount
+                                error={errors?.client_id}
                             />
 
                             <TextField
-                                value={settingsState.uniship_client_secret}
-                                onChange={(value) =>
+                                value={
+                                    settingsState.uniship_client_secret || ""
+                                }
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         uniship_client_secret: value,
-                                    })
-                                }
+                                    });
+                                    if (errors.uniship_client_secret) {
+                                        setErrors({
+                                            ...errors,
+                                            uniship_client_secret: "",
+                                        });
+                                    }
+                                }}
                                 label="Client secret"
                                 requiredIndicator
-                                maxLength={256}
+                                maxLength={100}
+                                showCharacterCount
+                                error={errors?.uniship_client_secret}
                             />
                             <TextField
-                                value={settingsState.uniship_username}
-                                onChange={(value) =>
+                                value={settingsState.uniship_username || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         uniship_username: value,
-                                    })
-                                }
+                                    });
+                                    if (errors.uniship_username) {
+                                        setErrors({
+                                            ...errors,
+                                            uniship_username: "",
+                                        });
+                                    }
+                                }}
                                 label="Username"
-                                maxLength={100}
+                                maxLength={50}
+                                showCharacterCount
+                                // error={errors?.uniship_username}
                             />
                             <TextField
-                                value={settingsState.uniship_password}
-                                onChange={(value) =>
+                                value={settingsState.uniship_password || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         uniship_password: value,
-                                    })
-                                }
+                                    });
+                                    if (errors.uniship_password) {
+                                        setErrors({
+                                            ...errors,
+                                            uniship_password: "",
+                                        });
+                                    }
+                                }}
                                 label="Password"
-                                maxLength={100}
+                                maxLength={50}
+                                showCharacterCount
+                                // error={errors?.uniship_password}
                             />
 
                             <Checkbox
@@ -224,66 +289,12 @@ function ConnectionSettinngs() {
                                     })
                                 }
                             />
-
-                            {/* <FormLayout.Group>
-                        <div
-                            style={{
-                                display: "flex",
-                                justifyContent: "flex-end",
-                                alignItems: "center",
-                                marginTop: "5px",
-                            }}
-                        >
-                            <Button
-                                variant="primary"
-                                id="uniship_test"
-                                onClick={() => {
-                                    setLoaderId("uniship_test");
-                                    handleSubmit(1);
-                                }}
-                                loading={
-                                    alertMessageType === "loading" &&
-                                    loaderId === "uniship_test"
-                                }
-                            >
-                                Test Connection
-                            </Button>
-                            <span
-                                style={{
-                                    display: "inline-block",
-                                    width: "5px",
-                                }}
-                            >
-                                {" "}
-                            </span>
-                            <Button
-                                variant="primary"
-                                id="uniship_save"
-                                onClick={() => {
-                                    setLoaderId("uniship_save");
-                                    handleSubmit(null);
-                                }}
-                                loading={
-                                    alertMessageType === "loading" &&
-                                    loaderId === "uniship_save"
-                                }
-                            >
-                                Save
-                            </Button>
-                        </div>
-                    </FormLayout.Group> */}
                         </FormLayout>
                     </Form>
                 </Fragment>
             </Modal.Section>
         </ModalComponent>
     ) : (
-        // (
-        //     <PageSkeleton>
-        //         <Loading />
-        //         </PageSkeleton>
-        // );
-
         <div className="spinner">
             <Spinner />
         </div>

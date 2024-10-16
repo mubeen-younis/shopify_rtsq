@@ -27,6 +27,8 @@ function ConnectionSettinngs() {
     const [loaderId, setLoaderId] = useState("");
     const submitHandler = useSubmit();
 
+    const [errors, setErrors] = useState({});
+
     const dispatch = useDispatch();
     const { connectionSettings, providerRoute, alertMessageType } = useSelector(
         (state) => state.app
@@ -41,47 +43,58 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
+    const isFormValid = (testType) => {
+        setErrors({});
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.api_key && testType) {
+            validationErrors.api_key = "API key is required.";
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+        }
+        return true;
+    };
+
     const handleSubmit = useCallback(
         (testType) => {
-            const { settings, error, message } = submitHandler(
-                settingsState,
-                testType
-            );
+            if (isFormValid(testType)) {
+                const { settings, error, message } = submitHandler(
+                    settingsState,
+                    testType
+                );
 
-            let errorMsg = "";
-            if (!error) {
-                if (settingsState.nickname.length > 30) {
-                    errorMsg =
-                        "Nickname can not be greater than 30 characters.";
+                let errorMsg = "";
+
+                if (error || errorMsg !== "") {
+                    const alertMsg = error ? message : errorMsg;
+                    dispatch(dispatchAlert(true, alertMsg, "error"));
+
+                    setTimeout(() => {
+                        dispatch(dispatchAlert(false, alertMsg, "error"));
+                    }, 2000);
+
+                    return;
                 }
 
-                if (errorMsg === "" && settingsState.api_key.length > 256) {
-                    errorMsg =
-                        "API key can not br greater than 256 characters.";
-                }
+                dispatch(
+                    saveProviderConnectionSettings(
+                        {
+                            ...connectionSettings,
+                            ...settings,
+                            contract_id: settingsState.contract_id,
+                        },
+                        providerRoute?.route
+                    )
+                );
             }
-
-            if (error || errorMsg !== "") {
-                const alertMsg = error ? message : errorMsg;
-                dispatch(dispatchAlert(true, alertMsg, "error"));
-
-                setTimeout(() => {
-                    dispatch(dispatchAlert(false, alertMsg, "error"));
-                }, 2000);
-
-                return;
-            }
-
-            dispatch(
-                saveProviderConnectionSettings(
-                    {
-                        ...connectionSettings,
-                        ...settings,
-                        contract_id: settingsState.contract_id,
-                    },
-                    providerRoute?.route
-                )
-            );
         },
         [
             submitHandler,
@@ -148,29 +161,47 @@ function ConnectionSettinngs() {
                     <Form onSubmit={handleSubmit}>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
-                                onChange={(value) =>
+                                value={settingsState.nickname || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
-                                }
+                                    });
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
+                                error={errors?.nickname}
                             />
 
                             <TextField
-                                value={settingsState.api_key}
-                                onChange={(value) =>
+                                value={settingsState.api_key || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         api_key: value,
-                                    })
-                                }
-                                label="API Key"
+                                    });
+                                    if (errors.api_key) {
+                                        setErrors({
+                                            ...errors,
+                                            api_key: "",
+                                        });
+                                    }
+                                }}
+                                label="API key"
                                 type="text"
                                 requiredIndicator
+                                maxLength={100}
+                                showCharacterCount
+                                error={errors?.api_key}
                             />
 
                             {/* <FormLayout.Group>

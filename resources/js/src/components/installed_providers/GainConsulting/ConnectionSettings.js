@@ -23,6 +23,9 @@ function ConnectionSettinngs() {
         apiKey: "",
     });
     const [loaderId, setLoaderId] = useState();
+
+    const [errors, setErrors] = useState({});
+
     const submitHandler = useSubmit();
 
     const dispatch = useDispatch();
@@ -39,25 +42,41 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
+    const isFormValid = (testType) => {
+        setErrors({});
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.apiKey && testType) {
+            validationErrors.apiKey = "API key is required.";
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+        }
+        return true;
+    };
+
     const handleSubmit = useCallback(
         (testType) => {
-            const { settings, error, message } = submitHandler(
-                settingsState,
-                testType
-            );
+            if (isFormValid(testType)) {
+                const { settings, error, message } = submitHandler(
+                    settingsState,
+                    testType
+                );
 
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
-
-                setTimeout(() => {
-                    dispatch(dispatchAlert(false, message, "error"));
-                }, 3000);
-                return;
+                dispatch(
+                    saveProviderConnectionSettings(
+                        settings,
+                        providerRoute?.route
+                    )
+                );
             }
-
-            dispatch(
-                saveProviderConnectionSettings(settings, providerRoute?.route)
-            );
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -116,30 +135,48 @@ function ConnectionSettinngs() {
                     <Form>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
-                                onChange={(value) =>
+                                value={settingsState.nickname || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
-                                }
+                                    });
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
                                 label="Nickname"
                                 type="text"
                                 autoFocus
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
+                                error={errors?.nickname}
                             />
 
                             <TextField
-                                value={settingsState.apiKey}
-                                onChange={(value) =>
+                                value={settingsState.apiKey || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         apiKey: value,
-                                    })
-                                }
+                                    });
+                                    if (errors.apiKey) {
+                                        setErrors({
+                                            ...errors,
+                                            apiKey: "",
+                                        });
+                                    }
+                                }}
                                 label="API key"
                                 type="text"
                                 requiredIndicator
+                                maxLength={100}
+                                showCharacterCount
+                                error={errors?.apiKey}
                             />
 
                             {/* <FormLayout.Group>

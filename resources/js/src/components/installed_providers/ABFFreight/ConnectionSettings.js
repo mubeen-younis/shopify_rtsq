@@ -13,6 +13,7 @@ import {
     Loading,
     Label,
     Modal,
+    InlineError,
 } from "@shopify/polaris";
 import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
 import { dispatchAlert } from "./../../../Actions/Locations";
@@ -28,7 +29,12 @@ function ConnectionSettinngs() {
         weight_base_account: "0",
     });
     const [loaderId, setLoaderId] = useState();
+
+
+    const [errors, setErrors] = useState({});
+
     const submitHandler = useSubmit();
+
 
     const dispatch = useDispatch();
     const { connectionSettings, providerRoute, alertMessageType } = useSelector(
@@ -44,25 +50,69 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
+
+
+    // const handleSubmit = useCallback(
+    //     (testType) => {
+    //         const { settings, error, message } = submitHandler(
+    //             settingsState,
+    //             testType
+    //         );
+
+    //         if (error) {
+    //             dispatch(dispatchAlert(true, message, "error"));
+
+    //             setTimeout(() => {
+    //                 dispatch(dispatchAlert(false, message, "error"));
+    //             }, 3000);
+    //             return;
+    //         }
+
+    //         dispatch(
+    //             saveProviderConnectionSettings(settings, providerRoute?.route)
+    //         );
+    //     },
+    //     [submitHandler, settingsState, dispatch, providerRoute?.route]
+    // );
+
+    const isFormValid = (testType)=>{
+        setErrors({});
+
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.id && testType) {
+            validationErrors.id = "ID is required.";
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+
+        }
+        return true;
+    }
+
+
+
     const handleSubmit = useCallback(
         (testType) => {
-            const { settings, error, message } = submitHandler(
-                settingsState,
-                testType
-            );
 
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
+if (isFormValid(testType)){
 
-                setTimeout(() => {
-                    dispatch(dispatchAlert(false, message, "error"));
-                }, 3000);
-                return;
-            }
+    const { settings, error, message } = submitHandler(
+        settingsState,
+        testType
+    );
 
-            dispatch(
-                saveProviderConnectionSettings(settings, providerRoute?.route)
-            );
+    dispatch(
+        saveProviderConnectionSettings(settings, providerRoute?.route)
+    );
+}
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -123,30 +173,48 @@ function ConnectionSettinngs() {
                     <Form onSubmit={handleSubmit}>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
-                                onChange={(value) =>
+                                value={settingsState.nickname || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
-                                }
+                                    });
+
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+
+                                }}
                                 label="Nickname"
                                 type="text"
                                 maxLength={50}
+                                showCharacterCount
                                 requiredIndicator
+                                error={errors?.nickname}
                             />
 
                             <TextField
-                                value={settingsState.id}
-                                onChange={(value) =>
+                                value={settingsState.id || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         id: value,
-                                    })
-                                }
+                                    });
+                                    if (errors.id) {
+                                        setErrors({
+                                            ...errors,
+                                            id: "",
+                                        });
+                                    }
+                                }}
                                 label="ID"
-                                maxLength={100}
+                                maxLength={50}
+                                showCharacterCount
                                 requiredIndicator
+                                error={errors?.id}
                             />
 
                             <BlockStack gap={200}>

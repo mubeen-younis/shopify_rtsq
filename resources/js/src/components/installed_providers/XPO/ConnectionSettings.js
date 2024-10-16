@@ -35,6 +35,8 @@ function ConnectionSettinngs() {
     const [loaderId, setLoaderId] = useState();
     const submitHandler = useSubmit();
 
+    const [errors, setErrors] = useState({});
+
     const dispatch = useDispatch();
     const { connectionSettings, providerRoute, alertMessageType } = useSelector(
         (state) => state.app
@@ -49,25 +51,52 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
+    const isFormValid = (testType) => {
+        setErrors({});
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.customer_account_number && testType) {
+            validationErrors.customer_account_number =
+                "Customer account number is required.";
+        }
+        if (!settingsState.username && testType) {
+            validationErrors.username = "Username is required.";
+        }
+        if (!settingsState.password && testType) {
+            validationErrors.password = "Password is required.";
+        }
+        if (!settingsState.billing_postal_code && testType) {
+            validationErrors.billing_postal_code =
+                "Billing postal code is required.";
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+        }
+        return true;
+    };
+
     const handleSubmit = useCallback(
         (testType) => {
-            const { settings, error, message } = handleValidationXPO(
-                settingsState,
-                testType
-            );
+            if (isFormValid(testType)) {
+                const { settings, error, message } = handleValidationXPO(
+                    settingsState,
+                    testType
+                );
 
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
-
-                setTimeout(() => {
-                    dispatch(dispatchAlert(false, message, "error"));
-                }, 3000);
-                return;
+                dispatch(
+                    saveProviderConnectionSettings(
+                        settings,
+                        providerRoute?.route
+                    )
+                );
             }
-
-            dispatch(
-                saveProviderConnectionSettings(settings, providerRoute?.route)
-            );
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -206,64 +235,113 @@ function ConnectionSettinngs() {
                     <Form onSubmit={handleSubmit}>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
-                                onChange={(value) =>
+                                value={settingsState.nickname || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
-                                }
+                                    });
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
+                                error={errors?.nickname}
                             />
 
                             <TextField
-                                value={settingsState.customer_account_number}
-                                onChange={(value) =>
+                                value={
+                                    settingsState.customer_account_number || ""
+                                }
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         customer_account_number: value,
-                                    })
-                                }
+                                    });
+                                    if (errors.customer_account_number) {
+                                        setErrors({
+                                            ...errors,
+                                            customer_account_number: "",
+                                        });
+                                    }
+                                }}
                                 label="Pickup/Delivery Account Number"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
+                                error={errors?.customer_account_number}
                             />
                             <TextField
-                                value={settingsState.username}
-                                onChange={(value) =>
+                                value={settingsState.username || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         username: value,
-                                    })
-                                }
+                                    });
+                                    if (errors.username) {
+                                        setErrors({
+                                            ...errors,
+                                            username: "",
+                                        });
+                                    }
+                                }}
                                 label="Username"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
+                                error={errors?.username}
                             />
                             <TextField
-                                value={settingsState.password}
-                                onChange={(value) =>
+                                value={settingsState.password || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         password: value,
-                                    })
-                                }
+                                    });
+                                    if (errors.password) {
+                                        setErrors({
+                                            ...errors,
+                                            password: "",
+                                        });
+                                    }
+                                }}
                                 label="Password"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
+                                error={errors?.password}
                             />
                             <TextField
-                                value={settingsState.billing_postal_code}
-                                onChange={(value) =>
+                                value={settingsState.billing_postal_code || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         billing_postal_code: value,
-                                    })
-                                }
+                                    });
+                                    if (errors.billing_postal_code) {
+                                        setErrors({
+                                            ...errors,
+                                            billing_postal_code: "",
+                                        });
+                                    }
+                                }}
                                 label="Pickup/Delivery Postal Code"
                                 requiredIndicator
+                                maxLength={10}
+                                showCharacterCount
+                                error={errors?.billing_postal_code}
                             />
                             <TextField
-                                value={settingsState.bill_to_account_number}
+                                value={
+                                    settingsState.bill_to_account_number || ""
+                                }
                                 onChange={(value) =>
                                     setSettingsState({
                                         ...settingsState,
@@ -271,18 +349,22 @@ function ConnectionSettinngs() {
                                     })
                                 }
                                 label="Bill To Account Number"
+                                maxLength={50}
+                                showCharacterCount
                             />
                             <TextField
-                                value={settingsState.api_key}
+                                value={settingsState.api_key || ""}
                                 onChange={(value) =>
                                     setSettingsState({
                                         ...settingsState,
                                         api_key: value,
                                     })
                                 }
-                                label="API Key"
+                                label="API key"
+                                maxLength={100}
+                                showCharacterCount
                             />
-                            <InlineStack blockAlign="center">
+                            <InlineStack blockAlign="center" gap={50}>
                                 <RadioButton
                                     label="Test Account Number"
                                     checked={

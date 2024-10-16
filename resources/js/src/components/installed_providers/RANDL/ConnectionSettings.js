@@ -29,6 +29,8 @@ function ConnectionSettinngs() {
     const [loaderId, setLoaderId] = useState();
     const submitHandler = useSubmit();
 
+    const [errors, setErrors] = useState({});
+
     const dispatch = useDispatch();
     const { connectionSettings, providerRoute, alertMessageType } = useSelector(
         (state) => state.app
@@ -43,36 +45,49 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
+    const isFormValid = (testType) => {
+        setErrors({});
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.authentication_key && testType) {
+            validationErrors.authentication_key = "API key is required.";
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+        }
+        return true;
+    };
+
     const handleSubmit = useCallback(
         (testType) => {
-            let tempSettings = {
-                nickname: settingsState.nickname,
-                api_key: settingsState.authentication_key,
-            };
+            if (isFormValid(testType)) {
+                let tempSettings = {
+                    nickname: settingsState.nickname,
+                    api_key: settingsState.authentication_key,
+                };
 
-            const { settings, error, message } = submitHandler(
-                tempSettings,
-                testType
-            );
-
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
-
-                setTimeout(() => {
-                    dispatch(dispatchAlert(false, message, "error"));
-                }, 3000);
-                return;
-            }
-
-            //Added this line due to bug of not passing username and password
-            tempSettings = { ...settingsState, ...settings };
-
-            dispatch(
-                saveProviderConnectionSettings(
+                const { settings, error, message } = submitHandler(
                     tempSettings,
-                    providerRoute?.route
-                )
-            );
+                    testType
+                );
+
+                //Added this line due to bug of not passing username and password
+                tempSettings = { ...settingsState, ...settings };
+
+                dispatch(
+                    saveProviderConnectionSettings(
+                        tempSettings,
+                        providerRoute?.route
+                    )
+                );
+            }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -140,20 +155,29 @@ function ConnectionSettinngs() {
                     <Form onSubmit={handleSubmit}>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
-                                onChange={(value) =>
+                                value={settingsState.nickname || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
-                                }
+                                    });
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
+                                error={errors?.nickname}
                             />
 
                             <TextField
-                                value={settingsState.username}
+                                value={settingsState.username  || ""}
                                 onChange={(value) =>
                                     setSettingsState({
                                         ...settingsState,
@@ -161,9 +185,11 @@ function ConnectionSettinngs() {
                                     })
                                 }
                                 label="Username"
+                                maxLength={50}
+                                showCharacterCount
                             />
                             <TextField
-                                value={settingsState.password}
+                                value={settingsState.password  || ""}
                                 onChange={(value) =>
                                     setSettingsState({
                                         ...settingsState,
@@ -171,17 +197,28 @@ function ConnectionSettinngs() {
                                     })
                                 }
                                 label="Password"
+                                maxLength={50}
+                                showCharacterCount
                             />
                             <TextField
-                                value={settingsState.authentication_key}
-                                onChange={(value) =>
+                                value={settingsState.authentication_key  || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         authentication_key: value,
-                                    })
-                                }
-                                label="API Key"
+                                    });
+                                    if (errors.authentication_key) {
+                                        setErrors({
+                                            ...errors,
+                                            authentication_key: "",
+                                        });
+                                    }
+                                }}
+                                label="API key"
                                 requiredIndicator
+                                maxLength={100}
+                                showCharacterCount
+                                error={errors?.authentication_key}
                             />
 
                             {/* <FormLayout.Group>

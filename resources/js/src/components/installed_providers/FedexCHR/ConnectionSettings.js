@@ -27,6 +27,8 @@ function ConnectionSettings() {
     const [loaderId, setLoaderId] = useState();
     const submitHandler = useSubmit();
 
+    const [errors, setErrors] = useState({});
+
     const dispatch = useDispatch();
     const { connectionSettings, providerRoute, alertMessageType } = useSelector(
         (state) => state.app
@@ -41,25 +43,44 @@ function ConnectionSettings() {
         }
     }, [connectionSettings]);
 
+    const isFormValid = (testType) => {
+        setErrors({});
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.customer_code && testType) {
+            validationErrors.customer_code = "Customer code is required.";
+        }
+        if (!settingsState.api_key && testType) {
+            validationErrors.api_key = "API key is required.";
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+        }
+        return true;
+    };
+
     const handleSubmit = useCallback(
         (testType) => {
-            const { settings, error, message } = submitHandler(
-                settingsState,
-                testType
-            );
+            if (isFormValid(testType)) {
+                const { settings, error, message } = submitHandler(
+                    settingsState,
+                    testType
+                );
 
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
-
-                setTimeout(() => {
-                    dispatch(dispatchAlert(false, message, "error"));
-                }, 3000);
-                return;
+                dispatch(
+                    saveProviderConnectionSettings(
+                        settings,
+                        providerRoute?.route
+                    )
+                );
             }
-
-            dispatch(
-                saveProviderConnectionSettings(settings, providerRoute?.route)
-            );
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -125,40 +146,70 @@ function ConnectionSettings() {
                     <Form onSubmit={handleSubmit}>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
-                                onChange={(value) =>
+                                value={settingsState.nickname || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
-                                }
+                                    });
+
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
+                                error={errors?.nickname}
                             />
 
                             <TextField
-                                value={settingsState.customer_code}
-                                onChange={(value) =>
+                                value={settingsState.customer_code || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         customer_code: value,
-                                    })
-                                }
+                                    });
+
+                                    if (errors.customer_code) {
+                                        setErrors({
+                                            ...errors,
+                                            customer_code: "",
+                                        });
+                                    }
+                                }}
                                 label="Customer code"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
+                                error={errors?.customer_code}
                             />
 
                             <TextField
-                                value={settingsState.api_key}
-                                onChange={(value) =>
+                                value={settingsState.api_key || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         api_key: value,
-                                    })
-                                }
+                                    });
+
+                                    if (errors.api_key) {
+                                        setErrors({
+                                            ...errors,
+                                            api_key: "",
+                                        });
+                                    }
+                                }}
                                 label="API key"
                                 requiredIndicator
+                                maxLength={100}
+                                showCharacterCount
+                                error={errors?.api_key}
                             />
 
                             {/* <FormLayout.Group>
