@@ -364,7 +364,7 @@ function ConnectionSettinngs() {
                                 maxLength={100}
                                 showCharacterCount
                             />
-                            <InlineStack blockAlign="center">
+                            <InlineStack blockAlign="center" gap={50}>
                                 <RadioButton
                                     label="Test Account Number"
                                     checked={

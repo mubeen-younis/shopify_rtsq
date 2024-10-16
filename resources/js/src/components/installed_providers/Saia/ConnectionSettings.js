@@ -46,9 +46,8 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
-    const isFormValid = (testType)=>{
+    const isFormValid = (testType) => {
         setErrors({});
-
 
         let validationErrors = {};
 
@@ -60,7 +59,8 @@ function ConnectionSettinngs() {
             validationErrors.account_number = "Account number is required.";
         }
         if (!settingsState.account_number_postal_code && testType) {
-            validationErrors.account_number_postal_code = "Account number postal code is required.";
+            validationErrors.account_number_postal_code =
+                "Account number postal code is required.";
         }
         if (!settingsState.username && testType) {
             validationErrors.username = "Username is required.";
@@ -72,24 +72,25 @@ function ConnectionSettinngs() {
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return false;
-
         }
         return true;
-    }
-
+    };
 
     const handleSubmit = useCallback(
         (testType) => {
-            if (isFormValid(testType)){
-            const { settings, error, message } = submitHandler(
-                settingsState,
-                testType
-            );
+            if (isFormValid(testType)) {
+                const { settings, error, message } = submitHandler(
+                    settingsState,
+                    testType
+                );
 
-            dispatch(
-                saveProviderConnectionSettings(settings, providerRoute?.route)
-            );
-        }
+                dispatch(
+                    saveProviderConnectionSettings(
+                        settings,
+                        providerRoute?.route
+                    )
+                );
+            }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -166,7 +167,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
+                                    });
                                     if (errors.nickname) {
                                         setErrors({
                                             ...errors,
@@ -184,8 +185,7 @@ function ConnectionSettinngs() {
 
                             <TextField
                                 label="Account number"
-                                type="number"
-                                min={1}
+                                type="text"
                                 value={settingsState.account_number || ""}
                                 onChange={(value) => {
                                     if (value.length < 8)
@@ -193,12 +193,12 @@ function ConnectionSettinngs() {
                                             ...settingsState,
                                             account_number: value,
                                         });
-                                        if (errors.account_number) {
-                                            setErrors({
-                                                ...errors,
-                                                account_number: "",
-                                            });
-                                        }
+                                    if (errors.account_number) {
+                                        setErrors({
+                                            ...errors,
+                                            account_number: "",
+                                        });
+                                    }
                                 }}
                                 requiredIndicator
                                 maxLength={50}
@@ -208,21 +208,24 @@ function ConnectionSettinngs() {
 
                             <TextField
                                 label="Account number postal code"
-                                type="number"
+                                type="text"
                                 min={1}
-                                value={settingsState.account_number_postal_code || ""}
+                                value={
+                                    settingsState.account_number_postal_code ||
+                                    ""
+                                }
                                 onChange={(value) => {
                                     if (value.length < 8)
                                         setSettingsState({
                                             ...settingsState,
                                             account_number_postal_code: value,
                                         });
-                                        if (errors.account_number_postal_code) {
-                                            setErrors({
-                                                ...errors,
-                                                account_number_postal_code: "",
-                                            });
-                                        }
+                                    if (errors.account_number_postal_code) {
+                                        setErrors({
+                                            ...errors,
+                                            account_number_postal_code: "",
+                                        });
+                                    }
                                 }}
                                 requiredIndicator
                                 maxLength={50}
@@ -233,10 +236,10 @@ function ConnectionSettinngs() {
                             <FormLayout.Group>
                                 <TextField
                                     label="Third party account number"
-                                    type="number"
-                                    min={1}
+                                    type="text"
                                     value={
-                                        settingsState.third_party_account_number || ""
+                                        settingsState.third_party_account_number ||
+                                        ""
                                     }
                                     onChange={(value) =>
                                         setSettingsState({
@@ -258,7 +261,7 @@ function ConnectionSettinngs() {
                                         setSettingsState({
                                             ...settingsState,
                                             username: value,
-                                        })
+                                        });
                                         if (errors.username) {
                                             setErrors({
                                                 ...errors,
@@ -280,7 +283,7 @@ function ConnectionSettinngs() {
                                         setSettingsState({
                                             ...settingsState,
                                             password: value,
-                                        })
+                                        });
                                         if (errors.password) {
                                             setErrors({
                                                 ...errors,

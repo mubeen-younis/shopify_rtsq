@@ -5,16 +5,14 @@ import {
     FormLayout,
     TextField,
     Thumbnail,
-    Button,
     Spinner,
     Banner,
     Modal,
-    Loading,
 } from "@shopify/polaris";
-import PageSkeleton from "../../PageSkeleton";
+
 import "../provider.css";
 import { saveProviderConnectionSettings } from "../../../Actions/Providers";
-import { dispatchAlert } from "../../../Actions/Locations";
+
 import useSubmit from "./../../../Hooks/useSubmit";
 import ModalComponent from "../../../utils/ModalComponent";
 
@@ -45,10 +43,8 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
-
-    const isFormValid = (testType)=>{
+    const isFormValid = (testType) => {
         setErrors({});
-
 
         let validationErrors = {};
 
@@ -57,7 +53,8 @@ function ConnectionSettinngs() {
         }
 
         if (!settingsState.account_number && testType) {
-            validationErrors.account_number = "Customer account number is required.";
+            validationErrors.account_number =
+                "Customer account number is required.";
         }
         if (!settingsState.username && testType) {
             validationErrors.username = "Username is required.";
@@ -69,27 +66,25 @@ function ConnectionSettinngs() {
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return false;
-
         }
         return true;
-    }
-
-
+    };
 
     const handleSubmit = useCallback(
         (testType) => {
-            if (isFormValid(testType)){
-            const { settings, error, message } = submitHandler(
-                settingsState,
-                testType
-            );
+            if (isFormValid(testType)) {
+                const { settings, error, message } = submitHandler(
+                    settingsState,
+                    testType
+                );
 
-
-
-            dispatch(
-                saveProviderConnectionSettings(settings, providerRoute?.route)
-            );
-        }
+                dispatch(
+                    saveProviderConnectionSettings(
+                        settings,
+                        providerRoute?.route
+                    )
+                );
+            }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -161,7 +156,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
+                                    });
                                     if (errors.nickname) {
                                         setErrors({
                                             ...errors,
@@ -179,14 +174,13 @@ function ConnectionSettinngs() {
 
                             <TextField
                                 label="Customer account number"
-                                type="number"
-                                min={1}
+                                type="text"
                                 value={settingsState.account_number || ""}
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         account_number: value,
-                                    })
+                                    });
                                     if (errors.account_number) {
                                         setErrors({
                                             ...errors,
@@ -209,7 +203,7 @@ function ConnectionSettinngs() {
                                         setSettingsState({
                                             ...settingsState,
                                             username: value,
-                                        })
+                                        });
                                         if (errors.username) {
                                             setErrors({
                                                 ...errors,
@@ -231,7 +225,7 @@ function ConnectionSettinngs() {
                                         setSettingsState({
                                             ...settingsState,
                                             password: value,
-                                        })
+                                        });
                                         if (errors.password) {
                                             setErrors({
                                                 ...errors,
