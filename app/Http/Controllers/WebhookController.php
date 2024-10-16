@@ -35,6 +35,7 @@ class WebhookController extends Controller
             if (!Str::contains(Str::lower($appName), "real time shipping")) {
                 return response(true, 200);
             }
+
             if ($this->requestParams['webhook_topic'] == "orders_create") {
                 $notes = '';
                 $orderWidgetDataDb = $this->getOrderWidgetDataDb();

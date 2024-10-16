@@ -61,12 +61,14 @@ function ConnectionSettinngs() {
         hub_id: "",
 
         api_type: "legacy",
-        //New API Key fields
+        //New API key fields
 
         fedex_auth_key: "",
         fedex_secret_key: "",
     });
     const [loaderId, setLoaderId] = useState();
+
+    const [errors, setErrors] = useState({});
 
     const dispatch = useDispatch();
     const { connectionSettings, providerRoute, alertMessageType } = useSelector(
@@ -83,50 +85,89 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
+    const isFormValid = (testType) => {
+        setErrors({});
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.account_number && testType) {
+            validationErrors.account_number = "Account number is required.";
+        }
+        if (!settingsState.meter_number && testType) {
+            validationErrors.meter_number = "Meter number is required.";
+        }
+        if (!settingsState.password && testType) {
+            validationErrors.password = "Password is required.";
+        }
+        if (!settingsState.authentication_key && testType) {
+            validationErrors.authentication_key =
+                "Authentication key is required.";
+        }
+        if (!settingsState.fedex_auth_key && testType) {
+            validationErrors.fedex_auth_key = "API key is required.";
+        }
+        if (!settingsState.fedex_secret_key && testType) {
+            validationErrors.fedex_secret_key = "Secret key is required.";
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+        }
+        return true;
+    };
+
     const handleSubmit = useCallback(
         (testType) => {
-            const { nickname, api_type, account_number } = settingsState;
-            let data = {
-                nickname,
-                api_type,
-                account_number,
-            };
-
-            if (settingsState?.api_type == "new") {
-                const { fedex_auth_key, fedex_secret_key } = settingsState;
-
-                data = {
-                    fedex_auth_key,
-                    fedex_secret_key,
-                    ...data,
+            if (isFormValid(testType)) {
+                const { nickname, api_type, account_number } = settingsState;
+                let data = {
+                    nickname,
+                    api_type,
+                    account_number,
                 };
-            } else {
-                const { meter_number, authentication_key, password, hub_id } =
-                    settingsState;
 
-                data = {
-                    ...data,
-                    meter_number,
-                    authentication_key,
-                    password,
-                    hub_id,
-                };
+                if (settingsState?.api_type == "new") {
+                    const { fedex_auth_key, fedex_secret_key } = settingsState;
+
+                    data = {
+                        fedex_auth_key,
+                        fedex_secret_key,
+                        ...data,
+                    };
+                } else {
+                    const {
+                        meter_number,
+                        authentication_key,
+                        password,
+                        hub_id,
+                    } = settingsState;
+
+                    data = {
+                        ...data,
+                        meter_number,
+                        authentication_key,
+                        password,
+                        hub_id,
+                    };
+                }
+
+                const { settings, error, message } = submitHandler(
+                    data,
+                    testType
+                );
+
+                dispatch(
+                    saveProviderConnectionSettings(
+                        settings,
+                        providerRoute?.route
+                    )
+                );
             }
-
-            const { settings, error, message } = submitHandler(data, testType);
-
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
-
-                setTimeout(() => {
-                    dispatch(dispatchAlert(false, message, "error"));
-                }, 3000);
-                return;
-            }
-
-            dispatch(
-                saveProviderConnectionSettings(settings, providerRoute?.route)
-            );
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -216,17 +257,25 @@ function ConnectionSettinngs() {
                             </FormLayout.Group>
 
                             <TextField
-                                value={settingsState.nickname}
-                                onChange={(value) =>
+                                value={settingsState.nickname || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
-                                }
+                                    });
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
                                 maxLength={50}
+                                showCharacterCount
+                                error={errors?.nickname}
                             />
                             {settingsState?.api_type == "new" && (
                                 <FormLayout>
@@ -235,16 +284,24 @@ function ConnectionSettinngs() {
                                             label="API key"
                                             type="text"
                                             value={
-                                                settingsState?.fedex_auth_key
+                                                settingsState?.fedex_auth_key || ""
                                             }
                                             requiredIndicator
-                                            onChange={(value) =>
+                                            onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     fedex_auth_key: value,
                                                 })
-                                            }
+                                                if (errors.fedex_auth_key) {
+                                                    setErrors({
+                                                        ...errors,
+                                                        fedex_auth_key: "",
+                                                    });
+                                                }
+                                            }}
                                             maxLength={100}
+                                            showCharacterCount
+                                            error={errors?.fedex_auth_key}
                                         />
                                     </FormLayout.Group>
                                     <FormLayout.Group>
@@ -252,80 +309,120 @@ function ConnectionSettinngs() {
                                             label="Secret key"
                                             type="text"
                                             value={
-                                                settingsState?.fedex_secret_key
+                                                settingsState?.fedex_secret_key || ""
                                             }
                                             requiredIndicator
-                                            onChange={(value) =>
+                                            onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     fedex_secret_key: value,
                                                 })
-                                            }
+                                                if (errors.fedex_secret_key) {
+                                                    setErrors({
+                                                        ...errors,
+                                                        fedex_secret_key: "",
+                                                    });
+                                                }
+                                            }}
                                             maxLength={100}
+                                            showCharacterCount
+                                            error={errors?.fedex_secret_key}
                                         />
                                     </FormLayout.Group>
                                 </FormLayout>
                             )}
 
                             <TextField
-                                value={settingsState.account_number}
-                                onChange={(value) =>
+                                value={settingsState.account_number || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         account_number: value,
-                                    })
-                                }
+                                    });
+                                    if (errors.account_number) {
+                                        setErrors({
+                                            ...errors,
+                                            account_number: "",
+                                        });
+                                    }
+                                }}
                                 label="Account number"
                                 type="text"
                                 maxLength={50}
                                 requiredIndicator
+                                showCharacterCount
+                                error={errors?.account_number}
                             />
 
                             {settingsState?.api_type == "legacy" && (
                                 <FormLayout>
                                     {" "}
                                     <TextField
-                                        value={settingsState.meter_number}
-                                        onChange={(value) =>
+                                        value={settingsState.meter_number || ""}
+                                        onChange={(value) => {
                                             setSettingsState({
                                                 ...settingsState,
                                                 meter_number: value,
-                                            })
-                                        }
+                                            });
+                                            if (errors.meter_number) {
+                                                setErrors({
+                                                    ...errors,
+                                                    meter_number: "",
+                                                });
+                                            }
+                                        }}
                                         label="Meter number"
                                         type="text"
                                         requiredIndicator
                                         maxLength={50}
+                                        showCharacterCount
+                                        error={errors?.meter_number}
                                     />
                                     <FormLayout.Group>
                                         <TextField
                                             label="Password"
                                             type="password"
-                                            value={settingsState.password}
+                                            value={settingsState.password || ""}
                                             requiredIndicator
-                                            onChange={(value) =>
+                                            onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     password: value,
-                                                })
-                                            }
+                                                });
+                                                if (errors.password) {
+                                                    setErrors({
+                                                        ...errors,
+                                                        password: "",
+                                                    });
+                                                }
+                                            }}
                                             maxLength={50}
+                                            showCharacterCount
+                                            error={errors?.password}
                                         />
 
                                         <TextField
                                             label="Authentication key"
                                             type="text"
                                             value={
-                                                settingsState.authentication_key
+                                                settingsState.authentication_key || ""
                                             }
                                             requiredIndicator
-                                            onChange={(value) =>
+                                            onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     authentication_key: value,
-                                                })
-                                            }
+                                                });
+                                                if (errors.authentication_key) {
+                                                    setErrors({
+                                                        ...errors,
+                                                        authentication_key: "",
+                                                    });
+                                                }
+                                            }}
                                             maxLength={100}
+                                            showCharacterCount
+                                            error={errors?.authentication_key}
                                         />
                                     </FormLayout.Group>
                                     <FormLayout.Group>

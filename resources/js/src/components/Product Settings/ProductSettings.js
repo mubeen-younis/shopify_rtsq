@@ -13,7 +13,7 @@ import {
     InlineStack,
 } from "@shopify/polaris";
 import axios from "axios";
-import qs from "query-string";
+// Removed: import qs from "query-string";
 import ProductVariant from "../../components/Product Settings/ProductVariant";
 import AppBridgeSaveBarComponent from "../../utils/AppBridgeSaveBarComponent";
 import lodash from "lodash";
@@ -44,8 +44,14 @@ const ProductSettings = () => {
 
     console.log("productVariants", productVariants);
 
+    // Helper function to parse query parameters using URLSearchParams
+    const getQueryParams = () => {
+        const searchParams = new URLSearchParams(window.location.search);
+        return Object.fromEntries(searchParams.entries());
+    };
+
     useEffect(() => {
-        const params = qs.parse(window.location.search);
+        const params = getQueryParams();
 
         const fetchProductSettings = async () => {
             try {
@@ -205,7 +211,7 @@ const ProductSettings = () => {
         }
 
         try {
-            const params = qs.parse(window.location.search);
+            const params = getQueryParams();
             const requestData = productVariants.map((pv) => ({
                 name: pv.name?.length > 0 ? pv.name : productTitle,
                 price: pv.price || "",
@@ -262,12 +268,13 @@ const ProductSettings = () => {
                 setMessage(null);
             }
         } catch (err) {
+            console.error(err);
             setMessage(null);
         }
     }, [productTitle, productVariants, showError]);
 
     const redirectToProductPage = () => {
-        const params = qs.parse(window.location.search);
+        const params = getQueryParams();
         Redirect.create(
             createApp({
                 apiKey: `${process.env.MIX_REACT_APP_SHOPIFY_API_KEY}`,
@@ -307,9 +314,8 @@ const ProductSettings = () => {
                         dropships &&
                         isSbs !== null ? (
                             productVariants.map((pv, i) => (
-                                <div className="mb-5">
+                                <div className="mb-5" key={i}>
                                     <ProductVariant
-                                        key={i}
                                         productSettings={pv}
                                         onChange={onChangeVariant}
                                         index={i}
@@ -319,9 +325,7 @@ const ProductSettings = () => {
                                         copyShippingParams={copyShippingParams}
                                         title={productTitle}
                                         productImg={productImg}
-                                        params={qs.parse(
-                                            window.location.search
-                                        )}
+                                        params={getQueryParams()}
                                         smallBox={isSbs}
                                         ltlPallet={isLtl}
                                         isLtlProvEnabled={isLtlProvEnabled}
@@ -339,14 +343,14 @@ const ProductSettings = () => {
                         {productVariants.length > 0 && dropships && (
                             <FormLayout.Group>
                                 <InlineStack align="end">
-                                <div className="mb-5">
-                                    <Button
-                                        variant="primary"
-                                        submit
-                                        loading={message === "loading"}
-                                    >
-                                        Save
-                                    </Button>
+                                    <div className="mb-5">
+                                        <Button
+                                            variant="primary"
+                                            submit
+                                            loading={message === "loading"}
+                                        >
+                                            Save
+                                        </Button>
                                     </div>
                                 </InlineStack>
                             </FormLayout.Group>

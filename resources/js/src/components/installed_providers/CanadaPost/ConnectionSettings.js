@@ -36,6 +36,8 @@ function ConnectionSettinngs() {
     const [loaderId, setLoaderId] = useState("");
     const submitHandler = useSubmit();
 
+    const [errors, setErrors] = useState({});
+
     const dispatch = useDispatch();
     const { connectionSettings, providerRoute, alertMessageType } = useSelector(
         (state) => state.app
@@ -100,8 +102,38 @@ function ConnectionSettinngs() {
         );
     }, []);
 
+    const isFormValid = (testType)=>{
+        setErrors({});
+
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.username && testType) {
+            validationErrors.username = "Username is required.";
+        }
+        if (!settingsState.password && testType) {
+            validationErrors.password = "Password is required.";
+        }
+        if (!settingsState.customer_number && testType) {
+            validationErrors.customer_number = "Customer number is required.";
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+
+        }
+        return true;
+    }
+
+
     const handleSubmit = useCallback(
         (testType) => {
+            if (isFormValid(testType)){
             const tempSettings = {
                 nickname: settingsState.nickname,
                 username: settingsState.username,
@@ -138,6 +170,7 @@ function ConnectionSettinngs() {
                     providerRoute?.route
                 )
             );
+        }
         },
         [
             submitHandler,
@@ -212,59 +245,95 @@ function ConnectionSettinngs() {
                     <Form onSubmit={handleSubmit}>
                         <FormLayout>
                             <TextField
-                                value={settingsState.nickname}
-                                onChange={(value) =>
+                                value={settingsState.nickname || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
                                     })
-                                }
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
                                 label="Nickname"
                                 type="text"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
+                                error={errors?.nickname}
                             />
 
                             <TextField
-                                value={settingsState.username}
-                                onChange={(value) =>
+                                value={settingsState.username || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         username: value,
                                     })
-                                }
+                                    if (errors.username) {
+                                        setErrors({
+                                            ...errors,
+                                            username: "",
+                                        });
+                                    }
+                                }}
                                 label="Username"
                                 type="text"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
+                                error={errors?.username}
                             />
 
                             <TextField
-                                value={settingsState.password}
-                                onChange={(value) =>
+                                value={settingsState.password || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         password: value,
                                     })
-                                }
+                                    if (errors.password) {
+                                        setErrors({
+                                            ...errors,
+                                            password: "",
+                                        });
+                                    }
+                                }}
                                 label="Password"
                                 type="password"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
+                                error={errors?.password}
                             />
 
                             <TextField
-                                value={settingsState.customer_number}
-                                onChange={(value) =>
+                                value={settingsState.customer_number || ""}
+                                onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         customer_number: value,
                                     })
-                                }
+                                    if (errors.customer_number) {
+                                        setErrors({
+                                            ...errors,
+                                            customer_number: "",
+                                        });
+                                    }
+                                }}
                                 label="Customer Number"
                                 type="text"
                                 requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
+                                error={errors?.customer_number}
                             />
 
                             <TextField
-                                value={settingsState.contract_id}
+                                value={settingsState.contract_id || ""}
                                 onChange={(value) =>
                                     setSettingsState({
                                         ...settingsState,
@@ -292,6 +361,8 @@ function ConnectionSettinngs() {
                                     </p>
                                 }
                                 type="text"
+                                maxLength={100}
+                                showCharacterCount
                             />
 
                             {/* <FormLayout.Group>
