@@ -18,19 +18,19 @@ class ProductSettingsResource extends JsonResource
         // Decode the settings field
         $decodedSettings = [];
 
-        Log::info('Request in resource ' . json_encode($request));
+        Log::info('Request in resource check' . json_encode($request));
 
         if (!empty($this->settings)) {
             $decodedSettings = jsonDecode($this->settings, true);
         }
 
         return [
-            'id' => $this->id,
-            'name' => $this->name,
-            'variant_id' => $this->variant_id,
-            'source_product_id' => $this->source_product_id,
-            'image_src' => $this->image_src,
-            'product_type' => $this->product_type,
+            'id' => $this->id ?? "",
+            'name' => $this->name ?? "",
+            'variant_id' => $this->variant_id ?? "",
+            'source_product_id' => $this->source_product_id ?? "",
+            'image_src' => $this->image_src ?? "",
+            'product_type' => $this->product_type ?? "",
             'sku' => $this->sku ?? "",
             'nmfc' => $this->nmfc ?? "",
 
@@ -41,14 +41,14 @@ class ProductSettingsResource extends JsonResource
             'weight' => !empty($this->weight) ? removeThousandSeperator($this->weight) : "",
 
             // Convert integer to boolean
-            'insurance' => (bool)$this->insurance,
-            'quote_as_ltl' => (int)$this->quote_as_ltl,
-            'freight_class' => $this->freight_class,
-            'quote_as_parcel' => (int)$this->quote_as_parcel,
-            'dropship_enabled' => (bool)$this->dropship_enabled,
-            'hazardous_enabled' => (bool)$this->hazardous_enabled,
+            'insurance' => isset($this->insurance) ? (bool)$this->insurance : false,
+            'quote_as_ltl' => isset($this->quote_as_ltl) ? (int)$this->quote_as_ltl : 0,
+            'freight_class' => $this->freight_class ?? "",
+            'quote_as_parcel' => isset($this->quote_as_parcel) ? (int)$this->quote_as_parcel : 0,
+            'dropship_enabled' => isset($this->dropship_enabled) ? (bool)$this->dropship_enabled : false,
+            'hazardous_enabled' => isset($this->hazardous_enabled) ? (bool)$this->hazardous_enabled : false,
 
-            'dropship_location' => $this->dropship_location,
+            'dropship_location' => $this->dropship_location ?? "",
             'price' => $this->price ?? "",
             'markup' => $this->markup ?? "",
 
@@ -58,7 +58,7 @@ class ProductSettingsResource extends JsonResource
             'pallet_item_ship_as' => $this->pallet_item_ship_as ?? false,
             'pallet_allow_vertically' => $this->pallet_allow_vertically ?? false,
 
-            'store_id' => $this->store_id,
+            'store_id' => $this->store_id ?? "",
 
             // Decode settings and extract offset_days
             'offset_days' => !empty($decodedSettings['offset_days']) ? (int)$decodedSettings['offset_days'] : "",
