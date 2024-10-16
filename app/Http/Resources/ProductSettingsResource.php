@@ -18,8 +18,6 @@ class ProductSettingsResource extends JsonResource
         // Decode the settings field
         $decodedSettings = [];
 
-        Log::info('Request in resource check' . json_encode($request));
-
         if (!empty($this->settings)) {
             $decodedSettings = jsonDecode($this->settings, true);
         }
