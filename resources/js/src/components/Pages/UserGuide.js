@@ -21,7 +21,7 @@ const UserGuide = () => {
                                     host,
                                 },
                                 "REMOTE",
-                                "https://eniture.com/shopify-real-time-shipping-quotes-2/",
+                                "https://eniture.com/shopify-real-time-shipping-quotes-b4s/",
                                 true
                             )
                         }
@@ -31,7 +31,7 @@ const UserGuide = () => {
                     or paste the following link into your browser.
                 </p>
                 <br />
-                https://eniture.com/shopify-real-time-shipping-quotes-2/
+                https://eniture.com/shopify-real-time-shipping-quotes-b4s/
             </Card>
         </Page>
     );
