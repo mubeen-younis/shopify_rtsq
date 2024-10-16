@@ -95,6 +95,7 @@ class ProductSettingsController extends Controller
             ];
             // $variantDbInfo = optional(ProductSettings::getProductVariant($productId, $variantId))->toArray() ?? [];
             $variantDbInfo = ProductSettings::getProductVariant($productId, $variantId);
+            Log::info('Variant DB info ' . json_encode($variantDbInfo));
             $variantDbInfo = (new ProductSettingsResource($variantDbInfo))->toArray($variantDbInfo);
 
 //            if (!empty($variantDbInfo)) {
