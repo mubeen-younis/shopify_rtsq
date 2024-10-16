@@ -59,7 +59,7 @@ function ConnectionSettinngs() {
         }
         if (!settingsState.shipengine_api_key && testType) {
             validationErrors.shipengine_api_key =
-                "Ship engine API key is required.";
+                "ShipEngine API key is required.";
         }
 
         if (Object.keys(validationErrors).length > 0) {
