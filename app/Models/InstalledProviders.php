@@ -122,15 +122,15 @@ class InstalledProviders extends Model
             if (isset($request['installed_provider_id'])) {
                 $InsProvider = self::where('uuid', $request['installed_provider_id'])->first();
                 if (blank($InsProvider)) {
-                    return responseContent(['error' => true, 'message' => 'Provider Not Found']);
+                    return responseContent(['error' => true, 'message' => 'Provider not found']);
                 }
-                $message = 'Provider updated Successfully';
+                $message = 'Provider updated successfully';
                 $save = 0;
             } else {
                 $InsProvider = new InstalledProviders();
                 $InsProvider->status = 1;
                 $InsProvider->uuid = Str::orderedUuid()->toString();
-                $message = 'Provider added Successfully';
+                $message = 'Provider added successfully';
                 $save = 1;
             }
             $InsProvider->store_id = $request['store_id'];

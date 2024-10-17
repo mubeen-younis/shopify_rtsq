@@ -6,7 +6,8 @@ import {
     Heading,
     Page,
     ResourceList,
-    Stack,
+    Text,
+    InlineStack,
 } from "@shopify/polaris";
 import { toggleModalDisplay } from "../Actions/Locations";
 
@@ -60,14 +61,17 @@ export function DisplayShopifyLocations({ title, data, editShopifyLocation }) {
                                     id={id}
                                     key={id}
                                 >
-                                    <Stack alignment="center">
-                                        <Stack.Item fill>
-                                            <Heading>{nickname}</Heading>
+                                    <div style={{marginTop:"6px"}}>
+                                    <InlineStack blockAlign="center" align="space-between">
+                                        <InlineStack gap="400">
+                                            <Text variant="headingMd" as="h2">
+                                                {nickname}
+                                            </Text>
                                             {address}
-                                        </Stack.Item>
-                                        <Stack.Item>
+                                        </InlineStack>
+                                        <InlineStack>
                                             <Button
-                                                plain
+                                                variant="plain"
                                                 size="slim"
                                                 key={id}
                                                 onClick={() => {
@@ -82,8 +86,9 @@ export function DisplayShopifyLocations({ title, data, editShopifyLocation }) {
                                             >
                                                 Edit
                                             </Button>
-                                        </Stack.Item>
-                                    </Stack>
+                                        </InlineStack>
+                                    </InlineStack>
+                                    </div>
                                 </ResourceList.Item>
                             );
                         }}

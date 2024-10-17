@@ -1,4 +1,9 @@
-import { Card, Select, TextField, Layout, FormLayout } from "@shopify/polaris";
+import {
+    Select,
+    TextField,
+    Layout,
+    FormLayout,
+} from "@shopify/polaris";
 import SLUGS from "../Constants/constants";
 import DESCRIPTIONS from "../Constants/descriptions";
 import ServicesLevel from "./installed_providers/TQL/ServicesLevel";
@@ -18,6 +23,7 @@ const RatingMethod = ({
     ];
 
     return (
+
         ![
             SLUGS.FEDEX_SLUG,
             SLUGS.FEDEX_SMALL,
@@ -40,6 +46,7 @@ const RatingMethod = ({
                         quoteSettingsState={quoteSettingsState}
                     />
                 ) : (
+
                     <Layout.AnnotatedSection
                         title="General"
                         description={
@@ -52,6 +59,7 @@ const RatingMethod = ({
                                     SLUGS.PRIORITY_SLUG,
                                     SLUGS.FREIGHTQUOTE_CHR_SLUG,
                                     SLUGS.UNISHIPPERS_LTL_SLUG,
+                                    SLUGS.QUICKTRANSFER_SLUG,
                                 ].includes(slug) && (
                                     <p>
                                         <b>Rating method</b> - {ratingText}
@@ -66,6 +74,7 @@ const RatingMethod = ({
                                         SLUGS.PRIORITY_SLUG,
                                         SLUGS.FREIGHTQUOTE_CHR_SLUG,
                                         SLUGS.UNISHIPPERS_LTL_SLUG,
+                                        SLUGS.QUICKTRANSFER_SLUG,
                                     ].includes(slug) && (
                                         <p>
                                             <b>Number of options</b> -{" "}
@@ -85,7 +94,6 @@ const RatingMethod = ({
                             </>
                         }
                     >
-                        <Card.Section>
                             <FormLayout>
                                 {[
                                     SLUGS.GC_SLUG,
@@ -95,6 +103,7 @@ const RatingMethod = ({
                                     SLUGS.PRIORITY_SLUG,
                                     SLUGS.FREIGHTQUOTE_CHR_SLUG,
                                     SLUGS.UNISHIPPERS_LTL_SLUG,
+                                    SLUGS.QUICKTRANSFER_SLUG,
                                 ].includes(slug) && (
                                     <>
                                         <Select
@@ -139,6 +148,7 @@ const RatingMethod = ({
                                     </>
                                 )}
                                 {quoteSettingsState.rating_method !== "2" && (
+                                    <div style={{marginTop:"42px"}}>
                                     <TextField
                                         label="Label as"
                                         value={quoteSettingsState.label_as}
@@ -148,9 +158,9 @@ const RatingMethod = ({
                                         type="text"
                                         maxLength={50}
                                     />
+                                    </div>
                                 )}
                             </FormLayout>
-                        </Card.Section>
                     </Layout.AnnotatedSection>
                 )}
             </>

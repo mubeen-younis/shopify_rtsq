@@ -60,6 +60,15 @@ function capitalizeString(str) {
     return str[0].toUpperCase() + str.substring(1);
 }
 
+function isObjectAndNotEmpty(obj) {
+    return (
+        obj && // Check if value is not null or undefined
+        typeof obj === "object" && // Check if value is an object
+        !Array.isArray(obj) && // Check if value is not an array
+        Object.keys(obj).length > 0 // Check if object has properties
+    );
+}
+
 export {
     disambiguateLabel,
     isEmpty,
@@ -69,4 +78,5 @@ export {
     nonDecimalValue,
     searchWithWildcard,
     capitalizeString,
+    isObjectAndNotEmpty,
 };

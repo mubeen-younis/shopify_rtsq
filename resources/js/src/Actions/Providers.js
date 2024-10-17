@@ -42,6 +42,7 @@ export const getInstalledProviders = (store_url) => async (dispatch) => {
  */
 export const getProviderConnectionSettings = (uuid) => async (dispatch) => {
     try {
+        dispatch(dispatchAlert(false, null, "loading"));
         dispatch({
             type: "GET_PROVIDER_CONNECTION_SETTINGS",
             payload: null,
@@ -50,6 +51,8 @@ export const getProviderConnectionSettings = (uuid) => async (dispatch) => {
         const res = await axios.get(
             `/get_provider_conn_sett?installed_provider_id=${uuid}`
         );
+
+        dispatch(dispatchAlert(false, null, ""));
 
         dispatch({
             type: "GET_PROVIDER_CONNECTION_SETTINGS",
@@ -145,6 +148,7 @@ export const updateInstalledProviderStatus =
 export const getProviderQuoteSettings =
     (q_uuid, route, store_url) => async (dispatch) => {
         try {
+            dispatch(dispatchAlert(false, null, "loading"));
             dispatch({
                 type: "GET_PROVIDER_QUOTE_SETTINGS",
                 payload: null,
@@ -157,6 +161,7 @@ export const getProviderQuoteSettings =
                 },
             });
 
+            dispatch(dispatchAlert(false, null, ""));
             dispatch({
                 type: "GET_PROVIDER_QUOTE_SETTINGS",
                 payload:

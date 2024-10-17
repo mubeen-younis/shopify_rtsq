@@ -2,7 +2,7 @@ import {
     Tag,
     Select,
     TextContainer,
-    Stack as LegacyStack,
+    LegacyStack,
     FormLayout,
 } from "@shopify/polaris";
 

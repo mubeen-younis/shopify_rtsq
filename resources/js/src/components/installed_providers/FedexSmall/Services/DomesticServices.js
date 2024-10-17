@@ -1,4 +1,4 @@
-import Service from "./Service";
+import Service from "./merge_Service";
 
 const fedex = "FedEx ",
     services = [
@@ -37,36 +37,42 @@ const fedex = "FedEx ",
             index: "FEDEX_EXPRESS_SAVER",
             markup: "FEDEX_EXPRESS_SAVER_mark",
             labels_as: "FEDEX_EXPRESS_SAVER_label",
+            have_one_service: true,
         },
         {
             label: fedex + "2 Day",
             index: "FEDEX_2_DAY",
             markup: "FEDEX_2_DAY_mark",
             labels_as: "FEDEX_2_DAY_label",
+            have_one_service: true,
         },
         {
             label: fedex + "2 Day AM",
             index: "FEDEX_2_DAY_AM",
             markup: "FEDEX_2_DAY_AM_mark",
             labels_as: "FEDEX_2_DAY_AM_label",
+            have_one_service: true,
         },
         {
             label: fedex + "Standard Overnight",
             index: "STANDARD_OVERNIGHT",
             markup: "STANDARD_OVERNIGHT_mark",
             labels_as: "STANDARD_OVERNIGHT_label",
+            have_one_service: true,
         },
         {
             label: fedex + "Priority Overnight",
             index: "PRIORITY_OVERNIGHT",
             markup: "PRIORITY_OVERNIGHT_mark",
             labels_as: "PRIORITY_OVERNIGHT_label",
+            have_one_service: true,
         },
         {
             label: fedex + "First Overnight",
             index: "FIRST_OVERNIGHT",
             markup: "FIRST_OVERNIGHT_mark",
             labels_as: "FIRST_OVERNIGHT_label",
+            have_one_service: true,
         },
         {
             label: fedex + "SmartPost",

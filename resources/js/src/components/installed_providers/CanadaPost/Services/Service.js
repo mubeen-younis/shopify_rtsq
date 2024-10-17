@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from "react";
-import { Stack, Checkbox, TextField } from "@shopify/polaris";
+import { Checkbox, Text, TextField, InlineStack, BlockStack } from "@shopify/polaris";
 import { markups } from "../../../../components/installed_providers/UpsSmall/QuoteSettings";
+import '../../provider.css';
 
 const helpText = "Markup (e.g Currency 1.00 or percentage 5%)",
     placeholder = "Markup";
@@ -95,8 +96,8 @@ const Service = ({
 
     const servicesMarkup = useCallback(() => {
         return services.map(({ label, index, markup }) => (
-            <Stack key={label}>
-                <Stack.Item fill>
+            <InlineStack key={label} gap="300" blockAlign="center">
+                <InlineStack>
                     <TextField
                         label={label}
                         helpText={helpText}
@@ -106,7 +107,7 @@ const Service = ({
                             handleStateChange(markup, value, true)
                         }
                     />
-                </Stack.Item>
+                </InlineStack>
                 <Checkbox
                     checked={
                         (state.services &&
@@ -119,7 +120,7 @@ const Service = ({
                         handleStateChange(index, checked, false)
                     }
                 />
-            </Stack>
+            </InlineStack>
         ));
     }, [
         handleStateChange,
@@ -164,29 +165,29 @@ const Service = ({
 
     return (
         <>
-            <Stack vertical>
+            <BlockStack>
                 {showTitle && (
-                    <Stack distribution="center">
-                        <p>{getServicesTitle()}</p>
-                    </Stack>
+                    <InlineStack align="center">
+                        <Text>{getServicesTitle()}</Text>
+                    </InlineStack>
                 )}
 
-                <Stack>
-                    <Stack.Item fill>
+                <InlineStack gap="300" blockAlign="center">
+                    <InlineStack>
                         <label className="Polaris-Label__Text">
                             {selectAllText}
                         </label>
-                    </Stack.Item>
+                    </InlineStack>
                     <Checkbox
                         checked={state[selectAll]}
                         onChange={(checked) => {
                             selectAllServices(checked);
                         }}
                     />
-                </Stack>
+                </InlineStack>
 
                 {servicesMarkup()}
-            </Stack>
+            </BlockStack>
         </>
     );
 };

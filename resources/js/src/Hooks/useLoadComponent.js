@@ -29,6 +29,7 @@ import UniShippersLtlQuoteSettings from "../components/installed_providers/UniSh
 import ABFFreightQuoteSettings from "../components/installed_providers/ABFFreight/QuoteSettings";
 import RoadRunnerLtlQuoteSettings from "../components/installed_providers/RoadRunner/QuoteSettings";
 import WWEXGroupSmallQuoteSettings from "../components/installed_providers/WWEXGroupSmall/QuoteSettings";
+import QuickTransferQuoteSettings from "../components/installed_providers/QuickTransfer/QuoteSettings";
 
 import SLUGS from "../Constants/constants";
 
@@ -47,6 +48,7 @@ const useLoadComponent = () => {
                 handleChange: handleStateChange,
                 id: id,
             };
+            console.log("componentProps", componentProps);
 
             switch (slug) {
                 case SLUGS.CDN_SLUG:
@@ -111,6 +113,8 @@ const useLoadComponent = () => {
                     return <RoadRunnerLtlQuoteSettings {...componentProps} />;
                 case SLUGS.WWEXGROUPSMALL_SLUG:
                     return <WWEXGroupSmallQuoteSettings {...componentProps} />;
+                case SLUGS.QUICKTRANSFER_SLUG:
+                    return <QuickTransferQuoteSettings {...componentProps} />;
                 default:
                     break;
             }

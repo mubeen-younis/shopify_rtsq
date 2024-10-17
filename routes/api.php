@@ -1,11 +1,10 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\InstallationController;
 use App\Http\Controllers\LocationsController;
 use App\Http\Middleware\EnsureTokenIsValid;
 use App\Http\Middleware\EnsureWebhookIsValid;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -23,6 +22,15 @@ use App\Http\Middleware\EnsureWebhookIsValid;
 });*/
 // Route for installing app
 
+//Protected Routes
+//Route::post('/login', [\App\Http\Controllers\StoreWebTokenController::class, 'login'])->name('login');
+Route::group(['middleware' => ['auth:sanctum', 'auth.shop.header']], function () {
+    Route::get('/products', [\App\Http\Controllers\ProductAPIController::class, 'index']);
+//    Route::post('/products', [\App\Http\Controllers\ProductAPIController::class, 'store'])->name('products.store');
+//    Route::get('/products/{product_id}/{variant_id?}', [\App\Http\Controllers\ProductAPIController::class, 'show'])->name('products.show');
+
+});
+
 
 Route::any('/validate_incoming_request', [InstallationController::class, 'validateRequest']);
 Route::get('/api_logs', [\App\Http\Controllers\LogToDbController::class, 'getLogs']);
@@ -39,12 +47,14 @@ Route::get('/dump_data_db', [\App\Http\Controllers\DumpDataController::class, 'd
 
 Route::middleware([\App\Http\Middleware\EnsureStoreIsValid::class])->group(function () {
     Route::get('/get_product_settings', [\App\Http\Controllers\ProductSettingsController::class, 'getProductSettings']);
-    Route::post('/save_product_settings', [\App\Http\Controllers\ProductSettingsController::class, 'saveProductSettings']);
+    Route::post('/save_product_settings',
+        [\App\Http\Controllers\ProductSettingsController::class, 'saveProductSettings']);
 // Order Detail Page
     Route::get('/get_order_details', [\App\Http\Controllers\OrderWidgetDetailsController::class, 'getDetails']);
 
     // Packaging Details
-    Route::get('/get_order_packaging_details', [\App\Http\Controllers\PackagingDetailController::class, 'getPackagingDetails']);
+    Route::get('/get_order_packaging_details',
+        [\App\Http\Controllers\PackagingDetailController::class, 'getPackagingDetails']);
 
 });
 
@@ -70,33 +80,51 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
 
 
     //Installed Providers
-    Route::get('/get_store_providers', [\App\Http\Controllers\InstalledProviderController::class, 'getStoreInstalledProviders']);
-    Route::get('/get_provider_conn_sett', [\App\Http\Controllers\InstalledProviderController::class, 'getProviderConnSettings']);
+    Route::get('/get_store_providers',
+        [\App\Http\Controllers\InstalledProviderController::class, 'getStoreInstalledProviders']);
+    Route::get('/get_provider_conn_sett',
+        [\App\Http\Controllers\InstalledProviderController::class, 'getProviderConnSettings']);
     Route::middleware([\App\Http\Middleware\EnsureStoreIsValid::class])->group(function () {
 
-        Route::get('/is_carrier_service_registered', [\App\Http\Controllers\InstallationController::class, 'isCarrierServiceRegistered']);
-        Route::post('/register_carrier_service', [\App\Http\Controllers\InstallationController::class, 'registerCarrierService']);
+        //Routes for Product WEB API
+        Route::post('/create_store_web_token', [\App\Http\Controllers\StoreWebTokenController::class, 'createToken']);
+        Route::get('/get_store_web_token_details',
+            [\App\Http\Controllers\StoreWebTokenController::class, 'showStoreToken']);
+        Route::post('/delete_store_token', [\App\Http\Controllers\StoreWebTokenController::class, 'deleteToken']);
 
-        Route::get('/is_csv_download_link_exist', [\App\Http\Controllers\CsvController::class, 'isCSVDownloadLinkExist']);
+
+        Route::get('/is_carrier_service_registered',
+            [\App\Http\Controllers\InstallationController::class, 'isCarrierServiceRegistered']);
+        Route::post('/register_carrier_service',
+            [\App\Http\Controllers\InstallationController::class, 'registerCarrierService']);
+
+        Route::get('/is_csv_download_link_exist',
+            [\App\Http\Controllers\CsvController::class, 'isCSVDownloadLinkExist']);
         Route::post('/download_csv', [\App\Http\Controllers\CsvController::class, 'downloadCSVFromLink']);
         Route::post('/close_csv_download_alert', [\App\Http\Controllers\CsvController::class, 'closeCSVDownloadAlert']);
 
         Route::post('/charge_plan', [\App\Http\Controllers\PlansController::class, 'chargePlan']);
-        Route::post('/update_ins_prov_status', [\App\Http\Controllers\InstalledProviderController::class, 'updateInstalledProviderStatus']);
+        Route::post('/update_ins_prov_status',
+            [\App\Http\Controllers\InstalledProviderController::class, 'updateInstalledProviderStatus']);
 
-        Route::post('/is_allowed_to_add_provider', [\App\Http\Controllers\PlansController::class, 'isAllowedToAddProvider']);
+        Route::post('/is_allowed_to_add_provider',
+            [\App\Http\Controllers\PlansController::class, 'isAllowedToAddProvider']);
         // Connection Settings
         // Will save , update and test connection settings of all carriers
-        Route::post('/save_conn_sett/{provider}', [\App\Http\Controllers\SettingsController::class, 'saveConnectionSettings']);
+        Route::post('/save_conn_sett/{provider}',
+            [\App\Http\Controllers\SettingsController::class, 'saveConnectionSettings']);
 
         // Will save , update quote settings of all carriers
-        Route::post('/save_quote_sett/{provider}', [\App\Http\Controllers\SettingsController::class, 'saveQuoteSettings']);
+        Route::post('/save_quote_sett/{provider}',
+            [\App\Http\Controllers\SettingsController::class, 'saveQuoteSettings']);
         Route::get('/get_quote_sett/{provider}', [\App\Http\Controllers\SettingsController::class, 'getQuoteSettings']);
         Route::get('/get_pallets_randl', [\App\Http\Controllers\SettingsController::class, 'getPalletsRANDL']);
 
 
-        Route::post('/save_enabled_carriers/{provider}', [\App\Http\Controllers\SettingsController::class, 'saveEnabledCarriers']);
-        Route::get('/get_prov_car_and_ins_car', [\App\Http\Controllers\ProviderCarriersController::class, 'getProvCarrierAndInstalledCarrier']);
+        Route::post('/save_enabled_carriers/{provider}',
+            [\App\Http\Controllers\SettingsController::class, 'saveEnabledCarriers']);
+        Route::get('/get_prov_car_and_ins_car',
+            [\App\Http\Controllers\ProviderCarriersController::class, 'getProvCarrierAndInstalledCarrier']);
 
 
         /////// LOCATIONS
@@ -128,29 +156,38 @@ Route::middleware([EnsureTokenIsValid::class])->group(function () {
         Route::post('/send_support_mail', [\App\Http\Controllers\SupportController::class, 'sendSupportMail']);
 
         /// Boxing
-        Route::get('/get_store_boxes_and_sbs_details', [\App\Http\Controllers\SbsController::class, 'getBoxesAndSbsDetails']);
+        Route::get('/get_store_boxes_and_sbs_details',
+            [\App\Http\Controllers\SbsController::class, 'getBoxesAndSbsDetails']);
         Route::post('/add_or_update_box', [\App\Http\Controllers\SbsController::class, 'addOrUpdateBox']);
-        Route::post('/add_or_update_sbs_settings', [\App\Http\Controllers\SbsController::class, 'addOrUpdateSbsSettings']);
+        Route::post('/add_or_update_sbs_settings',
+            [\App\Http\Controllers\SbsController::class, 'addOrUpdateSbsSettings']);
         Route::get('/get_box_detail', [\App\Http\Controllers\SbsController::class, 'getBoxDetail']);
         Route::post('/delete_box', [\App\Http\Controllers\SbsController::class, 'deleteBox']);
         Route::post('/update_box_status', [\App\Http\Controllers\SbsController::class, 'updateBoxStatus']);
 
         /// Shipping Rules
-        Route::get('/get_store_shipping_rules', [\App\Http\Controllers\ShippingRulesController::class, 'getShippingRules']);
-        Route::post('/add_or_update_shipping_rule', [\App\Http\Controllers\ShippingRulesController::class, 'addOrUpdateShippingRule']);
-        Route::get('/get_shipping_rule', [\App\Http\Controllers\ShippingRulesController::class, 'getShippingRuleDetail']);
-        Route::post('/delete_shipping_rule', [\App\Http\Controllers\ShippingRulesController::class, 'deleteShippingRule']);
-        Route::post('/update_shipping_rule_status', [\App\Http\Controllers\ShippingRulesController::class, 'updateBoxStatus']);
+        Route::get('/get_store_shipping_rules',
+            [\App\Http\Controllers\ShippingRulesController::class, 'getShippingRules']);
+        Route::post('/add_or_update_shipping_rule',
+            [\App\Http\Controllers\ShippingRulesController::class, 'addOrUpdateShippingRule']);
+        Route::get('/get_shipping_rule',
+            [\App\Http\Controllers\ShippingRulesController::class, 'getShippingRuleDetail']);
+        Route::post('/delete_shipping_rule',
+            [\App\Http\Controllers\ShippingRulesController::class, 'deleteShippingRule']);
+        Route::post('/update_shipping_rule_status',
+            [\App\Http\Controllers\ShippingRulesController::class, 'updateBoxStatus']);
 
         // Shopify Sync Route
         Route::post('/sync_products', [\App\Http\Controllers\ProductSyncController::class, 'syncProducts']);
-        Route::get('/is_eniture_app_installed', [\App\Http\Controllers\InstallationController::class, 'isEnitureAppInstalled']);
+        Route::get('/is_eniture_app_installed',
+            [\App\Http\Controllers\InstallationController::class, 'isEnitureAppInstalled']);
         Route::get('/sync_status', [\App\Http\Controllers\ProductSyncController::class, 'getSyncStatus']);
 
 
         // FDO Connection Routes
         Route::post('/connect_fdo', [\App\Http\Controllers\Fdo\FdoConnectionController::class, 'connectFdo']);
-        Route::get('/check_fdo_connectivity_status', [\App\Http\Controllers\Fdo\FdoConnectionController::class, 'checkFdoConnectivity']);
+        Route::get('/check_fdo_connectivity_status',
+            [\App\Http\Controllers\Fdo\FdoConnectionController::class, 'checkFdoConnectivity']);
         Route::post('/disconnect_fdo', [\App\Http\Controllers\Fdo\FdoConnectionController::class, 'disconnectFdo']);
 
 
@@ -162,7 +199,8 @@ Route::get('/testsyncstatus', [\App\Http\Controllers\ProductSyncController::clas
 Route::get('/test_import', [\App\Http\Controllers\CsvController::class, 'testImport']);
 Route::get('/test_hit', [LocationsController::class, 'testHit']);
 //TODO:Need to remove later
-Route::get('/move_randl_polaris_thres_sett', [\App\Http\Controllers\SettingsController::class, 'moveRANDLPolarisWeightThresSett']);
+Route::get('/move_randl_polaris_thres_sett',
+    [\App\Http\Controllers\SettingsController::class, 'moveRANDLPolarisWeightThresSett']);
 
 //Route::get('/import_customer_data', [\App\Http\Controllers\QuoteController::class, 'importCustomerData']);
 Route::get('/run_commands', [\App\Http\Controllers\CommandsController::class, 'runCommand']);
@@ -171,20 +209,18 @@ Route::get('/run_commands', [\App\Http\Controllers\CommandsController::class, 'r
 ///////////////////////////////////////////////////////////////////////////--FDO  ROUTES-////////////////////////////////////
 
 Route::group(['prefix' => 'fdo', 'middleware' => \App\Http\Middleware\FdoVerification::class], function () {
-    Route::post('check_rtsq_connection', [\App\Http\Controllers\Fdo\FdoConnectionController::class, 'checkStoreIsRtsqUser'])->withoutMiddleware([\App\Http\Middleware\FdoVerification::class]);
-    Route::post('update_fdo_store_connection', [\App\Http\Controllers\Fdo\FdoConnectionController::class, 'updateFdoStoreConnection'])->withoutMiddleware([\App\Http\Middleware\FdoVerification::class]);
+    Route::post('check_rtsq_connection', [
+        \App\Http\Controllers\Fdo\FdoConnectionController::class, 'checkStoreIsRtsqUser'
+    ])->withoutMiddleware([\App\Http\Middleware\FdoVerification::class]);
+    Route::post('update_fdo_store_connection', [
+        \App\Http\Controllers\Fdo\FdoConnectionController::class, 'updateFdoStoreConnection'
+    ])->withoutMiddleware([\App\Http\Middleware\FdoVerification::class]);
     Route::get('/locations.json', [\App\Http\Controllers\Fdo\LocationsController::class, 'getLocations']);
     Route::get('/boxes.json', [\App\Http\Controllers\Fdo\SbsController::class, 'getBoxes']);
-    Route::get('/product/{pro_id}/{variant_id}.json', [\App\Http\Controllers\Fdo\ProductsController::class, 'getProductDetail']);
+    Route::get('/product/{pro_id}/{variant_id}.json',
+        [\App\Http\Controllers\Fdo\ProductsController::class, 'getProductDetail']);
     Route::get('/order/{order_id}.json', [\App\Http\Controllers\Fdo\OrderDetailController::class, 'getOrderDetail']);
 
 });
 
 ////////////////////////////////////////////////////////////////////////////
-
-
-
-
-
-
-

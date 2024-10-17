@@ -1,4 +1,4 @@
-import { Card, Filters, DataTable, Pagination } from "@shopify/polaris";
+import { Filters, DataTable, Pagination, Card } from "@shopify/polaris";
 import { useState, useCallback, useEffect } from "react";
 import axios from "axios";
 import { useLocation } from "react-router-dom";
@@ -115,26 +115,24 @@ export default function AppLogs() {
     return (
         <div>
             <Card>
-                <Card.Section>
-                    <Filters
-                        queryValue={queryValue}
-                        filters={filters}
-                        appliedFilters={appliedFilters}
-                        onQueryChange={handleFiltersQueryChange}
-                        onQueryClear={handleQueryValueRemove}
-                        onClearAll={handleFiltersClearAll}
-                    />
-                </Card.Section>
-                <div>
-                    <DataTable
-                        columnContentTypes={["text", "text"]}
-                        headings={headings}
-                        rows={filteredLogs}
-                        footerContent={paginate}
-                        hasZebraStripingOnData
-                        increasedTableDensity
-                    />
-                </div>
+                <Filters
+                    queryValue={queryValue}
+                    filters={filters}
+                    appliedFilters={appliedFilters}
+                    onQueryChange={handleFiltersQueryChange}
+                    onQueryClear={handleQueryValueRemove}
+                    onClearAll={handleFiltersClearAll}
+                />
+            </Card>
+            <Card>
+                <DataTable
+                    columnContentTypes={["text", "text"]}
+                    headings={headings}
+                    rows={filteredLogs}
+                    footerContent={paginate}
+                    hasZebraStripingOnData
+                    increasedTableDensity
+                />
             </Card>
         </div>
     );

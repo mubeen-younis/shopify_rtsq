@@ -10,10 +10,7 @@ export const getGoogleResponse = (zip_code, store_url) => async (dispatch) => {
         });
 
         const { data } = await axios.get(`/get_loc_from_zip`, {
-            params: {
-                store_url,
-                zip_code,
-            },
+            params: { store_url, zip_code },
         });
 
         if (!data.error) {
@@ -21,16 +18,19 @@ export const getGoogleResponse = (zip_code, store_url) => async (dispatch) => {
                 type: "GET_GOOGLE_LOCATION_RESPONSE",
                 payload: data.data,
             });
+            dispatch(dispatchAlert(false, "Search completed", "success"));
+        } else {
+            dispatch(
+                dispatchAlert(
+                    true,
+                    data?.message || "Zero results from API",
+                    "error"
+                )
+            );
         }
-        dispatch(
-            dispatchAlert(
-                data.error,
-                data.error ? data.message : null,
-                data.error
-            )
-        );
     } catch (err) {
-        console.error(err);
+        console.error("Error occurred:", err);
+        dispatch(dispatchAlert(true, "Something went wrong", "error"));
     }
 };
 
@@ -100,6 +100,8 @@ export const saveLocation =
                     type: "SAVE_LOCATION",
                     payload: {
                         ...location_detail,
+                        nickname:
+                            data?.data?.nickname || location_detail?.nickname,
                         id: data?.data?.location_id,
                         uuid: data?.data?.location_id,
                     },
@@ -178,6 +180,7 @@ export const toggleModalDisplay = (flag, type, id = null) => {
 };
 
 export const dispatchAlert = (showAlert, message, alertType) => {
+    console.log("alertType", alertType);
     return {
         type: "ALERT_MESSAGE",
         payload: {

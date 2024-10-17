@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\CustomClasses\CurlRequest;
 use App\CustomClasses\ShopifyFunctions;
+use App\Http\Resources\ProductSettingsResource;
 use App\Models\InstalledProviders;
 use App\Models\Locations;
 use App\Models\ProductSettings;
@@ -92,10 +93,16 @@ class ProductSettingsController extends Controller
                 'variant_image' => $variant['image_id'] ?? '',
                 'shopify_variant_id' => $variantId ?? '',
             ];
-            $variantDbInfo = optional(ProductSettings::getProductVariant($productId, $variantId))->toArray() ?? [];
-            if (!empty($variantDbInfo)) {
-                $variantDbInfo = self::removeUnnecessaryFormat($variantDbInfo);
-            }
+            // $variantDbInfo = optional(ProductSettings::getProductVariant($productId, $variantId))->toArray() ?? [];
+            $variantDbInfo = ProductSettings::getProductVariant($productId, $variantId);
+            Log::info('Variant DB info ' . json_encode($variantDbInfo));
+            $variantDbInfo = (new ProductSettingsResource($variantDbInfo))->toArray($variantDbInfo);
+
+//            if (!empty($variantDbInfo)) {
+//                $variantDbInfo = self::removeUnnecessaryFormat($variantDbInfo);
+//            }
+
+
             self::$variantsInfo[] = array_merge($variantInfo, $variantDbInfo);
         }
     }
@@ -117,6 +124,7 @@ class ProductSettingsController extends Controller
             if (!blank($variantDbInfo['settings'])) {
                 $settings = jsonDecode($variantDbInfo['settings'], true);
             }
+
             $variantDbInfo['offset_days'] = $settings['offset_days'] ?? "";
             unset($variantDbInfo['settings']);
             return $variantDbInfo;

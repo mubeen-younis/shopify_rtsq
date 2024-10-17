@@ -47,6 +47,7 @@ class Kernel extends HttpKernel
         ],
 
         'api' => [
+            // \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
             //'throttle:api',
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
         ],
@@ -62,6 +63,7 @@ class Kernel extends HttpKernel
     protected $routeMiddleware = [
         'auth' => \App\Http\Middleware\Authenticate::class,
         'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
+        'auth.shop.header' => \App\Http\Middleware\AuthShopHeader::class,
         'cache.headers' => \Illuminate\Http\Middleware\SetCacheHeaders::class,
         'can' => \Illuminate\Auth\Middleware\Authorize::class,
         'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
@@ -73,5 +75,6 @@ class Kernel extends HttpKernel
         'isvalidstore' => EnsureStoreIsValid::class,
         'isvalidwebhook' => EnsureWebhookIsValid::class,
         'fdoverification' => FdoVerification::class,
+
     ];
 }

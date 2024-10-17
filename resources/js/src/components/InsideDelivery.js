@@ -1,4 +1,4 @@
-import { Layout, Card, FormLayout, Checkbox } from "@shopify/polaris";
+import { Layout, FormLayout, Checkbox } from "@shopify/polaris";
 
 const InsideDelivery = ({ handleChange, state }) => {
     return (
@@ -16,7 +16,6 @@ const InsideDelivery = ({ handleChange, state }) => {
                 </>
             }
         >
-            <Card.Section>
                 <FormLayout>
                     <Checkbox
                         label="Offer inside delivery as an option"
@@ -26,7 +25,6 @@ const InsideDelivery = ({ handleChange, state }) => {
                         }}
                     />
                 </FormLayout>
-            </Card.Section>
         </Layout.AnnotatedSection>
     );
 };

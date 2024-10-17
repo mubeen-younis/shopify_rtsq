@@ -16,17 +16,15 @@ class Endpoints
      */
     public static function getFedexEndpoint()
     {
-        if (App::environment('local', 'staging')) {
-            return self::$wsQaEndpoint;
-        } else {
-            return 'ws021.eniture.com';
-        }
+
+        return 'ws021.eniture.com';
 
     }
 
 
     public static function getSaiaEndpoint()
     {
+
         if (App::environment('local', 'staging')) {
             return self::$wsQaEndpoint;
         } else {
@@ -80,13 +78,8 @@ class Endpoints
 
     public static function getTqlEndpoint()
     {
-        if (App::environment('local')) {
-            return self::$wsQaEndpoint;
-        } elseif (App::environment('staging')) {
-            return self::$wsQaEndpoint;
-        } else {
-            return 'ws078.eniture.com';
-        }
+        return 'ws078.eniture.com';
+
     }
 
     /**
@@ -331,12 +324,25 @@ class Endpoints
     /**
      * @return string
      */
+    public static function getQuickTransferEndpoint(): string
+    {
+        if (App::environment('local', 'staging')) {
+            return self::$wsQaEndpoint;
+        }
+
+        return 'ws078.eniture.com/index.php';
+
+    }
+
+    /**
+     * @return string
+     */
     public static function getRoadRunnerEndpoint(): string
     {
         if (App::environment('local', 'staging')) {
             return self::$wsQaEndpoint;
         }
-        //TODO:Need to check domain WS for roadrunner
+
         return 'ws030.eniture.com/index.php';
 
     }
@@ -407,8 +413,10 @@ class Endpoints
     {
         if (App::environment('production')) {
             return "https://freightdesk.online/validate-company";
-        } else {
+        } else if (App::environment('staging')) {
             return "https://freightdesk.eniture-qa.com/validate-company";
+        } else {
+            return "https://freightdesk.eniture-dev3.com/validate-company";
         }
 
     }
@@ -417,8 +425,10 @@ class Endpoints
     {
         if (App::environment('production')) {
             return "https://freightdesk.online/fdo-connectivity-to-shopify";
-        } else {
+        } elseif (App::environment('staging')) {
             return "https://freightdesk.eniture-qa.com/fdo-connectivity-to-shopify";
+        } else {
+            return "https://freightdesk.eniture-dev3.com/fdo-connectivity-to-shopify";
         }
 
     }
@@ -428,8 +438,10 @@ class Endpoints
     {
         if (App::environment('production')) {
             return "https://freightdesk.online/disconnect-shopify-connection";
-        } else {
+        } else if (App::environment('staging')) {
             return "https://freightdesk.eniture-qa.com/disconnect-shopify-connection";
+        } else {
+            return "https://freightdesk.eniture-dev3.com/disconnect-shopify-connection";
         }
 
     }

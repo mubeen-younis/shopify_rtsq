@@ -1,28 +1,33 @@
+import React from "react";
 import { useCallback, useEffect, useState } from "react";
 import {
     Card,
     Checkbox,
-    Stack,
+    InlineStack,
     TextField,
     FormLayout,
+    BlockStack,
     Button,
-    TextStyle,
-    DisplayText,
     DataTable,
-    Loading,
     Page,
     RadioButton,
+    Text,
+    SkeletonPage,
+    Layout,
+    SkeletonBodyText,
+    SkeletonDisplayText,
 } from "@shopify/polaris";
+import "../Pages/pages.css";
 import { dispatchAlert, toggleModalDisplay } from "./../../Actions/Locations";
 import { useDispatch, useSelector } from "react-redux";
-import AddBox from "./../../components/BoxSizing/AddBox";
+import AddBox from "./AddBox";
 import STATES from "./../../Constants/states";
 import {
     getBoxSizes,
     saveBoxSizesSettings,
     toggleBoxSizeAvailability,
 } from "./../../Actions/BoxSizing";
-import PageSkeleton from "./../../components/PageSkeleton";
+
 import axios from "../../index";
 
 const rowTypes = [
@@ -49,6 +54,7 @@ const headings = [
 
 const BoxSizing = () => {
     const [state, setState] = useState(STATES.boxSizesSettings);
+    const [validationErrors, setValidationErrors] = useState({});
     const [boxState, setBoxState] = useState(STATES.boxSizesBoxes);
     const [loaderId, setLoaderId] = useState(null);
     const [capAmoReadOnly, setCapAmoReadOnly] = useState(false);
@@ -154,7 +160,7 @@ const BoxSizing = () => {
     const editBoxSize = useCallback(
         async (box_uuid) => {
             setBoxState(null);
-
+            setValidationErrors({});
             try {
                 dispatch(dispatchAlert(false, null, "loading"));
 
@@ -192,7 +198,7 @@ const BoxSizing = () => {
         (type = "", box_uuid, product_id = null) => (
             <>
                 <Button
-                    plain
+                    variant="plain"
                     onClick={() => {
                         dispatch({
                             type: "SET_BOX_SIZE_ID",
@@ -211,8 +217,8 @@ const BoxSizing = () => {
                 </Button>
                 <span> | </span>
                 <Button
-                    plain
-                    destructive
+                    variant="plain"
+                    tone="critical"
                     onClick={() => {
                         dispatch(toggleModalDisplay(true, "BOX_DELETE"));
                         dispatch({
@@ -249,7 +255,7 @@ const BoxSizing = () => {
                         max_weight,
                         box_weight,
                         <Button
-                            plain
+                            variant="plain"
                             onClick={() => {
                                 setLoaderId(uuid);
                                 dispatch(
@@ -305,9 +311,9 @@ const BoxSizing = () => {
     );
 
     return boxSizeSettings && boxSizeBoxes ? (
-        <Page>
-            <Card>
-                <Card.Section>
+        <Page title="Box Sizes">
+            <BlockStack gap={400}>
+                <Card>
                     <FormLayout>
                         <Checkbox
                             label="Enable"
@@ -316,9 +322,10 @@ const BoxSizing = () => {
                                 handleStateChange("status", !val ? 0 : 1);
                             }}
                         />
-                        <Stack>
-                            <Stack.Item>Current usage:</Stack.Item>
-                            <Stack.Item>
+
+                        <InlineStack gap={100}>
+                            <InlineStack>Current usage:</InlineStack>
+                            <InlineStack gap={200}>
                                 $
                                 {Number(
                                     boxSizeSettings?.capped_amount_balance_used
@@ -327,24 +334,38 @@ const BoxSizing = () => {
                                 {Number(
                                     boxSizeSettings?.capped_amount
                                 )?.toFixed(2)}
-                            </Stack.Item>
-                            <Stack.Item>
+                            </InlineStack>
+                            <InlineStack>
                                 (
                                 {Number(
                                     boxSizeSettings?.percentage_of_usage
                                 )?.toFixed(2)}
                                 %)
-                            </Stack.Item>
-                        </Stack>
+                            </InlineStack>
+                        </InlineStack>
 
-                        <Stack distribution="leading" alignment="center">
-                            <Stack.Item>Capped amount:</Stack.Item>
-                            <Stack.Item>
-                                <Stack alignment="center">
-                                    <Stack.Item>$</Stack.Item>
-                                    <Stack.Item>
+                        {/* Start Here */}
+                        <InlineStack
+                            // align="space-around"
+                            alignment="baseline"
+                        >
+                            <BlockStack
+                                align="start"
+                                blockAlign="start"
+                                gap={200}
+                            >
+                                <InlineStack>
+                                    <Text fontWeight="medium">
+                                        Capped amount:
+                                    </Text>
+                                </InlineStack>
+
+                                <BlockStack gap={200} alignment="center">
+                                    {/* <InlineStack>$</InlineStack> */}
+                                    <InlineStack blockAlign="end">
                                         <TextField
-                                            type="text"
+                                            type="number"
+                                            prefix="$"
                                             label=""
                                             value={
                                                 (boxSizeSettings &&
@@ -363,22 +384,34 @@ const BoxSizing = () => {
                                             }}
                                             readOnly={capAmoReadOnly}
                                         />
-                                    </Stack.Item>
-                                    <Stack.Item>
-                                        <TextStyle variation="subdued">
+                                    </InlineStack>
+                                    <InlineStack>
+                                        <Text
+                                            as="span"
+                                            color="subdued"
+                                            tone="disabled"
+                                        >
                                             Cost:{" "}
                                             {boxSizeSettings?.usage_charge_desc}
-                                        </TextStyle>
-                                    </Stack.Item>
-                                </Stack>
-                            </Stack.Item>
-                        </Stack>
+                                        </Text>
+                                    </InlineStack>
+                                </BlockStack>
+                            </BlockStack>
 
-                        <Stack distribution="leading" alignment="center">
-                            <Stack.Item>Notification email address:</Stack.Item>
-                            <Stack.Item>
-                                <Stack alignment="center">
-                                    <Stack.Item>
+                            <div className="ms-5 box_sizes">
+                                <BlockStack
+                                    blockAlign="start"
+                                    align="start"
+                                    gap={200}
+                                >
+                                    <InlineStack>
+                                        <Text fontWeight="medium">
+                                            {" "}
+                                            Notification email address:{" "}
+                                        </Text>
+                                    </InlineStack>
+
+                                    <InlineStack>
                                         <TextField
                                             type="email"
                                             label=""
@@ -393,29 +426,41 @@ const BoxSizing = () => {
                                                 )
                                             }
                                         />
-                                    </Stack.Item>
-                                    <Stack.Item>
-                                        <TextStyle variation="subdued">
+                                    </InlineStack>
+                                    <InlineStack>
+                                        <Text
+                                            as="span"
+                                            color="subdued"
+                                            tone="disabled"
+                                        >
                                             To notify when{" "}
                                             {
                                                 boxSizeSettings?.notify_on_cap_amount_perc_usage
                                             }
                                             % of the capped amount has been
                                             used.
-                                        </TextStyle>
-                                    </Stack.Item>
-                                </Stack>
-                            </Stack.Item>
-                        </Stack>
-                        <div style={{ marginTop: "3rem" }}>
-                            <Stack distribution="leading" alignment="baseline">
-                                <Stack.Item>Optimization mode</Stack.Item>
-                            </Stack>
-                        </div>
-                        {/* <div style={{ marginTop: "1rem" }}></div> */}
+                                        </Text>
+                                    </InlineStack>
+                                </BlockStack>
+                            </div>
+                        </InlineStack>
 
-                        <Stack distribution="leading" alignment="baseline">
-                            <Stack.Item>
+                        {/* End Here */}
+
+                        <div>
+                            <InlineStack
+                                distribution="leading"
+                                alignment="baseline"
+                            >
+                                <InlineStack>Optimization mode</InlineStack>
+                            </InlineStack>
+                        </div>
+
+                        <InlineStack
+                            distribution="leading"
+                            alignment="baseline"
+                        >
+                            <BlockStack>
                                 <RadioButton
                                     label="Maximize space utilization"
                                     helpText="Prioritizes the choice of box(es) to minimize the amount of unused space."
@@ -444,21 +489,25 @@ const BoxSizing = () => {
                                         )
                                     }
                                 />
-                            </Stack.Item>
-                        </Stack>
+                            </BlockStack>
+                        </InlineStack>
 
-                        <div style={{ marginTop: "2rem" }}>
-                            <Stack distribution="leading" alignment="baseline">
-                                <Stack.Item>
+                        <div>
+                            <InlineStack
+                                distribution="leading"
+                                alignment="baseline"
+                            >
+                                <InlineStack>
                                     Packaging method when standard box sizes is
                                     disabled
-                                </Stack.Item>
-                            </Stack>
+                                </InlineStack>
+                            </InlineStack>
 
-                            <div style={{ marginTop: "1rem" }}></div>
-
-                            <Stack distribution="leading" alignment="baseline">
-                                <Stack.Item>
+                            <InlineStack
+                                distribution="leading"
+                                alignment="baseline"
+                            >
+                                <InlineStack>
                                     <RadioButton
                                         label="Quote each item as shipping as its own package"
                                         checked={
@@ -474,10 +523,13 @@ const BoxSizing = () => {
                                             )
                                         }
                                     />
-                                </Stack.Item>
-                            </Stack>
-                            <Stack distribution="leading" alignment="baseline">
-                                <Stack.Item>
+                                </InlineStack>
+                            </InlineStack>
+                            <InlineStack
+                                distribution="leading"
+                                alignment="baseline"
+                            >
+                                <InlineStack>
                                     <RadioButton
                                         label="Quote shipping as all items are in one package"
                                         id="ship_as_one"
@@ -493,11 +545,14 @@ const BoxSizing = () => {
                                             )
                                         }
                                     />
-                                </Stack.Item>
-                            </Stack>
+                                </InlineStack>
+                            </InlineStack>
 
-                            <Stack distribution="leading" alignment="baseline">
-                                <Stack.Item>
+                            <InlineStack
+                                distribution="leading"
+                                alignment="baseline"
+                            >
+                                <InlineStack>
                                     <RadioButton
                                         label="Combine the weight of all items without dimensions and quote them as one package while quoting each item with dimensions as shipping as its own package"
                                         id="ship_combine_and_alone"
@@ -513,13 +568,14 @@ const BoxSizing = () => {
                                             )
                                         }
                                     />
-                                </Stack.Item>
-                            </Stack>
+                                </InlineStack>
+                            </InlineStack>
                         </div>
 
-                        <Stack distribution="trailing" alignment="center">
+                        <InlineStack distribution="trailing" align="end">
                             <Button
-                                primary
+                                variant="primary"
+                                // tone="success"
                                 loading={
                                     !modal.open &&
                                     alertMessageType === "loading" &&
@@ -532,119 +588,161 @@ const BoxSizing = () => {
                             >
                                 Save
                             </Button>
-                        </Stack>
+                        </InlineStack>
                     </FormLayout>
-                </Card.Section>
+                </Card>
 
-                <Card.Section>
+                <Card>
                     <FormLayout>
-                        <Stack distribution="trailing">
+                        <InlineStack align="end">
                             <Button
-                                primary
+                                variant="primary"
+                                // tone="success"
                                 onClick={() => {
+                                    setValidationErrors({});
                                     setBoxState(STATES.boxSizesBoxes);
                                     dispatch(
                                         toggleModalDisplay(true, "BOX_MODAL")
                                     );
                                 }}
                             >
-                                Add Box
+                                Add box
                             </Button>
-                        </Stack>
+                        </InlineStack>
 
-                        <AddBox boxState={boxState} setBoxState={setBoxState} />
+                        <DataTable
+                            columnContentTypes={rowTypes}
+                            headings={headings}
+                            rows={formatRowsData("boxes")}
+                            footerContent={
+                                boxSizeBoxes && boxSizeBoxes.length > 0
+                                    ? ""
+                                    : "No box defined!"
+                            }
+                        />
+                    </FormLayout>
+                </Card>
 
-                        {boxSizeBoxes && boxSizeBoxes.length > 0 && (
-                            <DataTable
-                                columnContentTypes={rowTypes}
-                                headings={headings}
-                                rows={formatRowsData("boxes")}
-                            />
+                <AddBox
+                    boxState={boxState}
+                    setBoxState={setBoxState}
+                    errors={validationErrors}
+                    setErrors={setValidationErrors}
+                />
+
+                <Card>
+                    <FormLayout>
+                        <Text variant="headingLg" as="p" fontWeight="semibold">
+                            Items that ship as multiple packages
+                        </Text>
+                        <Text variant="bodySm" as="p">
+                            In order for an item to appear below, it must have
+                            the
+                            <i>This item ships as multiple packages</i> setting
+                            enabled on its Product {">"} More Actions {">"} Real
+                            Time Shipping Quotes {">"} Boxing properties
+                        </Text>
+
+                        {productBoxes.length === 0 ? (
+                            <Text
+                                variant="headingMd"
+                                as="h6"
+                                alignment="center"
+                            >
+                                No product marked as multi-package
+                            </Text>
+                        ) : (
+                            productBoxes.map((pb) => (
+                                <React.Fragment key={pb.product_id}>
+                                    <InlineStack alignment="center">
+                                        <strong>Title: </strong>
+                                        <p>{pb.name ?? ""}</p>
+                                    </InlineStack>
+                                    <InlineStack alignment="center">
+                                        <strong>SKU: </strong>
+                                        <p>{pb.sku ?? ""}</p>
+                                    </InlineStack>
+                                    <InlineStack distribution="trailing">
+                                        <Button
+                                            size="micro"
+                                            variant="primary"
+                                            onClick={() => {
+                                                setValidationErrors({});
+                                                setBoxState(
+                                                    STATES.boxSizesBoxes
+                                                );
+                                                dispatch(
+                                                    toggleModalDisplay(
+                                                        true,
+                                                        "PRODUCT_BOX_MODAL"
+                                                    )
+                                                );
+                                                dispatch({
+                                                    type: "SET_BOX_SIZE_ID",
+                                                    payload: {
+                                                        product_id:
+                                                            pb.product_id,
+                                                        type: "",
+                                                    },
+                                                });
+                                            }}
+                                        >
+                                            Add Box
+                                        </Button>
+                                    </InlineStack>
+
+                                    {pb?.boxes?.length > 0 && (
+                                        <DataTable
+                                            columnContentTypes={[
+                                                "numeric",
+                                                ...rowTypes.slice(0, 4),
+                                                "numeric",
+                                                "text",
+                                            ]}
+                                            headings={[
+                                                "Quantity",
+                                                ...headings.slice(0, 4),
+                                                "Weight (LBS)",
+                                                "Action",
+                                            ]}
+                                            rows={formatRowsData(
+                                                pb.boxes,
+                                                pb.product_id
+                                            )}
+                                        />
+                                    )}
+                                    <br />
+                                </React.Fragment>
+                            ))
                         )}
                     </FormLayout>
-                </Card.Section>
-
-                <Card.Section>
-                    <FormLayout>
-                        <DisplayText size="small">
-                            <TextStyle variation="strong">
-                                Items that ship as multiple packages
-                            </TextStyle>
-                        </DisplayText>
-                        <TextStyle>
-                            In order for an item to appear below, it must have
-                            the <i>This item ships as multiple packages</i>{" "}
-                            setting enabled on its Product {">"} More Actions{" "}
-                            {">"} Real Time Shipping Quotes {">"} Boxing
-                            properties
-                        </TextStyle>
-
-                        {productBoxes.map((pb) => (
-                            <>
-                                <Stack alignment="center">
-                                    <strong>Title: </strong>
-                                    <p>{pb.name ?? ""}</p>
-                                </Stack>
-                                <Stack alignment="center">
-                                    <strong>SKU: </strong>
-                                    <p>{pb.sku ?? ""}</p>
-                                </Stack>
-                                <Stack distribution="trailing">
-                                    <Button
-                                        size="micro"
-                                        primary
-                                        onClick={() => {
-                                            setBoxState(STATES.boxSizesBoxes);
-                                            dispatch(
-                                                toggleModalDisplay(
-                                                    true,
-                                                    "PRODUCT_BOX_MODAL"
-                                                )
-                                            );
-                                            dispatch({
-                                                type: "SET_BOX_SIZE_ID",
-                                                payload: {
-                                                    product_id: pb.product_id,
-                                                    type: "",
-                                                },
-                                            });
-                                        }}
-                                    >
-                                        Add Box
-                                    </Button>
-                                </Stack>
-
-                                {pb?.boxes?.length > 0 && (
-                                    <DataTable
-                                        columnContentTypes={[
-                                            "numeric",
-                                            ...rowTypes.slice(0, 4),
-                                            "numeric",
-                                            "text",
-                                        ]}
-                                        headings={[
-                                            "Quantity",
-                                            ...headings.slice(0, 4),
-                                            "Weight (LBS)",
-                                            "Action",
-                                        ]}
-                                        rows={formatRowsData(
-                                            pb.boxes,
-                                            pb.product_id
-                                        )}
-                                    />
-                                )}
-                                <br />
-                            </>
-                        ))}
-                    </FormLayout>
-                </Card.Section>
-            </Card>
+                </Card>
+            </BlockStack>
         </Page>
     ) : (
-        <PageSkeleton>
-            <Loading />
-        </PageSkeleton>
+        <SkeletonPage>
+            <Layout>
+                <Layout.Section>
+                    <Card>
+                        <BlockStack gap={300}>
+                            <SkeletonBodyText lines={3} />
+
+                            <BlockStack gap={300}>
+                                <SkeletonDisplayText />
+
+                                <SkeletonBodyText lines={10} />
+
+                                <div className="ms-5">
+                                    <SkeletonDisplayText />
+                                </div>
+
+                                <SkeletonBodyText lines={4} />
+                            </BlockStack>
+                        </BlockStack>
+                    </Card>
+                </Layout.Section>
+            </Layout>
+        </SkeletonPage>
     );
 };
 

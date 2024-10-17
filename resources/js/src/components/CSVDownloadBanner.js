@@ -26,7 +26,7 @@ function CSVDownloadBanner() {
         <Page>
             <Banner
                 title="The import CSV template has finished exporting."
-                status="success"
+                tone="success"
                 action={{
                     content: "Download",
                     onAction: () => {

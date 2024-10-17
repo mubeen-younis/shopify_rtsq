@@ -12,6 +12,7 @@ import { toggleModalDisplay } from "../Actions/Locations";
 import ModalWrapper from "../utils/ModalComponent";
 
 import InstorePickupAndLocalDeliverySettings from "./InstorePickupAndLocalDeliverySettings";
+import ModalComponent from "../utils/ModalComponent";
 
 const LocationFormShopify = (props) => {
     const dispatch = useDispatch();
@@ -21,8 +22,28 @@ const LocationFormShopify = (props) => {
 
     return (
         <div>
-            <ModalWrapper
+            {/* <ModalWrapper
                 title="Location"
+                large={true}
+                footer={false}
+                type="SHOPIFY_LOCATION_MODAL"
+            > */}
+
+            <ModalComponent
+                title="Location"
+                primaryAction={{
+                    content: "Save",
+                    onAction: () => handleSubmit(true),
+                    loading: alertMessageType === "loading",
+                    primary: true,
+                    submit: true,
+                }}
+                secondaryActions={[
+                    {
+                        content: "Cancel",
+                        onAction: () => dispatch(toggleModalDisplay(false, "")),
+                    },
+                ]}
                 large={true}
                 footer={false}
                 type="SHOPIFY_LOCATION_MODAL"
@@ -61,24 +82,28 @@ const LocationFormShopify = (props) => {
                                             id="zip_code"
                                             value={locationDetail?.zip_code}
                                             readOnly={true}
+                                            requiredIndicator
                                         />
 
                                         <TextField
                                             label="City"
                                             value={locationDetail?.city}
                                             readOnly={true}
+                                            requiredIndicator
                                         />
 
                                         <TextField
                                             label="State"
                                             value={locationDetail?.state}
                                             readOnly={true}
+                                            requiredIndicator
                                         />
                                         <TextField
                                             label="Country"
                                             maxLength={2}
                                             value={locationDetail.country}
                                             readOnly={true}
+                                            requiredIndicator
                                         />
                                     </FormLayout>
                                 </Layout.AnnotatedSection>
@@ -89,7 +114,7 @@ const LocationFormShopify = (props) => {
                                     setLocationDetail={setLocationDetail}
                                 />
 
-                                <div
+                                {/* <div
                                     style={{
                                         display: "flex",
                                         justifyContent: "flex-end",
@@ -120,10 +145,10 @@ const LocationFormShopify = (props) => {
                                                 alertMessageType === "loading"
                                             }
                                         >
-                                            Save Settings
+                                            Save
                                         </Button>
                                     </div>
-                                </div>
+                                </div> */}
                             </Layout>
                         </Form>
                     ) : (
@@ -132,7 +157,7 @@ const LocationFormShopify = (props) => {
                         </div>
                     )}
                 </Modal.Section>
-            </ModalWrapper>
+            </ModalComponent>
         </div>
     );
 };

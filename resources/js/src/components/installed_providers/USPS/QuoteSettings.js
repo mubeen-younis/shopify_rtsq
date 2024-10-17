@@ -1,11 +1,11 @@
 import { memo, useEffect, useState } from "react";
 import {
-    Card,
     FormLayout,
     Layout,
     Select,
-    Stack,
     TextField,
+    BlockStack,
+    InlineStack,
 } from "@shopify/polaris";
 import DomesticServices from "./Services/DomesticServices";
 import InternationalServices from "./Services/InternationalServices";
@@ -50,8 +50,8 @@ function Settings(props) {
         loadState && (
             <>
                 <Layout.AnnotatedSection title="Rate tier">
-                    <Card.Section>
-                        <FormLayout>
+                    <FormLayout>
+            <div className="usps_div">
                             <Select
                                 options={[
                                     { label: "Select rate tier", value: "" },
@@ -74,61 +74,60 @@ function Settings(props) {
                                     handleChange(val, "pricing_level")
                                 }
                             />
-                        </FormLayout>
-                    </Card.Section>
-                </Layout.AnnotatedSection>
-                <Card.Section>
-                    <FormLayout>
-                        <Stack vertical>
-                            <h3>
-                                <b>USPS Services</b>
-                            </h3>
-                            <p>
-                                The services selected will display in the cart
-                                if they are available for the origin and
-                                destination addresses, and if the USPS Small
-                                Package Quotes API has been enabled for the
-                                corresponding shipping zone.
-                            </p>
-                        </Stack>
-
-                        <Stack distribution="equalSpacing">
-                            <DomesticServices
-                                state={state}
-                                setQuoteSettingsState={setQuoteSettingsState}
-                            />
-                            <InternationalServices
-                                state={state}
-                                setQuoteSettingsState={setQuoteSettingsState}
-                            />
-                        </Stack>
-
-                        <h4>
-                            <i>
-                                * Flat Rate services require the Standard Box
-                                Sizes feature.{" "}
-                            </i>
-                        </h4>
+                </div>
                     </FormLayout>
-                </Card.Section>
+                </Layout.AnnotatedSection>
+
+                <div className="trinet_gql_div">
+                <FormLayout>
+                    <BlockStack>
+                        <h3>
+                            <b>USPS Services</b>
+                        </h3>
+                        <p>
+                            The services selected will display in the cart if
+                            they are available for the origin and destination
+                            addresses, and if the USPS Small Package Quotes API
+                            has been enabled for the corresponding shipping
+                            zone.
+                        </p>
+                    </BlockStack>
+
+                    <InlineStack align="space-between">
+                        <DomesticServices
+                            state={state}
+                            setQuoteSettingsState={setQuoteSettingsState}
+                        />
+                        <InternationalServices
+                            state={state}
+                            setQuoteSettingsState={setQuoteSettingsState}
+                        />
+                    </InlineStack>
+
+                    <h4>
+                        <i>
+                            * Flat Rate services require the Standard Box Sizes
+                            feature.{" "}
+                        </i>
+                    </h4>
+                </FormLayout>
+                </div>
 
                 <Layout.AnnotatedSection title="Other settings">
-                    <Card.Section>
-                        <FormLayout>
-                            <TextField
-                                label="Handling fee / markup"
-                                helpText="Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave
+                    <FormLayout>
+                        <TextField
+                            label="Handling fee / markup"
+                            helpText="Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave
 							blank to disable."
-                                type="text"
-                                maxLength={5}
-                                value={state.handling_fee}
-                                onChange={(val) => {
-                                    if (percentageValue(val))
-                                        handleChange(val, "handling_fee");
-                                }}
-                            />
-                        </FormLayout>
-                    </Card.Section>
+                            type="text"
+                            maxLength={5}
+                            value={state.handling_fee}
+                            onChange={(val) => {
+                                if (percentageValue(val))
+                                    handleChange(val, "handling_fee");
+                            }}
+                        />
+                    </FormLayout>
                 </Layout.AnnotatedSection>
             </>
         )

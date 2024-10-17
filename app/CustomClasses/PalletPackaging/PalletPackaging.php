@@ -79,7 +79,6 @@ class PalletPackaging
             ]);
         }
 
-
         return $this->finalBoxesForWs;
     }
 
@@ -149,41 +148,43 @@ class PalletPackaging
         $palletMaxWeight = $palletEligible['max_wg'] ?? 0;
         foreach ($itemsDetail as $item) {
 
-            if (($item['length'] == null || $item['length'] == 0) ||
+            /*
+               * If item ship as ==1
+               * Means ON product settings customer have selected item as own package
+             */
+            if ($item['pallet_item_ship_as'] == 1) {
+                $this->setOwnPackagedItem($item, $locId, 'Ship as own handling unit');
+                /*
+              * If item ship as ==2
+              * Means ON product settings customer have selected item as multi package
+                  */
+            } elseif ($item['pallet_item_ship_as'] == 2) {
+                $this->setMultiPackagedItem($item, $locId);
+                //Added this condition if there are no boxes defined for multi handling unit product
+                if (isset($this->finalBoxesForWs[$locId]['error']) && $this->finalBoxesForWs[$locId]['error'] == Constant::SEVERE_BOXING_ERROR) {
+                    $this->finalBoxesForWs[$locId]['boxes'] = [];
+                    $this->finalBoxesForWs[$locId]['unpacked'] = [];
+                    return [];
+                }
+
+            } else if (($item['length'] == null || $item['length'] == 0) ||
                 ($item['width'] == null || $item['width'] == 0) ||
                 ($item['height'] == null || $item['height'] == 0)
             ) {
                 $this->setOwnPackagedItem($item, $locId, 'weight_based');
             } elseif ($palletMaxWeight < $item['weight']) {
                 $this->setOwnPackagedItem($item, $locId, 'Not Packed');
+                //Item is ready to be requested for pallet packing
             } else {
-                /*
-                * If item ship as ==1
-                * Means ON product settings customer have selected item as own package
-                    */
-                if ($item['pallet_item_ship_as'] == 1) {
-                    $this->setOwnPackagedItem($item, $locId, 'Ship as own handling unit');
-                    /*
-              * If item ship as ==2
-              * Means ON product settings customer have selected item as multi package
-                  */
-                } elseif ($item['pallet_item_ship_as'] == 2) {
-                    $this->setMultiPackagedItem($item, $locId);
-                    //Added this condition if there are no boxes defined for multi handling unit product
-                    if (isset($this->finalBoxesForWs[$locId]['error']) && $this->finalBoxesForWs[$locId]['error'] == Constant::SEVERE_BOXING_ERROR) {
-                        $this->finalBoxesForWs[$locId]['boxes'] = [];
-                        $this->finalBoxesForWs[$locId]['unpacked'] = [];
-                        return [];
-                    }
 
-                } else {
-                    $productSettingsId = $item['id'];
-                    $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
-                }
+                $productSettingsId = $item['id'];
+                $items[$productSettingsId] = $this->getItemDetailForPackaging($item);
 
 
             }
         }
+
+
         return $items;
     }
 
@@ -199,6 +200,8 @@ class PalletPackaging
             $boxDetail['length'] = $item['length'] ?? '';
             $boxDetail['width'] = $item['width'] ?? '';
             $boxDetail['height'] = $item['height'] ?? '';
+            //Passes freight class as well for pallet packing in own package and multi package case
+            $boxDetail['freight_class'] = $item['freight_class'] ?? '';
 
             $boxDetail['weight'] = $item['weight'] ?? '';
             $boxDetail['id'] = $type == "weight_based" ? 'weight_based' : 'own_package';
@@ -241,6 +244,8 @@ class PalletPackaging
 
             }
         }
+
+
     }
 
     /**
@@ -279,6 +284,11 @@ class PalletPackaging
             $weightArray = [];
 
             foreach ($items as $key => $lineItem) {
+
+                if (isset($lineItem['pallet_item_ship_as']) &&
+                    ($lineItem['pallet_item_ship_as'] == 2 || $lineItem['pallet_item_ship_as'] == 1)) {
+                    continue;
+                }
 
                 if (in_array($key, $skipKeys)) {
                     continue;
@@ -541,7 +551,7 @@ class PalletPackaging
             $detail['pallet_pack_enabled'] = false;
             return $detail;
         }
-        
+
         $detail['pallet_pack_enabled'] = true;
         $detail['pallet_packaging'] = $palletPackDetails;
         return $detail;

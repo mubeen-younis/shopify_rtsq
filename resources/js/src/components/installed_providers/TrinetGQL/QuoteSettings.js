@@ -1,5 +1,13 @@
 import { useEffect } from "react";
-import { Card, FormLayout, Layout, Stack, TextField } from "@shopify/polaris";
+import {
+
+    BlockStack,
+    FormLayout,
+    InlineStack,
+    Layout,
+    TextField,
+} from "@shopify/polaris";
+import '../provider.css'
 import GroundTransit from "./../../../components//GroundTransit";
 import HazardousMaterial from "./../../../components//HazardousMaterial";
 import Fedex from "./Services/Fedex";
@@ -57,17 +65,17 @@ const QuoteSettings = (props) => {
 
     return (
         <>
-            <Card.Section>
+<div className="trinet_gql_div">
                 <FormLayout>
-                    <Stack vertical>
+                    <BlockStack>
                         <h3>
                             <b>Carrier Services</b>
                         </h3>
                         <p>{services_description}</p>
-                    </Stack>
+                    </BlockStack>
 
                     {/* Carrier Services */}
-                    <Stack distribution="fillEvenly" spacing="extraLoose">
+                    <InlineStack align="space-between">
                         <Fedex
                             state={state}
                             setQuoteSettingsState={setQuoteSettingsState}
@@ -77,9 +85,10 @@ const QuoteSettings = (props) => {
                             state={state}
                             setQuoteSettingsState={setQuoteSettingsState}
                         />
-                    </Stack>
+                    </InlineStack>
                 </FormLayout>
-            </Card.Section>
+                </div>
+
 
             <DeliveryEstimateOptions {...props} />
             <CutOffTime {...props} />
@@ -87,7 +96,7 @@ const QuoteSettings = (props) => {
             <HazardousMaterial state={state} handleChange={handleChange} />
 
             <Layout.AnnotatedSection title="Other settings">
-                <Card.Section>
+
                     <FormLayout>
                         <TextField
                             label="Handling fee / markup"
@@ -102,7 +111,7 @@ const QuoteSettings = (props) => {
                             }}
                         />
                     </FormLayout>
-                </Card.Section>
+
             </Layout.AnnotatedSection>
         </>
     );

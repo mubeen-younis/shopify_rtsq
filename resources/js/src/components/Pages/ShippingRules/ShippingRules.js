@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import {
     Card,
-    Stack,
     FormLayout,
     Button,
     DataTable,
-    Loading,
     Page,
+    Modal,
 } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "../../../Actions/Locations";
 import { useDispatch, useSelector } from "react-redux";
@@ -15,9 +14,12 @@ import PageSkeleton from "../../PageSkeleton";
 import axios from "../../../index";
 import AddShippingRule from "./AddShippingRule";
 import {
+    deleteShippingRules,
     getShippingRules,
     toggleShippingRulesAvailability,
 } from "../../../Actions/ShippingRulesAction";
+import ModalWrapper from "../../../utils/ModalComponent";
+import AppBridgeLoaderComponent from "../../../utils/AppBridgeLoaderComponent";
 
 const rowTypes = ["text", "numeric", "numeric", "text", "text"];
 
@@ -32,6 +34,8 @@ const ShippingRules = () => {
     const { modal, alertMessageType, shopOrigin, host } = useSelector(
         (state) => state.app
     );
+
+    const { shippingRuleInfo } = useSelector((state) => state.shippingRules);
     const { shippingRules } = useSelector((state) => state.shippingRules);
     const dispatch = useDispatch();
 
@@ -82,7 +86,7 @@ const ShippingRules = () => {
         (type = "", shippingRule_uuid) => (
             <div className="action-inline">
                 <Button
-                    plain
+                    variant="plain"
                     onClick={() => {
                         dispatch({
                             type: "SET_SHIPPING_RULE_ID",
@@ -101,8 +105,8 @@ const ShippingRules = () => {
                 </Button>
                 <span className="add-space-bw"> | </span>
                 <Button
-                    plain
-                    destructive
+                    variant="plain"
+                    tone="critical"
                     onClick={() => {
                         dispatch(
                             toggleModalDisplay(true, "SHIPPING_RULE_DELETE")
@@ -150,7 +154,7 @@ const ShippingRules = () => {
                           filter_name,
 
                           <Button
-                              plain
+                              variant="plain"
                               onClick={() => {
                                   setLoaderId(uuid);
                                   dispatch(
@@ -186,13 +190,21 @@ const ShippingRules = () => {
     );
 
     return true ? (
-        <Page>
+        <Page
+            title="Shipping Rules"
+            primaryAction={{
+                content: "Add rule",
+                onAction: () => {
+                    setShippingRuleState(STATES.shippingRules);
+                    dispatch(toggleModalDisplay(true, "SHIPPING_RULE_MODAL"));
+                },
+            }}
+        >
             <Card>
-                <Card.Section>
-                    <FormLayout>
-                        <Stack distribution="trailing">
+                <FormLayout>
+                    {/* <LegacyStack distribution="trailing">
                             <Button
-                                primary
+                                variant="primary"
                                 onClick={() => {
                                     setShippingRuleState(STATES.shippingRules);
                                     dispatch(
@@ -205,32 +217,61 @@ const ShippingRules = () => {
                             >
                                 Add Rule
                             </Button>
-                        </Stack>
+                        </LegacyStack> */}
 
-                        <AddShippingRule
-                            shippingRuleState={shippingRuleState}
-                            setShippingRuleState={setShippingRuleState}
-                        />
-
-                        {/* {shippingRules && shippingRules.length > 0 && ( */}
-                        <DataTable
-                            columnContentTypes={rowTypes}
-                            headings={headings}
-                            rows={formatRowsData("shippingRules")}
-                            footerContent={
-                                shippingRules && shippingRules.length
-                                    ? ""
-                                    : "No data found!"
-                            }
-                        />
-                        {/* )} */}
-                    </FormLayout>
-                </Card.Section>
+                    {/* {shippingRules && shippingRules.length > 0 && ( */}
+                    <DataTable
+                        columnContentTypes={rowTypes}
+                        headings={headings}
+                        rows={formatRowsData("shippingRules")}
+                        footerContent={
+                            shippingRules && shippingRules.length
+                                ? ""
+                                : "No rule defined!"
+                        }
+                    />
+                    {/* )} */}
+                </FormLayout>
             </Card>
+
+            {modal.open && modal.type === "SHIPPING_RULE_MODAL" && (
+                <AddShippingRule
+                    shippingRuleState={shippingRuleState}
+                    setShippingRuleState={setShippingRuleState}
+                />
+            )}
+
+            {/* Delete Confirmation Modal */}
+            <ModalWrapper
+                title="Delete Shipping Rule"
+                open={modal.open && modal.type === "SHIPPING_RULE_DELETE"}
+                primaryAction={{
+                    content: "Confirm",
+                    onAction: () =>
+                        dispatch(
+                            deleteShippingRules(shippingRuleInfo, shopOrigin)
+                        ),
+                    loading:
+                        alertMessageType === "loading" &&
+                        modal.open &&
+                        modal.type === "SHIPPING_RULE_DELETE",
+                }}
+                secondaryActions={[
+                    {
+                        content: "Cancel",
+                        onAction: () => dispatch(toggleModalDisplay(false, "")),
+                    },
+                ]}
+                type="SHIPPING_RULE_DELETE"
+            >
+                <Modal.Section>
+                    <h3>Are you sure you want to delete the Shipping Rule?</h3>
+                </Modal.Section>
+            </ModalWrapper>
         </Page>
     ) : (
         <PageSkeleton>
-            <Loading />
+            <AppBridgeLoaderComponent />
         </PageSkeleton>
     );
 };

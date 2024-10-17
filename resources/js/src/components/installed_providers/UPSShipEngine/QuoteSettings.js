@@ -1,5 +1,12 @@
-import { memo, useEffect, useState } from "react";
-import { Card, FormLayout, Layout, Stack, TextField } from "@shopify/polaris";
+import { Fragment, memo, useEffect, useState } from "react";
+import {
+    FormLayout,
+    Layout,
+    TextField,
+    RadioButton,
+    BlockStack,
+    InlineStack,
+} from "@shopify/polaris";
 import DomesticServices from "./Services/DomesticServices";
 import InternationalServices from "./Services/InternationalServices";
 import DeliveryEstimateOptions from "./../../../components//DeliveryEstimateOptions";
@@ -64,35 +71,35 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
     return (
         loadState && (
             <>
-                <Card.Section>
-                    <FormLayout>
-                        <Stack vertical>
-                            <h3>
-                                <b>UPS via ShipEngine Services</b>
-                            </h3>
-                            <p>
-                                The services selected will display in the cart
-                                if they are available for the origin and
-                                destination addresses, and if the UPS Small
-                                Package Quotes API has been enabled for the
-                                corresponding shipping zone.
-                            </p>
-                        </Stack>
+            <div className="trinet_gql_div">
+                <FormLayout>
+                    <BlockStack>
+                        <h3>
+                            <b>UPS via ShipEngine Services</b>
+                        </h3>
+                        <p>
+                            The services selected will display in the cart if
+                            they are available for the origin and destination
+                            addresses, and if the UPS Small Package Quotes API
+                            has been enabled for the corresponding shipping
+                            zone.
+                        </p>
+                    </BlockStack>
 
-                        <Stack distribution="equalSpacing">
-                            <DomesticServices
-                                state={state}
-                                setQuoteSettingsState={setQuoteSettingsState}
-                            />
-                            <InternationalServices
-                                state={state}
-                                setQuoteSettingsState={setQuoteSettingsState}
-                            />
-                        </Stack>
+                    <InlineStack align="space-between">
+                        <DomesticServices
+                            state={state}
+                            setQuoteSettingsState={setQuoteSettingsState}
+                        />
+                        <InternationalServices
+                            state={state}
+                            setQuoteSettingsState={setQuoteSettingsState}
+                        />
+                    </InlineStack>
 
-                        <br />
-                    </FormLayout>
-                </Card.Section>
+                    <br />
+                </FormLayout>
+                </div>
 
                 <DeliveryEstimateOptions
                     state={state}
@@ -107,23 +114,21 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                 <HazardousMaterial state={state} handleChange={handleChange} />
 
                 <Layout.AnnotatedSection title="Other settings">
-                    <Card.Section>
-                        <FormLayout>
-                            <TextField
-                                label="Handling fee / markup"
-                                helpText="Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave
+                    <FormLayout>
+                        <TextField
+                            label="Handling fee / markup"
+                            helpText="Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave
 							blank to disable."
-                                type="text"
-                                maxLength={5}
-                                //pattern='[0-9+.?(0-9){2}?]+%?$'
-                                value={state.handling_fee}
-                                onChange={(val) => {
-                                    if (percentageValue(val))
-                                        handleChange(val, "handling_fee");
-                                }}
-                            />
-                        </FormLayout>
-                    </Card.Section>
+                            type="text"
+                            maxLength={5}
+                            //pattern='[0-9+.?(0-9){2}?]+%?$'
+                            value={state.handling_fee}
+                            onChange={(val) => {
+                                if (percentageValue(val))
+                                    handleChange(val, "handling_fee");
+                            }}
+                        />
+                    </FormLayout>
                 </Layout.AnnotatedSection>
             </>
         )

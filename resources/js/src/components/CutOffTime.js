@@ -1,9 +1,9 @@
 import {
-    Card,
+    BlockStack,
     Checkbox,
     FormLayout,
+    InlineStack,
     Layout,
-    Stack,
     TextField,
 } from "@shopify/polaris";
 import React, { useCallback } from "react";
@@ -65,7 +65,7 @@ const CutOffTime = ({ state, handleChange, setQuoteSettingsState }) => {
 
     return (
         <Layout.AnnotatedSection title="Cut off time & ship date offset">
-            <Card.Section>
+
                 <FormLayout>
                     <TextField
                         label="Order cut off time"
@@ -97,14 +97,14 @@ const CutOffTime = ({ state, handleChange, setQuoteSettingsState }) => {
                         disabled={state?.delivery_estimate_options === 1}
                     />
 
-                    <Stack vertical>
-                        <Stack.Item>
+                    <BlockStack>
+                        <InlineStack>
                             <label className="Polaris-Label__Text">
                                 What days do you ship orders?
                             </label>
-                        </Stack.Item>
-                        <Stack.Item>
-                            <Stack>
+                        </InlineStack>
+                        <InlineStack>
+                            <InlineStack gap="300">
                                 <Checkbox
                                     label="Select all"
                                     checked={state.all_week_days_select}
@@ -116,11 +116,10 @@ const CutOffTime = ({ state, handleChange, setQuoteSettingsState }) => {
                                     }
                                 />
                                 {weekDaysMarkup()}
-                            </Stack>
-                        </Stack.Item>
-                    </Stack>
+                            </InlineStack>
+                        </InlineStack>
+                    </BlockStack>
                 </FormLayout>
-            </Card.Section>
         </Layout.AnnotatedSection>
     );
 };

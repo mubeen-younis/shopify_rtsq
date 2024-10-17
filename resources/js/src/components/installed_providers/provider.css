@@ -1,0 +1,101 @@
+.logo_margin{
+    margin-left: 17px;
+}
+
+.spinner{
+    text-align: center;
+}
+
+.canada_post_services{
+    display: flex;
+    justify-content: space-between;
+}
+
+/* FedEx Connection Setting */
+
+.fedex_div{
+    margin-top: 2em;
+}
+
+/* FedEx Quote Setting */
+.div_1{
+    margin-top: -12px;
+    margin-left: 2em;
+}
+
+.div_2{
+    margin-left: 2em;
+}
+
+/* FedEx CHR Quote Setting */
+
+.fedex_chr_quote{
+    margin-left: 17px;
+}
+
+/* FedEx Small Quote */
+
+.fedex_small_para{
+    background-color: rgba(246, 246, 247, 1);
+    padding: 10px;
+}
+
+.randl_div{
+    margin-left: 2em;
+}
+
+.trinet_gql_div{
+    margin-left: 17px;
+}
+
+.usps_div{
+    margin-top: 10px;
+}
+
+
+
+/* Tooltip container */
+.tooltip {
+    background-color: white;
+    position: relative;
+    display: inline-block;
+    border: 1px solid rgb(193, 193, 193); /* Button-like border */
+    padding: 3px 6px; /* Padding to give it a button shape */
+    border-radius: 5px; /* Rounded corners like a button */
+    cursor: pointer; /* Change cursor to pointer on hover */
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2); /* Add subtle shadow for depth */
+    text-align: center; /* Center the text inside */
+}
+
+
+  /* Tooltip text */
+  .tooltip .tooltiptext {
+    visibility: hidden;
+    width: 320px;
+    background-color: white;
+    color: #000;
+    text-align: center;
+    padding: 10px 15px; /* Added padding for a more balanced look */
+    border-radius: 6px;
+    border: 1px solid rgb(215, 215, 215);
+
+   font-size: 12px;
+
+    /* Add shadow to simulate depth */
+    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.1), -4px -4px 10px rgba(255, 255, 255, 0.5);
+
+    /* Position the tooltip text */
+    position: absolute;
+    z-index: 80;
+    transform: translateY(5px); /* Adds a subtle hover effect when displayed */
+    transition: all 0.3s ease-in-out; /* Smooth transitions */
+}
+
+
+  /* Show the tooltip text when you mouse over the tooltip container */
+  .tooltip:hover .tooltiptext {
+    visibility: visible;
+  }
+
+
+

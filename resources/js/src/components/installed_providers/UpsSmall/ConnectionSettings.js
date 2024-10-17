@@ -5,15 +5,17 @@ import {
     FormLayout,
     TextField,
     Banner,
-    Button,
     Thumbnail,
     Spinner,
     Select,
+    Modal,
 } from "@shopify/polaris";
+
+import "../provider.css";
 import { saveProviderConnectionSettings } from "../../../Actions/Providers";
-import { dispatchAlert } from "../../../Actions/Locations";
+
 import useSubmit from "./../../../Hooks/useSubmit";
-import ShopifyShipping from "./ShopifyShipping";
+import ModalComponent from "../../../utils/ModalComponent";
 
 const shopifyShippingInitialState = {
     discounts: {
@@ -54,6 +56,8 @@ function ConnectionSettinngs() {
     const [formType, setFormType] = useState(1);
     const submitHandler = useSubmit();
 
+    const [errors, setErrors] = useState({});
+
     const dispatch = useDispatch();
     const { connectionSettings, providerRoute, alertMessageType, shopOrigin } =
         useSelector((state) => state.app);
@@ -69,62 +73,105 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
+    const isFormValid = (testType) => {
+        setErrors({});
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (formType == 1 && testType) {
+            if (!settingsState.account_number) {
+                validationErrors.account_number = "Account number is required.";
+            }
+            if (!settingsState.username) {
+                validationErrors.username = "Username is required.";
+            }
+
+            if (!settingsState.password) {
+                validationErrors.password = "Password is required.";
+            }
+
+            if (!settingsState.api_access_key) {
+                validationErrors.api_access_key = "API access key is required.";
+            }
+        } else if (formType == 2 && testType) {
+            if (!settingsState.ups_client_id) {
+                validationErrors.ups_client_id = "Client ID is required.";
+            }
+
+            if (!settingsState.ups_client_secret) {
+                validationErrors.ups_client_secret =
+                    "Client secret is required.";
+            }
+
+            if (!settingsState.ups_account_number) {
+                validationErrors.ups_account_number =
+                    "Account number is required.";
+            }
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+        }
+        return true;
+    };
+
     const handleSubmit = useCallback(
         (testType) => {
-            let data = {};
-            if (formType == 1) {
-                const {
-                    nickname,
-                    account_number,
-                    username,
-                    password,
-                    api_access_key,
-                } = settingsState;
+            if (isFormValid(testType)) {
+                let data = {};
+                if (formType == 1) {
+                    const {
+                        nickname,
+                        account_number,
+                        username,
+                        password,
+                        api_access_key,
+                    } = settingsState;
 
-                data = {
-                    nickname,
-                    account_number,
-                    username,
-                    password,
-                    api_access_key,
-                    rate_source: "1",
-                };
-            } else {
-                const {
-                    ups_client_secret,
-                    ups_client_id,
-                    ups_account_number,
-                    nickname,
-                } = settingsState;
+                    data = {
+                        nickname,
+                        account_number,
+                        username,
+                        password,
+                        api_access_key,
+                        rate_source: "1",
+                    };
+                } else {
+                    const {
+                        ups_client_secret,
+                        ups_client_id,
+                        ups_account_number,
+                        nickname,
+                    } = settingsState;
 
-                data = {
-                    nickname,
-                    ups_account_number,
-                    ups_client_id,
-                    ups_client_secret,
-                    rate_source: "2",
-                };
+                    data = {
+                        nickname,
+                        ups_account_number,
+                        ups_client_id,
+                        ups_client_secret,
+                        rate_source: "2",
+                    };
+                }
+                const { settings, error, message } = submitHandler(
+                    data,
+                    testType
+                );
+
+                dispatch(
+                    saveProviderConnectionSettings(
+                        {
+                            ...connectionSettings,
+                            ...settings,
+                        },
+                        providerRoute?.route
+                    )
+                );
             }
-            const { settings, error, message } = submitHandler(data, testType);
-
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
-
-                setTimeout(() => {
-                    dispatch(dispatchAlert(false, message, "error"));
-                }, 3000);
-                return;
-            }
-
-            dispatch(
-                saveProviderConnectionSettings(
-                    {
-                        ...connectionSettings,
-                        ...settings,
-                    },
-                    providerRoute?.route
-                )
-            );
         },
         [
             formType,
@@ -145,236 +192,301 @@ function ConnectionSettinngs() {
     };
 
     return connectionSettings ? (
-        <Fragment>
-            <Banner status="info">
-                <b>Note! </b>
+        <ModalComponent
+            title="Connect Provider"
+            primaryAction={{
+                content: "Save",
+                onAction: () => {
+                    setLoaderId("ups_save");
+                    handleSubmit(null);
+                },
+                loading:
+                    alertMessageType === "loading" && loaderId === "ups_save",
+                disabled:
+                    alertMessageType === "loading" && loaderId === "ups_save",
+            }}
+            secondaryActions={[
+                {
+                    content: "Test Connection",
+                    onAction: () => {
+                        setLoaderId("ups_test");
+                        handleSubmit(1);
+                    },
+                    loading:
+                        alertMessageType === "loading" &&
+                        loaderId === "ups_test",
+                    disabled:
+                        alertMessageType === "loading" &&
+                        loaderId === "ups_test",
+                },
+            ]}
+            large={true}
+            type="PROVIDER_MODAL"
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}
+        >
+            <Modal.Section>
+                <Fragment>
+                    <Banner status="info">
+                        <b>Note! </b>
 
-                <>
-                    You must have a UPS Small account to use this application.
-                    If you do not have one contact UPS at 800-742-5877 or{" "}
-                    <a
-                        href="www.ups.com/one-to-one/login"
-                        target="_blank"
-                        rel="noreferrer"
-                    >
-                        register online.
-                    </a>
-                </>
-            </Banner>
-            <br />
-            <div className={"row align-items-center mt-3"}>
-                <div
-                    style={{
-                        marginLeft: "2rem",
-                    }}
-                >
-                    <Thumbnail
-                        source="../../images/ups-small.png"
-                        alt="UPS Small"
-                        size="large"
-                    />
-                </div>
-            </div>
-            <br />
-            <Form onSubmit={handleSubmit}>
-                <FormLayout>
-                    <Select
-                        label="Source of UPS rates"
-                        value={settingsState.rate_source}
-                        options={[
-                            {
-                                label: "Legacy API",
-                                value: "1",
-                            },
-                            {
-                                label: "New API",
-                                value: "2",
-                            },
-                        ]}
-                        onChange={(value) => {
-                            setSettingsState({
-                                ...settingsState,
-                                rate_source: value,
-                            });
-                            setFormType(value);
-                        }}
-                        style={selectStyles}
-                    />
-
-                    <TextField
-                        value={settingsState.nickname}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                nickname: value,
-                            })
-                        }
-                        label="Nickname"
-                        type="text"
-                        requiredIndicator
-                    />
-
-                    {formType == 1 && (
-                        <FormLayout>
-                            <div style={afterNickname}>
-                                <TextField
-                                    value={settingsState.account_number}
-                                    onChange={(value) =>
-                                        setSettingsState({
-                                            ...settingsState,
-                                            account_number: value,
-                                        })
-                                    }
-                                    label="Account number"
-                                    type="text"
-                                    requiredIndicator
-                                />
-                            </div>
-
-                            <FormLayout.Group condensed>
-                                <TextField
-                                    value={settingsState.username}
-                                    onChange={(value) =>
-                                        setSettingsState({
-                                            ...settingsState,
-                                            username: value,
-                                        })
-                                    }
-                                    label="Username"
-                                    type="text"
-                                    requiredIndicator
-                                />
-
-                                <TextField
-                                    value={settingsState.password}
-                                    onChange={(value) =>
-                                        setSettingsState({
-                                            ...settingsState,
-                                            password: value,
-                                        })
-                                    }
-                                    label="Password"
-                                    type="password"
-                                    requiredIndicator
-                                />
-                            </FormLayout.Group>
-
-                            <TextField
-                                value={settingsState.api_access_key}
-                                onChange={(value) =>
-                                    setSettingsState({
-                                        ...settingsState,
-                                        api_access_key: value,
-                                    })
-                                }
-                                label="API access key"
-                                type="text"
-                                requiredIndicator
-                            />
-                        </FormLayout>
-                    )}
-
-                    {formType == 2 && (
-                        <FormLayout>
-                            <div style={afterNickname}>
-                                <TextField
-                                    value={settingsState.ups_account_number}
-                                    onChange={(value) =>
-                                        setSettingsState({
-                                            ...settingsState,
-                                            ups_account_number: value,
-                                        })
-                                    }
-                                    label="Account number"
-                                    type="text"
-                                    maxLength={8}
-                                    requiredIndicator
-                                />
-                            </div>
-
-                            <TextField
-                                value={settingsState.ups_client_id}
-                                onChange={(value) =>
-                                    setSettingsState({
-                                        ...settingsState,
-                                        ups_client_id: value,
-                                    })
-                                }
-                                label="Client ID"
-                                type="text"
-                                maxLength={100}
-                                requiredIndicator
-                            />
-
-                            <TextField
-                                value={settingsState.ups_client_secret}
-                                onChange={(value) =>
-                                    setSettingsState({
-                                        ...settingsState,
-                                        ups_client_secret: value,
-                                    })
-                                }
-                                label="Client secret"
-                                type="text"
-                                maxLength={100}
-                                requiredIndicator
-                            />
-                        </FormLayout>
-                    )}
-
-                    <FormLayout.Group>
-                        <div
-                            style={{
-                                display: "flex",
-                                justifyContent: "flex-end",
-                                alignItems: "center",
-                                marginTop: "5px",
-                            }}
-                        >
-                            <Button
-                                primary
-                                id="ups_test"
-                                onClick={() => {
-                                    setLoaderId("ups_test");
-                                    handleSubmit(1);
-                                }}
-                                loading={
-                                    alertMessageType === "loading" &&
-                                    loaderId === "ups_test"
-                                }
+                        <>
+                            You must have a UPS Small account to use this
+                            application. If you do not have one contact UPS at
+                            800-742-5877 or{" "}
+                            <a
+                                href="www.ups.com/one-to-one/login"
+                                target="_blank"
+                                rel="noreferrer"
                             >
-                                Test Connection
-                            </Button>
-
-                            <span
-                                style={{
-                                    display: "inline-block",
-                                    width: "5px",
-                                }}
-                            >
-                                {" "}
-                            </span>
-                            <Button
-                                primary
-                                id="cdn_save"
-                                onClick={() => {
-                                    setLoaderId("ups_save");
-                                    handleSubmit(null);
-                                }}
-                                loading={
-                                    alertMessageType === "loading" &&
-                                    loaderId === "ups_save"
-                                }
-                            >
-                                Save Settings
-                            </Button>
+                                register online.
+                            </a>
+                        </>
+                    </Banner>
+                    <br />
+                    <div className={"row align-items-center mt-3"}>
+                        <div className="logo_margin">
+                            <Thumbnail
+                                source="../../images/ups-small.png"
+                                alt="UPS Small"
+                                size="large"
+                            />
                         </div>
-                    </FormLayout.Group>
-                </FormLayout>
-            </Form>
-        </Fragment>
+                    </div>
+                    <br />
+                    <Form onSubmit={handleSubmit}>
+                        <FormLayout>
+                            <Select
+                                label="Source of UPS rates"
+                                value={settingsState.rate_source}
+                                options={[
+                                    {
+                                        label: "Legacy API",
+                                        value: "1",
+                                    },
+                                    {
+                                        label: "New API",
+                                        value: "2",
+                                    },
+                                ]}
+                                onChange={(value) => {
+                                    setSettingsState({
+                                        ...settingsState,
+                                        rate_source: value,
+                                    });
+                                    setFormType(value);
+                                }}
+                                style={selectStyles}
+                            />
+
+                            <TextField
+                                value={settingsState.nickname || ""}
+                                onChange={(value) => {
+                                    setSettingsState({
+                                        ...settingsState,
+                                        nickname: value,
+                                    });
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
+                                label="Nickname"
+                                type="text"
+                                requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
+                                error={errors?.nickname}
+                            />
+
+                            {formType == 1 && (
+                                <FormLayout>
+                                    <div>
+                                        <TextField
+                                            value={
+                                                settingsState.account_number ||
+                                                ""
+                                            }
+                                            onChange={(value) => {
+                                                setSettingsState({
+                                                    ...settingsState,
+                                                    account_number: value,
+                                                });
+                                                if (errors.account_number) {
+                                                    setErrors({
+                                                        ...errors,
+                                                        account_number: "",
+                                                    });
+                                                }
+                                            }}
+                                            label="Account number"
+                                            type="text"
+                                            requiredIndicator
+                                            maxLength={50}
+                                            showCharacterCount
+                                            error={errors?.account_number}
+                                        />
+                                    </div>
+
+                                    <FormLayout.Group condensed>
+                                        <TextField
+                                            value={settingsState.username || ""}
+                                            onChange={(value) => {
+                                                setSettingsState({
+                                                    ...settingsState,
+                                                    username: value,
+                                                });
+                                                if (errors.username) {
+                                                    setErrors({
+                                                        ...errors,
+                                                        username: "",
+                                                    });
+                                                }
+                                            }}
+                                            label="Username"
+                                            type="text"
+                                            maxLength={50}
+                                            showCharacterCount
+                                            requiredIndicator
+                                            error={errors?.username}
+                                        />
+
+                                        <TextField
+                                            value={settingsState.password || ""}
+                                            onChange={(value) => {
+                                                setSettingsState({
+                                                    ...settingsState,
+                                                    password: value,
+                                                });
+                                                if (errors.password) {
+                                                    setErrors({
+                                                        ...errors,
+                                                        password: "",
+                                                    });
+                                                }
+                                            }}
+                                            label="Password"
+                                            type="password"
+                                            maxLength={50}
+                                            showCharacterCount
+                                            requiredIndicator
+                                            error={errors?.password}
+                                        />
+                                    </FormLayout.Group>
+
+                                    <TextField
+                                        value={
+                                            settingsState.api_access_key || ""
+                                        }
+                                        onChange={(value) => {
+                                            setSettingsState({
+                                                ...settingsState,
+                                                api_access_key: value,
+                                            });
+                                            if (errors.api_access_key) {
+                                                setErrors({
+                                                    ...errors,
+                                                    api_access_key: "",
+                                                });
+                                            }
+                                        }}
+                                        label="API access key"
+                                        type="text"
+                                        maxLength={100}
+                                        showCharacterCount
+                                        requiredIndicator
+                                        error={errors?.api_access_key}
+                                    />
+                                </FormLayout>
+                            )}
+
+                            {formType == 2 && (
+                                <FormLayout>
+                                    <div>
+                                        <TextField
+                                            value={
+                                                settingsState.ups_account_number ||
+                                                ""
+                                            }
+                                            onChange={(value) => {
+                                                setSettingsState({
+                                                    ...settingsState,
+                                                    ups_account_number: value,
+                                                });
+                                                if (errors.ups_account_number) {
+                                                    setErrors({
+                                                        ...errors,
+                                                        ups_account_number: "",
+                                                    });
+                                                }
+                                            }}
+                                            label="Account number"
+                                            type="text"
+                                            maxLength={50}
+                                            showCharacterCount
+                                            requiredIndicator
+                                            error={errors?.ups_account_number}
+                                        />
+                                    </div>
+
+                                    <TextField
+                                        value={
+                                            settingsState.ups_client_id || ""
+                                        }
+                                        onChange={(value) => {
+                                            setSettingsState({
+                                                ...settingsState,
+                                                ups_client_id: value,
+                                            });
+                                            if (errors.ups_client_id) {
+                                                setErrors({
+                                                    ...errors,
+                                                    ups_client_id: "",
+                                                });
+                                            }
+                                        }}
+                                        label="Client ID"
+                                        type="text"
+                                        maxLength={100}
+                                        showCharacterCount
+                                        requiredIndicator
+                                        error={errors?.ups_client_id}
+                                    />
+
+                                    <TextField
+                                        value={
+                                            settingsState.ups_client_secret ||
+                                            ""
+                                        }
+                                        onChange={(value) => {
+                                            setSettingsState({
+                                                ...settingsState,
+                                                ups_client_secret: value,
+                                            });
+                                            if (errors.ups_client_secret) {
+                                                setErrors({
+                                                    ...errors,
+                                                    ups_client_secret: "",
+                                                });
+                                            }
+                                        }}
+                                        label="Client secret"
+                                        type="text"
+                                        maxLength={100}
+                                        showCharacterCount
+                                        requiredIndicator
+                                        error={errors?.ups_client_secret}
+                                    />
+                                </FormLayout>
+                            )}
+                        </FormLayout>
+                    </Form>
+                </Fragment>
+            </Modal.Section>
+        </ModalComponent>
     ) : (
-        <div style={{ textAlign: "center" }}>
+        <div className="spinner">
             <Spinner />
         </div>
     );

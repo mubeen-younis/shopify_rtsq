@@ -1,12 +1,12 @@
 import { useDispatch, useSelector } from "react-redux";
 import {
     Button,
-    Card,
     EmptyState,
-    Heading,
     Page,
     ResourceList,
-    Stack,
+    Text,
+    Card,
+    InlineStack,
 } from "@shopify/polaris";
 import { toggleModalDisplay } from "../Actions/Locations";
 import STATES from "../Constants/states";
@@ -17,6 +17,7 @@ export function DisplayLocations({
     data,
     setLocationType,
     editLocation,
+    setValidationErrors,
 }) {
     const dispatch = useDispatch();
     const { shopOrigin, alertMessageType, modal, locationId } = useSelector(
@@ -36,8 +37,9 @@ export function DisplayLocations({
             }
             primaryAction={
                 <Button
-                    primary
+                    variant="primary"
                     onClick={() => {
+                        setValidationErrors({});
                         dispatch(toggleModalDisplay(true, "LOCATION_MODAL"));
                         setLocationType((prevState) => ({
                             ...STATES.locations,
@@ -53,7 +55,9 @@ export function DisplayLocations({
                         }));
                     }}
                 >
-                    Add
+                    {title === "Warehouse Locations"
+                        ? "Add warehouse"
+                        : "Add drop ship"}
                 </Button>
             }
         >
@@ -75,6 +79,9 @@ export function DisplayLocations({
                                         {item.address
                                             ? item.address + ","
                                             : null}{" "}
+                                        {item.apartment
+                                            ? item.apartment + ", "
+                                            : null}
                                         {item.city} {item.state} {item.zip_code}
                                         , {item.country}
                                     </span>
@@ -98,59 +105,70 @@ export function DisplayLocations({
                                     id={id}
                                     key={id}
                                 >
-                                    <Stack alignment="center">
-                                        <Stack.Item fill>
-                                            <Heading>{nickname}</Heading>
-                                            {address}
-                                        </Stack.Item>
-                                        <Stack.Item>
-                                            <Button
-                                                plain
-                                                size="slim"
-                                                key={id}
-                                                onClick={() => {
-                                                    editLocation(id);
-                                                    dispatch(
-                                                        toggleModalDisplay(
-                                                            true,
-                                                            "LOCATION_MODAL"
-                                                        )
-                                                    );
-                                                }}
-                                            >
-                                                Edit
-                                            </Button>
-                                        </Stack.Item>
-                                        <Stack.Item>
-                                            <Button
-                                                plain
-                                                key={id}
-                                                id={id}
-                                                size="slim"
-                                                destructive
-                                                onClick={() => {
-                                                    dispatch({
-                                                        type: "SET_LOCATION_ID",
-                                                        payload: id,
-                                                    });
-                                                    dispatch(
-                                                        confirmDropshipDelete(
-                                                            id,
-                                                            shopOrigin
-                                                        )
-                                                    );
-                                                }}
-                                                loading={
-                                                    alertMessageType ===
-                                                        "loading" &&
-                                                    locationId === id &&
-                                                    !modal.open
-                                                }
-                                            >
-                                                Delete
-                                            </Button>
-                                        </Stack.Item>
-                                    </Stack>
+                                    <div style={{ marginTop: "6px" }}>
+                                        <InlineStack
+                                            align="space-between"
+                                            blockAlign="center"
+                                        >
+                                            <InlineStack gap="400">
+                                                <Text
+                                                    variant="headingMd"
+                                                    as="h2"
+                                                >
+                                                    {nickname}
+                                                </Text>
+                                                <InlineStack>
+                                                    {address}
+                                                </InlineStack>
+                                            </InlineStack>
+                                            <InlineStack gap="400">
+                                                <Button
+                                                    variant="plain"
+                                                    size="slim"
+                                                    key={id}
+                                                    onClick={() => {
+                                                        editLocation(id);
+                                                        dispatch(
+                                                            toggleModalDisplay(
+                                                                true,
+                                                                "LOCATION_MODAL"
+                                                            )
+                                                        );
+                                                    }}
+                                                >
+                                                    Edit
+                                                </Button>
+
+                                                <Button
+                                                    variant="plain"
+                                                    key={id}
+                                                    id={id}
+                                                    size="slim"
+                                                    tone="critical"
+                                                    onClick={() => {
+                                                        dispatch({
+                                                            type: "SET_LOCATION_ID",
+                                                            payload: id,
+                                                        });
+                                                        dispatch(
+                                                            confirmDropshipDelete(
+                                                                id,
+                                                                shopOrigin
+                                                            )
+                                                        );
+                                                    }}
+                                                    loading={
+                                                        alertMessageType ===
+                                                            "loading" &&
+                                                        locationId === id &&
+                                                        !modal.open
+                                                    }
+                                                >
+                                                    Delete
+                                                </Button>
+                                            </InlineStack>
+                                        </InlineStack>
+                                    </div>
                                 </ResourceList.Item>
                             );
                         }}

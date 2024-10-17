@@ -1,28 +1,42 @@
+import React, { Suspense, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { Route, Switch } from "react-router";
-import ImportCsv from "../components/Pages/Import-CSV";
-import RendorProvider from "../components/RendorProvider";
-import Plans from "../components/Pages/Plans";
-import Locations from "../components/Pages/Locations";
-import Carriers from "../components/Carriers";
-
-import Providers from "../components/Pages/Providers";
-
-import SyncProducts from "../components/Pages/SyncProducts";
-import FDO from "../components/Pages/FDO";
-import Support from "../components/Pages/Support";
-import RAD from "../components/Pages/RAD";
+import { useHistory } from "react-router-dom";
 import PrivateRoute from "../utils/PrivateRoute";
-import BoxSizes from "../components/BoxSizing/BoxSizing";
-import UserGuide from "./Pages/UserGuide";
-import Pallets from "./Pallets/Pallets";
-import ShippingRules from "./Pages/ShippingRules/ShippingRules";
+import AppBridgeLoaderComponent from "../utils/AppBridgeLoaderComponent";
 
-const AppRoutes = (props) => {
+// Lazy load route components
+const ImportCsv = React.lazy(() => import("../components/Pages/Import-CSV"));
+const Plans = React.lazy(() => import("../components/Pages/Plans"));
+const Locations = React.lazy(() => import("../components/Pages/Locations"));
+const Carriers = React.lazy(() => import("../components/Carriers"));
+const Providers = React.lazy(() => import("./Pages/Providers"));
+const SyncProducts = React.lazy(() =>
+    import("../components/Pages/SyncProducts")
+);
+const FDO = React.lazy(() => import("../components/Pages/FDO"));
+const Support = React.lazy(() => import("../components/Pages/Support"));
+const RAD = React.lazy(() => import("../components/Pages/RAD"));
+const BoxSizes = React.lazy(() => import("../components/BoxSizing/BoxSizing"));
+const UserGuide = React.lazy(() => import("./Pages/UserGuide"));
+const Pallets = React.lazy(() => import("./Pallets/Pallets"));
+const ShippingRules = React.lazy(() =>
+    import("./Pages/ShippingRules/ShippingRules")
+);
+
+const AppRoutes = () => {
     const { activePlan } = useSelector((state) => state.app);
+    const history = useHistory();
+
+    // Redirect to / if there's no active plan and trying to access any route other than /
+    useEffect(() => {
+        if (!activePlan && window.location.pathname !== "/") {
+            history.push("/");
+        }
+    }, [activePlan, history]);
 
     return (
-        <>
+        <Suspense fallback={<AppBridgeLoaderComponent />}>
             <Switch>
                 <Route exact path="/">
                     {activePlan ? <Providers /> : <Plans />}
@@ -44,12 +58,15 @@ const AppRoutes = (props) => {
                 <PrivateRoute path="/support" component={Support} />
                 <PrivateRoute path="/import_csv" component={ImportCsv} />
                 <PrivateRoute path="/user_guide" component={UserGuide} />
+                {/* 
+                Uncomment and implement RendorProvider if needed
                 <PrivateRoute
                     path="/quote_settings/:slug/:id"
                     component={RendorProvider}
                 />
+                */}
             </Switch>
-        </>
+        </Suspense>
     );
 };
 

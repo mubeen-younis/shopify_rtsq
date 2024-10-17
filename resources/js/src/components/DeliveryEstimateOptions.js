@@ -1,50 +1,51 @@
-import { Card, FormLayout, Layout, RadioButton } from '@shopify/polaris'
-import React from 'react'
+import { FormLayout, Layout, RadioButton } from "@shopify/polaris";
+import React from "react";
 
 const DeliveryEstimateOptions = ({ state, handleChange }) => {
-	return (
-		<Layout.AnnotatedSection title='Delivery estimate options'>
-			<Card.Section>
-				<FormLayout>
-					<RadioButton
-						label="Don't display delivery estimates"
-						name='delivery_estimate_options'
-						id={1}
-						checked={state?.delivery_estimate_options === 1}
-						onChange={(checked, val) => {
-							handleChange(val, 'delivery_estimate_options')
-							handleChange('', 'order_cut_off_time')
-							handleChange('', 'fulfillment_offset_days')
-						}}
-					/>
-				</FormLayout>
+    return (
+        <Layout.AnnotatedSection title="Delivery estimate options">
+                <FormLayout>
+                    <div style={{marginTop:"15px"}}>
+                    <RadioButton
+                        label="Don't display delivery estimates"
+                        name="delivery_estimate_options"
+                        id={1}
+                        checked={state?.delivery_estimate_options === 1}
+                        onChange={(checked, val) => {
+                            handleChange(val, "delivery_estimate_options");
+                            handleChange("", "order_cut_off_time");
+                            handleChange("", "fulfillment_offset_days");
+                        }}
+                    />
+                    </div>
+                </FormLayout>
 
-				<FormLayout>
-					<RadioButton
-						label='Display estimated number of days'
-						name='delivery_estimate_options'
-						id={2}
-						checked={state?.delivery_estimate_options === 2}
-						onChange={(checked, val) =>
-							handleChange(val, 'delivery_estimate_options')
-						}
-					/>
-				</FormLayout>
+                <FormLayout>
 
-				<FormLayout>
-					<RadioButton
-						label='Display estimated delivery date'
-						name='delivery_estimate_options'
-						id={3}
-						checked={state?.delivery_estimate_options === 3}
-						onChange={(checked, val) =>
-							handleChange(val, 'delivery_estimate_options')
-						}
-					/>
-				</FormLayout>
-			</Card.Section>
-		</Layout.AnnotatedSection>
-	)
-}
+                    <RadioButton
+                        label="Display estimated number of days"
+                        name="delivery_estimate_options"
+                        id={2}
+                        checked={state?.delivery_estimate_options === 2}
+                        onChange={(checked, val) =>
+                            handleChange(val, "delivery_estimate_options")
+                        }
+                    />
+                </FormLayout>
 
-export default DeliveryEstimateOptions
+                <FormLayout>
+                    <RadioButton
+                        label="Display estimated delivery date"
+                        name="delivery_estimate_options"
+                        id={3}
+                        checked={state?.delivery_estimate_options === 3}
+                        onChange={(checked, val) =>
+                            handleChange(val, "delivery_estimate_options")
+                        }
+                    />
+                </FormLayout>
+        </Layout.AnnotatedSection>
+    );
+};
+
+export default DeliveryEstimateOptions;

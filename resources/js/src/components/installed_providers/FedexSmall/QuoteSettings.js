@@ -1,20 +1,21 @@
-import { memo, useCallback, useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import {
-    Card,
     Checkbox,
     FormLayout,
     Layout,
     RadioButton,
-    Stack,
-    TextContainer,
     TextField,
+    BlockStack,
+    InlineStack,
 } from "@shopify/polaris";
+
+import "../provider.css";
 import AnimateHeight from "react-animate-height";
 import DomesticServices from "./Services/DomesticServices";
 import InternationalServices from "./Services/InternationalServices";
 import OneRateServices from "./Services/OneRateServices";
-import { nonNegaiveValue, percentageValue } from "../../../utils/helper";
+import { percentageValue } from "../../../utils/helper";
 import DeliveryEstimateOptions from "../../DeliveryEstimateOptions";
 import CutOffTime from "../../CutOffTime";
 
@@ -110,76 +111,66 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
     return (
         loadState && (
             <>
-                <Card.Section>
-                    <FormLayout>
-                        <Stack vertical>
-                            <AnimateHeight
-                                height={
-                                    !boxSizeStatus &&
-                                    state["one_rate_select_all"]
-                                        ? "auto"
-                                        : 0
-                                }
-                            >
-                                <TextContainer>
-                                    <p
-                                        style={{
-                                            backgroundColor:
-                                                "rgba(246, 246, 247, 1)",
-                                            padding: "10px",
-                                        }}
-                                    >
-                                        Standard Box size feature is required
-                                        for the one rate services.
-                                    </p>
-                                </TextContainer>
-                            </AnimateHeight>
-                            <h3>
-                                <b>FedEx Services</b>
-                            </h3>
-                            <p>
-                                The services selected will display in the cart
-                                if they are available for the origin and
-                                destination addresses, and if the Fedex Small
-                                Package Quotes API has been enabled for the
-                                corresponding shipping zone.
-                            </p>
-                        </Stack>
+                <FormLayout>
+                    <BlockStack>
+                        <AnimateHeight
+                            height={
+                                !boxSizeStatus && state["one_rate_select_all"]
+                                    ? "auto"
+                                    : 0
+                            }
+                        >
+                            <BlockStack>
+                                <p className="fedex_small_para">
+                                    Standard Box size feature is required for
+                                    the one rate services.
+                                </p>
+                            </BlockStack>
+                        </AnimateHeight>
+                        <h3>
+                            <b>FedEx Services</b>
+                        </h3>
+                        <p>
+                            The services selected will display in the cart if
+                            they are available for the origin and destination
+                            addresses, and if the Fedex Small Package Quotes API
+                            has been enabled for the corresponding shipping
+                            zone.
+                        </p>
+                    </BlockStack>
 
-                        <Stack distribution="equalSpacing">
-                            <DomesticServices
-                                state={state}
-                                setQuoteSettingsState={setQuoteSettingsState}
-                            />
-                            <OneRateServices
-                                state={state}
-                                setQuoteSettingsState={setQuoteSettingsState}
-                                selectAll="one_rate_select_all"
-                            />
-                            <InternationalServices
-                                state={state}
-                                setQuoteSettingsState={setQuoteSettingsState}
-                            />
-                        </Stack>
-                    </FormLayout>
-                </Card.Section>
+                    <InlineStack align="space-between">
+                        <DomesticServices
+                            state={state}
+                            setQuoteSettingsState={setQuoteSettingsState}
+                        />
+                        <OneRateServices
+                            state={state}
+                            setQuoteSettingsState={setQuoteSettingsState}
+                            selectAll="one_rate_select_all"
+                        />
+                        <InternationalServices
+                            state={state}
+                            setQuoteSettingsState={setQuoteSettingsState}
+                        />
+                    </InlineStack>
+                </FormLayout>
 
                 <Layout.AnnotatedSection title=" International service descriptions">
-                    <Card.Section>
-                        <FormLayout>
-                            <TextField
-                                helpText="Define a message that will be appended to the international service
+                    <FormLayout>
+                        <TextField
+                            helpText="Define a message that will be appended to the international service
                         descriptions."
-                                value={state.international_service_description}
-                                onChange={(val) =>
-                                    handleChange(
-                                        val,
-                                        "international_service_description"
-                                    )
-                                }
-                            />
-                        </FormLayout>
-                    </Card.Section>
+                            value={state.international_service_description}
+                            onChange={(val) =>
+                                handleChange(
+                                    val,
+                                    "international_service_description"
+                                )
+                            }
+                            maxLength={320}
+                        />
+                    </FormLayout>
                 </Layout.AnnotatedSection>
 
                 <DeliveryEstimateOptions
@@ -194,134 +185,123 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                 />
 
                 <Layout.AnnotatedSection title="Ground transit time restrictions">
-                    <Card.Section>
-                        <FormLayout>
-                            <TextField
-                                label="Number of transit days"
-                                helpText="Enter the number of transit days to restrict ground service to. Leave blank
+                    <FormLayout>
+                        <TextField
+                            label="Number of transit days"
+                            helpText="Enter the number of transit days to restrict ground service to. Leave blank
                             to disable this service."
-                                value={state.number_of_transit_days}
-                                onChange={(val) =>
-                                    handleChange(val, "number_of_transit_days")
-                                }
-                            />
+                            value={state.number_of_transit_days}
+                            onChange={(val) =>
+                                handleChange(val, "number_of_transit_days")
+                            }
+                        />
 
-                            <RadioButton
-                                label="Restrict by the carrier's in transit days metric"
-                                checked={
-                                    state.ground_transit_time_restriction === 1
-                                }
-                                onChange={(checked) =>
-                                    handleChange(
-                                        1,
-                                        "ground_transit_time_restriction"
-                                    )
-                                }
-                            />
-                            <RadioButton
-                                label="Restrict by the calendar days in transit"
-                                checked={
-                                    state.ground_transit_time_restriction === 2
-                                }
-                                onChange={(checked) =>
-                                    handleChange(
-                                        2,
-                                        "ground_transit_time_restriction"
-                                    )
-                                }
-                            />
-                        </FormLayout>
-                    </Card.Section>
+                        <RadioButton
+                            label="Restrict by the carrier's in transit days metric"
+                            checked={
+                                state.ground_transit_time_restriction === 1
+                            }
+                            onChange={(checked) =>
+                                handleChange(
+                                    1,
+                                    "ground_transit_time_restriction"
+                                )
+                            }
+                        />
+                        <RadioButton
+                            label="Restrict by the calendar days in transit"
+                            checked={
+                                state.ground_transit_time_restriction === 2
+                            }
+                            onChange={(checked) =>
+                                handleChange(
+                                    2,
+                                    "ground_transit_time_restriction"
+                                )
+                            }
+                        />
+                    </FormLayout>
                 </Layout.AnnotatedSection>
 
                 <Layout.AnnotatedSection title="Hazardous material settings">
-                    <Card.Section>
-                        <FormLayout>
-                            <Checkbox
-                                label="Only quote ground service for hazardous materials shipments"
-                                checked={state.only_quote_ground_hazardous}
-                                onChange={(checked) =>
-                                    handleChange(
-                                        checked,
-                                        "only_quote_ground_hazardous"
-                                    )
-                                }
-                            />
+                    <FormLayout>
+                        <Checkbox
+                            label="Only quote ground service for hazardous materials shipments"
+                            checked={state.only_quote_ground_hazardous}
+                            onChange={(checked) =>
+                                handleChange(
+                                    checked,
+                                    "only_quote_ground_hazardous"
+                                )
+                            }
+                        />
 
-                            <TextField
-                                label="Ground hazardous material fee"
-                                helpText="Enter an amount, e.g 20. or Leave blank to disable."
-                                value={state.ground_hazardous_material_fee}
-                                onChange={(val) =>
-                                    handleChange(
-                                        val,
-                                        "ground_hazardous_material_fee"
-                                    )
-                                }
-                            />
-                            <TextField
-                                label="Air hazardous material fee"
-                                helpText="Enter an amount, e.g 20. or Leave blank to disable."
-                                value={state.air_hazardous_material_fee}
-                                onChange={(val) =>
-                                    handleChange(
-                                        val,
-                                        "air_hazardous_material_fee"
-                                    )
-                                }
-                            />
-                        </FormLayout>
-                    </Card.Section>
+                        <TextField
+                            label="Ground hazardous material fee"
+                            helpText="Enter an amount, e.g 20. or Leave blank to disable."
+                            value={state.ground_hazardous_material_fee}
+                            onChange={(val) =>
+                                handleChange(
+                                    val,
+                                    "ground_hazardous_material_fee"
+                                )
+                            }
+                        />
+                        <TextField
+                            label="Air hazardous material fee"
+                            helpText="Enter an amount, e.g 20. or Leave blank to disable."
+                            value={state.air_hazardous_material_fee}
+                            onChange={(val) =>
+                                handleChange(val, "air_hazardous_material_fee")
+                            }
+                        />
+                    </FormLayout>
                 </Layout.AnnotatedSection>
 
                 <Layout.AnnotatedSection title="Other settings">
-                    <Card.Section>
-                        <FormLayout>
-                            <TextField
-                                label="Handling fee / markup"
-                                helpText="Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave
+                    <FormLayout>
+                        <TextField
+                            label="Handling fee / markup"
+                            helpText="Amount excluding tax. Enter an amount, e.g 3.75, or a percentage, e.g, 5%. Leave
 							blank to disable."
-                                type="text"
-                                maxLength={5}
-                                value={state.handling_fee}
-                                onChange={(val) => {
-                                    if (percentageValue(val))
-                                        handleChange(val, "handling_fee");
-                                }}
-                            />
-                            <Checkbox
-                                label="Adult signature required"
-                                checked={state.adult_signature_required}
-                                onChange={(checked) =>
-                                    handleChange(
-                                        checked,
-                                        "adult_signature_required"
-                                    )
-                                }
-                            />
-                        </FormLayout>
-                    </Card.Section>
+                            type="text"
+                            maxLength={5}
+                            value={state.handling_fee}
+                            onChange={(val) => {
+                                if (percentageValue(val))
+                                    handleChange(val, "handling_fee");
+                            }}
+                        />
+                        <Checkbox
+                            label="Adult signature required"
+                            checked={state.adult_signature_required}
+                            onChange={(checked) =>
+                                handleChange(
+                                    checked,
+                                    "adult_signature_required"
+                                )
+                            }
+                        />
+                    </FormLayout>
                 </Layout.AnnotatedSection>
 
                 <Layout.AnnotatedSection title="Negotiated rates">
-                    <Card.Section>
-                        <FormLayout>
-                            <RadioButton
-                                label="Show negotiated rates."
-                                checked={state.negotiated_rates === 1}
-                                onChange={(val) =>
-                                    handleChange(1, "negotiated_rates")
-                                }
-                            />
-                            <RadioButton
-                                label=" Don't show negotiated rates."
-                                checked={state.negotiated_rates === 2}
-                                onChange={(val) =>
-                                    handleChange(2, "negotiated_rates")
-                                }
-                            />
-                        </FormLayout>
-                    </Card.Section>
+                    <FormLayout>
+                        <RadioButton
+                            label="Show negotiated rates."
+                            checked={state.negotiated_rates === 1}
+                            onChange={(val) =>
+                                handleChange(1, "negotiated_rates")
+                            }
+                        />
+                        <RadioButton
+                            label=" Don't show negotiated rates."
+                            checked={state.negotiated_rates === 2}
+                            onChange={(val) =>
+                                handleChange(2, "negotiated_rates")
+                            }
+                        />
+                    </FormLayout>
                 </Layout.AnnotatedSection>
             </>
         )

@@ -4,9 +4,9 @@ import {
     FormLayout,
     TextField,
     Checkbox,
-    Card,
     Select,
 } from "@shopify/polaris";
+import '../provider.css';
 import LiftGate from "./../../../components/LiftGate";
 import { useSelector } from "react-redux";
 import axios from "../../../index";
@@ -107,7 +107,7 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                 title="Quote service options"
                 description={<p></p>}
             >
-                <Card.Section>
+
                     <FormLayout>
                         <Checkbox
                             label="Select all"
@@ -162,7 +162,6 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             }}
                         />
                     </FormLayout>
-                </Card.Section>
             </Layout.AnnotatedSection>
 
             <DeliveryEstimateOptions
@@ -177,7 +176,6 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
             />
 
             <Layout.AnnotatedSection title="Pallet rates">
-                <Card.Section>
                     <FormLayout>
                         <Select
                             label="I have pallet rates for the following pallet size"
@@ -205,7 +203,6 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             }}
                         />
                     </FormLayout>
-                </Card.Section>
             </Layout.AnnotatedSection>
 
             <LiftGate state={state} handleChange={handleChange} />
@@ -223,7 +220,6 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                     </>
                 }
             >
-                <Card.Section>
                     <FormLayout>
                         <Checkbox
                             label="Offer inside delivery as an option"
@@ -236,10 +232,8 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             }}
                         />
                     </FormLayout>
-                </Card.Section>
             </Layout.AnnotatedSection>
             <Layout.AnnotatedSection title="Hold at terminal">
-                <Card.Section>
                     <FormLayout>
                         <Checkbox
                             label="Standard Service"
@@ -344,7 +338,7 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                                 }
                             />
                         </div>
-                        <div
+                        <div className="randl_div"
                             style={{
                                 marginLeft: "2em",
                             }}
@@ -366,7 +360,6 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             />
                         </div>
                     </FormLayout>
-                </Card.Section>
             </Layout.AnnotatedSection>
         </>
     );

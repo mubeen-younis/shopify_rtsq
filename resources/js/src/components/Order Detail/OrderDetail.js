@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
 import {
     Page,
-    Card,
     Spinner,
     Layout,
-    DisplayText,
+    Text,
     List,
     FormLayout,
-    TextStyle,
     EmptyState,
+    Card,
 } from "@shopify/polaris";
 import axios from "axios";
 import qs from "query-string";
+import { Redirect } from "@shopify/app-bridge/actions";
+import { createApp } from "@shopify/app-bridge";
 
 const OrderDetail = () => {
     const [orderDetail, setOrderDetail] = useState(null);
@@ -19,10 +20,9 @@ const OrderDetail = () => {
         text: "",
         type: false,
     });
+    const params = qs.parse(window.location.search);
 
     useEffect(() => {
-        const params = qs.parse(window.location.search);
-
         const fetchOrderDetail = async () => {
             try {
                 const { data } = await axios.get("/get_order_details", {
@@ -51,143 +51,200 @@ const OrderDetail = () => {
         fetchOrderDetail();
     }, [error.type]);
 
+    const redirectBack = () => {
+        Redirect.create(
+            createApp({
+                apiKey: `${process.env.MIX_REACT_APP_SHOPIFY_API_KEY}`,
+                host: params.host,
+                shopOrigin: params.shop,
+            })
+        ).dispatch(Redirect.Action.ADMIN_SECTION, {
+            name: Redirect.ResourceType.Order,
+            resource: {
+                id: params.id,
+            },
+        });
+    };
+
     return orderDetail ? (
-        <Page title={orderDetail.order_name}>
-            <Card>
-                <Layout.AnnotatedSection
-                    title="Shipping quote details"
-                    description="Shipping information"
-                >
-                    {orderDetail.shipments.map((shipment, index) => (
-                        <Card.Section title={`Shipment ${index + 1}`}>
-                            <FormLayout>
-                                <DisplayText size="small">
-                                    <TextStyle variation="strong">
-                                        {" "}
-                                        Service:{" "}
-                                    </TextStyle>
-                                    {shipment.service}
-                                </DisplayText>
-                            </FormLayout>
+        <Page
+            title={orderDetail.order_name}
+            backAction={{
+                content: "Order",
+                onAction: () => {
+                    redirectBack();
+                },
+            }}
+        >
+            <Layout.AnnotatedSection
+                title="Shipping quote details"
+                description="Shipping information"
+            >
+                {orderDetail.shipments.map((shipment, index) => (
+                    <Card title={`Shipment ${index + 1}`}>
+                        <FormLayout>
+                            <Text
+                            // variant="headingLg"
+                            as="p">
+                                <Text
+                                    variant="headingLg"
+                                    as="p"
+                                    fontWeight="semibold"
+                                >
+                                    {" "}
+                                    Service:{" "}
+                                </Text>
+                                {shipment.service}
+                            </Text>
+                        </FormLayout>
 
-                            <FormLayout>
-                                <br />
-                                <DisplayText size="small">
-                                    <TextStyle variation="strong">
-                                        Origin:{" "}
-                                    </TextStyle>
-                                    {shipment.origin?.slice(0, -1)}
-                                </DisplayText>
-                            </FormLayout>
+                        <FormLayout>
+                            <br />
+                            <Text
+                            // variant="headingLg"
+                            as="p">
+                                <Text
+                                    variant="headingLg"
+                                    as="p"
+                                    fontWeight="semibold"
+                                >
+                                    Origin:{" "}
+                                </Text>
+                                {shipment.origin?.slice(0, -1)}
+                            </Text>
+                        </FormLayout>
 
-                            {shipment.rating_method && (
-                                <>
-                                    <FormLayout>
-                                        <br />
-                                        <DisplayText size="small">
-                                            <TextStyle variation="strong">
-                                                {" "}
-                                                Rating method:{" "}
-                                            </TextStyle>
-                                            {shipment.rating_method.name}
-                                        </DisplayText>
-                                    </FormLayout>
-
-                                    {shipment.rating_method.services && (
-                                        <FormLayout>
-                                            <DisplayText size="small">
-                                                Services
-                                            </DisplayText>
-
-                                            {shipment.rating_method.services.map(
-                                                (srvc) => (
-                                                    <List>
-                                                        <List.Item>
-                                                            {srvc.service_name}{" "}
-                                                            ${srvc.total_price}
-                                                        </List.Item>
-                                                    </List>
-                                                )
-                                            )}
-                                        </FormLayout>
-                                    )}
-                                </>
-                            )}
-
-                            {shipment.quote_ids && (
+                        {shipment.rating_method && (
+                            <>
                                 <FormLayout>
                                     <br />
-                                    <DisplayText size="small">
-                                        <TextStyle variation="strong">
+                                    <Text
+                                    variant="headingLg"
+                                    as="p">
+                                        <Text
+                                            variant="headingLg"
+                                            as="p"
+                                            fontWeight="semibold"
+                                        >
                                             {" "}
-                                            Quote ID(s):{" "}
-                                        </TextStyle>
-                                        {shipment.quote_ids}
-                                    </DisplayText>
+                                            Rating method:{" "}
+                                        </Text>
+                                        {shipment.rating_method.name}
+                                    </Text>
                                 </FormLayout>
-                            )}
 
-                            {shipment.accessorial && (
-                                <FormLayout>
-                                    <br />
-                                    <DisplayText size="small">
-                                        <TextStyle variation="strong">
-                                            Accessorial
-                                        </TextStyle>
-                                    </DisplayText>
-                                    <List>
-                                        {shipment?.accessorial.map((item) => (
-                                            <List.Item>{item}</List.Item>
-                                        ))}
-                                    </List>
-                                </FormLayout>
-                            )}
+                                {shipment.rating_method.services && (
+                                    <FormLayout>
+                                        <Text variant="headingLg" as="p">
+                                            Services
+                                        </Text>
 
+                                        {shipment.rating_method.services.map(
+                                            (srvc) => (
+                                                <List>
+                                                    <List.Item>
+                                                        {srvc.service_name} $
+                                                        {srvc.total_price}
+                                                    </List.Item>
+                                                </List>
+                                            )
+                                        )}
+                                    </FormLayout>
+                                )}
+                            </>
+                        )}
+
+                        {shipment.quote_ids && (
                             <FormLayout>
                                 <br />
-                                <DisplayText size="small">
-                                    <TextStyle variation="strong">
-                                        Items
-                                    </TextStyle>
-                                </DisplayText>
+                                <Text
+                                // variant="headingLg"
+                                as="p">
+                                    <Text
+                                        variant="headingLg"
+                                        as="p"
+                                        fontWeight="semibold"
+                                    >
+                                        {" "}
+                                        Quote ID(s):{" "}
+                                    </Text>
+                                    {shipment.quote_ids}
+                                </Text>
+                            </FormLayout>
+                        )}
+
+                        {shipment.accessorial && (
+                            <FormLayout>
+                                <br />
+                                <Text variant="headingLg" as="p">
+                                    <Text
+                                        variant="headingLg"
+                                        as="p"
+                                        fontWeight="semibold"
+                                    >
+                                        Accessorial
+                                    </Text>
+                                </Text>
                                 <List>
-                                    {shipment?.items.map((item) => (
+                                    {shipment?.accessorial.map((item) => (
                                         <List.Item>{item}</List.Item>
                                     ))}
                                 </List>
                             </FormLayout>
+                        )}
 
-                            {shipment?.source && (
-                                <FormLayout>
-                                    <br />
-                                    <DisplayText size="small">
-                                        <TextStyle variation="strong">
-                                            {" "}
-                                            Source :{" "}
-                                        </TextStyle>
-                                        {shipment?.source}
-                                    </DisplayText>
-                                </FormLayout>
-                            )}
-                        </Card.Section>
-                    ))}
-                </Layout.AnnotatedSection>
-            </Card>
+                        <FormLayout>
+                            <br />
+                            <Text variant="headingLg" as="p">
+                                <Text
+                                    variant="headingLg"
+                                    as="p"
+                                    fontWeight="semibold"
+                                >
+                                    Items
+                                </Text>
+                            </Text>
+                            <List>
+                                {shipment?.items.map((item) => (
+                                    <List.Item>{item}</List.Item>
+                                ))}
+                            </List>
+                        </FormLayout>
+
+                        {shipment?.source && (
+                            <FormLayout>
+                                <br />
+                                <Text
+                                // variant="headingLg"
+                                as="p">
+                                    <Text
+                                        variant="headingLg"
+                                        as="p"
+                                        fontWeight="semibold"
+                                    >
+                                        {" "}
+                                        Source :{" "}
+                                    </Text>
+                                    {shipment?.source}
+                                </Text>
+                            </FormLayout>
+                        )}
+                    </Card>
+                ))}
+            </Layout.AnnotatedSection>
         </Page>
     ) : (
         <Page>
             <Card>
-                <Card.Section>
-                    {error.type ? (
-                        <EmptyState heading={error.text}>
-                            {/* <p>{error.text}</p> */}
-                        </EmptyState>
-                    ) : (
-                        <div style={{ textAlign: "center" }}>
-                            <Spinner size="large" />
-                        </div>
-                    )}
-                </Card.Section>
+                {error.type ? (
+                    <EmptyState heading={error.text}>
+                        {/* <p>{error.text}</p> */}
+                    </EmptyState>
+                ) : (
+                    <div style={{ textAlign: "center" }}>
+                        <Spinner size="large" />
+                    </div>
+                )}
             </Card>
         </Page>
     );

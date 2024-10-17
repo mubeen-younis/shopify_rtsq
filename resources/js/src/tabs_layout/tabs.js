@@ -3,7 +3,7 @@ import { Tabs, Page, Card } from "@shopify/polaris";
 import QuoteSettings from "../components/QuoteSettings";
 import Carriers from "../components/Carriers";
 import slugs from "../Constants/constants";
-import "@shopify/polaris/dist/styles.css";
+import "@shopify/polaris/build/esm/styles.css";
 
 function TabsLayout({ slug, id }) {
     const [selected, setSelected] = useState(0);
@@ -26,6 +26,7 @@ function TabsLayout({ slug, id }) {
         slugs.PRIORITY_SLUG,
         slugs.FREIGHTQUOTE_CHR_SLUG,
         slugs.UNISHIPPERS_LTL_SLUG,
+        slugs.QUICKTRANSFER_SLUG,
     ].includes(slug)
         ? [
               {
@@ -58,12 +59,12 @@ function TabsLayout({ slug, id }) {
                     selected={selected}
                     onSelect={handleTabChange}
                 >
-                    <Card.Section>
+                    <Card>
                         {selected === 0 && (
                             <QuoteSettings slug={slug} id={id} />
                         )}
                         {selected === 1 && <Carriers slug={slug} id={id} />}
-                    </Card.Section>
+                    </Card>
                 </Tabs>
             </Card>
         </Page>

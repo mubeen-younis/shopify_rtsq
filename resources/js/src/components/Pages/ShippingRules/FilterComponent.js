@@ -1,7 +1,11 @@
 import { Checkbox, FormLayout, TextField } from "@shopify/polaris";
 import React from "react";
 
-function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
+function FilterComponent({
+    shippingRuleState,
+    handleShippingRuleStateChange,
+    validationErrors,
+}) {
     return shippingRuleState.rule_type != "showcheapest" &&
         shippingRuleState.rule_type != "largecartsettings" ? (
         <FormLayout>
@@ -42,6 +46,11 @@ function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
                             );
                         }
                     }}
+                    error={
+                        validationErrors?.filter_by_weight_from
+                            ? validationErrors?.filter_by_weight_from
+                            : false
+                    }
                 />
                 <TextField
                     label="To"
@@ -55,6 +64,11 @@ function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
                             );
                         }
                     }}
+                    error={
+                        validationErrors?.filter_by_weight_to
+                            ? validationErrors?.filter_by_weight_to
+                            : false
+                    }
                 />
             </FormLayout.Group>
 
@@ -84,6 +98,11 @@ function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
                             );
                         }
                     }}
+                    error={
+                        validationErrors?.filter_by_price_from
+                            ? validationErrors?.filter_by_price_from
+                            : false
+                    }
                 />
                 <TextField
                     label="To"
@@ -97,6 +116,11 @@ function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
                             );
                         }
                     }}
+                    error={
+                        validationErrors?.filter_by_price_to
+                            ? validationErrors?.filter_by_price_to
+                            : false
+                    }
                 />
             </FormLayout.Group>
 
@@ -128,6 +152,11 @@ function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
                             );
                         }
                     }}
+                    error={
+                        validationErrors?.filter_by_quantity_from
+                            ? validationErrors?.filter_by_quantity_from
+                            : false
+                    }
                 />
                 <TextField
                     label="To"
@@ -141,6 +170,11 @@ function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
                             );
                         }
                     }}
+                    error={
+                        validationErrors?.filter_by_quantity_to
+                            ? validationErrors?.filter_by_quantity_to
+                            : false
+                    }
                 />
             </FormLayout.Group>
 
@@ -166,6 +200,12 @@ function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
                             val
                         )
                     }
+                    error={
+                        validationErrors?.filter_by_vendor_value
+                            ? validationErrors?.filter_by_vendor_value
+                            : false
+                    }
+                    requiredIndicator
                 />
             </FormLayout.Group>
 
@@ -181,6 +221,12 @@ function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
                             val
                         )
                     }
+                    error={
+                        validationErrors?.filter_by_product_tag_check
+                            ? validationErrors?.filter_by_product_tag_check
+                            : false
+                    }
+                    requiredIndicator
                 />
             </FormLayout.Group>
 
@@ -193,6 +239,12 @@ function FilterComponent({ shippingRuleState, handleShippingRuleStateChange }) {
                             val
                         )
                     }
+                    error={
+                        validationErrors?.filter_by_product_tag_value
+                            ? validationErrors?.filter_by_product_tag_value
+                            : false
+                    }
+                    requiredIndicator
                 />
             </FormLayout.Group>
         </FormLayout>

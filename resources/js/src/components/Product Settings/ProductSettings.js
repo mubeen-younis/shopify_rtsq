@@ -1,24 +1,28 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createApp } from "@shopify/app-bridge";
 import { Redirect } from "@shopify/app-bridge/actions";
 import {
     Button,
-    Card,
     Form,
     FormLayout,
     Frame,
     Page,
     Spinner,
-    Stack,
     Toast,
+    Card,
+    InlineStack,
 } from "@shopify/polaris";
 import axios from "axios";
-import qs from "query-string";
+// Removed: import qs from "query-string";
 import ProductVariant from "../../components/Product Settings/ProductVariant";
+import AppBridgeSaveBarComponent from "../../utils/AppBridgeSaveBarComponent";
+import lodash from "lodash";
 
 const ProductSettings = () => {
     const [dropships, setDropships] = useState(null);
     const [productVariants, setProductVariants] = useState([]);
+    const initalProductSettingsRef = useRef(null);
+    const [openSaveBarCompLoaded, setopenSaveBarCompLoaded] = useState(false);
     const [message, setMessage] = useState(null);
     const [error, setError] = useState(false);
     const [productTitle, setProductTitle] = useState("");
@@ -27,8 +31,27 @@ const ProductSettings = () => {
     const [isLtl, setIsLtl] = useState(false);
     const [isLtlProvEnabled, setIsLtlProvEnabled] = useState(false);
 
+    // Disable button if current settingsState is equal to initialState
+    const openSaveBar = lodash.isEqual(
+        initalProductSettingsRef.current,
+        productVariants
+    );
+
+    console.log(
+        "initalProductSettingsRef.current",
+        initalProductSettingsRef.current
+    );
+
+    console.log("productVariants", productVariants);
+
+    // Helper function to parse query parameters using URLSearchParams
+    const getQueryParams = () => {
+        const searchParams = new URLSearchParams(window.location.search);
+        return Object.fromEntries(searchParams.entries());
+    };
+
     useEffect(() => {
-        const params = qs.parse(window.location.search);
+        const params = getQueryParams();
 
         const fetchProductSettings = async () => {
             try {
@@ -53,6 +76,12 @@ const ProductSettings = () => {
                             return v;
                         })
                     );
+                    initalProductSettingsRef.current = data?.data?.variants.map(
+                        (v) => {
+                            return v;
+                        }
+                    );
+                    setopenSaveBarCompLoaded(true);
 
                     setProductTitle(data?.data?.title);
                     setProductImg(data?.data?.image);
@@ -182,7 +211,7 @@ const ProductSettings = () => {
         }
 
         try {
-            const params = qs.parse(window.location.search);
+            const params = getQueryParams();
             const requestData = productVariants.map((pv) => ({
                 name: pv.name?.length > 0 ? pv.name : productTitle,
                 price: pv.price || "",
@@ -217,78 +246,114 @@ const ProductSettings = () => {
             });
 
             if (!data?.error) {
+                setopenSaveBarCompLoaded(false);
                 setMessage(data?.message + " Redirecting to product page...");
 
                 setTimeout(() => {
-                    Redirect.create(
-                        createApp({
-                            apiKey: `${process.env.MIX_REACT_APP_SHOPIFY_API_KEY}`,
-                            host: params.host,
-                            shopOrigin: params.shop,
-                        })
-                    ).dispatch(Redirect.Action.ADMIN_SECTION, {
-                        name: Redirect.ResourceType.Product,
-                        resource: {
-                            id: params.id,
-                        },
-                    });
+                    // Redirect.create(
+                    //     createApp({
+                    //         apiKey: `${process.env.MIX_REACT_APP_SHOPIFY_API_KEY}`,
+                    //         host: params.host,
+                    //         shopOrigin: params.shop,
+                    //     })
+                    // ).dispatch(Redirect.Action.ADMIN_SECTION, {
+                    //     name: Redirect.ResourceType.Product,
+                    //     resource: {
+                    //         id: params.id,
+                    //     },
+                    // });
+                    redirectToProductPage();
                 }, 1500);
             } else {
                 setMessage(null);
             }
         } catch (err) {
+            console.error(err);
             setMessage(null);
         }
     }, [productTitle, productVariants, showError]);
 
+    const redirectToProductPage = () => {
+        const params = getQueryParams();
+        Redirect.create(
+            createApp({
+                apiKey: `${process.env.MIX_REACT_APP_SHOPIFY_API_KEY}`,
+                host: params.host,
+                shopOrigin: params.shop,
+            })
+        ).dispatch(Redirect.Action.ADMIN_SECTION, {
+            name: Redirect.ResourceType.Product,
+            resource: {
+                id: params.id,
+            },
+        });
+    };
+
     return (
-        <Page>
-            <Frame>
+        <Frame>
+            <AppBridgeSaveBarComponent
+                handleSubmit={onSubmit}
+                initialFormState={initalProductSettingsRef.current}
+                setFormState={setProductVariants}
+                id="prod-sett-save-bar"
+                loading={message === "loading"}
+                open={!openSaveBar && openSaveBarCompLoaded}
+            />
+            <Page
+                backAction={{
+                    content: "Product Settings",
+                    onAction: () => {
+                        redirectToProductPage();
+                    },
+                }}
+                title={productTitle || ""}
+            >
                 <Form onSubmit={onSubmit}>
                     <>
                         {productVariants.length > 0 &&
                         dropships &&
                         isSbs !== null ? (
                             productVariants.map((pv, i) => (
-                                <ProductVariant
-                                    key={i}
-                                    productSettings={pv}
-                                    onChange={onChangeVariant}
-                                    index={i}
-                                    dropships={dropships}
-                                    count={productVariants.length}
-                                    copyShippingMethod={copyShippingMethod}
-                                    copyShippingParams={copyShippingParams}
-                                    title={productTitle}
-                                    productImg={productImg}
-                                    params={qs.parse(window.location.search)}
-                                    smallBox={isSbs}
-                                    ltlPallet={isLtl}
-                                    isLtlProvEnabled={isLtlProvEnabled}
-                                />
+                                <div className="mb-5" key={i}>
+                                    <ProductVariant
+                                        productSettings={pv}
+                                        onChange={onChangeVariant}
+                                        index={i}
+                                        dropships={dropships}
+                                        count={productVariants.length}
+                                        copyShippingMethod={copyShippingMethod}
+                                        copyShippingParams={copyShippingParams}
+                                        title={productTitle}
+                                        productImg={productImg}
+                                        params={getQueryParams()}
+                                        smallBox={isSbs}
+                                        ltlPallet={isLtl}
+                                        isLtlProvEnabled={isLtlProvEnabled}
+                                    />
+                                </div>
                             ))
                         ) : (
-                            <Card.Section>
+                            <Card>
                                 <div style={{ textAlign: "center" }}>
                                     <Spinner size="large" />
                                 </div>
-                            </Card.Section>
+                            </Card>
                         )}
 
                         {productVariants.length > 0 && dropships && (
-                            <Card.Section>
-                                <FormLayout.Group>
-                                    <Stack distribution="trailing">
+                            <FormLayout.Group>
+                                <InlineStack align="end">
+                                    <div className="mb-5">
                                         <Button
-                                            primary
+                                            variant="primary"
                                             submit
                                             loading={message === "loading"}
                                         >
-                                            Save & Return
+                                            Save
                                         </Button>
-                                    </Stack>
-                                </FormLayout.Group>
-                            </Card.Section>
+                                    </div>
+                                </InlineStack>
+                            </FormLayout.Group>
                         )}
                     </>
                 </Form>
@@ -296,8 +361,8 @@ const ProductSettings = () => {
                 {message !== null && message !== "loading" && (
                     <Toast content={message} error={error} />
                 )}
-            </Frame>
-        </Page>
+            </Page>
+        </Frame>
     );
 };
 

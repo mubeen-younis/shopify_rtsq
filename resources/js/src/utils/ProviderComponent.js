@@ -27,6 +27,7 @@ import UniShippersLtlConnectionSettings from "../components/installed_providers/
 import ABFFreightConnectionSettings from "../components/installed_providers/ABFFreight/ConnectionSettings";
 import RoadRunnerLtlConnectionSettings from "../components/installed_providers/RoadRunner/ConnectionSettings";
 import WWEXGroupSmallConnectionSettings from "../components/installed_providers/WWEXGroupSmall/ConnectionSettings";
+import QuickTransferConnectionSettings from "../components/installed_providers/QuickTransfer/ConnectionSettings";
 
 import slugs from "../Constants/constants";
 
@@ -61,6 +62,7 @@ export const providerComponent = (slug) => {
         <ABFFreightConnectionSettings />,
         <RoadRunnerLtlConnectionSettings />,
         <WWEXGroupSmallConnectionSettings />,
+        <QuickTransferConnectionSettings />,
     ];
 
     return providerComponents[Object.values(slugs).indexOf(slug)];

@@ -1,4 +1,4 @@
-import { Card, Checkbox } from "@shopify/polaris";
+import {Checkbox, Card } from "@shopify/polaris";
 
 const SmallBoxSize = ({ state, index, onChange, smallBox }) => {
     return (
@@ -26,7 +26,7 @@ const SmallBoxSize = ({ state, index, onChange, smallBox }) => {
                 disabled={!smallBox}
             />
             <br />
-            {/* 
+            {/*
 			Added for ticket# 1679630086
 			 */}
             <Checkbox

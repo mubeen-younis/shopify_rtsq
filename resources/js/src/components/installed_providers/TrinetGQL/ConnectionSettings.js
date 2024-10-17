@@ -6,7 +6,11 @@ import {
     Spinner,
     TextField,
     Thumbnail,
+    Modal,
+    Loading,
 } from "@shopify/polaris";
+import PageSkeleton from "../../PageSkeleton";
+import "../provider.css";
 import { Fragment, memo, useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -16,6 +20,7 @@ import {
 import { dispatchAlert } from "./../../../Actions/Locations";
 import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
 import useSubmit from "./../../../Hooks/useSubmit";
+import ModalComponent from "../../../utils/ModalComponent";
 
 function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
@@ -26,6 +31,8 @@ function ConnectionSettinngs() {
     });
     const [loaderId, setLoaderId] = useState();
     const submitHandler = useSubmit();
+
+    const [errors, setErrors] = useState({});
 
     const dispatch = useDispatch();
     const { connectionSettings, providerRoute, alertMessageType } = useSelector(
@@ -91,8 +98,37 @@ function ConnectionSettinngs() {
         );
     }, []);
 
+    const isFormValid = (testType)=>{
+        setErrors({});
+
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.username && testType) {
+            validationErrors.username = "Username is required.";
+        }
+        if (!settingsState.password && testType) {
+            validationErrors.password = "Password is required.";
+        }
+        if (!settingsState.contact_id && testType) {
+            validationErrors.contact_id = "Contact ID is required.";
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+
+        }
+        return true;
+    }
+
     const handleSubmit = useCallback(
         (testType) => {
+            if (isFormValid(testType)){
             const { settings, error, message } = submitHandler(
                 settingsState,
                 testType
@@ -100,105 +136,165 @@ function ConnectionSettinngs() {
 
             const erroMsg = validateCredsValue();
 
-            if (error || erroMsg !== "") {
-                const alertMsg = error ? message : erroMsg;
-                dispatch(dispatchAlert(true, alertMsg, "error"));
-
-                setTimeout(() => {
-                    dispatch(dispatchAlert(false, alertMsg, "error"));
-                }, 3000);
-                return;
-            }
-
             dispatch(
                 saveProviderConnectionSettings(settings, providerRoute?.route)
             );
+        }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
 
     return connectionSettings ? (
-        <Fragment>
-            <Banner status="info">
-                <b>Note!</b> You must have a Trinet account to use this
-                application. If you do not have one then{" "}
-                <a
-                    href="http://trinettransportation.wufoo.com/forms/opening-an-account/"
-                    target="_blank"
-                    rel="noreferrer"
-                >
-                    register online{" "}
-                </a>
-                for Trinet account.
-            </Banner>
-            <br />
-            <div className={"row align-items-center mt-3"}>
-                <div style={{ marginLeft: "2rem" }}>
-                    <Thumbnail
-                        source="../../images/trinet.png"
-                        alt="Trinet"
-                        size="large"
-                    />
-                </div>
-            </div>
-            <br />
+        <ModalComponent
+            title="Connect Provider"
+            primaryAction={{
+                content: "Save",
+                onAction: () => {
+                    setLoaderId("tms_save");
+                    handleSubmit(null);
+                },
+                loading:
+                    alertMessageType === "loading" && loaderId === "tms_save",
+                disabled:
+                    alertMessageType === "loading" && loaderId === "tms_save",
+            }}
+            secondaryActions={[
+                {
+                    content: "Test Connection",
+                    onAction: () => {
+                        setLoaderId("tms_test");
+                        handleSubmit(1);
+                    },
+                    loading:
+                        alertMessageType === "loading" &&
+                        loaderId === "tms_test",
+                    disabled:
+                        alertMessageType === "loading" &&
+                        loaderId === "tms_test",
+                },
+            ]}
+            large={true}
+            type="PROVIDER_MODAL"
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}
+        >
+            <Modal.Section>
+                <Fragment>
+                    <Banner status="info">
+                        <b>Note!</b> You must have a Trinet account to use this
+                        application. If you do not have one then{" "}
+                        <a
+                            href="http://trinettransportation.wufoo.com/forms/opening-an-account/"
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            register online{" "}
+                        </a>
+                        for Trinet account.
+                    </Banner>
+                    <br />
+                    <div className={"row align-items-center mt-3"}>
+                        <div className="logo_margin">
+                            <Thumbnail
+                                source="../../images/trinet.png"
+                                alt="Trinet"
+                                size="large"
+                            />
+                        </div>
+                    </div>
+                    <br />
 
-            <Form>
-                <FormLayout>
-                    <TextField
-                        value={settingsState.nickname}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                nickname: value,
-                            })
-                        }
-                        label="Nickname"
-                        type="text"
-                        autoFocus
-                        requiredIndicator
-                    />
+                    <Form>
+                        <FormLayout>
+                            <TextField
+                                value={settingsState.nickname || ""}
+                                onChange={(value) => {
+                                    setSettingsState({
+                                        ...settingsState,
+                                        nickname: value,
+                                    })
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
+                                label="Nickname"
+                                type="text"
+                                autoFocus
+                                requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
+                                error={errors?.nickname}
+                            />
 
-                    <TextField
-                        value={settingsState.username}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                username: value,
-                            })
-                        }
-                        label="Username"
-                        type="text"
-                        requiredIndicator
-                    />
+                            <TextField
+                                value={settingsState.username || ""}
+                                onChange={(value) => {
+                                    setSettingsState({
+                                        ...settingsState,
+                                        username: value,
+                                    })
+                                    if (errors.username) {
+                                        setErrors({
+                                            ...errors,
+                                            username: "",
+                                        });
+                                    }
+                                }}
+                                label="Username"
+                                type="text"
+                                requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
+                                error={errors?.username}
+                            />
 
-                    <TextField
-                        value={settingsState.password}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                password: value,
-                            })
-                        }
-                        label="Password"
-                        type="text"
-                        requiredIndicator
-                    />
+                            <TextField
+                                value={settingsState.password || ""}
+                                onChange={(value) => {
+                                    setSettingsState({
+                                        ...settingsState,
+                                        password: value,
+                                    })
+                                    if (errors.password) {
+                                        setErrors({
+                                            ...errors,
+                                            password: "",
+                                        });
+                                    }
+                                }}
+                                label="Password"
+                                type="text"
+                                requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
+                                error={errors?.password}
+                            />
 
-                    <TextField
-                        value={settingsState.contact_id}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                contact_id: value,
-                            })
-                        }
-                        label="Contact ID"
-                        type="text"
-                        requiredIndicator
-                    />
+                            <TextField
+                                value={settingsState.contact_id || ""}
+                                onChange={(value) => {
+                                    setSettingsState({
+                                        ...settingsState,
+                                        contact_id: value,
+                                    })
+                                    if (errors.contact_id) {
+                                        setErrors({
+                                            ...errors,
+                                            contact_id: "",
+                                        });
+                                    }
+                                }}
+                                label="Contact ID"
+                                type="text"
+                                requiredIndicator
+                                maxLength={100}
+                                showCharacterCount
+                                error={errors?.contact_id}
+                            />
 
-                    <FormLayout.Group>
+                            {/* <FormLayout.Group>
                         <div
                             style={{
                                 display: "flex",
@@ -208,7 +304,7 @@ function ConnectionSettinngs() {
                             }}
                         >
                             <Button
-                                primary
+                                variant="primary"
                                 id="triql_test"
                                 onClick={() => {
                                     setLoaderId("triql_test");
@@ -230,7 +326,7 @@ function ConnectionSettinngs() {
                                 {" "}
                             </span>
                             <Button
-                                primary
+                                variant="primary"
                                 id="tms_save"
                                 onClick={() => {
                                     setLoaderId("tms_save");
@@ -241,15 +337,23 @@ function ConnectionSettinngs() {
                                     loaderId === "tms_save"
                                 }
                             >
-                                Save Settings
+                                Save
                             </Button>
                         </div>
-                    </FormLayout.Group>
-                </FormLayout>
-            </Form>
-        </Fragment>
+                    </FormLayout.Group> */}
+                        </FormLayout>
+                    </Form>
+                </Fragment>
+            </Modal.Section>
+        </ModalComponent>
     ) : (
-        <div style={{ textAlign: "center" }}>
+        // (
+        //     <PageSkeleton>
+        //         <Loading />
+        //         </PageSkeleton>
+        // );
+
+        <div className="spinner">
             <Spinner />
         </div>
     );

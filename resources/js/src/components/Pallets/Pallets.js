@@ -1,22 +1,24 @@
 import { useCallback, useEffect, useState } from "react";
 import {
+    BlockStack,
     Card,
     Checkbox,
-    Stack,
+    InlineStack,
     TextField,
     FormLayout,
     Button,
-    TextStyle,
     DataTable,
-    Loading,
     Page,
-    DisplayText,
+    Text,
+    SkeletonPage,
+    Layout,
+    SkeletonBodyText,
+    SkeletonDisplayText,
 } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "../../Actions/Locations";
 import { useDispatch, useSelector } from "react-redux";
 import STATES from "../../Constants/states";
 import { togglePalletAvailability } from "../../Actions/PalletsAction";
-import PageSkeleton from "../../components/PageSkeleton";
 import axios from "../../index";
 import { getPallets, savePalletSettings } from "../../Actions/PalletsAction";
 import AddPallet from "./AddPallet";
@@ -47,6 +49,7 @@ const headings = [
 
 const Pallets = () => {
     const [state, setState] = useState(STATES.boxSizesSettings);
+    const [validationErrors, setValidationErrors] = useState({});
     const [boxState, setBoxState] = useState(STATES.pallets);
     const [loaderId, setLoaderId] = useState(null);
     const [capAmoReadOnly, setCapAmoReadOnly] = useState(false);
@@ -152,6 +155,7 @@ const Pallets = () => {
     const editBoxSize = useCallback(
         async (box_uuid) => {
             setBoxState(null);
+            setValidationErrors({});
 
             try {
                 dispatch(dispatchAlert(false, null, "loading"));
@@ -187,7 +191,7 @@ const Pallets = () => {
         (type = "", box_uuid, product_id = null) => (
             <div className="action-inline">
                 <Button
-                    plain
+                    variant="plain"
                     onClick={() => {
                         dispatch({
                             type: "SET_PALLET_ID",
@@ -206,8 +210,8 @@ const Pallets = () => {
                 </Button>
                 <span className="add-space-bw"> | </span>
                 <Button
-                    plain
-                    destructive
+                    variant="plain"
+                    tone="critical"
                     onClick={() => {
                         dispatch(toggleModalDisplay(true, "PALLET_DELETE"));
                         dispatch({
@@ -246,7 +250,7 @@ const Pallets = () => {
                         max_weight,
                         box_weight,
                         <Button
-                            plain
+                            variant="plain"
                             onClick={() => {
                                 setLoaderId(uuid);
                                 dispatch(
@@ -304,9 +308,9 @@ const Pallets = () => {
     );
 
     return palletSettings && pallets ? (
-        <Page>
-            <Card>
-                <Card.Section>
+        <Page title="Pallets">
+            <BlockStack gap={500}>
+                <Card>
                     <FormLayout>
                         <Checkbox
                             label="Enable"
@@ -315,69 +319,84 @@ const Pallets = () => {
                                 handleStateChange("status", !val ? 0 : 1);
                             }}
                         />
-                        <Stack>
-                            <Stack.Item>Current usage:</Stack.Item>
-                            <Stack.Item>
+                        <InlineStack gap={100}>
+                            <InlineStack>Current usage:</InlineStack>
+                            <InlineStack>
                                 $
                                 {Number(
                                     palletSettings?.capped_amount_balance_used
                                 )?.toFixed(2)}{" "}
-                                / $
+                                USD / $
                                 {Number(palletSettings?.capped_amount)?.toFixed(
                                     2
-                                )}
-                            </Stack.Item>
-                            <Stack.Item>
+                                )}{" "}
+                                USD
+                            </InlineStack>
+                            <InlineStack>
                                 (
                                 {Number(
                                     palletSettings?.percentage_of_usage
                                 )?.toFixed(2)}
                                 %)
-                            </Stack.Item>
-                        </Stack>
+                            </InlineStack>
+                        </InlineStack>
 
-                        <Stack distribution="leading" alignment="center">
-                            <Stack.Item>Capped amount:</Stack.Item>
-                            <Stack.Item>
-                                <Stack alignment="center">
-                                    <Stack.Item>$</Stack.Item>
-                                    <Stack.Item>
-                                        <TextField
-                                            type="text"
-                                            label=""
-                                            value={
-                                                (palletSettings &&
-                                                +palletSettings.capped_amount ===
-                                                    0
-                                                    ? "60"
-                                                    : state?.capped_amount?.toString()) ||
-                                                ""
-                                            }
-                                            onChange={(val) => {
-                                                if (val.length < 8)
-                                                    handleStateChange(
-                                                        "capped_amount",
-                                                        val
-                                                    );
-                                            }}
-                                            readOnly={capAmoReadOnly}
-                                        />
-                                    </Stack.Item>
-                                    <Stack.Item>
-                                        <TextStyle variation="subdued">
-                                            Cost:{" "}
-                                            {palletSettings?.usage_charge_desc}
-                                        </TextStyle>
-                                    </Stack.Item>
-                                </Stack>
-                            </Stack.Item>
-                        </Stack>
-
-                        <Stack distribution="leading" alignment="center">
-                            <Stack.Item>Notification email address:</Stack.Item>
-                            <Stack.Item>
-                                <Stack alignment="center">
-                                    <Stack.Item>
+                        <InlineStack gap={400}>
+                            <BlockStack gap={100} blockAlign="center">
+                                <InlineStack>
+                                    <Text fontWeight="medium">
+                                        Capped amount:
+                                    </Text>
+                                </InlineStack>
+                                <InlineStack>
+                                    <BlockStack alignment="center" gap={100}>
+                                        {/* <InlineStack>$</InlineStack> */}
+                                        <InlineStack>
+                                            <TextField
+                                                type="text"
+                                                label=""
+                                                prefix="$"
+                                                value={
+                                                    (palletSettings &&
+                                                    +palletSettings.capped_amount ===
+                                                        0
+                                                        ? "60"
+                                                        : state?.capped_amount?.toString()) ||
+                                                    ""
+                                                }
+                                                onChange={(val) => {
+                                                    if (val.length < 8)
+                                                        handleStateChange(
+                                                            "capped_amount",
+                                                            val
+                                                        );
+                                                }}
+                                                readOnly={capAmoReadOnly}
+                                            />
+                                        </InlineStack>
+                                        <InlineStack>
+                                            <Text
+                                                as="span"
+                                                tone="disabled"
+                                                color="subdued"
+                                            >
+                                                Cost:{" "}
+                                                {
+                                                    palletSettings?.usage_charge_desc
+                                                }
+                                            </Text>
+                                        </InlineStack>
+                                    </BlockStack>
+                                </InlineStack>
+                            </BlockStack>
+                            <BlockStack gap={100} blockAlign="center">
+                                <InlineStack>
+                                    <Text fontWeight="medium">
+                                        Notification email address:
+                                    </Text>
+                                </InlineStack>
+                                <BlockStack blockAlign="center" gap={100}>
+                                    <InlineStack>
                                         <TextField
                                             type="email"
                                             label=""
@@ -392,24 +411,29 @@ const Pallets = () => {
                                                 )
                                             }
                                         />
-                                    </Stack.Item>
-                                    <Stack.Item>
-                                        <TextStyle variation="subdued">
+                                    </InlineStack>
+                                    <InlineStack>
+                                        <Text
+                                            as="span"
+                                            tone="disabled"
+                                            color="subdued"
+                                        >
                                             To notify when{" "}
                                             {
                                                 palletSettings?.notify_on_cap_amount_perc_usage
                                             }
                                             % of the capped amount has been
                                             used.
-                                        </TextStyle>
-                                    </Stack.Item>
-                                </Stack>
-                            </Stack.Item>
-                        </Stack>
+                                        </Text>
+                                    </InlineStack>
+                                </BlockStack>
+                            </BlockStack>
+                            {/* </div> */}
+                        </InlineStack>
 
-                        <Stack distribution="trailing" alignment="center">
+                        <InlineStack align="end" blockAlign="center">
                             <Button
-                                primary
+                                variant="primary"
                                 loading={
                                     !modal.open &&
                                     alertMessageType === "loading" &&
@@ -422,132 +446,177 @@ const Pallets = () => {
                             >
                                 Save
                             </Button>
-                        </Stack>
+                        </InlineStack>
                     </FormLayout>
-                </Card.Section>
+                </Card>
 
-                <Card.Section>
+                <Card>
                     <FormLayout>
-                        <Stack distribution="trailing">
+                        <InlineStack align="end">
                             <Button
-                                primary
+                                variant="primary"
                                 onClick={() => {
+                                    setValidationErrors({});
                                     setBoxState(STATES.pallets);
                                     dispatch(
                                         toggleModalDisplay(true, "PALLET_MODAL")
                                     );
                                 }}
                             >
-                                Add Pallet
+                                Add pallet
                             </Button>
-                        </Stack>
+                        </InlineStack>
 
                         <AddPallet
                             boxState={boxState}
                             setBoxState={setBoxState}
+                            errors={validationErrors}
+                            setErrors={setValidationErrors}
                         />
 
-                        {pallets && pallets.length > 0 && (
-                            <DataTable
-                                columnContentTypes={rowTypes}
-                                headings={headings}
-                                rows={formatRowsData("boxes")}
-                            />
-                        )}
+                        <DataTable
+                            columnContentTypes={rowTypes}
+                            headings={headings}
+                            rows={formatRowsData("boxes")}
+                            footerContent={
+                                pallets && pallets.length > 0
+                                    ? ""
+                                    : "No pallet defined!"
+                            }
+                        />
                     </FormLayout>
-                </Card.Section>
+                </Card>
 
                 {/* Section for pallet packaging multi poducts */}
-                <Card.Section>
+                <Card>
                     <FormLayout>
-                        <DisplayText size="small">
-                            <TextStyle variation="strong">
-                                Items that ship as multiple handling units
-                            </TextStyle>
-                        </DisplayText>
-                        <TextStyle>
+                        <Text variant="headingLg" as="p" fontWeight="semibold">
+                            Items that ship as multiple handling units
+                        </Text>
+                        <Text variant="bodySm" as="p">
                             In order for an item to appear below, it must have
                             the{" "}
                             <i>This item ships as multiple handling units</i>{" "}
                             setting enabled on its Product {">"} More Actions{" "}
-                            {">"} Real Time Shipping Quotes {">"} Pallet
-                            properties
-                        </TextStyle>
+                            {">"} Real Time Shipping Quotes
+                            {">"} Pallet properties
+                        </Text>
 
-                        {productPallets.map((pp) => (
-                            <>
-                                <Stack alignment="center">
-                                    <strong>Title: </strong>
-                                    <p>{pp.name ?? ""}</p>
-                                </Stack>
-                                <Stack alignment="center">
-                                    <strong>SKU: </strong>
-                                    <p>{pp.sku ?? ""}</p>
-                                </Stack>
-                                <Stack distribution="trailing">
-                                    <Button
-                                        size="micro"
-                                        primary
-                                        onClick={() => {
-                                            setBoxState(STATES.pallets);
-                                            dispatch(
-                                                toggleModalDisplay(
-                                                    true,
-                                                    "PRODUCT_PALLET_MODAL"
-                                                )
-                                            );
-                                            dispatch({
-                                                type: "SET_PALLET_ID",
-                                                payload: {
-                                                    product_id: pp.product_id,
-                                                    type: "",
-                                                },
-                                            });
-                                        }}
-                                    >
-                                        Add a handling unit
-                                    </Button>
-                                </Stack>
+                        {productPallets.length > 0 ? (
+                            productPallets.map((pp) => (
+                                <>
+                                    <InlineStack alignment="center" gap="200">
+                                        <strong>Title: </strong>
+                                        <p> {pp.name ?? ""}</p>
+                                    </InlineStack>
+                                    <InlineStack alignment="center" gap="200">
+                                        <strong>SKU: </strong>
+                                        <p> {pp.sku ?? ""}</p>
+                                    </InlineStack>
+                                    <InlineStack distribution="trailing">
+                                        <Button
+                                            size="micro"
+                                            primary
+                                            onClick={() => {
+                                                setValidationErrors({});
+                                                setBoxState(STATES.pallets);
+                                                dispatch(
+                                                    toggleModalDisplay(
+                                                        true,
+                                                        "PRODUCT_PALLET_MODAL"
+                                                    )
+                                                );
+                                                dispatch({
+                                                    type: "SET_PALLET_ID",
+                                                    payload: {
+                                                        product_id:
+                                                            pp.product_id,
+                                                        type: "",
+                                                    },
+                                                });
+                                            }}
+                                        >
+                                            Add a handling unit
+                                        </Button>
+                                    </InlineStack>
 
-                                {pp?.boxes?.length > 0 && (
-                                    <DataTable
-                                        columnContentTypes={[
-                                            "numeric",
-                                            "text",
-                                            "text",
-                                            "numeric",
-                                            "numeric",
-                                            "numeric",
-                                            "numeric",
-                                            "text",
-                                        ]}
-                                        headings={[
-                                            "Quantity",
-                                            "Nickname",
-                                            "Freight class",
-                                            "Length (in)",
-                                            "Width (in)",
-                                            "Height (in)",
-                                            "Weight (LBS)",
-                                            "Action",
-                                        ]}
-                                        rows={formatRowsData(
-                                            pp.boxes,
-                                            pp.product_id
-                                        )}
-                                    />
-                                )}
-                                <br />
-                            </>
-                        ))}
+                                    {pp?.boxes?.length > 0 && (
+                                        <DataTable
+                                            columnContentTypes={[
+                                                "numeric",
+                                                "text",
+                                                "text",
+                                                "numeric",
+                                                "numeric",
+                                                "numeric",
+                                                "numeric",
+                                                "text",
+                                            ]}
+                                            headings={[
+                                                "Quantity",
+                                                "Nickname",
+                                                "Freight class",
+                                                "Length (in)",
+                                                "Width (in)",
+                                                "Height (in)",
+                                                "Weight (LBS)",
+                                                "Action",
+                                            ]}
+                                            rows={formatRowsData(
+                                                pp.boxes,
+                                                pp.product_id
+                                            )}
+                                        />
+                                    )}
+                                    <br />
+                                </>
+                            ))
+                        ) : (
+                            <Text
+                                alignment="center"
+                                variant="headingMd"
+                                as="h6"
+                                color="subdued"
+                            >
+                                No product marked as multi-package.
+                            </Text>
+                        )}
                     </FormLayout>
-                </Card.Section>
-            </Card>
+                </Card>
+            </BlockStack>
         </Page>
     ) : (
-        <PageSkeleton>
-            <Loading />
-        </PageSkeleton>
+        <>
+            <SkeletonPage>
+                <Layout>
+                    <Layout.Section>
+                        <BlockStack gap={400}>
+                            <Card>
+                                <BlockStack gap={300}>
+                                    <SkeletonBodyText lines={3} />
+
+                                    <BlockStack gap={300}>
+                                        <SkeletonDisplayText />
+
+                                        <SkeletonBodyText lines={3} />
+                                    </BlockStack>
+                                </BlockStack>
+                            </Card>
+
+                            <Card>
+                                <BlockStack gap={300}>
+                                    <SkeletonBodyText lines={8} />
+                                </BlockStack>
+                            </Card>
+                        </BlockStack>
+                    </Layout.Section>
+                </Layout>
+            </SkeletonPage>
+        </>
+
+        // <PageSkeleton>
+        //     <AppBridgeLoaderComponent />
+        // </PageSkeleton>
     );
 };
 

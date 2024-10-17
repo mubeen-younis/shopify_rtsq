@@ -8,10 +8,15 @@ import {
     Button,
     Thumbnail,
     Spinner,
+    Modal,
+    Loading,
 } from "@shopify/polaris";
+import PageSkeleton from "../../PageSkeleton";
+import "../provider.css";
 import { saveProviderConnectionSettings } from "./../../../Actions/Providers";
 import { dispatchAlert } from "./../../../Actions/Locations";
 import useSubmit from "./../../../Hooks/useSubmit";
+import ModalComponent from "../../../utils/ModalComponent";
 
 function ConnectionSettinngs() {
     const [settingsState, setSettingsState] = useState({
@@ -20,6 +25,8 @@ function ConnectionSettinngs() {
     });
     const [loaderId, setLoaderId] = useState();
     const submitHandler = useSubmit();
+
+    const [errors, setErrors] = useState({});
 
     const dispatch = useDispatch();
     const { connectionSettings, providerRoute, alertMessageType } = useSelector(
@@ -35,83 +42,150 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
+    const isFormValid = (testType)=>{
+        setErrors({});
+
+
+        let validationErrors = {};
+
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.customer_code && testType) {
+            validationErrors.customer_code = "Customer code is required.";
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+
+        }
+        return true;
+    }
+
+
     const handleSubmit = useCallback(
         (testType) => {
+            if (isFormValid(testType)){
             const { settings, error, message } = submitHandler(
                 settingsState,
                 testType
             );
 
-            if (error) {
-                dispatch(dispatchAlert(true, message, "error"));
-
-                setTimeout(() => {
-                    dispatch(dispatchAlert(false, message, "error"));
-                }, 3000);
-                return;
-            }
-
             dispatch(
                 saveProviderConnectionSettings(settings, providerRoute?.route)
             );
+        }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
 
     return connectionSettings ? (
-        <Fragment>
-            <Banner status="info">
-                <b>Note!</b> You must have a freight enabled C.H.Robinson
-                account to use this application. If you do not have one, fill
-                this form to{" "}
-                <a
-                    href="https://www.freightquote.com/"
-                    target="_blank"
-                    rel="noreferrer"
-                >
-                    register online.
-                </a>
-                .
-            </Banner>
-            <br />
-            <div className={"row align-items-center mt-3"}>
-                <div style={{ marginLeft: "2rem" }}>
-                    <Thumbnail
-                        source="../../images/chr.png"
-                        alt="C.H.Robinson"
-                        size="large"
-                    />
-                </div>
-            </div>
-            <br />
-            <Form onSubmit={handleSubmit}>
-                <FormLayout>
-                    <TextField
-                        value={settingsState.nickname}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                nickname: value,
-                            })
-                        }
-                        label="Nickname"
-                        type="text"
-                        requiredIndicator
-                    />
+        <ModalComponent
+            title="Connect Provider"
+            primaryAction={{
+                content: "Save",
+                onAction: () => {
+                    setLoaderId("chr_save");
+                    handleSubmit(null);
+                },
+                loading:
+                    alertMessageType === "loading" && loaderId === "chr_save",
+                disabled:
+                    alertMessageType === "loading" && loaderId === "chr_save",
+            }}
+            secondaryActions={[
+                {
+                    content: "Test Connection",
+                    onAction: () => {
+                        setLoaderId("chr_test");
+                        handleSubmit(1);
+                    },
+                    loading:
+                        alertMessageType === "loading" &&
+                        loaderId === "chr_test",
+                    disabled:
+                        alertMessageType === "loading" &&
+                        loaderId === "chr_test",
+                },
+            ]}
+            large={true}
+            type="PROVIDER_MODAL"
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}
+        >
+            <Modal.Section>
+                <Fragment>
+                    <Banner status="info">
+                        <b>Note!</b> You must have a freight enabled
+                        C.H.Robinson account to use this application. If you do
+                        not have one, fill this form to{" "}
+                        <a
+                            href="https://www.freightquote.com/"
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            register online.
+                        </a>
+                        .
+                    </Banner>
+                    <br />
+                    <div className={"row align-items-center mt-3"}>
+                        <div className="logo_margin">
+                            <Thumbnail
+                                source="../../images/chr.png"
+                                alt="C.H.Robinson"
+                                size="large"
+                            />
+                        </div>
+                    </div>
+                    <br />
+                    <Form onSubmit={handleSubmit}>
+                        <FormLayout>
+                            <TextField
+                                value={settingsState.nickname || ""}
+                                onChange={(value) => {
+                                    setSettingsState({
+                                        ...settingsState,
+                                        nickname: value,
+                                    })
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
+                                label="Nickname"
+                                type="text"
+                                requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
+                                error={errors?.nickname}
+                            />
 
-                    <TextField
-                        value={settingsState.customer_code}
-                        onChange={(value) =>
-                            setSettingsState({
-                                ...settingsState,
-                                customer_code: value,
-                            })
-                        }
-                        label="Customer Code"
-                        requiredIndicator
-                    />
+                            <TextField
+                                value={settingsState.customer_code || ""}
+                                onChange={(value) => {
+                                    setSettingsState({
+                                        ...settingsState,
+                                        customer_code: value,
+                                    })
+                                    if (errors.customer_code) {
+                                        setErrors({
+                                            ...errors,
+                                            customer_code: "",
+                                        });
+                                    }
+                                }}
+                                label="Customer Code"
+                                requiredIndicator
+                                maxLength={100}
+                                showCharacterCount
+                                error={errors?.customer_code}
+                            />
 
-                    <FormLayout.Group>
+                            {/* <FormLayout.Group>
                         <div
                             style={{
                                 display: "flex",
@@ -121,7 +195,7 @@ function ConnectionSettinngs() {
                             }}
                         >
                             <Button
-                                primary
+                                variant="primary"
                                 id="chr_test"
                                 onClick={() => {
                                     setLoaderId("chr_test");
@@ -143,7 +217,7 @@ function ConnectionSettinngs() {
                                 {" "}
                             </span>
                             <Button
-                                primary
+                                variant="primary"
                                 id="chr_save"
                                 onClick={() => {
                                     setLoaderId("chr_save");
@@ -154,15 +228,23 @@ function ConnectionSettinngs() {
                                     loaderId === "chr_save"
                                 }
                             >
-                                Save Settings
+                                Save
                             </Button>
                         </div>
-                    </FormLayout.Group>
-                </FormLayout>
-            </Form>
-        </Fragment>
+                    </FormLayout.Group> */}
+                        </FormLayout>
+                    </Form>
+                </Fragment>
+            </Modal.Section>
+        </ModalComponent>
     ) : (
-        <div style={{ textAlign: "center" }}>
+        // (
+        //     <PageSkeleton>
+        //         <Loading />
+        //         </PageSkeleton>
+        // );
+
+        <div className="spinner">
             <Spinner />
         </div>
     );

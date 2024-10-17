@@ -2,12 +2,38 @@
 body{
   font-family: 'Open Sans', sans-serif;
 } */
+:root {
+    --p-font-weight-regular: 400;
+    /* --p-color-bg-fill-brand: rgba(0, 128, 96, 1); */
+
+    /* --p-font-weight-semibold: 600; */
+}
 html,
 body {
     height: 100%;
     margin: 0;
     padding: 0;
 }
+.logo_margin {
+    margin-left: 17px;
+}
+
+/* Index.css content */
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
+        "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans",
+        "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+code {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
+        monospace;
+}
+/* END */
+
 .wrapper {
     display: flex;
     flex-direction: column;
@@ -17,7 +43,7 @@ body {
     flex: 1;
     position: relative;
 }
-.side_menu {
+/* .side_menu {
     position: absolute;
     width: 260px;
     height: 100%;
@@ -25,9 +51,9 @@ body {
 .side_menu .Polaris-Navigation {
     width: 100%;
     min-width: 100%;
-}
+} */
 .main_content {
-    margin: 0 0 0 240px;
+    /* margin: 0 0 0 240px; */
 }
 .banner_margin {
     /*  margin-left: 150px;
@@ -88,7 +114,7 @@ body {
 .body-main {
     float: left;
     width: 100%;
-    padding: 20px;
+    /* padding: 20px; */
 }
 .pricing-cards .Polaris-Card {
     height: 100%;
@@ -206,6 +232,35 @@ body {
 .action-inline {
     display: inline-flex;
 }
+
+/* Import CSV web token block CSS */
+.web-token-block {
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+.create-and-show-token {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.copy-icon:hover {
+    cursor: pointer;
+}
+
+.link-like {
+    color: blue;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.link-like:hover {
+    color: darkblue;
+}
+
 @media print {
     @page {
         margin-left: 0.5in;

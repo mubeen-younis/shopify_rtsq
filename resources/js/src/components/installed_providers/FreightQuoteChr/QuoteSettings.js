@@ -3,12 +3,13 @@ import LiftGate from "./../../../components//LiftGate";
 import DeliveryEstimateOptions from "./../../../components//DeliveryEstimateOptions";
 import CutOffTime from "./../../../components//CutOffTime";
 import {
-    Card,
+
     Checkbox,
     FormLayout,
     Layout,
     RadioButton,
     TextField,
+    Card,
 } from "@shopify/polaris";
 import descriptions from "../../../Constants/descriptions";
 import { useSelector } from "react-redux";
@@ -65,7 +66,7 @@ function Settings(props) {
                         truckloadCarriers.includes(ic.value)
                     )?.length > 0 && (
                         <Layout.AnnotatedSection title="Truckload settings">
-                            <Card.Section>
+                            <Card>
                                 <FormLayout>
                                     {checkTruckLoadCarrier(
                                         truckloadCarriers[0]
@@ -191,7 +192,7 @@ function Settings(props) {
                                         }
                                     />
                                 </FormLayout>
-                            </Card.Section>
+                            </Card>
                         </Layout.AnnotatedSection>
                     )}
 

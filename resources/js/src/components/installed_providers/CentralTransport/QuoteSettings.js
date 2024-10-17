@@ -5,8 +5,8 @@ import {
     TextField,
     Checkbox,
     RadioButton,
-    Card,
-    Stack,
+    BlockStack,
+    InlineStack,
 } from "@shopify/polaris";
 import LiftGate from "./../../../components/LiftGate";
 import { nonNegaiveValue } from "../../../utils/helper";
@@ -84,7 +84,7 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
     return (
         <>
             <Layout.AnnotatedSection title="Delivery estimate options">
-                <Card.Section>
+
                     <FormLayout>
                         <RadioButton
                             label="Don't display delivery estimates"
@@ -120,11 +120,11 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             }
                         />
                     </FormLayout>
-                </Card.Section>
+
             </Layout.AnnotatedSection>
 
             <Layout.AnnotatedSection title="Cut off time & ship date offset">
-                <Card.Section>
+
                     <FormLayout>
                         <TextField
                             label="Order cut off time"
@@ -159,14 +159,14 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                             }}
                         />
 
-                        <Stack vertical>
-                            <Stack.Item>
+                        <BlockStack vertical>
+                            <InlineStack>
                                 <label className="Polaris-Label__Text">
                                     What days do you ship orders?
                                 </label>
-                            </Stack.Item>
-                            <Stack.Item>
-                                <Stack>
+                            </InlineStack>
+                            <InlineStack>
+                                <InlineStack gap={400}>
                                     <Checkbox
                                         label="Select all"
                                         checked={state.all_week_days_select}
@@ -179,11 +179,11 @@ function Settings({ state, setQuoteSettingsState, handleChange, id }) {
                                         }
                                     />
                                     {weekDaysMarkup()}
-                                </Stack>
-                            </Stack.Item>
-                        </Stack>
+                                </InlineStack>
+                            </InlineStack>
+                        </BlockStack>
                     </FormLayout>
-                </Card.Section>
+
             </Layout.AnnotatedSection>
 
             <LiftGate state={state} handleChange={handleChange} />

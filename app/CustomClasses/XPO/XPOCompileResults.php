@@ -87,6 +87,7 @@ class XPOCompileResults extends XPO
         $allOriginAndItems = $objectData['originWithItems'] ?? [];
         $this->currency = $objectData['currency'] ?? 'USD';
         $providers = $objectData['installedProviders'] ?? [];
+
         $this->connectionSettings = collect($providers)->where('installed_provider_id', $providerId)->first() ?? [];
         if (blank($this->connectionSettings)) {
             return [];

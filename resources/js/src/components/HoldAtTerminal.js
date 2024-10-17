@@ -1,6 +1,5 @@
 import {
     Layout,
-    Card,
     FormLayout,
     TextField,
     Checkbox,
@@ -13,7 +12,6 @@ const HoldAtTerminal = ({
 }) => {
     return (
         <Layout.AnnotatedSection title="Hold at terminal">
-            <Card.Section>
                 <FormLayout>
                     <Checkbox
                         label="Offer hold at terminal as an option"
@@ -46,7 +44,6 @@ const HoldAtTerminal = ({
                         }}
                     />
                 </FormLayout>
-            </Card.Section>
         </Layout.AnnotatedSection>
     );
 };

@@ -1,6 +1,6 @@
 import { memo, useCallback, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import "@shopify/polaris/dist/styles.css";
+import "@shopify/polaris/build/esm/styles.css";
 import {
     Page,
     Card,
@@ -9,9 +9,11 @@ import {
     TextField,
     Button,
     Form,
+    BlockStack,
 } from "@shopify/polaris";
 import axios from "../../index";
 import { dispatchAlert } from "../../Actions/Locations";
+
 import { appBridgeRedirect } from "../../utils/appBridge";
 
 const initialState = {
@@ -23,11 +25,14 @@ const initialState = {
 
 function Support() {
     const [mailInfo, setMailInfo] = useState(initialState);
-    const { shopOrigin, host, alertMessageType } = useSelector(
+    const { shopOrigin, alertMessageType, host } = useSelector(
         (state) => state.app
     );
-
     const dispatch = useDispatch();
+
+    const redirectWithAppBridge = (url) => {
+        appBridgeRedirect({ shop: shopOrigin, host }, "REMOTE", url, true);
+    };
 
     const onChange = useCallback((name, val) => {
         setMailInfo((prevInfo) => ({
@@ -61,16 +66,6 @@ function Support() {
         }
     }, [dispatch, mailInfo, shopOrigin]);
 
-    const goToHelpCenter = () => {
-        const url = "https://support.eniture.com/";
-        appBridgeRedirect({ shop: shopOrigin, host }, "REMOTE", url, true);
-    };
-
-    const goToLicensesAgreement = () => {
-        const url = "https://eniture.com/eniture-technology-terms-of-use/";
-        appBridgeRedirect({ shop: shopOrigin, host }, "REMOTE", url, true);
-    };
-
     return (
         <Page title="Support">
             <div className={"row"}>
@@ -79,8 +74,12 @@ function Support() {
                         title="Help center"
                         primaryAction={{
                             content: "Go to help center",
+
+                            external: true,
                             onAction: () => {
-                                goToHelpCenter();
+                                redirectWithAppBridge(
+                                    "https://support.eniture.com/"
+                                );
                             },
                         }}
                     ></CalloutCard>
@@ -155,15 +154,15 @@ function Support() {
                     </Card>
                 </div>
                 <div className={"col-xl-4"}>
-                    <Card title="Support hours">
-                        <Card.Section>
+                    <BlockStack gap={200} title="Support hours">
+                        <Card>
                             <p>9am - 5pm EST</p>
                             <p className={"mb-3"}>Monday - Friday</p>
                             <p>
                                 320 W. Lanier Avenue Suite 200, Fayetteville, GA
                                 30214
                             </p>
-                            <p>Phone: 404.369.0680</p>
+                            <p>Phone: 404-369-0680</p>
                             <p>
                                 Email:{" "}
                                 <a href="mailto: info@eniture.com">
@@ -171,16 +170,21 @@ function Support() {
                                 </a>
                             </p>
                             <p>Web: eniture.com</p>
-                        </Card.Section>
-                        <Card.Section>
+                        </Card>
+                        <Card>
                             <Button
-                                onClick={() => goToLicensesAgreement()}
                                 fullWidth
+                                onClick={() => {
+                                    redirectWithAppBridge(
+                                        "https://eniture.com/eniture-technology-terms-of-use/"
+                                    );
+                                }}
+                                external
                             >
                                 End user licenses agreement
                             </Button>
-                        </Card.Section>
-                    </Card>
+                        </Card>
+                    </BlockStack>
                 </div>
             </div>
         </Page>

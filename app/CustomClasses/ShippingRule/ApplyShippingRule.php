@@ -77,6 +77,7 @@ class ApplyShippingRule
                         $price = $totalPrice - $discountPrice;
                         $ratesResponse[$key]['order_widget_details'][$locID]['service']['total_price'] = $price < 0 ? 0 : $price;
                         $ratesResponse[$key]['order_widget_details'][$locID]['service']['discount_price'] = $discountPrice;
+                        
                         $discountOverallPrice += $discountPrice;
 
                     }

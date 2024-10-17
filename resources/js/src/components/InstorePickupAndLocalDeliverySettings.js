@@ -5,14 +5,17 @@ import {
     Button,
     Checkbox,
     FormLayout,
+    InlineStack,
     Layout,
-    Stack,
     Tag,
     TextField,
     Tooltip,
+    Modal,
 } from "@shopify/polaris";
+import "./component.css";
 import { useDispatch } from "react-redux";
 import { dispatchAlert } from "../Actions/Locations";
+import ModalComponent from "../utils/ModalComponent";
 
 function InstorePickupAndLocalDeliverySettings({
     locationDetail,
@@ -21,10 +24,10 @@ function InstorePickupAndLocalDeliverySettings({
 }) {
     const internalStyle = {
         postal_code_match: {
-            fontSize: "1.4rem",
+            // fontSize: "1rem",
             marginBottom: "-4px",
         },
-        border_radius: { borderRadius: "5px" },
+        border_radius: { borderRadius: "2px" },
         instore_loc_del_div: {
             display: "flex",
             flexDirection: "column",
@@ -34,16 +37,33 @@ function InstorePickupAndLocalDeliverySettings({
             borderRadius: "6px",
             backgroundColor: "white",
         },
+        instore_loc_del_input: {
+            width: "100%",
+            border: "none",
+            //fontSize: "1.4rem",
+            marginTop:
+                locationDetail?.local_delivery_data?.postalCodes?.length > 0
+                    ? "5px"
+                    : 0,
+            outline: "none",
+        },
     };
     const sp_tool_tip = (
         <p>
             Suppress other rates{" "}
-            <Tooltip
+            {/* <Tooltip
                 preferredPosition="mostSpace"
                 content="This setting only supresses rates that would otherwise be returned by this app."
             >
                 <Button plain> [ ? ]</Button>
-            </Tooltip>
+            </Tooltip> */}
+            <div class="tooltip">
+                [ ? ]
+                <span class="tooltiptext">
+                    This setting only supresses rates that would otherwise be
+                    returned by this app.
+                </span>
+            </div>
         </p>
     );
     const [isTag, setIsTag] = useState("");
@@ -99,6 +119,16 @@ function InstorePickupAndLocalDeliverySettings({
     );
 
     return (
+        // <ModalComponent
+        //     title="Locationing"
+        //     primaryAction={{
+        //         content: "Save",
+        //     }}
+        //     large={true}
+        //     type="LOCATION_MODAL"
+        //     onClose={() => dispatch(toggleModalDisplay(false, ""))}
+        // >
+        //     <Modal.Section>
         <>
             <Layout.AnnotatedSection
                 title="In-store pick up"
@@ -141,7 +171,7 @@ function InstorePickupAndLocalDeliverySettings({
                         <div style={internalStyle?.instore_loc_del_div}>
                             {locationDetail?.instore_pickup_data.postalCodes
                                 ?.length > 0 && (
-                                <Stack spacing="tight">
+                                <InlineStack gap={100}>
                                     {locationDetail.instore_pickup_data.postalCodes.map(
                                         (code) => (
                                             <Tag
@@ -155,11 +185,11 @@ function InstorePickupAndLocalDeliverySettings({
                                             </Tag>
                                         )
                                     )}
-                                </Stack>
+                                </InlineStack>
                             )}
 
-                            <Stack>
-                                <Stack.Item fill>
+                            <InlineStack>
+                                <InlineStack>
                                     <input
                                         type="text"
                                         placeholder="Separate options with comma"
@@ -195,21 +225,12 @@ function InstorePickupAndLocalDeliverySettings({
                                                 );
                                             }
                                         }}
-                                        style={{
-                                            width: "100%",
-                                            border: "none",
-                                            fontSize: "1.4rem",
-                                            marginTop:
-                                                locationDetail
-                                                    ?.instore_pickup_data
-                                                    ?.postalCodes?.length > 0
-                                                    ? "5px"
-                                                    : 0,
-                                            outline: "none",
-                                        }}
+                                        style={
+                                            internalStyle?.instore_loc_del_input
+                                        }
                                     />
-                                </Stack.Item>
-                            </Stack>
+                                </InlineStack>
+                            </InlineStack>
                         </div>
                     </div>
 
@@ -274,7 +295,7 @@ function InstorePickupAndLocalDeliverySettings({
                         <div style={internalStyle?.instore_loc_del_div}>
                             {locationDetail?.local_delivery_data.postalCodes
                                 ?.length > 0 && (
-                                <Stack spacing="tight">
+                                <InlineStack gap={100}>
                                     {locationDetail.local_delivery_data.postalCodes.map(
                                         (code) => (
                                             <Tag
@@ -288,11 +309,11 @@ function InstorePickupAndLocalDeliverySettings({
                                             </Tag>
                                         )
                                     )}
-                                </Stack>
+                                </InlineStack>
                             )}
 
-                            <Stack>
-                                <Stack.Item fill>
+                            <InlineStack>
+                                <InlineStack>
                                     <input
                                         type="text"
                                         placeholder="Separate options with comma"
@@ -328,21 +349,12 @@ function InstorePickupAndLocalDeliverySettings({
                                                 );
                                             }
                                         }}
-                                        style={{
-                                            width: "100%",
-                                            border: "none",
-                                            fontSize: "1.4rem",
-                                            marginTop:
-                                                locationDetail
-                                                    ?.local_delivery_data
-                                                    ?.postalCodes?.length > 0
-                                                    ? "5px"
-                                                    : 0,
-                                            outline: "none",
-                                        }}
+                                        style={
+                                            internalStyle?.instore_loc_del_input
+                                        }
                                     />
-                                </Stack.Item>
-                            </Stack>
+                                </InlineStack>
+                            </InlineStack>
                         </div>
                     </div>
 

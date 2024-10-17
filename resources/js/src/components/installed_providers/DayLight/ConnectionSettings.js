@@ -1,136 +1,256 @@
-import { useState, useCallback, memo, Fragment, useEffect } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { useState, useCallback, memo, Fragment, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import {
-	Form,
-	FormLayout,
-	TextField,
-	Thumbnail,
-	Button,
-	Spinner,
-	Banner,
-} from '@shopify/polaris'
-import { saveProviderConnectionSettings } from '../../../Actions/Providers'
-import { dispatchAlert } from '../../../Actions/Locations'
-import useSubmit from './../../../Hooks/useSubmit'
+    Form,
+    FormLayout,
+    TextField,
+    Thumbnail,
+    Button,
+    Spinner,
+    Banner,
+    Modal,
+    Loading,
+} from "@shopify/polaris";
+import PageSkeleton from "../../PageSkeleton";
+import "../provider.css";
+import { saveProviderConnectionSettings } from "../../../Actions/Providers";
+import { dispatchAlert } from "../../../Actions/Locations";
+import useSubmit from "./../../../Hooks/useSubmit";
+import ModalComponent from "../../../utils/ModalComponent";
 
 function ConnectionSettinngs() {
-	const [settingsState, setSettingsState] = useState({
-		nickname: '',
-		account_number: '',
-		username: '',
-		password: '',
-	})
-	const [loaderId, setLoaderId] = useState()
+    const [settingsState, setSettingsState] = useState({
+        nickname: "",
+        account_number: "",
+        username: "",
+        password: "",
+    });
+    const [loaderId, setLoaderId] = useState();
 
-	const dispatch = useDispatch()
-	const { connectionSettings, providerRoute, alertMessageType } = useSelector(
-		state => state.app
-	)
-	const submitHandler = useSubmit()
+    const [errors, setErrors] = useState({});
 
-	useEffect(() => {
-		if (connectionSettings) {
-			setSettingsState(prevState => ({ ...prevState, ...connectionSettings }))
-		}
-	}, [connectionSettings])
+    const dispatch = useDispatch();
+    const { connectionSettings, providerRoute, alertMessageType } = useSelector(
+        (state) => state.app
+    );
+    const submitHandler = useSubmit();
 
-	const handleSubmit = useCallback(
-		testType => {
-			const { settings, error, message } = submitHandler(settingsState, testType)
+    useEffect(() => {
+        if (connectionSettings) {
+            setSettingsState((prevState) => ({
+                ...prevState,
+                ...connectionSettings,
+            }));
+        }
+    }, [connectionSettings]);
 
-			if (error) {
-				dispatch(dispatchAlert(true, message, 'error'))
+    const isFormValid = (testType)=>{
+        setErrors({});
 
-				setTimeout(() => {
-					dispatch(dispatchAlert(false, message, 'error'))
-				}, 3000)
-				return
-			}
 
-			dispatch(saveProviderConnectionSettings(settings, providerRoute?.route))
-		},
-		[submitHandler, settingsState, dispatch, providerRoute?.route]
-	)
+        let validationErrors = {};
 
-	return connectionSettings ? (
-		<Fragment>
-			<Banner status='info'>
-				<b>Note!</b> You must have a Daylight LTL Freight account to use this
-				application. if you don't have one, contact Daylight LTL Freight at +1
-				1-800-468-9999 , or email{' '}
-				<a href='mailto:clientservices@dylt.com' target='_blank' rel='noreferrer'>
-					clientservices@dylt.com
-				</a>
-				.
-			</Banner>
-			<br />
-			<div className={'row align-items-center mt-3'}>
-				<div style={{ marginLeft: '2rem' }}>
-					<Thumbnail
-						source='../../carrier_logos/dylt.png'
-						alt='Saia'
-						size='large'
-					/>
-				</div>
-				{/* <div className={'col-xl-11 text-left'}>
+        if (!settingsState.nickname && !testType) {
+            validationErrors.nickname = "Nickname is required.";
+        }
+
+        if (!settingsState.account_number && testType) {
+            validationErrors.account_number = "Account number is required.";
+        }
+        if (!settingsState.username && testType) {
+            validationErrors.username = "Username is required.";
+        }
+        if (!settingsState.password && testType) {
+            validationErrors.password = "Password is required.";
+        }
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return false;
+
+        }
+        return true;
+    }
+
+    const handleSubmit = useCallback(
+        (testType) => {
+
+            if (isFormValid(testType)){
+
+            const { settings, error, message } = submitHandler(
+                settingsState,
+                testType
+            );
+
+
+
+            dispatch(
+                saveProviderConnectionSettings(settings, providerRoute?.route)
+            );
+        }
+        },
+        [submitHandler, settingsState, dispatch, providerRoute?.route]
+    );
+
+    return connectionSettings ? (
+        <ModalComponent
+            title="Connect Provider"
+            primaryAction={{
+                content: "Save",
+                onAction: () => {
+                    setLoaderId("fx_save");
+                    handleSubmit(null);
+                },
+                loading:
+                    alertMessageType === "loading" && loaderId === "fx_save",
+                disabled:
+                    alertMessageType === "loading" && loaderId === "fx_save",
+            }}
+            secondaryActions={[
+                {
+                    content: "Test Connection",
+                    onAction: () => {
+                        setLoaderId("fx_test");
+                        handleSubmit(1);
+                    },
+                    loading:
+                        alertMessageType === "loading" &&
+                        loaderId === "fx_test",
+                    disabled:
+                        alertMessageType === "loading" &&
+                        loaderId === "fx_test",
+                },
+            ]}
+            large={true}
+            type="PROVIDER_MODAL"
+            onClose={() => dispatch(toggleModalDisplay(false, ""))}
+        >
+            <Modal.Section>
+                <Fragment>
+                    <Banner status="info">
+                        <b>Note!</b> You must have a Daylight LTL Freight
+                        account to use this application. if you don't have one,
+                        contact Daylight LTL Freight at +1 1-800-468-9999 , or
+                        email{" "}
+                        <a
+                            href="mailto:clientservices@dylt.com"
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            clientservices@dylt.com
+                        </a>
+                        .
+                    </Banner>
+                    <br />
+                    <div className={"row align-items-center mt-3"}>
+                        <div className="logo_margin">
+                            <Thumbnail
+                                source="../../carrier_logos/dylt.png"
+                                alt="Saia"
+                                size="large"
+                            />
+                        </div>
+                        {/* <div className={'col-xl-11 text-left'}>
 					<span className='Polaris-TextStyle--variationStrong'>
 						Fedex Small
 					</span>
 				</div> */}
-			</div>
-			<br />
-			<Form onSubmit={handleSubmit}>
-				<FormLayout>
-					<TextField
-						value={settingsState.nickname}
-						onChange={value =>
-							setSettingsState({ ...settingsState, nickname: value })
-						}
-						label='Nickname'
-						type='text'
-						requiredIndicator
-					/>
+                    </div>
+                    <br />
+                    <Form onSubmit={handleSubmit}>
+                        <FormLayout>
+                            <TextField
+                                value={settingsState.nickname || ""}
+                                onChange={(value) => {
+                                    setSettingsState({
+                                        ...settingsState,
+                                        nickname: value,
+                                    })
+                                    if (errors.nickname) {
+                                        setErrors({
+                                            ...errors,
+                                            nickname: "",
+                                        });
+                                    }
+                                }}
+                                label="Nickname"
+                                type="text"
+                                requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
+                                error={errors?.nickname}
+                            />
 
-					<TextField
-						label='Account number'
-						type='number'
-						min={1}
-						value={settingsState.account_number}
-						onChange={value =>
-							setSettingsState({
-								...settingsState,
-								account_number: value,
-							})
-						}
-						requiredIndicator
-					/>
+                            <TextField
+                                label="Account number"
+                                type="text"
+                                min={1}
+                                value={settingsState.account_number || ""}
+                                onChange={(value) => {
+                                    setSettingsState({
+                                        ...settingsState,
+                                        account_number: value,
+                                    })
+                                    if (errors.account_number) {
+                                        setErrors({
+                                            ...errors,
+                                            account_number: "",
+                                        });
+                                    }
+                                }}
+                                requiredIndicator
+                                maxLength={50}
+                                showCharacterCount
+                                error={errors?.account_number}
+                            />
 
-					<FormLayout.Group>
-						<TextField
-							label='Username'
-							type='text'
-							value={settingsState.username}
-							onChange={value =>
-								setSettingsState({
-									...settingsState,
-									username: value,
-								})
-							}
-							requiredIndicator
-						/>
+                            <FormLayout.Group>
+                                <TextField
+                                    label="Username"
+                                    type="text"
+                                    value={settingsState.username || ""}
+                                    onChange={(value) => {
+                                        setSettingsState({
+                                            ...settingsState,
+                                            username: value,
+                                        })
+                                        if (errors.username) {
+                                            setErrors({
+                                                ...errors,
+                                                username: "",
+                                            });
+                                        }
+                                    }}
+                                    requiredIndicator
+                                    maxLength={50}
+                                    showCharacterCount
+                                    error={errors?.username}
+                                />
 
-						<TextField
-							label='Password'
-							type='password'
-							value={settingsState.password}
-							onChange={value =>
-								setSettingsState({ ...settingsState, password: value })
-							}
-							requiredIndicator
-						/>
-					</FormLayout.Group>
+                                <TextField
+                                    label="Password"
+                                    type="password"
+                                    value={settingsState.password || ""}
+                                    onChange={(value) => {
+                                        setSettingsState({
+                                            ...settingsState,
+                                            password: value,
+                                        })
+                                        if (errors.password) {
+                                            setErrors({
+                                                ...errors,
+                                                password: "",
+                                            });
+                                        }
+                                    }}
+                                    requiredIndicator
+                                    maxLength={50}
+                                    showCharacterCount
+                                    error={errors?.password}
+                                />
+                            </FormLayout.Group>
 
-					<FormLayout.Group>
+                            {/* <FormLayout.Group>
 						<div
 							style={{
 								display: 'flex',
@@ -165,18 +285,26 @@ function ConnectionSettinngs() {
 									alertMessageType === 'loading' &&
 									loaderId === 'fx_save'
 								}>
-								Save Settings
+								Save
 							</Button>
 						</div>
-					</FormLayout.Group>
-				</FormLayout>
-			</Form>
-		</Fragment>
-	) : (
-		<div style={{ textAlign: 'center' }}>
-			<Spinner />
-		</div>
-	)
+					</FormLayout.Group> */}
+                        </FormLayout>
+                    </Form>
+                </Fragment>
+            </Modal.Section>
+        </ModalComponent>
+    ) : (
+        // (
+        //     <PageSkeleton>
+        //         <Loading />
+        //         </PageSkeleton>
+        // );
+
+        <div className="spinner">
+            <Spinner />
+        </div>
+    );
 }
 
-export default memo(ConnectionSettinngs)
+export default memo(ConnectionSettinngs);

@@ -10,17 +10,19 @@ class EnsureTokenIsValid
     /**
      * Handle an incoming request.
      *
-     * @param \Illuminate\Http\Request $request
-     * @param \Closure $next
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \Closure  $next
      * @return mixed
      */
     public function handle(Request $request, Closure $next)
     {
 // TODO : Need to change
-        $frontEndDevStores = ["dev-zeeshan-1.myshopify.com", "dev-kabir-3.myshopify.com","qa-mahnoor-1.myshopify.com"];
-        if (in_array($request->store_url, $frontEndDevStores) || empty($request->store_url)) {
+        $frontEndDevStores = ["dev-zeeshan-1.myshopify.com", "dev-kabir-3.myshopify.com", "qa-mahnoor-1.myshopify.com"];
+
+        if (!empty($request->store_url) && in_array($request->store_url, $frontEndDevStores)) {
             return $next($request);
         }
+
         if (!empty($request->header('authorization'))) {
             $clientSecret = config('app.SHOPIFY_CLIENT_SECRET');
             $token = $request->bearerToken();
@@ -32,7 +34,7 @@ class EnsureTokenIsValid
             // JWT Signature
             $signature = $tokenParts[2];
             // COmbining header and payload
-            $headAndPayload = $tokenHeader . '.' . $tokenPayload;
+            $headAndPayload = $tokenHeader.'.'.$tokenPayload;
             // COmbining header and payload
             $computedHmac = hash_hmac('sha256', $headAndPayload, $clientSecret, true);
             // Second Step DOne
@@ -42,12 +44,14 @@ class EnsureTokenIsValid
                 return $next($request);
             } else {
                 // return $next($request);
-                return response()->json(['error' => true,
+                return response()->json([
+                    'error' => true,
                     'message' => 'Token Mismatch',
                 ], 401);
             }
         }
-        return response()->json(['error' => true,
+        return response()->json([
+            'error' => true,
             'data' => [],
             'message' => 'No Token Found in Request',
         ], 404);

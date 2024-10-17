@@ -1,12 +1,14 @@
 import { Fragment, memo, useEffect, useState } from "react";
 import {
-    Card,
+
     FormLayout,
     Layout,
-    Stack,
     TextField,
     RadioButton,
+    BlockStack,
+    InlineStack,
 } from "@shopify/polaris";
+import "../provider.css";
 import DomesticServices from "./Services/DomesticServices";
 import InternationalServices from "./Services/InternationalServices";
 import DeliveryEstimateOptions from "./../../../components//DeliveryEstimateOptions";
@@ -68,9 +70,10 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
     return (
         loadState && (
             <>
-                <Card.Section>
+
+                        <div className="fedex_chr_quote">
                     <FormLayout>
-                        <Stack vertical>
+                        <BlockStack gap={200}>
                             <h3>
                                 <b>FedEx via CH Robinson Services</b>
                             </h3>
@@ -80,9 +83,9 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 the origin and destination addresses and the app
                                 is enabled in the corresponding shipping zone.
                             </p>
-                        </Stack>
+                        </BlockStack>
 
-                        <Stack distribution="equalSpacing">
+                        <InlineStack align="space-between">
                             <DomesticServices
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
@@ -91,11 +94,13 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
                             />
-                        </Stack>
+                        </InlineStack>
 
                         <br />
                     </FormLayout>
-                </Card.Section>
+                    </div>
+
+
 
                 <DeliveryEstimateOptions
                     state={state}
@@ -110,7 +115,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                 <HazardousMaterial state={state} handleChange={handleChange} />
 
                 <Layout.AnnotatedSection title="Other settings">
-                    <Card.Section>
+
                         <FormLayout>
                             <TextField
                                 label="Handling fee / markup"
@@ -126,7 +131,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 }}
                             />
                         </FormLayout>
-                    </Card.Section>
+
                 </Layout.AnnotatedSection>
             </>
         )

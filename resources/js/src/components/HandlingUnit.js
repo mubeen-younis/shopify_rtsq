@@ -2,7 +2,6 @@ import { Fragment } from "react";
 
 import {
     Layout,
-    Card,
     FormLayout,
     TextField,
     RadioButton,
@@ -26,7 +25,6 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
         ].includes(slug) && (
             <Fragment>
                 <Layout.AnnotatedSection title="Handling unit settings">
-                    <Card.Section>
                         <FormLayout>
                             <TextField
                                 label="Weight of handling unit"
@@ -70,14 +68,12 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
                                 }}
                             />
                         </FormLayout>
-                    </Card.Section>
                 </Layout.AnnotatedSection>
 
                 <Layout.AnnotatedSection
                     title="Handling fee / markup"
                     description={<p>{DESCRIPTIONS.handling_fee}</p>}
                 >
-                    <Card.Section>
                         <FormLayout>
                             <TextField
                                 label="Handling fee / markup"
@@ -94,7 +90,6 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
                                 }}
                             />
                         </FormLayout>
-                    </Card.Section>
                 </Layout.AnnotatedSection>
 
                 {/* Need to add carriers which will support weight threshold */}
@@ -119,9 +114,9 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
                     SLUGS.ODFL_SLUG,
                     SLUGS.UNISHIPPERS_LTL_SLUG,
                     SLUGS.ROADRUNNER_SLUG,
+                    SLUGS.QUICKTRANSFER_SLUG,
                 ].includes(slug) && (
                     <Layout.AnnotatedSection title="Weight threshold (lbs)">
-                        <Card.Section>
                             <FormLayout>
                                 <TextField
                                     label="Weight threshold (lbs)"
@@ -162,7 +157,6 @@ const HandlingUnit = ({ quoteSettingsState, handleStateChange, slug }) => {
                                     }}
                                 />
                             </FormLayout>
-                        </Card.Section>
                     </Layout.AnnotatedSection>
                 )}
             </Fragment>

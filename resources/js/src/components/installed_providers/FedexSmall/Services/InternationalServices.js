@@ -1,4 +1,4 @@
-import Service from "./Service";
+import Service from "./merge_Service";
 
 const fedex = "FedEx ",
     services = [

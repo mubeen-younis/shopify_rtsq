@@ -3,11 +3,12 @@ import types from "../redux/types";
 const initialState = {
     token: null,
     isCarrierServiceRegistered: {
-        status: false,
+        status: true,
         loader: false,
     },
     host: null,
     shopOrigin: null,
+    shopifyQueryParams: null,
     loading: false,
     error: false,
     plans: null,
@@ -109,6 +110,7 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 host: action?.payload?.host,
                 shopOrigin: action?.payload?.shop,
+                shopifyQueryParams: action?.payload,
             };
         }
 
@@ -348,9 +350,9 @@ const reducer = (state = initialState, action) => {
             return {
                 ...state,
                 modal: {
-                    open: action.payload.open,
-                    type: action.payload.type,
-                    id: action.payload.id ?? null,
+                    open: action.payload?.open ?? false,
+                    type: action.payload?.type ?? null,
+                    id: action.payload?.id ?? null,
                 },
             };
         }

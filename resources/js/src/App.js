@@ -1,8 +1,8 @@
 // Packages
 import { Fragment, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Frame, Loading } from "@shopify/polaris";
-import qs from "query-string";
+import { Frame } from "@shopify/polaris";
+//import qs from "query-string";
 
 // Action Listeners
 import { getInstalledProviders, getProviders } from "./Actions/Providers";
@@ -20,14 +20,11 @@ import AppRoutes from "./components/AppRoutes";
 import Sidebar from "./components/Sidebar";
 import Alert from "./components/Toast";
 
-// Styles
-import "./styles/App.css";
-import "./styles/bootstrap.css";
-import "./styles/responsive.css";
-import "@shopify/polaris/dist/styles.css";
 import { dispatchAlert } from "./Actions/Locations";
 import CarrierServiceAlert from "./components/CarrierServiceAlert";
 import CSVDownloadBanner from "./components/CSVDownloadBanner";
+import AppBridgeLoaderComponent from "./utils/AppBridgeLoaderComponent";
+import { useLocation } from "react-router-dom";
 
 function App() {
     const {
@@ -39,13 +36,28 @@ function App() {
         appStatus,
         isCarrierServiceRegistered,
         CSVDownloadLinkStatus,
+
+        shopifyQueryParams,
     } = useSelector((state) => state.app);
     const dispatch = useDispatch();
 
-    const shopifyParams = qs.parse(window.location.search);
+    //Fixed issue of Reload frame not concatenating the required parameters
+    const location = useLocation();
 
     useEffect(() => {
-        const params = qs.parse(window.location.search);
+        if (shopifyQueryParams) {
+            const queryString = new URLSearchParams(
+                shopifyQueryParams
+            ).toString();
+            const updatedUrl = `${window.location.pathname}?${queryString}`;
+            window.history.replaceState(null, "", updatedUrl);
+        }
+    }, [location, shopifyQueryParams]);
+
+    useEffect(() => {
+        const params = Object.fromEntries(
+            new URLSearchParams(window.location.search)
+        );
 
         // check app installation status
         if (Object.keys(params).length > 0) {
@@ -64,7 +76,9 @@ function App() {
     }, [dispatch]);
 
     useEffect(() => {
-        const params = qs.parse(window.location.search);
+        const params = Object.fromEntries(
+            new URLSearchParams(window.location.search)
+        );
 
         // set host and shopOrigin in global state
         if (Object.keys(params).length > 0 && (!host || !shopOrigin)) {
@@ -88,9 +102,9 @@ function App() {
             dispatch(getPlans(shopOrigin));
             dispatch(getInstalledProviders(shopOrigin));
             dispatch(getProviders(shopOrigin));
-            // For checking is carrier service registered on installing app
+            // For checking if carrier service is registered on installing app
             dispatch(getCarrierServiceStatus(shopOrigin));
-            // For checking is CSV link Exist on app initalization
+            // For checking if CSV link exists on app initialization
             dispatch(getCSVDownloadStatus(shopOrigin));
             dispatch(getRADSettings(shopOrigin));
             dispatch(setSyncProductsStatus(shopOrigin));
@@ -102,7 +116,7 @@ function App() {
         return (
             <Fragment>
                 <Frame>
-                    <Loading />
+                    <AppBridgeLoaderComponent />
                 </Frame>
             </Fragment>
         );
@@ -110,23 +124,19 @@ function App() {
 
     return (
         <Fragment>
-            <Fragment>
-                <Frame>
-                    <Sidebar shopifyParams={shopifyParams} />
-                    <div className={"main_content"}>
-                        <div className={"body-main"}>
-                            {!isCarrierServiceRegistered.status && (
-                                <CarrierServiceAlert />
-                            )}
-                            {CSVDownloadLinkStatus?.status && (
-                                <CSVDownloadBanner />
-                            )}
-                            <AppRoutes />
-                        </div>
-                        <Alert content="Alert Message" />
+            <Frame>
+                <Sidebar shopifyQueryParams={shopifyQueryParams} />
+                <div className={"main_content"}>
+                    <div className={"body-main"}>
+                        {!isCarrierServiceRegistered.status && (
+                            <CarrierServiceAlert />
+                        )}
+                        {CSVDownloadLinkStatus?.status && <CSVDownloadBanner />}
+                        <AppRoutes />
                     </div>
-                </Frame>
-            </Fragment>
+                    <Alert content="Alert Message" />
+                </div>
+            </Frame>
         </Fragment>
     );
 }

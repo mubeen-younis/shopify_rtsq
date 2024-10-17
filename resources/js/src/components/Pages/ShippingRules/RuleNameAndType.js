@@ -4,7 +4,9 @@ import React from "react";
 function RuleNameAndType({
     shippingRuleState,
     handleShippingRuleStateChange,
+    validationErrors,
     ruleTypes,
+    setValidationErrors,
 }) {
     return (
         <FormLayout>
@@ -16,6 +18,11 @@ function RuleNameAndType({
                     onChange={(val) =>
                         handleShippingRuleStateChange("rule_name", val)
                     }
+                    error={
+                        validationErrors?.rule_name
+                            ? validationErrors?.rule_name
+                            : false
+                    }
                     requiredIndicator
                 />
             </FormLayout.Group>
@@ -26,6 +33,7 @@ function RuleNameAndType({
                     options={ruleTypes}
                     onChange={(val) => {
                         handleShippingRuleStateChange("rule_type", val);
+                        setValidationErrors({});
                     }}
                     value={shippingRuleState.rule_type}
                 />

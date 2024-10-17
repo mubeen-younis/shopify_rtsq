@@ -1,11 +1,11 @@
 import { Fragment, memo, useEffect, useState } from "react";
 import {
-    Card,
     FormLayout,
     Layout,
-    Stack,
     TextField,
     RadioButton,
+    BlockStack,
+    InlineStack,
 } from "@shopify/polaris";
 import DomesticServices from "./Services/DomesticServices";
 import InternationalServices from "./Services/InternationalServices";
@@ -74,9 +74,9 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
     return (
         loadState && (
             <>
-                <Card.Section>
+                <div className="trinet_gql_div">
                     <FormLayout>
-                        <Stack vertical>
+                        <BlockStack>
                             <h3>
                                 <b>UPS Services</b>
                             </h3>
@@ -87,9 +87,9 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 Package Quotes API has been enabled for the
                                 corresponding shipping zone.
                             </p>
-                        </Stack>
+                        </BlockStack>
 
-                        <Stack distribution="equalSpacing">
+                        <InlineStack align="space-between" blockAlign="">
                             <DomesticServices
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
@@ -98,7 +98,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 state={state}
                                 setQuoteSettingsState={setQuoteSettingsState}
                             />
-                        </Stack>
+                        </InlineStack>
 
                         <br />
                         <Fragment>
@@ -110,35 +110,36 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 must be enabled on your account.
                             </p>
 
-                            <Stack distribution="equalSpacing">
-                                <Stack.Item>
+                            <InlineStack align="space-between">
+                                <InlineStack>
                                     <ContractServices
                                         state={state}
                                         setQuoteSettingsState={
                                             setQuoteSettingsState
                                         }
                                     />
-                                </Stack.Item>
-                                <Stack.Item></Stack.Item>
-                            </Stack>
+                                </InlineStack>
+                            </InlineStack>
                         </Fragment>
                     </FormLayout>
-                </Card.Section>
+                    </div>
 
-                <DeliveryEstimateOptions
-                    state={state}
-                    handleChange={handleChange}
-                />
-                <CutOffTime
-                    state={state}
-                    handleChange={handleChange}
-                    setQuoteSettingsState={setQuoteSettingsState}
-                />
-                <GroundTransit state={state} handleChange={handleChange} />
-                <HazardousMaterial state={state} handleChange={handleChange} />
+                    <DeliveryEstimateOptions
+                        state={state}
+                        handleChange={handleChange}
+                    />
+                    <CutOffTime
+                        state={state}
+                        handleChange={handleChange}
+                        setQuoteSettingsState={setQuoteSettingsState}
+                    />
+                    <GroundTransit state={state} handleChange={handleChange} />
+                    <HazardousMaterial
+                        state={state}
+                        handleChange={handleChange}
+                    />
 
-                <Layout.AnnotatedSection title="Other settings">
-                    <Card.Section>
+                    <Layout.AnnotatedSection title="Other settings">
                         <FormLayout>
                             <TextField
                                 label="Handling fee / markup"
@@ -154,11 +155,9 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 }}
                             />
                         </FormLayout>
-                    </Card.Section>
-                </Layout.AnnotatedSection>
+                    </Layout.AnnotatedSection>
 
-                <Layout.AnnotatedSection title="Rate source">
-                    <Card.Section>
+                    <Layout.AnnotatedSection title="Rate source">
                         <FormLayout>
                             <RadioButton
                                 label="Use my negotiated rates."
@@ -175,8 +174,7 @@ function Settings({ state, setQuoteSettingsState, handleChange }) {
                                 }
                             />
                         </FormLayout>
-                    </Card.Section>
-                </Layout.AnnotatedSection>
+                    </Layout.AnnotatedSection>
             </>
         )
     );

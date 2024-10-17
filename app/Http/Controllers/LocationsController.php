@@ -155,7 +155,7 @@ class LocationsController extends Controller
         $validator = Validator::make($request->all(), $rules);
 
         if ($validator->fails()) {
-            return responseContent(arrayOfResponse(true, 'Validation Errors', [], $validator->errors()->all()));
+            return responseContent(arrayOfResponse(true, 'Validation errors', [], $validator->errors()->all()));
         }
 
         if (isset($request->location_type) && $request->location_type == Constant::WAREHOUSE) {
@@ -163,7 +163,7 @@ class LocationsController extends Controller
         } elseif (isset($request->location_type) && $request->location_type == Constant::DROPSHIP) {
             $resp = $this->saveDropshipAddress($request);
         } else {
-            return responseContent(arrayOfResponse(true, 'Request Not Properly Formatted', []));
+            return responseContent(arrayOfResponse(true, 'Request not properly formatted', []));
         }
 
         //Removing all cached response of store from DB
@@ -181,7 +181,7 @@ class LocationsController extends Controller
         $storeID = $request->store_id;
         $shopifyLocationID = $request->location_id ?? null;
         if (blank($shopifyLocationID) || blank($storeID)) {
-            return responseContent(arrayOfResponse(true, 'Request Not Properly Formatted'));
+            return responseContent(arrayOfResponse(true, 'Request not properly formatted'));
         }
 
         //Removing unneccessary index from the request e.g only getting instore and local delivery
@@ -190,7 +190,7 @@ class LocationsController extends Controller
         );
 
         ShopifyLocations::addOrUpdateShopifyLocation($shopifyLocationID, $storeID, $formattedRequest);
-        return responseContent(arrayOfResponse(false, 'Shopify Location Updated Successfully'));
+        return responseContent(arrayOfResponse(false, 'Shopify location updated successfully'));
 
 
     }
@@ -307,7 +307,7 @@ class LocationsController extends Controller
                 'country', 'address', 'apartment', 'store_id', 'store_url', 'location_type']);
             $location->additionals = jsonEncode($additionals);
             $location->save();
-            return arrayOfResponse(false, 'Successfully ' . $method . ' ' . $callBy . ' Address', ['location_id' => $location->uuid]);
+            return arrayOfResponse(false, 'Successfully ' . $method . ' ' . $callBy . ' Address', ['location_id' => $location->uuid, 'nickname' => $nickname]);
         } catch (\Exception $exception) {
             return arrayOfResponse(true, $exception->getMessage());
         }
