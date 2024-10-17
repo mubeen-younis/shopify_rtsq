@@ -450,6 +450,8 @@ class LocationsController extends Controller
 
         $mapResult = jsonDecode($zipcodeDetail['response'], true);
 
+        Log::info('Google Location from zip request : Endpoint : ' . jsonEncode($url) . " Response from WS " . jsonEncode($mapResult));
+
         if (isset($mapResult['error']) && $mapResult['error']) {
             return responseContent(arrayOfResponse(true, $mapResult['error_message'] ?? "Zero Results"));
         }
