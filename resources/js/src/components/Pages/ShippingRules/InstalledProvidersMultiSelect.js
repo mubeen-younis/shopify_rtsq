@@ -8,7 +8,9 @@ import {
 
 import { useState, useCallback, useMemo } from "react";
 
-export default function InstalledProvidersMultiSelect({ filteredProviders }) {
+export default function InstalledProvidersMultiSelect() {
+    const { installedProviders } = useSelector((state) => state.app);
+    console.log("installedProviders", installedProviders);
     // Define options with value-label pairs
     const deselectedOptions = useMemo(
         () => [
