@@ -444,7 +444,7 @@ class LocationsController extends Controller
 
 
         $apiKey = Constant::GOOGLE_LOCATION_API_KEY;
-        $url = Endpoints::locationFromZip() . "&address=" . urlencode($zipCode) . "&key=" . $apiKey . "&shopName=" . $storeURL;
+        $url = Endpoints::locationFromZip() . "&address=" . urlencode($zipCode) . "&key=" . $apiKey . "&storeName=" . $storeURL;
 
         $zipcodeDetail = $this->curlRequest->enSingleCurlRequest($url, [], [], 'GET', false);
 
