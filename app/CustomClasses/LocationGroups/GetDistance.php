@@ -123,6 +123,8 @@ class GetDistance
         $url .= "destinations=" . $destination . "&";
         $url .= "key=" . $apiKey;
 
+        Log::info('URL for WS request ' . $url);
+
         $headers = array(
             "Content-type: text/xml;charset=\"utf-8\"",
             "Accept: text/xml",
