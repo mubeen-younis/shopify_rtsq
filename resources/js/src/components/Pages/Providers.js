@@ -7,7 +7,6 @@ import {
     EmptyState,
     InlineStack,
     TextField,
-    Thumbnail,
     Card,
     Text,
     BlockStack,
