@@ -6,7 +6,6 @@ namespace App\CustomClasses\LocationGroups;
 use App\Constants\Constant;
 use App\Constants\Endpoints;
 use App\Models\DistanceLookup;
-use Illuminate\Support\Facades\Log;
 
 class GetDistance
 {
@@ -61,7 +60,7 @@ class GetDistance
                     $enabledCombinations[] = ['origin_zip' => $origin['zip'], 'destination_zip' => $destination->postal_code];
                 }
             }
-            Log::info('Origin URL Before ' . $originUrl);
+
 
             // If origin url is set, then we right trim the '|' sign from the string. There can be multiple origins in
             // url string.
@@ -73,7 +72,7 @@ class GetDistance
 
 
         }
-        Log::info('Origin URL After ' . $originUrl);
+
 
 
         $apiKey = Constant::GOOGLE_DISTANCE_MATRIX_API_KEY;
@@ -123,8 +122,6 @@ class GetDistance
         $url .= "destinations=" . $destination . "&";
         $url .= "key=" . $apiKey;
 
-        Log::info('URL for WS request ' . $url);
-
         $headers = array(
             "Content-type: text/xml;charset=\"utf-8\"",
             "Accept: text/xml",
@@ -150,7 +147,7 @@ class GetDistance
         $respInfo = curl_getinfo($ch);
 
         curl_close($ch);
-        Log::info('Lookup Response ' . jsonEncode($response) . ' Resp Info' . jsonEncode($respInfo));
+
 
         if (empty($decodedResp) || (isset($decodedResp['error']) && $decodedResp['error'])) {
             return 'server_error';
@@ -158,10 +155,5 @@ class GetDistance
 
         return $response;
 
-//        if ($respInfo['http_code'] == 200) {
-//            return $response;
-//        } else {
-//            return 'server_error';
-//        }
     }
 }
