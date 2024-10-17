@@ -61,6 +61,7 @@ class GetDistance
                     $enabledCombinations[] = ['origin_zip' => $origin['zip'], 'destination_zip' => $destination->postal_code];
                 }
             }
+            Log::info('Origin URL Before ' . $originUrl);
 
             // If origin url is set, then we right trim the '|' sign from the string. There can be multiple origins in
             // url string.
@@ -72,6 +73,8 @@ class GetDistance
 
 
         }
+        Log::info('Origin URL After ' . $originUrl);
+
 
         $apiKey = Constant::GOOGLE_DISTANCE_MATRIX_API_KEY;
         $googleDistanceDetail = '';
@@ -146,7 +149,7 @@ class GetDistance
 
         curl_close($ch);
         Log::info('Lookup Response ' . jsonEncode($response) . ' Resp Info' . jsonEncode($respInfo));
-      
+
         if (empty($decodedResp) || (isset($decodedResp['error']) && $decodedResp['error'])) {
             return 'server_error';
         }
