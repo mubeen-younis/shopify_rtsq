@@ -67,8 +67,8 @@ class GetDistance
             // url string.
             // i.e. 'Chicago+IL+60701+US|Chicago+IL+60701+US|' to 'Chicago+IL+60701+US|Chicago+IL+60701+US'
             if ($originUrl != '') {
-                // remove '|' form right of the string
-                $originUrl = rtrim($originUrl, '|');
+                // remove '|' form right of the string, %7C is the code of |
+                $originUrl = rtrim($originUrl, '%7C');
             }
 
 
