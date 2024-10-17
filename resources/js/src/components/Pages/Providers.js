@@ -161,7 +161,7 @@ function Providers() {
 
         carrier_image: (
             <img
-                className="enabled_provider_img"
+                // className="enabled_provider_img"
                 alt={provider.name}
                 src={`images/${provider.image}`}
             />
@@ -306,7 +306,7 @@ function Providers() {
             >
                 <IndexTable.Cell>
                     <img
-                        className="enabled_provider_img"
+                        // className="enabled_provider_img"
                         alt={name}
                         src={`images/${image}`}
                     />
