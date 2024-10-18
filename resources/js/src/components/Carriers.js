@@ -133,11 +133,6 @@ function renderItem(item) {
                     </h3>
                 </InlineStack>
                 <InlineStack>
-                    {/* <img
-                        src={`/carrier_logos/${image_src}`}
-                        alt={carrier_name}
-                        style={setImageSize()}
-                    /> */}
                     <Thumbnail
                         alt={carrier_name}
                         source={`/carrier_logos/${image_src}`}
