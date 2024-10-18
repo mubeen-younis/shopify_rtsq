@@ -12,6 +12,7 @@ import {
     BlockStack,
     IndexTable,
     useIndexResourceState,
+    Thumbnail,
 } from "@shopify/polaris";
 import "./pages.css";
 import "@shopify/polaris/build/esm/styles.css";
@@ -160,10 +161,10 @@ function Providers() {
         id: provider.uuid,
 
         carrier_image: (
-            <img
-                className="enabled_provider_img"
+            <Thumbnail
                 alt={provider.name}
-                src={`images/${provider.image}`}
+                source={`images/${provider.image}`}
+                size="large"
             />
         ),
 
@@ -305,10 +306,15 @@ function Providers() {
                 selected={selectedResources.includes(id)}
             >
                 <IndexTable.Cell>
-                    <img
+                    {/* <img
                         className="enabled_provider_img"
                         alt={name}
                         src={`images/${image}`}
+                    /> */}
+                    <Thumbnail
+                        alt={name}
+                        source={`images/${image}`}
+                        size="large"
                     />
                 </IndexTable.Cell>
 
