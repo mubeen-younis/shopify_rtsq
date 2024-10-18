@@ -1,63 +1,61 @@
-
-
-.setting_btn{
+.setting_btn {
     margin-right: 60px;
 }
 
-.nick_name{
+.nick_name {
     margin-left: 40px;
 }
 
-.enabled_provider_img{
-    width: 80px;
+.enabled_provider_img {
+    max-width: 120px;
+    max-height: 100px;
 }
 
-.provider_modal{
+.provider_modal {
     text-align: center;
 }
 
-.quote_modal{
+.quote_modal {
     text-align: center;
 }
 
 /* Plans */
 
-.plan_list{
+.plan_list {
     margin-top: 5px;
 }
 
 /* RAD */
 
-.rad_div{
-margin-top: 5px;
-margin-left: 2em;
+.rad_div {
+    margin-top: 5px;
+    margin-left: 2em;
 }
 
-.rad_sub_div{
+.rad_sub_div {
     margin-left: 2em;
 }
 
 /* FDO (Connect to FreightDesk Online) */
 
-.para_1{
+.para_1 {
     background-color: rgba(246, 246, 247, 1);
     padding: 10px;
 }
 
-.para_2{
+.para_2 {
     font-size: 1.1em;
 }
 
-.span_1{
+.span_1 {
     color: red;
 }
 
 /* Box Sizes */
 
-.box_sizes{
+.box_sizes {
     margin-left: 230px;
 }
-
 
 .custom-modal-height .Polaris-Modal__Dialog {
     height: 80vh; /* Adjust the height as needed */
