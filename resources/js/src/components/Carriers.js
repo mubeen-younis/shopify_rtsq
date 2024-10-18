@@ -1,18 +1,14 @@
 import { useCallback, useState } from "react";
 import {
-    Button,
-    Loading,
     ResourceList,
     ResourceItem,
     Text,
     InlineStack,
     Modal,
     Spinner,
-    // Tooltip,
-    // List,
+    Thumbnail,
 } from "@shopify/polaris";
 import { useDispatch, useSelector } from "react-redux";
-import PageSkeleton from "../components/PageSkeleton";
 import { useEffect } from "react";
 import { saveEnabledProviders } from "../Actions/Carrriers";
 import ModalWrapper from "../utils/ModalComponent";
@@ -49,7 +45,9 @@ const Carriers = ({ slug, id }) => {
 
         try {
             // Dispatch the save action
-            await dispatch(saveEnabledProviders(slug, id, selectedCarriers, shopOrigin));
+            await dispatch(
+                saveEnabledProviders(slug, id, selectedCarriers, shopOrigin)
+            );
 
             // Close the modal upon successful save
             dispatch(toggleModalDisplay(false, ""));
@@ -58,7 +56,6 @@ const Carriers = ({ slug, id }) => {
             // Optionally handle the error
         }
     }, [dispatch, slug, id, shopOrigin, selectedItems, carriers]);
-
 
     return (
         <ModalWrapper
@@ -93,29 +90,12 @@ const Carriers = ({ slug, id }) => {
                             onSelectionChange={setSelectedItems}
                             selectable
                         />
-
-                        {/* <InlineStack align="end" blockAlign="end">
-                            <Button
-                                primary
-                                onClick={onSubmit}
-                                disabled={!selectedItems?.length}
-                                loading={alertMessageType === "loading"}
-                            >
-                                Save
-                            </Button>
-                        </InlineStack> */}
                     </>
-                ) :  (
+                ) : (
                     <div className="spinner">
                         <Spinner />
                     </div>
-                )
-                // (
-                //     <PageSkeleton>
-                //         <Loading />
-                //     </PageSkeleton>
-                // )
-                }
+                )}
             </Modal.Section>
         </ModalWrapper>
     );
@@ -147,29 +127,21 @@ function renderItem(item) {
             <InlineStack align="space-between" blockAlign="center">
                 <InlineStack>
                     <h3>
-                        {/* <Tooltip
-							content={
-								<List>
-									<List.Item>Item 1 text</List.Item>
-									<List.Item>Item 2 text</List.Item>
-									<List.Item>Item 3 text</List.Item>
-								</List>
-							}
-							dismissOnMouseOut
-							key={id}
-							preferredPosition='above'
-						>
-						</Tooltip> */}
                         <Text as="span" fontWeight="semibold">
                             {carrier_name}
                         </Text>
                     </h3>
                 </InlineStack>
                 <InlineStack>
-                    <img
+                    {/* <img
                         src={`/carrier_logos/${image_src}`}
                         alt={carrier_name}
                         style={setImageSize()}
+                    /> */}
+                    <Thumbnail
+                        alt={carrier_name}
+                        source={`/carrier_logos/${image_src}`}
+                        size="large"
                     />
                 </InlineStack>
             </InlineStack>
