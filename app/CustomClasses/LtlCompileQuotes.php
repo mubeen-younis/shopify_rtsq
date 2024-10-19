@@ -48,6 +48,7 @@ class LtlCompileQuotes
      * @var array
      */
     protected static $errorManagementSettings;
+    protected static $shippingRulesFiltersDetail;
 
     public function __construct()
     {
@@ -70,6 +71,7 @@ class LtlCompileQuotes
         self::$activeProvidersCount = 0;
         self::$weightThresholdSettings = [];
         self::$errorManagementSettings = [];
+        self::$shippingRulesFiltersDetail = [];
     }
 
 
@@ -87,6 +89,7 @@ class LtlCompileQuotes
         self::$activeProvidersCount = $objectData['activeProvidersCount'] ?? 0;
         self::$weightThresholdSettings = $objectData['storeGlobalSettings']['weightThresholdSettings'] ?? [];
         self::$errorManagementSettings = $objectData['storeGlobalSettings']['errorManagementSettings'] ?? [];
+        self::$shippingRulesFiltersDetail = $objectData['shippingRulesFiltersDetail'] ?? [];
     }
 
     /**

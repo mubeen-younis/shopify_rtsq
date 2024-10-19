@@ -6,6 +6,7 @@ namespace App\CustomClasses;
 use App\Constants\Constant;
 use App\Http\Traits\ProvidersHelperTrait;
 use App\Http\Traits\QuoteSettingTrait;
+use App\Models\ShippingRule;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -484,6 +485,52 @@ class CarrierProviders
             $ratesResponse[] = $rates;
         }
         return $ratesResponse;
+    }
+
+    /**
+     * To check hide methods rule on installed provider
+     * @param $rules
+     * @param $filters
+     * @param string $applyTo
+     * @return bool
+     */
+    public static function installedProviderFallInHideMethods($rules, $filters, string $applyTo = "cart"): bool
+    {
+        try {
+          
+            if (empty($rules) || empty($filters)) {
+                return false;
+            }
+
+            $hideMethodRules = collect($rules)->where('apply_to', $applyTo)->all();
+
+            foreach ($hideMethodRules as $hideMethodRule) {
+                $hideMethodRule = self::formatRuleDetail($hideMethodRule);
+
+                if (ShippingRule::fallInFilters($filters, $hideMethodRule)) {
+                    return true;
+                }
+
+            }
+
+            //No rule applied
+            return false;
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on applying hide method rule cart level ' . jsonEncode(getExceptionLogArr($exception)));
+            return false;
+        }
+    }
+
+
+    /**
+     * @param $item
+     * @return array
+     */
+    public static function formatRuleDetail($rule): array
+    {
+        $rule['filters'] = ShippingRule::getFilterSettings($rule['filter_settings']);
+        unset($rule['filter_settings']);
+        return $rule;
     }
 
 

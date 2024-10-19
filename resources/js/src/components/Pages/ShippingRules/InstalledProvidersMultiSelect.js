@@ -7,6 +7,7 @@ import {
 } from "@shopify/polaris";
 
 import { useState, useCallback, useMemo } from "react";
+import { useSelector } from "react-redux";
 
 export default function InstalledProvidersMultiSelect() {
     const { installedProviders } = useSelector((state) => state.app);
