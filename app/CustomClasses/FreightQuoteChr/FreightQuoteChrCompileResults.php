@@ -159,26 +159,21 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             }
 
             $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
-            $truckLoadServiceArr = $this->getTruckloadServiceArray($truckloadRatesResponse, $locId, $originAndItems);
-
-            if (!blank($serviceArr)) {
+            if (!empty($serviceArr)) {
                 $serviceArr = $this->applyRatingMethods($serviceArr, $locId, $productMarkup);
-            } else {
-                $serviceArr = [];
             }
 
-            if (!blank($truckLoadServiceArr)) {
+            $truckLoadServiceArr = $this->getTruckloadServiceArray($truckloadRatesResponse, $locId, $originAndItems);
+            if (!empty($truckLoadServiceArr)) {
                 $truckLoadServiceArr = $this->formatTruckloadServiceArr($truckLoadServiceArr, $locId);
                 $this->isTruckloadEnabled = true;
-            } else {
-                $truckLoadServiceArr = [];
             }
 
             $normalServicesArr = $serviceArr['normal'] ?? [];
             $truckloadServicesArr = $truckLoadServiceArr['truckload'] ?? [];
-            $combinedServicesArr = [];
 
-            if (!blank($truckLoadServiceArr)) {
+            $combinedServicesArr = [];
+            if (!empty($truckLoadServiceArr)) {
                 $combinedServicesArr['multi'] = array_merge($normalServicesArr, $truckloadServicesArr);
             } else {
                 $combinedServicesArr = $serviceArr;
@@ -189,6 +184,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
 
             $groups[$locId] = $serviceArr;
             $groups[$locId]['truckload'] = $truckLoadServiceArr;
+
         }
 
         if (empty($serviceArr) && empty($truckLoadServiceArr)) {
@@ -205,8 +201,11 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             $this->rates = array_merge($servicesArr, $tlServicesArr);
         }
 
-        $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl',
-            $this->isMultiShipment);
+        if (!empty($this->rates)) {
+            $this->rates = ProvidersHelperTrait::addProviderIndexInServices($providerId, $this->rates, 'ltl',
+                $this->isMultiShipment);
+        }
+
 
         return $this->rates;
     }
@@ -400,16 +399,16 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         return $accessorialsArray;
     }
 
+
     /**
-     * It takes a response from a 3PL API, and returns an array of services
-     *
-     * @param truckloadRatesResponse This is the response from the API call.
-     * @param locId The location ID of the origin
-     * @param originAndItems
+     * @param $truckloadRatesResponse
+     * @param $locId
+     * @param $originAndItems
+     * @return array
      */
     public function getTruckloadServiceArray($truckloadRatesResponse, $locId, $originAndItems)
     {
-        if (blank($truckloadRatesResponse)) {
+        if (empty($truckloadRatesResponse)) {
             return [];
         }
 
@@ -684,11 +683,11 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         return $this->addHandlingAmount3pl($serviceArr, $this->quoteSettings['handling_fee'] ?? 0, $locId);
     }
 
+
     /**
-     * It takes an array of shipment rates, and returns the cheapest rate for each service type
-     *
-     * @param locId The location ID
-     * @param shipmentRates
+     * @param $locId
+     * @param $shipmentRates
+     * @return void
      */
     public function setCheapestForMultiShipment($locId, $shipmentRates)
     {
@@ -706,13 +705,11 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         }
     }
 
+
     /**
-     * This function updates and modifies a minimum rate for a shipping service.
-     *
-     * @param minRate An array containing details of the minimum rate for a particular service.
-     * @param locId The locId parameter is a variable that represents the location ID.
-     *
-     * @return the updated min rate array.
+     * @param $minRate
+     * @param $locId
+     * @return mixed
      */
     public function getUpdatedMinRate($minRate, $locId)
     {
