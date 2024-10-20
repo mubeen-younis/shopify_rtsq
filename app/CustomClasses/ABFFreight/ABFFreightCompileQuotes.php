@@ -40,7 +40,7 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
         self::$provRequestArray = [];
 
         $installedProviderID = $settings['installed_provider_id'];
-        $installedProviderHideMethodRules = ShippingRule::getInstalledProvHideMethodRules($settings['installed_provider_id']);
+        $installedProviderHideMethodRules = ShippingRule::getInstalledProvHideMethodRules($installedProviderID);
         //Installed provider fall in hide method by cart rule
         if (CarrierProviders::installedProviderFallInHideMethods($installedProviderHideMethodRules, self::$shippingRulesFiltersDetail['cart'] ?? [])) {
             Log::info('ABF with installed provider ' . $installedProviderID . " fall in cart level filter");
