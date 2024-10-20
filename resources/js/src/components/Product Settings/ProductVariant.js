@@ -96,31 +96,34 @@ function VariantComponent({
 
                                 <BlockStack blockAlign="end" align="end">
                                     <Fragment>
-
-                                        <div style={{display: "flex", justifyContent: "flex-end", flexDirection:"column"}}>
-
-                                        <FormLayout.Group>
-                                            <Checkbox
-                                                label="Quote as a parcel shipment"
-                                                checked={
-                                                    +productSettings.quote_as_parcel ===
-                                                    1
-                                                }
-                                                onChange={(val) => {
-                                                    onChange(
-                                                        index,
-                                                        "quote_as_ltl",
-                                                        0
-                                                    );
-                                                    onChange(
-                                                        index,
-                                                        "quote_as_parcel",
-                                                        val ? 1 : 0
-                                                    );
-                                                }}
-                                            />
-                                        </FormLayout.Group>
-
+                                        <div
+                                            style={{
+                                                display: "flex",
+                                                justifyContent: "flex-end",
+                                                flexDirection: "column",
+                                            }}
+                                        >
+                                            <FormLayout.Group>
+                                                <Checkbox
+                                                    label="Quote as a parcel shipment"
+                                                    checked={
+                                                        +productSettings.quote_as_parcel ===
+                                                        1
+                                                    }
+                                                    onChange={(val) => {
+                                                        onChange(
+                                                            index,
+                                                            "quote_as_ltl",
+                                                            0
+                                                        );
+                                                        onChange(
+                                                            index,
+                                                            "quote_as_parcel",
+                                                            val ? 1 : 0
+                                                        );
+                                                    }}
+                                                />
+                                            </FormLayout.Group>
 
                                             <FormLayout.Group>
                                                 <Checkbox
@@ -359,7 +362,11 @@ function VariantComponent({
                                 options={[
                                     { label: "Select Dropship", value: null },
                                     ...dropships.map((ds) => ({
-                                        label: `${ds.nickname} - ${ds.address}, ${ds.city}, ${ds.zip_code}, ${ds.state}`,
+                                        label: `${ds.nickname} - ${
+                                            ds.address ? ds.address + ", " : ""
+                                        } ${ds.city}, ${ds.zip_code}, ${
+                                            ds.state
+                                        }`,
                                         value: Number(ds.id).toString(),
                                     })),
                                 ]}

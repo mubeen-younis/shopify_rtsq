@@ -10,6 +10,9 @@ class Endpoints
     protected static $wsQaEndpoint = 'ws001.eniture-qa.com/index.php';
     protected static $wsDevEndpoint = 'ws001.eniture-qa.com/index.php';
 
+    protected static $wsGoogleQAEndpoint = 'https://wsgcp.eniture-qa.com/addon/get_gcp_response.php?license=4f16cd88-21a6-11ef-9f47-c8ff28c8b722&platform=shopify&';
+    protected static $wsGoogleProductionEndpoint = 'https://wsgcp.eniture.com/addon/get_gcp_response.php?license=4f16cd88-21a6-11ef-9f47-c8ff28c8b722&platform=shopify&';
+
 
     /**
      * @return string
@@ -355,13 +358,21 @@ class Endpoints
 
     public static function distanceMatrixUrl()
     {
-        return 'https://maps.googleapis.com/maps/api/distancematrix/json?units=imperial&';
+        if (App::environment('local', 'staging')) {
+            return self::$wsGoogleQAEndpoint;
+        }
+        return self::$wsGoogleProductionEndpoint;
+
     }
 
 
     public static function locationFromZip()
     {
-        return 'https://maps.googleapis.com/maps/api/geocode/json';
+        if (App::environment('local', 'staging')) {
+            return self::$wsGoogleQAEndpoint;
+        }
+        return self::$wsGoogleProductionEndpoint;
+        // return 'https://maps.googleapis.com/maps/api/geocode/json';
     }
 
     public static function carrierServiceUrl()

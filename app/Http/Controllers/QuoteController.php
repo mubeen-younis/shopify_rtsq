@@ -397,13 +397,12 @@ class QuoteController extends Controller
                 $this->setLocDelData($locationInfo, $wareHouseDistanceInMiles);
             }
 
-            /* Custom Work DOne For Global Fitness Customer
-            If Warehouse distance is less then 50 miles
+            /* Custom Work Done For Global Fitness Customer
+            If Warehouse distance is less than 50 miles
             Appending Inside Delivery option and amount of inside delivery on checkout rates
-
             */
             if (in_array($this->shop,
-                ['dev-zeeshan-1.myshopify.com', 'gfiwebmaster.myshopify.com', 'qa-mahnoor-8.myshopify.com'])) {
+                ['dev-zeeshan-1.myshopify.com', 'gfiwebmaster.myshopify.com'])) {
                 if (!empty($wareHouseDistanceInMiles) && $wareHouseDistanceInMiles < 50) {
                     $this->locDelRates[] = shopifyServicesArray('Inside Delivery', 200, $this->currency, '');
                 }
