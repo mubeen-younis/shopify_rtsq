@@ -28,30 +28,30 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
     }
 
 
-    /**
-     * @param $settings
-     * @param $objectData
-     * @return array
-     */
-    public function getQuotesRequestArray($settings, $objectData): array
-    {
-        $this->setObjectDetails($objectData);
-        $originWithItems = $objectData['originWithItems'] ?? [];
-        foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is parcel then setting the request
-            if (!$itemDetails['is_shipment_parcel']) {
-                continue;
-            }
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
-        }
-        return self::$provRequestArray;
-    }
+//    /**
+//     * @param $settings
+//     * @param $objectData
+//     * @return array
+//     */
+//    public function getQuotesRequestArray($settings, $objectData): array
+//    {
+//        $this->setObjectDetails($objectData);
+//        $originWithItems = $objectData['originWithItems'] ?? [];
+//        foreach ($originWithItems as $locId => $itemDetails) {
+//            // Checking if shipment is parcel then setting the request
+//            if (!$itemDetails['is_shipment_parcel']) {
+//                continue;
+//            }
+//            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
+//        }
+//        return self::$provRequestArray;
+//    }
 
     /**
      * @param $params
      * @return array
      */
-    public static function getRequest($settings, $items, $locId): array
+    public  function getRequest($settings, $items, $locId): array
     {
 
         $itemsArr = $items['items'] ?? [];
@@ -233,7 +233,7 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
                 self::$insuredItems['insured_price'][] = 0;
             }
         }
-        
+
         return $lineItems;
 
     }

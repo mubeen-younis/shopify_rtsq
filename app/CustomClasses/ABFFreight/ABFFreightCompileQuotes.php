@@ -38,8 +38,8 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
 
         $originWithItems = $objectData['originWithItems'] ?? [];
         self::$provRequestArray = [];
-        $installedProviderID = $settings['installed_provider_id'];
 
+        $installedProviderID = $settings['installed_provider_id'];
         $installedProviderHideMethodRules = ShippingRule::getInstalledProvHideMethodRules($settings['installed_provider_id']);
         //Installed provider fall in hide method by cart rule
         if (CarrierProviders::installedProviderFallInHideMethods($installedProviderHideMethodRules, self::$shippingRulesFiltersDetail['cart'] ?? [])) {
@@ -55,7 +55,7 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
                 Log::info('ABF with installed provider ' . $installedProviderID . " fall in shipment level filter");
                 continue;
             }
-            
+
             // Checking if shipment is ltl or fall in weight threshold then setting the request
             if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails, self::$weightThresholdSettings['weight_threshold_limit'] ?? null)) {
                 continue;

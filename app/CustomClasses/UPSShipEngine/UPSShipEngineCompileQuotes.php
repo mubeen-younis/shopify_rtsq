@@ -28,33 +28,33 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
     }
 
 
-    /**
-     * @param $settings
-     * @param $objectData
-     * @return array
-     */
-    public function getQuotesRequestArray($settings, $objectData)
-    {
-        $this->setObjectDetails($objectData);
-        $originWithItems = $objectData['originWithItems'] ?? [];
-
-        foreach ($originWithItems as $locId => $itemDetails) {
-            if (!$itemDetails['is_shipment_parcel']) {
-                continue;
-            }
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
-        }
-
-
-        return self::$provRequestArray;
-    }
+//    /**
+//     * @param $settings
+//     * @param $objectData
+//     * @return array
+//     */
+//    public function getQuotesRequestArray($settings, $objectData): array
+//    {
+//        $this->setObjectDetails($objectData);
+//        $originWithItems = $objectData['originWithItems'] ?? [];
+//
+//        foreach ($originWithItems as $locId => $itemDetails) {
+//            if (!$itemDetails['is_shipment_parcel']) {
+//                continue;
+//            }
+//            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
+//        }
+//
+//
+//        return self::$provRequestArray;
+//    }
 
     /**
      * Returns request of UPS via Shipengine
      * @param $params
      * @return array
      */
-    public static function getRequest($settings, $items, $locId)
+    public function getRequest($settings, $items, $locId)
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
@@ -63,7 +63,7 @@ class UPSShipEngineCompileQuotes extends SmallCompileQuotes
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::$connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'],
             true) : [];
-        $endPoint = self::$protocol.Endpoints::getUpsSmallViaShipEngineEndpoint();
+        $endPoint = self::$protocol . Endpoints::getUpsSmallViaShipEngineEndpoint();
         $requestData = array(
             // -------------Carrier type and Status------------- //
 

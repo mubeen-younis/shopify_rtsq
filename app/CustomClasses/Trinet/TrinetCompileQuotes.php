@@ -23,25 +23,25 @@ class TrinetCompileQuotes extends SmallCompileQuotes
 
     }
 
-    public function getQuotesRequestArray($settings, $objectData)
-    {
-        $this->setObjectDetails($objectData);
-        $originWithItems = $objectData['originWithItems'] ?? [];
-        foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is ltl or fall in weight threshold then setting the request
-            if (!$itemDetails['is_shipment_parcel']) {
-                continue;
-            }
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
-        }
-        return self::$provRequestArray;
-    }
+//    public function getQuotesRequestArray($settings, $objectData): array
+//    {
+//        $this->setObjectDetails($objectData);
+//        $originWithItems = $objectData['originWithItems'] ?? [];
+//        foreach ($originWithItems as $locId => $itemDetails) {
+//            // Checking if shipment is ltl or fall in weight threshold then setting the request
+//            if (!$itemDetails['is_shipment_parcel']) {
+//                continue;
+//            }
+//            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
+//        }
+//        return self::$provRequestArray;
+//    }
 
     /**
      * @param $params
      * @return array
      */
-    public static function getRequest($settings, $items, $locId)
+    public function getRequest($settings, $items, $locId)
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];

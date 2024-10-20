@@ -31,36 +31,36 @@ class TrinetGQLCompileQuotes extends SmallCompileQuotes
 
     }
 
-    /**
-     * If the shipment is not parcel, then continue, otherwise set the request array.
-     *
-     * @param settings array of settings for the carrier
-     * @param objectData
-     *
-     * @return The return value is an array of arrays.
-     */
-    public function getQuotesRequestArray($settings, $objectData)
-    {
-        $this->setObjectDetails($objectData);
-        $originWithItems = $objectData['originWithItems'] ?? [];
-        foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is ltl or fall in weight threshold then setting the request
-            if (!$itemDetails['is_shipment_parcel']) {
-                continue;
-            }
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
-        }
-        return self::$provRequestArray;
-    }
+//    /**
+//     * If the shipment is not parcel, then continue, otherwise set the request array.
+//     *
+//     * @param settings array of settings for the carrier
+//     * @param objectData
+//     *
+//     * @return The return value is an array of arrays.
+//     */
+//    public function getQuotesRequestArray($settings, $objectData): array
+//    {
+//        $this->setObjectDetails($objectData);
+//        $originWithItems = $objectData['originWithItems'] ?? [];
+//        foreach ($originWithItems as $locId => $itemDetails) {
+//            // Checking if shipment is ltl or fall in weight threshold then setting the request
+//            if (!$itemDetails['is_shipment_parcel']) {
+//                continue;
+//            }
+//            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
+//        }
+//        return self::$provRequestArray;
+//    }
+
 
     /**
-     * It takes the data from the form, and sends it to the API
-     *
-     * @param settings The settings for the carrier.
-     * @param items This is the array of items that are being shipped.
-     * @param locId The location ID of the store.
+     * @param $settings
+     * @param $items
+     * @param $locId
+     * @return array
      */
-    public static function getRequest($settings, $items, $locId)
+    public function getRequest($settings, $items, $locId)
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];

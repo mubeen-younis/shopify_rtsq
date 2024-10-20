@@ -6,6 +6,8 @@ use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\SmallCompileQuotes;
 use App\Http\Traits\ProvidersHelperTrait;
+use App\Models\ShippingRule;
+use Illuminate\Support\Facades\Log;
 
 class UspsCompileQuotes extends SmallCompileQuotes
 {
@@ -97,11 +99,27 @@ class UspsCompileQuotes extends SmallCompileQuotes
 
     }
 
-    public function getQuotesRequestArray($settings, $objectData)
+    public function getQuotesRequestArray($settings, $objectData): array
     {
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
+
+        $installedProviderID = $settings['installed_provider_id'];
+        $installedProviderNickName = $settings['nickname'] ?? "";
+        $installedProviderHideMethodRules = ShippingRule::getInstalledProvHideMethodRules($settings['installed_provider_id']);
+        //Installed provider fall in hide method by cart rule
+        if (CarrierProviders::installedProviderFallInHideMethods($installedProviderHideMethodRules, self::$shippingRulesFiltersDetail['cart'] ?? [])) {
+            Log::info($installedProviderNickName . ' with installed provider ' . $installedProviderID . " fall in cart level filter");
+            return [];
+        }
+
         foreach ($originWithItems as $locId => $itemDetails) {
+            //Checking if shipment level rule applied, then moving to next shipment
+            if (CarrierProviders::installedProviderFallInHideMethods($installedProviderHideMethodRules, self::$shippingRulesFiltersDetail['shipment'][$locId] ?? [], 'shipment')) {
+                Log::info($installedProviderNickName . ' with installed provider ' . $installedProviderID . " fall in shipment level filter");
+                continue;
+            }
+
             $isItemMultiPacked = collect($itemDetails['items'])->filter(function ($item) {
                 return data_get($item, 'item_ship_as') == 2;
 
@@ -115,7 +133,7 @@ class UspsCompileQuotes extends SmallCompileQuotes
                 continue;
             }
 
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
+            self::$provRequestArray[$locId] = $this->getRequest($settings, $itemDetails, $locId);
         }
 
         return self::$provRequestArray;
@@ -134,7 +152,7 @@ class UspsCompileQuotes extends SmallCompileQuotes
      * @param $params
      * @return array
      */
-    public static function getRequest($settings, $items, $locId)
+    public function getRequest($settings, $items, $locId)
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
