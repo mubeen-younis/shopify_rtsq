@@ -42,6 +42,8 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
     public $cheapestTLRatesFromShipment;
     public $isTruckloadEnabled;
 
+    public $appointmentDeliveryAsOption;
+
     /**
      * This function is a constructor that sets the class variables.
      */
@@ -58,6 +60,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         $this->cheapestRateFromShipment = [];
         $this->cheapestTLRatesFromShipment = [];
         $this->isTruckloadEnabled = false;
+        $this->appointmentDeliveryAsOption = false;
     }
 
     /**
@@ -103,12 +106,12 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         $this->enabledCarriers = $this->getEnabledCarriers($providerId);
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
-        $this->isAlwaysLfg = ($this->quoteSettings['always_quote_lift_gate_delivery']) ?
-            true : false;
-        $this->isLfgResidential = ($this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
+        $this->isAlwaysLfg = (bool)$this->quoteSettings['always_quote_lift_gate_delivery'];
+        $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
 
         // Checking if liftgate as an option is enabled
-        $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery']) ? true : false;
+        $this->lfgAsOptionEnable = isset($this->quoteSettings['offer_lift_gate_delivery']) && $this->quoteSettings['offer_lift_gate_delivery'];
+        $this->appointmentDeliveryAsOption = isset($this->quoteSettings['appointment_delivery_as_option']) && $this->quoteSettings['appointment_delivery_as_option'];
 
         // Checking count of responses
         if (count($originsRatesresponse) > 1) {
@@ -192,7 +195,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             return [];
         }
 
-        // Checking if responses and groups are greater then 1 then treating as multi shipment
+        // Checking if responses and groups are greater than 1 then treating as multi shipment
         if ($this->isMultiShipment && count($groups) > 1) {
             $this->rates = $this->sumServiceRatesForMultiSHip($groups);
         } else {
@@ -269,53 +272,51 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             $this->priceDetails = [];
             $responsePrice = $ratesResponse->totalNetCharge ?? 0;
             $serviceLevel = $ratesResponse->serviceType ?? "Standard";
+
             $this->priceDetails['total_price'] = $responsePrice;
 
+            $this->priceDetails['liftgate'] = 0;
             if ($this->lfgAsOptionEnable) {
-                $this->getLiftgatePrice($ratesResponse->surcharges);
-            } else {
-                // If there is no liftgate option enabled then actual price is without liftgate price
-                $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'];
+                $this->priceDetails['liftgate'] = $this->getLiftgatePrice($ratesResponse->surcharges);
             }
+
+            $this->priceDetails['appointmentDeliveryCharge'] = 0;
+            if ($this->appointmentDeliveryAsOption) {
+                $this->priceDetails['appointmentDeliveryCharge'] = $this->getAppointmentNotificationPrice($ratesResponse->surcharges);
+            }
+
+//            else {
+//                // If there is no liftgate option enabled then actual price is without liftgate price
+//                $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'];
+//            }
+
+            $this->priceDetails['total_price_without_accessorials'] = $this->priceDetails['total_price'] - $this->priceDetails['liftgate'] - $this->priceDetails['appointmentDeliveryCharge'];
+            $this->priceDetails['total_price_with_lfg'] = $this->priceDetails['total_price_without_accessorials'] + $this->priceDetails['liftgate'];
 
             $transit = $this->getDeliveryEstimates($ratesResponse);
             $label = $ratesResponse->serviceDesc ?? 'Freight ';
-            $serviceArr['normal'] = $this->getServiceArray3pl($label, $transit,
-                $this->priceDetails['total_price_without_liftgate'], $serviceLevel, $this->currency);
-            $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
 
-            $serviceArr['normal']['service_name'] = $this->isAutoResidential ?
-                $serviceArr['normal']['service_name'] . $suffix : $serviceArr['normal']['service_name'];
-            $serviceArr['normal']['description'] = $this->isAutoResidential ? ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
-            $serviceArr['normal']['residentialFee'] = $ratesResponse->surcharges->residentialFee ?? 0;
-            $serviceArr['normal']['liftgateFee'] = $ratesResponse->surcharges->liftgateFee ?? 0;
+            $serviceArr['normal'] = $this->getNormalRates($label, $transit, $serviceLevel, $ratesResponse, $originAndItems, $locId);
 
-            $serviceArr['normal']['accessorials'] = $this->getAccessorials();
-            $serviceArr['normal']['scac'] = strtolower($ratesResponse->serviceType);
-            $serviceArr['normal'] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($serviceArr['normal'],
-                $ratesResponse->quoteId ?? "");
-            $serviceArr['normal']['transit'] = $this->isAutoResidential ? $transit . $suffix : $transit;
+            if ($this->appointmentDeliveryAsOption && $this->priceDetails['appointmentDeliveryCharge'] > 0) {
+                // Adding this if in case always lfg is enabled or the liftgate to be added in case of address residential
+                $insidePrice = $this->priceDetails['total_price_without_accessorials'];
+                if (!$this->lfgAsOptionEnable) {
+                    $insidePrice = $this->isAlwaysLfg ? $this->priceDetails['total_price_with_lfg'] : ($this->isLfgResidential ? $this->priceDetails['total_price_with_lfg'] : $this->priceDetails['total_price_without_accessorials']);
+                }
 
-            // For Order Widget
-            $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
-            $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['normal'];
-            $serviceArr['normal']['order_widget_details'] = $normOrdWidDet['order_widget_details'];
+                //-----------------//
+                $serviceArr['appointmentDel'] = $this->getAppointmentDeliveryAsOption($insidePrice, $label, $transit, $serviceLevel, $ratesResponse, $originAndItems, $locId);
+            }
 
-            if ($this->lfgAsOptionEnable) {
-                $serviceArr['liftgate'] = $this->getServiceArray3pl($label, $transit,
-                    $this->priceDetails['total_price'], $serviceLevel, $this->currency);
-                $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'] . ' (R|L)' : $serviceArr['liftgate']['service_name'] . ' (L)';
-                $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
-                $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
-                $serviceArr['liftgate']['scac'] = strtolower($ratesResponse->serviceType);
-                $serviceArr['liftgate'] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($serviceArr['liftgate'],
-                    $ratesResponse->quoteId ?? "");
-                $serviceArr['liftgate']['transit'] = $this->isAutoResidential ? $transit . ' (R|L)' : $transit . ' (L)';
+            //For liftgate as an option and for the combination of liftgate as an option and appointment delivery as option
+            if ($this->lfgAsOptionEnable && $this->priceDetails['liftgate'] > 0) {
+                $serviceArr['liftgate'] = $this->getLiftgateAsOption($label, $transit, $serviceLevel, $ratesResponse, $originAndItems, $locId);
 
-                // For Order Widget
-                $lfgOrdWidDet['order_widget_details'][$locId] = $originAndItems;
-                $lfgOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['liftgate'];
-                $serviceArr['liftgate']['order_widget_details'] = $lfgOrdWidDet['order_widget_details'];
+                if ($this->appointmentDeliveryAsOption && !empty($this->priceDetails['appointmentDeliveryCharge'])) {
+                    $serviceArr['appointmentDelWithLfg'] = $this->getAppointmentDeliveryAndLfgAsOption($label, $transit, $serviceLevel, $ratesResponse, $originAndItems, $locId);
+                }
+
             }
 
             $servicesWithLevel[$serviceLevel][] = $serviceArr;
@@ -340,20 +341,31 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         return false;
     }
 
+
     /**
-     * It takes an array of values and checks if one of the keys is 'liftgateFee'. If it is, it adds
-     * the value of that key to the 'liftgate' key of another array
-     *
-     * @param surchargeDetail
+     * @param $surchargeDetail
+     * @return int
      */
     public function getLiftgatePrice($surchargeDetail)
     {
         foreach ($surchargeDetail as $accessorType => $accessorValue) {
             if ($accessorType == 'liftgateFee') {
-                $this->priceDetails['liftgate'] = $accessorValue;
-                $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $this->priceDetails['liftgate'];
+                return $accessorValue;
+//                $this->priceDetails['liftgate'] = $accessorValue;
+//                $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $this->priceDetails['liftgate'];
             }
         }
+        return 0;
+    }
+
+    public function getAppointmentNotificationPrice($surchargeDetail)
+    {
+        foreach ($surchargeDetail as $accessorType => $accessorValue) {
+            if ($accessorType == 'appointment') { //TODO:Need to check
+                return $accessorValue;
+            }
+        }
+        return 0;
     }
 
     /**
@@ -422,7 +434,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             $serviceArr['truckload']['description'] = '';
             $serviceArr['truckload']['accessorials'] = [];
             $serviceArr['truckload']['scac'] = strtolower($ratesResponse->serviceType);
-            $serviceArr['truckload']['quote_id'] = $ratesResponse->quoteId;
+            $serviceArr['truckload']['quote_id'] = $ratesResponse->quoteId ?? "";
             $serviceArr['truckload']['transit'] = $transit;
             $serviceArr['truckload']['residentialFee'] = 0;
             $serviceArr['truckload']['liftgateFee'] = 0;
@@ -888,6 +900,165 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
     public function getServiceLevelString($serviceLevel)
     {
         return Str::contains($serviceLevel, 'Guaranteed') ? 'Guaranteed' : ucfirst($serviceLevel);
+    }
+
+    /**
+     * @param string $label
+     * @param string $transit
+     * @param string $serviceLevel
+     * @param $ratesResponse
+     * @param $originAndItems
+     * @param $locId
+     * @return array
+     */
+    public function getNormalRates(string $label, string $transit, string $serviceLevel, $ratesResponse, $originAndItems, $locId): array
+    {
+        $serviceArr['normal'] = $this->getServiceArray3pl($label, $transit,
+            $this->priceDetails['total_price_without_accessorials'], $serviceLevel, $this->currency);
+
+        $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
+
+        $serviceArr['normal']['service_name'] = $this->isAutoResidential ?
+            $serviceArr['normal']['service_name'] . $suffix : $serviceArr['normal']['service_name'];
+        $serviceArr['normal']['description'] = $this->isAutoResidential ? ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
+        $serviceArr['normal']['residentialFee'] = $ratesResponse->surcharges->residentialFee ?? 0;
+        $serviceArr['normal']['liftgateFee'] = $ratesResponse->surcharges->liftgateFee ?? 0;
+
+        $serviceArr['normal']['accessorials'] = $this->getAccessorials();
+        $serviceArr['normal']['scac'] = strtolower($ratesResponse->serviceType);
+        $serviceArr['normal'] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($serviceArr['normal'],
+            $ratesResponse->quoteId ?? "");
+        $serviceArr['normal']['transit'] = $this->isAutoResidential ? $transit . $suffix : $transit;
+
+        // For Order Widget
+        $serviceArr['normal']['order_widget_details'] = $this->additionalOptionsCheckoutWithOrd($serviceArr['normal'], $locId, $originAndItems);
+//        // For Order Widget
+//        $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
+//        $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['normal'];
+//        $serviceArr['normal']['order_widget_details'] = $normOrdWidDet['order_widget_details'];
+
+        return $serviceArr['normal'];
+    }
+
+    /**
+     * @param string $label
+     * @param string $transit
+     * @param string $serviceLevel
+     * @param array $serviceArr
+     * @param $ratesResponse
+     * @param $originAndItems
+     * @param $locId
+     * @return array
+     */
+    public function getLiftgateAsOption(string $label, string $transit, string $serviceLevel, $ratesResponse, $originAndItems, $locId): array
+    {
+        $serviceArr['liftgate'] = $this->getServiceArray3pl($label, $transit,
+            $this->priceDetails['total_price_without_accessorials'] + $this->priceDetails['liftgate'], $serviceLevel, $this->currency);
+
+        $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'] . ' (R|L)' : $serviceArr['liftgate']['service_name'] . ' (L)';
+        $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
+        $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
+        $serviceArr['liftgate']['scac'] = strtolower($ratesResponse->serviceType);
+        $serviceArr['liftgate'] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($serviceArr['liftgate'],
+            $ratesResponse->quoteId ?? "");
+        $serviceArr['liftgate']['transit'] = $this->isAutoResidential ? $transit . ' (R|L)' : $transit . ' (L)';
+
+
+        // For Order Widget
+        $serviceArr['liftgate']['order_widget_details'] = $this->additionalOptionsCheckoutWithOrd($serviceArr['liftgate'], $locId, $originAndItems);
+//        $lfgOrdWidDet['order_widget_details'][$locId] = $originAndItems;
+//        $lfgOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['liftgate'];
+//        $serviceArr['liftgate']['order_widget_details'] = $lfgOrdWidDet['order_widget_details'];
+
+        return $serviceArr['liftgate'];
+
+    }
+
+    /**
+     * @param $price
+     * @param $serviceType
+     * @param $locId
+     * @param $originAndItems
+     * @return array
+     */
+    public function getAppointmentDeliveryAsOption($appointmentDeliveryPrice, string $label, string $transit, string $serviceLevel, $ratesResponse, $originAndItems, $locId)
+    {
+        $serviceArr['appointmentDel'] = $this->getServiceArray($label, $transit, $appointmentDeliveryPrice + $this->priceDetails['appointmentDeliveryCharge'], 1, 'AD', $this->currency);
+
+        if ($this->isLfgResidential) {
+            $suffix = ' (R|L|N)';
+            $description = ' with residential,lift gate and appointment delivery';
+        } else {
+            $suffix = $this->isAutoResidential ? ' (R|N)' : ' (N)';
+            $description = $this->isAutoResidential ? ' with residential and appointment delivery' : ' with appointment delivery';
+        }
+
+        if ($serviceArr['appointmentDel']['service_name'] != Constant::FREE_SHIPPING) {
+            $serviceArr['appointmentDel']['service_name'] = $serviceArr['appointmentDel']['service_name'] . $suffix;
+        }
+
+        $serviceArr['appointmentDel']['description'] = $description;
+        $serviceArr['appointmentDel']['accessorials'] = $this->isResidential ? ['R', 'N'] : ['N'];
+        // Adding this if in case always lfg is enabled or the liftgate to be added in case of address residential
+        if ($this->isAlwaysLfg || $this->isLfgResidential) {
+            $serviceArr['appointmentDel']['accessorials'][] = 'N';
+        }
+
+        $serviceArr['appointmentDel']['scac'] = $serviceLevel;
+        $serviceArr['appointmentDel']['suffix'] = $suffix;
+        $serviceArr['appointmentDel']['transit'] = $this->isAutoResidential ? $transit . ' (R|N)' : $transit . ' (N)';
+        $serviceArr['appointmentDel'] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($serviceArr['appointmentDel'],
+            $ratesResponse->quoteId ?? "");
+
+        // For Order Widget
+        $serviceArr['appointmentDel']['order_widget_details'] = $this->additionalOptionsCheckoutWithOrd($serviceArr['appointmentDel'], $locId, $originAndItems);
+
+        return $serviceArr['appointmentDel'];
+    }
+
+    /**
+     * @param $price
+     * @param $serviceType
+     * @param $locId
+     * @param $originAndItems
+     * @return array
+     */
+    public function getAppointmentDeliveryAndLfgAsOption(string $label, string $transit, string $serviceLevel, $ratesResponse, $originAndItems, $locId): array
+    {
+        $price = $this->priceDetails['total_price_with_lfg'] + $this->priceDetails['appointmentDeliveryCharge'];
+        $serviceArr['appointmentDelWithLfg'] = $this->getServiceArray($label, $transit, $price, 1, 'LN', $this->currency);
+        $serviceArr['appointmentDelWithLfg']['total_price'] = $this->addHandlingFee($serviceArr['appointmentDelWithLfg']['total_price'], $this->quoteSettings['handling_fee']);
+        $suffix = $this->isAutoResidential ? ' (R|L|N)' : ' (L|N)';
+        if ($serviceArr['appointmentDelWithLfg']['service_name'] != Constant::FREE_SHIPPING) {
+            $serviceArr['appointmentDelWithLfg']['service_name'] = $serviceArr['appointmentDelWithLfg']['service_name'] . $suffix;
+        }
+        $serviceArr['appointmentDelWithLfg']['description'] = $this->isAutoResidential ? ' with residential,liftgate and inside delivery' : ' with liftgate and inside delivery';
+        $serviceArr['appointmentDelWithLfg']['accessorials'] = $this->isResidential ? ['R', 'L', 'N'] : ['L', 'N'];
+        $serviceArr['appointmentDelWithLfg']['scac'] = $serviceLevel;
+        $serviceArr['appointmentDelWithLfg']['suffix'] = $suffix;
+        $serviceArr['appointmentDelWithLfg']['transit'] = $this->isAutoResidential ? $transit . ' (R|L|N)' : $transit . ' (L|N)';
+        $serviceArr['appointmentDelWithLfg'] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($serviceArr['appointmentDelWithLfg'],
+            $ratesResponse->quoteId ?? "");
+
+        // For Order Widget
+        $serviceArr['appointmentDelWithLfg']['order_widget_details'] = $this->additionalOptionsCheckoutWithOrd($serviceArr['appointmentDelWithLfg'], $locId, $originAndItems);
+
+        return $serviceArr['appointmentDelWithLfg'];
+    }
+
+    /**
+     * @param $serviceArr
+     * @param $locId
+     * @param $originAndItems
+     * @return mixed
+     */
+    public function additionalOptionsCheckoutWithOrd($serviceArr, $locId, $originAndItems)
+    {
+        // For Order Widget
+        $ordWid['order_widget_details'][$locId] = $originAndItems;
+        $ordWid['order_widget_details'][$locId]['service'] = $serviceArr;
+        return $ordWid['order_widget_details'];
+
     }
 
 }
