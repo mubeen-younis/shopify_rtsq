@@ -159,7 +159,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             }
 
             $serviceArr = $this->getRatesServiceArray($ratesResponse, $locId, $originAndItems);
-            $trcukloadServiceArr = $this->getTruckloadServiceArray($truckloadRatesResponse, $locId, $originAndItems);
+            $truckLoadServiceArr = $this->getTruckloadServiceArray($truckloadRatesResponse, $locId, $originAndItems);
 
             if (!blank($serviceArr)) {
                 $serviceArr = $this->applyRatingMethods($serviceArr, $locId, $productMarkup);
@@ -167,18 +167,18 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
                 $serviceArr = [];
             }
 
-            if (!blank($trcukloadServiceArr)) {
-                $trcukloadServiceArr = $this->formatTruckloadServiceArr($trcukloadServiceArr, $locId);
+            if (!blank($truckLoadServiceArr)) {
+                $truckLoadServiceArr = $this->formatTruckloadServiceArr($truckLoadServiceArr, $locId);
                 $this->isTruckloadEnabled = true;
             } else {
-                $trcukloadServiceArr = [];
+                $truckLoadServiceArr = [];
             }
 
             $normalServicesArr = $serviceArr['normal'] ?? [];
-            $truckloadServicesArr = $trcukloadServiceArr['truckload'] ?? [];
+            $truckloadServicesArr = $truckLoadServiceArr['truckload'] ?? [];
             $combinedServicesArr = [];
 
-            if (!blank($trcukloadServiceArr)) {
+            if (!blank($truckLoadServiceArr)) {
                 $combinedServicesArr['multi'] = array_merge($normalServicesArr, $truckloadServicesArr);
             } else {
                 $combinedServicesArr = $serviceArr;
@@ -188,10 +188,10 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             $this->setCheapestForMultiShipment($locId, $combinedServicesArr);
 
             $groups[$locId] = $serviceArr;
-            $groups[$locId]['truckload'] = $trcukloadServiceArr;
+            $groups[$locId]['truckload'] = $truckLoadServiceArr;
         }
 
-        if (blank($serviceArr) && blank($trcukloadServiceArr)) {
+        if (empty($serviceArr) && empty($truckLoadServiceArr)) {
             return [];
         }
 
@@ -200,7 +200,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             $this->rates = $this->sumServiceRatesForMultiSHip($groups);
         } else {
             $servicesArr = $this->singleShipmentRates($serviceArr);
-            $tlServicesArr = $this->singleShipmentRates($trcukloadServiceArr);
+            $tlServicesArr = $this->singleShipmentRates($truckLoadServiceArr);
 
             $this->rates = array_merge($servicesArr, $tlServicesArr);
         }
@@ -770,11 +770,13 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
 
         $tlMultiArr = array_column($this->cheapestRateFromShipment, 'multi') ?? [];
         $normalMultiArr = array_column($this->cheapestRateFromShipment, 'normal') ?? [];
+
         if (!blank($tlMultiArr) && !blank($normalMultiArr)) {
             $multiArr = array_merge($tlMultiArr, $normalMultiArr);
         }
 
         $normalSum = collect($multiArr)->sum('total_price');
+
         $multiOrderWidgetDet = call_user_func_array('array_merge', array_column($multiArr, 'order_widget_details'));
         $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
 
