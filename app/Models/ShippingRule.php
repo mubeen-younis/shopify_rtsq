@@ -299,7 +299,6 @@ class ShippingRule extends Model
                 foreach (self::$shippingRulesFilterDetail['shipment'] as $locID => $shipmentDetail) {
                     if (self::fallInFilters($shipmentDetail, $rule)) {
                         self::$shippingRulesByType['hide_method_by_shipment'][$locID] = true;
-                        return false;
                     }
                 }
             }
