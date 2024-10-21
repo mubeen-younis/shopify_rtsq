@@ -144,8 +144,7 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
         if (isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit'])) {
             $requestData['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
         }
-
-        dd(333, $requestData);
+        
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
 
