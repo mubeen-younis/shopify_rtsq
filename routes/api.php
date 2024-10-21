@@ -222,7 +222,6 @@ Route::group(['prefix' => 'fdo', 'middleware' => \App\Http\Middleware\FdoVerific
         [\App\Http\Controllers\Fdo\ProductsController::class, 'getProductDetail']);
     Route::get('/order/{order_id}.json', [\App\Http\Controllers\Fdo\OrderDetailController::class, 'getOrderDetail']);
 
-    Route::delete('shipping-rule/provider', [ShippingRulesController::class, 'removeInstalledProviderFromShippingRule']);
 
 
 });

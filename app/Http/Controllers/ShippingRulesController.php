@@ -104,32 +104,6 @@ class ShippingRulesController extends Controller
     }
 
 
-    public function removeInstalledProviderFromShippingRule(Request $request)
-{
-    $validated = $request->validate([
-        'shipping_rule_id' => 'required|integer|exists:shipping_rules,id',
-        'installed_provider_id' => 'required|integer|exists:shipping_rule_by_installed_provider,installed_provider_id',
-    ]);
-
-    // Attempt to delete the specific installed_provider_id
-    $deleted = DB::table('shipping_rule_by_installed_provider')
-        ->where('shipping_rule_id', $validated['shipping_rule_id'])
-        ->where('installed_provider_id', $validated['installed_provider_id'])
-        ->delete();
-
-    if ($deleted) {
-        return response()->json([
-            'success' => true,
-            'message' => 'Provider removed successfully',
-        ]);
-    }
-
-    return response()->json([
-        'success' => false,
-        'message' => 'Provider could not be removed',
-    ], 400);
-}
-
 
 
 }
