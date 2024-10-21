@@ -41,8 +41,10 @@ const ShippingRules = () => {
 
     useEffect(() => {
         if (!shippingRules) {
-            dispatch(getShippingRules(shopOrigin));
+           dispatch(getShippingRules(shopOrigin));
+        //    console.log(shippingRuleState , 'rules state')
         }
+        // console.log(shippingRuleState , 'rules state out')
     }, [shippingRules, dispatch, shopOrigin]);
 
     const editShippingRule = useCallback(

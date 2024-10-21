@@ -14,11 +14,14 @@ import LargeCartSettings from "./LargeCartSetting";
 import InstalledProvidersMultiSelect from "./InstalledProvidersMultiSelect";
 
 const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
+    console.log(shippingRuleState,'from add shiping rule')
     const { modal, alertMessageType, shopOrigin } = useSelector(
         (state) => state.app
     );
 
     const [errors, setErrors] = useState({});
+    const [selectedProviders, setSelectedProviders] = useState([]);
+
 
     const [ruleTypes] = useState([
         {
@@ -242,11 +245,34 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
         );
     };
 
+    // const addShippingRule = useCallback(() => {
+    //     if (validateFields()) {
+    //         dispatch(addShippingRules(shippingRuleState, shopOrigin));
+    //     }
+    // }, [shippingRuleState, dispatch, shopOrigin, validateFields]);
+
+    // ----------------------------------------------------------
+
     const addShippingRule = useCallback(() => {
         if (validateFields()) {
-            dispatch(addShippingRules(shippingRuleState, shopOrigin));
+
+            const data = {
+                ...shippingRuleState,
+                selectedProviders,
+
+            };
+
+            console.log("Selected providers and rule types in parent component in addShippingRule", data);
+
+            dispatch(addShippingRules(data, shopOrigin));
         }
-    }, [shippingRuleState, dispatch, shopOrigin, validateFields]);
+    }, [shippingRuleState, selectedProviders, ruleTypes, dispatch, shopOrigin]);
+
+    const handleProviderSelectionChange = (selectedProviders) => {
+        console.log("Selected providers in parent component in handleProviderSelectionChange", selectedProviders)
+        setSelectedProviders(selectedProviders);
+    };
+    // --------------------------------------------------------------
 
     return (
         <>
@@ -294,6 +320,7 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                                         handleShippingRuleStateChange={
                                             handleShippingRuleStateChange
                                         }
+                                        onSelectionChange={handleProviderSelectionChange}
                                         shippingRuleState={shippingRuleState}
                                     />
                                 )}

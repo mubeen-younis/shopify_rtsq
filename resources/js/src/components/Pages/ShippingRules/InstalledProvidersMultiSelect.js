@@ -6,21 +6,21 @@ import {
     FormLayout,
 } from "@shopify/polaris";
 
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
-export default function InstalledProvidersMultiSelect() {
+export default function InstalledProvidersMultiSelect({ onSelectionChange, shippingRuleState }) {
+
     const { installedProviders } = useSelector((state) => state.app);
-    console.log("installedProviders", installedProviders);
+
     // Define options with value-label pairs
     const deselectedOptions = useMemo(
-        () => [
-            { value: "1", label: "Rustic" },
-            { value: "2", label: "Antique" },
-            { value: "3", label: "Vinyl" },
-            { value: "4", label: "Vintage" },
-            { value: "5", label: "Refurbished" },
-        ],
-        []
+        () =>
+            installedProviders.map((provider) => ({
+                value: provider.id.toString(),
+                label: provider.name,
+            })),
+        [installedProviders]
     );
 
     // Create a map to quickly look up labels by value
@@ -33,26 +33,34 @@ export default function InstalledProvidersMultiSelect() {
     );
 
     const [selectedOptions, setSelectedOptions] = useState([]);
+
+    useEffect(() => {
+        if (shippingRuleState.installed_providers) {
+            const formatted = shippingRuleState.installed_providers.map(provider => provider.installed_provider_id.toString());
+            setSelectedOptions(formatted);
+        }
+    }, [shippingRuleState]);
+
     const [options, setOptions] = useState(deselectedOptions);
 
-    const updateSelection = useCallback(
-        (selected) => {
-            const updatedSelection = selectedOptions.includes(selected)
-                ? selectedOptions.filter((option) => option !== selected)
-                : [...selectedOptions, selected];
-            setSelectedOptions(updatedSelection);
-            console.log("updatedSelection", updatedSelection);
-        },
-        [selectedOptions]
-    );
+    const updateSelection = (selected) => {
+        const updatedSelection = selectedOptions.includes(selected)
+            ? selectedOptions.filter((option) => option !== selected)
+            : [...selectedOptions, selected];
+
+        setSelectedOptions(updatedSelection);
+
+        onSelectionChange(updatedSelection);
+    };
 
     const removeTag = useCallback(
         (tag) => () => {
-            setSelectedOptions((prev) =>
-                prev.filter((option) => option !== tag)
-            );
+            const updatedSelection = selectedOptions.filter((option) => option !== tag);
+            setSelectedOptions(updatedSelection);
+
+            onSelectionChange(updatedSelection);
         },
-        []
+        [selectedOptions, onSelectionChange]
     );
 
     // Convert selected values to labels using the map
@@ -74,19 +82,17 @@ export default function InstalledProvidersMultiSelect() {
                     options={options.map(({ label, value }) => ({
                         label,
                         value,
-                        // disabled: selectedOptions.includes(value), // Optional: disable selected options
                     }))}
                     helpText="Apply rule to a specific installed provider, You can select multiple as well"
-                    //value={selectedOptions}
+                    value={selectedOptions}
                     onChange={updateSelection}
                     placeholder="Select installed providers"
                 />
             </FormLayout.Group>
-            {/* <FormLayout.Group> */}
+
             <TextContainer>
                 <LegacyStack>{tagsMarkup}</LegacyStack>
             </TextContainer>
-            {/* </FormLayout.Group> */}
         </FormLayout>
     );
 }

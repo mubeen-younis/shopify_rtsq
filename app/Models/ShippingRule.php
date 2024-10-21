@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -42,10 +43,21 @@ class ShippingRule extends Model
      * @param $shippingRuleUuid
      * @return array
      */
+
+
+
     public static function getShipRuleDetailByUuid($shippingRuleUuid)
-    {
-        return optional(self::where(['uuid' => $shippingRuleUuid])->first()->makeHidden(['id']))->toArray() ?? [];
-    }
+{
+    return optional(
+        self::where('uuid', $shippingRuleUuid)
+            ->with('installedProviders')
+            ->first()
+            ->makeHidden(['id'])
+    )->toArray() ?? [];
+}
+
+
+
 
     /**
      * @param $shippingRuleUuid
@@ -110,16 +122,52 @@ class ShippingRule extends Model
             $shippingRule->store_id = $params['store_id'] ?? null;
             $shippingRule->save();
 
+
+            // ----------------------------------------------------------------
+
+            if ($params['rule_type'] === 'hidemethods') {
+                $shipping_rule_provisers = (!empty($params['selectedProviders']) && is_array($params['selectedProviders']));
+                if ($shipping_rule_provisers) {
+
+                    DB::table('shipping_rule_by_installed_provider')
+                        ->where('shipping_rule_id', $shippingRule->id)->delete();
+
+                    $providerData = [];
+                    foreach ($params['selectedProviders'] as $providerId) {
+                        $providerData[] = [
+                            'shipping_rule_id' => $shippingRule->id,
+                            'installed_provider_id' => $providerId,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ];
+                    }
+
+                    DB::table('shipping_rule_by_installed_provider')->insert($providerData);
+
+                }
+            } else {
+                DB::table('shipping_rule_by_installed_provider')
+                    ->where('shipping_rule_id', $shippingRule->id)
+                    ->delete();
+            }
+
+            // ------------------------------------------------------------------------------------------
+
+
+
             //Removing all cached response of store from DB
             PackagingCache::deleteAllPackingCacheOfStore($params['store_id'] ?? "");
 
             return arrayOfResponse(false, $message, ['save' => $save, 'shipping_rule_uuid' => $shippingRule->uuid]);
         } catch (\Exception $exception) {
+            dd($exception);
             Log::info('Exception on saving  ' . $messageType . jsonEncode($exception));
             return arrayOfResponse(true, 'Something went wrong');
         }
 
     }
+
+
 
     /**
      * @param $itemDetails
@@ -688,6 +736,13 @@ class ShippingRule extends Model
     {
         return optional(self::where('store_id', $storeId)->get()->makeHidden(['id']))->toArray() ?? [];
     }
+
+
+    public function installedProviders()
+{
+    return $this->hasMany(ShippingRuleByInstalledProvider::class, 'shipping_rule_id');
+}
+
 
 
 }

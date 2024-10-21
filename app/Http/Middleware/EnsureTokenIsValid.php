@@ -17,7 +17,7 @@ class EnsureTokenIsValid
     public function handle(Request $request, Closure $next)
     {
 // TODO : Need to change
-        $frontEndDevStores = ["dev-zeeshan-1.myshopify.com", "dev-kabir-3.myshopify.com", "qa-mahnoor-1.myshopify.com"];
+        $frontEndDevStores = ["dev-zeeshan-1.myshopify.com", "dev-kabir-3.myshopify.com", "qa-mahnoor-1.myshopify.com", "dev-amr-pallet-2.myshopify.com"];
 
         if (!empty($request->store_url) && in_array($request->store_url, $frontEndDevStores)) {
             return $next($request);
