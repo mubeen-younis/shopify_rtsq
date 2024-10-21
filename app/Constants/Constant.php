@@ -60,6 +60,7 @@ class Constant
 
     const LARGE_CART_SETTING_VALUE = 'largecartsettings';
     const CHEAPEST_APPLY_TO_BOTH = 'shipmentTypeBoth';
+    const CHEAPEST_PARCEL_OR_LTL = 'cheapestParcelOrLTL';
     const CHEAPEST_APPLY_TO_LTL = 'ltl';
     const CHEAPEST_APPLY_TO_PARCEL = 'parcel';
 
@@ -77,7 +78,7 @@ class Constant
     const SMARTY_ADDRESS_CACHE = "smarty_address_cache";
 
     const DISTANCE_LOOKUP_CACHE = "distance_lookup";
-    
+
     const ADDRESS_DETAIL_FROM_ZIP = "address_detail_from_zip";
 
     const DAYS_OLD_DATA = 15;

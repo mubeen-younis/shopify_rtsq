@@ -77,7 +77,7 @@ class ApplyShippingRule
                         $price = $totalPrice - $discountPrice;
                         $ratesResponse[$key]['order_widget_details'][$locID]['service']['total_price'] = $price < 0 ? 0 : $price;
                         $ratesResponse[$key]['order_widget_details'][$locID]['service']['discount_price'] = $discountPrice;
-                        
+
                         $discountOverallPrice += $discountPrice;
 
                     }
@@ -239,6 +239,17 @@ class ApplyShippingRule
             $ratesResponse = $this->getCheapestLTLRates($ratesResponse);
         }
 
+        //Rule for cheapest between parcel and ltl
+        $cheapestParcelOrLTL = ShippingRule::where([
+            'rule_type' => Constant::CHEAPEST_RULE_TYPE,
+            'apply_to' => Constant::CHEAPEST_PARCEL_OR_LTL,
+            'available' => 1,
+            'store_id' => $storeID
+        ])->exists();
+        if ($cheapestParcelOrLTL) {
+            $ratesResponse = $this->getCheapestParcelOrLTLRates($ratesResponse);
+        }
+
         return $ratesResponse;
 
     }
@@ -282,7 +293,7 @@ class ApplyShippingRule
      * @param $ratesResponse
      * @return mixed
      */
-    public function getCheapestLTLRates($ratesResponse)
+    public function getCheapestLTLRates($ratesResponse, $mergeOther = true)
     {
         try {
             $type = "ltl";
@@ -301,13 +312,68 @@ class ApplyShippingRule
                 return $ratesResponse;
             }
 
-            return array_merge($cheapestCombinationRates, $otherRates);
+            if ($mergeOther) {
+                return array_merge($cheapestCombinationRates, $otherRates);
+            } else {
+                return $cheapestCombinationRates;
+            }
 
 
         } catch (\Exception|\Throwable $exception) {
             Log::info('Exception on compiling cheapest LTL rates ' . jsonEncode(getExceptionLogArr($exception)));
             return $ratesResponse;
         }
+    }
+
+    /**
+     * Returns the cheapest parcel or ltl rate combination
+     * @param $ratesResponse
+     * @return mixed
+     */
+    public function getCheapestParcelOrLTLRates($ratesResponse)
+    {
+        try {
+            $parcelType = "small";
+            $ltlType = "ltl";
+
+            $collectionOfRates = $this->makeCollection($ratesResponse);
+
+            $ltlRates = $collectionOfRates->where('shipment_type', $ltlType)->all();
+            $parcelRates = $collectionOfRates->where('shipment_type', $parcelType)->all();
+
+            if (empty($parcelRates) && empty($ltlRates)) {
+                return $ratesResponse;
+            }
+
+            if (empty($parcelRates)) {
+                return $this->getCheapestLTLRates($ratesResponse);
+            }
+
+            if (empty($ltlRates)) {
+                return $this->getCheapestParcelRates($ratesResponse);
+            }
+
+
+            $parcelRates = $this->makeCollection($parcelRates);
+            $cheapestParcelRate = $parcelRates->where('total_price', $parcelRates->min('total_price'))->first();
+
+            $ltlRates = $this->makeCollection($ltlRates);
+            $cheapestLTLRate = $parcelRates->where('total_price', $ltlRates->min('total_price'))->first();
+
+            // Compare the two and select the cheapest one
+            if ($cheapestParcelRate['total_price'] <= $cheapestLTLRate['total_price']) {
+                $cheapestOfParcelOrLTL[] = $cheapestParcelRate;
+                return $cheapestOfParcelOrLTL;
+            } else {
+                return $this->getCheapestLTLRates($ratesResponse, false);
+            }
+
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on compiling cheapest Small rates ' . jsonEncode(getExceptionLogArr($exception)));
+
+            return $ratesResponse;
+        }
+
     }
 
     /**

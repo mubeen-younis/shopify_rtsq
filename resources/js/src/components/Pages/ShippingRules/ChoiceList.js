@@ -56,6 +56,10 @@ function ApplyToChoiceList({
                             label: "LTL and parcel providers",
                             value: "shipmentTypeBoth",
                         },
+                        {
+                            label: "Cheapest LTL or Parcel rate",
+                            value: "cheapestParcelOrLTL",
+                        },
                     ]}
                     selected={shippingRuleState.apply_to}
                     onChange={(val) => {
