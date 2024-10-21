@@ -77,5 +77,5 @@ yarn-error.log
 /storage
 composer.lock
 package-lock.json
-public/mix-manifest.json
+/public/mix-manifest.json
 public/css/app.css

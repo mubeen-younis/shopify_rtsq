@@ -1,7 +1,7 @@
 // Packages
 import { Fragment, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Frame } from "@shopify/polaris";
+import { Frame, Spinner } from "@shopify/polaris";
 //import qs from "query-string";
 
 // Action Listeners
@@ -117,6 +117,9 @@ function App() {
             <Fragment>
                 <Frame>
                     <AppBridgeLoaderComponent />
+                    <div className="main-spinner mt5">
+                        <Spinner size="large" />
+                    </div>
                 </Frame>
             </Fragment>
         );

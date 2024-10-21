@@ -144,7 +144,7 @@ class ProductLocation
                 $formattedOrigin = !empty($formattedOrigin) ? $formattedOrigin : self::getFormattedOriginForShopifyLoc($shopifyOrigin, $nickname ?? null);
 
                 //Getting location miles detail for only once
-                $shopifyLocationDetails = !empty($shopifyLocationDetails) ? $shopifyLocationDetails : (new self)->getLocationDistance($formattedOrigin, $destination);
+                $shopifyLocationDetails = !empty($shopifyLocationDetails) ? $shopifyLocationDetails : (new self)->getLocationDistance($formattedOrigin, $destination, $shop);
 
                 //Setting hazardous if any of the items hazardous is set
                 if (!self::$warehouseHazardous) {
@@ -178,7 +178,7 @@ class ProductLocation
 
                     if (!in_array($dropShipLocationId, $dropShipLocationIds)) {
                         $dropShipLocation = optional(Locations::getDropship($dropShipLocationId))->toArray();
-                        $dropShip = (new self)->getLocationDistance($dropShipLocation, $destination);
+                        $dropShip = (new self)->getLocationDistance($dropShipLocation, $destination, $shop);
                         $dropShipLocationIds[] = $dropShipLocationId;
                         $dropShipLocations[$dropShipLocationId] = $dropShip;
                         $dropShipLocations[$dropShipLocationId]['is_hazardous'] = self::checkHazardous($item);
@@ -198,7 +198,7 @@ class ProductLocation
                         self::$warehouseHazardous = self::checkHazardous($item);
                     }
 
-                    $nearestAddr = (isset($nearestAddr) && !empty($nearestAddr)) ? $nearestAddr : (new self)->findNearest($destination, $shopId);
+                    $nearestAddr = (isset($nearestAddr) && !empty($nearestAddr)) ? $nearestAddr : (new self)->findNearest($destination, $shopId, $shop);
                     $groupedItems['w' . $nearestAddr['id']]['items'][] = $item;
                     $groupedItems['w' . $nearestAddr['id']]['location_info'] = $nearestAddr;
                     $groupedItems['w' . $nearestAddr['id']]['location_info']['is_hazardous'] = self::$warehouseHazardous;
@@ -438,14 +438,14 @@ class ProductLocation
      * @param $destination
      * @return mixed
      */
-    public function getLocationDistance($location, $destination)
+    public function getLocationDistance($location, $destination, $shop = null)
     {
         $distance = GetDistance::findDistance([[
             'city' => $location['city'] ?? '',
             'state' => $location['state'] ?? '',
             'zip' => $location['zip_code'] ?? '',
             'country' => $location['country'] ?? ''
-        ]], $destination);
+        ]], $destination, $shop);
 
         $location['miles'] = !empty($distance[0]['distance_mi']) ? removeString($distance[0]['distance_mi']) : '';
         $location['metres'] = !empty($distance[0]['distance_m']) ? removeString($distance[0]['distance_m']) : '';
@@ -459,7 +459,7 @@ class ProductLocation
      * @param $shopId
      * @return array
      */
-    public function findNearest($destination, $shopId)
+    public function findNearest($destination, $shopId, $shopURL)
     {
 
         $warehouses = Locations::locations(['type' => Constant::WAREHOUSE, 'store_id' => $shopId]);
@@ -484,7 +484,7 @@ class ProductLocation
             }
 
             try {
-                $distances = GetDistance::findDistance($origins, $destination);
+                $distances = GetDistance::findDistance($origins, $destination, $shopURL);
             } catch (\Exception $exception) {
                 Log::info('Exception on getting nearest address ' . jsonEncode($exception->getTraceAsString()));
                 $distances = null;

@@ -17,8 +17,8 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
     /**
      * It returns the result of the function getQuotesRequestArray()
      *
-     * @param  settings
-     * @param  objectData
+     * @param settings
+     * @param objectData
      *
      * @return An instance of the class.
      */
@@ -28,38 +28,38 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
 
     }
 
+//    /**
+//     * If the shipment is not parcel, continue. Otherwise, set the request array.
+//     *
+//     * @param  settings array of settings for the carrier
+//     * @param  objectData
+//     *
+//     * @return array array of arrays.
+//     */
+//    public function getQuotesRequestArray($settings, $objectData): array
+//    {
+//        $this->setObjectDetails($objectData);
+//        $originWithItems = $objectData['originWithItems'] ?? [];
+//
+//        foreach ($originWithItems as $locId => $itemDetails) {
+//            if (!$itemDetails['is_shipment_parcel']) {
+//                continue;
+//            }
+//
+//            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
+//        }
+//
+//        return self::$provRequestArray;
+//    }
+
+
     /**
-     * If the shipment is not parcel, continue. Otherwise, set the request array.
-     *
-     * @param  settings array of settings for the carrier
-     * @param  objectData
-     *
-     * @return array array of arrays.
+     * @param $settings
+     * @param $items
+     * @param $locId
+     * @return array
      */
-    public function getQuotesRequestArray($settings, $objectData)
-    {
-        $this->setObjectDetails($objectData);
-        $originWithItems = $objectData['originWithItems'] ?? [];
-
-        foreach ($originWithItems as $locId => $itemDetails) {
-            if (!$itemDetails['is_shipment_parcel']) {
-                continue;
-            }
-
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
-        }
-
-        return self::$provRequestArray;
-    }
-
-    /**
-     * I'm trying to get the value of the variable ['commdityDetails'] and I'm not sure how to do it
-     *
-     * @param  settings This is the settings array that is saved in the database.
-     * @param  items This is the array of items that are being shipped.
-     * @param  locId The location ID of the store.
-     */
-    public static function getRequest($settings, $items, $locId)
+    public function getRequest($settings, $items, $locId)
     {
 
         $itemsArr = $items['items'] ?? [];
@@ -70,7 +70,7 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         self::$connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'],
             true) : [];
 
-        $endPoint = self::$protocol.Endpoints::getCanadaPostEndPoint();
+        $endPoint = self::$protocol . Endpoints::getCanadaPostEndPoint();
         $requestData = array(
             'unique_key' => md5(time()),
             'requestKey' => md5(time()),
@@ -185,8 +185,8 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
     /**
      * It takes an array of items, and returns an array of items
      *
-     * @param  items array of items
-     * @param  locId The location ID of the warehouse
+     * @param items array of items
+     * @param locId The location ID of the warehouse
      */
     public static function getLineItemsAndSetInsuranceDetails($items, $locId)
     {
@@ -234,7 +234,7 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
      * 'boxes' and the array []['canada_post']['boxes'] is not blank, then return true. Otherwise,
      * return false.
      *
-     * @param  locId The location ID of the item.
+     * @param locId The location ID of the item.
      */
     public static function isPackagingExist($locId)
     {
@@ -247,8 +247,8 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
     /**
      * It takes an array of items and returns an array of items that have been packaged into boxes
      *
-     * @param  locId The location ID of the warehouse where the order is being shipped from.
-     * @param  items array of items in the order
+     * @param locId The location ID of the warehouse where the order is being shipped from.
+     * @param items array of items in the order
      */
     public static function packagedItemsFrom3dBin($locId, $items)
     {
@@ -278,8 +278,8 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
     /**
      * It takes a box and a list of items, and returns the sum of the prices of the items in the box.
      *
-     * @param  box This is the box that we're currently working with.
-     * @param  items
+     * @param box This is the box that we're currently working with.
+     * @param items
      */
     public static function sumPriceOfItemsInBoxAndSetInsuranceFlag($box, $items)
     {

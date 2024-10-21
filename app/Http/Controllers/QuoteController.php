@@ -158,11 +158,31 @@ class QuoteController extends Controller
         // Shipping Rules implementation
         $this->setShippingRulesSettings();
 
+        /* For Cart level Hide Methods
+         * If the cart falls in any of the hide method shipment rule we are sending empty response
+         * */
         if (!empty($this->shippingRulesByType['hidemethods'])) {
             Log::info('Hiding method because of filters fall for hide method rule ' . jsonEncode($this->shippingRulesFiltersDetail));
             return [];
         }
 
+        /*For Hide Methods at shipment level
+        * We are unsetting if any of the shipment falls in hide method by shipment
+        */
+        if (!empty($this->shippingRulesByType['hide_method_by_shipment'])) {
+            foreach ($this->originWithItems as $locID => $itemDetails) {
+                if (isset($this->shippingRulesByType['hide_method_by_shipment'][$locID])) {
+                    unset($this->originWithItems[$locID]);
+                }
+            }
+        }
+
+        if (empty($this->originWithItems)) {
+            Log::info('Empty origin with items due to shipment level hide methods rule applied');
+            return [];
+        }
+
+        //If override rates at cart level and also need to suppress carrier provided rates
         if (!empty($this->shippingRulesByType['suppressRates']['cart']) &&
             !empty($this->shippingRulesByType['overriderates']['cart'])) {
 
@@ -171,28 +191,26 @@ class QuoteController extends Controller
             return response()->json(['rates' => $rates]);
         }
         //------------------------///
-
-
-        /*Charge Transactions
-          Usage Base Charge From SHopify
-          Will Process All Pending transactions of yesterday
-         */
+        
+        //Will Process All Pending transactions of yesterday
         $this->processStorePendingTransactions();
-        /*Pacakging From 3d Bin
-          Sets Packaging
-        */
+
+        // Sets Packaging
         $this->setItemsPackaging();
 
         // Setting all carriers request for Ws
         $this->setProvidersRequest();
-        // Getting All Carrieir Request Response From WS
+
+        // Getting All Carrier Request Response From WS
         $this->getQuotesFromWs();
+
         // Applying Quote Settings and getting responses
         $this->setFinalRatesResponse();
 
         Log::info('Final rates response ' . jsonEncode($this->finalRatesResponse));
         // Logging Response
         $this->logQuotesResponse();
+
         return response()->json($this->finalRatesResponse);
     }
 
@@ -379,13 +397,12 @@ class QuoteController extends Controller
                 $this->setLocDelData($locationInfo, $wareHouseDistanceInMiles);
             }
 
-            /* Custom Work DOne For Global Fitness Customer
-            If Warehouse distance is less then 50 miles
+            /* Custom Work Done For Global Fitness Customer
+            If Warehouse distance is less than 50 miles
             Appending Inside Delivery option and amount of inside delivery on checkout rates
-
             */
             if (in_array($this->shop,
-                ['dev-zeeshan-1.myshopify.com', 'gfiwebmaster.myshopify.com', 'qa-mahnoor-8.myshopify.com'])) {
+                ['dev-zeeshan-1.myshopify.com', 'gfiwebmaster.myshopify.com'])) {
                 if (!empty($wareHouseDistanceInMiles) && $wareHouseDistanceInMiles < 50) {
                     $this->locDelRates[] = shopifyServicesArray('Inside Delivery', 200, $this->currency, '');
                 }
@@ -476,9 +493,11 @@ class QuoteController extends Controller
      */
     public function setShippingRulesSettings()
     {
+
         foreach ($this->originWithItems as $locID => $itemDetails) {
             $this->shippingRulesFiltersDetail['shipment'][$locID] = ShippingRule::shippingRulesShipmentDetail($itemDetails['items']);
         }
+
         $this->shippingRulesFiltersDetail['cart'] = ShippingRule::shippingRulesCartDetail($this->shippingRulesFiltersDetail['shipment']);
 
         $this->shippingRulesByType = ShippingRule::groupShippingRulesByType($this->shippingRulesFiltersDetail,
@@ -597,6 +616,7 @@ class QuoteController extends Controller
                 Log::info('Class Not Found Providers Request' . $providerClass);
                 continue;
             }
+
             /*Added this condition to exclude USPS from no rates on po box address*/
             // Ticket#
             if (($this->noRatesIfAdrPoBox && $this->isDestinationPoBox) && $providerName != "Usps") {
