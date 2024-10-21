@@ -62,6 +62,7 @@ class PalletPackaging
         if (!blank($this->packagingRequest) && blank($this->finalBoxesForWs)) {
             $cachedFormattedResponse = $this->getCachedResponse($this->packagingRequest, $this->shopId, 2);
             if (!blank($cachedFormattedResponse)) {
+                Log::info('Returned pallet packing response from cache ' . jsonEncode($cachedFormattedResponse));
                 return $cachedFormattedResponse;
             }
         }
@@ -132,6 +133,8 @@ class PalletPackaging
         }
         $request['items'] = $items;
         $request['pallet'] = $eligiblePallet;
+
+
         return ['endpoint' => $endPoint,
             'request' => 'query=' . jsonEncode($request), 'headers' => []];
     }
@@ -298,7 +301,7 @@ class PalletPackaging
                 $dimensionsArray[$key . '_w'] = $lineItem['width'];
                 $weightArray[$key] = $lineItem['weight'] ?? 0;
 
-                if (isset($lineItem['pallet_allow_vertically']) && $lineItem['pallet_allow_vertically'] == 1) {
+                if (isset($lineItem['pallet_item_ship_as']) && $lineItem['pallet_item_ship_as'] == 4) {
                     $dimensionsArray[$key . '_h'] = $lineItem['height'];
                 }
             }
@@ -343,6 +346,8 @@ class PalletPackaging
         if ($foundPalletKey != -1) {
             $selectedPallet = $this->getSelectedPallet($this->storePallets[$foundPalletKey]);
         }
+
+
         return $selectedPallet;
     }
 

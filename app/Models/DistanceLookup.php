@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Log;
 
 class DistanceLookup extends Model
 {
@@ -54,7 +55,14 @@ class DistanceLookup extends Model
             }
         }
 
-        DistanceLookup::insert($toBeInserted);
+        try {
+            if (!empty($toBeInserted)) {
+                DistanceLookup::insert($toBeInserted);
+            }
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on saving distance lookup data ' . jsonEncode(getExceptionLogArr($exception)));
+        }
+     
 
         return $toBeInserted;
 

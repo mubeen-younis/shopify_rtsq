@@ -44,9 +44,8 @@ function ConnectionSettinngs() {
         }
     }, [connectionSettings]);
 
-    const isFormValid = (testType)=>{
+    const isFormValid = (testType) => {
         setErrors({});
-
 
         let validationErrors = {};
 
@@ -55,36 +54,36 @@ function ConnectionSettinngs() {
         }
 
         if (!settingsState.quick_transfer_auth_key && testType) {
-            validationErrors.quick_transfer_auth_key = "Authentication key is required.";
+            validationErrors.quick_transfer_auth_key =
+                "Authentication key is required.";
         }
         if (!settingsState.customer_reference_number && testType) {
-            validationErrors.customer_reference_number = "Customer reference number is required.";
+            validationErrors.customer_reference_number =
+                "Customer reference number is required.";
         }
-
 
         if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return false;
-
         }
         return true;
-    }
-
+    };
 
     const handleSubmit = useCallback(
         (testType) => {
-            if (isFormValid(testType)){
-            const { settings, error, message } = submitHandler(
-                settingsState,
-                testType
-            );
+            if (isFormValid(testType)) {
+                const { settings, error, message } = submitHandler(
+                    settingsState,
+                    testType
+                );
 
-
-
-            dispatch(
-                saveProviderConnectionSettings(settings, providerRoute?.route)
-            );
-        }
+                dispatch(
+                    saveProviderConnectionSettings(
+                        settings,
+                        providerRoute?.route
+                    )
+                );
+            }
         },
         [submitHandler, settingsState, dispatch, providerRoute?.route]
     );
@@ -153,7 +152,7 @@ function ConnectionSettinngs() {
                                     setSettingsState({
                                         ...settingsState,
                                         nickname: value,
-                                    })
+                                    });
                                     if (errors.nickname) {
                                         setErrors({
                                             ...errors,
@@ -170,12 +169,14 @@ function ConnectionSettinngs() {
                             />
 
                             <TextField
-                                value={settingsState?.quick_transfer_auth_key || ""}
+                                value={
+                                    settingsState?.quick_transfer_auth_key || ""
+                                }
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         quick_transfer_auth_key: value,
-                                    })
+                                    });
                                     if (errors.quick_transfer_auth_key) {
                                         setErrors({
                                             ...errors,
@@ -183,7 +184,7 @@ function ConnectionSettinngs() {
                                         });
                                     }
                                 }}
-                                label="Authentication Key"
+                                label="Authentication key"
                                 maxLength={100}
                                 showCharacterCount
                                 requiredIndicator
@@ -191,12 +192,15 @@ function ConnectionSettinngs() {
                             />
 
                             <TextField
-                                value={settingsState?.customer_reference_number || ""}
+                                value={
+                                    settingsState?.customer_reference_number ||
+                                    ""
+                                }
                                 onChange={(value) => {
                                     setSettingsState({
                                         ...settingsState,
                                         customer_reference_number: value,
-                                    })
+                                    });
                                     if (errors.customer_reference_number) {
                                         setErrors({
                                             ...errors,
@@ -204,7 +208,7 @@ function ConnectionSettinngs() {
                                         });
                                     }
                                 }}
-                                label="Customer Reference Number"
+                                label="Customer reference number"
                                 maxLength={100}
                                 showCharacterCount
                                 requiredIndicator

@@ -37,13 +37,6 @@ const ProductSettings = () => {
         productVariants
     );
 
-    console.log(
-        "initalProductSettingsRef.current",
-        initalProductSettingsRef.current
-    );
-
-    console.log("productVariants", productVariants);
-
     // Helper function to parse query parameters using URLSearchParams
     const getQueryParams = () => {
         const searchParams = new URLSearchParams(window.location.search);
@@ -66,13 +59,6 @@ const ProductSettings = () => {
                     setDropships(data?.data?.dropships);
                     setProductVariants((prevVariants) =>
                         data?.data?.variants.map((v) => {
-                            // if (v.settings) {
-                            // 	return {
-                            // 		...JSON.parse(v.settings),
-                            // 		...v,
-                            // 	}
-                            // }
-
                             return v;
                         })
                     );
@@ -250,18 +236,6 @@ const ProductSettings = () => {
                 setMessage(data?.message + " Redirecting to product page...");
 
                 setTimeout(() => {
-                    // Redirect.create(
-                    //     createApp({
-                    //         apiKey: `${process.env.MIX_REACT_APP_SHOPIFY_API_KEY}`,
-                    //         host: params.host,
-                    //         shopOrigin: params.shop,
-                    //     })
-                    // ).dispatch(Redirect.Action.ADMIN_SECTION, {
-                    //     name: Redirect.ResourceType.Product,
-                    //     resource: {
-                    //         id: params.id,
-                    //     },
-                    // });
                     redirectToProductPage();
                 }, 1500);
             } else {
