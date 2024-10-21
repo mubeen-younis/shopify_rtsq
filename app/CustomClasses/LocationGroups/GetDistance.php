@@ -6,7 +6,6 @@ namespace App\CustomClasses\LocationGroups;
 use App\Constants\Constant;
 use App\Constants\Endpoints;
 use App\Models\DistanceLookup;
-use Illuminate\Support\Facades\Log;
 
 class GetDistance
 {
@@ -26,8 +25,9 @@ class GetDistance
      *
      * @return array|bool|false|string
      */
-    public static function findDistance($origins, $destination)
+    public static function findDistance($origins, $destination, $shopURL = null)
     {
+
         // Contain the origins string as a url which will be passed to Google API to find the distance.
         $originUrl = '';
 
@@ -60,91 +60,75 @@ class GetDistance
                     $enabledCombinations[] = ['origin_zip' => $origin['zip'], 'destination_zip' => $destination->postal_code];
                 }
             }
+
+
             // If origin url is set, then we right trim the '|' sign from the string. There can be multiple origins in
             // url string.
             // i.e. 'Chicago+IL+60701+US|Chicago+IL+60701+US|' to 'Chicago+IL+60701+US|Chicago+IL+60701+US'
             if ($originUrl != '') {
-                // remove '|' form right of the string
-                $originUrl = rtrim($originUrl, '|');
+                // remove '|' form right of the string, %7C is the code of |
+                $originUrl = rtrim($originUrl, '%7C');
             }
 
-            /*-----------Error log-------------------*/
-            Log::info('Distance from database' . json_encode($distanceRows));
-            Log::info('Zips combination ready to send to Google API' . json_encode($enabledCombinations));
-            if (isset($_GET['show_error'])) {
-                echo '<pre>';
-                echo '<============== Distance rows from database: =====================>';
-                dump($distanceRows);
-
-                echo '<============== Combinations to send the request to Google API: =====================>';
-                dump($enabledCombinations);
-                echo '</pre>';
-            }
-            /*----------Error log--------------------*/
 
         }
+
+
 
         $apiKey = Constant::GOOGLE_DISTANCE_MATRIX_API_KEY;
-        $detail = '';
-
+        $googleDistanceDetail = '';
         /* API Call */
         if ($originUrl != '') {
-            $distanceObj = (new self)->getDistanceFromGoogleApi($originUrl, $destinationUrl, $apiKey);
+            $distanceObj = (new self)->getDistanceFromGoogleApi($originUrl, $destinationUrl, $apiKey, $shopURL);
         }
+
         if (isset($distanceObj) && $distanceObj != 'server_error') {
-            Log::info('Google api Distance Object :' . $distanceObj);
-            $detail = jsonDecode($distanceObj);
-        } else {
-            $googleApiError = true;
+            $googleDistanceDetail = jsonDecode($distanceObj);
         }
+
 
         // Declare an array for holding final array.
         $finalDistance = [];
 
-        // Details contains the response from the Google API, So if that is set then we insert these records to database
-        // for future use.
+        // Details contains the response from the Google API, So if that is set then we insert these records to database for future use.
         // $enabledCombinations are the zips combs that are not exists in database.
-        Log::info('Lookup Details ' . jsonEncode($detail) . 'Lookup combinations' . jsonEncode($enabledCombinations));
-        if (isset($detail) && !empty($enabledCombinations)) {
+        if (isset($googleDistanceDetail) && !empty($enabledCombinations)) {
             // insert distance data to database (distance_lookup)
-            $finalDistance = DistanceLookup::insertDistanceData($detail, $enabledCombinations);
+            $finalDistance = DistanceLookup::insertDistanceData($googleDistanceDetail, $enabledCombinations);
         }
 
-
-        // If there we found data from the database then merge both the arrays.
+        // If their we found data from the database then merge both the arrays.
         if (!empty($distanceRows)) {
             $finalDistance = array_merge($finalDistance, $distanceRows);
         }
 
-        if (isset($_GET['show_error'])) {
-            echo '<pre>';
-            echo '<============== Distance from database: =====================>';
-            dump($distanceRows);
-
-            echo '<============== Distance from API: ==========================>';
-            dump($detail);
-
-            echo '<============== Final distance: =====================>';
-            dump($finalDistance);
-            echo '</pre>';
-        }
         //return the final array of distance
         return $finalDistance;
     }
 
-    public function getDistanceFromGoogleApi($origin, $destination, $apiKey)
+    /**
+     * Get Distance detail from WS
+     * @param $origin
+     * @param $destination
+     * @param $apiKey
+     * @param $shopURL
+     * @return bool|string
+     */
+    public function getDistanceFromGoogleApi($origin, $destination, $apiKey, $shopURL = null)
     {
         $url = Endpoints::distanceMatrixUrl();
+        $url .= "storeName=" . $shopURL . "&";
         $url .= "origins=" . $origin . "&";
         $url .= "destinations=" . $destination . "&";
         $url .= "key=" . $apiKey;
-//            error_log('$url:' . json_encode($url));
+
         $headers = array(
             "Content-type: text/xml;charset=\"utf-8\"",
             "Accept: text/xml",
             "Cache-Control: no-cache",
             "Pragma: no-cache",
         );
+
         $ch = curl_init();
         // set url
         curl_setopt($ch, CURLOPT_URL, $url);
@@ -157,16 +141,19 @@ class GetDistance
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
         // $output contains the output string
         $response = curl_exec($ch);
+
+        $decodedResp = json_decode($response, true);
         // close curl resource to free up system resources
         $respInfo = curl_getinfo($ch);
-        curl_close($ch);
-//            error_log('$response:' . json_encode($response));
-        Log::info('Lookup Response ' . jsonEncode($response) . ' Resp Info' . jsonEncode($respInfo));
 
-        if ($respInfo['http_code'] == 200) {
-            return $response;
-        } else {
+        curl_close($ch);
+
+
+        if (empty($decodedResp) || (isset($decodedResp['error']) && $decodedResp['error'])) {
             return 'server_error';
         }
+
+        return $response;
+
     }
 }
