@@ -38,6 +38,7 @@ function FilterComponent({
                     label="From"
                     value={shippingRuleState.filter_by_weight_from}
                     maxLength={6}
+                    disabled={!shippingRuleState.filter_by_weight_check}
                     onChange={(val) => {
                         if (!isNaN(val)) {
                             handleShippingRuleStateChange(
@@ -56,6 +57,7 @@ function FilterComponent({
                     label="To"
                     value={shippingRuleState.filter_by_weight_to}
                     maxLength={6}
+                    disabled={!shippingRuleState.filter_by_weight_check}
                     onChange={(val) => {
                         if (!isNaN(val)) {
                             handleShippingRuleStateChange(
@@ -90,6 +92,7 @@ function FilterComponent({
                     label="From"
                     value={shippingRuleState.filter_by_price_from}
                     maxLength={6}
+                    disabled={!shippingRuleState.filter_by_price_check}
                     onChange={(val) => {
                         if (!isNaN(val)) {
                             handleShippingRuleStateChange(
@@ -108,6 +111,7 @@ function FilterComponent({
                     label="To"
                     value={shippingRuleState.filter_by_price_to}
                     maxLength={6}
+                    disabled={!shippingRuleState.filter_by_price_check}
                     onChange={(val) => {
                         if (!isNaN(val)) {
                             handleShippingRuleStateChange(
@@ -144,6 +148,7 @@ function FilterComponent({
                     label="From"
                     value={shippingRuleState.filter_by_quantity_from}
                     maxLength={6}
+                    disabled={!shippingRuleState.filter_by_quantity_check}
                     onChange={(val) => {
                         if (!isNaN(val)) {
                             handleShippingRuleStateChange(
@@ -162,6 +167,7 @@ function FilterComponent({
                     label="To"
                     value={shippingRuleState.filter_by_quantity_to}
                     maxLength={6}
+                    disabled={!shippingRuleState.filter_by_quantity_check}
                     onChange={(val) => {
                         if (!isNaN(val)) {
                             handleShippingRuleStateChange(
@@ -194,6 +200,7 @@ function FilterComponent({
             <FormLayout.Group>
                 <TextField
                     value={shippingRuleState.filter_by_vendor_value}
+                    disabled={!shippingRuleState.filter_by_vendor_check}
                     onChange={(val) =>
                         handleShippingRuleStateChange(
                             "filter_by_vendor_value",
@@ -233,6 +240,7 @@ function FilterComponent({
             <FormLayout.Group>
                 <TextField
                     value={shippingRuleState.filter_by_product_tag_value}
+                    disabled={!shippingRuleState.filter_by_product_tag_check}
                     onChange={(val) =>
                         handleShippingRuleStateChange(
                             "filter_by_product_tag_value",
@@ -247,6 +255,7 @@ function FilterComponent({
                     requiredIndicator
                 />
             </FormLayout.Group>
+            {console.log("checkkk", (!shippingRuleState.filter_by_product_tag_check))}
         </FormLayout>
     ) : (
         ""
