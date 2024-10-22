@@ -9,15 +9,18 @@ import {
 import { useState, useCallback, useMemo, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-export default function InstalledProvidersMultiSelect({ onSelectionChange, shippingRuleState }) {
-
+export default function InstalledProvidersMultiSelect({
+    onSelectionChange,
+    shippingRuleState,
+}) {
     const { installedProviders } = useSelector((state) => state.app);
+    console.log("installedProviders", installedProviders);
 
     // Define options with value-label pairs
     const deselectedOptions = useMemo(
         () =>
             installedProviders.map((provider) => ({
-                value: provider.id.toString(),
+                value: provider.installed_provider_id.toString(),
                 label: provider.name,
             })),
         [installedProviders]
@@ -36,12 +39,14 @@ export default function InstalledProvidersMultiSelect({ onSelectionChange, shipp
 
     useEffect(() => {
         if (shippingRuleState.installed_providers) {
-            const formatted = shippingRuleState.installed_providers.map(provider => provider.installed_provider_id.toString());
+            const formatted = shippingRuleState.installed_providers.map(
+                (provider) => provider.installed_provider_id.toString()
+            );
             setSelectedOptions(formatted);
         }
     }, [shippingRuleState]);
 
-    const [options, setOptions] = useState(deselectedOptions);
+    const [options] = useState(deselectedOptions);
 
     const updateSelection = (selected) => {
         const updatedSelection = selectedOptions.includes(selected)
@@ -55,7 +60,9 @@ export default function InstalledProvidersMultiSelect({ onSelectionChange, shipp
 
     const removeTag = useCallback(
         (tag) => () => {
-            const updatedSelection = selectedOptions.filter((option) => option !== tag);
+            const updatedSelection = selectedOptions.filter(
+                (option) => option !== tag
+            );
             setSelectedOptions(updatedSelection);
 
             onSelectionChange(updatedSelection);
