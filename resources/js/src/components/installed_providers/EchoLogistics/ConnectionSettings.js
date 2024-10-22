@@ -133,7 +133,7 @@ function ConnectionSettinngs() {
                     <div className={"row align-items-center mt-3"}>
                         <div className="logo_margin">
                             <Thumbnail
-                                source="../../images/elog.svg"
+                                source="../../images/echo.png"
                                 alt="Echo"
                                 size="large"
                             />
@@ -166,7 +166,7 @@ function ConnectionSettinngs() {
 
                             <FormLayout.Group condensed>
                                 <TextField
-                                    value={settingsState.api_key || "" }
+                                    value={settingsState.api_key || ""}
                                     onChange={(value) => {
                                         setSettingsState({
                                             ...settingsState,
