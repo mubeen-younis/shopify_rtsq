@@ -32,7 +32,7 @@ trait OrderWidgetHelperTrait
         'T' => '',
         'A' => 'Limited Access Delivery',
         'N' => 'Notify Before Delivery',
-        //TODO: Need to add for appointment delivery
+        'P' => 'Appointment Delivery',
     ];
 
     /**
