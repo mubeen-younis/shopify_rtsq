@@ -191,7 +191,7 @@ class QuoteController extends Controller
             return response()->json(['rates' => $rates]);
         }
         //------------------------///
-        
+
         //Will Process All Pending transactions of yesterday
         $this->processStorePendingTransactions();
 
