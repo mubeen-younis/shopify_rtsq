@@ -147,7 +147,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             }
 
             $originAndItems = ProvidersHelperTrait::getOriginAndItemsFromLocId($locId, $allOriginAndItems);
-            $serviceArr = [];
+
             $ratesResponse = optional($chrCarrierRates)->q ?? [];
             $truckloadRatesResponse = optional($chrCarrierRates)->Truckload ?? [];
 
@@ -177,42 +177,29 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
                 $this->isTruckloadEnabled = true;
             }
 
-
-            //TODO:Need to check
-            //   $normalServicesArr = $serviceArr['normal'] ?? [];
-            //   $truckloadServicesArr = $truckLoadServiceArr['truckload'] ?? [];
-
-//            $combinedServicesArr = [];
-//            if (!empty($truckLoadServiceArr)) {
-//                $combinedServicesArr['multi'] = array_merge($normalServicesArr, $truckloadServicesArr);
-//            } else {
-//                $combinedServicesArr = $serviceArr;
-//            }
-
-
-            // Set cheapest shipment from LTl and TL services for each location for multishipment
-            // $this->setCheapestForMultiShipment($locId, $combinedServicesArr);
-
             $groups[$locId] = $serviceArr;
 
-            if (!empty($truckLoadServiceArr)) {
-                $groups[$locId]['truckload'] = $truckLoadServiceArr;
+            //Appending all truckload services as a normal service for handling multishipment
+            if (!empty($truckLoadServiceArr) && isset($truckLoadServiceArr['truckload'])) {
 
+                foreach ($truckLoadServiceArr['truckload'] as $truckLoadService) {
+                    $groups[$locId]['normal'][] = $truckLoadService;
+                }
             }
+
 
         }
 
         if (empty($serviceArr) && empty($truckLoadServiceArr)) {
             return [];
         }
-
+        
         // Checking if responses and groups are greater than 1 then treating as multi shipment
         if ($this->isMultiShipment && count($groups) > 1) {
             $this->rates = $this->sumServiceRatesForMultiSHip($groups);
         } else {
             $servicesArr = $this->singleShipmentRates($serviceArr ?? []);
             $tlServicesArr = $this->singleShipmentRates($truckLoadServiceArr ?? []);
-
             $this->rates = array_merge($servicesArr, $tlServicesArr);
         }
 
@@ -224,10 +211,10 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         return $this->rates;
     }
 
+
     /**
-     * It takes a provider ID, gets the carrier details, gets the carrier SCACs from carrier details, and returns an array of carrier SCACs
-     *
-     * @param providerId The id of the provider
+     * @param $providerId
+     * @return array|int[]|string[]
      */
     public function getEnabledCarriers($providerId)
     {
@@ -882,69 +869,42 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
     }
 
     /**
-     * It takes an array of all shipments and sum the rates for multishipments
-     *
-     * @param groups
+     * @param $groups
+     * @return array
      */
-    public function sumServiceRatesForMultiSHip($groups)
+    public function sumServiceRatesForMultiSHip($groups): array
     {
-        if ($this->isTruckloadEnabled) {
-            $multiArr = array_column($this->cheapestRateFromShipment, 'multi');
-        } else {
-            $multiArr = array_column($this->cheapestRateFromShipment, 'normal');
-        }
-
-        $tlMultiArr = array_column($this->cheapestRateFromShipment, 'multi') ?? [];
-        $normalMultiArr = array_column($this->cheapestRateFromShipment, 'normal') ?? [];
-
-        if (!blank($tlMultiArr) && !blank($normalMultiArr)) {
-            $multiArr = array_merge($tlMultiArr, $normalMultiArr);
-        }
-
-        $normalSum = collect($multiArr)->sum('total_price');
-
-        $multiOrderWidgetDet = call_user_func_array('array_merge', array_column($multiArr, 'order_widget_details'));
+        $multiResp = [];
         $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
 
-        if (!$this->isTruckloadEnabled && $this->lfgAsOptionEnable) {
-            $liftgateArr = array_column($this->cheapestRateFromShipment, 'liftgate');
-            $liftgateOrderWidgetDet = call_user_func_array('array_merge',
-                array_column($liftgateArr, 'order_widget_details'));
-            $liftgateSum = collect($liftgateArr)->sum('total_price');
-        }
-
-        $multiResp = [];
-        $multiResp['multi'] = $this->getServiceArray3pl($multiLabel, '', $normalSum, '', $this->currency);
-        $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
-
-        /*Added for Free Shipping Case*/
-        if ($normalSum <= 0) {
-            $multiResp['multi']['service_name'] = Constant::FREE_SHIPPING;
-            $multiResp['multi']['description'] = '';
-            $multiResp['multi']['accessorials'] = [];
-        } else {
-            if ($this->isTruckloadEnabled) {
-                $multiResp['multi']['description'] = '';
-                $multiResp['multi']['accessorials'] = [];
-            } else {
-                $multiResp['multi']['service_name'] = $this->isAutoResidential ? $multiResp['multi']['service_name'] . $suffix : $multiResp['multi']['service_name'];
-                $multiResp['multi']['description'] = $this->isAutoResidential ? ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
-                $multiResp['multi']['accessorials'] = $this->getAccessorials();
+        $cheapestRates = [];
+        foreach ($groups as $locId => $services) {
+            foreach ($services as $serviceType => $rates) {
+                $collectionOfRates = collect($rates);
+                $cheapest = $collectionOfRates->where('total_price',
+                    $collectionOfRates->min('total_price'))->values()->all();
+                $cheapestRates[$serviceType][$locId] = reset($cheapest);
             }
+
         }
 
-        $multiResp['multi']['order_widget_details'] = $multiOrderWidgetDet;
-
-        if (!$this->isTruckloadEnabled && (isset($liftgateSum) && $liftgateSum > 0) && $this->lfgAsOptionEnable) {
-            $multiResp['liftgate'] = $this->getServiceArray3pl($multiLabel, '', $liftgateSum, '', $this->currency);
-            $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'] . ' (R | L)' : $multiResp['liftgate']['service_name'] . ' (L)';
-            $multiResp['liftgate']['description'] = $this->isAutoResidential ? 'with residential and liftgate delivery' : 'with liftgate delivery';
-            $multiResp['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
-            $multiResp['liftgate']['order_widget_details'] = $liftgateOrderWidgetDet;
+        if (blank($cheapestRates)) {
+            return [];
         }
 
+        foreach ($cheapestRates as $rates) {
+            $rates = array_values($rates);
+            $sumOfRates = collect($rates)->sum('total_price');
+            $suffix = $rates[0]['suffix'] ?? "";
+            $accessorials = $rates[0]['accessorials'] ?? "";
+            $description = $rates[0]['description'] ?? "";
+            $ordWidgetDetails = call_user_func_array('array_merge', array_column($rates, 'order_widget_details'));
+            $multiResp[] = $this->getMultiRateArray($multiLabel . " " . $suffix, $sumOfRates, $description, $accessorials,
+                $ordWidgetDetails);
+        }
         return array_values($multiResp);
     }
+
 
     /**
      * It takes an array of arrays and returns a single array.
