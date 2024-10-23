@@ -142,7 +142,6 @@ class ShippingRule extends Model
 
             return arrayOfResponse(false, $message, ['save' => $save, 'shipping_rule_uuid' => $shippingRule->uuid]);
         } catch (\Exception $exception) {
-            dd($exception);
             Log::info('Exception on saving  ' . $messageType . jsonEncode($exception));
             return arrayOfResponse(true, 'Something went wrong');
         }
