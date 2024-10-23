@@ -125,12 +125,9 @@ class ShippingRule extends Model
             if ($params['rule_type'] === 'hidemethods') {
                 $shippingRuleProviders = !empty($params['selectedProviders']) && is_array($params['selectedProviders']);
 
+                ShippingRuleByInstalledProvider::deleteByShippingRule($shippingRule->id);
                 if ($shippingRuleProviders) {
-                    ShippingRuleByInstalledProvider::deleteByShippingRule($shippingRule->id);
                     ShippingRuleByInstalledProvider::insertRulesByInstProvData($shippingRule->id, $params['selectedProviders']);
-
-                } else {
-                    ShippingRuleByInstalledProvider::deleteByShippingRule($shippingRule->id);
                 }
 
             } else {
