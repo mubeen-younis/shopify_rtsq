@@ -146,7 +146,6 @@ class QuoteController extends Controller
             return [];
         }
 
-        $this->shippingOriginIdsAndType = ProvidersHelperTrait::setOriginIdsAndTypes($this->originWithItems);
 
         // Setting Instore And Local Delivery Details
         $this->setInstoreAndLocDelDet();
@@ -182,6 +181,8 @@ class QuoteController extends Controller
             return [];
         }
 
+        $this->shippingOriginIdsAndType = ProvidersHelperTrait::setOriginIdsAndTypes($this->originWithItems);
+
         //If override rates at cart level and also need to suppress carrier provided rates
         if (!empty($this->shippingRulesByType['suppressRates']['cart']) &&
             !empty($this->shippingRulesByType['overriderates']['cart'])) {
@@ -191,7 +192,7 @@ class QuoteController extends Controller
             return response()->json(['rates' => $rates]);
         }
         //------------------------///
-        
+
         //Will Process All Pending transactions of yesterday
         $this->processStorePendingTransactions();
 
