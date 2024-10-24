@@ -22,6 +22,8 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
     const [errors, setErrors] = useState({});
     const [selectedProviders, setSelectedProviders] = useState([]);
 
+    const [initialSelectedProviders, setInitialSelectedProviders] = useState([]);
+
 
     const [ruleTypes] = useState([
         {
@@ -258,7 +260,11 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
 
             const data = {
                 ...shippingRuleState,
-                selectedProviders,
+                selectedProviders:
+
+                selectedProviders.length > 0
+                ? selectedProviders
+                : initialSelectedProviders,
 
             };
 
@@ -266,12 +272,17 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
 
             dispatch(addShippingRules(data, shopOrigin));
         }
-    }, [shippingRuleState, selectedProviders, ruleTypes, dispatch, shopOrigin]);
+    }, [shippingRuleState, selectedProviders, initialSelectedProviders, ruleTypes, dispatch, shopOrigin]);
 
     const handleProviderSelectionChange = (selectedProviders) => {
         console.log("Selected providers in parent component in handleProviderSelectionChange", selectedProviders)
         setSelectedProviders(selectedProviders);
     };
+
+    const handleInitialProviders = (initialProviders) => {
+        setInitialSelectedProviders(initialProviders);
+    };
+
     // --------------------------------------------------------------
 
     return (
@@ -320,6 +331,7 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                                         handleShippingRuleStateChange={
                                             handleShippingRuleStateChange
                                         }
+                                        setInitialSelectedOptions={handleInitialProviders}
                                         onSelectionChange={handleProviderSelectionChange}
                                         shippingRuleState={shippingRuleState}
                                     />
