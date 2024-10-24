@@ -14,7 +14,6 @@ export default function InstalledProvidersMultiSelect({
     shippingRuleState,
 }) {
     const { installedProviders } = useSelector((state) => state.app);
-    console.log("installedProviders", installedProviders);
 
     // Define options with value-label pairs
     const deselectedOptions = useMemo(
@@ -85,7 +84,7 @@ export default function InstalledProvidersMultiSelect({
             <FormLayout.Group>
                 <Select
                     multiple
-                    label="Installed providers"
+                    label="Shipping providers nickname"
                     options={options.map(({ label, value }) => ({
                         label,
                         value,
