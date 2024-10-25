@@ -343,6 +343,8 @@ class ShippingRule extends Model
      */
     public static function fallInFilters($detail, $rule)
     {
+        Log::info('Filter Detail ' . jsonEncode($detail));
+        Log::info('Filter Rule Detail ' . jsonEncode($rule));
         try {
             //TODO: We may need to check if some one created the rule and dont have any filters defined
             $anyFilterApplied = false;
