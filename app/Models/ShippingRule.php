@@ -344,7 +344,7 @@ class ShippingRule extends Model
     {
 
         try {
-            //TODO: We may need to check if some one created the rule and dont have any filters defined
+           
             $anyFilterApplied = false;
             $detail['tags'] = array_filter($detail['tags']);
             $detail['vendor'] = array_filter($detail['vendor']);
@@ -366,10 +366,14 @@ class ShippingRule extends Model
                 'filter_by_product_tag_check' => ['index' => 'filter_by_product_tag_value', 'match' => 'tags'],
                 'filter_by_vendor_check' => ['index' => 'filter_by_vendor_value', 'match' => 'vendor']
             ];
+
+            //Checks if any filter customer selected for this rule
             $enabledAnyFilter = false;
+
             foreach ($betweenFilters as $filterKey => $filter) {
                 if (!empty($filters[$filterKey])) {
                     $enabledAnyFilter = true;
+
                     $from = $filters[$filter['from']] ?? null;
                     $to = $filters[$filter['to']] ?? null;
                     $match = $detail[$filter['match']] ?? null;
@@ -378,7 +382,7 @@ class ShippingRule extends Model
                         continue;
                     }
 
-                    if ($match >= $from && (empty($to) || ($match < $to)) && !$anyFilterApplied) {
+                    if ($match >= $from && (empty($to) || ($match <= $to)) && !$anyFilterApplied) {
                         $anyFilterApplied = true;
                     }
 
@@ -387,27 +391,31 @@ class ShippingRule extends Model
 
             /*
              * Matching string comparison filters*/
-            foreach ($stringMatchFilters as $filterKey => $filter) {
+            if (!$anyFilterApplied) {
+                foreach ($stringMatchFilters as $filterKey => $filter) {
 
-                if (!empty($filters[$filterKey])) {
-                    $enabledAnyFilter = true;
-                    $index = $filters[$filter['index']] ?? null;
-                    $match = $detail[$filter['match']] ?? null;
+                    if (!empty($filters[$filterKey])) {
+                        $enabledAnyFilter = true;
+                        $index = $filters[$filter['index']] ?? null;
+                        $match = $detail[$filter['match']] ?? null;
 
-                    if (blank($index) || blank($match) || !is_array($match)) {
-                        continue;
-                    }
-
-                    $indexedArray = explode(",", $index);
-                    foreach ($indexedArray as $indexedItem) {
-                        if (in_array($indexedItem, $match) && !$anyFilterApplied) {
-                            $anyFilterApplied = true;
+                        if (blank($index) || blank($match) || !is_array($match)) {
+                            continue;
                         }
+
+                        $indexedArray = explode(",", $index);
+                        foreach ($indexedArray as $indexedItem) {
+                            if (in_array($indexedItem, $match) && !$anyFilterApplied) {
+                                $anyFilterApplied = true;
+                            }
+                        }
+
                     }
 
                 }
 
             }
+
 
             return $enabledAnyFilter ? $anyFilterApplied : true;
 
