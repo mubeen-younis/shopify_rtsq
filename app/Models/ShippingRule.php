@@ -752,6 +752,7 @@ class ShippingRule extends Model
     {
         return optional(self::join('shipping_rule_by_installed_provider', 'shipping_rules.id', 'shipping_rule_by_installed_provider.shipping_rule_id')
             ->where('shipping_rule_by_installed_provider.installed_provider_id', $installedProviderID)
+            ->where('shipping_rules.available', 1)
             ->select('shipping_rules.*')
             ->get())->toArray() ?? [];
     }
