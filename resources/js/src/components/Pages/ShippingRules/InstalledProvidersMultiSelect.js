@@ -12,6 +12,7 @@ import { useDispatch, useSelector } from "react-redux";
 export default function InstalledProvidersMultiSelect({
     onSelectionChange,
     shippingRuleState,
+    setInitialSelectedOptions
 }) {
     const { installedProviders } = useSelector((state) => state.app);
 
@@ -20,7 +21,7 @@ export default function InstalledProvidersMultiSelect({
         () =>
             installedProviders.map((provider) => ({
                 value: provider.installed_provider_id.toString(),
-                label: provider.name,
+                label: `${provider.name} - ${provider.nickname}`,
             })),
         [installedProviders]
     );
@@ -42,6 +43,7 @@ export default function InstalledProvidersMultiSelect({
                 (provider) => provider.installed_provider_id.toString()
             );
             setSelectedOptions(formatted);
+            setInitialSelectedOptions(formatted);
         }
     }, [shippingRuleState]);
 
