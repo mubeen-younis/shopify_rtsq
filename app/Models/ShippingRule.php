@@ -258,7 +258,6 @@ class ShippingRule extends Model
         //Passing filters through switch statement according to there type
         self::manageFiltersByType($groupedRules);
 
-
         return self::$shippingRulesByType;
 
 
@@ -343,8 +342,7 @@ class ShippingRule extends Model
      */
     public static function fallInFilters($detail, $rule)
     {
-        Log::info('Filter Detail ' . jsonEncode($detail));
-        Log::info('Filter Rule Detail ' . jsonEncode($rule));
+
         try {
             //TODO: We may need to check if some one created the rule and dont have any filters defined
             $anyFilterApplied = false;
@@ -371,21 +369,17 @@ class ShippingRule extends Model
 
             foreach ($betweenFilters as $filterKey => $filter) {
                 if (!empty($filters[$filterKey])) {
-                    $anyFilterApplied = true;
 
                     $from = $filters[$filter['from']] ?? null;
                     $to = $filters[$filter['to']] ?? null;
                     $match = $detail[$filter['match']] ?? null;
 
                     if (blank($from) || blank($to) || blank($match)) {
-                        return false;
+                        continue;
                     }
 
-                    if ($match >= $from && $match < $to) {
-                        continue;
-                    } else {
-                        // Not matching enabled filter criteria, so we don't have to apply any other filter to check the rule
-                        return false;
+                    if ($match >= $from && $match < $to && !$anyFilterApplied) {
+                        $anyFilterApplied = true;
                     }
 
                 }
@@ -396,7 +390,6 @@ class ShippingRule extends Model
             foreach ($stringMatchFilters as $filterKey => $filter) {
 
                 if (!empty($filters[$filterKey])) {
-                    $anyFilterApplied = true;
 
                     $index = $filters[$filter['index']] ?? null;
                     $match = $detail[$filter['match']] ?? null;
@@ -405,19 +398,23 @@ class ShippingRule extends Model
                         return false;
                     }
 
-                    if (in_array($index, $match)) {
-                        continue;
-                    } else {
-                        // Not matching enabled filter criteria, so we don't have to apply any other filter to check the rule
-                        return false;
+                    $indexedArray = explode(",", $index);
+                    foreach ($indexedArray as $indexedItem) {
+                        if (in_array($indexedItem, $match) && !$anyFilterApplied) {
+                            $anyFilterApplied = true;
+                        }
                     }
+//                    if (in_array($index, $match)) {
+//                        continue;
+//                    } else {
+//                        // Not matching enabled filter criteria, so we don't have to apply any other filter to check the rule
+//                        return false;
+//                    }
 
                 }
 
             }
 
-            // it means that it has passed every check if any of the filter was true
-            // if no filter was enabled in that rule then we will pass false to not apply that filter
             return $anyFilterApplied;
         } catch (\Exception|\Throwable $exception) {
             Log::info('Exception on fall in filter ' . jsonEncode(getExceptionLogArr($exception)));
