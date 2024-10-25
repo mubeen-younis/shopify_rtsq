@@ -374,11 +374,11 @@ class ShippingRule extends Model
                     $to = $filters[$filter['to']] ?? null;
                     $match = $detail[$filter['match']] ?? null;
 
-                    if (blank($from) || blank($to) || blank($match)) {
+                    if (blank($from) || blank($match)) {
                         continue;
                     }
 
-                    if ($match >= $from && $match < $to && !$anyFilterApplied) {
+                    if ($match >= $from && (empty($to) || ($match < $to)) && !$anyFilterApplied) {
                         $anyFilterApplied = true;
                     }
 

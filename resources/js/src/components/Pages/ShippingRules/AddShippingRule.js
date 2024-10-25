@@ -14,7 +14,7 @@ import LargeCartSettings from "./LargeCartSetting";
 import InstalledProvidersMultiSelect from "./InstalledProvidersMultiSelect";
 
 const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
-    console.log(shippingRuleState,'from add shiping rule')
+    console.log(shippingRuleState, "from add shiping rule");
     const { modal, alertMessageType, shopOrigin } = useSelector(
         (state) => state.app
     );
@@ -22,8 +22,9 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
     const [errors, setErrors] = useState({});
     const [selectedProviders, setSelectedProviders] = useState([]);
 
-    const [initialSelectedProviders, setInitialSelectedProviders] = useState([]);
-
+    const [initialSelectedProviders, setInitialSelectedProviders] = useState(
+        []
+    );
 
     const [ruleTypes] = useState([
         {
@@ -165,13 +166,16 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                     validationErrors[filter.from] = filter.from_required;
                     // dispatchAnError(filter.from_required);
                     // error = true;
-                } else if (fieldNull(filter.to)) {
-                    validationErrors[filter.to] = filter.to_required;
-                    // dispatchAnError(filter.to_required);
-                    // error = true;
-                } else if (
+                }
+                // else if (fieldNull(filter.to)) {
+                //     validationErrors[filter.to] = filter.to_required;
+                //     // dispatchAnError(filter.to_required);
+                //     // error = true;
+                // }
+                else if (
+                    !fieldNull(filter.to) &&
                     parseFloat(shippingRuleState[filter.from]) >
-                    parseFloat(shippingRuleState[filter.to])
+                        parseFloat(shippingRuleState[filter.to])
                 ) {
                     validationErrors[filter.to] = filter.less_than_message;
                     // dispatchAnError(filter.less_than_message);
@@ -257,25 +261,35 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
 
     const addShippingRule = useCallback(() => {
         if (validateFields()) {
-
             const data = {
                 ...shippingRuleState,
                 selectedProviders:
-
-                selectedProviders.length > 0
-                ? selectedProviders
-                : initialSelectedProviders,
-
+                    selectedProviders.length > 0
+                        ? selectedProviders
+                        : initialSelectedProviders,
             };
 
-            console.log("Selected providers and rule types in parent component in addShippingRule", data);
+            console.log(
+                "Selected providers and rule types in parent component in addShippingRule",
+                data
+            );
 
             dispatch(addShippingRules(data, shopOrigin));
         }
-    }, [shippingRuleState, selectedProviders, initialSelectedProviders, ruleTypes, dispatch, shopOrigin]);
+    }, [
+        shippingRuleState,
+        selectedProviders,
+        initialSelectedProviders,
+        ruleTypes,
+        dispatch,
+        shopOrigin,
+    ]);
 
     const handleProviderSelectionChange = (selectedProviders) => {
-        console.log("Selected providers in parent component in handleProviderSelectionChange", selectedProviders)
+        console.log(
+            "Selected providers in parent component in handleProviderSelectionChange",
+            selectedProviders
+        );
         setSelectedProviders(selectedProviders);
     };
 
@@ -331,8 +345,12 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                                         handleShippingRuleStateChange={
                                             handleShippingRuleStateChange
                                         }
-                                        setInitialSelectedOptions={handleInitialProviders}
-                                        onSelectionChange={handleProviderSelectionChange}
+                                        setInitialSelectedOptions={
+                                            handleInitialProviders
+                                        }
+                                        onSelectionChange={
+                                            handleProviderSelectionChange
+                                        }
                                         shippingRuleState={shippingRuleState}
                                     />
                                 )}
