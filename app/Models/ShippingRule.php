@@ -366,10 +366,10 @@ class ShippingRule extends Model
                 'filter_by_product_tag_check' => ['index' => 'filter_by_product_tag_value', 'match' => 'tags'],
                 'filter_by_vendor_check' => ['index' => 'filter_by_vendor_value', 'match' => 'vendor']
             ];
-
+            $enabledAnyFilter = false;
             foreach ($betweenFilters as $filterKey => $filter) {
                 if (!empty($filters[$filterKey])) {
-
+                    $enabledAnyFilter = true;
                     $from = $filters[$filter['from']] ?? null;
                     $to = $filters[$filter['to']] ?? null;
                     $match = $detail[$filter['match']] ?? null;
@@ -390,12 +390,12 @@ class ShippingRule extends Model
             foreach ($stringMatchFilters as $filterKey => $filter) {
 
                 if (!empty($filters[$filterKey])) {
-
+                    $enabledAnyFilter = true;
                     $index = $filters[$filter['index']] ?? null;
                     $match = $detail[$filter['match']] ?? null;
 
                     if (blank($index) || blank($match) || !is_array($match)) {
-                        return false;
+                        continue;
                     }
 
                     $indexedArray = explode(",", $index);
@@ -404,18 +404,13 @@ class ShippingRule extends Model
                             $anyFilterApplied = true;
                         }
                     }
-//                    if (in_array($index, $match)) {
-//                        continue;
-//                    } else {
-//                        // Not matching enabled filter criteria, so we don't have to apply any other filter to check the rule
-//                        return false;
-//                    }
 
                 }
 
             }
 
-            return $anyFilterApplied;
+            return $enabledAnyFilter ? $anyFilterApplied : true;
+
         } catch (\Exception|\Throwable $exception) {
             Log::info('Exception on fall in filter ' . jsonEncode(getExceptionLogArr($exception)));
             return false;
