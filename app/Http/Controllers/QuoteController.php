@@ -503,8 +503,6 @@ class QuoteController extends Controller
 
         $this->shippingRulesByType = ShippingRule::groupShippingRulesByType($this->shippingRulesFiltersDetail,
             $this->originWithItems, $this->shopId);
-        Log::info('$this->shippingRulesByType' . jsonEncode($this->shippingRulesByType));
-        Log::info('$this->shippingRulesFiltersDetail' . jsonEncode($this->shippingRulesFiltersDetail));
     }
 
     /**
