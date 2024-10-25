@@ -344,7 +344,7 @@ class ShippingRule extends Model
     {
 
         try {
-           
+
             $anyFilterApplied = false;
             $detail['tags'] = array_filter($detail['tags']);
             $detail['vendor'] = array_filter($detail['vendor']);
@@ -382,7 +382,7 @@ class ShippingRule extends Model
                         continue;
                     }
 
-                    if ($match >= $from && (empty($to) || ($match <= $to)) && !$anyFilterApplied) {
+                    if ($match >= $from && (empty($to) || ($match < $to)) && !$anyFilterApplied) {
                         $anyFilterApplied = true;
                     }
 
