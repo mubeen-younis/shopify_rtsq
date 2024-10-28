@@ -12,17 +12,19 @@ import { useDispatch, useSelector } from "react-redux";
 export default function InstalledProvidersMultiSelect({
     onSelectionChange,
     shippingRuleState,
-    setInitialSelectedOptions
+    setInitialSelectedOptions,
 }) {
     const { installedProviders } = useSelector((state) => state.app);
 
-    // Define options with value-label pairs
     const deselectedOptions = useMemo(
         () =>
-            installedProviders.map((provider) => ({
-                value: provider.installed_provider_id.toString(),
-                label: `${provider.name} - ${provider.nickname}`,
-            })),
+            installedProviders
+                .slice() // Create a shallow copy to avoid mutating the original arr
+                .sort((a, b) => a.nickname.localeCompare(b.nickname))
+                .map((provider) => ({
+                    value: provider.installed_provider_id.toString(),
+                    label: `${provider.nickname}`,
+                })),
         [installedProviders]
     );
 
@@ -42,7 +44,7 @@ export default function InstalledProvidersMultiSelect({
             const formatted = shippingRuleState.installed_providers.map(
                 (provider) => provider.installed_provider_id.toString()
             );
-            console.log(formatted , '========')
+            console.log(formatted, "========");
             setSelectedOptions(formatted);
 
             onSelectionChange(formatted);
@@ -55,7 +57,7 @@ export default function InstalledProvidersMultiSelect({
         const updatedSelection = selectedOptions.includes(selected)
             ? selectedOptions.filter((option) => option !== selected)
             : [...selectedOptions, selected];
-            console.log(updatedSelection , 'updated')
+        console.log(updatedSelection, "updated");
 
         setSelectedOptions(updatedSelection);
 

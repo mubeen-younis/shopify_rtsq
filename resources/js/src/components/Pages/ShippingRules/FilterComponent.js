@@ -1,5 +1,6 @@
 import { Checkbox, FormLayout, TextField } from "@shopify/polaris";
 import React from "react";
+import { nonNegaiveValue } from "../../../utils/helper";
 
 function FilterComponent({
     shippingRuleState,
@@ -150,7 +151,7 @@ function FilterComponent({
                     maxLength={6}
                     disabled={!shippingRuleState.filter_by_quantity_check}
                     onChange={(val) => {
-                        if (!isNaN(val)) {
+                        if (nonNegaiveValue(val)) {
                             handleShippingRuleStateChange(
                                 "filter_by_quantity_from",
                                 val
@@ -169,7 +170,7 @@ function FilterComponent({
                     maxLength={6}
                     disabled={!shippingRuleState.filter_by_quantity_check}
                     onChange={(val) => {
-                        if (!isNaN(val)) {
+                        if (nonNegaiveValue(val)) {
                             handleShippingRuleStateChange(
                                 "filter_by_quantity_to",
                                 val
@@ -255,7 +256,10 @@ function FilterComponent({
                     requiredIndicator
                 />
             </FormLayout.Group>
-            {console.log("checkkk", (!shippingRuleState.filter_by_product_tag_check))}
+            {console.log(
+                "checkkk",
+                !shippingRuleState.filter_by_product_tag_check
+            )}
         </FormLayout>
     ) : (
         ""
