@@ -44,6 +44,7 @@ export default function InstalledProvidersMultiSelect({
             );
             console.log(formatted , '========')
             setSelectedOptions(formatted);
+
             onSelectionChange(formatted);
         }
     }, []);
