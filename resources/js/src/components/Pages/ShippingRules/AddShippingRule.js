@@ -248,10 +248,8 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
         if (validateFields()) {
             const data = {
                 ...shippingRuleState,
-                selectedProviders:
-                    selectedProviders.length > 0
-                        ? selectedProviders
-                        : initialSelectedProviders,
+                selectedProviders
+
             };
 
             console.log(
