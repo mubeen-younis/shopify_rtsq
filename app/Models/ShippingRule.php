@@ -382,8 +382,9 @@ class ShippingRule extends Model
                         continue;
                     }
 
-                    if ($match >= $from && (empty($to) || ($match < $to)) && !$anyFilterApplied) {
+                    if ($match >= $from && (empty($to) || ($match < $to))) {
                         $anyFilterApplied = true;
+                        break;
                     }
 
                 }
@@ -405,8 +406,9 @@ class ShippingRule extends Model
 
                         $indexedArray = explode(",", $index);
                         foreach ($indexedArray as $indexedItem) {
-                            if (in_array($indexedItem, $match) && !$anyFilterApplied) {
+                            if (in_array($indexedItem, $match)) {
                                 $anyFilterApplied = true;
+                                break;
                             }
                         }
 
