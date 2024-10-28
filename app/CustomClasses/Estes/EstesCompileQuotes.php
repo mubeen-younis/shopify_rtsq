@@ -7,6 +7,8 @@ namespace App\CustomClasses\Estes;
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
+use App\Models\ShippingRule;
+use Illuminate\Support\Facades\Log;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -28,7 +30,25 @@ class EstesCompileQuotes extends LtlCompileQuotes
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
         self::$provRequestArray = [];
+
+
+        $installedProviderID = $settings['installed_provider_id'];
+        $installedProviderHideMethodRules = ShippingRule::getInstalledProvHideMethodRules($installedProviderID);
+        //Installed provider fall in hide method by cart rule
+        if (CarrierProviders::installedProviderFallInHideMethods($installedProviderHideMethodRules, self::$shippingRulesFiltersDetail['cart'] ?? [])) {
+            Log::info('Estes with installed provider ' . $installedProviderID . " fall in cart level filter");
+            return [];
+        }
+
+
         foreach ($originWithItems as $locId => $itemDetails) {
+
+             //Checking if shipment level rule applied, then moving to next shipment
+             if (CarrierProviders::installedProviderFallInHideMethods($installedProviderHideMethodRules, self::$shippingRulesFiltersDetail['shipment'][$locId] ?? [], 'shipment')) {
+                Log::info('Estes with installed provider ' . $installedProviderID . " fall in shipment level filter");
+                continue;
+            }
+
             // Checking if shipment is ltl or fall in weight threshold then setting the request
             if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails,
                     self::$weightThresholdSettings['weight_threshold_limit'] ?? null)) {

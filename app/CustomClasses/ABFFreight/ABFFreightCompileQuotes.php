@@ -31,7 +31,6 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
      */
     public function getQuotesRequest($settings, $objectData): array
     {
-
         $this->setObjectDetails($objectData);
         self::setQuoteSettings($settings);
         self::setAccessorials();

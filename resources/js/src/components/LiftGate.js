@@ -1,6 +1,7 @@
 import { useSelector } from "react-redux";
 import { Layout, FormLayout, Checkbox } from "@shopify/polaris";
 import DESCRIPTIONS from "../Constants/descriptions";
+import "./component.css";
 
 const LiftGate = ({ handleChange, state }) => {
     const { radSettings } = useSelector((state) => state.app);
@@ -29,7 +30,7 @@ const LiftGate = ({ handleChange, state }) => {
             }
         >
                 <FormLayout>
-                    <div style={{marginTop:"45px"}}>
+                    <div className="lift_gate_div">
                     <Checkbox
                         label="Always quote lift gate delivery"
                         checked={state.always_quote_lift_gate_delivery}

@@ -43,3 +43,36 @@
     visibility: visible;
   }
 
+  /* scvfields */
+
+  .csv_fields_p{
+    font-size: 1.1em;
+    margin-right: -2em;
+  }
+
+  .csv_fields_span{
+color: red;
+  }
+
+  /* Deleiver Estimate Options */
+.deo_div{
+    margin-top: 15px;
+}
+
+/* Display Shopify Locations */
+
+.dsl_img{
+    width: 30px;
+}
+
+.dsl_div{
+    margin-top: 6px;
+}
+
+/* Lift Gate */
+.lift_gate_div{
+    margin-top: 45px;
+}
+
+
+

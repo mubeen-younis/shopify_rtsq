@@ -69,6 +69,7 @@ class SaiaCompileQuotes extends LtlCompileQuotes
      */
     public static function getRequest($settings, $items, $locId): array
     {
+
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
         $endPoint = self::$protocol . Endpoints::getSaiaEndpoint();
