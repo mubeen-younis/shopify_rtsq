@@ -372,7 +372,6 @@ class Endpoints
             return self::$wsGoogleQAEndpoint;
         }
         return self::$wsGoogleProductionEndpoint;
-        // return 'https://maps.googleapis.com/maps/api/geocode/json';
     }
 
     public static function carrierServiceUrl()
