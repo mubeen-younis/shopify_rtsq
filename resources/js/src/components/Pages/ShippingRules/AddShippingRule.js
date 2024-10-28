@@ -260,11 +260,7 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
 
             const data = {
                 ...shippingRuleState,
-                selectedProviders:
-
-                selectedProviders.length > 0
-                ? selectedProviders
-                : initialSelectedProviders,
+                selectedProviders
 
             };
 

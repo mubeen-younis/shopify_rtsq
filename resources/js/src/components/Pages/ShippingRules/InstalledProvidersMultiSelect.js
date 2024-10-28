@@ -42,10 +42,11 @@ export default function InstalledProvidersMultiSelect({
             const formatted = shippingRuleState.installed_providers.map(
                 (provider) => provider.installed_provider_id.toString()
             );
+            console.log(formatted , '========')
             setSelectedOptions(formatted);
-            setInitialSelectedOptions(formatted);
+            onSelectionChange(formatted);
         }
-    }, [shippingRuleState]);
+    }, []);
 
     const [options] = useState(deselectedOptions);
 
@@ -53,6 +54,7 @@ export default function InstalledProvidersMultiSelect({
         const updatedSelection = selectedOptions.includes(selected)
             ? selectedOptions.filter((option) => option !== selected)
             : [...selectedOptions, selected];
+            console.log(updatedSelection , 'updated')
 
         setSelectedOptions(updatedSelection);
 

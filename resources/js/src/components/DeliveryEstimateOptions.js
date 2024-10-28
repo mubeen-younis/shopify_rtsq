@@ -1,11 +1,12 @@
 import { FormLayout, Layout, RadioButton } from "@shopify/polaris";
 import React from "react";
+import "./component.css"
 
 const DeliveryEstimateOptions = ({ state, handleChange }) => {
     return (
         <Layout.AnnotatedSection title="Delivery estimate options">
                 <FormLayout>
-                    <div style={{marginTop:"15px"}}>
+                    <div className="deo_div">
                     <RadioButton
                         label="Don't display delivery estimates"
                         name="delivery_estimate_options"
