@@ -28,6 +28,7 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
      */
     public static function getQuotesRequest($settings, $objectData): array
     {
+
         return (new self())->getQuotesRequestArray($settings, $objectData);
 
     }
@@ -181,7 +182,7 @@ class FedexSmallCompileQuotes extends SmallCompileQuotes
         if (!self::$packagingEnabled) {
             $requestData['packagesType'] = self::$packagingDisabledMode;
         }
-        
+
         return self::getRequestByTypes($requestData, $endPoint);
 
 
