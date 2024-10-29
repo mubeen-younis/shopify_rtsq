@@ -147,9 +147,10 @@ function FilterComponent({
             <FormLayout.Group>
                 <TextField
                     label="From"
-                    value={shippingRuleState.filter_by_quantity_from}
-                    maxLength={6}
-                    disabled={!shippingRuleState.filter_by_quantity_check}
+                    value={shippingRuleState?.filter_by_quantity_from}
+                    maxLength={8}
+                    type="number"
+                    disabled={!shippingRuleState?.filter_by_quantity_check}
                     onChange={(val) => {
                         if (nonNegaiveValue(val)) {
                             handleShippingRuleStateChange(
@@ -166,9 +167,10 @@ function FilterComponent({
                 />
                 <TextField
                     label="To"
-                    value={shippingRuleState.filter_by_quantity_to}
-                    maxLength={6}
-                    disabled={!shippingRuleState.filter_by_quantity_check}
+                    value={shippingRuleState?.filter_by_quantity_to}
+                    maxLength={8}
+                    type="number"
+                    disabled={!shippingRuleState?.filter_by_quantity_check}
                     onChange={(val) => {
                         if (nonNegaiveValue(val)) {
                             handleShippingRuleStateChange(
