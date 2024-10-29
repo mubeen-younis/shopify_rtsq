@@ -44,7 +44,7 @@ export default function InstalledProvidersMultiSelect({
             const formatted = shippingRuleState.installed_providers.map(
                 (provider) => provider.installed_provider_id.toString()
             );
-            console.log(formatted, "========");
+
             setSelectedOptions(formatted);
 
             onSelectionChange(formatted);
@@ -96,7 +96,7 @@ export default function InstalledProvidersMultiSelect({
                         label,
                         value,
                     }))}
-                    helpText="Apply rule to a specific installed provider, You can select multiple as well"
+                    helpText="Select specific providers to apply the rule. Multiple selections are allowed. If none are selected, the rule will apply to all providers by default."
                     value={selectedOptions}
                     onChange={updateSelection}
                     placeholder="Select installed providers"
