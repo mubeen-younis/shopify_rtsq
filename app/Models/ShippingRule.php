@@ -350,6 +350,7 @@ class ShippingRule extends Model
             $detail['tags'] = array_filter(array_map('trim', $detail['tags']));
             $detail['vendor'] = array_filter(array_map('trim', $detail['vendor']));
 
+
             $filters = $rule['filters'];
 
             $betweenFilters = [
@@ -407,11 +408,15 @@ class ShippingRule extends Model
                         }
 
                         $indexedArray = explode(",", $index);
-                        foreach ($indexedArray as $indexedItem) {
-                            if (in_array($indexedItem, $match)) {
-                                $anyFilterApplied = true;
-                                break;
-                            }
+                        if (!empty($indexedArray)) {
+                            $indexedArray = array_filter(array_map('trim', $indexedArray));
+                        }
+
+                        $arrIntersect = array_intersect($match, $indexedArray);
+                        
+                        if (!empty($arrIntersect)) {
+                            $anyFilterApplied = true;
+                            break;
                         }
 
                     }
