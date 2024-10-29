@@ -1,6 +1,6 @@
 import { Checkbox, FormLayout, TextField } from "@shopify/polaris";
 import React from "react";
-import { nonNegaiveValue } from "../../../utils/helper";
+import { nonDecimalValue, nonNegaiveValue } from "../../../utils/helper";
 
 function FilterComponent({
     shippingRuleState,
@@ -149,13 +149,13 @@ function FilterComponent({
                     label="From"
                     value={shippingRuleState?.filter_by_quantity_from}
                     maxLength={8}
-                    type="number"
+                    type="text"
                     disabled={!shippingRuleState?.filter_by_quantity_check}
                     onChange={(val) => {
                         if (nonNegaiveValue(val)) {
                             handleShippingRuleStateChange(
                                 "filter_by_quantity_from",
-                                val
+                                nonDecimalValue(val)
                             );
                         }
                     }}
@@ -169,13 +169,13 @@ function FilterComponent({
                     label="To"
                     value={shippingRuleState?.filter_by_quantity_to}
                     maxLength={8}
-                    type="number"
+                    type="text"
                     disabled={!shippingRuleState?.filter_by_quantity_check}
                     onChange={(val) => {
                         if (nonNegaiveValue(val)) {
                             handleShippingRuleStateChange(
                                 "filter_by_quantity_to",
-                                val
+                                nonDecimalValue(val)
                             );
                         }
                     }}
