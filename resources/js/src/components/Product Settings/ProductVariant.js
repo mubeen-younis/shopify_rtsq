@@ -16,6 +16,7 @@ import { appBridgeRedirect } from "../../utils/appBridge";
 import SmallBoxSize from "./SmallBoxSize";
 import PalletSettings from "./PalletSettings";
 import { nonNegaiveValue, percentageValue } from "../../utils/helper";
+import "../component.css";
 
 function VariantComponent({
     productSettings,
@@ -35,13 +36,21 @@ function VariantComponent({
     const decimalPlaces = "0.001";
     const offsetLabelToolTip = (
         <p>
+            <InlineStack gap={100}>
             Fulfillment offset days{" "}
-            <Tooltip
+            {/* <Tooltip
                 preferredPosition="mostSpace"
                 content="This setting will work when the Delivery Estimate feature is enabled."
             >
                 <Button plain> [ ? ]</Button>
-            </Tooltip>
+            </Tooltip> */}
+            <div class="tooltip_product">
+                [ ? ]
+                <span class="tooltiptext_product">
+                This setting will work when the Delivery Estimate feature is enabled.
+                </span>
+            </div>
+            </InlineStack>
         </p>
     );
 

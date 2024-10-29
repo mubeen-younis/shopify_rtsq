@@ -49,7 +49,9 @@ function InstorePickupAndLocalDeliverySettings({
         },
     };
     const sp_tool_tip = (
+
         <p>
+            <InlineStack gap={100}>
             Suppress other rates{" "}
             {/* <Tooltip
                 preferredPosition="mostSpace"
@@ -64,6 +66,7 @@ function InstorePickupAndLocalDeliverySettings({
                     returned by this app.
                 </span>
             </div>
+            </InlineStack>
         </p>
     );
     const [isTag, setIsTag] = useState("");
