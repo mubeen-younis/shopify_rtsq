@@ -346,8 +346,10 @@ class ShippingRule extends Model
         try {
 
             $anyFilterApplied = false;
-            $detail['tags'] = array_filter($detail['tags']);
-            $detail['vendor'] = array_filter($detail['vendor']);
+            // Remove empty values and trim spaces for 'tags' and 'vendor'
+            $detail['tags'] = array_filter(array_map('trim', $detail['tags']));
+            $detail['vendor'] = array_filter(array_map('trim', $detail['vendor']));
+
             $filters = $rule['filters'];
 
             $betweenFilters = [
