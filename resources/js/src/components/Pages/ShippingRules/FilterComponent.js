@@ -258,10 +258,6 @@ function FilterComponent({
                     requiredIndicator
                 />
             </FormLayout.Group>
-            {console.log(
-                "checkkk",
-                !shippingRuleState.filter_by_product_tag_check
-            )}
         </FormLayout>
     ) : (
         ""

@@ -57,7 +57,6 @@ export default function InstalledProvidersMultiSelect({
         const updatedSelection = selectedOptions.includes(selected)
             ? selectedOptions.filter((option) => option !== selected)
             : [...selectedOptions, selected];
-        console.log(updatedSelection, "updated");
 
         setSelectedOptions(updatedSelection);
 

@@ -6,6 +6,8 @@ use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
 use App\Http\Traits\ProvidersHelperTrait;
+use App\Models\ShippingRule;
+use Illuminate\Support\Facades\Log;
 
 /**
  * @author
@@ -37,13 +39,28 @@ class UniShippersLtlCompileQuotes extends LtlCompileQuotes
         $originWithItems = $objectData['originWithItems'] ?? [];
         self::$provRequestArray = [];
 
+        $installedProviderID = $settings['installed_provider_id'];
+        $installedProviderHideMethodRules = ShippingRule::getInstalledProvHideMethodRules($installedProviderID);
+        //Installed provider fall in hide method by cart rule
+        if (CarrierProviders::installedProviderFallInHideMethods($installedProviderHideMethodRules, self::$shippingRulesFiltersDetail['cart'] ?? [])) {
+            Log::info('Uni shippers ltl with installed provider ' . $installedProviderID . " fall in cart level filter");
+            return [];
+        }
+
         foreach ($originWithItems as $locId => $itemDetails) {
+
+            //Checking if shipment level rule applied, then moving to next shipment
+            if (CarrierProviders::installedProviderFallInHideMethods($installedProviderHideMethodRules, self::$shippingRulesFiltersDetail['shipment'][$locId] ?? [], 'shipment')) {
+                Log::info('SAIA with installed provider ' . $installedProviderID . " fall in shipment level filter");
+                continue;
+            }
+
             // Checking if shipment is ltl or fall in weight threshold then setting the request
             if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails, self::$weightThresholdSettings['weight_threshold_limit'] ?? null)) {
                 continue;
             }
 
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
+            self::$provRequestArray[$locId] = $this->getRequest($settings, $itemDetails, $locId);
         }
 
         return self::$provRequestArray;
@@ -55,7 +72,7 @@ class UniShippersLtlCompileQuotes extends LtlCompileQuotes
      * @param $locId
      * @return array
      */
-    public static function getRequest($settings, $items, $locId): array
+    public function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';

@@ -249,8 +249,6 @@ const Locations = () => {
                     },
                 });
 
-                console.log("data", data);
-
                 if (!data.error) {
                     const {
                         name,

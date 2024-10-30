@@ -30,7 +30,7 @@ const LiftGate = ({ handleChange, state }) => {
             }
         >
                 <FormLayout>
-                    <div className="life_gate_div">
+                    <div className="lift_gate_div">
                     <Checkbox
                         label="Always quote lift gate delivery"
                         checked={state.always_quote_lift_gate_delivery}

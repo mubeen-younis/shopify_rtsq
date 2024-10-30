@@ -61,7 +61,7 @@ class RoadRunnerCompileQuotes extends LtlCompileQuotes
             //Setting it to false due to issue identified during multi shipment
             self::$isHazardous = false;
 
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
+            self::$provRequestArray[$locId] = $this->getRequest($settings, $itemDetails, $locId);
         }
 
         return self::$provRequestArray;
@@ -73,7 +73,7 @@ class RoadRunnerCompileQuotes extends LtlCompileQuotes
      * @param $locId
      * @return array
      */
-    public static function getRequest($settings, $items, $locId): array
+    public function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';

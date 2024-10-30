@@ -82,7 +82,6 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                 "Weight",
             ];
 
-
             const validationErrors = {};
 
             for (let f of fields) {
