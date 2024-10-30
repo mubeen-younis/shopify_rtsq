@@ -60,7 +60,7 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
                 continue;
             }
 
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
+            self::$provRequestArray[$locId] = $this->getRequest($settings, $itemDetails, $locId);
         }
 
         return self::$provRequestArray;
@@ -72,7 +72,7 @@ class ABFFreightCompileQuotes extends LtlCompileQuotes
      * @param $locId
      * @return array
      */
-    public static function getRequest($settings, $items, $locId): array
+    public function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';

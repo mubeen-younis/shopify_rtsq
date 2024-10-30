@@ -49,8 +49,8 @@ class UniShippersLtlCompileQuotes extends LtlCompileQuotes
 
         foreach ($originWithItems as $locId => $itemDetails) {
 
-             //Checking if shipment level rule applied, then moving to next shipment
-             if (CarrierProviders::installedProviderFallInHideMethods($installedProviderHideMethodRules, self::$shippingRulesFiltersDetail['shipment'][$locId] ?? [], 'shipment')) {
+            //Checking if shipment level rule applied, then moving to next shipment
+            if (CarrierProviders::installedProviderFallInHideMethods($installedProviderHideMethodRules, self::$shippingRulesFiltersDetail['shipment'][$locId] ?? [], 'shipment')) {
                 Log::info('SAIA with installed provider ' . $installedProviderID . " fall in shipment level filter");
                 continue;
             }
@@ -60,7 +60,7 @@ class UniShippersLtlCompileQuotes extends LtlCompileQuotes
                 continue;
             }
 
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
+            self::$provRequestArray[$locId] = $this->getRequest($settings, $itemDetails, $locId);
         }
 
         return self::$provRequestArray;
@@ -72,7 +72,7 @@ class UniShippersLtlCompileQuotes extends LtlCompileQuotes
      * @param $locId
      * @return array
      */
-    public static function getRequest($settings, $items, $locId): array
+    public function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';

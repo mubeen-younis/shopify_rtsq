@@ -3,6 +3,7 @@
 namespace App\CustomClasses;
 
 use App\Http\Traits\ProvidersHelperTrait;
+use App\Models\ShippingRule;
 use Illuminate\Support\Facades\Log;
 
 class LtlCompileQuotes
@@ -74,6 +75,45 @@ class LtlCompileQuotes
         self::$shippingRulesFiltersDetail = [];
     }
 
+
+    /**
+     * @param $settings
+     * @param $objectData
+     * @return array
+     */
+    public function getQuotesRequest($settings, $objectData)
+    {
+        $this->setObjectDetails($objectData);
+        $originWithItems = $objectData['originWithItems'] ?? [];
+        self::$provRequestArray = [];
+
+        $installedProviderID = $settings['installed_provider_id'];
+        $installedProviderNickName = $settings['nickname'] ?? "";
+        $installedProviderHideMethodRules = ShippingRule::getInstalledProvHideMethodRules($installedProviderID);
+
+        //Installed provider fall in hide method by cart rule
+        if (CarrierProviders::installedProviderFallInHideMethods($installedProviderHideMethodRules, self::$shippingRulesFiltersDetail['cart'] ?? [])) {
+            Log::info($installedProviderNickName . ' with installed provider ' . $installedProviderID . " fall in cart level filter");
+            return [];
+        }
+
+        foreach ($originWithItems as $locId => $itemDetails) {
+
+            //Checking if shipment level rule applied, then moving to next shipment
+            if (CarrierProviders::installedProviderFallInHideMethods($installedProviderHideMethodRules, self::$shippingRulesFiltersDetail['shipment'][$locId] ?? [], 'shipment')) {
+                Log::info($installedProviderNickName . ' with installed provider ' . $installedProviderID . " fall in shipment level filter");
+                continue;
+            }
+
+            // Checking if shipment is ltl or fall in weight threshold then setting the request
+            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails, self::$weightThresholdSettings['weight_threshold_limit'] ?? null)) {
+                continue;
+            }
+            self::$provRequestArray[$locId] = $this->getRequest($settings, $itemDetails, $locId);
+        }
+        return self::$provRequestArray;
+
+    }
 
     /**
      * @param $objectData
