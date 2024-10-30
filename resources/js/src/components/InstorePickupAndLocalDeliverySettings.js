@@ -121,16 +121,6 @@ function InstorePickupAndLocalDeliverySettings({
     );
 
     return (
-        // <ModalComponent
-        //     title="Locationing"
-        //     primaryAction={{
-        //         content: "Save",
-        //     }}
-        //     large={true}
-        //     type="LOCATION_MODAL"
-        //     onClose={() => dispatch(toggleModalDisplay(false, ""))}
-        // >
-        //     <Modal.Section>
         <>
             <Layout.AnnotatedSection
                 title="In-store pick up"
@@ -139,7 +129,7 @@ function InstorePickupAndLocalDeliverySettings({
                 <FormLayout>
                     <Checkbox
                         label="Enable in-store pick up"
-                        checked={locationDetail.instore_pickup}
+                        checked={locationDetail?.instore_pickup}
                         onChange={(val) => handleChange(val, "instore_pickup")}
                     />
                     <TextField
@@ -147,7 +137,7 @@ function InstorePickupAndLocalDeliverySettings({
                         type="text"
                         maxLength={6}
                         min={1}
-                        value={locationDetail.instore_pickup_data.miles}
+                        value={locationDetail?.instore_pickup_data?.miles}
                         onChange={(val) => {
                             if (val.length < 7 && nonNegaiveValue(val)) {
                                 setLocationDetail({
@@ -267,7 +257,7 @@ function InstorePickupAndLocalDeliverySettings({
                         label="Offer if address is within (miles):"
                         type="text"
                         maxLength={6}
-                        value={locationDetail.local_delivery_data.miles}
+                        value={locationDetail?.local_delivery_data?.miles}
                         onChange={(val) => {
                             if (val.length < 7 && nonNegaiveValue(val)) {
                                 setLocationDetail({
