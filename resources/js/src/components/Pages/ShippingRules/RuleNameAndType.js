@@ -8,7 +8,6 @@ function RuleNameAndType({
     ruleTypes,
     setValidationErrors,
 }) {
-    console.log(shippingRuleState,'RULE TYPES')
     return (
         <FormLayout>
             <FormLayout.Group>

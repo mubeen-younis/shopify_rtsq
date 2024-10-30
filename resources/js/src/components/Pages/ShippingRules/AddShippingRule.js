@@ -14,7 +14,6 @@ import LargeCartSettings from "./LargeCartSetting";
 import InstalledProvidersMultiSelect from "./InstalledProvidersMultiSelect";
 
 const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
-    console.log(shippingRuleState, "from add shiping rule");
     const { modal, alertMessageType, shopOrigin } = useSelector(
         (state) => state.app
     );
@@ -236,26 +235,12 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
         );
     };
 
-    // const addShippingRule = useCallback(() => {
-    //     if (validateFields()) {
-    //         dispatch(addShippingRules(shippingRuleState, shopOrigin));
-    //     }
-    // }, [shippingRuleState, dispatch, shopOrigin, validateFields]);
-
-    // ----------------------------------------------------------
-
     const addShippingRule = useCallback(() => {
         if (validateFields()) {
             const data = {
                 ...shippingRuleState,
-                selectedProviders
-
+                selectedProviders,
             };
-
-            console.log(
-                "Selected providers and rule types in parent component in addShippingRule",
-                data
-            );
 
             dispatch(addShippingRules(data, shopOrigin));
         }
@@ -269,10 +254,6 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
     ]);
 
     const handleProviderSelectionChange = (selectedProviders) => {
-        console.log(
-            "Selected providers in parent component in handleProviderSelectionChange",
-            selectedProviders
-        );
         setSelectedProviders(selectedProviders);
     };
 

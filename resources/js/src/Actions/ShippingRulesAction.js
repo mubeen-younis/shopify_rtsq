@@ -12,7 +12,7 @@ export const getShippingRules = (store_url) => async (dispatch) => {
                 store_url,
             },
         });
-        console.log(data,'api data')
+
         if (!data.error) {
             dispatch({
                 type: "GET_SHIPPING_RULES",

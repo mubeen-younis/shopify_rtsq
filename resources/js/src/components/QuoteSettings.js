@@ -23,7 +23,6 @@ import ErrorManagement from "./ErrorManagement";
 import ModalWrapper from "../utils/ModalComponent";
 
 function Settings(props) {
-    console.log("propsinquotesetting", props);
     const [quoteSettingsState, setQuoteSettingsState] = useState(
         STATES.quote_settings
     );
