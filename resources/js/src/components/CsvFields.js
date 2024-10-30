@@ -7,7 +7,6 @@ import {
 } from "@shopify/polaris";
 import { useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import "./component.css";
 
 const CsvFields = ({
     fields,

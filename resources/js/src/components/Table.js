@@ -11,7 +11,6 @@ import {
 import { toggleModalDisplay } from "../Actions/Locations";
 import STATES from "../Constants/states";
 import { confirmDropshipDelete } from "../Actions/Locations";
-import "./component.css";
 
 export function DisplayLocations({
     title,
@@ -89,7 +88,7 @@ export function DisplayLocations({
                                 ),
                                 carrier_image: (
                                     <img
-                                    className="table_carrier_img"
+                                        className="table_carrier_img"
                                         alt={item.nickname}
                                         src={`images/location.png`}
                                     />

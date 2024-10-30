@@ -29,7 +29,6 @@ import { providerComponent } from "../../utils/ProviderComponent";
 
 import "../../Constants/constants";
 import RendorProvider from "../RendorProvider";
-import "../component.css";
 
 function Providers() {
     const [taggedWith, setTaggedWith] = useState(null),

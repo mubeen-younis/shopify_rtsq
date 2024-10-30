@@ -11,7 +11,6 @@ import qs from "query-string";
 import axios from "axios";
 import { createApp } from "@shopify/app-bridge";
 import { Redirect } from "@shopify/app-bridge/actions";
-import "../component.css";
 
 const BoxPackaging = () => {
     const [state, setState] = useState();
@@ -63,7 +62,7 @@ const BoxPackaging = () => {
                         </BlockStack>
                         <BlockStack>
                             <img
-                            className="box_packaging_img1"
+                                className="box_packaging_img1"
                                 src={pi.image_complete}
                                 alt="Box Packging"
                             />
@@ -82,7 +81,7 @@ const BoxPackaging = () => {
                             {pi.items.map((item) => (
                                 <BlockStack gap={400}>
                                     <img
-                                    className="box_packaging_img2"
+                                        className="box_packaging_img2"
                                         src={item.image_sbs}
                                         alt="Box Item"
                                     />
@@ -133,7 +132,7 @@ const BoxPackaging = () => {
                                     {ui.bin_data.h}
                                 </p>
                                 <img
-                                className="box_packaging_img1"
+                                    className="box_packaging_img1"
                                     src={ui.image_complete}
                                     alt="Box Packging"
                                 />
@@ -164,7 +163,7 @@ const BoxPackaging = () => {
                             <BlockStack gap={400}>
                                 <p>{ui.bin_data.weight}</p>
                                 <img
-                                className="box_packaging_img1"
+                                    className="box_packaging_img1"
                                     src={ui?.image_complete}
                                     alt="Box Packging"
                                 />
@@ -214,7 +213,7 @@ const BoxPackaging = () => {
                         </BlockStack>
                         <BlockStack>
                             <img
-                            className="box_packaging_img1"
+                                className="box_packaging_img1"
                                 src={pi.image_complete}
                                 alt="Box Packging"
                             />
@@ -233,7 +232,7 @@ const BoxPackaging = () => {
                             {pi.items.map((item) => (
                                 <BlockStack gap={400}>
                                     <img
-                                    className="box_packaging_img2"
+                                        className="box_packaging_img2"
                                         src={item.image_sbs}
                                         alt="Box Item"
                                     />
@@ -285,7 +284,7 @@ const BoxPackaging = () => {
                                     {ui.pallet_data.h}
                                 </p>
                                 <img
-                                className="box_packaging_img1"
+                                    className="box_packaging_img1"
                                     src={ui.image_complete}
                                     alt="Box Packging"
                                 />
@@ -315,7 +314,7 @@ const BoxPackaging = () => {
                             <BlockStack gap={400}>
                                 <p>{ui.pallet_data.weight}</p>
                                 <img
-                                className="box_packaging_img1"
+                                    className="box_packaging_img1"
                                     src={ui.image_complete}
                                     alt="Box Packging"
                                 />

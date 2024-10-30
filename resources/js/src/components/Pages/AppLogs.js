@@ -2,7 +2,6 @@ import { Filters, DataTable, Pagination, Card } from "@shopify/polaris";
 import { useState, useCallback, useEffect } from "react";
 import axios from "axios";
 import { useLocation } from "react-router-dom";
-import "../component.css"
 
 export default function AppLogs() {
     const [queryValue, setQueryValue] = useState("");

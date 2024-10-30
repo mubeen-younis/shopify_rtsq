@@ -20,7 +20,6 @@ import STATES from "../../Constants/states";
 
 import { nonNegaiveValue } from "../../utils/helper";
 import { INTEGER_LENGTH_REGEX } from "../../Constants/constants";
-import "../component.css";
 
 const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
     const { modal, alertMessageType, shopOrigin } = useSelector(

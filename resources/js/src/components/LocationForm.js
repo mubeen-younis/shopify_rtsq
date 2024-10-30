@@ -1,6 +1,5 @@
 import { useDispatch, useSelector } from "react-redux";
 import {
-    Button,
     Form,
     FormLayout,
     Layout,
@@ -10,10 +9,9 @@ import {
     TextField,
 } from "@shopify/polaris";
 import { toggleModalDisplay } from "../Actions/Locations";
-import ModalWrapper from "../utils/ModalComponent";
+
 import InstorePickupAndLocalDeliverySettings from "./InstorePickupAndLocalDeliverySettings";
 import ModalComponent from "../utils/ModalComponent";
-import "./component.css";
 
 const LocationForm = (props) => {
     const dispatch = useDispatch();

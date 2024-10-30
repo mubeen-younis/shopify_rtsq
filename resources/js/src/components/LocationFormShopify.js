@@ -1,6 +1,5 @@
 import { useDispatch, useSelector } from "react-redux";
 import {
-    Button,
     Form,
     FormLayout,
     Layout,
@@ -9,11 +8,9 @@ import {
     TextField,
 } from "@shopify/polaris";
 import { toggleModalDisplay } from "../Actions/Locations";
-import ModalWrapper from "../utils/ModalComponent";
 
 import InstorePickupAndLocalDeliverySettings from "./InstorePickupAndLocalDeliverySettings";
 import ModalComponent from "../utils/ModalComponent";
-import "./component.css";
 
 const LocationFormShopify = (props) => {
     const dispatch = useDispatch();
@@ -23,13 +20,6 @@ const LocationFormShopify = (props) => {
 
     return (
         <div>
-            {/* <ModalWrapper
-                title="Location"
-                large={true}
-                footer={false}
-                type="SHOPIFY_LOCATION_MODAL"
-            > */}
-
             <ModalComponent
                 title="Location"
                 primaryAction={{
@@ -114,46 +104,13 @@ const LocationFormShopify = (props) => {
                                     handleChange={handleChange}
                                     setLocationDetail={setLocationDetail}
                                 />
-
-                                {/* <div
-                                    style={{
-                                        display: "flex",
-                                        justifyContent: "flex-end",
-                                        marginTop: "10px",
-                                        width: "100%",
-                                    }}
-                                >
-                                    <div style={{ marginRight: "10px" }}>
-                                        <Button
-                                            primary
-                                            onClick={() =>
-                                                dispatch(
-                                                    toggleModalDisplay(
-                                                        false,
-                                                        ""
-                                                    )
-                                                )
-                                            }
-                                        >
-                                            Cancel
-                                        </Button>
-                                    </div>
-                                    <div>
-                                        <Button
-                                            submit
-                                            primary
-                                            loading={
-                                                alertMessageType === "loading"
-                                            }
-                                        >
-                                            Save
-                                        </Button>
-                                    </div>
-                                </div> */}
                             </Layout>
                         </Form>
                     ) : (
-                        <div className="location_form_div" style={{ textAlign: "center" }}>
+                        <div
+                            className="location_form_div"
+                            style={{ textAlign: "center" }}
+                        >
                             <Spinner />
                         </div>
                     )}

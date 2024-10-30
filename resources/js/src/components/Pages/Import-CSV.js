@@ -29,7 +29,6 @@ import STATES from "../../Constants/states";
 import ModalComponent from "./../../utils/ModalComponent";
 import lodash from "lodash";
 import AppBridgeSaveBarComponent from "../../utils/AppBridgeSaveBarComponent";
-import "../component.css";
 
 const initialState = STATES.import_csv;
 

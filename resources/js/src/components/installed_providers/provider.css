@@ -54,22 +54,55 @@
 
 
 
-/* Tooltip container */
-.tooltip {
+
+
+
+/* .tooltip {
     background-color: white;
     position: relative;
     display: inline-block;
-    border: 1px solid rgb(193, 193, 193); /* Button-like border */
-    padding: 3px 6px; /* Padding to give it a button shape */
-    border-radius: 5px; /* Rounded corners like a button */
-    cursor: pointer; /* Change cursor to pointer on hover */
-    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2); /* Add subtle shadow for depth */
-    text-align: center; /* Center the text inside */
+    border: 1px solid rgb(193, 193, 193);
+    padding: 3px 6px;
+    border-radius: 5px;
+    cursor: pointer;
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2);
+    text-align: center;
 }
 
 
-  /* Tooltip text */
+
   .tooltip .tooltiptext {
+    visibility: hidden;
+    width: 320px;
+    background-color: white;
+    color: #000;
+    text-align: center;
+    padding: 10px 15px;
+    border-radius: 6px;
+    border: 1px solid rgb(215, 215, 215);
+
+   font-size: 12px;
+
+
+    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.1), -4px -4px 10px rgba(255, 255, 255, 0.5);
+
+
+    position: absolute;
+    z-index: 80;
+    transform: translateY(5px);
+    transition: all 0.3s ease-in-out;
+}
+
+
+
+  .tooltip:hover .tooltiptext {
+    visibility: visible;
+  } */
+
+
+
+  /* Tooltip text */
+.tooltip .tooltiptext {
     visibility: hidden;
     width: 320px;
     background-color: white;
@@ -78,8 +111,7 @@
     padding: 10px 15px; /* Added padding for a more balanced look */
     border-radius: 6px;
     border: 1px solid rgb(215, 215, 215);
-
-   font-size: 12px;
+    font-size: 12px;
 
     /* Add shadow to simulate depth */
     box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.1), -4px -4px 10px rgba(255, 255, 255, 0.5);
@@ -91,11 +123,31 @@
     transition: all 0.3s ease-in-out; /* Smooth transitions */
 }
 
-
-  /* Show the tooltip text when you mouse over the tooltip container */
-  .tooltip:hover .tooltiptext {
+/* Show the tooltip text when you mouse over the tooltip container */
+.tooltip:hover .tooltiptext {
     visibility: visible;
-  }
+}
+
+/* Responsive styling */
+@media (max-width: 768px) {
+    .tooltip .tooltiptext {
+        width: 250px; /* Adjust width for smaller screens */
+        padding: 8px 12px; /* Adjust padding for balance */
+        font-size: 11px; /* Slightly smaller font */
+        transform: translateY(10px); /* More space from trigger element */
+    }
+}
+
+@media (max-width: 480px) {
+    .tooltip .tooltiptext {
+        width: 150px; /* Further adjust width for very small screens */
+        padding: 4px 8px;
+        font-size: 8px; /* Smaller font for readability */
+        transform: translateY(15px);
+        /* margin-left: 30px; */
+    }
+}
+
 
 
 

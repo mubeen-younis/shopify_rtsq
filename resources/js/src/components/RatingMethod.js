@@ -1,13 +1,7 @@
-import {
-    Select,
-    TextField,
-    Layout,
-    FormLayout,
-} from "@shopify/polaris";
+import { Select, TextField, Layout, FormLayout } from "@shopify/polaris";
 import SLUGS from "../Constants/constants";
 import DESCRIPTIONS from "../Constants/descriptions";
 import ServicesLevel from "./installed_providers/TQL/ServicesLevel";
-import "./component.css";
 
 const RatingMethod = ({
     slug,
@@ -24,7 +18,6 @@ const RatingMethod = ({
     ];
 
     return (
-
         ![
             SLUGS.FEDEX_SLUG,
             SLUGS.FEDEX_SMALL,
@@ -47,7 +40,6 @@ const RatingMethod = ({
                         quoteSettingsState={quoteSettingsState}
                     />
                 ) : (
-
                     <Layout.AnnotatedSection
                         title="General"
                         description={
@@ -95,61 +87,58 @@ const RatingMethod = ({
                             </>
                         }
                     >
-                            <FormLayout>
-                                {[
-                                    SLUGS.GC_SLUG,
-                                    SLUGS.FREIGHTQUOTE_SLUG,
-                                    SLUGS.REDHAWK_SLUG,
-                                    SLUGS.ECHO_SLUG,
-                                    SLUGS.PRIORITY_SLUG,
-                                    SLUGS.FREIGHTQUOTE_CHR_SLUG,
-                                    SLUGS.UNISHIPPERS_LTL_SLUG,
-                                    SLUGS.QUICKTRANSFER_SLUG,
-                                ].includes(slug) && (
-                                    <>
-                                        <Select
-                                            label="Rating method"
-                                            options={options}
-                                            value={
-                                                quoteSettingsState.rating_method
-                                            }
-                                            onChange={(option) => {
-                                                setQuoteSettingsState(
-                                                    (prevState) => ({
-                                                        ...prevState,
-                                                        rating_method: option,
-                                                    })
-                                                );
+                        <FormLayout>
+                            {[
+                                SLUGS.GC_SLUG,
+                                SLUGS.FREIGHTQUOTE_SLUG,
+                                SLUGS.REDHAWK_SLUG,
+                                SLUGS.ECHO_SLUG,
+                                SLUGS.PRIORITY_SLUG,
+                                SLUGS.FREIGHTQUOTE_CHR_SLUG,
+                                SLUGS.UNISHIPPERS_LTL_SLUG,
+                                SLUGS.QUICKTRANSFER_SLUG,
+                            ].includes(slug) && (
+                                <>
+                                    <Select
+                                        label="Rating method"
+                                        options={options}
+                                        value={quoteSettingsState.rating_method}
+                                        onChange={(option) => {
+                                            setQuoteSettingsState(
+                                                (prevState) => ({
+                                                    ...prevState,
+                                                    rating_method: option,
+                                                })
+                                            );
 
-                                                toggleRatingText(option);
-                                            }}
+                                            toggleRatingText(option);
+                                        }}
+                                    />
+                                    <br />
+                                    {[2, 3].includes(
+                                        +quoteSettingsState.rating_method
+                                    ) && (
+                                        <Select
+                                            label="Number of options"
+                                            options={Array.from(
+                                                { length: 10 },
+                                                (_, i) => (i + 1).toString()
+                                            )}
+                                            value={
+                                                quoteSettingsState.number_of_options
+                                            }
+                                            onChange={(option) =>
+                                                setQuoteSettingsState({
+                                                    ...quoteSettingsState,
+                                                    number_of_options: option,
+                                                })
+                                            }
                                         />
-                                        <br />
-                                        {[2, 3].includes(
-                                            +quoteSettingsState.rating_method
-                                        ) && (
-                                            <Select
-                                                label="Number of options"
-                                                options={Array.from(
-                                                    { length: 10 },
-                                                    (_, i) => (i + 1).toString()
-                                                )}
-                                                value={
-                                                    quoteSettingsState.number_of_options
-                                                }
-                                                onChange={(option) =>
-                                                    setQuoteSettingsState({
-                                                        ...quoteSettingsState,
-                                                        number_of_options:
-                                                            option,
-                                                    })
-                                                }
-                                            />
-                                        )}
-                                    </>
-                                )}
-                                {quoteSettingsState.rating_method !== "2" && (
-                                    <div className="rating_method_div">
+                                    )}
+                                </>
+                            )}
+                            {quoteSettingsState.rating_method !== "2" && (
+                                <div className="rating_method_div">
                                     <TextField
                                         label="Label as"
                                         value={quoteSettingsState.label_as}
@@ -159,9 +148,9 @@ const RatingMethod = ({
                                         type="text"
                                         maxLength={50}
                                     />
-                                    </div>
-                                )}
-                            </FormLayout>
+                                </div>
+                            )}
+                        </FormLayout>
                     </Layout.AnnotatedSection>
                 )}
             </>
