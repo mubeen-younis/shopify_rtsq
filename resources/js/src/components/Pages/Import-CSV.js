@@ -29,6 +29,7 @@ import STATES from "../../Constants/states";
 import ModalComponent from "./../../utils/ModalComponent";
 import lodash from "lodash";
 import AppBridgeSaveBarComponent from "../../utils/AppBridgeSaveBarComponent";
+import "../component.css";
 
 const initialState = STATES.import_csv;
 
@@ -210,7 +211,7 @@ function ImportCsv() {
                 onClose={() => dispatch(toggleModalDisplay(false, ""))}
             >
                 <Modal.Section>
-                    <div style={{ marginTop: "0px", marginBottom: "45px" }}>
+                    <div className="import_csv_div">
                         <InlineStack align="center" blockAlign="center">
                             {/* <InlineStack fill> */}
                             <Form onSubmit={sendEmail}>

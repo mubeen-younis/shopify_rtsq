@@ -13,6 +13,7 @@ import ModalWrapper from "../utils/ModalComponent";
 
 import InstorePickupAndLocalDeliverySettings from "./InstorePickupAndLocalDeliverySettings";
 import ModalComponent from "../utils/ModalComponent";
+import "./component.css";
 
 const LocationFormShopify = (props) => {
     const dispatch = useDispatch();
@@ -152,7 +153,7 @@ const LocationFormShopify = (props) => {
                             </Layout>
                         </Form>
                     ) : (
-                        <div style={{ textAlign: "center" }}>
+                        <div className="location_form_div" style={{ textAlign: "center" }}>
                             <Spinner />
                         </div>
                     )}

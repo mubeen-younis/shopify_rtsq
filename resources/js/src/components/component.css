@@ -1,5 +1,3 @@
-
-
 /* Tooltip container */
 .tooltip {
     background-color: white;
@@ -13,9 +11,8 @@
     text-align: center; /* Center the text inside */
 }
 
-
-  /* Tooltip text */
-  .tooltip .tooltiptext {
+/* Tooltip text */
+.tooltip .tooltiptext {
     visibility: hidden;
     width: 320px;
     background-color: white;
@@ -25,10 +22,11 @@
     border-radius: 6px;
     border: 1px solid rgb(215, 215, 215);
 
-   font-size: 12px;
+    font-size: 12px;
 
     /* Add shadow to simulate depth */
-    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.1), -4px -4px 10px rgba(255, 255, 255, 0.5);
+    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.1),
+        -4px -4px 10px rgba(255, 255, 255, 0.5);
 
     /* Position the tooltip text */
     position: absolute;
@@ -37,9 +35,95 @@
     transition: all 0.3s ease-in-out; /* Smooth transitions */
 }
 
-
-  /* Show the tooltip text when you mouse over the tooltip container */
-  .tooltip:hover .tooltiptext {
+/* Show the tooltip text when you mouse over the tooltip container */
+.tooltip:hover .tooltiptext {
     visibility: visible;
-  }
+}
 
+/* Life Gate */
+
+.life_gate_div {
+    margin-top: 45px;
+}
+
+/* Location Form */
+
+.location_form_div {
+    text-align: center;
+}
+
+/* Location Modals */
+
+.locatio_modal_p {
+    font-size: 1.1em;
+}
+
+/* Rating Methods */
+
+.rating_method_div {
+    margin-top: 42px;
+}
+
+/* Table */
+
+.table_carrier_img {
+    width: 30px;
+}
+
+.table_div {
+    margin-top: 6px;
+}
+
+/* Box Packaging */
+
+.box_packaging_img1 {
+    width: 90px;
+    height: 70px;
+}
+
+.box_packaging_img2 {
+    margin-right: 20px;
+}
+
+.box_packaging_div {
+    text-align: center;
+}
+
+/* App Logs */
+
+.app_logs_div{
+    display: flex;
+    justify-content: center;
+}
+
+/* Import CSV */
+
+.import_csv_div{
+    margin-top: 0px;
+    margin-bottom: 45px;
+}
+
+/* Providers */
+
+.provider_div1{
+    width: 100px;
+}
+
+.provider_div2{
+    height: 310px;
+}
+
+.provider_div3{
+    margin: 10px;
+}
+
+/* Add Pallets */
+
+.add_pallets_div{
+    text-align: center;
+}
+
+.add_pallets_div2{
+    max-height: 300px;
+    overflow-y:off;
+}

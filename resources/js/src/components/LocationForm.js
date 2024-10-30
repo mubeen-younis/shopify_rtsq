@@ -13,6 +13,7 @@ import { toggleModalDisplay } from "../Actions/Locations";
 import ModalWrapper from "../utils/ModalComponent";
 import InstorePickupAndLocalDeliverySettings from "./InstorePickupAndLocalDeliverySettings";
 import ModalComponent from "../utils/ModalComponent";
+import "./component.css";
 
 const LocationForm = (props) => {
     const dispatch = useDispatch();
@@ -27,7 +28,7 @@ const LocationForm = (props) => {
         getGoogleLocation,
         validationErrors,
     } = props;
-    console.log("alertMessageType", alertMessageType);
+
     const handleLocationSpecificChange = (value, index) => {
         let locationSpecificData = locationDetail?.location_specific_data?.map(
             (item, itemIndex) => {
@@ -237,7 +238,7 @@ const LocationForm = (props) => {
                         </Layout>
                     </Form>
                 ) : (
-                    <div style={{ textAlign: "center" }}>
+                    <div className="location_form_div">
                         <Spinner />
                     </div>
                 )}
