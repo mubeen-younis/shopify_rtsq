@@ -14,43 +14,17 @@ class CanadaPostSmallCompileQuotes extends SmallCompileQuotes
         parent::__construct();
     }
 
+
     /**
-     * It returns the result of the function getQuotesRequestArray()
-     *
-     * @param settings
-     * @param objectData
-     *
-     * @return An instance of the class.
+     * @param $settings
+     * @param $objectData
+     * @return array
      */
     public static function getQuotesRequest($settings, $objectData)
     {
         return (new self())->getQuotesRequestArray($settings, $objectData);
 
     }
-
-//    /**
-//     * If the shipment is not parcel, continue. Otherwise, set the request array.
-//     *
-//     * @param  settings array of settings for the carrier
-//     * @param  objectData
-//     *
-//     * @return array array of arrays.
-//     */
-//    public function getQuotesRequestArray($settings, $objectData): array
-//    {
-//        $this->setObjectDetails($objectData);
-//        $originWithItems = $objectData['originWithItems'] ?? [];
-//
-//        foreach ($originWithItems as $locId => $itemDetails) {
-//            if (!$itemDetails['is_shipment_parcel']) {
-//                continue;
-//            }
-//
-//            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
-//        }
-//
-//        return self::$provRequestArray;
-//    }
 
 
     /**
