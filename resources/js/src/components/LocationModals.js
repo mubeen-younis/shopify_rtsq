@@ -4,6 +4,7 @@ import { Modal } from '@shopify/polaris'
 import { toggleModalDisplay } from '../Actions/Locations'
 import { deleteLocation } from '../Actions/Locations'
 import ModalWrapper from '../utils/ModalComponent'
+import "./component.css";
 
 const LocationModals = () => {
 	const dispatch = useDispatch()
@@ -25,7 +26,7 @@ const LocationModals = () => {
 				}}
 				type='DROPSHIP_DELETE'>
 				<Modal.Section>
-					<p style={{ fontSize: '1.1em' }}>{alertMessage}</p>
+					<p className='locatio_modal_p'>{alertMessage}</p>
 				</Modal.Section>
 			</ModalWrapper>
 

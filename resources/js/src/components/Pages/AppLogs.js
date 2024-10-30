@@ -2,6 +2,7 @@ import { Filters, DataTable, Pagination, Card } from "@shopify/polaris";
 import { useState, useCallback, useEffect } from "react";
 import axios from "axios";
 import { useLocation } from "react-router-dom";
+import "../component.css"
 
 export default function AppLogs() {
     const [queryValue, setQueryValue] = useState("");
@@ -92,7 +93,7 @@ export default function AppLogs() {
     const appliedFilters = [];
 
     const paginate = (
-        <div style={{ display: "flex", justifyContent: "center" }}>
+        <div className="app_logs_div">
             <Pagination
                 hasPrevious
                 onPrevious={() => {

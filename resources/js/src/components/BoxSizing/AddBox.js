@@ -20,6 +20,7 @@ import STATES from "../../Constants/states";
 
 import { nonNegaiveValue } from "../../utils/helper";
 import { INTEGER_LENGTH_REGEX } from "../../Constants/constants";
+import "../component.css";
 
 const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
     const { modal, alertMessageType, shopOrigin } = useSelector(
@@ -423,7 +424,7 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                                 </FormLayout>
                             </Form>
                         ) : (
-                            <div style={{ textAlign: "center" }}>
+                            <div className="box_packaging_div">
                                 <Spinner />
                             </div>
                         )}
@@ -646,7 +647,7 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                                 </FormLayout>
                             </Form>
                         ) : (
-                            <div style={{ textAlign: "center" }}>
+                            <div className="box_packaging_div">
                                 <Spinner />
                             </div>
                         )}

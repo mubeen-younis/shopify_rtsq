@@ -7,6 +7,7 @@ import {
 import SLUGS from "../Constants/constants";
 import DESCRIPTIONS from "../Constants/descriptions";
 import ServicesLevel from "./installed_providers/TQL/ServicesLevel";
+import "./component.css";
 
 const RatingMethod = ({
     slug,
@@ -148,7 +149,7 @@ const RatingMethod = ({
                                     </>
                                 )}
                                 {quoteSettingsState.rating_method !== "2" && (
-                                    <div style={{marginTop:"42px"}}>
+                                    <div className="rating_method_div">
                                     <TextField
                                         label="Label as"
                                         value={quoteSettingsState.label_as}
