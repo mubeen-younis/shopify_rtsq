@@ -261,6 +261,10 @@ code {
     color: darkblue;
 }
 
+.dsl_img {
+    width: 30px;
+}
+
 @media print {
     @page {
         margin-left: 0.5in;
