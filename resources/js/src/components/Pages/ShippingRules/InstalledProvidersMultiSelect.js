@@ -12,17 +12,19 @@ import { useDispatch, useSelector } from "react-redux";
 export default function InstalledProvidersMultiSelect({
     onSelectionChange,
     shippingRuleState,
+    setInitialSelectedOptions,
 }) {
     const { installedProviders } = useSelector((state) => state.app);
-    console.log("installedProviders", installedProviders);
 
-    // Define options with value-label pairs
     const deselectedOptions = useMemo(
         () =>
-            installedProviders.map((provider) => ({
-                value: provider.installed_provider_id.toString(),
-                label: provider.name,
-            })),
+            installedProviders
+                .slice() // Create a shallow copy to avoid mutating the original arr
+                .sort((a, b) => a.nickname.localeCompare(b.nickname))
+                .map((provider) => ({
+                    value: provider.installed_provider_id.toString(),
+                    label: `${provider.nickname}`,
+                })),
         [installedProviders]
     );
 
@@ -42,9 +44,12 @@ export default function InstalledProvidersMultiSelect({
             const formatted = shippingRuleState.installed_providers.map(
                 (provider) => provider.installed_provider_id.toString()
             );
+
             setSelectedOptions(formatted);
+
+            onSelectionChange(formatted);
         }
-    }, [shippingRuleState]);
+    }, []);
 
     const [options] = useState(deselectedOptions);
 
@@ -85,12 +90,12 @@ export default function InstalledProvidersMultiSelect({
             <FormLayout.Group>
                 <Select
                     multiple
-                    label="Installed providers"
+                    label="Shipping providers nickname"
                     options={options.map(({ label, value }) => ({
                         label,
                         value,
                     }))}
-                    helpText="Apply rule to a specific installed provider, You can select multiple as well"
+                    helpText="Select specific providers to apply the rule. Multiple selections are allowed. If none are selected, the rule will apply to all providers by default."
                     value={selectedOptions}
                     onChange={updateSelection}
                     placeholder="Select installed providers"

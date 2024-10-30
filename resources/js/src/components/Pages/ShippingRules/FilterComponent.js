@@ -1,5 +1,6 @@
 import { Checkbox, FormLayout, TextField } from "@shopify/polaris";
 import React from "react";
+import { nonDecimalValue, nonNegaiveValue } from "../../../utils/helper";
 
 function FilterComponent({
     shippingRuleState,
@@ -146,14 +147,15 @@ function FilterComponent({
             <FormLayout.Group>
                 <TextField
                     label="From"
-                    value={shippingRuleState.filter_by_quantity_from}
-                    maxLength={6}
-                    disabled={!shippingRuleState.filter_by_quantity_check}
+                    value={shippingRuleState?.filter_by_quantity_from}
+                    maxLength={8}
+                    type="text"
+                    disabled={!shippingRuleState?.filter_by_quantity_check}
                     onChange={(val) => {
-                        if (!isNaN(val)) {
+                        if (nonNegaiveValue(val)) {
                             handleShippingRuleStateChange(
                                 "filter_by_quantity_from",
-                                val
+                                nonDecimalValue(val)
                             );
                         }
                     }}
@@ -165,14 +167,15 @@ function FilterComponent({
                 />
                 <TextField
                     label="To"
-                    value={shippingRuleState.filter_by_quantity_to}
-                    maxLength={6}
-                    disabled={!shippingRuleState.filter_by_quantity_check}
+                    value={shippingRuleState?.filter_by_quantity_to}
+                    maxLength={8}
+                    type="text"
+                    disabled={!shippingRuleState?.filter_by_quantity_check}
                     onChange={(val) => {
-                        if (!isNaN(val)) {
+                        if (nonNegaiveValue(val)) {
                             handleShippingRuleStateChange(
                                 "filter_by_quantity_to",
-                                val
+                                nonDecimalValue(val)
                             );
                         }
                     }}
@@ -255,7 +258,6 @@ function FilterComponent({
                     requiredIndicator
                 />
             </FormLayout.Group>
-            {console.log("checkkk", (!shippingRuleState.filter_by_product_tag_check))}
         </FormLayout>
     ) : (
         ""

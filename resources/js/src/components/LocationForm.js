@@ -27,7 +27,7 @@ const LocationForm = (props) => {
         getGoogleLocation,
         validationErrors,
     } = props;
-    console.log("alertMessageType", alertMessageType);
+
     const handleLocationSpecificChange = (value, index) => {
         let locationSpecificData = locationDetail?.location_specific_data?.map(
             (item, itemIndex) => {

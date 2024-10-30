@@ -10,6 +10,7 @@ import {
     InlineStack,
 } from "@shopify/polaris";
 import { toggleModalDisplay } from "../Actions/Locations";
+import "./component.css"
 
 export function DisplayShopifyLocations({ title, data, editShopifyLocation }) {
     const dispatch = useDispatch();
@@ -44,7 +45,7 @@ export function DisplayShopifyLocations({ title, data, editShopifyLocation }) {
                                 ),
                                 carrier_image: (
                                     <img
-                                        style={{ width: "30px" }}
+                                    className="dsl_img"
                                         alt={item?.name}
                                         src={`images/location.png`}
                                     />
@@ -61,7 +62,7 @@ export function DisplayShopifyLocations({ title, data, editShopifyLocation }) {
                                     id={id}
                                     key={id}
                                 >
-                                    <div style={{marginTop:"6px"}}>
+                                    <div className="dsl_div">
                                     <InlineStack blockAlign="center" align="space-between">
                                         <InlineStack gap="400">
                                             <Text variant="headingMd" as="h2">

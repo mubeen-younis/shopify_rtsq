@@ -180,7 +180,6 @@ export const toggleModalDisplay = (flag, type, id = null) => {
 };
 
 export const dispatchAlert = (showAlert, message, alertType) => {
-    console.log("alertType", alertType);
     return {
         type: "ALERT_MESSAGE",
         payload: {

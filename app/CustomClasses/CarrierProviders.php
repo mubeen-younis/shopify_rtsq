@@ -497,15 +497,18 @@ class CarrierProviders
     public static function installedProviderFallInHideMethods($rules, $filters, string $applyTo = "cart"): bool
     {
         try {
-          
+
             if (empty($rules) || empty($filters)) {
                 return false;
             }
 
             $hideMethodRules = collect($rules)->where('apply_to', $applyTo)->all();
 
+            Log::info('$hideMethodRules ' . json_encode($hideMethodRules));
+
             foreach ($hideMethodRules as $hideMethodRule) {
                 $hideMethodRule = self::formatRuleDetail($hideMethodRule);
+                Log::info('Formatted $hideMethodRule ' . jsonEncode($hideMethodRule));
 
                 if (ShippingRule::fallInFilters($filters, $hideMethodRule)) {
                     return true;

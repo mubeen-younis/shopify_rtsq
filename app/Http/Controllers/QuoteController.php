@@ -171,7 +171,8 @@ class QuoteController extends Controller
         if (!empty($this->shippingRulesByType['hide_method_by_shipment'])) {
             foreach ($this->originWithItems as $locID => $itemDetails) {
                 if (isset($this->shippingRulesByType['hide_method_by_shipment'][$locID])) {
-                    unset($this->originWithItems[$locID]);
+                    $this->originWithItems = [];
+                    break;
                 }
             }
         }

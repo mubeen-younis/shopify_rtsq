@@ -71,7 +71,7 @@ class EstesCompileQuotes extends LtlCompileQuotes
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
-        $endPoint = self::$protocol.Endpoints::getEstesEndpoint();
+        $endPoint = self::$protocol . Endpoints::getEstesEndpoint();
         $connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'],
             true) : [];
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
@@ -171,7 +171,7 @@ class EstesCompileQuotes extends LtlCompileQuotes
             $boxDetail = $box['pallet_data'];
             $packedItemsInBoxes[$key]['piecesOfLineItem'] = 1;
             $packedItemsInBoxes[$key]['lineItemPalletFlag'] = 1;
-            $packedItemsInBoxes[$key]['lineItemPieceType'] = '';
+            $packedItemsInBoxes[$key]['lineItemPieceType'] = 'PT';
             $packedItemsInBoxes[$key]['lineItemClass'] = $boxDetail['freight_class'] ?? '';
             $packedItemsInBoxes[$key]['lineItemWeight'] = $boxDetail['comulative_weight'] ?? '';
             $packedItemsInBoxes[$key]['lineItemWidth'] = $boxDetail['w'] ?? '';
