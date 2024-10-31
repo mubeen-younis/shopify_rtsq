@@ -270,7 +270,7 @@ code {
     position: relative;
     display: inline-block;
     border: 1px solid rgb(193, 193, 193);
-    padding: 3px 6px;
+    padding: 2px 3px;
     border-radius: 5px;
     cursor: pointer;
     box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2);
@@ -302,6 +302,64 @@ code {
     visibility: visible;
 }
 
+@media (max-width: 600px) {
+    .tooltip .tooltiptext {
+        width: 150px;
+        padding: 2px 4px;
+        font-size: 10px;
+        transform: translateY(10px);
+    }
+}
+
+/* / Tooltip on product settings page / */
+
+.tooltip_product {
+    background-color: white;
+    position: relative;
+    display: inline-block;
+    /* border: 1px solid rgb(193, 193, 193); */
+    /* padding: 3px 6px; */
+    /* border-radius: 5px; */
+    cursor: pointer;
+    /* box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2); */
+    text-align: center;
+}
+
+.tooltip_product .tooltiptext_product {
+    visibility: hidden;
+    width: 300px;
+    background-color: white;
+    color: #000;
+    text-align: center;
+    padding: 10px 15px;
+    border-radius: 6px;
+    border: 1px solid rgb(215, 215, 215);
+
+    font-size: 12px;
+
+    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.1),
+        -4px -4px 10px rgba(255, 255, 255, 0.5);
+
+    position: absolute;
+    z-index: 80;
+    transform: translateY(5px);
+    transition: all 0.3s ease-in-out;
+}
+
+.tooltip_product:hover .tooltiptext_product {
+    visibility: visible;
+}
+
+@media (max-width: 600px) {
+    .tooltip_product .tooltiptext_product {
+        width: 150px;
+        padding: 2px 4px;
+        font-size: 10px;
+        transform: translateY(10px);
+    }
+}
+
+
 /* / Location Form / */
 
 .location_form_div {
@@ -329,7 +387,7 @@ code {
 .table_div {
     margin-top: 6px;
 }
-/* 
+/*
 / Box Packaging / */
 
 .box_packaging_img1 {
