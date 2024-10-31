@@ -123,7 +123,7 @@ class ShippingRule extends Model
             // ----------------------------------------------------------------
 
             if ($params['rule_type'] === 'hidemethods') {
-                // dd($params['selectedProviders']);
+
                 $shippingRuleProviders = !empty($params['selectedProviders']) && is_array($params['selectedProviders']);
 
 
@@ -415,7 +415,7 @@ class ShippingRule extends Model
                         }
 
                         $arrIntersect = array_intersect($match, $indexedArray);
-                        
+
                         if (!empty($arrIntersect)) {
                             $anyFilterApplied = true;
                             break;
