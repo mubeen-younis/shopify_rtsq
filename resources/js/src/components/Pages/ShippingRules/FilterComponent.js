@@ -1,5 +1,6 @@
 import { Checkbox, FormLayout, TextField } from "@shopify/polaris";
 import React from "react";
+import { nonDecimalValue, nonNegaiveValue } from "../../../utils/helper";
 
 function FilterComponent({
     shippingRuleState,
@@ -38,6 +39,7 @@ function FilterComponent({
                     label="From"
                     value={shippingRuleState.filter_by_weight_from}
                     maxLength={6}
+                    disabled={!shippingRuleState.filter_by_weight_check}
                     onChange={(val) => {
                         if (!isNaN(val)) {
                             handleShippingRuleStateChange(
@@ -56,6 +58,7 @@ function FilterComponent({
                     label="To"
                     value={shippingRuleState.filter_by_weight_to}
                     maxLength={6}
+                    disabled={!shippingRuleState.filter_by_weight_check}
                     onChange={(val) => {
                         if (!isNaN(val)) {
                             handleShippingRuleStateChange(
@@ -90,6 +93,7 @@ function FilterComponent({
                     label="From"
                     value={shippingRuleState.filter_by_price_from}
                     maxLength={6}
+                    disabled={!shippingRuleState.filter_by_price_check}
                     onChange={(val) => {
                         if (!isNaN(val)) {
                             handleShippingRuleStateChange(
@@ -108,6 +112,7 @@ function FilterComponent({
                     label="To"
                     value={shippingRuleState.filter_by_price_to}
                     maxLength={6}
+                    disabled={!shippingRuleState.filter_by_price_check}
                     onChange={(val) => {
                         if (!isNaN(val)) {
                             handleShippingRuleStateChange(
@@ -142,13 +147,15 @@ function FilterComponent({
             <FormLayout.Group>
                 <TextField
                     label="From"
-                    value={shippingRuleState.filter_by_quantity_from}
-                    maxLength={6}
+                    value={shippingRuleState?.filter_by_quantity_from}
+                    maxLength={8}
+                    type="text"
+                    disabled={!shippingRuleState?.filter_by_quantity_check}
                     onChange={(val) => {
-                        if (!isNaN(val)) {
+                        if (nonNegaiveValue(val)) {
                             handleShippingRuleStateChange(
                                 "filter_by_quantity_from",
-                                val
+                                nonDecimalValue(val)
                             );
                         }
                     }}
@@ -160,13 +167,15 @@ function FilterComponent({
                 />
                 <TextField
                     label="To"
-                    value={shippingRuleState.filter_by_quantity_to}
-                    maxLength={6}
+                    value={shippingRuleState?.filter_by_quantity_to}
+                    maxLength={8}
+                    type="text"
+                    disabled={!shippingRuleState?.filter_by_quantity_check}
                     onChange={(val) => {
-                        if (!isNaN(val)) {
+                        if (nonNegaiveValue(val)) {
                             handleShippingRuleStateChange(
                                 "filter_by_quantity_to",
-                                val
+                                nonDecimalValue(val)
                             );
                         }
                     }}
@@ -194,6 +203,7 @@ function FilterComponent({
             <FormLayout.Group>
                 <TextField
                     value={shippingRuleState.filter_by_vendor_value}
+                    disabled={!shippingRuleState.filter_by_vendor_check}
                     onChange={(val) =>
                         handleShippingRuleStateChange(
                             "filter_by_vendor_value",
@@ -233,6 +243,7 @@ function FilterComponent({
             <FormLayout.Group>
                 <TextField
                     value={shippingRuleState.filter_by_product_tag_value}
+                    disabled={!shippingRuleState.filter_by_product_tag_check}
                     onChange={(val) =>
                         handleShippingRuleStateChange(
                             "filter_by_product_tag_value",

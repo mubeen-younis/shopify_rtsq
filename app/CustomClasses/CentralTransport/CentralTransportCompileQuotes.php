@@ -6,6 +6,7 @@ namespace App\CustomClasses\CentralTransport;
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
+use App\Models\ShippingRule;
 use Illuminate\Support\Facades\Log;
 
 class CentralTransportCompileQuotes extends LtlCompileQuotes
@@ -16,32 +17,10 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
     }
 
     /**
-     * @param $settings
-     * @param $objectData
-     * @return array
-     */
-    public function getQuotesRequest($settings, $objectData)
-    {
-        $this->setObjectDetails($objectData);
-        $originWithItems = $objectData['originWithItems'] ?? [];
-        $quoteSettings = jsonDecode($settings['quote_settings'], true);
-        foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is ltl or fall in weight threshold then setting the request
-            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails,
-                    self::$weightThresholdSettings['weight_threshold_limit'] ?? null)) {
-                continue;
-            }
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
-        }
-        return self::$provRequestArray;
-
-    }
-
-    /**
      * @param $params
      * @return array
      */
-    public static function getRequest($settings, $items, $locId)
+    public function getRequest($settings, $items, $locId)
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
@@ -53,7 +32,7 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
         (self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
         self::$insideDeliveryAsOption = !empty(self::$quoteSettings) &&
         self::$quoteSettings['inside_delivery_as_option'] ? true : false;
-        $endPoint = self::$protocol.Endpoints::getCentralTransportEndpoint();
+        $endPoint = self::$protocol . Endpoints::getCentralTransportEndpoint();
         $requestData = array(
             'accessCode' => $connectionSettings['access_code'] ?? '',
             'customerNumber' => $connectionSettings['customer_number'] ?? '',
@@ -93,7 +72,7 @@ class CentralTransportCompileQuotes extends LtlCompileQuotes
             $requestData['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
         }
 
-        Log::info('Central Transport Request '.jsonEncode($requestData));
+        Log::info('Central Transport Request ' . jsonEncode($requestData));
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
 

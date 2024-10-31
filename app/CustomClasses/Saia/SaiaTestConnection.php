@@ -28,7 +28,7 @@ class SaiaTestConnection
     {
         $request = self::getRequest($params);
         $providerResp = $this->curlRequest->enSingleCurlRequest($request['endpoint'],
-            $request['request'], $request['headers'], $request['method'], false);
+        $request['request'], $request['headers'], $request['method'], false);
         Log::info('Saia Resp ' . $providerResp['response']);
         $providerResp = jsonDecode($providerResp['response'], true);
         if ((isset($providerResp['severity']) && $providerResp['severity'] == "SUCCESS")) {

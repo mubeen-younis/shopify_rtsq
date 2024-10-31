@@ -1,6 +1,5 @@
 import { useDispatch, useSelector } from "react-redux";
 import {
-    Button,
     Form,
     FormLayout,
     Layout,
@@ -10,7 +9,7 @@ import {
     TextField,
 } from "@shopify/polaris";
 import { toggleModalDisplay } from "../Actions/Locations";
-import ModalWrapper from "../utils/ModalComponent";
+
 import InstorePickupAndLocalDeliverySettings from "./InstorePickupAndLocalDeliverySettings";
 import ModalComponent from "../utils/ModalComponent";
 
@@ -27,7 +26,7 @@ const LocationForm = (props) => {
         getGoogleLocation,
         validationErrors,
     } = props;
-    console.log("alertMessageType", alertMessageType);
+
     const handleLocationSpecificChange = (value, index) => {
         let locationSpecificData = locationDetail?.location_specific_data?.map(
             (item, itemIndex) => {
@@ -237,7 +236,7 @@ const LocationForm = (props) => {
                         </Layout>
                     </Form>
                 ) : (
-                    <div style={{ textAlign: "center" }}>
+                    <div className="location_form_div">
                         <Spinner />
                     </div>
                 )}

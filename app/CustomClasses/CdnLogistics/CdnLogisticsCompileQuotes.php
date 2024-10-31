@@ -8,6 +8,8 @@ use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
 use App\Http\Traits\ProvidersHelperTrait;
+use App\Models\ShippingRule;
+use Illuminate\Support\Facades\Log;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -19,29 +21,9 @@ class CdnLogisticsCompileQuotes extends LtlCompileQuotes
         parent::__construct();
     }
 
-    /**
-     * @param $settings
-     * @param $objectData
-     * @return array
-     */
-    public function getQuotesRequest($settings, $objectData)
-    {
-        $this->setObjectDetails($objectData);
-        $originWithItems = $objectData['originWithItems'] ?? [];
-        self::$provRequestArray = [];
-        foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is ltl or fall in weight threshold then setting the request
-            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails, self::$weightThresholdSettings['weight_threshold_limit'] ?? null)) {
-                continue;
-            }
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
-        }
-        return self::$provRequestArray;
-
-    }
 
 
-    public static function getRequest($settings, $items, $locId)
+    public function getRequest($settings, $items, $locId)
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
@@ -56,16 +38,9 @@ class CdnLogisticsCompileQuotes extends LtlCompileQuotes
             'carrier_mode' => 'pro',
             'dont_auth' => '1',
             'platform' => 'shopify',
-            /*'userName' => '94487',
-            'password' => 'blazer13',
-            'proNumber' => '94487',*/
             'userName' => $connectionSettings['username'] ?? '',
             'password' => $connectionSettings['password'] ?? '',
             'proNumber' => $connectionSettings['account_number'] ?? '',
-            /*  'senderCity' => 'Gardena',
-              'senderState' => 'CA',
-              'senderZip' => '90249',
-              'senderCountryCode' => 'US',*/
             'senderCity' => $locationInfo['city'] ?? '',
             'senderState' => $locationInfo['state'] ?? '',
             'senderZip' => $locationInfo['zip_code'] ?? '',

@@ -44,7 +44,7 @@ export function DisplayShopifyLocations({ title, data, editShopifyLocation }) {
                                 ),
                                 carrier_image: (
                                     <img
-                                        style={{ width: "30px" }}
+                                        className="dsl_img"
                                         alt={item?.name}
                                         src={`images/location.png`}
                                     />
@@ -61,33 +61,39 @@ export function DisplayShopifyLocations({ title, data, editShopifyLocation }) {
                                     id={id}
                                     key={id}
                                 >
-                                    <div style={{marginTop:"6px"}}>
-                                    <InlineStack blockAlign="center" align="space-between">
-                                        <InlineStack gap="400">
-                                            <Text variant="headingMd" as="h2">
-                                                {nickname}
-                                            </Text>
-                                            {address}
+                                    <div className="dsl_div">
+                                        <InlineStack
+                                            blockAlign="center"
+                                            align="space-between"
+                                        >
+                                            <InlineStack gap="400">
+                                                <Text
+                                                    variant="headingMd"
+                                                    as="h2"
+                                                >
+                                                    {nickname}
+                                                </Text>
+                                                {address}
+                                            </InlineStack>
+                                            <InlineStack>
+                                                <Button
+                                                    variant="plain"
+                                                    size="slim"
+                                                    key={id}
+                                                    onClick={() => {
+                                                        editShopifyLocation(id);
+                                                        dispatch(
+                                                            toggleModalDisplay(
+                                                                true,
+                                                                "SHOPIFY_LOCATION_MODAL"
+                                                            )
+                                                        );
+                                                    }}
+                                                >
+                                                    Edit
+                                                </Button>
+                                            </InlineStack>
                                         </InlineStack>
-                                        <InlineStack>
-                                            <Button
-                                                variant="plain"
-                                                size="slim"
-                                                key={id}
-                                                onClick={() => {
-                                                    editShopifyLocation(id);
-                                                    dispatch(
-                                                        toggleModalDisplay(
-                                                            true,
-                                                            "SHOPIFY_LOCATION_MODAL"
-                                                        )
-                                                    );
-                                                }}
-                                            >
-                                                Edit
-                                            </Button>
-                                        </InlineStack>
-                                    </InlineStack>
                                     </div>
                                 </ResourceList.Item>
                             );

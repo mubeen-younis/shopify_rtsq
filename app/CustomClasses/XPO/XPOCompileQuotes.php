@@ -6,7 +6,6 @@ namespace App\CustomClasses\XPO;
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
-use App\Http\Traits\ProvidersHelperTrait;
 use Illuminate\Support\Facades\Log;
 
 class XPOCompileQuotes extends LtlCompileQuotes
@@ -17,31 +16,10 @@ class XPOCompileQuotes extends LtlCompileQuotes
     }
 
     /**
-     * @param $settings
-     * @param $objectData
-     * @return array
-     */
-    public function getQuotesRequest($settings, $objectData)
-    {
-        $this->setObjectDetails($objectData);
-        $originWithItems = $objectData['originWithItems'] ?? [];
-        $quoteSettings = jsonDecode($settings['quote_settings'], true);
-        foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is ltl or fall in weight threshold then setting the request
-            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails, self::$weightThresholdSettings['weight_threshold_limit'] ?? null)) {
-                continue;
-            }
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
-        }
-        return self::$provRequestArray;
-
-    }
-
-    /**
      * @param $params
      * @return array
      */
-    public static function getRequest($settings, $items, $locId)
+    public function getRequest($settings, $items, $locId)
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];

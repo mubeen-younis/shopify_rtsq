@@ -62,7 +62,7 @@ const BoxPackaging = () => {
                         </BlockStack>
                         <BlockStack>
                             <img
-                                style={{ width: "90px", height: "70px" }}
+                                className="box_packaging_img1"
                                 src={pi.image_complete}
                                 alt="Box Packging"
                             />
@@ -81,7 +81,7 @@ const BoxPackaging = () => {
                             {pi.items.map((item) => (
                                 <BlockStack gap={400}>
                                     <img
-                                        style={{ marginRight: "20px" }}
+                                        className="box_packaging_img2"
                                         src={item.image_sbs}
                                         alt="Box Item"
                                     />
@@ -132,7 +132,7 @@ const BoxPackaging = () => {
                                     {ui.bin_data.h}
                                 </p>
                                 <img
-                                    style={{ width: "90px", height: "70px" }}
+                                    className="box_packaging_img1"
                                     src={ui.image_complete}
                                     alt="Box Packging"
                                 />
@@ -163,7 +163,7 @@ const BoxPackaging = () => {
                             <BlockStack gap={400}>
                                 <p>{ui.bin_data.weight}</p>
                                 <img
-                                    style={{ width: "90px", height: "70px" }}
+                                    className="box_packaging_img1"
                                     src={ui?.image_complete}
                                     alt="Box Packging"
                                 />
@@ -213,7 +213,7 @@ const BoxPackaging = () => {
                         </BlockStack>
                         <BlockStack>
                             <img
-                                style={{ width: "90px", height: "70px" }}
+                                className="box_packaging_img1"
                                 src={pi.image_complete}
                                 alt="Box Packging"
                             />
@@ -232,7 +232,7 @@ const BoxPackaging = () => {
                             {pi.items.map((item) => (
                                 <BlockStack gap={400}>
                                     <img
-                                        style={{ marginRight: "20px" }}
+                                        className="box_packaging_img2"
                                         src={item.image_sbs}
                                         alt="Box Item"
                                     />
@@ -284,7 +284,7 @@ const BoxPackaging = () => {
                                     {ui.pallet_data.h}
                                 </p>
                                 <img
-                                    style={{ width: "90px", height: "70px" }}
+                                    className="box_packaging_img1"
                                     src={ui.image_complete}
                                     alt="Box Packging"
                                 />
@@ -314,7 +314,7 @@ const BoxPackaging = () => {
                             <BlockStack gap={400}>
                                 <p>{ui.pallet_data.weight}</p>
                                 <img
-                                    style={{ width: "90px", height: "70px" }}
+                                    className="box_packaging_img1"
                                     src={ui.image_complete}
                                     alt="Box Packging"
                                 />
@@ -399,7 +399,7 @@ const BoxPackaging = () => {
                         {error.text}
                     </Text>
                 ) : (
-                    <div style={{ textAlign: "center" }}>
+                    <div className="box_packaging_div">
                         <Spinner size="large" />
                     </div>
                 )}

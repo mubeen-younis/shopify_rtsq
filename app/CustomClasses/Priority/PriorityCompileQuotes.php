@@ -6,6 +6,7 @@ use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
 use App\Http\Traits\ProvidersHelperTrait;
+use App\Models\ShippingRule;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -22,35 +23,11 @@ class PriorityCompileQuotes extends LtlCompileQuotes
 
     /**
      * @param $settings
-     * @param $objectData
-     * @return array
-     */
-    public function getQuotesRequest($settings, $objectData): array
-    {
-        $this->setObjectDetails($objectData);
-        $originWithItems = $objectData['originWithItems'] ?? [];
-        self::$provRequestArray = [];
-
-        foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is ltl or fall in weight threshold then setting the request
-            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails, self::$weightThresholdSettings['weight_threshold_limit'] ?? null)) {
-                continue;
-            }
-
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
-        }
-
-        return self::$provRequestArray;
-    }
-
-
-    /**
-     * @param $settings
      * @param $items
      * @param $locId
      * @return array
      */
-    public static function getRequest($settings, $items, $locId): array
+    public function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';

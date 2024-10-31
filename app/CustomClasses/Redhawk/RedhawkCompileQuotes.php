@@ -7,7 +7,6 @@ namespace App\CustomClasses\Redhawk;
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
-use App\Http\Traits\ProvidersHelperTrait;
 
 /**
  * @author Saif  <saif@eniture-dev.com>
@@ -20,27 +19,6 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
         self::$isHazardous = 'N';
     }
 
-    /**
-     * @param $settings
-     * @param $objectData
-     * @return array
-     */
-    public function getQuotesRequest($settings, $objectData): array
-    {
-        $this->setObjectDetails($objectData);
-        $originWithItems = $objectData['originWithItems'] ?? [];
-        self::$provRequestArray = [];
-        foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is ltl or fall in weight threshold then setting the request
-            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails, self::$weightThresholdSettings['weight_threshold_limit'] ?? null)) {
-                continue;
-            }
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
-        }
-        return self::$provRequestArray;
-
-    }
-
 
     /**
      * @param $settings
@@ -48,7 +26,7 @@ class RedhawkCompileQuotes extends LtlCompileQuotes
      * @param $locId
      * @return array
      */
-    public static function getRequest($settings, $items, $locId)
+    public function getRequest($settings, $items, $locId)
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';

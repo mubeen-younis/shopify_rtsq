@@ -342,6 +342,7 @@ function ConnectionSettinngs() {
                                 }
                                 label={
                                     <p>
+                                        <InlineStack gap={100}>
                                         Contract ID{" "}
                                         {/* <Tooltip
                                     preferredPosition="mostSpace"
@@ -350,6 +351,7 @@ function ConnectionSettinngs() {
                                     <Button class="tooltiptext" plain> [ ? ]</Button>
                                 </Tooltip> */}
                                         <div class="tooltip">
+
                                             [ ? ]
                                             <span class="tooltiptext">
                                                 A Contract ID is required to
@@ -358,6 +360,7 @@ function ConnectionSettinngs() {
                                                 provided.
                                             </span>
                                         </div>
+                                        </InlineStack>
                                     </p>
                                 }
                                 type="text"

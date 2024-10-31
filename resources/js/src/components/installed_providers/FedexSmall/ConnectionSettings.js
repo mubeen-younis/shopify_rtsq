@@ -94,24 +94,27 @@ function ConnectionSettinngs() {
             validationErrors.nickname = "Nickname is required.";
         }
 
-        if (!settingsState.account_number && testType) {
-            validationErrors.account_number = "Account number is required.";
-        }
-        if (!settingsState.meter_number && testType) {
-            validationErrors.meter_number = "Meter number is required.";
-        }
-        if (!settingsState.password && testType) {
-            validationErrors.password = "Password is required.";
-        }
-        if (!settingsState.authentication_key && testType) {
-            validationErrors.authentication_key =
-                "Authentication key is required.";
-        }
-        if (!settingsState.fedex_auth_key && testType) {
-            validationErrors.fedex_auth_key = "API key is required.";
-        }
-        if (!settingsState.fedex_secret_key && testType) {
-            validationErrors.fedex_secret_key = "Secret key is required.";
+        if (settingsState?.api_type == "new") {
+            if (!settingsState.fedex_auth_key && testType) {
+                validationErrors.fedex_auth_key = "API key is required.";
+            }
+            if (!settingsState.fedex_secret_key && testType) {
+                validationErrors.fedex_secret_key = "Secret key is required.";
+            }
+        } else {
+            if (!settingsState.account_number && testType) {
+                validationErrors.account_number = "Account number is required.";
+            }
+            if (!settingsState.meter_number && testType) {
+                validationErrors.meter_number = "Meter number is required.";
+            }
+            if (!settingsState.password && testType) {
+                validationErrors.password = "Password is required.";
+            }
+            if (!settingsState.authentication_key && testType) {
+                validationErrors.authentication_key =
+                    "Authentication key is required.";
+            }
         }
 
         if (Object.keys(validationErrors).length > 0) {
@@ -284,14 +287,15 @@ function ConnectionSettinngs() {
                                             label="API key"
                                             type="text"
                                             value={
-                                                settingsState?.fedex_auth_key || ""
+                                                settingsState?.fedex_auth_key ||
+                                                ""
                                             }
                                             requiredIndicator
                                             onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     fedex_auth_key: value,
-                                                })
+                                                });
                                                 if (errors.fedex_auth_key) {
                                                     setErrors({
                                                         ...errors,
@@ -309,14 +313,15 @@ function ConnectionSettinngs() {
                                             label="Secret key"
                                             type="text"
                                             value={
-                                                settingsState?.fedex_secret_key || ""
+                                                settingsState?.fedex_secret_key ||
+                                                ""
                                             }
                                             requiredIndicator
                                             onChange={(value) => {
                                                 setSettingsState({
                                                     ...settingsState,
                                                     fedex_secret_key: value,
-                                                })
+                                                });
                                                 if (errors.fedex_secret_key) {
                                                     setErrors({
                                                         ...errors,
@@ -405,7 +410,8 @@ function ConnectionSettinngs() {
                                             label="Authentication key"
                                             type="text"
                                             value={
-                                                settingsState.authentication_key || ""
+                                                settingsState.authentication_key ||
+                                                ""
                                             }
                                             requiredIndicator
                                             onChange={(value) => {
