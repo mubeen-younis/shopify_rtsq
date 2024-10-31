@@ -7,8 +7,6 @@ namespace App\CustomClasses\Estes;
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
-use App\Models\ShippingRule;
-use Illuminate\Support\Facades\Log;
 
 /**
  * @author Saif  <saif@eniture-dev.com>

@@ -6,8 +6,6 @@ namespace App\CustomClasses\XPO;
 use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
-use App\Http\Traits\ProvidersHelperTrait;
-use App\Models\ShippingRule;
 use Illuminate\Support\Facades\Log;
 
 class XPOCompileQuotes extends LtlCompileQuotes
