@@ -19,7 +19,7 @@ const AppointmentDelivery = ({ handleChange, state }) => {
             }
         >
             <FormLayout>
-                <div>
+                <div className="lift_gate_div">
                     <Checkbox
                         label="Always quote appointment delivery"
                         checked={state?.always_quote_appointment_delivery}
