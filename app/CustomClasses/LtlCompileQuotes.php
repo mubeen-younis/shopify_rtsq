@@ -51,6 +51,8 @@ class LtlCompileQuotes
     protected static $errorManagementSettings;
     protected static $shippingRulesFiltersDetail;
 
+    protected static $appointmentAccessorialEnabled;
+
     public function __construct()
     {
         self::$shop = null;
@@ -69,6 +71,7 @@ class LtlCompileQuotes
         self::$itemsPalletPackaging = [];
         self::$insideDeliveryAsOption = false;
         self::$limitedAccessEnabled = false;
+        self::$appointmentAccessorialEnabled = false;
         self::$activeProvidersCount = 0;
         self::$weightThresholdSettings = [];
         self::$errorManagementSettings = [];

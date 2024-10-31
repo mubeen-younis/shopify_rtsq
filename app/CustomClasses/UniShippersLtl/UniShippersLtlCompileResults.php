@@ -138,6 +138,8 @@ class UniShippersLtlCompileResults extends UniShippersLtl
 
             if (!blank($serviceArr)) {
                 $serviceArr = $this->applyRatingMethods($serviceArr, $locId, $productMarkup);
+
+                //TODO:We may need to remove this because we are not using it anywhere setCheapestForMultiShipment
                 $this->setCheapestForMultiShipment($locId, $serviceArr);
             } else {
                 $serviceArr = [];

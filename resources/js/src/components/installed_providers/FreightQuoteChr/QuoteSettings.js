@@ -3,7 +3,6 @@ import LiftGate from "./../../../components//LiftGate";
 import DeliveryEstimateOptions from "./../../../components//DeliveryEstimateOptions";
 import CutOffTime from "./../../../components//CutOffTime";
 import {
-
     Checkbox,
     FormLayout,
     Layout,
@@ -11,8 +10,9 @@ import {
     TextField,
     Card,
 } from "@shopify/polaris";
-import descriptions from "../../../Constants/descriptions";
+
 import { useSelector } from "react-redux";
+import AppointmentDelivery from "../../AppointmentDelivery";
 
 const initialSettings = {
     truckload_option: "Van",
@@ -199,6 +199,7 @@ function Settings(props) {
                 <DeliveryEstimateOptions {...props} />
                 <CutOffTime {...props} />
                 <LiftGate {...props} />
+                <AppointmentDelivery {...props} />
             </>
         )
     );
