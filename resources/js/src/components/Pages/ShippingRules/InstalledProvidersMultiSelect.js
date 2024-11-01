@@ -20,20 +20,9 @@ export default function InstalledProvidersMultiSelect({
             installedProviders
                 .slice() // Create a shallow copy to avoid mutating the original arr
                 .sort((a, b) => a.nickname.localeCompare(b.nickname))
-                .filter((provider) => provider?.status == 1)
                 .map((provider) => ({
                     value: provider.installed_provider_id.toString(),
                     label: `${provider.nickname}`,
-                })),
-        [installedProviders]
-    );
-
-    const activeProviders = useMemo(
-        () =>
-            installedProviders
-                .filter((provider) => provider?.status == 1)
-                .map((provider) => ({
-                    id: provider.installed_provider_id.toString(),
                 })),
         [installedProviders]
     );
@@ -51,30 +40,15 @@ export default function InstalledProvidersMultiSelect({
 
     useEffect(() => {
         if (shippingRuleState.installed_providers) {
-            const activeProviderIds = new Set(
-                activeProviders?.map((provider) => provider.id)
+            const formatted = shippingRuleState.installed_providers.map(
+                (provider) => provider.installed_provider_id.toString()
             );
-            // If there are no active providers, handle it accordingly
-            //size we use to check in Sets the length of unique objects
-            if (activeProviderIds?.size === 0) {
-                setSelectedOptions([]);
-                onSelectionChange([]);
-                return; // Exit the effect
-            }
 
-            const formatted = shippingRuleState.installed_providers
-                .filter((provider) =>
-                    activeProviderIds?.has(
-                        provider.installed_provider_id.toString()
-                    )
-                )
-                .map((provider) => provider.installed_provider_id.toString());
+            setSelectedOptions(formatted);
 
-            setSelectedOptions(formatted || []);
-
-            onSelectionChange(formatted || []);
+            onSelectionChange(formatted);
         }
-    }, [shippingRuleState?.installed_providers, activeProviders]); // Ensure to include dependencies
+    }, []);
 
     const [options] = useState(deselectedOptions);
 
