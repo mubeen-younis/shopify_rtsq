@@ -29,6 +29,7 @@ import {
 } from "./../../Actions/BoxSizing";
 
 import axios from "../../index";
+import ReviewComponent from "../ReviewComponent";
 
 const rowTypes = [
     "text",
@@ -311,7 +312,7 @@ const BoxSizing = () => {
     );
 
     return boxSizeSettings && boxSizeBoxes ? (
-        <Page title="Box Sizes">
+        <Page title="Box Sizes" primaryAction={<ReviewComponent />}>
             <BlockStack gap={400}>
                 <Card>
                     <FormLayout>
