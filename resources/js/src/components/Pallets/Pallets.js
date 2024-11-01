@@ -22,6 +22,7 @@ import { togglePalletAvailability } from "../../Actions/PalletsAction";
 import axios from "../../index";
 import { getPallets, savePalletSettings } from "../../Actions/PalletsAction";
 import AddPallet from "./AddPallet";
+import ReviewComponent from "../ReviewComponent";
 
 const rowTypes = [
     "text",
@@ -308,7 +309,7 @@ const Pallets = () => {
     );
 
     return palletSettings && pallets ? (
-        <Page title="Pallets">
+        <Page title="Pallets" primaryAction={<ReviewComponent />}>
             <BlockStack gap={500}>
                 <Card>
                     <FormLayout>

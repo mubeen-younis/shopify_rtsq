@@ -20,6 +20,7 @@ import {
 } from "../../../Actions/ShippingRulesAction";
 import ModalWrapper from "../../../utils/ModalComponent";
 import AppBridgeLoaderComponent from "../../../utils/AppBridgeLoaderComponent";
+import ReviewComponent from "../../ReviewComponent";
 
 const rowTypes = ["text", "numeric", "numeric", "text", "text"];
 
@@ -199,6 +200,7 @@ const ShippingRules = () => {
                     dispatch(toggleModalDisplay(true, "SHIPPING_RULE_MODAL"));
                 },
             }}
+            secondaryActions={<ReviewComponent />}
         >
             <Card>
                 <FormLayout>

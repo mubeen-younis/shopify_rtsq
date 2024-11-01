@@ -1,11 +1,12 @@
 import { Card, Page } from "@shopify/polaris";
 import { appBridgeRedirect } from "../../utils/appBridge";
 import { useSelector } from "react-redux";
+import ReviewComponent from "../ReviewComponent";
 
 const UserGuide = () => {
     const { shopOrigin, host } = useSelector((state) => state.app);
     return (
-        <Page title="User Guide">
+        <Page title="User Guide" primaryAction={<ReviewComponent />}>
             <Card>
                 <p>
                     The User Guide for this application is maintained on the

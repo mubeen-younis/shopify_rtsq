@@ -20,6 +20,7 @@ import { connectFdo } from "../../Actions/Actions";
 
 import ModalWrapper from "./../../utils/ModalComponent";
 import instance from "../../index";
+import ReviewComponent from "../ReviewComponent";
 
 const FDO = () => {
     const [fdoConnectivityState, setFdoConnectivityState] = useState(null),
@@ -124,7 +125,10 @@ const FDO = () => {
     }, [companyId, dispatch, shopOrigin, host]);
 
     return fdoConnectivityState !== null ? (
-        <Page title="Connect to FreightDesk Online">
+        <Page
+            title="Connect to FreightDesk Online"
+            primaryAction={<ReviewComponent />}
+        >
             <Card>
                 <p>
                     FreightDesk Online{" "}
