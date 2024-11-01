@@ -181,7 +181,7 @@ class OrderDetailController extends Controller
         $shipDetails['ship_price'] = $shipment['service']['total_price'] ?? null;
         $shipDetails['ship_type'] = preg_replace('/[0-9]+/', '', trim($locId)) == 'd' ? 'Dropship' : 'Warehouse';
         $shipDetails['app_id'] = $providerDetails['id'] ?? null;
-        $shipDetails['app_name'] = "shopify_rtsq";
+        $shipDetails['app_name'] = !empty($providerDetails['name']) ? "Real-Time Shipping Quotes: " . $providerDetails['name'] : null;
         $shipDetails['carrier_name'] = $providerDetails['name'] ?? null;
         $shipDetails['address'] = $this->getOriginDetails($shipment['origin'], $locId);
         $shipDetails['accessorials'] = $this->getAccesorials($shipment['origin'], $shipment['service']['accessorials']);
