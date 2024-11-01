@@ -115,7 +115,7 @@ export default function InstalledProvidersMultiSelect({
             <FormLayout.Group>
                 <Select
                     multiple
-                    label="Shipping providers nickname"
+                    label="Shipping provider's nickname"
                     options={options.map(({ label, value }) => ({
                         label,
                         value,
