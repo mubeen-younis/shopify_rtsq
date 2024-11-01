@@ -29,6 +29,7 @@ import { providerComponent } from "../../utils/ProviderComponent";
 
 import "../../Constants/constants";
 import RendorProvider from "../RendorProvider";
+import ReviewComponent from "../ReviewComponent";
 
 function Providers() {
     const [taggedWith, setTaggedWith] = useState(null),
@@ -70,7 +71,7 @@ function Providers() {
         filteredInstalledProviders,
         filteredProviders,
         modal,
-
+        host,
         activePlan,
     } = useSelector((state) => state.app);
     const [activePlanDetails, setActivePlanDetails] = useState(null);
@@ -362,7 +363,7 @@ function Providers() {
     );
 
     return (
-        <Page title="Providers">
+        <Page title="Providers" primaryAction={<ReviewComponent />}>
             <Text variant="headingMd" as="h6">
                 Installed Providers
             </Text>

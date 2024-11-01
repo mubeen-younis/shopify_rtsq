@@ -15,6 +15,7 @@ import axios from "../../index";
 import { dispatchAlert } from "../../Actions/Locations";
 
 import { appBridgeRedirect } from "../../utils/appBridge";
+import ReviewComponent from "../ReviewComponent";
 
 const initialState = {
     first_name: "",
@@ -67,7 +68,7 @@ function Support() {
     }, [dispatch, mailInfo, shopOrigin]);
 
     return (
-        <Page title="Support">
+        <Page title="Support" primaryAction={<ReviewComponent />}>
             <div className={"row"}>
                 <div className={"col-xl-8"}>
                     <CalloutCard
