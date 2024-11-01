@@ -1,7 +1,7 @@
 // Packages
 import { Fragment, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Button, Frame, InlineStack, Spinner } from "@shopify/polaris";
+import { Frame, Spinner } from "@shopify/polaris";
 //import qs from "query-string";
 
 // Action Listeners
@@ -25,7 +25,6 @@ import CarrierServiceAlert from "./components/CarrierServiceAlert";
 import CSVDownloadBanner from "./components/CSVDownloadBanner";
 import AppBridgeLoaderComponent from "./utils/AppBridgeLoaderComponent";
 import { useLocation } from "react-router-dom";
-import { appBridgeRedirect } from "./utils/appBridge";
 
 function App() {
     const {
@@ -132,26 +131,6 @@ function App() {
                 <Sidebar shopifyQueryParams={shopifyQueryParams} />
                 <div className={"main_content"}>
                     <div className={"body-main"}>
-                        {/* <div className="mt5" style={{ marginRight: "16px" }}>
-                            <InlineStack gap={100} align="end">
-                                <Button
-                                    size="large"
-                                    onClick={() =>
-                                        appBridgeRedirect(
-                                            {
-                                                shop: shopOrigin,
-                                                host,
-                                            },
-                                            "REMOTE",
-                                            "https://apps.shopify.com/cdn-logistics#modal-show=ReviewListingModal",
-                                            true
-                                        )
-                                    }
-                                >
-                                    Review
-                                </Button>
-                            </InlineStack>
-                        </div> */}
                         {!isCarrierServiceRegistered.status && (
                             <CarrierServiceAlert />
                         )}
