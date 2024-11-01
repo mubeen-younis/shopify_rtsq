@@ -30,7 +30,7 @@ class OrderDetailController extends Controller
 
 
     /**
-     * @param  Request  $request
+     * @param Request $request
      * @param $orderId
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
      */
@@ -181,7 +181,7 @@ class OrderDetailController extends Controller
         $shipDetails['ship_price'] = $shipment['service']['total_price'] ?? null;
         $shipDetails['ship_type'] = preg_replace('/[0-9]+/', '', trim($locId)) == 'd' ? 'Dropship' : 'Warehouse';
         $shipDetails['app_id'] = $providerDetails['id'] ?? null;
-        $shipDetails['app_name'] = $providerDetails['name'] ?? null;
+        $shipDetails['app_name'] = "shopify_rtsq";
         $shipDetails['carrier_name'] = $providerDetails['name'] ?? null;
         $shipDetails['address'] = $this->getOriginDetails($shipment['origin'], $locId);
         $shipDetails['accessorials'] = $this->getAccesorials($shipment['origin'], $shipment['service']['accessorials']);
@@ -268,7 +268,7 @@ class OrderDetailController extends Controller
     public function getHandlingUnitDetails($locId, $providerDetails, $shipment)
     {
 
-        $providerIndex = $providerDetails['route'].'-'.$providerDetails['installed_provider_id'];
+        $providerIndex = $providerDetails['route'] . '-' . $providerDetails['installed_provider_id'];
         $providerWsResponse = $this->quotesResponse[$providerIndex][$locId] ?? [];
         if (blank($providerWsResponse)) {
             return [];
