@@ -77,7 +77,7 @@ class ApplyShippingRule
                         $price = $totalPrice - $discountPrice;
                         $ratesResponse[$key]['order_widget_details'][$locID]['service']['total_price'] = $price < 0 ? 0 : $price;
                         $ratesResponse[$key]['order_widget_details'][$locID]['service']['discount_price'] = $discountPrice;
-                        
+
                         $discountOverallPrice += $discountPrice;
 
                     }
@@ -191,7 +191,7 @@ class ApplyShippingRule
      */
     public function applyCheapestRules($ratesResponse, $storeID)
     {
-
+        Log::info('Rates response before combination  ' . jsonEncode($ratesResponse));
         if (InstalledProviders::getStoreInsProvCount($storeID) < Constant::MIN_REQUIRE_FOR_CHEAPEST) {
             return $ratesResponse;
         }
@@ -203,6 +203,7 @@ class ApplyShippingRule
             'available' => 1,
             'store_id' => $storeID
         ])->exists();
+        Log::info('LTL Small Rule Exist ' . jsonEncode($ltlSmallExist));
 
         if (!$ltlSmallExist) {
             //if there is  rule for Cheapest Small
@@ -238,7 +239,7 @@ class ApplyShippingRule
         if ($ltlSmallExist || $ltlExist) {
             $ratesResponse = $this->getCheapestLTLRates($ratesResponse);
         }
-
+        Log::info('Rates response after combination  ' . jsonEncode($ratesResponse));
         return $ratesResponse;
 
     }
