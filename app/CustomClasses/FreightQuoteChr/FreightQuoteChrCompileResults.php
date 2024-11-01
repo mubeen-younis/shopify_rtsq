@@ -115,7 +115,8 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
 
         // Checking if liftgate as an option is enabled
-        $this->lfgAsOptionEnable = isset($this->quoteSettings['offer_lift_gate_delivery']) && $this->quoteSettings['offer_lift_gate_delivery'];
+        $this->lfgAsOptionEnable = isset($this->quoteSettings['offer_lift_gate_delivery']) &&
+            $this->quoteSettings['offer_lift_gate_delivery'] && !$this->isLfgResidential;
 
         $this->isAlwaysAppointmentDelivery = isset($this->quoteSettings['always_quote_appointment_delivery']) && $this->quoteSettings['always_quote_appointment_delivery'];
         $this->appointmentDeliveryAsOption = isset($this->quoteSettings['appointment_delivery_as_option']) && $this->quoteSettings['appointment_delivery_as_option'];
@@ -193,7 +194,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         if (empty($serviceArr) && empty($truckLoadServiceArr)) {
             return [];
         }
-        
+
         // Checking if responses and groups are greater than 1 then treating as multi shipment
         if ($this->isMultiShipment && count($groups) > 1) {
             $this->rates = $this->sumServiceRatesForMultiSHip($groups);
@@ -232,10 +233,10 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         return array_flip($enabledCarriersScac);
     }
 
+
     /**
-     * If the severity is ERROR, then log the message and return true. Otherwise, return false
-     *
-     * @param ratesResponse This is the response from the FreightQuote API.
+     * @param $ratesResponse
+     * @return bool
      */
     public static function isErrorExists($ratesResponse)
     {
@@ -314,19 +315,16 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
 
             }
 
-            // $servicesWithLevel[$serviceLevel][] = $serviceArr;
 
         }
 
         return $servicesWithLevel;
     }
 
+
     /**
-     * If the service type is not in the enabledCarriers array, return true
-     *
-     * @param service The service object
-     *
-     * @return The return value is a boolean.
+     * @param $service
+     * @return bool
      */
     public function skipService($service)
     {
@@ -380,7 +378,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
     /**
      * @return array
      */
-    public function getAccessorials()
+    public function getNormalAccessorials()
     {
         $accessorialsArray = [];
 
@@ -589,190 +587,6 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         $serviceArr[$combinationType]['order_widget_details'] = $ordWidget['order_widget_details'];
         return $serviceArr[$combinationType];
     }
-
-
-
-//    /**
-//     * It takes an array of arrays, flattens it, and then returns the cheapest value from the array.
-//     *
-//     * @param rates This is the array of rates that are returned from the API.
-//     *
-//     * @return An array of arrays.
-//     */
-//    public function getCheapest($rates)
-//    {
-//        $serviceArr = [];
-//        $rates = collect($rates)->flatten(1)->toArray();
-//        $normalArr = collect(array_column($rates, 'normal'));
-//        $cheapestNormalService = $normalArr->where('total_price', $normalArr->min('total_price'))->first();
-//
-//        //Setting the service name for displaying on checkout
-//
-//        $checkoutLabel = $this->quoteSettings['label_as'] . $cheapestNormalService['transit'];
-//        $cheapestNormalService['service_name'] = !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestNormalService['service_name'];
-//        // Changing Label of service name in order widget details
-//        data_set($cheapestNormalService, 'order_widget_details.*.service.service_name', $cheapestNormalService['service_name']);
-//        // This if for order widget to show quote id for FQ
-//        $ratingMethodServiceNormal[] = Arr::except($cheapestNormalService, 'order_widget_details');
-//
-//        data_fill($cheapestNormalService, 'order_widget_details.*.rating_method.services', $ratingMethodServiceNormal);
-//        $serviceArr['normal'][] = $cheapestNormalService;
-//
-//        if ($this->lfgAsOptionEnable) {
-//            $liftgateArr = collect(array_column($rates, 'liftgate'));
-//            if (!empty($liftgateArr)) {
-//                $cheapestLfgService = $liftgateArr->where('total_price', $liftgateArr->min('total_price'))->first();
-//                $checkoutLabel = $this->quoteSettings['label_as'] . $cheapestLfgService['transit'];
-//                $cheapestLfgService['service_name'] = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $checkoutLabel : $cheapestLfgService['service_name'];
-//                $serviceArr['liftgate'][] = $cheapestLfgService;
-//            }
-//
-//        }
-//
-//        // Adding rating_method in order widget details
-//        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Cheapest');
-//
-//        return $serviceArr;
-//    }
-//
-//    /**
-//     * It takes an array of arrays, flattens it, sorts it by price, and returns the cheapest options
-//     *
-//     * @param rates This is the array of rates returned from the API.
-//     */
-//    public function getCheapestOptions($rates)
-//    {
-//        $numberOfOptions = $this->quoteSettings['number_of_options'] ?? 1;
-//        $serviceArr = [];
-//        $rates = collect($rates)->flatten(1)->toArray();
-//        $normalArr = collect(array_column($rates, 'normal'));
-//        $sorted = $normalArr->sortBy('total_price');
-//        $optionsTaken = $sorted->take($numberOfOptions)->all();
-//
-//        // For Order WIdget
-//        // Adding rating_method in order widget details
-//        $servicesWithRatingMethodDetNormal = [];
-//        foreach ($optionsTaken as $serviceDetail) {
-//            $detailWithoutOrderWidget[0] = Arr::except($serviceDetail, 'order_widget_details');
-//            data_fill($serviceDetail, 'order_widget_details.*.rating_method.name', 'Cheapest Options');
-//            data_fill($serviceDetail, 'order_widget_details.*.rating_method.services', $detailWithoutOrderWidget);
-//            $servicesWithRatingMethodDetNormal[] = $serviceDetail;
-//        }
-//        /////
-//
-//        $serviceArr['normal'] = $servicesWithRatingMethodDetNormal;
-//
-//        if ($this->lfgAsOptionEnable) {
-//            $liftgateArr = collect(array_column($rates, 'liftgate'));
-//            $sorted = $liftgateArr->sortBy('total_price');
-//            $optionsTaken = $sorted->take($numberOfOptions)->all();
-//            // For Order WIdget
-//            // Adding rating_method in order widget details
-//            $servicesWithRatingMethodDetLiftgate = [];
-//            foreach ($optionsTaken as $serviceDetail) {
-//                $detailWithoutOrderWidget[0] = Arr::except($serviceDetail, 'order_widget_details');
-//                data_fill($serviceDetail, 'order_widget_details.*.rating_method.name', 'Cheapest Options');
-//                data_fill($serviceDetail, 'order_widget_details.*.rating_method.services', $detailWithoutOrderWidget);
-//                $servicesWithRatingMethodDetLiftgate[] = $serviceDetail;
-//            }
-//            /////
-//            $serviceArr['liftgate'] = $servicesWithRatingMethodDetLiftgate;
-//        }
-//
-//        return $serviceArr;
-//    }
-//
-//    /**
-//     * It takes an array of rates, flattens it, sorts it, averages them and returns the average rates
-//     * @param rates This is the array of rates returned from the API.
-//     *
-//     * @return array
-//     */
-//    public function getAverage($rates)
-//    {
-//        $serviceArr = [];
-//        $numberOfOptions = $this->quoteSettings['number_of_options'] ?? 2;
-//        $rates = collect($rates)->flatten(1)->toArray();
-//        $normalArr = collect(array_column($rates, 'normal'));
-//        $label = isset($this->quoteSettings['label_as']) && !empty($this->quoteSettings['label_as']) ? $this->quoteSettings['label_as'] : 'Freight';
-//
-//        $sorted = $normalArr->sortBy('total_price');
-//        $optionsTaken = $sorted->take($numberOfOptions);
-//
-//        $filteredNormalOdwServices = $optionsTaken->map(function ($item, $key) {
-//            return Arr::except($item, 'order_widget_details');
-//        });
-//        $normalAvgPrice = $optionsTaken->avg('total_price');
-//        $originAndItems = (head(data_get($normalArr, '*.order_widget_details')));
-//        $locId = key($originAndItems);
-//        unset($originAndItems[$locId]['service']);
-//        $originAndItems = reset($originAndItems);
-//        // Creating Normal Service Array
-//        $serviceArr['normal'][] = $this->getShopifyServiceArr($label, '', $normalAvgPrice, '', $locId, $originAndItems,
-//            'normal');
-//        //Adding the services used to calculate the average rate for odw
-//        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services',
-//            array_values($filteredNormalOdwServices->all()));
-//        // Creating Liftgate Service Array
-//        if ($this->lfgAsOptionEnable) {
-//            $liftgateArr = collect(array_column($rates, 'liftgate'));
-//            $sorted = $liftgateArr->sortBy('total_price');
-//            $optionsTaken = $sorted->take($numberOfOptions);
-//            $liftgateAvgPrice = $optionsTaken->avg('total_price');
-//            $filteredLfgOdwServices = $optionsTaken->map(function ($item, $key) {
-//                return Arr::except($item, 'order_widget_details');
-//            });
-//            $serviceArr['liftgate'][] = $this->getShopifyServiceArr($label, '', $liftgateAvgPrice, '', $locId,
-//                $originAndItems, 'liftgate');
-//            data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.services',
-//                array_values($filteredLfgOdwServices->all()));
-//        }
-//        // Adding rating_method in order widget details
-//        data_fill($serviceArr, '*.*.order_widget_details.*.rating_method.name', 'Average Rate');
-//        return $serviceArr;
-//    }
-//
-//    /**
-//     * It takes in a bunch of variables and returns an array in shopify services format
-//     *
-//     * @param label The label of the service
-//     * @param transit The number of days it will take to deliver the package.
-//     * @param price the price of the shipping rate
-//     * @param scac The carrier's SCAC code
-//     * @param locId The location ID of the warehouse
-//     * @param originAndItems
-//     * @param rateType normal, liftgate
-//     */
-//    public function getShopifyServiceArr($label, $transit, $price, $scac, $locId, $originAndItems, $rateType)
-//    {
-//        $serviceArr[$rateType] = $this->getServiceArray3pl($label, $transit, $price, '', $this->currency);
-//
-//        if ($rateType == 'normal') {
-//            $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
-//            $serviceArr[$rateType]['service_name'] = $this->isAutoResidential ?
-//                $serviceArr[$rateType]['service_name'] . $suffix :
-//                $serviceArr[$rateType]['service_name'];
-//            $serviceArr[$rateType]['accessorials'] = $this->getAccessorials();
-//            $serviceArr[$rateType]['description'] = $this->isAutoResidential ?
-//
-//                ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
-//        } elseif ($rateType == 'liftgate') {
-//            $serviceArr[$rateType]['service_name'] = $this->isAutoResidential ? $serviceArr[$rateType]['service_name'] . ' (R|L)' : $serviceArr[$rateType]['service_name'] . ' (L)';
-//            $serviceArr[$rateType]['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
-//            $serviceArr[$rateType]['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
-//        }
-//
-//        if (!empty($scac)) {
-//            $serviceArr[$rateType]['scac'] = $scac;
-//        }
-//
-//        // For Order Widget
-//        $ordWidget['order_widget_details'][$locId] = $originAndItems;
-//        $ordWidget['order_widget_details'][$locId]['service'] = $serviceArr[$rateType];
-//        $serviceArr[$rateType]['order_widget_details'] = $ordWidget['order_widget_details'];
-//
-//        return $serviceArr[$rateType];
-//    }
 
 
     /**
@@ -1019,7 +833,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
 //        $serviceArr['normal']['liftgateFee'] = $ratesResponse->surcharges->liftgateFee ?? 0;
         $serviceArr['normal']['accessorialsFee'] = $this->priceDetails['liftgate'] + $this->priceDetails['appointmentDeliveryCharge'];
 
-        $serviceArr['normal']['accessorials'] = $this->getAccessorials();
+        $serviceArr['normal']['accessorials'] = $this->getNormalAccessorials();
         $serviceArr['normal']['scac'] = strtolower($ratesResponse->serviceType);
         $serviceArr['normal'] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($serviceArr['normal'],
             $ratesResponse->quoteId ?? "");
@@ -1096,7 +910,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         $serviceArr['appointmentDel']['accessorials'] = $this->isResidential ? ['R', 'P'] : ['P'];
         // Adding this if in case always lfg is enabled or the liftgate to be added in case of address residential
         if ($this->isAlwaysLfg || $this->isLfgResidential) {
-            $serviceArr['appointmentDel']['accessorials'][] = 'P';
+            $serviceArr['appointmentDel']['accessorials'][] = 'L';
         }
 
         $serviceArr['appointmentDel']['scac'] = $serviceLevel;
