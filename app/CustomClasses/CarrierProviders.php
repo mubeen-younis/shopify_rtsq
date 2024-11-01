@@ -411,9 +411,9 @@ class CarrierProviders
         $liftGateFee = $objectData['liftGateFee'] ?? 0;
 
         if ($liftGateFee <= 0) {
-            $alwaysLiftGateDelivery = false;
+            // For now for always we are not considering liftgate fee on $alwaysLiftGateDelivery = false;
             $offerLiftGateDeliveryOption = false;
-            $offerLiftGateDeliveryOnResidential = false;
+            // For now for always we are not considering liftgate fee on $offerLiftGateDeliveryOnResidential = false;
         }
 
         $insideDeliveryAsOption = $objectData['insideDeliveryAsOption'] ?? false;
