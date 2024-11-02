@@ -359,8 +359,8 @@ class ApplyShippingRule
                 if (empty($string)) {
                     return "normal";
                 }
-                /*We have added that block of code to filter them by there options*/
-
+                /*We have added that block of code to filter them by there suffixes
+                Which was one of the partify customer bug*/
                 // Use Str helper to clean and split the string
                 $rates = Str::of($string)
                     ->replaceMatches('/^\s*\(\s*/', '') // Remove leading parenthesis and spaces
