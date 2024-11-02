@@ -318,7 +318,6 @@ class ApplyShippingRule
      */
     public function getCheapestLtlCombinations($cheapestLTLRates): array
     {
-
         $combinationRates = [];
         foreach ($cheapestLTLRates as $cheapestLTLRate) {
             if (!empty($cheapestLTLRate['accessorials']) && is_array($cheapestLTLRate['accessorials'])) {
