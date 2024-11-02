@@ -58,6 +58,21 @@ class Constant
 
     const CHEAPEST_RULE_TYPE = 'showcheapest';
 
+    const R_SUFFIX = '(R)';
+    const L_SUFFIX = '(L)';
+    const A_SUFFIX = '(A)';
+    const P_SUFFIX = '(P)';
+
+    const R_L_SUFFIX = '(R | L)';
+
+    const R_P_SUFFIX = '(R | P)';
+
+    const L_P_SUFFIX = '(L | P)';
+
+    const R_L_P_SUFFIX = '(R | L | P)';
+
+    const T_SUFFIX = '(T)';
+
     const LARGE_CART_SETTING_VALUE = 'largecartsettings';
     const CHEAPEST_APPLY_TO_BOTH = 'shipmentTypeBoth';
     const CHEAPEST_APPLY_TO_LTL = 'ltl';
@@ -77,7 +92,7 @@ class Constant
     const SMARTY_ADDRESS_CACHE = "smarty_address_cache";
 
     const DISTANCE_LOOKUP_CACHE = "distance_lookup";
-    
+
     const ADDRESS_DETAIL_FROM_ZIP = "address_detail_from_zip";
 
     const DAYS_OLD_DATA = 15;

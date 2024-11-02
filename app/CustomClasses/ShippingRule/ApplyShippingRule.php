@@ -8,6 +8,7 @@ use App\Models\ShippingRule;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class ApplyShippingRule
 {
@@ -321,7 +322,7 @@ class ApplyShippingRule
         $combinationRates = [];
         foreach ($cheapestLTLRates as $cheapestLTLRate) {
             if (!empty($cheapestLTLRate['accessorials']) && is_array($cheapestLTLRate['accessorials'])) {
-                $accessorialString = $this->getAccessorialString($cheapestLTLRate['accessorials']);
+                $accessorialString = $this->getAccessorialString($cheapestLTLRate);
                 $combinationRates[$accessorialString][] = $cheapestLTLRate;
             } else {
                 $combinationRates['normal'][] = $cheapestLTLRate;
@@ -347,14 +348,43 @@ class ApplyShippingRule
 
 
     /**
-     * @param $accessorials
+     * @param $rates
      * @return string
      */
-    public function getAccessorialString($accessorials): string
+    public function getAccessorialString($ratesResponse): string
     {
-        sort($accessorials);
-        return implode('', $accessorials);
+        try {
+            if (isset($ratesResponse['suffix'])) {
+                $string = $ratesResponse['suffix'];
+                if (empty($string)) {
+                    return "normal";
+                }
+                /*We have added that block of code to filter them by there options*/
+
+                // Use Str helper to clean and split the string
+                $rates = Str::of($string)
+                    ->replaceMatches('/^\s*\(\s*/', '') // Remove leading parenthesis and spaces
+                    ->replaceMatches('/\s*\)\s*$/', '') // Remove trailing parenthesis and spaces
+                    ->split('/\s*\|\s*/') // Split by pipe, allowing for spaces
+                    ->map(function ($rate) {
+                        return trim($rate);
+                    }) // Trim each rate
+                    ->sort() // Sort the rates
+                    ->values(); // Reset the keys
+
+                // Join the rates or return "normal" if empty
+                return $rates->isEmpty() ? "normal" : $rates->implode('');
+            } else {
+                $rates = $ratesResponse['accessorials'];
+                sort($rates);
+                return !empty($rates) ? implode('', $rates) : "normal";
+            }
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on compiling accessories string ' . jsonEncode(getExceptionLogArr($exception)));
+            return "normal";
+        }
     }
+
 
     /**
      * @param $ratesResponse

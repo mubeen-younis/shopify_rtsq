@@ -690,7 +690,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
      */
     public function sumServiceRatesForMultiSHip($groups): array
     {
-       
+
         $multiResp = [];
         $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
 
@@ -846,13 +846,11 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         $serviceArr['normal'] = $this->getServiceArray3pl($label, $transit,
             $normalPrice, $serviceLevel, $this->currency);
 
-        $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
+        $suffix = $this->isAutoResidential ? ($this->isLfgResidential ? ' (R | L)' : ' (R)') : '';
 
-        $serviceArr['normal']['service_name'] = $this->isAutoResidential ?
-            $serviceArr['normal']['service_name'] . $suffix : $serviceArr['normal']['service_name'];
+        $serviceArr['normal']['service_name'] = $serviceArr['normal']['service_name'] . $suffix;
         $serviceArr['normal']['description'] = $this->isAutoResidential ? ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
-//        $serviceArr['normal']['residentialFee'] = $ratesResponse->surcharges->residentialFee ?? 0;
-//        $serviceArr['normal']['liftgateFee'] = $ratesResponse->surcharges->liftgateFee ?? 0;
+
         $serviceArr['normal']['accessorialsFee'] = $this->priceDetails['liftgate'] + $this->priceDetails['appointmentDeliveryCharge'];
 
         $serviceArr['normal']['accessorials'] = $this->getAccessorials();
@@ -888,7 +886,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             $this->priceDetails['total_price_without_accessorials'] + $this->priceDetails['liftgate'], $serviceLevel, $this->currency);
 
         if ($this->isAutoResidential) {
-            $suffix = ' (R|L)';
+            $suffix = ' (R | L)';
             $description = ' with residential and lift gate delivery';
         } else {
             $suffix = ' (L)';
@@ -896,7 +894,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         }
 
 
-        $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'] . ' (R|L)' : $serviceArr['liftgate']['service_name'] . ' (L)';
+        $serviceArr['liftgate']['service_name'] = $serviceArr['liftgate']['service_name'] . $suffix;
         $serviceArr['liftgate']['description'] = $description;
         $serviceArr['liftgate']['accessorials'] = $this->getAccessorials(true);
         $serviceArr['liftgate']['scac'] = strtolower($ratesResponse->serviceType);
@@ -925,10 +923,10 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         $serviceArr['appointmentDel'] = $this->getServiceArray($label, $transit, $appointmentDeliveryPrice + $this->priceDetails['appointmentDeliveryCharge'], 1, 'AD', $this->currency);
 
         if ($this->isLfgResidential) {
-            $suffix = ' (R|L|P)';
+            $suffix = ' ' . Constant::R_L_P_SUFFIX;
             $description = ' with residential,lift gate and appointment delivery';
         } else {
-            $suffix = $this->isAutoResidential ? ' (R|P)' : ' (P)';
+            $suffix = $this->isAutoResidential ? ' ' . Constant::R_P_SUFFIX : ' ' . Constant::P_SUFFIX;
             $description = $this->isAutoResidential ? ' with residential and appointment delivery' : ' with appointment delivery';
         }
 
@@ -945,7 +943,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
 
         $serviceArr['appointmentDel']['scac'] = $serviceLevel;
         $serviceArr['appointmentDel']['suffix'] = $suffix;
-        $serviceArr['appointmentDel']['transit'] = $this->isAutoResidential ? $transit . ' (R|P)' : $transit . ' (P)';
+        $serviceArr['appointmentDel']['transit'] = $transit . $suffix;
         $serviceArr['appointmentDel'] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($serviceArr['appointmentDel'],
             $ratesResponse->quoteId ?? "");
 
@@ -966,16 +964,17 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
     {
         $price = $this->priceDetails['total_price_with_lfg'] + $this->priceDetails['appointmentDeliveryCharge'];
         $serviceArr['appointmentDelWithLfg'] = $this->getServiceArray($label, $transit, $price, 1, 'LP', $this->currency);
-        $serviceArr['appointmentDelWithLfg']['total_price'] = $this->addHandlingFee($serviceArr['appointmentDelWithLfg']['total_price'], $this->quoteSettings['handling_fee']);
-        $suffix = $this->isAutoResidential ? ' (R|L|P)' : ' (L|P)';
+
+        $suffix = $this->isAutoResidential ? ' ' . Constant::R_L_P_SUFFIX : ' ' . Constant::L_P_SUFFIX;
         if ($serviceArr['appointmentDelWithLfg']['service_name'] != Constant::FREE_SHIPPING) {
             $serviceArr['appointmentDelWithLfg']['service_name'] = $serviceArr['appointmentDelWithLfg']['service_name'] . $suffix;
         }
+
         $serviceArr['appointmentDelWithLfg']['description'] = $this->isAutoResidential ? ' with residential,lift gate and appointment delivery' : ' with lift gate and appointment delivery';
         $serviceArr['appointmentDelWithLfg']['accessorials'] = $this->isResidential ? ['R', 'L', 'P'] : ['L', 'P'];
         $serviceArr['appointmentDelWithLfg']['scac'] = $serviceLevel;
         $serviceArr['appointmentDelWithLfg']['suffix'] = $suffix;
-        $serviceArr['appointmentDelWithLfg']['transit'] = $this->isAutoResidential ? $transit . ' (R|L|P)' : $transit . ' (L|P)';
+        $serviceArr['appointmentDelWithLfg']['transit'] = $transit . $suffix;
         $serviceArr['appointmentDelWithLfg'] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($serviceArr['appointmentDelWithLfg'],
             $ratesResponse->quoteId ?? "");
 

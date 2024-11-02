@@ -58,7 +58,7 @@ class DaylightCompileResults extends Daylight
         try {
             return (new self())->getCompiledRates($response, $providerId, $objectData);
         } catch (\Exception $exception) {
-            Log::info('Exception on compiling Daylight Rates '.jsonEncode($exception->getTraceAsString()));
+            Log::info('Exception on compiling Daylight Rates ' . jsonEncode($exception->getTraceAsString()));
             return [];
         }
     }
@@ -78,11 +78,11 @@ class DaylightCompileResults extends Daylight
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
 
-        $this->isAlwaysLfg = (bool) $this->quoteSettings['always_quote_lift_gate_delivery'];
+        $this->isAlwaysLfg = (bool)$this->quoteSettings['always_quote_lift_gate_delivery'];
         $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
 
         // Checking if liftgate as an option is enabled
-        $this->lfgAsOptionEnable = (bool) $this->quoteSettings['offer_lift_gate_delivery'];
+        $this->lfgAsOptionEnable = (bool)$this->quoteSettings['offer_lift_gate_delivery'] && !$this->isLfgResidential;
 
         // Checking count of responses
         if (count($originsRatesresponse) > 1) {
@@ -90,7 +90,7 @@ class DaylightCompileResults extends Daylight
         }
 
         foreach ($originsRatesresponse as $locId => $ratesResponse) {
-            Log::info('Daylight Rates Response : Provider '.$providerId.' Response '.$ratesResponse);
+            Log::info('Daylight Rates Response : Provider ' . $providerId . ' Response ' . $ratesResponse);
             $serviceArr = [];
             $this->priceDetails = [];
             $ratesResponse = jsonDecode($ratesResponse);
@@ -117,18 +117,17 @@ class DaylightCompileResults extends Daylight
                 $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'];
             }
             $transit = $this->getDeliveryEstimates($ratesResponse);
-            $label = ($this->quoteSettings['label_as'] == '') ? 'Freight ' : $this->quoteSettings['label_as'].' ';
+            $label = ($this->quoteSettings['label_as'] == '') ? 'Freight ' : $this->quoteSettings['label_as'] . ' ';
             $normalPrice = $this->isAlwaysLfg ? $this->priceDetails['total_price'] : ($this->isLfgResidential ? $this->priceDetails['total_price'] : $this->priceDetails['total_price_without_liftgate']);
             // Adding Handling fee
             $normalPrice = $this->addHandlingFee($normalPrice, $this->quoteSettings['handling_fee']);
             $serviceArr['normal'] = $this->getServiceArray($label, $transit, $normalPrice, 1, 'nrm', $this->currency);
-            $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
-            $serviceArr['normal']['service_name'] = $this->isAutoResidential ?
-                $serviceArr['normal']['service_name'].$suffix :
-                $serviceArr['normal']['service_name'];
+            $suffix = $this->isAutoResidential ? $this->isLfgResidential ? ' ' . Constant::R_L_SUFFIX : ' ' . Constant::R_SUFFIX : '';
+            $serviceArr['normal']['service_name'] = $serviceArr['normal']['service_name'] . $suffix;
             $serviceArr['normal']['description'] = $this->isAutoResidential ?
-                ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
+                ($this->isLfgResidential ? ' with residential and lift gate delivery' : ' with residential delivery') : '';
             $serviceArr['normal']['accessorials'] = $this->getAccessorials();
+            $serviceArr['normal']['suffix'] = $suffix;
             //Adding Quote id in checkout option
             $serviceArr['normal'] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($serviceArr['normal'],
                 $ratesResponse->quoteNumber ?? "");
@@ -142,11 +141,13 @@ class DaylightCompileResults extends Daylight
                     $this->quoteSettings['handling_fee']);
                 $serviceArr['liftgate'] = $this->getServiceArray($label, $transit, $lfgPrice, 1, 'lfg',
                     $this->currency);
+                $suffix = $this->isAutoResidential ? ' ' . Constant::R_L_SUFFIX : ' ' . Constant::L_SUFFIX;
                 if ($serviceArr['liftgate']['service_name'] != Constant::FREE_SHIPPING) {
-                    $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'].' (R|L)' : $serviceArr['liftgate']['service_name'].' (L)';
+                    $serviceArr['liftgate']['service_name'] = $serviceArr['liftgate']['service_name'] . $suffix;
                 }
                 $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
                 $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
+                $serviceArr['liftgate']['suffix'] = $suffix;
                 $serviceArr['liftgate'] = ProvidersHelperTrait::addQuoteIDInCheckoutOpt($serviceArr['liftgate'],
                     $ratesResponse->quoteNumber ?? "");
                 // For Order Widget
@@ -174,7 +175,7 @@ class DaylightCompileResults extends Daylight
     public static function isErrorExists($ratesResponse)
     {
         if (isset($ratesResponse->severity) && $ratesResponse->severity == "ERROR") {
-            Log::info('Daylight Rates Error '.jsonEncode($ratesResponse->message));
+            Log::info('Daylight Rates Error ' . jsonEncode($ratesResponse->message));
             return true;
         }
         return false;
@@ -224,7 +225,7 @@ class DaylightCompileResults extends Daylight
         }
         $multiResp = [];
         $normalSum = self::sumQuoteTypes($groups, 'normal', 'total_price');
-        $multiLabel = Constant::MULTI_IDENTIFIER.Constant::LTL_MULTI_LABEL;
+        $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL;
 
         $multiResp['normal'] = $this->getServiceArray($multiLabel, '', $normalSum, 1, 'ms', $this->currency);
         $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
@@ -233,7 +234,7 @@ class DaylightCompileResults extends Daylight
             $multiResp['normal']['description'] = '';
             $multiResp['normal']['accessorials'] = [];
         } else {
-            $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'].$suffix : $multiResp['normal']['service_name'];
+            $multiResp['normal']['service_name'] = $this->isAutoResidential ? $multiResp['normal']['service_name'] . $suffix : $multiResp['normal']['service_name'];
             $multiResp['normal']['description'] = $this->isAutoResidential ? $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
             $multiResp['normal']['accessorials'] = $this->getAccessorials();
         }
@@ -243,7 +244,7 @@ class DaylightCompileResults extends Daylight
         $liftgateSum = self::sumQuoteTypes($groups, 'liftgate', 'total_price');
         if ($liftgateSum > 0 && $this->lfgAsOptionEnable) {
             $multiResp['liftgate'] = $this->getServiceArray($multiLabel, '', $liftgateSum, 1, 'ms', $this->currency);
-            $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'].' (R|L)' : $multiResp['liftgate']['service_name'].' (L)';
+            $multiResp['liftgate']['service_name'] = $this->isAutoResidential ? $multiResp['liftgate']['service_name'] . ' (R|L)' : $multiResp['liftgate']['service_name'] . ' (L)';
             $multiResp['liftgate']['description'] = $this->isAutoResidential ? 'with residential and liftgate delivery' : 'with liftgate delivery';
             $multiResp['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
             $multiResp['liftgate']['order_widget_details'] = $liftgateOrderWidgetDet;
