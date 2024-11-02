@@ -336,33 +336,6 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         return false;
     }
 
-
-    /**
-     * @param $surchargeDetail
-     * @return int
-     */
-    public function getLiftgatePrice($surchargeDetail)
-    {
-        foreach ($surchargeDetail as $accessorType => $accessorValue) {
-            if ($accessorType == 'liftgateFee') {
-                return $accessorValue;
-//                $this->priceDetails['liftgate'] = $accessorValue;
-//                $this->priceDetails['total_price_without_liftgate'] = $this->priceDetails['total_price'] - $this->priceDetails['liftgate'];
-            }
-        }
-        return 0;
-    }
-
-    public function getAppointmentNotificationPrice($surchargeDetail)
-    {
-        foreach ($surchargeDetail as $accessorType => $accessorValue) {
-            if ($accessorType == 'appointment') { //TODO:Need to check
-                return $accessorValue;
-            }
-        }
-        return 0;
-    }
-
     /**
      * @param $serviceDetail
      * @return string
@@ -451,11 +424,12 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         return $servicesWithLevel;
     }
 
+
     /**
-     * It takes an array of rates, and returns an array of rates after applying rating method
-     *
-     * @param rates array of rates
-     * @param locId The location ID of the lcoation that the order is being shipped from.
+     * @param $rates
+     * @param $locId
+     * @param $productMarkup
+     * @return array
      */
     public function applyRatingMethods($rates, $locId, $productMarkup = 0)
     {
@@ -575,8 +549,6 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         $accessorials = $rate['accessorials'] ?? "";
         $description = $rate['description'] ?? "";
 
-        $suffix = !blank($suffix) ? " " . $suffix : $suffix;
-
         $serviceArr[$combinationType] = $this->getServiceArray3pl($label, $suffix, $price, '', $this->currency);
 
         $serviceArr[$combinationType]['accessorials'] = $accessorials;
@@ -613,75 +585,6 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         //Add product level and handling level price
         $serviceArr = $this->addProductMarkup3pl($serviceArr, $productMarkup, $locId);
         return $this->addHandlingAmount3pl($serviceArr, $this->quoteSettings['handling_fee'] ?? 0, $locId);
-    }
-
-
-    /**
-     * @param $locId
-     * @param $shipmentRates
-     * @return void
-     */
-    public function setCheapestForMultiShipment($locId, $shipmentRates)
-    {
-        if (!blank($shipmentRates)) {
-            foreach ($shipmentRates as $serviceAccsType => $shipmentRate) {
-                $rates = collect($shipmentRate);
-                $minRate = $rates->where('total_price', $rates->min('total_price'))->first();
-
-                if ($this->isTruckloadEnabled) {
-                    $minRate = $this->getUpdatedMinRate($minRate, $locId);
-                }
-
-                $this->cheapestRateFromShipment[$locId][$serviceAccsType] = $minRate;
-            }
-        }
-    }
-
-
-    /**
-     * @param $minRate
-     * @param $locId
-     * @return mixed
-     */
-    public function getUpdatedMinRate($minRate, $locId)
-    {
-        $minRate['service_name'] = str_replace('(R)', '', $minRate['service_name']);
-        $minRate['transit'] = str_replace('(R)', '', $minRate['transit'] ?? '');
-        $minRate['accessorials'] = [];
-        $minRate['description'] = '';
-        $accessorialsFee = ($minRate['residentialFee'] ?? 0) + ($minRate['liftgateFee'] ?? 0);
-        $minRate['total_price'] = $minRate['total_price'] - $accessorialsFee;
-
-        $minRate['order_widget_details'][$locId]['service']['service_name'] = str_replace('(R)', '',
-            $minRate['service_name']);
-        $minRate['order_widget_details'][$locId]['service']['transit'] = str_replace('(R)', '',
-            $minRate['transit'] ?? '');
-        $minRate['order_widget_details'][$locId]['service']['accessorials'] = [];
-        $minRate['order_widget_details'][$locId]['service']['description'] = '';
-        $minRate['order_widget_details'][$locId]['service']['total_price'] = $minRate['total_price'];
-
-        // For average rate services
-        $ratingMethodServices = isset($minRate['order_widget_details'][$locId]['rating_method']) &&
-            isset($minRate['order_widget_details'][$locId]['rating_method']['services']) &&
-            !blank($minRate['order_widget_details'][$locId]['rating_method']['services']);
-
-        if ($ratingMethodServices) {
-            $updatedServices = $minRate['order_widget_details'][$locId]['rating_method']['services'] ?? [];
-
-            foreach ($updatedServices as $key => $value) {
-                $updatedServices[$key]['service_name'] = str_replace('(R)', '', $value['service_name']);
-                $updatedServices[$key]['transit'] = str_replace('(R)', '', $value['transit']);
-                $updatedServices[$key]['description'] = '';
-                $updatedServices[$key]['accessorials'] = [];
-
-                $accessorialsFee = ($value['residentialFee'] ?? 0) + ($value['liftgateFee'] ?? 0);
-                $updatedServices[$key]['total_price'] = $value['total_price'] - $accessorialsFee;
-            }
-
-            $minRate['order_widget_details'][$locId]['rating_method']['services'] = $updatedServices;
-        }
-
-        return $minRate;
     }
 
     /**
@@ -743,9 +646,8 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
 
 
     /**
-     * It takes an array of arrays and returns a single array.
-     *
-     * @param rates The rates returned from the carrier.
+     * @param $rates
+     * @return array
      */
     public function singleShipmentRates($rates)
     {
@@ -755,12 +657,12 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         return $services->values()->all();
     }
 
+
     /**
-     * It takes an array of objects, and sums the values of a specific column in the array.
-     *
-     * @param array the array to be summed
-     * @param column The column to group by
-     * @param toSumColumn The column you want to sum
+     * @param $array
+     * @param $column
+     * @param $toSumColumn
+     * @return mixed
      */
     public static function sumQuoteTypes($array, $column, $toSumColumn)
     {
@@ -768,63 +670,6 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
 
         return $sum->sum($toSumColumn);
     }
-
-//    /**
-//     * It takes an array of truckload rates, and for each sub-array, it finds the lowest value in the array, and hen stores that value in a new array
-//     *
-//     * @param locId The location id of the shipment
-//     * @param shipmentRates
-//     */
-//    public function setTLCheapestForMultiShipment($locId, $shipmentRates)
-//    {
-//        if (!blank($shipmentRates)) {
-//            foreach ($shipmentRates as $serviceAccsType => $shipmentRate) {
-//                $rates = collect($shipmentRate);
-//                $minRate = $rates->where('total_price', $rates->min('total_price'))->first();
-//
-//                $this->cheapestTLRatesFromShipment[$locId][$serviceAccsType] = $minRate;
-//            }
-//        }
-//    }
-
-//    /**
-//     * It takes an array of truckload rates, and returns an array of multishipment rates
-//     *
-//     * @param groups
-//     */
-//    public function sumTruckloadServiceRatesForMultiShip($groups)
-//    {
-//        $normalArr = array_column($this->cheapestTLRatesFromShipment, 'truckload');
-//        $normalOrderWidgetDet = call_user_func_array('array_merge', array_column($normalArr, 'order_widget_details'));
-//        $normalSum = collect($normalArr)->sum('total_price');
-//        $multiLabel = Constant::MULTI_IDENTIFIER . Constant::LTL_MULTI_LABEL . ' - ' . Constant::TRUCKLOAD_MULTI_LABEL;
-//
-//        $multiResp = [];
-//        $multiResp['truckload'] = $this->getServiceArray3pl($multiLabel, '', $normalSum, '', $this->currency);
-//
-//        /*Added for Free Shipping Case*/
-//        if ($normalSum <= 0) {
-//            $multiResp['truckload']['service_name'] = Constant::FREE_SHIPPING;
-//        } else {
-//            $multiResp['truckload']['service_name'] = $multiResp['truckload']['service_name'];
-//        }
-//
-//        $multiResp['truckload']['description'] = '';
-//        $multiResp['truckload']['accessorials'] = [];
-//        $multiResp['truckload']['order_widget_details'] = $normalOrderWidgetDet;
-//
-//        return array_values($multiResp);
-//    }
-//
-//    /**
-//     * If the string contains the word "Guaranteed", return "Guaranteed", otherwise return the string with the first letter capitalized
-//     *
-//     * @param serviceLevel
-//     */
-//    public function getServiceLevelString($serviceLevel)
-//    {
-//        return Str::contains($serviceLevel, 'Guaranteed') ? 'Guaranteed' : ucfirst($serviceLevel);
-//    }
 
     /**
      * @param string $label
@@ -862,10 +707,6 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
 
         // For Order Widget
         $serviceArr['normal']['order_widget_details'] = $this->additionalOptionsCheckoutWithOrd($serviceArr['normal'], $locId, $originAndItems);
-//        // For Order Widget
-//        $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
-//        $normOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['normal'];
-//        $serviceArr['normal']['order_widget_details'] = $normOrdWidDet['order_widget_details'];
 
         return $serviceArr['normal'];
     }
@@ -890,7 +731,7 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
             $description = ' with residential and lift gate delivery';
         } else {
             $suffix = ' (L)';
-            $description = ' with liftgate delivery';
+            $description = ' with lift gate delivery';
         }
 
 
