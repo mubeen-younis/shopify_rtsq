@@ -357,7 +357,8 @@ class ApplyShippingRule
             if (empty($ltlRates)) {
                 return $this->getCheapestParcelRates($ratesResponse);
             }
-
+            Log::info('parcel rate ' . jsonEncode($parcelRates));
+            Log::info('LTL rate ' . jsonEncode($ltlRates));
 
             $parcelRates = $this->makeCollection($parcelRates);
             $cheapestParcelRate = $parcelRates->where('total_price', $parcelRates->min('total_price'))->first();
