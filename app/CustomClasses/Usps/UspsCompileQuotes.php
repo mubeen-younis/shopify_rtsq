@@ -189,6 +189,7 @@ class UspsCompileQuotes extends SmallCompileQuotes
             'receiverCountry' => self::$destination['country'] ?? '',
             'commdityDetails' => self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId),
             'sbsPackaging' => self::isPackagingExist($locId) ? '1' : '0',
+            'includeDeclaredValue' => self::$insuranceEnabled ? '1' : '0',
         );
 
         self::setActiveServicesArray([
@@ -244,7 +245,6 @@ class UspsCompileQuotes extends SmallCompileQuotes
         $lineItems = [];
         self::$girth = 0;
         self::$shipmentWeight = 0;
-        self::$insuredItems = [];
 
         foreach ($items as $key => $item) {
             $length = $item['length'] ?? null;
@@ -254,16 +254,20 @@ class UspsCompileQuotes extends SmallCompileQuotes
             $quantity = $item['quantity'] ?? 0;
             $price = $item['price'] ?? 0;
 
-            $WslineItems['ship_item_alone'] = $item['ship_item_alone'] ?? 0;
-            $WslineItems['piecesOfLineItem'] = strval($quantity);
-            $WslineItems['lineItemHeight'] = strval($height);
-            $WslineItems['lineItemWidth'] = strval($width);
-            $WslineItems['lineItemLength'] = strval($length);
+            if (isset($item['insurance']) && $item['insurance'] == 1) {
+                self::$insuranceEnabled = true;
+            }
+
+            $wslineItems['ship_item_alone'] = $item['ship_item_alone'] ?? 0;
+            $wslineItems['piecesOfLineItem'] = strval($quantity);
+            $wslineItems['lineItemHeight'] = strval($height);
+            $wslineItems['lineItemWidth'] = strval($width);
+            $wslineItems['lineItemLength'] = strval($length);
             $prodWeight = $weight * strval($item['quantity']);
-            $WslineItems['lineItemPrice'] = $price;
-            $WslineItems['lineItemWeight'] = $weight;
-            $WslineItems['lineItemCount'] = strval($item['quantity']);
-            $lineItems[$item['id'] ?? $key] = $WslineItems;
+            $wslineItems['lineItemPrice'] = $price;
+            $wslineItems['lineItemWeight'] = $weight;
+            $wslineItems['lineItemCount'] = strval($item['quantity']);
+            $lineItems[$item['id'] ?? $key] = $wslineItems;
         }
         return $lineItems;
     }
