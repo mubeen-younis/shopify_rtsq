@@ -15,6 +15,8 @@ class ApplyShippingRule
 
     public $shippingRulesByType;
 
+    public $cheapestNormalIndex = "R";
+
     public function __construct($shippingRulesByType = [])
     {
         $this->shippingRulesByType = $shippingRulesByType;
@@ -324,10 +326,11 @@ class ApplyShippingRule
                 $accessorialString = $this->getAccessorialString($cheapestLTLRate);
                 $combinationRates[$accessorialString][] = $cheapestLTLRate;
             } else {
-                $combinationRates['normal'][] = $cheapestLTLRate;
+                $combinationRates[$this->cheapestNormalIndex][] = $cheapestLTLRate;
             }
 
         }
+
 
         if (blank($cheapestLTLRates)) {
             return [];
@@ -356,7 +359,7 @@ class ApplyShippingRule
             if (isset($ratesResponse['suffix'])) {
                 $string = $ratesResponse['suffix'];
                 if (empty($string)) {
-                    return "normal";
+                    return $this->cheapestNormalIndex;
                 }
                 /*We have added that block of code to filter them by there suffixes
                 Which was one of the partify customer bug*/
@@ -371,16 +374,18 @@ class ApplyShippingRule
                     ->sort() // Sort the rates
                     ->values(); // Reset the keys
 
-                // Join the rates or return "normal" if empty
-                return $rates->isEmpty() ? "normal" : $rates->implode('');
+                // Join the rates or return "$this->cheapestNormalIndex" if empty
+                return $rates->isEmpty() ? $this->cheapestNormalIndex : $rates->implode('');
+
             } else {
                 $rates = $ratesResponse['accessorials'];
                 sort($rates);
-                return !empty($rates) ? implode('', $rates) : "normal";
+                return !empty($rates) ? implode('', $rates) : $this->cheapestNormalIndex;
+
             }
         } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception on compiling accessories string ' . jsonEncode(getExceptionLogArr($exception)));
-            return "normal";
+            Log::info('Exception on compiling accessories string for cheapest rates' . jsonEncode(getExceptionLogArr($exception)));
+            return $this->cheapestNormalIndex;
         }
     }
 

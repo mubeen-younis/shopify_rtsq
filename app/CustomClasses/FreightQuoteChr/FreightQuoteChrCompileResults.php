@@ -68,12 +68,12 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         $this->isAlwaysAppointmentDelivery = false;
     }
 
+
     /**
-     * This function takes a response from a freight quote API, and returns an array of rates.
-     *
-     * @param response This is the response from the API call.
-     * @param providerId The id of the provider in the database
-     * @param objectData
+     * @param $response
+     * @param $providerId
+     * @param $objectData
+     * @return array|mixed
      */
     public static function getRatesResponse($response, $providerId, $objectData)
     {
