@@ -357,6 +357,7 @@ class ApplyShippingRule
             if (empty($ltlRates)) {
                 return $this->getCheapestParcelRates($ratesResponse);
             }
+
             Log::info('parcel rate ' . jsonEncode($parcelRates));
             Log::info('LTL rate ' . jsonEncode($ltlRates));
 
@@ -364,7 +365,7 @@ class ApplyShippingRule
             $cheapestParcelRate = $parcelRates->where('total_price', $parcelRates->min('total_price'))->first();
 
             $ltlRates = $this->makeCollection($ltlRates);
-            $cheapestLTLRate = $parcelRates->where('total_price', $ltlRates->min('total_price'))->first();
+            $cheapestLTLRate = $ltlRates->where('total_price', $ltlRates->min('total_price'))->first();
             Log::info('Cheapest parcel rate ' . jsonEncode($cheapestParcelRate));
             Log::info('Cheapest LTL rate ' . jsonEncode($cheapestLTLRate));
             // Compare the two and select the cheapest one
