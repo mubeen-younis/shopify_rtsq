@@ -776,11 +776,15 @@ class FreightQuoteChrCompileResults extends FreightQuoteChr
         }
 
         $serviceArr['appointmentDel']['description'] = $description;
-        $serviceArr['appointmentDel']['accessorials'] = $this->isResidential ? ['R', 'P'] : ['P'];
         // Adding this if in case always lfg is enabled or the liftgate to be added in case of address residential
+        if ($this->isResidential) {
+            $serviceArr['appointmentDel']['accessorials'][] = 'R';
+        }
         if ($this->isAlwaysLfg || $this->isLfgResidential) {
             $serviceArr['appointmentDel']['accessorials'][] = 'L';
         }
+        $serviceArr['appointmentDel']['accessorials'][] = 'P';
+
 
         $serviceArr['appointmentDel']['scac'] = $serviceLevel;
         $serviceArr['appointmentDel']['suffix'] = $suffix;
