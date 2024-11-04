@@ -32,7 +32,7 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
      * @param $params
      * @return array
      */
-    public  function getRequest($settings, $items, $locId): array
+    public function getRequest($settings, $items, $locId): array
     {
 
         $itemsArr = $items['items'] ?? [];
@@ -42,7 +42,7 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         self::$connectionSettings = !empty($settings['connection_settings']) ? jsonDecode($settings['connection_settings'],
             true) : [];
-        $endPoint = self::$protocol.Endpoints::getUpsSmallEndpoint();
+        $endPoint = self::$protocol . Endpoints::getUpsSmallEndpoint();
         $requestData = array(
             // -------------Carrier type and Status------------- //
 
@@ -75,9 +75,6 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
             'ups_small_pkg_aditional_handling' => 'N',
             'unique_key' => md5(time()),
             'requestKey' => md5(time()),
-            // indexes for declared value
-//    'includeDeclaredValue' => '1',
-//    'declaredValueCurrencyCode' => 'USD',
         );
         $requestData = array_merge($requestData, self::getCredentialDetails());
         $lineItems = self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId);
@@ -87,7 +84,7 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
 
         if (self::$insuranceEnabled) {
             $requestData['includeInsuranceValue'] = 1;
-            $requestData['prefferedCurrency'] = self::$currency; //'USD';
+            $requestData['declaredValueCurrencyCode'] = self::$currency ?? 'USD';
             $requestData['includeDeclaredValue'] = 1;
         }
 
@@ -102,7 +99,7 @@ class UpsSmallCompileQuotes extends SmallCompileQuotes
 
         $activeServices = self::getActiveServices($requestData);
         $requestData = array_merge($requestData, $activeServices);
-        Log::info('UPS Small request data before http build'.jsonEncode($requestData));
+        Log::info('UPS Small request data before http build' . jsonEncode($requestData));
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
 
     }
