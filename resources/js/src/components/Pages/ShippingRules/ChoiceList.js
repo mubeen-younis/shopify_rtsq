@@ -57,7 +57,7 @@ function ApplyToChoiceList({
                             value: "shipmentTypeBoth",
                         },
                         {
-                            label: "Cheapest LTL or Parcel rate",
+                            label: "Cheapest LTL or parcel",
                             value: "cheapestParcelOrLTL",
                         },
                     ]}
