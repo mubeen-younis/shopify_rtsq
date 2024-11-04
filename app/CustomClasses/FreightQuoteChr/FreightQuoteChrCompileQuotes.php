@@ -6,6 +6,8 @@ use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\LtlCompileQuotes;
 use App\Http\Traits\ProvidersHelperTrait;
+use App\Models\ShippingRule;
+use Illuminate\Support\Facades\Log;
 
 /**
  * @author
@@ -24,37 +26,13 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
         self::$truckloadCarriers = ['VAN' => 'Van', 'FLATBED' => 'Flatbed', 'REFG' => 'Reefer'];
     }
 
-
-    /**
-     * @param $settings
-     * @param $objectData
-     * @return array
-     */
-    public function getQuotesRequest($settings, $objectData): array
-    {
-        $this->setObjectDetails($objectData);
-        $originWithItems = $objectData['originWithItems'] ?? [];
-        self::$provRequestArray = [];
-
-        foreach ($originWithItems as $locId => $itemDetails) {
-            // Checking if shipment is ltl or fall in weight threshold then setting the request
-            if (!$itemDetails['is_ltl'] && !$this->isSmallEligibleForLtl($itemDetails, self::$weightThresholdSettings['weight_threshold_limit'] ?? null)) {
-                continue;
-            }
-
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
-        }
-
-        return self::$provRequestArray;
-    }
-
     /**
      * @param $settings
      * @param $items
      * @param $locId
      * @return array
      */
-    public static function getRequest($settings, $items, $locId): array
+    public function getRequest($settings, $items, $locId): array
     {
         $itemsArr = $items['items'] ?? '';
         $locationInfo = $items['location_info'] ?? '';
@@ -63,10 +41,19 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
 
         self::$quoteSettings = !empty($settings['quote_settings']) ? jsonDecode($settings['quote_settings'], true) : [];
         $enabledCarriers = !empty($settings['installed_carriers']) ? jsonDecode($settings['installed_carriers'], true) : [];
-        $isEnabled = self::isTruckLoadCarrierEnabled($enabledCarriers);
+
+        $isTruckLoadEnabled = self::isTruckLoadCarrierEnabled($enabledCarriers);
 
         self::$isLiftgateEnabled = !empty(self::$quoteSettings) &&
-        (self::$quoteSettings['always_quote_lift_gate_delivery'] || self::$quoteSettings['offer_lift_gate_delivery'] || self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
+            (self::$quoteSettings['always_quote_lift_gate_delivery'] ||
+                self::$quoteSettings['offer_lift_gate_delivery'] ||
+                self::$isAutoResidential && self::$quoteSettings['auto_detected_residential_addresses_Lfg']);
+
+        self::$appointmentAccessorialEnabled = (
+            (isset(self::$quoteSettings['appointment_delivery_as_option']) && self::$quoteSettings['appointment_delivery_as_option']) ||
+            (isset(self::$quoteSettings['always_quote_appointment_delivery']) && self::$quoteSettings['always_quote_appointment_delivery'])
+        );
+
 
         $requestData = [
             'unique_key' => md5(time()),
@@ -106,10 +93,11 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
             'accessorial' => self::getAccessorialArray(),
             'commdityDetails' => self::getCommodityDetails($itemsArr, $locId),
             'hazmat' => self::$isHazardous, // Y / N ,
+            'appointmentDelivery' => self::$appointmentAccessorialEnabled ? "1" : "0"
 
         ];
 
-        if ($isEnabled) {
+        if ($isTruckLoadEnabled) {
             $requestData['TLWeightThreshold'] = self::$quoteSettings['truckload_weight_threshold'] ?? '';
             $requestData['TLEquipmentType'] = self::getTruckLoadServiceType(self::$quoteSettings['truckload_option']) ?? 'Van';
             $requestData['quoteLTLAboveThreshold'] = isset(self::$quoteSettings['quote_ltl_above_threshold']) && self::$quoteSettings['quote_ltl_above_threshold'] ? '1' : '0';
@@ -134,7 +122,7 @@ class FreightQuoteChrCompileQuotes extends LtlCompileQuotes
         if (isset(self::$quoteSettings['max_weight_per_handling_unit']) && !blank(self::$quoteSettings['max_weight_per_handling_unit'])) {
             $requestData['maxWeightPerHandlingUnit'] = self::$quoteSettings['max_weight_per_handling_unit'];
         }
-
+        
         return CarrierProviders::getRequestArray($endPoint, $requestData, []);
     }
 

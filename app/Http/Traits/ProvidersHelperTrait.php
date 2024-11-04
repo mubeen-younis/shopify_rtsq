@@ -21,7 +21,6 @@ trait ProvidersHelperTrait
     public static function addQuoteIDInCheckoutOpt($serviceArr, $quoteID)
     {
         try {
-            Log::info('Acc combination array ' . jsonEncode($serviceArr));
             $serviceArr['quote_id'] = $quoteID;
             return $serviceArr;
         } catch (\Exception|\Throwable $exception) {

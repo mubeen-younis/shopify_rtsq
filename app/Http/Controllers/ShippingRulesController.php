@@ -9,7 +9,7 @@ use App\Models\ShippingRule;
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-
+use Illuminate\Support\Facades\DB;
 
 class ShippingRulesController extends Controller
 {
@@ -49,20 +49,33 @@ class ShippingRulesController extends Controller
      * @param Request $request
      * @return ResponseFactory|Response
      */
+
+
+
     public function getShippingRuleDetail(Request $request)
-    {
-        $shippingRuleDetail = ShippingRule::getShipRuleDetailByUuid($request->shippingRule_uuid);
-        if (blank($shippingRuleDetail)) {
-            return responseContent(arrayOfResponse(true, 'Shipping rule not found'));
-        }
-        $filteredSettings = jsonDecode($shippingRuleDetail['filter_settings'], true);
+{
+    $shippingRuleDetail = ShippingRule::getShipRuleDetailByUuid($request->shippingRule_uuid);
 
-        $shippingRuleDetail = array_merge($shippingRuleDetail, $filteredSettings);
-        unset($shippingRuleDetail['filter_settings']);
-        unset($shippingRuleDetail['store_id']);
-
-        return responseContent(arrayOfResponse(false, '', ['shipping_rule_detail' => $shippingRuleDetail]));
+    if (blank($shippingRuleDetail)) {
+        return responseContent(arrayOfResponse(true, 'Shipping rule not found'));
     }
+
+    $filteredSettings = jsonDecode($shippingRuleDetail['filter_settings'], true);
+
+
+
+    $installedProviders = $shippingRuleDetail['installed_providers'] ?? [];
+
+    $shippingRuleDetail = array_merge($shippingRuleDetail, $filteredSettings, ['installed_providers' => $installedProviders]);
+
+
+    // Clean up the array before returning
+    unset($shippingRuleDetail['filter_settings']);
+    unset($shippingRuleDetail['store_id']);
+
+    return responseContent(arrayOfResponse(false, '', ['shipping_rule_detail' => $shippingRuleDetail]));
+}
+
 
 
     /**
@@ -89,6 +102,8 @@ class ShippingRulesController extends Controller
         PackagingCache::deleteAllPackingCacheOfStore($request['store_id'] ?? "");
         return responseContent($response);
     }
+
+
 
 
 }

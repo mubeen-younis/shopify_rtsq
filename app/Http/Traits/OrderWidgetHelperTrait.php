@@ -32,6 +32,7 @@ trait OrderWidgetHelperTrait
         'T' => '',
         'A' => 'Limited Access Delivery',
         'N' => 'Notify Before Delivery',
+        'P' => 'Appointment Delivery',
     ];
 
     /**
@@ -92,7 +93,7 @@ trait OrderWidgetHelperTrait
 
         $textString .= $origin ? $this->formatAddressString($key, $origin) : '';
         $service = $shipment['service'];
-        $textString .= $service['service_name'].' '.$this->formatPriceString($service);
+        $textString .= $service['service_name'] . ' ' . $this->formatPriceString($service);
 
         if ($showServices) {
             $textString .= $this->formatRatingMethod($shipment);
@@ -121,7 +122,7 @@ trait OrderWidgetHelperTrait
         $address = $origin;
         $addrString = '';
 
-        $locationId = (int) filter_var($shipmentId, FILTER_SANITIZE_NUMBER_INT);
+        $locationId = (int)filter_var($shipmentId, FILTER_SANITIZE_NUMBER_INT);
         $location = Locations::getDropship($locationId);
 
         $locationType = preg_replace('/[0-9]+/', '', trim($shipmentId));
@@ -132,13 +133,13 @@ trait OrderWidgetHelperTrait
 
         //Setting nickname - For shopify location nickname is in origin for dropship or warehouse we are getting from location
         $nickname = !empty($origin['nickname']) ? $origin['nickname'] : (!empty($location['nickname']) ? $location['nickname'] : '');
-        $addrString .= !empty($nickname) ? $nickname.', ' : ' ';
+        $addrString .= !empty($nickname) ? $nickname . ', ' : ' ';
 
-        $addrString .= !empty($address['city']) ? $address['city'].' ' : '';
-        $addrString .= isset($address['state']) ? $address['state'].' ' : '';
+        $addrString .= !empty($address['city']) ? $address['city'] . ' ' : '';
+        $addrString .= isset($address['state']) ? $address['state'] . ' ' : '';
         $addrString .= !empty($address['zip_code']) ? $address['zip_code'] : '';//zipcode
         // Inserting comma before country if it is present
-        $addrString .= !empty($address['country']) ? ', '.$address['country'].' ' : '';//country
+        $addrString .= !empty($address['country']) ? ', ' . $address['country'] . ' ' : '';//country
 
 
         return $addrString;
@@ -155,7 +156,7 @@ trait OrderWidgetHelperTrait
     {
         $priceString = '';
         if (isset($value['total_price'])) {
-            $priceString .= $value['total_price'] == 0 ? '$0.00' : '$'.numberFormat($value['total_price']);
+            $priceString .= $value['total_price'] == 0 ? '$0.00' : '$' . numberFormat($value['total_price']);
         }
         return $priceString;
     }
@@ -186,7 +187,7 @@ trait OrderWidgetHelperTrait
         $ratingMethod['services'] = $ratingMethod['services'] ?? '';
         if (is_array($ratingMethod['services'])) {
             foreach ($ratingMethod['services'] as $service) {
-                $ratingServ = $service['service_name'].' '.$this->formatPriceString($service);
+                $ratingServ = $service['service_name'] . ' ' . $this->formatPriceString($service);
                 $ratingServStr .= Str::start($ratingServ, ' | ');
             }
         }
@@ -216,9 +217,9 @@ trait OrderWidgetHelperTrait
             $value = trim($value);
             // Added For Hold At Terminal
             if ($value == "T") {
-                $accessorialsStr .= $serviceDetail['description'].' | ';
+                $accessorialsStr .= $serviceDetail['description'] . ' | ';
             } else {
-                $accessorialsStr .= $deliveryLabels[$value].' | ';
+                $accessorialsStr .= $deliveryLabels[$value] . ' | ';
             }
         }
         $accessorialsStr = rtrim($accessorialsStr, ' | ');
@@ -237,7 +238,7 @@ trait OrderWidgetHelperTrait
     public function getProductLevelString($origin, $textString = '')
     {
         if (isset($origin['product_markup']) && $origin['product_markup'] != 0) {
-            $textString .= " | Product Level Markup $".$origin['product_markup'];
+            $textString .= " | Product Level Markup $" . $origin['product_markup'];
         }
         return $textString;
     }
@@ -253,14 +254,14 @@ trait OrderWidgetHelperTrait
         $origin = $shipment['origin'] ?? null;
         $textString .= $origin ? $this->formatAddressString($key, $origin) : '';
         $service = $shipment['service'];
-        $textString .= $service['service_name'].' '.$this->formatPriceString($service);
+        $textString .= $service['service_name'] . ' ' . $this->formatPriceString($service);
         $textString .= $this->getAccessorialString($service);
         if (isset($origin['is_hazardous']) && $origin['is_hazardous'] == true) {
             $textString .= $this->getHazmatString();
         }
 
         if (!empty($service['quote_id'])) {
-            $textString .= " | Quote ID : ".$service['quote_id'];
+            $textString .= " | Quote ID : " . $service['quote_id'];
         }
 
         $textString = $this->getProductLevelString($origin, $textString);
@@ -285,11 +286,12 @@ trait OrderWidgetHelperTrait
         $locId = null,
         $packagingDetail = null,
         $extraParams = []
-    ) {
+    )
+    {
         $notes = [];
         $shipmentCount = $shipmentCount + 1;
         $installedProviderID = $extraParams['installed_provider_id'] ?? null;
-        $shipWidgetHeading = 'Shipment '.$shipmentCount.' > Origin & Services';
+        $shipWidgetHeading = 'Shipment ' . $shipmentCount . ' > Origin & Services';
         $notes[$shipWidgetHeading] = $textString;
 
         /*For Pallet Packaging*/
@@ -299,7 +301,7 @@ trait OrderWidgetHelperTrait
         }
 
         if (blank($packing)) {
-            $itemsHeading = 'Shipment '.$shipmentCount.' > Items';
+            $itemsHeading = 'Shipment ' . $shipmentCount . ' > Items';
             $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
         }
         ///-----///////
@@ -307,7 +309,7 @@ trait OrderWidgetHelperTrait
         if (!empty($packing)) {
             foreach ($packing as $key => $box) {
                 $boxCount = $key + 1;
-                $boxHeading = 'Shipment '.($shipmentCount).' > Pallet '.($boxCount);
+                $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Pallet ' . ($boxCount);
                 $notes[$boxHeading] = $this->formatPalletString($shipment['items'], $box);
             }
         }
@@ -376,7 +378,7 @@ trait OrderWidgetHelperTrait
     {
         $itemsStr = '';
         foreach ($items as $key1 => $item) {
-            $itemsStr .= $item['quantity'].' x '.addslashes($item['name']).' | ';
+            $itemsStr .= $item['quantity'] . ' x ' . addslashes($item['name']) . ' | ';
         }
         $itemsStr = rtrim($itemsStr, ' | ');
         return $itemsStr;
@@ -394,7 +396,7 @@ trait OrderWidgetHelperTrait
         $box = $boxAndPackedItems['pallet_data'] ?? '';
         $packedItems = $boxAndPackedItems['items'] ?? '';
         $nickname = $this->getBoxNickname($box, $packedItems, $items);
-        $boxString .= 'Nickname: '.$nickname.' | ';
+        $boxString .= 'Nickname: ' . $nickname . ' | ';
         $boxType = isset($box['box_type']) && !empty($box['box_type']) ? $box['box_type'] : '';
         if ((blank($box['d']) || $box['d'] == 0) ||
             (blank($box['w']) || $box['w'] == 0) ||
@@ -402,14 +404,14 @@ trait OrderWidgetHelperTrait
             $boxString .= 'Type: Weight Based | ';
         } else {
             if (!blank($boxType)) {
-                $boxString .= 'Type: '.$boxType.' | ';
+                $boxString .= 'Type: ' . $boxType . ' | ';
             }
-            $boxString .= 'Size: '.$box['d'].' x '.$box['w'].' x '.$box['h'];
+            $boxString .= 'Size: ' . $box['d'] . ' x ' . $box['w'] . ' x ' . $box['h'];
         }
         foreach ($packedItems as $packedItem) {
             $itemName = $this->getItemName($items, $packedItem['id']);
             $itemQuantity = isset($packedItem['quantity']) ? $packedItem['quantity'] : (isset($packedItem['q']) ? $packedItem['q'] : 1);
-            $itemsStr .= ' | '.$itemQuantity.' x '.$itemName;
+            $itemsStr .= ' | ' . $itemQuantity . ' x ' . $itemName;
         }
         $boxString .= $itemsStr;
         return $boxString;
@@ -448,7 +450,7 @@ trait OrderWidgetHelperTrait
     public static function getStringIndexOfSource($shipmentCount)
     {
         $space = str_repeat(" ", $shipmentCount);
-        return "Source ".$space;
+        return "Source " . $space;
         //return "Shipment " . $shipmentCount . " > Source";
     }
 
@@ -458,7 +460,7 @@ trait OrderWidgetHelperTrait
      */
     public static function getSourceName($instProvId)
     {
-        return InstalledProviders::getProvNameByInstProviderId($instProvId).' - Real Time Shipping Quotes';
+        return InstalledProviders::getProvNameByInstProviderId($instProvId) . ' - Real Time Shipping Quotes';
     }
 
     /**
@@ -487,7 +489,7 @@ trait OrderWidgetHelperTrait
 
         //Added for product level markup
         if (isset($serviceDetail['product_markup']) && $serviceDetail['product_markup'] != 0) {
-            $accessorial[] = "Product Level Markup $".$serviceDetail['product_markup'];
+            $accessorial[] = "Product Level Markup $" . $serviceDetail['product_markup'];
         }
 
         return $accessorial;
@@ -532,7 +534,7 @@ trait OrderWidgetHelperTrait
     {
         $itemsArr = [];
         foreach ($items as $item) {
-            $itemsArr[] = $item['quantity'].' x '.addslashes($item['name']);
+            $itemsArr[] = $item['quantity'] . ' x ' . addslashes($item['name']);
         }
 
         return $itemsArr;
@@ -570,18 +572,18 @@ trait OrderWidgetHelperTrait
         $box = $boxAndPackedItems['bin_data'] ?? '';
         $packedItems = $boxAndPackedItems['items'] ?? '';
         $nickname = $this->getBoxNickname($box, $packedItems, $items);
-        $boxString .= 'Nickname: '.$nickname.' | ';
+        $boxString .= 'Nickname: ' . $nickname . ' | ';
         if ((blank($box['d']) || $box['d'] == 0) ||
             (blank($box['w']) || $box['w'] == 0) ||
             (blank($box['h']) || $box['h'] == 0)) {
             $boxString .= 'Weight Based';
         } else {
-            $boxString .= 'Size: '.$box['d'].' x '.$box['w'].' x '.$box['h'];
+            $boxString .= 'Size: ' . $box['d'] . ' x ' . $box['w'] . ' x ' . $box['h'];
         }
         foreach ($packedItems as $packedItem) {
             $itemName = $this->getItemName($items, $packedItem['id']);
             $itemQuantity = isset($packedItem['quantity']) ? $packedItem['quantity'] : (isset($packedItem['q']) ? $packedItem['q'] : 1);
-            $itemsStr .= ' | '.$itemQuantity.' x '.$itemName;
+            $itemsStr .= ' | ' . $itemQuantity . ' x ' . $itemName;
         }
         $boxString .= $itemsStr;
         return $boxString;
@@ -641,22 +643,23 @@ trait OrderWidgetHelperTrait
         $locId,
         $packagingDetail = [],
         $installedProviderID = null
-    ) {
+    )
+    {
         $notes = [];
         $shipmentCount = $shipmentCount + 1;
-        $shipWidgetHeading = 'Shipment '.$shipmentCount.' > Origin & Services';
+        $shipWidgetHeading = 'Shipment ' . $shipmentCount . ' > Origin & Services';
         $notes[$shipWidgetHeading] = $textString;
         $packing = $this->getShipmentBoxes($locId, $packagingDetail);
 
         if (blank($packing)) {
-            $itemsHeading = 'Shipment '.$shipmentCount.' > Items';
+            $itemsHeading = 'Shipment ' . $shipmentCount . ' > Items';
             $notes[$itemsHeading] = $this->formatItemsString($shipment['items']);
         }
 
         if (!blank($packing)) {
             foreach ($packing as $key => $box) {
                 $boxCount = $key + 1;
-                $boxHeading = 'Shipment '.($shipmentCount).' > Box '.($boxCount);
+                $boxHeading = 'Shipment ' . ($shipmentCount) . ' > Box ' . ($boxCount);
                 $notes[$boxHeading] = $this->formatBoxString($shipment['items'], $box);
             }
         }
@@ -800,7 +803,8 @@ trait OrderWidgetHelperTrait
         $instProvId,
         $notesData,
         $forOrderDetailPage = false
-    ) {
+    )
+    {
         /*
           * Ticket#
           * Date May28,2024
@@ -820,7 +824,7 @@ trait OrderWidgetHelperTrait
         $orderWidgetDataIndex = $orderWidgetDataDb['order_widget_data'] ?? null;
 
         if (blank($orderWidgetDataIndex)) {
-            Log::info('No order widget data found in the order_widget_index - column'.json_encode($orderWidgetDataDb));
+            Log::info('No order widget data found in the order_widget_index - column' . json_encode($orderWidgetDataDb));
             return false;
         }
 
@@ -839,7 +843,7 @@ trait OrderWidgetHelperTrait
         $provider = InstalledProviders::getRouteIdByInstProviderId($orderWidgetData['installed_provider_id']);
         $providerClass = SettingsController::getProviderClass($provider);
         if (!class_exists($providerClass)) {
-            Log::info('Class Not Found - Order Widget Request'.$providerClass);
+            Log::info('Class Not Found - Order Widget Request' . $providerClass);
             return false;
         }
         return $providerClass;

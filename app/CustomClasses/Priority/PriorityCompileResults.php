@@ -231,9 +231,9 @@ class PriorityCompileResults extends Priority
             $serviceArr['normal'] = $this->getServiceArray3pl($label, $transit,
                 $this->priceDetails['total_price_without_liftgate'], $serviceLevel, $this->currency);
 
-            $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
-            $serviceArr['normal']['service_name'] = $this->isAutoResidential ? $serviceArr['normal']['service_name'] . $suffix :
-                $serviceArr['normal']['service_name'];
+            $suffix = $this->isAutoResidential ? $this->isLfgResidential ? ' ' . Constant::R_L_SUFFIX : ' ' . Constant::R_SUFFIX : '';
+            $serviceArr['normal']['service_name'] = $serviceArr['normal']['service_name'] . $suffix;
+            $serviceArr['normal']['suffix'] = $suffix;
 
             $serviceArr['normal']['description'] = $this->isAutoResidential ? ($this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery') : '';
 
@@ -251,7 +251,9 @@ class PriorityCompileResults extends Priority
             if ($this->lfgAsOptionEnable && isset($this->priceDetails['liftgate']) && $this->priceDetails['liftgate'] > 0) {
                 $serviceArr['liftgate'] = $this->getServiceArray3pl($label, $transit,
                     $this->priceDetails['total_price'], $serviceLevel, $this->currency);
-                $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'] . ' (R|L)' : $serviceArr['liftgate']['service_name'] . ' (L)';
+                $suffix = $this->isAutoResidential ? ' ' . Constant::R_L_SUFFIX : ' ' . Constant::L_SUFFIX;
+                $serviceArr['liftgate']['service_name'] = $serviceArr['liftgate']['service_name'] . $suffix;
+                $serviceArr['liftgate']['suffix'] = $suffix;
                 $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
 
                 $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];

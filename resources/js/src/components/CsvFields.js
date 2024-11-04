@@ -56,10 +56,10 @@ const CsvFields = ({
 
                 {fields.map((field, index) => (
                     <FormLayout.Group>
-                        <p style={{ fontSize: "1.1em", marginRight: "-2em" }}>
+                        <p className="csv_fields_p">
                             {field.name}{" "}
                             {field.required && (
-                                <span style={{ color: "red" }}>*</span>
+                                <span className="csv_fields_span">*</span>
                             )}{" "}
                         </p>
 

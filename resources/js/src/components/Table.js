@@ -88,7 +88,7 @@ export function DisplayLocations({
                                 ),
                                 carrier_image: (
                                     <img
-                                        style={{ width: "30px" }}
+                                        className="table_carrier_img"
                                         alt={item.nickname}
                                         src={`images/location.png`}
                                     />
@@ -105,7 +105,7 @@ export function DisplayLocations({
                                     id={id}
                                     key={id}
                                 >
-                                    <div style={{ marginTop: "6px" }}>
+                                    <div className="table_div">
                                         <InlineStack
                                             align="space-between"
                                             blockAlign="center"

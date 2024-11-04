@@ -16,6 +16,7 @@ import {
 } from "@shopify/polaris";
 import { dispatchAlert } from "../../Actions/Locations";
 import { getStoreOwnerInfo, syncProducts } from "../../Actions/Actions";
+import ReviewComponent from "../ReviewComponent";
 
 const SyncProducts = () => {
     const [notificationEmail, setNotificationEmail] = useState(""),
@@ -51,7 +52,7 @@ const SyncProducts = () => {
     };
 
     return storeOwnerInfo ? (
-        <Page title="Sync Products">
+        <Page title="Sync Products" primaryAction={<ReviewComponent />}>
             <Card>
                 <p>
                     The app detects that you have one or more other quoting apps

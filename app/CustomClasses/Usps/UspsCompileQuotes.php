@@ -6,6 +6,8 @@ use App\Constants\Endpoints;
 use App\CustomClasses\CarrierProviders;
 use App\CustomClasses\SmallCompileQuotes;
 use App\Http\Traits\ProvidersHelperTrait;
+use App\Models\ShippingRule;
+use Illuminate\Support\Facades\Log;
 
 class UspsCompileQuotes extends SmallCompileQuotes
 {
@@ -97,11 +99,27 @@ class UspsCompileQuotes extends SmallCompileQuotes
 
     }
 
-    public function getQuotesRequestArray($settings, $objectData)
+    public function getQuotesRequestArray($settings, $objectData): array
     {
         $this->setObjectDetails($objectData);
         $originWithItems = $objectData['originWithItems'] ?? [];
+
+        $installedProviderID = $settings['installed_provider_id'];
+        $installedProviderNickName = $settings['nickname'] ?? "";
+        $installedProviderHideMethodRules = ShippingRule::getInstalledProvHideMethodRules($settings['installed_provider_id']);
+        //Installed provider fall in hide method by cart rule
+        if (CarrierProviders::installedProviderFallInHideMethods($installedProviderHideMethodRules, self::$shippingRulesFiltersDetail['cart'] ?? [])) {
+            Log::info($installedProviderNickName . ' with installed provider ' . $installedProviderID . " fall in cart level filter");
+            return [];
+        }
+
         foreach ($originWithItems as $locId => $itemDetails) {
+            //Checking if shipment level rule applied, then moving to next shipment
+            if (CarrierProviders::installedProviderFallInHideMethods($installedProviderHideMethodRules, self::$shippingRulesFiltersDetail['shipment'][$locId] ?? [], 'shipment')) {
+                Log::info($installedProviderNickName . ' with installed provider ' . $installedProviderID . " fall in shipment level filter");
+                continue;
+            }
+
             $isItemMultiPacked = collect($itemDetails['items'])->filter(function ($item) {
                 return data_get($item, 'item_ship_as') == 2;
 
@@ -115,7 +133,7 @@ class UspsCompileQuotes extends SmallCompileQuotes
                 continue;
             }
 
-            self::$provRequestArray[$locId] = self::getRequest($settings, $itemDetails, $locId);
+            self::$provRequestArray[$locId] = $this->getRequest($settings, $itemDetails, $locId);
         }
 
         return self::$provRequestArray;
@@ -134,7 +152,7 @@ class UspsCompileQuotes extends SmallCompileQuotes
      * @param $params
      * @return array
      */
-    public static function getRequest($settings, $items, $locId)
+    public function getRequest($settings, $items, $locId)
     {
         $itemsArr = $items['items'] ?? [];
         $locationInfo = $items['location_info'] ?? [];
@@ -171,6 +189,7 @@ class UspsCompileQuotes extends SmallCompileQuotes
             'receiverCountry' => self::$destination['country'] ?? '',
             'commdityDetails' => self::getLineItemsAndSetInsuranceDetails($itemsArr, $locId),
             'sbsPackaging' => self::isPackagingExist($locId) ? '1' : '0',
+            'includeDeclaredValue' => self::$insuranceEnabled ? '1' : '0',
         );
 
         self::setActiveServicesArray([
@@ -226,7 +245,6 @@ class UspsCompileQuotes extends SmallCompileQuotes
         $lineItems = [];
         self::$girth = 0;
         self::$shipmentWeight = 0;
-        self::$insuredItems = [];
 
         foreach ($items as $key => $item) {
             $length = $item['length'] ?? null;
@@ -236,16 +254,20 @@ class UspsCompileQuotes extends SmallCompileQuotes
             $quantity = $item['quantity'] ?? 0;
             $price = $item['price'] ?? 0;
 
-            $WslineItems['ship_item_alone'] = $item['ship_item_alone'] ?? 0;
-            $WslineItems['piecesOfLineItem'] = strval($quantity);
-            $WslineItems['lineItemHeight'] = strval($height);
-            $WslineItems['lineItemWidth'] = strval($width);
-            $WslineItems['lineItemLength'] = strval($length);
+            if (isset($item['insurance']) && $item['insurance'] == 1) {
+                self::$insuranceEnabled = true;
+            }
+
+            $wslineItems['ship_item_alone'] = $item['ship_item_alone'] ?? 0;
+            $wslineItems['piecesOfLineItem'] = strval($quantity);
+            $wslineItems['lineItemHeight'] = strval($height);
+            $wslineItems['lineItemWidth'] = strval($width);
+            $wslineItems['lineItemLength'] = strval($length);
             $prodWeight = $weight * strval($item['quantity']);
-            $WslineItems['lineItemPrice'] = $price;
-            $WslineItems['lineItemWeight'] = $weight;
-            $WslineItems['lineItemCount'] = strval($item['quantity']);
-            $lineItems[$item['id'] ?? $key] = $WslineItems;
+            $wslineItems['lineItemPrice'] = $price;
+            $wslineItems['lineItemWeight'] = $weight;
+            $wslineItems['lineItemCount'] = strval($item['quantity']);
+            $lineItems[$item['id'] ?? $key] = $wslineItems;
         }
         return $lineItems;
     }

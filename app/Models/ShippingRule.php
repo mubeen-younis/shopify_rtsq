@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -42,10 +43,18 @@ class ShippingRule extends Model
      * @param $shippingRuleUuid
      * @return array
      */
+
+
     public static function getShipRuleDetailByUuid($shippingRuleUuid)
     {
-        return optional(self::where(['uuid' => $shippingRuleUuid])->first()->makeHidden(['id']))->toArray() ?? [];
+        return optional(
+            self::where('uuid', $shippingRuleUuid)
+                ->with('installedProviders')
+                ->first()
+                ->makeHidden(['id'])
+        )->toArray() ?? [];
     }
+
 
     /**
      * @param $shippingRuleUuid
@@ -110,6 +119,26 @@ class ShippingRule extends Model
             $shippingRule->store_id = $params['store_id'] ?? null;
             $shippingRule->save();
 
+
+            // ----------------------------------------------------------------
+
+            if ($params['rule_type'] === 'hidemethods') {
+
+                $shippingRuleProviders = !empty($params['selectedProviders']) && is_array($params['selectedProviders']);
+
+
+                ShippingRuleByInstalledProvider::deleteByShippingRule($shippingRule->id);
+                if ($shippingRuleProviders) {
+                    ShippingRuleByInstalledProvider::insertRulesByInstProvData($shippingRule->id, $params['selectedProviders']);
+                }
+
+            } else {
+                ShippingRuleByInstalledProvider::deleteByShippingRule($shippingRule->id);
+            }
+
+            // ------------------------------------------------------------------------------------------
+
+
             //Removing all cached response of store from DB
             PackagingCache::deleteAllPackingCacheOfStore($params['store_id'] ?? "");
 
@@ -120,6 +149,7 @@ class ShippingRule extends Model
         }
 
     }
+
 
     /**
      * @param $itemDetails
@@ -195,14 +225,14 @@ class ShippingRule extends Model
      * @param $shippingRulesFiltersDetail
      * @param $originsWithItems
      * @param $shopID
-     * @param $currency
+     * @param string $currency
      * @return array
      */
     public static function groupShippingRulesByType(
         $shippingRulesFiltersDetail,
         $originsWithItems,
         $shopID,
-        $currency = "USD"
+        string $currency = "USD"
     )
     {
         $groupedRules = [];
@@ -213,25 +243,22 @@ class ShippingRule extends Model
 
         //Getting all filters except free shipping product which we applied before that
         $shippingRules = optional(self::where('store_id', $shopID)
-            ->where('available', 1)
+            ->leftjoin('shipping_rule_by_installed_provider', 'shipping_rules.id', '=', 'shipping_rule_by_installed_provider.shipping_rule_id')
             ->where('rule_type', '!=', 'freeshipping')
+            ->where('available', 1)
+            ->whereNull('shipping_rule_by_installed_provider.shipping_rule_id') // Exclude shipping rules that exist in the shipping_rule_by_installed_provider table
+            ->select('shipping_rules.*')
             ->get())->toArray() ?? [];
+
 
         if (blank($shippingRules)) {
             return [];
         }
 
-        //Here we are grouping rules according to the rule type, e.g. hidemethods,surcharge
-        foreach ($shippingRules as $key => $shippingRule) {
-            $ruleType = $shippingRule['rule_type'];
-            $groupedRules[$ruleType][$key] = $shippingRule;
-            $groupedRules[$ruleType][$key]['filters'] = self::getFilterSettings($shippingRule['filter_settings']);
-            unset($groupedRules[$ruleType][$key]['filter_settings']);
-        }
+        $groupedRules = self::getGroupedRulesByType($shippingRules, $groupedRules);
 
         //Passing filters through switch statement according to there type
         self::manageFiltersByType($groupedRules);
-
 
         return self::$shippingRulesByType;
 
@@ -291,10 +318,16 @@ class ShippingRule extends Model
                     return false;
                 }
             } else {
+                /*     foreach (self::$shippingRulesFilterDetail['shipment'] as $locID => $shipmentDetail) {
+                         if (self::fallInFilters($shipmentDetail, $rule)) {
+                             self::$shippingRulesByType['hidemethods'] = true;
+                             return false;
+                         }
+                     }*/
+
                 foreach (self::$shippingRulesFilterDetail['shipment'] as $locID => $shipmentDetail) {
                     if (self::fallInFilters($shipmentDetail, $rule)) {
-                        self::$shippingRulesByType['hidemethods'] = true;
-                        return false;
+                        self::$shippingRulesByType['hide_method_by_shipment'][$locID] = true;
                     }
                 }
             }
@@ -311,79 +344,96 @@ class ShippingRule extends Model
      */
     public static function fallInFilters($detail, $rule)
     {
-        //TODO: We may need to check if some one created the rule and dont have any filters defined
-        $anyFilterApplied = false;
-        $detail['tags'] = array_filter($detail['tags']);
-        $detail['vendor'] = array_filter($detail['vendor']);
-        $filters = $rule['filters'];
 
-        $betweenFilters = [
-            'filter_by_price_check' => [
-                'from' => 'filter_by_price_from', 'to' => 'filter_by_price_to', 'match' => 'price'
-            ],
-            'filter_by_quantity_check' => [
-                'from' => 'filter_by_quantity_from', 'to' => 'filter_by_quantity_to', 'match' => 'quantity'
-            ],
-            'filter_by_weight_check' => [
-                'from' => 'filter_by_weight_from', 'to' => 'filter_by_weight_to', 'match' => 'weight'
-            ],
-        ];
+        try {
 
-        $stringMatchFilters = [
-            'filter_by_product_tag_check' => ['index' => 'filter_by_product_tag_value', 'match' => 'tags'],
-            'filter_by_vendor_check' => ['index' => 'filter_by_vendor_value', 'match' => 'vendor']
-        ];
+            $anyFilterApplied = false;
+            // Remove empty values and trim spaces for 'tags' and 'vendor'
+            $detail['tags'] = array_filter(array_map('trim', $detail['tags']));
+            $detail['vendor'] = array_filter(array_map('trim', $detail['vendor']));
 
-        foreach ($betweenFilters as $filterKey => $filter) {
-            if (!empty($filters[$filterKey])) {
-                $anyFilterApplied = true;
 
-                $from = $filters[$filter['from']] ?? null;
-                $to = $filters[$filter['to']] ?? null;
-                $match = $detail[$filter['match']] ?? null;
+            $filters = $rule['filters'];
 
-                if (blank($from) || blank($to) || blank($match)) {
-                    return false;
+            $betweenFilters = [
+                'filter_by_price_check' => [
+                    'from' => 'filter_by_price_from', 'to' => 'filter_by_price_to', 'match' => 'price'
+                ],
+                'filter_by_quantity_check' => [
+                    'from' => 'filter_by_quantity_from', 'to' => 'filter_by_quantity_to', 'match' => 'quantity'
+                ],
+                'filter_by_weight_check' => [
+                    'from' => 'filter_by_weight_from', 'to' => 'filter_by_weight_to', 'match' => 'weight'
+                ],
+            ];
+
+            $stringMatchFilters = [
+                'filter_by_product_tag_check' => ['index' => 'filter_by_product_tag_value', 'match' => 'tags'],
+                'filter_by_vendor_check' => ['index' => 'filter_by_vendor_value', 'match' => 'vendor']
+            ];
+
+            //Checks if any filter customer selected for this rule
+            $enabledAnyFilter = false;
+
+            foreach ($betweenFilters as $filterKey => $filter) {
+                if (!empty($filters[$filterKey])) {
+                    $enabledAnyFilter = true;
+
+                    $from = $filters[$filter['from']] ?? null;
+                    $to = $filters[$filter['to']] ?? null;
+                    $match = $detail[$filter['match']] ?? null;
+
+                    if (blank($from) || blank($match)) {
+                        continue;
+                    }
+
+                    if ($match >= $from && (empty($to) || ($match < $to))) {
+                        $anyFilterApplied = true;
+                        break;
+                    }
+
                 }
+            }
 
-                if ($match >= $from && $match < $to) {
-                    continue;
-                } else {
-                    // Not matching enabled filter criteria, so we don't have to apply any other filter to check the rule
-                    return false;
+            /*
+             * Matching string comparison filters*/
+            if (!$anyFilterApplied) {
+                foreach ($stringMatchFilters as $filterKey => $filter) {
+
+                    if (!empty($filters[$filterKey])) {
+                        $enabledAnyFilter = true;
+                        $index = $filters[$filter['index']] ?? null;
+                        $match = $detail[$filter['match']] ?? null;
+
+                        if (blank($index) || blank($match) || !is_array($match)) {
+                            continue;
+                        }
+
+                        $indexedArray = explode(",", $index);
+                        if (!empty($indexedArray)) {
+                            $indexedArray = array_filter(array_map('trim', $indexedArray));
+                        }
+
+                        $arrIntersect = array_intersect($match, $indexedArray);
+
+                        if (!empty($arrIntersect)) {
+                            $anyFilterApplied = true;
+                            break;
+                        }
+
+                    }
+
                 }
 
             }
+
+
+            return $enabledAnyFilter ? $anyFilterApplied : true;
+
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on fall in filter ' . jsonEncode(getExceptionLogArr($exception)));
+            return false;
         }
-
-        /*
-         * Matching string comparison filters*/
-        foreach ($stringMatchFilters as $filterKey => $filter) {
-
-            if (!empty($filters[$filterKey])) {
-                $anyFilterApplied = true;
-
-                $index = $filters[$filter['index']] ?? null;
-                $match = $detail[$filter['match']] ?? null;
-
-                if (blank($index) || blank($match) || !is_array($match)) {
-                    return false;
-                }
-
-                if (in_array($index, $match)) {
-                    continue;
-                } else {
-                    // Not matching enabled filter criteria, so we don't have to apply any other filter to check the rule
-                    return false;
-                }
-
-            }
-
-        }
-
-        // it means that it has passed every check if any of the filter was true
-        // if no filter was enabled in that rule then we will pass false to not apply that filter
-        return $anyFilterApplied;
 
     }
 
@@ -620,7 +670,6 @@ class ShippingRule extends Model
             });
 
 
-
             // calculate total no of packages of the shipment weight
             $totalNoOfPackages = ceil($shipmentWeight / $maxWeightPerPackage);
             Log::info('$totalNoOfPackages ' . $totalNoOfPackages);
@@ -687,6 +736,44 @@ class ShippingRule extends Model
     public static function getStoreShippingRules($storeId)
     {
         return optional(self::where('store_id', $storeId)->get()->makeHidden(['id']))->toArray() ?? [];
+    }
+
+    /**
+     * @param array $shippingRules
+     * @param array $groupedRules
+     * @return array
+     */
+    public static function getGroupedRulesByType($shippingRules, $groupedRules): array
+    {
+        //Here we are grouping rules according to the rule type, e.g. hide methods,surcharge
+        foreach ($shippingRules as $key => $shippingRule) {
+            $ruleType = $shippingRule['rule_type'];
+            $groupedRules[$ruleType][$key] = $shippingRule;
+            $groupedRules[$ruleType][$key]['filters'] = self::getFilterSettings($shippingRule['filter_settings']);
+            unset($groupedRules[$ruleType][$key]['filter_settings']);
+        }
+        return $groupedRules;
+    }
+
+
+    /**
+     * Get all hide method rules of an installed provider
+     * @param $installedProviderID
+     * @return array
+     */
+    public static function getInstalledProvHideMethodRules($installedProviderID)
+    {
+        return optional(self::join('shipping_rule_by_installed_provider', 'shipping_rules.id', 'shipping_rule_by_installed_provider.shipping_rule_id')
+            ->where('shipping_rule_by_installed_provider.installed_provider_id', $installedProviderID)
+            ->where('shipping_rules.available', 1)
+            ->select('shipping_rules.*')
+            ->get())->toArray() ?? [];
+    }
+
+
+    public function installedProviders()
+    {
+        return $this->hasMany(ShippingRuleByInstalledProvider::class, 'shipping_rule_id');
     }
 
 

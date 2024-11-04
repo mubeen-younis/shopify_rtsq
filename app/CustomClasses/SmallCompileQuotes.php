@@ -4,6 +4,7 @@ namespace App\CustomClasses;
 
 use App\Constants\Constant;
 use App\Http\Traits\ProvidersHelperTrait;
+use App\Models\ShippingRule;
 use Illuminate\Support\Facades\Log;
 
 class SmallCompileQuotes
@@ -45,6 +46,10 @@ class SmallCompileQuotes
     protected static $isEligibleForOneRate;
     protected static $packagingDisabledMode;
     protected static $largeCartItems;
+    /**
+     * @var array
+     */
+    protected static $shippingRulesFiltersDetail;
 
 
     public function __construct()
@@ -71,6 +76,7 @@ class SmallCompileQuotes
         self::$itemsPackaging = [];
         self::$isEligibleForOneRate = false;
         self::$largeCartItems = [];
+        self::$shippingRulesFiltersDetail = [];
     }
 
     /**
@@ -102,7 +108,7 @@ class SmallCompileQuotes
             return $requestData;
 
         } catch (\Exception|\Throwable $exception) {
-            Log::info('Exception on setting Small cutoff details '.jsonEncode(getExceptionLogArr($exception)));
+            Log::info('Exception on setting Small cutoff details ' . jsonEncode(getExceptionLogArr($exception)));
             return $requestData;
         }
 
@@ -137,6 +143,43 @@ class SmallCompileQuotes
 
     }
 
+
+    /**
+     * @param $settings
+     * @param $objectData
+     * @return array
+     */
+    public function getQuotesRequestArray($settings, $objectData): array
+    {
+        $this->setObjectDetails($objectData);
+        $originWithItems = $objectData['originWithItems'] ?? [];
+
+        $installedProviderID = $settings['installed_provider_id'];
+        $installedProviderNickName = $settings['nickname'] ?? "";
+        $installedProviderHideMethodRules = ShippingRule::getInstalledProvHideMethodRules($settings['installed_provider_id']);
+        //Installed provider fall in hide method by cart rule
+        if (CarrierProviders::installedProviderFallInHideMethods($installedProviderHideMethodRules, self::$shippingRulesFiltersDetail['cart'] ?? [])) {
+            Log::info($installedProviderNickName . ' with installed provider ' . $installedProviderID . " fall in cart level filter");
+            return [];
+        }
+
+        foreach ($originWithItems as $locId => $itemDetails) {
+
+            //Checking if shipment level rule applied, then moving to next shipment
+            if (CarrierProviders::installedProviderFallInHideMethods($installedProviderHideMethodRules, self::$shippingRulesFiltersDetail['shipment'][$locId] ?? [], 'shipment')) {
+                Log::info($installedProviderNickName . ' with installed provider ' . $installedProviderID . " fall in shipment level filter");
+                continue;
+            }
+
+            if (!$itemDetails['is_shipment_parcel']) {
+                continue;
+            }
+
+            self::$provRequestArray[$locId] = $this->getRequest($settings, $itemDetails, $locId);
+        }
+        return self::$provRequestArray;
+    }
+
     /**
      * @param $objectData
      */
@@ -152,7 +195,7 @@ class SmallCompileQuotes
         self::$packagingEnabled = $objectData['packagingEnabled'] ?? false;
         self::$itemsPackaging = $objectData['itemsPackaging'] ?? [];
         self::$packagingDisabledMode = $objectData['installedAddons']['sbs']['sbs_disabled_mode'] ?? Constant::DEF_PKGING_MODE_SBS_DISABLED;
-
+        self::$shippingRulesFiltersDetail = $objectData['shippingRulesFiltersDetail'] ?? [];
     }
 
 }

@@ -8,11 +8,14 @@ use App\Models\ShippingRule;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class ApplyShippingRule
 {
 
     public $shippingRulesByType;
+
+    public $cheapestNormalIndex = "R";
 
     public function __construct($shippingRulesByType = [])
     {
@@ -191,7 +194,7 @@ class ApplyShippingRule
      */
     public function applyCheapestRules($ratesResponse, $storeID)
     {
-
+        Log::info('Rates response before combination  ' . jsonEncode($ratesResponse));
         if (InstalledProviders::getStoreInsProvCount($storeID) < Constant::MIN_REQUIRE_FOR_CHEAPEST) {
             return $ratesResponse;
         }
@@ -203,6 +206,7 @@ class ApplyShippingRule
             'available' => 1,
             'store_id' => $storeID
         ])->exists();
+        Log::info('LTL Small Rule Exist ' . jsonEncode($ltlSmallExist));
 
         if (!$ltlSmallExist) {
             //if there is  rule for Cheapest Small
@@ -382,17 +386,17 @@ class ApplyShippingRule
      */
     public function getCheapestLtlCombinations($cheapestLTLRates): array
     {
-
         $combinationRates = [];
         foreach ($cheapestLTLRates as $cheapestLTLRate) {
             if (!empty($cheapestLTLRate['accessorials']) && is_array($cheapestLTLRate['accessorials'])) {
-                $accessorialString = $this->getAccessorialString($cheapestLTLRate['accessorials']);
+                $accessorialString = $this->getAccessorialString($cheapestLTLRate);
                 $combinationRates[$accessorialString][] = $cheapestLTLRate;
             } else {
-                $combinationRates['normal'][] = $cheapestLTLRate;
+                $combinationRates[$this->cheapestNormalIndex][] = $cheapestLTLRate;
             }
 
         }
+
 
         if (blank($cheapestLTLRates)) {
             return [];
@@ -412,14 +416,45 @@ class ApplyShippingRule
 
 
     /**
-     * @param $accessorials
+     * @param $rates
      * @return string
      */
-    public function getAccessorialString($accessorials): string
+    public function getAccessorialString($ratesResponse): string
     {
-        sort($accessorials);
-        return implode('', $accessorials);
+        try {
+            if (isset($ratesResponse['suffix'])) {
+                $string = $ratesResponse['suffix'];
+                if (empty($string)) {
+                    return $this->cheapestNormalIndex;
+                }
+                /*We have added that block of code to filter them by there suffixes
+                Which was one of the partify customer bug*/
+                // Use Str helper to clean and split the string
+                $rates = Str::of($string)
+                    ->replaceMatches('/^\s*\(\s*/', '') // Remove leading parenthesis and spaces
+                    ->replaceMatches('/\s*\)\s*$/', '') // Remove trailing parenthesis and spaces
+                    ->split('/\s*\|\s*/') // Split by pipe, allowing for spaces
+                    ->map(function ($rate) {
+                        return trim($rate);
+                    }) // Trim each rate
+                    ->sort() // Sort the rates
+                    ->values(); // Reset the keys
+
+                // Join the rates or return "$this->cheapestNormalIndex" if empty
+                return $rates->isEmpty() ? $this->cheapestNormalIndex : $rates->implode('');
+
+            } else {
+                $rates = $ratesResponse['accessorials'];
+                sort($rates);
+                return !empty($rates) ? implode('', $rates) : $this->cheapestNormalIndex;
+
+            }
+        } catch (\Exception|\Throwable $exception) {
+            Log::info('Exception on compiling accessories string for cheapest rates' . jsonEncode(getExceptionLogArr($exception)));
+            return $this->cheapestNormalIndex;
+        }
     }
+
 
     /**
      * @param $ratesResponse

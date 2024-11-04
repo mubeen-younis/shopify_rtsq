@@ -29,6 +29,7 @@ import { providerComponent } from "../../utils/ProviderComponent";
 
 import "../../Constants/constants";
 import RendorProvider from "../RendorProvider";
+import ReviewComponent from "../ReviewComponent";
 
 function Providers() {
     const [taggedWith, setTaggedWith] = useState(null),
@@ -70,7 +71,7 @@ function Providers() {
         filteredInstalledProviders,
         filteredProviders,
         modal,
-
+        host,
         activePlan,
     } = useSelector((state) => state.app);
     const [activePlanDetails, setActivePlanDetails] = useState(null);
@@ -265,7 +266,7 @@ function Providers() {
                     Connection settings
                 </Button>
 
-                <div style={{ width: "100px" }}>
+                <div className="provider_div1">
                     <Button
                         variant="primary"
                         tone={provider.status === 1 ? "critical" : "success"}
@@ -362,7 +363,7 @@ function Providers() {
     );
 
     return (
-        <Page title="Providers">
+        <Page title="Providers" primaryAction={<ReviewComponent />}>
             <Text variant="headingMd" as="h6">
                 Installed Providers
             </Text>
@@ -384,7 +385,7 @@ function Providers() {
             <Card>
                 {selectedInstalledProviders?.length === 0 ? (
                     <BlockStack inlineAlign="center" align="center" gap={400}>
-                        <div style={{ height: "310px" }}>
+                        <div className="provider_div2">
                             <EmptyState
                                 heading="No providers installed"
                                 image="https://cdn.shopify.com/s/files/1/0262/4071/2726/files/emptystate-files.png"
@@ -446,7 +447,7 @@ function Providers() {
                 </Text>
 
                 <Card>
-                    <div style={{ margin: "10px" }}>
+                    <div className="provider_div3">
                         <TextField
                             placeholder="Search providers"
                             type="search"

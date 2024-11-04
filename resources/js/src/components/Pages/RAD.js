@@ -17,6 +17,7 @@ import lodash from "lodash";
 import { isObjectAndNotEmpty } from "../../utils/helper";
 import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
 import AppBridgeSaveBarComponent from "../../utils/AppBridgeSaveBarComponent";
+import ReviewComponent from "../ReviewComponent";
 
 const initialState = {
     always_include_residential_pickup: false,
@@ -80,7 +81,7 @@ const RAD = () => {
     }, [dispatch, settingsState, shopOrigin]);
 
     return radSettings ? (
-        <Page title="Address Type Settings">
+        <Page title="Address Type Settings" primaryAction={<ReviewComponent />}>
             <AppBridgeSaveBarComponent
                 handleSubmit={handleSubmit}
                 initialFormState={initialRadSettingsRef.current}

@@ -4,8 +4,8 @@ import React from "react";
 const DeliveryEstimateOptions = ({ state, handleChange }) => {
     return (
         <Layout.AnnotatedSection title="Delivery estimate options">
-                <FormLayout>
-                    <div style={{marginTop:"15px"}}>
+            <FormLayout>
+                <div className="deo_div">
                     <RadioButton
                         label="Don't display delivery estimates"
                         name="delivery_estimate_options"
@@ -17,33 +17,32 @@ const DeliveryEstimateOptions = ({ state, handleChange }) => {
                             handleChange("", "fulfillment_offset_days");
                         }}
                     />
-                    </div>
-                </FormLayout>
+                </div>
+            </FormLayout>
 
-                <FormLayout>
+            <FormLayout>
+                <RadioButton
+                    label="Display estimated number of days"
+                    name="delivery_estimate_options"
+                    id={2}
+                    checked={state?.delivery_estimate_options === 2}
+                    onChange={(checked, val) =>
+                        handleChange(val, "delivery_estimate_options")
+                    }
+                />
+            </FormLayout>
 
-                    <RadioButton
-                        label="Display estimated number of days"
-                        name="delivery_estimate_options"
-                        id={2}
-                        checked={state?.delivery_estimate_options === 2}
-                        onChange={(checked, val) =>
-                            handleChange(val, "delivery_estimate_options")
-                        }
-                    />
-                </FormLayout>
-
-                <FormLayout>
-                    <RadioButton
-                        label="Display estimated delivery date"
-                        name="delivery_estimate_options"
-                        id={3}
-                        checked={state?.delivery_estimate_options === 3}
-                        onChange={(checked, val) =>
-                            handleChange(val, "delivery_estimate_options")
-                        }
-                    />
-                </FormLayout>
+            <FormLayout>
+                <RadioButton
+                    label="Display estimated delivery date"
+                    name="delivery_estimate_options"
+                    id={3}
+                    checked={state?.delivery_estimate_options === 3}
+                    onChange={(checked, val) =>
+                        handleChange(val, "delivery_estimate_options")
+                    }
+                />
+            </FormLayout>
         </Layout.AnnotatedSection>
     );
 };

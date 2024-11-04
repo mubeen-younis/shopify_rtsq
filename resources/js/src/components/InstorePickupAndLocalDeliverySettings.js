@@ -12,7 +12,7 @@ import {
     Tooltip,
     Modal,
 } from "@shopify/polaris";
-import "./component.css";
+
 import { useDispatch } from "react-redux";
 import { dispatchAlert } from "../Actions/Locations";
 import ModalComponent from "../utils/ModalComponent";
@@ -50,20 +50,22 @@ function InstorePickupAndLocalDeliverySettings({
     };
     const sp_tool_tip = (
         <p>
-            Suppress other rates{" "}
-            {/* <Tooltip
+            <InlineStack gap={100}>
+                Suppress other rates{" "}
+                {/* <Tooltip
                 preferredPosition="mostSpace"
                 content="This setting only supresses rates that would otherwise be returned by this app."
             >
                 <Button plain> [ ? ]</Button>
             </Tooltip> */}
-            <div class="tooltip">
-                [ ? ]
-                <span class="tooltiptext">
-                    This setting only supresses rates that would otherwise be
-                    returned by this app.
-                </span>
-            </div>
+                <div class="tooltip">
+                    [ ? ]
+                    <span class="tooltiptext">
+                        This setting only supresses rates that would otherwise
+                        be returned by this app.
+                    </span>
+                </div>
+            </InlineStack>
         </p>
     );
     const [isTag, setIsTag] = useState("");
@@ -119,16 +121,6 @@ function InstorePickupAndLocalDeliverySettings({
     );
 
     return (
-        // <ModalComponent
-        //     title="Locationing"
-        //     primaryAction={{
-        //         content: "Save",
-        //     }}
-        //     large={true}
-        //     type="LOCATION_MODAL"
-        //     onClose={() => dispatch(toggleModalDisplay(false, ""))}
-        // >
-        //     <Modal.Section>
         <>
             <Layout.AnnotatedSection
                 title="In-store pick up"
@@ -137,7 +129,7 @@ function InstorePickupAndLocalDeliverySettings({
                 <FormLayout>
                     <Checkbox
                         label="Enable in-store pick up"
-                        checked={locationDetail.instore_pickup}
+                        checked={locationDetail?.instore_pickup}
                         onChange={(val) => handleChange(val, "instore_pickup")}
                     />
                     <TextField
@@ -145,7 +137,7 @@ function InstorePickupAndLocalDeliverySettings({
                         type="text"
                         maxLength={6}
                         min={1}
-                        value={locationDetail.instore_pickup_data.miles}
+                        value={locationDetail?.instore_pickup_data?.miles}
                         onChange={(val) => {
                             if (val.length < 7 && nonNegaiveValue(val)) {
                                 setLocationDetail({
@@ -265,7 +257,7 @@ function InstorePickupAndLocalDeliverySettings({
                         label="Offer if address is within (miles):"
                         type="text"
                         maxLength={6}
-                        value={locationDetail.local_delivery_data.miles}
+                        value={locationDetail?.local_delivery_data?.miles}
                         onChange={(val) => {
                             if (val.length < 7 && nonNegaiveValue(val)) {
                                 setLocationDetail({

@@ -92,7 +92,7 @@ export default function AppLogs() {
     const appliedFilters = [];
 
     const paginate = (
-        <div style={{ display: "flex", justifyContent: "center" }}>
+        <div className="app_logs_div">
             <Pagination
                 hasPrevious
                 onPrevious={() => {

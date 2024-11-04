@@ -29,6 +29,7 @@ import {
 } from "./../../Actions/BoxSizing";
 
 import axios from "../../index";
+import ReviewComponent from "../ReviewComponent";
 
 const rowTypes = [
     "text",
@@ -311,7 +312,7 @@ const BoxSizing = () => {
     );
 
     return boxSizeSettings && boxSizeBoxes ? (
-        <Page title="Box Sizes">
+        <Page title="Box Sizes" primaryAction={<ReviewComponent />}>
             <BlockStack gap={400}>
                 <Card>
                     <FormLayout>
@@ -345,10 +346,7 @@ const BoxSizing = () => {
                         </InlineStack>
 
                         {/* Start Here */}
-                        <InlineStack
-                            // align="space-around"
-                            alignment="baseline"
-                        >
+                        <InlineStack gap={400}>
                             <BlockStack
                                 align="start"
                                 blockAlign="start"
@@ -398,7 +396,7 @@ const BoxSizing = () => {
                                 </BlockStack>
                             </BlockStack>
 
-                            <div className="ms-5 box_sizes">
+                            <div className="">
                                 <BlockStack
                                     blockAlign="start"
                                     align="start"
@@ -629,94 +627,100 @@ const BoxSizing = () => {
                     errors={validationErrors}
                     setErrors={setValidationErrors}
                 />
-
-                <Card>
-                    <FormLayout>
-                        <Text variant="headingLg" as="p" fontWeight="semibold">
-                            Items that ship as multiple packages
-                        </Text>
-                        <Text variant="bodySm" as="p">
-                            In order for an item to appear below, it must have
-                            the
-                            <i>This item ships as multiple packages</i> setting
-                            enabled on its Product {">"} More Actions {">"} Real
-                            Time Shipping Quotes {">"} Boxing properties
-                        </Text>
-
-                        {productBoxes.length === 0 ? (
+                <div className="mb-5">
+                    <Card>
+                        <FormLayout>
                             <Text
-                                variant="headingMd"
-                                as="h6"
-                                alignment="center"
+                                variant="headingLg"
+                                as="p"
+                                fontWeight="semibold"
                             >
-                                No product marked as multi-package
+                                Items that ship as multiple packages
                             </Text>
-                        ) : (
-                            productBoxes.map((pb) => (
-                                <React.Fragment key={pb.product_id}>
-                                    <InlineStack alignment="center">
-                                        <strong>Title: </strong>
-                                        <p>{pb.name ?? ""}</p>
-                                    </InlineStack>
-                                    <InlineStack alignment="center">
-                                        <strong>SKU: </strong>
-                                        <p>{pb.sku ?? ""}</p>
-                                    </InlineStack>
-                                    <InlineStack distribution="trailing">
-                                        <Button
-                                            size="micro"
-                                            variant="primary"
-                                            onClick={() => {
-                                                setValidationErrors({});
-                                                setBoxState(
-                                                    STATES.boxSizesBoxes
-                                                );
-                                                dispatch(
-                                                    toggleModalDisplay(
-                                                        true,
-                                                        "PRODUCT_BOX_MODAL"
-                                                    )
-                                                );
-                                                dispatch({
-                                                    type: "SET_BOX_SIZE_ID",
-                                                    payload: {
-                                                        product_id:
-                                                            pb.product_id,
-                                                        type: "",
-                                                    },
-                                                });
-                                            }}
-                                        >
-                                            Add Box
-                                        </Button>
-                                    </InlineStack>
+                            <Text variant="bodySm" as="p">
+                                In order for an item to appear below, it must
+                                have the
+                                <i>This item ships as multiple packages</i>{" "}
+                                setting enabled on its Product {">"} More
+                                Actions {">"} Real Time Shipping Quotes {">"}{" "}
+                                Boxing properties
+                            </Text>
 
-                                    {pb?.boxes?.length > 0 && (
-                                        <DataTable
-                                            columnContentTypes={[
-                                                "numeric",
-                                                ...rowTypes.slice(0, 4),
-                                                "numeric",
-                                                "text",
-                                            ]}
-                                            headings={[
-                                                "Quantity",
-                                                ...headings.slice(0, 4),
-                                                "Weight (LBS)",
-                                                "Action",
-                                            ]}
-                                            rows={formatRowsData(
-                                                pb.boxes,
-                                                pb.product_id
-                                            )}
-                                        />
-                                    )}
-                                    <br />
-                                </React.Fragment>
-                            ))
-                        )}
-                    </FormLayout>
-                </Card>
+                            {productBoxes.length === 0 ? (
+                                <Text
+                                    variant="headingMd"
+                                    as="h6"
+                                    alignment="center"
+                                >
+                                    No product marked as multi-package
+                                </Text>
+                            ) : (
+                                productBoxes.map((pb) => (
+                                    <React.Fragment key={pb.product_id}>
+                                        <InlineStack alignment="center">
+                                            <strong>Title: </strong>
+                                            <p>{pb.name ?? ""}</p>
+                                        </InlineStack>
+                                        <InlineStack alignment="center">
+                                            <strong>SKU: </strong>
+                                            <p>{pb.sku ?? ""}</p>
+                                        </InlineStack>
+                                        <InlineStack distribution="trailing">
+                                            <Button
+                                                size="micro"
+                                                variant="primary"
+                                                onClick={() => {
+                                                    setValidationErrors({});
+                                                    setBoxState(
+                                                        STATES.boxSizesBoxes
+                                                    );
+                                                    dispatch(
+                                                        toggleModalDisplay(
+                                                            true,
+                                                            "PRODUCT_BOX_MODAL"
+                                                        )
+                                                    );
+                                                    dispatch({
+                                                        type: "SET_BOX_SIZE_ID",
+                                                        payload: {
+                                                            product_id:
+                                                                pb.product_id,
+                                                            type: "",
+                                                        },
+                                                    });
+                                                }}
+                                            >
+                                                Add Box
+                                            </Button>
+                                        </InlineStack>
+
+                                        {pb?.boxes?.length > 0 && (
+                                            <DataTable
+                                                columnContentTypes={[
+                                                    "numeric",
+                                                    ...rowTypes.slice(0, 4),
+                                                    "numeric",
+                                                    "text",
+                                                ]}
+                                                headings={[
+                                                    "Quantity",
+                                                    ...headings.slice(0, 4),
+                                                    "Weight (LBS)",
+                                                    "Action",
+                                                ]}
+                                                rows={formatRowsData(
+                                                    pb.boxes,
+                                                    pb.product_id
+                                                )}
+                                            />
+                                        )}
+                                        <br />
+                                    </React.Fragment>
+                                ))
+                            )}
+                        </FormLayout>
+                    </Card>
+                </div>
             </BlockStack>
         </Page>
     ) : (

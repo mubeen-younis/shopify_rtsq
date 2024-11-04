@@ -58,6 +58,21 @@ class Constant
 
     const CHEAPEST_RULE_TYPE = 'showcheapest';
 
+    const R_SUFFIX = '(R)';
+    const L_SUFFIX = '(L)';
+    const A_SUFFIX = '(A)';
+    const P_SUFFIX = '(P)';
+
+    const R_L_SUFFIX = '(R | L)';
+
+    const R_P_SUFFIX = '(R | P)';
+
+    const L_P_SUFFIX = '(L | P)';
+
+    const R_L_P_SUFFIX = '(R | L | P)';
+
+    const T_SUFFIX = '(T)';
+
     const LARGE_CART_SETTING_VALUE = 'largecartsettings';
     const CHEAPEST_APPLY_TO_BOTH = 'shipmentTypeBoth';
     const CHEAPEST_PARCEL_OR_LTL = 'cheapestParcelOrLTL';

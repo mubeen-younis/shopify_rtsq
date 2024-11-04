@@ -36,6 +36,12 @@ const descriptions = {
         // eslint-disable-next-line
         "When checked, an additional option will be presented to the shopper that will include the limited \
         access delivery fee. The shopper will be able to choose between options that exclude or include limited access delivery.",
+    quote_appointment_delivery:
+        " When checked, every quote will include the carrier’s appointment delivery fee.",
+    offer_appointment_delivery:
+        // eslint-disable-next-line
+        "When checked, an additional option will be presented to the shopper that will include the appointment \
+	 delivery fee. The shopper will be able to choose between options that exclude or include appointment delivery.",
 };
 
 export default descriptions;

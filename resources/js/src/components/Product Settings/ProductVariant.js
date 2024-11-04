@@ -6,7 +6,6 @@ import {
     Checkbox,
     Button,
     TextField,
-    Tooltip,
     Text,
     InlineStack,
     BlockStack,
@@ -35,13 +34,16 @@ function VariantComponent({
     const decimalPlaces = "0.001";
     const offsetLabelToolTip = (
         <p>
-            Fulfillment offset days{" "}
-            <Tooltip
-                preferredPosition="mostSpace"
-                content="This setting will work when the Delivery Estimate feature is enabled."
-            >
-                <Button plain> [ ? ]</Button>
-            </Tooltip>
+            <InlineStack gap={100}>
+                Fulfillment offset days{" "}
+                <div class="tooltip_product">
+                    [ ? ]
+                    <span class="tooltiptext_product">
+                        This setting will work when the Delivery Estimate
+                        feature is enabled.
+                    </span>
+                </div>
+            </InlineStack>
         </p>
     );
 
@@ -50,16 +52,6 @@ function VariantComponent({
             <BlockStack gap={300}>
                 <div className="mb-5">
                     <div className="mb-5">
-                        {/* {index === 0 && (
-                            <FormLayout.Group>
-                                <InlineStack align="center">
-                                    <Text variant="headingXl" as="p">
-                                        {title}
-                                    </Text>
-                                </InlineStack>
-                            </FormLayout.Group>
-                        )} */}
-
                         <FormLayout.Group>
                             <InlineStack
                                 align="space-between"

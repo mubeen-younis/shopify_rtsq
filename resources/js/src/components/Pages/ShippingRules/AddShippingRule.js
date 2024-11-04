@@ -1,9 +1,8 @@
-import { useCallback, useState, useEffect } from "react";
+import { useCallback, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FormLayout, Modal, Form, Spinner } from "@shopify/polaris";
 import { dispatchAlert, toggleModalDisplay } from "../../../Actions/Locations";
 import ModalWrapper from "../../../utils/ModalComponent";
-import PageSkeleton from "../../../components/PageSkeleton";
 import { addShippingRules } from "../../../Actions/ShippingRulesAction";
 import FilterComponent from "./FilterComponent";
 import SurchargeDiscount from "./SurchargeDiscount";
@@ -12,7 +11,7 @@ import ApplyToChoiceList from "./ChoiceList";
 import Available from "./Available";
 import RuleNameAndType from "./RuleNameAndType";
 import LargeCartSettings from "./LargeCartSetting";
-import AppBridgeLoaderComponent from "../../../utils/AppBridgeLoaderComponent";
+import InstalledProvidersMultiSelect from "./InstalledProvidersMultiSelect";
 
 const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
     const { modal, alertMessageType, shopOrigin } = useSelector(
@@ -20,6 +19,11 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
     );
 
     const [errors, setErrors] = useState({});
+    const [selectedProviders, setSelectedProviders] = useState([]);
+
+    const [initialSelectedProviders, setInitialSelectedProviders] = useState(
+        []
+    );
 
     const [ruleTypes] = useState([
         {
@@ -58,7 +62,7 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
             from: "filter_by_weight_from",
             to: "filter_by_weight_to",
             less_than_message:
-                "Filter by weight from should be greater than Filter by weight to.",
+                "Filter by weight to should be greater than Filter by weight from.",
             from_required: "Filter by weight from is required.",
             to_required: "Filter by weight to is required.",
         },
@@ -67,7 +71,7 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
             from: "filter_by_price_from",
             to: "filter_by_price_to",
             less_than_message:
-                "Filter by price from should be greater than Filter by price to.",
+                "Filter by price to should be greater than Filter by price from.",
             from_required: "Filter by price from is required.",
             to_required: "Filter by price to is required.",
         },
@@ -76,7 +80,7 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
             from: "filter_by_quantity_from",
             to: "filter_by_quantity_to",
             less_than_message:
-                "Filter by quantity from should be greater than Filter by quantity to.",
+                "Filter by quantity to should be greater than Filter by quantity from.",
             from_required: "Filter by quantity from is required.",
             to_required: "Filter by quantity to is required.",
         },
@@ -115,10 +119,6 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
     );
 
     const validateFields = useCallback(() => {
-        // if (fieldNull("rule_name")) {
-        //     dispatchAnError("Rule name is required.");
-        //     return false;
-        // Check if rule_name is not provided
         setErrors({});
         let validationErrors = {};
 
@@ -154,24 +154,16 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
             }
         }
 
-        let error = false;
         betweenFilters.forEach((filter) => {
             if (shippingRuleState[filter.index]) {
                 if (fieldNull(filter.from)) {
                     validationErrors[filter.from] = filter.from_required;
-                    // dispatchAnError(filter.from_required);
-                    // error = true;
-                } else if (fieldNull(filter.to)) {
-                    validationErrors[filter.to] = filter.to_required;
-                    // dispatchAnError(filter.to_required);
-                    // error = true;
                 } else if (
-                    parseFloat(shippingRuleState[filter.from]) >
-                    parseFloat(shippingRuleState[filter.to])
+                    !fieldNull(filter.to) &&
+                    parseFloat(shippingRuleState[filter.from]) >=
+                        parseFloat(shippingRuleState[filter.to])
                 ) {
                     validationErrors[filter.to] = filter.less_than_message;
-                    // dispatchAnError(filter.less_than_message);
-                    // error = true;
                 }
             }
         });
@@ -245,9 +237,31 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
 
     const addShippingRule = useCallback(() => {
         if (validateFields()) {
-            dispatch(addShippingRules(shippingRuleState, shopOrigin));
+            const data = {
+                ...shippingRuleState,
+                selectedProviders,
+            };
+
+            dispatch(addShippingRules(data, shopOrigin));
         }
-    }, [shippingRuleState, dispatch, shopOrigin, validateFields]);
+    }, [
+        shippingRuleState,
+        selectedProviders,
+        initialSelectedProviders,
+        ruleTypes,
+        dispatch,
+        shopOrigin,
+    ]);
+
+    const handleProviderSelectionChange = (selectedProviders) => {
+        setSelectedProviders(selectedProviders);
+    };
+
+    const handleInitialProviders = (initialProviders) => {
+        setInitialSelectedProviders(initialProviders);
+    };
+
+    // --------------------------------------------------------------
 
     return (
         <>
@@ -288,6 +302,22 @@ const AddShippingRule = ({ shippingRuleState, setShippingRuleState }) => {
                                     validationErrors={errors}
                                     setValidationErrors={setErrors}
                                 />
+
+                                {shippingRuleState.rule_type ==
+                                    "hidemethods" && (
+                                    <InstalledProvidersMultiSelect
+                                        handleShippingRuleStateChange={
+                                            handleShippingRuleStateChange
+                                        }
+                                        setInitialSelectedOptions={
+                                            handleInitialProviders
+                                        }
+                                        onSelectionChange={
+                                            handleProviderSelectionChange
+                                        }
+                                        shippingRuleState={shippingRuleState}
+                                    />
+                                )}
 
                                 {shippingRuleState.rule_type !=
                                     "largecartsettings" && (

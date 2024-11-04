@@ -81,7 +81,6 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                 "Weight",
             ];
 
-            console.log("boxState", boxState);
             const validationErrors = {};
 
             for (let f of fields) {
@@ -424,7 +423,7 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                                 </FormLayout>
                             </Form>
                         ) : (
-                            <div style={{ textAlign: "center" }}>
+                            <div className="box_packaging_div">
                                 <Spinner />
                             </div>
                         )}
@@ -647,7 +646,7 @@ const AddBox = ({ boxState, setBoxState, errors, setErrors }) => {
                                 </FormLayout>
                             </Form>
                         ) : (
-                            <div style={{ textAlign: "center" }}>
+                            <div className="box_packaging_div">
                                 <Spinner />
                             </div>
                         )}

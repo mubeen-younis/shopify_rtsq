@@ -5,6 +5,7 @@ import { getPlans, chargePlan } from "../../Actions/Actions";
 import PageSkeleton from "../../components/PageSkeleton";
 import "@shopify/polaris/build/esm/styles.css";
 import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
+import ReviewComponent from "../ReviewComponent";
 
 function Plans() {
     const { plans, shopOrigin, host, activePlan, alertMessageType } =
@@ -26,7 +27,7 @@ function Plans() {
     }, [dispatch, shopOrigin, plans]);
 
     return plans && plans.length > 0 ? (
-        <Page title="Plans">
+        <Page title="Plans" primaryAction={<ReviewComponent />}>
             <div className={"row pricing-cards"}>
                 <div className={"col-xl-12 mb-5 mt-4 text-center"}>
                     <Text variant="headingMd" as="h6">

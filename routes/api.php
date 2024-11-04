@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\InstallationController;
 use App\Http\Controllers\LocationsController;
+use App\Http\Controllers\ShippingRulesController;
 use App\Http\Middleware\EnsureTokenIsValid;
 use App\Http\Middleware\EnsureWebhookIsValid;
 use Illuminate\Support\Facades\Route;
@@ -23,7 +24,7 @@ use Illuminate\Support\Facades\Route;
 // Route for installing app
 
 //Protected Routes
-//Route::post('/login', [\App\Http\Controllers\StoreWebTokenController::class, 'login'])->name('login');
+// Route::post('/login', [\App\Http\Controllers\StoreWebTokenController::class, 'login'])->name('login');
 Route::group(['middleware' => ['auth:sanctum', 'auth.shop.header']], function () {
     Route::get('/products', [\App\Http\Controllers\ProductAPIController::class, 'index']);
 //    Route::post('/products', [\App\Http\Controllers\ProductAPIController::class, 'store'])->name('products.store');
@@ -220,6 +221,8 @@ Route::group(['prefix' => 'fdo', 'middleware' => \App\Http\Middleware\FdoVerific
     Route::get('/product/{pro_id}/{variant_id}.json',
         [\App\Http\Controllers\Fdo\ProductsController::class, 'getProductDetail']);
     Route::get('/order/{order_id}.json', [\App\Http\Controllers\Fdo\OrderDetailController::class, 'getOrderDetail']);
+
+
 
 });
 

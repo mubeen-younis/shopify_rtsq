@@ -80,12 +80,11 @@ class CdnLogisticsCompileResults extends CdnLogistics
         $this->isResidential = $objectData['isDestResidential'] ?? false;
         $this->isAutoResidential = $objectData['autoResidential'] ?? false;
 
-        $this->isAlwaysLfg = ($this->quoteSettings['always_quote_lift_gate_delivery']) ?
-            true : false;
-        $this->isLfgResidential = ($this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg']) ? true : false;
+        $this->isAlwaysLfg = (bool)$this->quoteSettings['always_quote_lift_gate_delivery'];
+        $this->isLfgResidential = $this->isAutoResidential && $this->quoteSettings['auto_detected_residential_addresses_Lfg'];
 
         // Checking if liftgate as an option is enabled
-        $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery']) ? true : false;
+        $this->lfgAsOptionEnable = ($this->quoteSettings['offer_lift_gate_delivery'] ?? false) && !$this->isLfgResidential;
 
         // Checking count of responses
         if (count($originsRatesresponse) > 1) {
@@ -130,12 +129,13 @@ class CdnLogisticsCompileResults extends CdnLogistics
             $normalPrice = $this->addHandlingFee($normalPrice, $this->quoteSettings['handling_fee']);
             $serviceArr['normal'] = $this->getServiceArray($label, $transit, $normalPrice, 1, 'nrm', $this->currency);
 
-            $suffix = $this->isLfgResidential ? ' (R|L)' : ' (R)';
-            $serviceArr['normal']['service_name'] = $this->isAutoResidential ?
-                $serviceArr['normal']['service_name'] . $suffix :
-                $serviceArr['normal']['service_name'];
+            $suffix = $this->isAutoResidential ? $this->isLfgResidential ? ' ' . Constant::R_L_SUFFIX : ' ' . Constant::R_SUFFIX : '';
+            $serviceArr['normal']['service_name'] = $serviceArr['normal']['service_name'] . $suffix;
+            $serviceArr['normal']['suffix'] = $suffix;
+
             $serviceArr['normal']['description'] = $this->isAutoResidential ?
                 $this->isLfgResidential ? ' with residential and liftgate delivery' : ' with residential delivery' : '';
+
             $serviceArr['normal']['accessorials'] = $this->getAccessorials();
             // For Order Widget
             $normOrdWidDet['order_widget_details'][$locId] = $originAndItems;
@@ -145,11 +145,13 @@ class CdnLogisticsCompileResults extends CdnLogistics
             if ($this->lfgAsOptionEnable) {
                 $lfgPrice = $this->addHandlingFee($this->priceDetails['total_price'], $this->quoteSettings['handling_fee']);
                 $serviceArr['liftgate'] = $this->getServiceArray($label, $transit, $lfgPrice, 1, 'lfg', $this->currency);
+                $suffix = $this->isAutoResidential ? ' ' . Constant::R_L_SUFFIX : ' (L)';
                 if ($serviceArr['liftgate']['service_name'] != Constant::FREE_SHIPPING) {
-                    $serviceArr['liftgate']['service_name'] = $this->isAutoResidential ? $serviceArr['liftgate']['service_name'] . ' (R|L)' : $serviceArr['liftgate']['service_name'] . ' (L)';
+                    $serviceArr['liftgate']['service_name'] = $serviceArr['liftgate']['service_name'] . $suffix;
                 }
                 $serviceArr['liftgate']['description'] = $this->isAutoResidential ? ' with residential and liftgate delivery' : 'with liftgate delivery';
                 $serviceArr['liftgate']['accessorials'] = $this->isResidential ? ['R', 'L'] : ['L'];
+                $serviceArr['liftgate']['suffix'] = $suffix;
                 // For Order Widget
                 $lfgOrdWidDet['order_widget_details'][$locId] = $originAndItems;
                 $lfgOrdWidDet['order_widget_details'][$locId]['service'] = $serviceArr['liftgate'];

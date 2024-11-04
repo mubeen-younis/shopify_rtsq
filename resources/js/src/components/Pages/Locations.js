@@ -26,6 +26,7 @@ import instance from "../../index";
 import { DisplayShopifyLocations } from "../DisplayShopifyLocations";
 import LocationFormShopify from "../LocationFormShopify";
 import AppBridgeLoaderComponent from "../../utils/AppBridgeLoaderComponent";
+import ReviewComponent from "../ReviewComponent";
 
 const Locations = () => {
     const [locationDetail, setLocationDetail] = useState(STATES.locations);
@@ -248,8 +249,6 @@ const Locations = () => {
                         store_url: shopOrigin,
                     },
                 });
-
-                console.log("data", data);
 
                 if (!data.error) {
                     const {
@@ -480,7 +479,7 @@ const Locations = () => {
 
     return warehouses && dropships && !accountSpecificLocationsloading ? (
         <Page>
-            <Page title="Shipment Origins">
+            <Page title="Shipment Origins" primaryAction={<ReviewComponent />}>
                 <FormLayout>
                     <Select
                         label="How will your shipment origins be identified?"

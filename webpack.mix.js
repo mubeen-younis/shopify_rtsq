@@ -11,6 +11,14 @@ const mix = require('laravel-mix');
  |
  */
 
+if (process?.env?.APP_ENV !== "local") {
+    mix.webpackConfig({
+        output: {
+            chunkFilename: 'js/[name].js?id=[chunkhash]',
+        }
+    });
+}
+
 
 mix.js('resources/js/app.js', 'public/js')
 
@@ -18,3 +26,5 @@ mix.js('resources/js/app.js', 'public/js')
     .postCss('resources/css/app.css', 'public/css', [])
     .version()
     .setResourceRoot("/");
+
+

@@ -28,11 +28,8 @@ class Endpoints
     public static function getSaiaEndpoint()
     {
 
-        if (App::environment('local', 'staging')) {
-            return self::$wsQaEndpoint;
-        } else {
-            return 'ws080.eniture.com';
-        }
+        return 'ws080.eniture.com';
+
 
     }
 
@@ -123,11 +120,9 @@ class Endpoints
      */
     public static function getFreightQuoteChrEndPoint()
     {
-        if (App::environment('local', 'staging')) {
-            return self::$wsQaEndpoint;
-        } else {
-            return 'ws054.eniture.com';
-        }
+
+        return 'ws054.eniture.com';
+
     }
 
     /**
@@ -342,9 +337,6 @@ class Endpoints
      */
     public static function getRoadRunnerEndpoint(): string
     {
-        if (App::environment('local', 'staging')) {
-            return self::$wsQaEndpoint;
-        }
 
         return 'ws030.eniture.com/index.php';
 
