@@ -1,4 +1,4 @@
-import { Checkbox, FormLayout, TextField } from "@shopify/polaris";
+import { Checkbox, FormLayout, RadioButton, TextField } from "@shopify/polaris";
 import React from "react";
 import { nonDecimalValue, nonNegaiveValue } from "../../../utils/helper";
 
@@ -256,6 +256,40 @@ function FilterComponent({
                             : false
                     }
                     requiredIndicator
+                />
+            </FormLayout.Group>
+
+            <FormLayout.Group>
+                <RadioButton
+                    label="Apply rule if any of the filters are met"
+                    name="match_with_logical_operator"
+                    id={1}
+                    checked={
+                        shippingRuleState?.match_with_logical_operator == 1
+                    }
+                    onChange={(val) =>
+                        handleShippingRuleStateChange(
+                            "match_with_logical_operator",
+                            1
+                        )
+                    }
+                />
+            </FormLayout.Group>
+
+            <FormLayout.Group>
+                <RadioButton
+                    label="Apply rule only if all the filters are met"
+                    name="match_with_logical_operator"
+                    id={2}
+                    checked={
+                        shippingRuleState?.match_with_logical_operator == 2
+                    }
+                    onChange={(val) =>
+                        handleShippingRuleStateChange(
+                            "match_with_logical_operator",
+                            2
+                        )
+                    }
                 />
             </FormLayout.Group>
         </FormLayout>

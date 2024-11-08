@@ -348,12 +348,17 @@ class ShippingRule extends Model
         try {
 
             $anyFilterApplied = false;
+            $passingEverySpecifiedFilter = true;
             // Remove empty values and trim spaces for 'tags' and 'vendor'
             $detail['tags'] = array_filter(array_map('trim', $detail['tags']));
             $detail['vendor'] = array_filter(array_map('trim', $detail['vendor']));
 
 
             $filters = $rule['filters'];
+
+            //Flag to check if we need to check all the specified filter using "AND" Operator
+            $checkAllSpecifiedFilters = isset($filters['match_with_logical_operator']) && $filters['match_with_logical_operator'] == 2;
+
 
             $betweenFilters = [
                 'filter_by_price_check' => [
@@ -389,44 +394,56 @@ class ShippingRule extends Model
 
                     if ($match >= $from && (empty($to) || ($match < $to))) {
                         $anyFilterApplied = true;
-                        break;
+                        // break;
+                    } else {
+                        $passingEverySpecifiedFilter = false;
                     }
 
                 }
+            }
+
+            //Checking if customer selected the option not check by "All filters" , we're returning true if any filter applied and don't need to check further
+            if (!$checkAllSpecifiedFilters && $anyFilterApplied) {
+                return true;
             }
 
             /*
              * Matching string comparison filters*/
-            if (!$anyFilterApplied) {
-                foreach ($stringMatchFilters as $filterKey => $filter) {
+            foreach ($stringMatchFilters as $filterKey => $filter) {
 
-                    if (!empty($filters[$filterKey])) {
-                        $enabledAnyFilter = true;
-                        $index = $filters[$filter['index']] ?? null;
-                        $match = $detail[$filter['match']] ?? null;
+                if (!empty($filters[$filterKey])) {
+                    $enabledAnyFilter = true;
+                    $index = $filters[$filter['index']] ?? null;
+                    $match = $detail[$filter['match']] ?? null;
 
-                        if (blank($index) || blank($match) || !is_array($match)) {
-                            continue;
-                        }
+                    if (blank($index) || blank($match) || !is_array($match)) {
+                        continue;
+                    }
 
-                        $indexedArray = explode(",", $index);
-                        if (!empty($indexedArray)) {
-                            $indexedArray = array_filter(array_map('trim', $indexedArray));
-                        }
+                    $indexedArray = explode(",", $index);
+                    if (!empty($indexedArray)) {
+                        $indexedArray = array_filter(array_map('trim', $indexedArray));
+                    }
 
-                        $arrIntersect = array_intersect($match, $indexedArray);
+                    $arrIntersect = array_intersect($match, $indexedArray);
 
-                        if (!empty($arrIntersect)) {
-                            $anyFilterApplied = true;
-                            break;
-                        }
-
+                    if (!empty($arrIntersect)) {
+                        $anyFilterApplied = true;
+                        // break;
+                        //Added this else block to cater the rule by "AND" logical operator
+                    } else {
+                        $passingEverySpecifiedFilter = false;
                     }
 
                 }
 
             }
 
+            //If $checkAllSpecifiedFilters is true , then we need to verify that it validates every condition the rule applied on
+            // $passingEverySpecifiedFilter will also be true if customer has none of the filters added
+            if ($checkAllSpecifiedFilters) {
+                return $passingEverySpecifiedFilter;
+            }
 
             return $enabledAnyFilter ? $anyFilterApplied : true;
 
@@ -436,6 +453,7 @@ class ShippingRule extends Model
         }
 
     }
+
 
     /**
      * @param $rules
