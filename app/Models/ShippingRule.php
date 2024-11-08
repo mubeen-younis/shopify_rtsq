@@ -394,7 +394,6 @@ class ShippingRule extends Model
 
                     if ($match >= $from && (empty($to) || ($match < $to))) {
                         $anyFilterApplied = true;
-                        // break;
                     } else {
                         $passingEverySpecifiedFilter = false;
                     }
@@ -429,7 +428,6 @@ class ShippingRule extends Model
 
                     if (!empty($arrIntersect)) {
                         $anyFilterApplied = true;
-                        // break;
                         //Added this else block to cater the rule by "AND" logical operator
                     } else {
                         $passingEverySpecifiedFilter = false;
