@@ -357,7 +357,7 @@ class ShippingRule extends Model
             $filters = $rule['filters'];
 
             //Flag to check if we need to check all the specified filter using "AND" Operator
-            $checkAllSpecifiedFilters = isset($filters['match_with_logical_operator']) && $filters['match_with_logical_operator'] == 1 ? false : true;
+            $checkAllSpecifiedFilters = !(isset($filters['match_with_logical_operator']) && $filters['match_with_logical_operator'] == 1);
 
 
             $betweenFilters = [
