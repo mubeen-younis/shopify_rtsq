@@ -164,19 +164,7 @@ const ProductSettings = () => {
 
     const onSubmit = useCallback(async () => {
         for (const pv of productVariants) {
-            // if (!pv?.quote_as_ltl && !pv?.quote_as_parcel) {
-            //     showError(`Please select quote method.`);
-            //     return;
-            // }
-
-            // if (!pv?.weight || !pv?.weight?.length) {
-            //     showError(
-            //         `Weight field is required when quote method is selected in ${
-            //             pv?.name || pv?.variant_title
-            //         }.`
-            //     );
-            //     return;
-            // }
+            // Ticket# 16214498605 - Removes the product settings validation logic
 
             if (
                 pv.dropship_enabled &&
@@ -185,15 +173,6 @@ const ProductSettings = () => {
                 showError(`Please select dropship location.`);
                 return;
             }
-
-            // if (pv.nmfc && !new RegExp("^[0-9-]{0,9}$").test(pv.nmfc)) {
-            //     showError(
-            //         `Please enter valid NMFC code for ${
-            //             pv?.name || pv?.variant_title
-            //         }. NMFC can only contain numbers and dashes with a maximum length of 9 characters.`
-            //     );
-            //     return;
-            // }
         }
 
         try {
