@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('rtsq_logs', '\Rap2hpoutre\LaravelLogViewer\LogViewerController@index');
 Route::get('add_to_dev_store', [\App\Http\Controllers\DevelopmentStoreController::class, 'addStore']);
 Route::get('download/{uuid}', [\App\Http\Controllers\CsvController::class, 'download']);
-//Route::view('{path}', 'welcome')->where('path', '^(?!api).*$');
+Route::get('update_shipping_rule_settings', [\App\Http\Controllers\ShippingRulesController::class, 'updateShippingRuleSettings']);
 
 //For oauth2 app authentication
 Route::get('/oauth', [\App\Http\Controllers\InstallationController::class, 'installApp']);

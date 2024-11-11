@@ -23,7 +23,7 @@ class ShippingRule extends Model
      * @var array|mixed
      */
     protected $table = 'shipping_rules';
-    protected $fillable = ['available'];
+    protected $fillable = ['available', 'filter_settings'];
 
     /**
      * @param $storeId
@@ -357,7 +357,7 @@ class ShippingRule extends Model
             $filters = $rule['filters'];
 
             //Flag to check if we need to check all the specified filter using "AND" Operator
-            $checkAllSpecifiedFilters = isset($filters['match_with_logical_operator']) && $filters['match_with_logical_operator'] == 2;
+            $checkAllSpecifiedFilters = isset($filters['match_with_logical_operator']) && $filters['match_with_logical_operator'] == 1 ? false : true;
 
 
             $betweenFilters = [

@@ -51,31 +51,28 @@ class ShippingRulesController extends Controller
      */
 
 
-
     public function getShippingRuleDetail(Request $request)
-{
-    $shippingRuleDetail = ShippingRule::getShipRuleDetailByUuid($request->shippingRule_uuid);
+    {
+        $shippingRuleDetail = ShippingRule::getShipRuleDetailByUuid($request->shippingRule_uuid);
 
-    if (blank($shippingRuleDetail)) {
-        return responseContent(arrayOfResponse(true, 'Shipping rule not found'));
+        if (blank($shippingRuleDetail)) {
+            return responseContent(arrayOfResponse(true, 'Shipping rule not found'));
+        }
+
+        $filteredSettings = jsonDecode($shippingRuleDetail['filter_settings'], true);
+
+
+        $installedProviders = $shippingRuleDetail['installed_providers'] ?? [];
+
+        $shippingRuleDetail = array_merge($shippingRuleDetail, $filteredSettings, ['installed_providers' => $installedProviders]);
+
+
+        // Clean up the array before returning
+        unset($shippingRuleDetail['filter_settings']);
+        unset($shippingRuleDetail['store_id']);
+
+        return responseContent(arrayOfResponse(false, '', ['shipping_rule_detail' => $shippingRuleDetail]));
     }
-
-    $filteredSettings = jsonDecode($shippingRuleDetail['filter_settings'], true);
-
-
-
-    $installedProviders = $shippingRuleDetail['installed_providers'] ?? [];
-
-    $shippingRuleDetail = array_merge($shippingRuleDetail, $filteredSettings, ['installed_providers' => $installedProviders]);
-
-
-    // Clean up the array before returning
-    unset($shippingRuleDetail['filter_settings']);
-    unset($shippingRuleDetail['store_id']);
-
-    return responseContent(arrayOfResponse(false, '', ['shipping_rule_detail' => $shippingRuleDetail]));
-}
-
 
 
     /**
@@ -104,6 +101,32 @@ class ShippingRulesController extends Controller
     }
 
 
+    /**
+     * Updates the default customers of shipping rule to match with and operator
+     * @param Request $request
+     * @return string
+     */
+    public function updateShippingRuleSettings(Request $request): string
+    {
+        if (!isset($request->execute_script)) {
+            return "invalid request";
+        }
+
+        $allShippingRules = ShippingRule::all();
+        foreach ($allShippingRules as $shippingRule) {
+
+            $filterSettings = jsonDecode($shippingRule->filter_settings, true);
+            if (empty($filterSettings) || isset($filterSettings['match_with_logical_operator'])) {
+                continue;
+            }
+
+            $filterSettings['match_with_logical_operator'] = 2;
+            ShippingRule::where('id', $shippingRule->id)->update(['filter_settings' => jsonEncode($filterSettings)]);
+
+        }
+
+        return "All executed";
+    }
 
 
 }

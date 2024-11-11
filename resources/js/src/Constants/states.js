@@ -135,7 +135,7 @@ const STATES = {
         filter_by_product_tag_value: null,
 
         //For checking the logical operator used in filters
-        match_with_logical_operator: 1,
+        match_with_logical_operator: 2,
 
         //For surcharge type and discount
         discount_or_surcharge_amount: null,

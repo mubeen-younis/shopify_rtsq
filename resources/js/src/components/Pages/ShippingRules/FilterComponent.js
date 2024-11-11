@@ -261,23 +261,6 @@ function FilterComponent({
 
             <FormLayout.Group>
                 <RadioButton
-                    label="Apply rule if any of the filters are met"
-                    name="match_with_logical_operator"
-                    id={1}
-                    checked={
-                        shippingRuleState?.match_with_logical_operator == 1
-                    }
-                    onChange={(val) =>
-                        handleShippingRuleStateChange(
-                            "match_with_logical_operator",
-                            1
-                        )
-                    }
-                />
-            </FormLayout.Group>
-
-            <FormLayout.Group>
-                <RadioButton
                     label="Apply rule only if all the filters are met"
                     name="match_with_logical_operator"
                     id={2}
@@ -288,6 +271,23 @@ function FilterComponent({
                         handleShippingRuleStateChange(
                             "match_with_logical_operator",
                             2
+                        )
+                    }
+                />
+            </FormLayout.Group>
+
+            <FormLayout.Group>
+                <RadioButton
+                    label="Apply rule if any of the filters are met"
+                    name="match_with_logical_operator"
+                    id={1}
+                    checked={
+                        shippingRuleState?.match_with_logical_operator == 1
+                    }
+                    onChange={(val) =>
+                        handleShippingRuleStateChange(
+                            "match_with_logical_operator",
+                            1
                         )
                     }
                 />

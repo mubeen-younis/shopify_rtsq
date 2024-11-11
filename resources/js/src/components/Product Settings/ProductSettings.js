@@ -164,19 +164,19 @@ const ProductSettings = () => {
 
     const onSubmit = useCallback(async () => {
         for (const pv of productVariants) {
-            if (!pv?.quote_as_ltl && !pv?.quote_as_parcel) {
-                showError(`Please select quote method.`);
-                return;
-            }
+            // if (!pv?.quote_as_ltl && !pv?.quote_as_parcel) {
+            //     showError(`Please select quote method.`);
+            //     return;
+            // }
 
-            if (!pv?.weight || !pv?.weight?.length) {
-                showError(
-                    `Weight field is required when quote method is selected in ${
-                        pv?.name || pv?.variant_title
-                    }.`
-                );
-                return;
-            }
+            // if (!pv?.weight || !pv?.weight?.length) {
+            //     showError(
+            //         `Weight field is required when quote method is selected in ${
+            //             pv?.name || pv?.variant_title
+            //         }.`
+            //     );
+            //     return;
+            // }
 
             if (
                 pv.dropship_enabled &&
@@ -186,14 +186,14 @@ const ProductSettings = () => {
                 return;
             }
 
-            if (pv.nmfc && !new RegExp("^[0-9-]{0,9}$").test(pv.nmfc)) {
-                showError(
-                    `Please enter valid NMFC code for ${
-                        pv?.name || pv?.variant_title
-                    }. NMFC can only contain numbers and dashes with a maximum length of 9 characters.`
-                );
-                return;
-            }
+            // if (pv.nmfc && !new RegExp("^[0-9-]{0,9}$").test(pv.nmfc)) {
+            //     showError(
+            //         `Please enter valid NMFC code for ${
+            //             pv?.name || pv?.variant_title
+            //         }. NMFC can only contain numbers and dashes with a maximum length of 9 characters.`
+            //     );
+            //     return;
+            // }
         }
 
         try {
@@ -203,10 +203,10 @@ const ProductSettings = () => {
                 price: pv.price || "",
                 markup: pv.markup || "",
                 offset_days: pv.offset_days || "",
-                quote_as_ltl: pv.quote_as_ltl ?? false,
-                quote_as_parcel: pv.quote_as_parcel ?? false,
+                quote_as_ltl: pv?.quote_as_ltl ?? false,
+                quote_as_parcel: pv?.quote_as_parcel ?? false,
                 freight_class: pv.freight_class || "",
-                weight: pv.weight || "",
+                weight: pv?.weight || "",
                 length: pv.length || "",
                 width: pv.width || "",
                 height: pv.height || "",
