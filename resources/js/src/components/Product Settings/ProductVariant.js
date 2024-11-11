@@ -174,10 +174,6 @@ function VariantComponent({
                                 step={decimalPlaces}
                                 min={decimalPlaces}
                                 label="Weight (lbs)"
-                                requiredIndicator={
-                                    productSettings?.quote_as_ltl ||
-                                    productSettings?.quote_as_parcel
-                                }
                                 value={productSettings.weight}
                                 onChange={(val) =>
                                     onChange(index, "weight", val)

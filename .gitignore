@@ -60,7 +60,6 @@ settings.php
 /public/storage
 /storage/*.key
 /vendor
-.env
 .env.backup
 .phpunit.result.cache
 docker-compose.override.yml
@@ -68,7 +67,6 @@ Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
-/.env
 /storage/uploads
 /.idea
 /composer.lock
@@ -80,3 +78,4 @@ package-lock.json
 public/css/app.css
 /public/mix-manifest.json
 
+config.bat
